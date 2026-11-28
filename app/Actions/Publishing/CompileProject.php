@@ -35,7 +35,7 @@ final readonly class CompileProject
             'endpoint' => (string) config('crumb.endpoint'),
             'policy' => [
                 'default' => $project->policy_default->value,
-                'regions' => (object) $project->policy_regions,
+                'regions' => (object) collect($project->policy_regions)->sortKeys()->all(),
                 'reaskAfterRejectDays' => $project->reask_after_reject_days,
             ],
             'categories' => $categories->map(fn (Category $category): array => [
@@ -61,7 +61,7 @@ final readonly class CompileProject
             'theme' => [
                 'layout' => $project->theme['layout'],
                 'position' => $project->theme['position'],
-                'tokens' => (object) Theme::tokens($project->theme),
+                'tokens' => (object) collect(Theme::tokens($project->theme))->sortKeys()->all(),
                 'css' => $project->theme['css'],
             ],
             'tcf' => null,

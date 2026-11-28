@@ -65,8 +65,11 @@ final class ProjectData extends Data
     {
         $live = $project->livePublication;
         $regions = [];
+        // MySQL's JSON type keeps no key order; the editor lists them sorted.
+        $overrides = $project->policy_regions;
+        ksort($overrides);
 
-        foreach ($project->policy_regions as $region => $mode) {
+        foreach ($overrides as $region => $mode) {
             $regions[] = new RegionModeData((string) $region, ConsentMode::from($mode));
         }
 

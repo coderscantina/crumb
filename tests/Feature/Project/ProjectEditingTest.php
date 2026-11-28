@@ -115,7 +115,8 @@ final class ProjectEditingTest extends TestCase
             ['region' => 'UK', 'mode' => 'opt-in'], ['region' => 'EEA', 'mode' => 'opt-in'], ['region' => 'CH', 'mode' => 'opt-in'], ['region' => 'US-CA', 'mode' => 'opt-out'],
         ]]))->assertOk()->assertJsonPath('result.policyRegions.0', ['region' => 'CH', 'mode' => 'opt-in']);
 
-        $this->assertSame(['CH' => 'opt-in', 'EEA' => 'opt-in', 'UK' => 'opt-in', 'US-CA' => 'opt-out'], $project->fresh()?->policy_regions);
+        // assertEquals: MySQL's JSON type keeps no key order.
+        $this->assertEquals(['CH' => 'opt-in', 'EEA' => 'opt-in', 'UK' => 'opt-in', 'US-CA' => 'opt-out'], $project->fresh()?->policy_regions);
     }
 
     #[Test]
@@ -137,7 +138,7 @@ final class ProjectEditingTest extends TestCase
             ->assertOk()
             ->assertJsonPath('result.tokens.primary', '#0f6b5c');
 
-        $this->assertSame(['layout' => 'bar', 'position' => 'top', 'tokens' => ['primary' => '#0f6b5c', 'radius' => '2px'], 'css' => '.title { font-weight: 600 }'], $project->fresh()?->theme);
+        $this->assertEquals(['layout' => 'bar', 'position' => 'top', 'tokens' => ['primary' => '#0f6b5c', 'radius' => '2px'], 'css' => '.title { font-weight: 600 }'], $project->fresh()?->theme);
     }
 
     #[Test]
