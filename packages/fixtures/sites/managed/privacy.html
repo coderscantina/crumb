@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fixture privacy policy</title>
+    <script src="http://crumb.localhost/p_{{project}}.js"></script>
+    <script>
+      sessionStorage.setItem("cart", "[]");
+      localStorage.setItem("theme", "light");
+    </script>
+    <style>
+      body {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 16px;
+        font: 16px/1.5 system-ui, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          color: #f2f2f4;
+          background: #0b0b0d;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Privacy policy</h1>
+      <h2>Cookies</h2>
+      <p>This site uses the following cookies and services.</p>
+      <div data-crumb-cookies></div>
+    </main>
+  </body>
+</html>

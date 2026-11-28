@@ -1,6 +1,6 @@
 // Stand-in for the banner runtime, so fixture sites can be scanned before milestone 03 lands.
 // It implements only what the expected scan results depend on: markup blocking, blocking of
-// scripts injected later by service host, the crumb cookie and window.crumb.acceptAll().
+// scripts injected later by service host, managed scripts, the crumb cookie and window.crumb.acceptAll().
 (() => {
   const config = self.crumbConfig;
   const stored = document.cookie.match(/(?:^|; )crumb=([^;]*)/);
@@ -29,7 +29,18 @@
     };
   }
 
+  let managed = config.scripts ?? [];
+
   const unblock = () => {
+    managed = managed.filter((entry) => {
+      if (!allowed(serviceByKey(entry.service))) return true;
+      const script = document.createElement("script");
+      for (const [name, value] of Object.entries(entry.attributes ?? {})) script.setAttribute(name, value);
+      if (entry.src) script.src = entry.src;
+      else script.text = entry.inline;
+      document.head.appendChild(script);
+      return false;
+    });
     for (const blocked of document.querySelectorAll('script[type="text/plain"][data-crumb]')) {
       if (!allowed(serviceByKey(blocked.dataset.crumb))) continue;
       const script = document.createElement("script");

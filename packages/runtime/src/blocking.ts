@@ -1,7 +1,7 @@
 import type { Config, Service } from "./contract.ts";
 
 export interface Blocker {
-  /** Runs blocked scripts and loads blocked iframes whose service is allowed now. */
+  /** Adds managed scripts, runs blocked scripts and loads blocked iframes whose service is allowed now. */
   release(): void;
   /** Loads the iframes of one service for this page view, without a stored choice. */
   load(frame: HTMLIFrameElement): void;
@@ -13,6 +13,7 @@ export interface Blocker {
  * Blocks scripts and iframes of services that may not run yet: markup marked with data-crumb, and tags added
  * later without markup, matched by the services' hosts. Insertions through the DOM methods tag managers use
  * are checked before the browser fetches anything; a MutationObserver catches what the parser adds.
+ * Managed scripts of the config are not in the page at all until their service is allowed.
  */
 export function createBlocker(
   config: Config,
@@ -24,6 +25,7 @@ export function createBlocker(
   const ran = new Set<string>();
   const seen = new WeakSet<Element>();
   let queue = Promise.resolve();
+  let managed = config.scripts ?? [];
 
   const permitted = (key: string | undefined, frame?: boolean): boolean => {
     const service = key ? services.get(key) : undefined;
@@ -91,6 +93,17 @@ export function createBlocker(
   };
 
   const release = (): void => {
+    // Managed scripts go into <head> once, in config order. The guard below sees them as allowed and records that they ran.
+    managed = managed.filter(({ service, src, inline, attributes }) => {
+      if (!permitted(service)) return true;
+      const script = document.createElement("script");
+      for (const name in attributes) script.setAttribute(name, attributes[name] ?? "");
+      if (src) script.src = src;
+      else script.text = inline ?? "";
+      script.dataset.crumb = service;
+      document.head.append(script);
+      return false;
+    });
     document.querySelectorAll<HTMLIFrameElement>("iframe[data-crumb][data-src]").forEach(show);
     // Before DOMContentLoaded an inline script may not be fully parsed yet.
     if (document.readyState === "loading") return;
@@ -111,6 +124,8 @@ export function createBlocker(
     subtree: true,
   });
   document.addEventListener("DOMContentLoaded", release);
+  // A returning visitor's managed scripts load right away, not at DOMContentLoaded.
+  release();
 
   return {
     release,
