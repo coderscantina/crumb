@@ -15,7 +15,8 @@ use Tests\TestCase;
 /**
  * Each translated text records the revision of the DE and EN source it was
  * made from. A source change makes exactly the translations of that text
- * stale, and the check keeps every locale complete.
+ * stale, and the check keeps every locale complete, for the banner texts
+ * and the TCF labels alike.
  */
 #[CoversClass(Translations::class)]
 #[CoversClass(LocalesCheckCommand::class)]
@@ -28,6 +29,7 @@ final class StaleTranslationsTest extends TestCase
     {
         $this->artisan('locales:check')
             ->expectsOutputToContain('24 locales, 35 texts each')
+            ->expectsOutputToContain('TCF labels: 24 locales, 13 labels each')
             ->doesntExpectOutputToContain('stale')
             ->assertSuccessful();
     }
@@ -81,6 +83,21 @@ final class StaleTranslationsTest extends TestCase
         $this->artisan('locales:check')
             ->expectsOutputToContain('hu: banner.placeholder has other placeholders than en')
             ->expectsOutputToContain('sv: other texts than en: missing banner.imprint')
+            ->assertFailed();
+    }
+
+    #[Test]
+    public function the_check_covers_the_tcf_labels_like_the_banner_texts(): void
+    {
+        $this->copyLocales();
+        $this->changeText('tcf/en', 'labels.vendors', 'Vendors');
+        $this->changeText('tcf/hu', 'labels.intro', 'Mi és partnereink sütiket használunk.');
+        unlink("{$this->locales}/tcf/mt.json");
+
+        $this->artisan('locales:check')
+            ->expectsOutputToContain('tcf/locales: missing mt')
+            ->expectsOutputToContain('tcf/hu: labels.intro has other placeholders than en')
+            ->expectsOutputToContain('tcf/fr: 1 stale: labels.vendors')
             ->assertFailed();
     }
 }
