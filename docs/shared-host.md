@@ -33,7 +33,7 @@ The mode only sets defaults. Setting one of the variables in brackets overrides 
 
 ## What cron does
 
-`schedule:run` runs once a minute. Besides the daily prunes and the 15 minute `reactive:gc`, in shared mode it starts `queue:work --stop-when-empty --max-time=50` on the `reactive` and `default` queues, so every queued job (mail, notification escalation, webhook delivery, thumbnails) runs within about a minute and the worker exits before the next run starts. `withoutOverlapping` keeps a slow run from stacking.
+`schedule:run` runs once a minute. Besides the daily prunes (consent records past their team's retention among them, [consent records](consent-records.md)) and the 15 minute `reactive:gc`, in shared mode it starts `queue:work --stop-when-empty --max-time=50` on the `reactive` and `default` queues, so every queued job (mail, notification escalation, webhook delivery, thumbnails) runs within about a minute and the worker exits before the next run starts. `withoutOverlapping` keeps a slow run from stacking.
 
 ## What changes for users
 

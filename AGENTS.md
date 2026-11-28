@@ -26,6 +26,7 @@ Once milestone 02 scaffolds the app and milestone 03 the runtime package, run th
 - Contracts and fixtures: `bun run check` in `packages/fixtures` (typecheck, schema validation of every fixture, the fixture site scan). `bun sources/checkout.ts` checks out and verifies the pinned sources in `.sources/`.
 - Runtime: `bun run check` in `packages/runtime` (typecheck, unit and browser tests, fixture scans with the real runtime, axe, size budget). `bun run budget` alone prints sizes, requests, long tasks and CLS.
 - Publishing end to end: `bun tests/e2e/publish.ts` after `bun run build` boots the app in shared mode on SQLite, publishes a project through the admin and checks it on the fixture shop in Chromium. [docs/publishing.md](docs/publishing.md) has the published files and the web server headers.
+- Consent records end to end: `bun tests/e2e/consent.ts` after `bun run build` publishes a project, lets the real runtime send beacons from the fixture shop and checks the records, the lookup, the stats and the CSV and PDF exports. `bun tests/load/consent.ts` is the beacon and region workload for a running install. [docs/consent-records.md](docs/consent-records.md) has the route, retention and the region database (`php artisan geo:download`).
 - Scanner: the bun scripts the package adds. Named here once it exists.
 
 Documentation names a command only after the code adds it.
