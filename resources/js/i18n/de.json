@@ -561,7 +561,8 @@
     "groups": {
       "security": "Sicherheit",
       "people": "Team",
-      "general": "Allgemein"
+      "general": "Allgemein",
+      "scans": "Scans"
     },
     "actions": {
       "markAllSeen": "Alle als gesehen markieren",
@@ -605,6 +606,12 @@
         "hint": "Jemand, den du eingeladen hast, ist dabei.",
         "title": "Einladung angenommen",
         "body": "{name} ({email}) hat deine Einladung angenommen."
+      },
+      "scans_violations": {
+        "label": "Scan-Verstöße",
+        "hint": "Ein Scan hat etwas vor der Einwilligung gefunden.",
+        "title": "Vor der Einwilligung gesetzt auf {project}",
+        "body": "{count} Cookie, Speicherschlüssel oder Aufruf wird ohne Notwendigkeit vor der Einwilligung gesetzt. | {count} Cookies, Speicherschlüssel oder Aufrufe werden ohne Notwendigkeit vor der Einwilligung gesetzt."
       }
     }
   },
@@ -975,6 +982,7 @@
     "tabs": {
       "overview": "Übersicht",
       "services": "Dienste",
+      "scans": "Scans",
       "texts": "Texte",
       "theme": "Gestaltung",
       "policy": "Richtlinie",
@@ -1185,5 +1193,86 @@
       "delete": "Projekt löschen",
       "deleteConfirm": "{project} mit seinen Diensten und dem Verlauf löschen?"
     }
+  },
+  "scans": {
+    "latest": "Letzter Scan",
+    "never": "Noch nicht gescannt",
+    "scanNow": "Jetzt scannen",
+    "status": {
+      "queued": "In der Warteschlange",
+      "running": "Scannt {pages} Seiten",
+      "done": "{pages} Seiten gescannt",
+      "failed": "Der Scan ist fehlgeschlagen"
+    },
+    "waiting": {
+      "playwright-worker": "Wartet darauf, dass ein Scanner ihn abholt.",
+      "cloudflare": "Wartet darauf, dass Cloudflare ihn startet."
+    },
+    "trigger": {
+      "schedule": "wöchentlich",
+      "manual": "auf Anfrage"
+    },
+    "empty": {
+      "title": "Noch keine Ergebnisse",
+      "description": "Ein Scan lädt jede Seite zweimal, einmal ohne Einwilligung und einmal nach \"Alle akzeptieren\", und listet jedes Cookie, jeden Speicherschlüssel und jeden fremden Host, den er sieht."
+    },
+    "weekly": "Jede Woche scannen",
+    "weeklyHint": "Sobald das Projekt veröffentlicht ist.",
+    "startUrls": "Start-URLs",
+    "startUrlsDefault": "Die Startseite jeder Domain und die Seiten aus ihrer Sitemap.",
+    "startUrlsDescription": "Eine URL pro Zeile, auf den Domains des Projekts. Jede Sitemap, die sie nennen, ergänzt Seiten, bis zu 50. Leer lassen für die Startseite jeder Domain.",
+    "history": "Scans",
+    "clean": "Nichts vor der Einwilligung gesetzt",
+    "violationCount": "{count} vor Einwilligung | {count} vor Einwilligung",
+    "violations": {
+      "title": "{count} Eintrag vor der Einwilligung gesetzt | {count} Einträge vor der Einwilligung gesetzt",
+      "description": "Bevor Besucher wählen, dürfen nur notwendige Dienste Cookies setzen, Speicher nutzen oder von fremden Hosts laden. Tragen Sie ein, was die Website braucht, als notwendigen Dienst ein und lassen Sie den Rest auf die Einwilligung warten.",
+      "none": "Nichts vor der Einwilligung gesetzt"
+    },
+    "uncovered": {
+      "title": "In keinem Dienst ({count})",
+      "description": "Ordnen Sie diese einem Dienst zu, damit das Banner danach fragen kann.",
+      "suggest": "Mit KI vorschlagen"
+    },
+    "covered": {
+      "title": "Von einem Dienst abgedeckt ({count})"
+    },
+    "errors": {
+      "title": "Seiten, die nicht gescannt werden konnten ({count})"
+    },
+    "pass": {
+      "no-consent": "ohne Einwilligung",
+      "accept-all": "nach \"Alle akzeptieren\""
+    },
+    "source": {
+      "service": "Dienst",
+      "ocd": "Open Cookie Database",
+      "ai": "KI-Vorschlag"
+    },
+    "finding": {
+      "cookie": "Cookie auf {domain}",
+      "storage": {
+        "local": "Local Storage",
+        "session": "Session Storage"
+      },
+      "request": "Fremder Host",
+      "service": "Dienst {service}",
+      "unknown": "In keinem Dienst und nicht in der Open Cookie Database.",
+      "unknownVendor": "Unbekannter Anbieter",
+      "notBlocked": "{service} läuft vor der Einwilligung. Markieren Sie das Tag mit data-crumb oder tragen Sie diesen Host im Dienst ein.",
+      "beforeConsent": "Vor der Einwilligung",
+      "afterConsent": "Nach \"Alle akzeptieren\"",
+      "pages": "auf {count} von {total} Seiten",
+      "loadedBy": "geladen von {hosts}",
+      "add": "Als Dienst anlegen"
+    },
+    "explain": {
+      "title": "In einfachen Worten",
+      "action": "Erklären",
+      "again": "Neu erklären",
+      "check": "Von KI geschrieben. Lesen Sie es, bevor Sie es weitergeben.",
+      "badge": "KI"
+    },
+    "edit": "Bearbeiten"
   }
 }

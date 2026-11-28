@@ -16,54 +16,70 @@
  * @returns {Promise<import("../../runtime/src/contract.ts").PageScan>}
  */
 export async function scanPage(browser, { url, pass, settleMs }) {
-  const context = await browser.newContext();
+  const context = await browser.newContext()
   try {
-    const page = await context.newPage();
-    const pageHost = new URL(url).hostname;
+    const page = await context.newPage()
+    const pageHost = new URL(url).hostname
     /** @type {Set<string>} */
-    const requested = new Set();
+    const requested = new Set()
     /** @type {Map<string, string>} */
-    const initiators = new Map();
+    const initiators = new Map()
 
-    page.on("request", (request) => {
-      if (new URL(request.url()).hostname !== pageHost) requested.add(request.url());
-    });
+    page.on('request', (request) => {
+      if (new URL(request.url()).hostname !== pageHost) requested.add(request.url())
+    })
 
     // Chromium names the script behind a request over CDP only. Elsewhere the initiator stays null.
+    // The outermost script of the call chain, async parents included, is the one that started it:
+    // the innermost frame is often a wrapper, such as crumb's own blocking of DOM insertions.
     try {
-      const cdp = await context.newCDPSession(page);
-      cdp.on("Network.requestWillBeSent", ({ request, initiator }) => {
+      const cdp = await context.newCDPSession(page)
+      cdp.on('Network.requestWillBeSent', ({ request, initiator }) => {
         for (let stack = initiator.stack; stack; stack = stack.parent) {
-          const frame = stack.callFrames.find((candidate) => /^https?:/.test(candidate.url));
-          if (frame) return void initiators.set(request.url, frame.url);
+          for (const frame of stack.callFrames)
+            if (/^https?:/.test(frame.url)) initiators.set(request.url, frame.url)
         }
-      });
-      await cdp.send("Network.enable");
+      })
+      await cdp.send('Network.enable')
     } catch {
       // No CDP in this browser: initiators are optional in a result.
     }
 
     const load = async () => {
-      const response = await page.goto(url, { waitUntil: "load", timeout: 30_000 });
-      if (response && response.status() >= 400) throw new Error(`the page answered ${response.status()}`);
-      await page.waitForTimeout(settleMs);
-    };
-
-    await load();
-    if (pass === "accept-all") {
-      const endpoint = await page.evaluate(() => {
-        const crumb = /** @type {{ crumbConfig?: { endpoint?: string }, crumb?: { acceptAll?: unknown } }} */ (
-          /** @type {unknown} */ (window)
-        );
-        return typeof crumb.crumb?.acceptAll === "function" ? (crumb.crumbConfig?.endpoint ?? "") : null;
-      });
-      if (endpoint === null) throw new Error("crumb is not running on this page, so there is nothing to accept");
-      if (endpoint) await context.route((target) => `${target.origin}${target.pathname}` === endpoint, (route) => route.abort());
-      await page.evaluate(() => /** @type {{ crumb: { acceptAll(): void } }} */ (/** @type {unknown} */ (window)).crumb.acceptAll());
-      await load();
+      const response = await page.goto(url, { waitUntil: 'load', timeout: 30_000 })
+      if (response && response.status() >= 400)
+        throw new Error(`the page answered ${response.status()}`)
+      await page.waitForTimeout(settleMs)
     }
 
-    const settledAt = Date.now() / 1000;
+    await load()
+    if (pass === 'accept-all') {
+      const endpoint = await page.evaluate(() => {
+        const crumb =
+          /** @type {{ crumbConfig?: { endpoint?: string }, crumb?: { acceptAll?: unknown } }} */ (
+            /** @type {unknown} */ (window)
+          )
+        return typeof crumb.crumb?.acceptAll === 'function'
+          ? (crumb.crumbConfig?.endpoint ?? '')
+          : null
+      })
+      if (endpoint === null)
+        throw new Error('crumb is not running on this page, so there is nothing to accept')
+      if (endpoint)
+        await context.route(
+          (target) => `${target.origin}${target.pathname}` === endpoint,
+          (route) => route.abort()
+        )
+      await page.evaluate(
+        () =>
+          /** @type {{ crumb: { acceptAll(): void } }} */ (
+            /** @type {unknown} */ (window)
+          ).crumb.acceptAll()
+      )
+      await load()
+    }
+
+    const settledAt = Date.now() / 1000
     const cookies = (await context.cookies()).map((cookie) => ({
       name: cookie.name,
       domain: cookie.domain,
@@ -72,28 +88,32 @@ export async function scanPage(browser, { url, pass, settleMs }) {
       httpOnly: cookie.httpOnly,
       secure: cookie.secure,
       sameSite: cookie.sameSite,
-    }));
-    const storage = await page.evaluate(() =>
-      /** @type {const} */ (["local", "session"]).flatMap((type) => {
-        try {
-          const store = type === "local" ? localStorage : sessionStorage;
-          return Array.from({ length: store.length }, (_, i) => ({ type, key: store.key(i) ?? "" })).filter((item) => item.key !== "");
-        } catch {
-          return [];
-        }
-      }),
-    );
+    }))
+    const storage = await page.evaluate(
+      () =>
+        /** @type {const} */ (['local', 'session']).flatMap((type) => {
+          try {
+            const store = type === 'local' ? localStorage : sessionStorage
+            return Array.from({ length: store.length }, (_, i) => ({
+              type,
+              key: store.key(i) ?? '',
+            })).filter((item) => item.key !== '')
+          } catch {
+            return []
+          }
+        })
+    )
 
     /** @type {Map<string, { host: string, initiator: string | null }>} */
-    const requests = new Map();
+    const requests = new Map()
     for (const requestUrl of requested) {
-      const host = new URL(requestUrl).hostname;
-      const initiator = initiators.get(requestUrl) ?? null;
-      requests.set(`${host} ${initiator}`, { host, initiator });
+      const host = new URL(requestUrl).hostname
+      const initiator = initiators.get(requestUrl) ?? null
+      requests.set(`${host} ${initiator}`, { host, initiator })
     }
 
-    return { url, pass, cookies, storage, requests: [...requests.values()] };
+    return { url, pass, cookies, storage, requests: [...requests.values()] }
   } finally {
-    await context.close();
+    await context.close()
   }
 }

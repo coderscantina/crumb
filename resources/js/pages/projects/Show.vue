@@ -7,6 +7,7 @@ import PublishPanel from '~/components/projects/PublishPanel.vue'
 import ServicesEditor from '~/components/projects/ServicesEditor.vue'
 import TextsEditor from '~/components/projects/TextsEditor.vue'
 import ThemeEditor from '~/components/projects/ThemeEditor.vue'
+import ScansPanel from '~/components/scans/ScansPanel.vue'
 import { Skeleton } from '~/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { usePageMeta } from '~/composables/usePageMeta'
@@ -22,7 +23,7 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
-const TABS = ['overview', 'services', 'texts', 'theme', 'policy', 'settings'] as const
+const TABS = ['overview', 'services', 'scans', 'texts', 'theme', 'policy', 'settings'] as const
 type Tab = (typeof TABS)[number]
 
 const id = computed(() => String(route.params.id))
@@ -79,6 +80,10 @@ usePageMeta(() => ({
       </div>
       <ServicesEditor
         v-else-if="tab === 'services'"
+        :project="project.data.value"
+      />
+      <ScansPanel
+        v-else-if="tab === 'scans'"
         :project="project.data.value"
       />
       <TextsEditor

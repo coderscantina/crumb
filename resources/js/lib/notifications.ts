@@ -21,6 +21,11 @@ export const notificationPresentation: Record<string, NotificationPresentation> 
     tone: 'alert',
     to: { name: 'account-security' },
   },
+  'scans.violations': {
+    icon: 'lucide:cookie',
+    tone: 'alert',
+    to: { name: 'projects' },
+  },
   'people.invite_accepted': {
     icon: 'lucide:user-round-check',
     tone: 'default',
