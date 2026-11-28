@@ -15,7 +15,7 @@ A record holds the consent ID, project, config version, choices, mode, region, G
 
 `(project_id, config_version)` joins `publications`, whose row holds the config and locale files that visitor was shown.
 
-Behind a proxy or CDN, `TRUSTED_PROXIES` must name it, or every record holds the proxy's network. See the known gap below.
+Behind a proxy or CDN, `TRUSTED_PROXIES` must name it (addresses or CIDRs, comma separated), or every record holds the proxy's network. It is read through `config/trustedproxy.php`, so it survives `php artisan config:cache`. Hosted crumb names the VPC, where the load balancer sits ([hosted](hosted.md)).
 
 ## Region lookup
 
@@ -47,7 +47,3 @@ Each team keeps records 36 months unless an owner or admin sets 1 to 120 months 
 - `tests/Feature/Consent/`: the endpoint over HTTP, the schema agreement, the region lookup against a small database written by `tests/Support/TinyMmdb.php`, the download with faked responses, the purge under a controlled clock, lookup, stats, retention, exports and the cross-team and cross-client cases. All in `bin/gate`.
 - `bun tests/e2e/consent.ts [--screenshots]` after `bun run build`: a published project on the fixture shop in Chromium, the records the real runtime's beacons create, the lookup, the stats and both exports in the admin.
 - `bun tests/load/consent.ts --endpoint <url>/api/consent --keys <key,…> --rate 50 --seconds 60` (or `--concurrency 16 --requests 5000`, or `--region`): a generated workload against a running install, with p50, p95 and p99.
-
-## Known gap
-
-`bootstrap/app.php` reads `TRUSTED_PROXIES` with `env()`. After `php artisan config:cache` the `.env` file is no longer read, so the value only takes effect when the web server passes it as a real environment variable (for PHP-FPM, `env[TRUSTED_PROXIES] = …` in the pool). Without it, records behind a proxy hold the proxy's network and the region lookup answers for the proxy.

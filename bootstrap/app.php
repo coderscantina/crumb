@@ -54,7 +54,8 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->trustHosts(at: fn () => [parse_url((string) config('app.url'), PHP_URL_HOST)], subdomains: false);
-        $middleware->trustProxies(at: env('TRUSTED_PROXIES'));
+        // TrustProxies reads its addresses from config/trustedproxy.php, so
+        // they survive config:cache.
 
         // Binds each session to the password hash it was created under, so
         // changing a password logs out every other browser holding a session.
