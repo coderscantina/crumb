@@ -9,8 +9,11 @@ import StatsPeriodPicker from '~/components/consent/StatsPeriodPicker.vue'
 import ActivityPanel from '~/components/dashboard/ActivityPanel.vue'
 import AttentionPanel from '~/components/dashboard/AttentionPanel.vue'
 import ProjectConsentTable from '~/components/dashboard/ProjectConsentTable.vue'
+import ClientWelcome from '~/components/onboarding/ClientWelcome.vue'
+import TeamStart from '~/components/onboarding/TeamStart.vue'
 import { useAuth } from '~/composables/useAuth'
 import { useConsentStats, useStatsFormat } from '~/composables/useConsentStats'
+import { useOnboarding } from '~/composables/useOnboarding'
 import { usePageMeta } from '~/composables/usePageMeta'
 import { hasAbilityRequirement } from '~/lib/access-control'
 import { optInRate, rejectRate } from '~/lib/consent-stats'
@@ -23,6 +26,10 @@ import { useI18n } from '~/plugins/i18n'
  * agency, their own client's for a client's person. The period at the top
  * right applies to every figure, and every figure links to where it is acted
  * on: a project's statistics, its scans, its publish panel, the records.
+ *
+ * A team without a recorded choice gets the guided start instead of a page
+ * of zeros, and a client's person their welcome and the publishes that wait
+ * for them.
  */
 const { t } = useI18n()
 const auth = useAuth()
@@ -33,6 +40,10 @@ usePageMeta(() => ({ title: t('nav.dashboard') }))
 /** A client's person sees their client; the agency sees every client. */
 const clientId = computed(() => auth.me.value?.client?.id)
 const seesConsent = computed(() => hasAbilityRequirement(auth.me.value, 'consent.view'))
+
+const onboarding = useOnboarding()
+/** Figures say something once a choice is in, or once the guide was put away. */
+const showStats = computed(() => seesConsent.value && !onboarding.guiding.value)
 
 const { days, stats } = useConsentStats(() => ({
   projectId: null,
@@ -75,13 +86,30 @@ const details = computed(() => {
 </script>
 
 <template>
-  <div class="grid gap-3">
-    <PageActions v-if="seesConsent">
+  <div
+    v-if="!onboarding.pending.value"
+    class="grid gap-3"
+  >
+    <PageActions v-if="showStats">
       <StatsFreshness :stats="stats" />
       <StatsPeriodPicker />
     </PageActions>
 
-    <template v-if="seesConsent">
+    <TeamStart
+      v-if="onboarding.guiding.value && onboarding.status.value"
+      :status="onboarding.status.value"
+      @dismiss="onboarding.dismiss()"
+    />
+    <ClientWelcome
+      v-else-if="auth.me.value?.client"
+      :client="auth.me.value.client"
+      :team="auth.me.value.team?.name ?? ''"
+      :name="auth.me.value.user.name"
+      :greeting="!onboarding.welcomed.value"
+      @dismiss="onboarding.welcome()"
+    />
+
+    <template v-if="showStats">
       <ConsentTiles
         :stats="stats"
         :details="details"
@@ -107,8 +135,9 @@ const details = computed(() => {
       />
     </template>
 
+    <!-- Before the first project there is nothing to attend to and nothing that happened. -->
     <div
-      v-else
+      v-else-if="!onboarding.guiding.value || (onboarding.status.value?.projects ?? 0) > 0"
       class="grid gap-3 lg:grid-cols-2"
     >
       <AttentionPanel :client-id="clientId" />

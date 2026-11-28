@@ -194,26 +194,6 @@
       "optIn": "Opt-in",
       "reject": "Alles abgelehnt",
       "none": "Kein Projekt hat Entscheidungen in diesem Zeitraum."
-    },
-    "title": "Hallo, {name}.",
-    "subtitle": "Diese Seite darfst du ersetzen. Hier ist der Anfang.",
-    "empty": "Hier ist noch nichts. Starte mit `php artisan make:feature` dein erstes Feature.",
-    "connection": "Echtzeit-Verbindung: {state}",
-    "steps": {
-      "feature": {
-        "title": "Feature anlegen",
-        "body": "php artisan make:feature Post erzeugt den Ordner, eine List-Query und eine Seite mit echten Zeilen.",
-        "action": "Befehl kopieren",
-        "copied": "Kopiert"
-      },
-      "docs": {
-        "title": "Verträge lesen",
-        "body": "docs/architecture erklärt die reaktive Datenschicht, docs/app-shell diese Shell."
-      },
-      "palette": {
-        "title": "Überallhin springen",
-        "body": "Die Befehlspalette erreicht jede Seite, die du öffnen darfst, und das Erscheinungsbild."
-      }
     }
   },
   "stats": {
@@ -1824,6 +1804,57 @@
       "title": "Name",
       "description": "Erscheint in der Teamauswahl und in Einladungen.",
       "label": "Teamname"
+    }
+  },
+  "onboarding": {
+    "title": "Bring dein erstes Banner live",
+    "description": "Fünf Schritte vom leeren Team zur ersten erfassten Entscheidung. Jeder hakt sich selbst ab.",
+    "progress": "{done} von {total} erledigt",
+    "done": "Erledigt",
+    "dismiss": "Anleitung ausblenden",
+    "steps": {
+      "client": {
+        "title": "Kunde hinzufügen",
+        "body": "Ein Kunde ist, für wen das Banner gedacht ist. Seine Leute können später eingeladen werden, um es zu sehen, freizugeben oder zu bearbeiten.",
+        "ask": "Bitte einen Inhaber oder Admin dieses Teams, den ersten Kunden anzulegen."
+      },
+      "project": {
+        "title": "Projekt anlegen",
+        "body": "Ein Projekt ist ein Banner auf einer oder mehreren Domains. Es startet überall mit Opt-in und den mitgelieferten Texten."
+      },
+      "publish": {
+        "title": "Banner veröffentlichen",
+        "body": "Trage den Link zur Datenschutzerklärung der Site ein, füge ihre Dienste hinzu und veröffentliche dann. Vorher erreicht nichts die Site.",
+        "action": "Projekt öffnen"
+      },
+      "snippet": {
+        "title": "Snippet in die Site einbauen",
+        "body": "Setze dieses Tag an den Anfang des <head>, vor die Skripte, die es steuert. Lass crumb danach suchen.",
+        "action": "Site prüfen"
+      },
+      "consent": {
+        "title": "Die erste Entscheidung sehen",
+        "body": "Öffne die Site und beantworte das Banner. Die Entscheidung wird hier innerhalb von fünf Minuten gezählt.",
+        "waiting": "Warte auf die erste Entscheidung"
+      }
+    },
+    "snippet": {
+      "copied": "Snippet kopiert.",
+      "missing": "Noch nicht gefunden auf {domains}.",
+      "checkFailed": "Die Site konnte nicht geprüft werden: {error}"
+    },
+    "client": {
+      "title": "Willkommen, {name}",
+      "intro": "{team} betreibt hier die Cookie-Banner von {client}.",
+      "rights": {
+        "read-only": "Du siehst jedes Banner, was live ist, die Scans und die Einwilligungsnachweise.",
+        "approve": "Nichts von euch geht live, bevor jemand von euch es freigibt. Was auf dich wartet, steht hier.",
+        "edit": "Du kannst eure Banner selbst ändern und veröffentlichen."
+      },
+      "dismiss": "Verstanden",
+      "waiting": "{count} Veröffentlichung wartet auf deine Freigabe | {count} Veröffentlichungen warten auf deine Freigabe",
+      "since": "angefragt {time}",
+      "review": "Prüfen"
     }
   }
 }

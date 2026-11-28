@@ -194,26 +194,6 @@
       "optIn": "Opt-in",
       "reject": "Rejected all",
       "none": "No project has choices in this period."
-    },
-    "title": "Hello, {name}.",
-    "subtitle": "This page is yours to replace. Here is where to start.",
-    "empty": "Nothing here yet. Run `php artisan make:feature` to add your first feature.",
-    "connection": "Realtime connection: {state}",
-    "steps": {
-      "feature": {
-        "title": "Add a feature",
-        "body": "php artisan make:feature Post scaffolds the folder, a list query and a page that renders real rows.",
-        "action": "Copy command",
-        "copied": "Copied"
-      },
-      "docs": {
-        "title": "Read the contract",
-        "body": "docs/architecture explains the reactive data layer, docs/app-shell explains this shell."
-      },
-      "palette": {
-        "title": "Go anywhere",
-        "body": "The command palette reaches every page you may open, and the theme switch."
-      }
     }
   },
   "stats": {
@@ -1824,6 +1804,57 @@
       "title": "Name",
       "description": "Shown in the team switcher and in invites.",
       "label": "Team name"
+    }
+  },
+  "onboarding": {
+    "title": "Get your first banner live",
+    "description": "Five steps from an empty team to the first recorded choice. Each one ticks itself off.",
+    "progress": "{done} of {total} done",
+    "done": "Done",
+    "dismiss": "Hide this guide",
+    "steps": {
+      "client": {
+        "title": "Add a client",
+        "body": "A client is who the banner is for. Their people can be invited later to see, approve or edit it.",
+        "ask": "Ask an owner or admin of this team to add the first client."
+      },
+      "project": {
+        "title": "Create a project",
+        "body": "A project is one banner on one or more domains. It starts opt-in everywhere, with the shipped texts."
+      },
+      "publish": {
+        "title": "Publish the banner",
+        "body": "Set the link to the site's privacy policy, add the services the site uses, then publish. Nothing reaches the site before that.",
+        "action": "Open the project"
+      },
+      "snippet": {
+        "title": "Add the snippet to the site",
+        "body": "Put this tag first in the page's <head>, before the scripts it controls. Then let crumb look for it.",
+        "action": "Check the site"
+      },
+      "consent": {
+        "title": "See the first choice come in",
+        "body": "Open the site and answer the banner. The choice is counted here within five minutes.",
+        "waiting": "Waiting for the first choice"
+      }
+    },
+    "snippet": {
+      "copied": "Snippet copied.",
+      "missing": "Not found yet on {domains}.",
+      "checkFailed": "The site could not be checked: {error}"
+    },
+    "client": {
+      "title": "Welcome, {name}",
+      "intro": "{team} runs the cookie banners of {client} here.",
+      "rights": {
+        "read-only": "You can see each banner, what is live, its scans and the consent records.",
+        "approve": "Nothing of yours goes live until one of you approves it. What waits for you is listed here.",
+        "edit": "You can change and publish your banners yourself."
+      },
+      "dismiss": "Got it",
+      "waiting": "{count} publish waits for your approval | {count} publishes wait for your approval",
+      "since": "asked {time}",
+      "review": "Review"
     }
   }
 }
