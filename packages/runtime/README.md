@@ -70,7 +70,7 @@ On projects whose config has `tcf` ([consent model](../../docs/contracts/consent
 
 ## Theming
 
-Tokens become custom properties on the banner root (`--crumb-background`, `--crumb-text`, `--crumb-primary`, `--crumb-secondary`, `--crumb-border`, `--crumb-font`, `--crumb-radius`, `--crumb-spacing`, `--crumb-shadow`). Without colour tokens the banner follows the visitor's colour scheme; a project that sets any colour gets exactly its palette. Unset colours derive from background and text.
+Tokens become custom properties on the banner root (`--crumb-background`, `--crumb-text`, `--crumb-primary`, `--crumb-secondary`, `--crumb-border`, `--crumb-font`, `--crumb-radius`, `--crumb-spacing`, `--crumb-shadow`). Without colour tokens the banner follows the visitor's colour scheme; a project that sets any colour gets exactly its palette, unless it also sets `dark` colours, which apply over the light ones in dark mode (a media query in the same first layer). Unset colours derive from background and text. `buttons: "outline"` puts `data-buttons="outline"` on the root; guard.css then draws both main buttons with the primary colour as label and border on the background, and click-to-load placeholders follow.
 
 The banner renders in an open shadow root, so site CSS does not reach it and `theme.css` applies only inside it.
 

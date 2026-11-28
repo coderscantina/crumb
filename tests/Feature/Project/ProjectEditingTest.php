@@ -143,6 +143,25 @@ final class ProjectEditingTest extends TestCase
     }
 
     #[Test]
+    public function a_theme_keeps_its_button_style_and_dark_colours_within_the_guardrails(): void
+    {
+        $project = $this->projectFor(ClientRights::ReadOnly);
+        $theme = fn (array $tokens): array => ['id' => $project->id, 'version' => $project->fresh()?->version, 'layout' => 'box', 'position' => 'bottom-right', 'tokens' => $tokens];
+
+        $this->mutate('projects.updateTheme', $theme(['buttons' => 'ghost']))->assertJsonValidationErrors('tokens.buttons');
+        // The light teal on the dark default background passes; the light one there would not (2.6:1).
+        $this->mutate('projects.updateTheme', $theme(['primary' => '#0f6b5c', 'dark' => ['primary' => '#0f6b5c']]))->assertJsonValidationErrors('tokens.dark.primary');
+        // A white light background stays in dark mode under the dark default text.
+        $this->mutate('projects.updateTheme', $theme(['background' => '#ffffff', 'dark' => ['primary' => '#63c7b2']]))->assertJsonValidationErrors('tokens.dark.text');
+
+        $this->mutate('projects.updateTheme', $theme(['buttons' => 'outline', 'primary' => '#0f6b5c', 'dark' => ['primary' => '#63c7b2', 'text' => null]]))
+            ->assertOk()
+            ->assertJsonPath('result.tokens.dark.primary', '#63c7b2');
+
+        $this->assertEquals(['buttons' => 'outline', 'primary' => '#0f6b5c', 'dark' => ['primary' => '#63c7b2']], $project->fresh()?->theme['tokens']);
+    }
+
+    #[Test]
     public function custom_css_may_call_no_function_that_loads_a_resource(): void
     {
         $project = $this->projectFor(ClientRights::ReadOnly);

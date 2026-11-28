@@ -1,7 +1,8 @@
 /**
  * Screenshots every banner layout, the settings layer, the opt-out notice and a click-to-load placeholder,
  * in light and dark, at 360 and 1280 px wide, into evidence/m03/. With `--tcf`, the TCF layers on the TCF
- * fixture instead, into evidence/m07/.
+ * fixture instead, into evidence/m07/. With `--presets`, the theme editor's three looks in every layout, into
+ * evidence/release/presets/.
  */
 import { mkdir } from "node:fs/promises";
 import { chromium, type Page } from "playwright";
@@ -9,7 +10,8 @@ import type { Config } from "../src/contract.ts";
 import { serve } from "../test/browser/harness.ts";
 
 const tcf = process.argv.includes("--tcf");
-const out = new URL(`../../../evidence/${tcf ? "m07" : "m03"}/`, import.meta.url).pathname;
+const presets = process.argv.includes("--presets");
+const out = new URL(`../../../evidence/${tcf ? "m07" : presets ? "release/presets" : "m03"}/`, import.meta.url).pathname;
 const widths = { 360: 740, 1280: 800 } as const;
 type Theme = Config["theme"];
 
@@ -48,7 +50,23 @@ const bannerShots: Shot[] = [
   { name: "opt-out-notice", url: "http://blog.localhost/", region: "US-CA" },
   { name: "placeholder", url: "http://blog.localhost/post", act: (page) => page.evaluate(() => (window as unknown as { crumb: { rejectAll(): void } }).crumb.rejectAll()) },
 ];
-const shots = tcf ? tcfShots : bannerShots;
+/** The tokens of each preset, as resources/js/components/projects/ThemeEditor.vue sets them. */
+const looks: Record<string, Theme["tokens"]> = {
+  ink: {},
+  outline: { buttons: "outline" },
+  accent: { primary: "#0f6b5c", dark: { primary: "#63c7b2" } },
+};
+const presetShots: Shot[] = Object.entries(looks).flatMap(([look, tokens]) =>
+  (
+    [
+      ["bar", "bottom"],
+      ["box", "bottom-right"],
+      ["modal", "center"],
+      ["inline", "center"],
+    ] as const
+  ).map(([layout, position]) => ({ name: `${look}-${layout}`, url: "http://shop.localhost/", theme: { layout, position, tokens } })),
+);
+const shots = tcf ? tcfShots : presets ? presetShots : bannerShots;
 
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch();
@@ -56,7 +74,7 @@ try {
   for (const shot of shots) {
     const server = await serve({
       region: shot.region,
-      edit: (config) => (shot.theme ? { ...config, theme: { ...config.theme, ...shot.theme, tokens: {} } } : config),
+      edit: (config) => (shot.theme ? { ...config, theme: { ...config.theme, tokens: {}, ...shot.theme } } : config),
     });
     try {
       for (const [width, height] of Object.entries(widths)) {

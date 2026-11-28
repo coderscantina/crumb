@@ -23,7 +23,7 @@ final class Theme
 
     public const array COLORS = ['background', 'text', 'primary', 'secondary', 'border'];
 
-    public const array TOKENS = ['background', 'text', 'primary', 'secondary', 'border', 'font', 'radius', 'spacing', 'shadow'];
+    public const array TOKENS = ['background', 'text', 'primary', 'secondary', 'border', 'font', 'radius', 'spacing', 'shadow', 'buttons', 'dark'];
 
     public const float MIN_CONTRAST = 4.5;
 
@@ -48,61 +48,64 @@ final class Theme
 
     private const string DEFAULT_TEXT = '#17171a';
 
+    /** The runtime's dark defaults, which a project with dark colours keeps. */
+    private const string DARK_BACKGROUND = '#1b1b1f';
+
+    private const string DARK_TEXT = '#f2f2f4';
+
     /**
-     * The tokens that are set, without empty ones.
+     * The tokens that are set, without empty ones. `dark` only when it holds a
+     * colour, its keys sorted.
      *
-     * @param  array{tokens?: array<string, string|null>}  $theme
-     * @return array<string, string>
+     * @param  array{tokens?: array<string, mixed>}  $theme
+     * @return array<string, string|array<string, string>>
      */
     public static function tokens(array $theme): array
     {
-        return array_filter($theme['tokens'] ?? [], fn (?string $value): bool => $value !== null && $value !== '');
+        $set = fn (array $values): array => array_filter($values, fn (mixed $value): bool => is_string($value) && $value !== '');
+        $tokens = $theme['tokens'] ?? [];
+        $dark = $set(is_array($tokens['dark'] ?? null) ? $tokens['dark'] : []);
+        ksort($dark);
+
+        return [...$set($tokens), ...($dark === [] ? [] : ['dark' => $dark])];
     }
 
     /**
      * What breaks the guardrails, by field, as translation keys with their
      * replacements. Empty when the theme may be saved.
      *
-     * @param  array{layout: string, position: string, tokens: array<string, string>, css: string}  $theme
+     * @param  array{layout: string, position: string, tokens: array<string, string|array<string, string>>, css: string}  $theme
      * @return array<string, string>
      */
     public static function violations(array $theme): array
     {
         $errors = [];
         $tokens = self::tokens($theme);
+        /** @var array<string, string> $light */
+        $light = array_intersect_key($tokens, array_flip(self::COLORS));
+        /** @var array<string, string> $dark */
+        $dark = $tokens['dark'] ?? [];
 
         if (! in_array($theme['position'], self::POSITIONS[$theme['layout']] ?? [], true)) {
             $errors['position'] = __('projects.theme.position');
         }
 
-        foreach (['background', 'text', 'primary', 'secondary'] as $name) {
-            if (isset($tokens[$name]) && ! self::opaque($tokens[$name])) {
-                $errors["tokens.{$name}"] = __('projects.theme.opaque');
+        foreach (['tokens' => $light, 'tokens.dark' => $dark] as $prefix => $colors) {
+            foreach (['background', 'text', 'primary', 'secondary'] as $name) {
+                if (isset($colors[$name]) && ! self::opaque($colors[$name])) {
+                    $errors["{$prefix}.{$name}"] = __('projects.theme.opaque');
+                }
             }
         }
 
         // Without colour tokens the banner uses the runtime's own palette,
         // light or dark with the visitor's system, which passes both ways.
-        if ($errors === [] && array_intersect_key($tokens, array_flip(self::COLORS)) !== []) {
-            $background = $tokens['background'] ?? self::DEFAULT_BACKGROUND;
-            $text = $tokens['text'] ?? self::DEFAULT_TEXT;
-            $pairs = [
-                // Body text is drawn in a muted mix of text and background,
-                // which is the weaker of the two; the Settings link in the
-                // secondary colour.
-                'text' => [self::mix($text, $background, 0.8), $background],
-                'secondary' => [$tokens['secondary'] ?? self::mix($text, $background, 0.82), $background],
-                // Both main buttons: background-coloured labels on primary.
-                'primary' => [$tokens['primary'] ?? $text, $background],
-            ];
-
-            foreach ($pairs as $field => [$foreground, $behind]) {
-                $ratio = self::contrast($foreground, $behind);
-
-                if ($ratio < self::MIN_CONTRAST) {
-                    $errors["tokens.{$field}"] = __('projects.theme.contrast', ['ratio' => number_format($ratio, 1)]);
-                }
-            }
+        // Dark colours apply over the light ones and the dark defaults.
+        if ($errors === [] && $light !== []) {
+            $errors = self::contrastErrors('tokens', $light, self::DEFAULT_BACKGROUND, self::DEFAULT_TEXT);
+        }
+        if ($errors === [] && $dark !== []) {
+            $errors = self::contrastErrors('tokens.dark', [...$light, ...$dark], self::DARK_BACKGROUND, self::DARK_TEXT);
         }
 
         $css = strtolower($theme['css']);
@@ -122,6 +125,39 @@ final class Theme
 
         if (! isset($errors['css']) && preg_match('/@keyframes|animation|transition/', $css) === 1) {
             $errors['css'] = __('projects.theme.cssMotion');
+        }
+
+        return $errors;
+    }
+
+    /**
+     * Every colour pair the banner draws text with that falls below 4.5:1.
+     *
+     * @param  array<string, string>  $colors
+     * @return array<string, string>
+     */
+    private static function contrastErrors(string $prefix, array $colors, string $defaultBackground, string $defaultText): array
+    {
+        $background = $colors['background'] ?? $defaultBackground;
+        $text = $colors['text'] ?? $defaultText;
+        $pairs = [
+            // Body text is drawn in a muted mix of text and background,
+            // which is the weaker of the two; the Settings link in the
+            // secondary colour.
+            'text' => [self::mix($text, $background, 0.8), $background],
+            'secondary' => [$colors['secondary'] ?? self::mix($text, $background, 0.82), $background],
+            // Both main buttons: background-coloured labels on primary, or,
+            // outlined, primary labels and borders on the background.
+            'primary' => [$colors['primary'] ?? $text, $background],
+        ];
+        $errors = [];
+
+        foreach ($pairs as $field => [$foreground, $behind]) {
+            $ratio = self::contrast($foreground, $behind);
+
+            if ($ratio < self::MIN_CONTRAST) {
+                $errors["{$prefix}.{$field}"] = __('projects.theme.contrast', ['ratio' => number_format($ratio, 1)]);
+            }
         }
 
         return $errors;

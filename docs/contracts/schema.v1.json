@@ -412,6 +412,36 @@
             "pattern": "url\\("
           },
           "description": "A box-shadow value. Never loads a resource."
+        },
+        "buttons": {
+          "type": "string",
+          "enum": ["filled", "outline"],
+          "description": "How Reject all and Accept all are drawn: filled in the primary colour, or outlined in it on the background. Missing: filled."
+        },
+        "dark": {
+          "$ref": "#/$defs/ThemeColors",
+          "description": "Colours for visitors in dark mode, over the light ones. With it, the banner follows the visitor's colour scheme even when colours are set; without it, a project that sets any colour gets exactly that palette in both."
+        }
+      }
+    },
+    "ThemeColors": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "background": {
+          "$ref": "#/$defs/Color"
+        },
+        "text": {
+          "$ref": "#/$defs/Color"
+        },
+        "primary": {
+          "$ref": "#/$defs/Color"
+        },
+        "secondary": {
+          "$ref": "#/$defs/Color"
+        },
+        "border": {
+          "$ref": "#/$defs/Color"
         }
       }
     },

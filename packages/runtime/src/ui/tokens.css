@@ -1,6 +1,7 @@
 /* Default theme tokens. A project's tokens are set inline on the root and win over these.
    Every colour derives from background and text, so a project that sets only those two still gets a coherent palette.
-   A project that sets any colour gets exactly its palette: data-palette="fixed" turns the dark defaults off. */
+   A project that sets any colour and no dark colours gets exactly its palette: data-palette="fixed" turns the dark
+   defaults off. A project's dark colours apply over these dark defaults. */
 :host {
   --crumb-background: #ffffff;
   --crumb-text: #17171a;

@@ -202,6 +202,21 @@ export interface ThemeTokens {
    * A box-shadow value. Never loads a resource.
    */
   shadow?: string;
+  /**
+   * How Reject all and Accept all are drawn: filled in the primary colour, or outlined in it on the background. Missing: filled.
+   */
+  buttons?: "filled" | "outline";
+  dark?: ThemeColors;
+}
+/**
+ * Colours for visitors in dark mode, over the light ones. With it, the banner follows the visitor's colour scheme even when colours are set; without it, a project that sets any colour gets exactly that palette in both.
+ */
+export interface ThemeColors {
+  background?: Color;
+  text?: Color;
+  primary?: Color;
+  secondary?: Color;
+  border?: Color;
 }
 /**
  * The installation's CMP and the project's vendor selection. Inlined into every page view of a TCF project, so it holds only what the loader and the __tcfapi ping need; texts and vendor declarations are in LocaleFile.tcf.
@@ -225,6 +240,13 @@ export interface TcfConfig {
    */
   vendors: number[];
   publisherCountryCode: string;
+}
+export interface ThemeColors1 {
+  background?: Color;
+  text?: Color;
+  primary?: Color;
+  secondary?: Color;
+  border?: Color;
 }
 /**
  * Sent by the runtime with navigator.sendBeacon after each choice. No cookies, no auth. The server adds the timestamp, the truncated IP and the browser family.

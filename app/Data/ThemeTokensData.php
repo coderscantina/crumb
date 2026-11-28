@@ -4,14 +4,19 @@ declare(strict_types=1);
 
 namespace App\Data;
 
+use App\Support\Theme;
+use Spatie\LaravelData\Attributes\Validation\In;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Regex;
 use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * `$defs/ThemeTokens`: overrides of the banner's default look. A token left
  * null keeps the default. Patterns as in the schema; colours lowercase hex.
+ * `buttons` draws Reject all and Accept all filled or outlined, `dark` holds
+ * the colours for visitors in dark mode.
  */
 #[TypeScript]
 final class ThemeTokensData extends Data
@@ -35,6 +40,9 @@ final class ThemeTokensData extends Data
         public ?string $spacing = null,
         #[Max(200), Regex('/^(?!.*url\()[a-z0-9 ,.#()%-]*$/')]
         public ?string $shadow = null,
+        #[In(['filled', 'outline']), LiteralTypeScriptType("'filled' | 'outline' | null")]
+        public ?string $buttons = null,
+        public ?ThemeColorsData $dark = null,
     ) {}
 
     public const string COLOR = '/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/';
@@ -42,10 +50,10 @@ final class ThemeTokensData extends Data
     public const string LENGTH = '/^(0|\d+(\.\d+)?(px|rem|em))$/';
 
     /**
-     * @return array<string, string> the tokens that are set
+     * @return array<string, string|array<string, string>> the tokens that are set
      */
     public function set(): array
     {
-        return array_filter($this->toArray(), fn (mixed $value): bool => is_string($value) && $value !== '');
+        return Theme::tokens(['tokens' => $this->toArray()]);
     }
 }
