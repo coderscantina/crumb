@@ -17,6 +17,7 @@ use App\Http\Controllers\Account\SessionController;
 use App\Http\Controllers\Account\UserController;
 use App\Http\Controllers\Ai\AiStreamController;
 use App\Http\Controllers\Records\AttachmentController;
+use App\Http\Controllers\Teams\SwitchTeamController;
 use Illuminate\Support\Facades\Route;
 
 // The REST remainder. Every authenticated group carries `app.access`, so a
@@ -107,6 +108,7 @@ Route::prefix('api')->name('api.')->middleware('web')->group(function (): void {
         Route::delete('attachments/{attachment}', [AttachmentController::class, 'destroy'])->name('attachments.destroy');
 
         // make:endpoint adds routes here, inside the authenticated group.
+        Route::post('teams/switch', SwitchTeamController::class)->name('teams.switch');
         // kit:api
     });
 
@@ -117,8 +119,9 @@ Route::prefix('api')->name('api.')->middleware('web')->group(function (): void {
         ->name('account.email.confirm');
 
     // Token-gated invite pages: reachable without a session because the
-    // invitee usually has none yet.
-    Route::prefix('invites/{invite}')->name('invites.public.')->middleware('throttle:public')->group(function (): void {
+    // invitee usually has none yet, and bound across teams because the
+    // invitee is not in the invite's team yet (AppServiceProvider).
+    Route::prefix('invites/{publicInvite}')->name('invites.public.')->middleware('throttle:public')->group(function (): void {
         Route::get('/', [InviteController::class, 'show'])->name('show');
         Route::post('accept', [InviteController::class, 'accept'])->name('accept');
         Route::post('decline', [InviteController::class, 'decline'])->name('decline');

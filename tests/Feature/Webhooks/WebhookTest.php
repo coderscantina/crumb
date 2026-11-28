@@ -36,6 +36,14 @@ final class WebhookTest extends TestCase
 
     private const string URL = 'https://93.184.215.14/hooks';
 
+    /** Endpoints and the record changes they hear about belong to a team. */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->createAndActAs(role: 'admin');
+    }
+
     #[Test]
     public function a_record_change_queues_one_delivery_per_listening_endpoint(): void
     {

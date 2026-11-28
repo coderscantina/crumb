@@ -10,7 +10,10 @@ vi.mock('~/lib/reactive', async () => ({
 }))
 
 vi.mock('~/composables/useAuth', () => ({
-  useAuth: () => ({ user: ref({ id: 'me', name: 'Me' }) }),
+  useAuth: () => ({
+    user: ref({ id: 'me', name: 'Me' }),
+    me: ref({ team: { id: 't1', name: 'Team' } }),
+  }),
 }))
 
 const { provideFieldPresence } = await import('~/composables/useFieldPresence')

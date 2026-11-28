@@ -7,6 +7,7 @@ namespace App\Policies;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\Auth\AuthorizationService;
+use App\Support\CurrentTeam;
 
 /**
  * Real per-model logic, so this does not extend ResourcePolicy: role changes
@@ -23,10 +24,16 @@ class UserPolicy
         return $this->authorization->can($user, 'users.view');
     }
 
-    /** Someone's history is visible to whoever may see the people list, and to them. */
+    /**
+     * Someone's history is visible to them, and to whoever may see the
+     * people list of a team they are in.
+     */
     public function view(User $user, User $target): bool
     {
-        return $user->id === $target->id || $this->viewAny($user);
+        $team = app(CurrentTeam::class)->id();
+
+        return $user->id === $target->id
+            || ($this->viewAny($user) && $team !== null && $target->isMemberOf($team));
     }
 
     public function changeRole(User $user, User $target): bool

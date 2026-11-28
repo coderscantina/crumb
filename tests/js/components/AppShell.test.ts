@@ -46,6 +46,8 @@ const root: App.Data.MeData = {
     pendingEmail: null,
   },
   abilities: [],
+  team: { id: 'team', name: 'Team' },
+  teams: [{ id: 'team', name: 'Team' }],
 }
 
 const mountShell = async () => {

@@ -18,6 +18,9 @@ use Kit\Reactive\Runtime\Canonical;
  * Authorization is the part that is per user, so it stays on the subscription
  * (§4.4). Nothing here may be pushed to anyone whose `authorize()` has not
  * been re-checked against this result.
+ *
+ * The same question asked in two partitions (tenants) is two computations:
+ * the partition is part of the key and is restored around every recompute.
  */
 final class Computation
 {
@@ -37,17 +40,19 @@ final class Computation
         public array $tables = [],
         public array $deps = [],
         public ?LastRecompute $lastRecompute = null,
+        public readonly ?string $partition = null,
     ) {}
 
     /**
-     * The identity of a computation: its query name and its canonical args.
-     * Canonical, so `{a: 1, b: 2}` and `{b: 2, a: 1}` are one computation.
+     * The identity of a computation: its partition, its query name and its
+     * canonical args. Canonical, so `{a: 1, b: 2}` and `{b: 2, a: 1}` are one
+     * computation.
      *
      * @param  array<string, mixed>  $args
      */
-    public static function keyFor(string $query, array $args): string
+    public static function keyFor(string $query, array $args, ?string $partition = null): string
     {
-        return hash('xxh3', $query.'|'.Canonical::encode($args));
+        return hash('xxh3', ($partition ?? '').'|'.$query.'|'.Canonical::encode($args));
     }
 
     /**
@@ -74,6 +79,7 @@ final class Computation
             'created_at' => (string) $this->createdAt,
             'tables' => json_encode($this->tables, JSON_THROW_ON_ERROR),
             'deps' => json_encode(array_map(fn (Dep $dep) => $dep->toArray(), $this->deps), JSON_THROW_ON_ERROR),
+            'partition' => $this->partition ?? '',
         ];
     }
 
@@ -100,6 +106,7 @@ final class Computation
             tables: $tables,
             deps: array_map(fn (array $dep) => Dep::fromArray($dep), $deps),
             lastRecompute: LastRecompute::fromHash($hash),
+            partition: ($hash['partition'] ?? '') === '' ? null : $hash['partition'],
         );
     }
 

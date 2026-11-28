@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Kit\Reactive\Contracts\Metrics;
+use Kit\Reactive\Contracts\Partition;
 use Kit\Reactive\Contracts\Registry;
 use Kit\Reactive\Http\Requests\MutateRequest;
 use Kit\Reactive\Http\Requests\SubscribeRequest;
@@ -33,6 +34,7 @@ final class ReactiveController
         private readonly QueryRunner $queries,
         private readonly MutationRunner $mutations,
         private readonly Subscriber $subscriber,
+        private readonly Partition $partition,
     ) {}
 
     public function subscribe(SubscribeRequest $request): JsonResponse
@@ -102,7 +104,7 @@ final class ReactiveController
         $args = $this->queries->validate($query, $this->args($request));
         $this->queries->authorize($query, $user, $args);
 
-        $computation = $this->registry->computation(Computation::keyFor($name, $args->toArray()));
+        $computation = $this->registry->computation(Computation::keyFor($name, $args->toArray(), $this->partition->current()));
 
         if ($computation !== null) {
             $this->metrics->increment('cached');

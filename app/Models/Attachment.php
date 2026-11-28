@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTeam;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -14,6 +15,7 @@ use Illuminate\Support\Carbon;
  * AttachmentStorage, which keeps the row and the file on the disk together.
  *
  * @property string $id
+ * @property string $team_id
  * @property string $attachable_type
  * @property string $attachable_id
  * @property string|null $uploaded_by
@@ -30,9 +32,11 @@ use Illuminate\Support\Carbon;
  * @property-read \Illuminate\Database\Eloquent\Model $attachable
  * @property-read User|null $uploader
  */
-#[Fillable(['uploaded_by', 'disk', 'path', 'name', 'mime_type', 'size', 'width', 'height', 'thumbnail_path'])]
+#[Fillable(['team_id', 'uploaded_by', 'disk', 'path', 'name', 'mime_type', 'size', 'width', 'height', 'thumbnail_path'])]
 class Attachment extends Model
 {
+    use BelongsToTeam;
+
     /** Raster formats a browser renders as a picture and nothing else. */
     public const array INLINE_IMAGES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 

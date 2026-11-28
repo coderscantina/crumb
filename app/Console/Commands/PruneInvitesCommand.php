@@ -18,6 +18,7 @@ class PruneInvitesCommand extends Command
         $cutoff = now()->subDays((int) $this->option('days'));
 
         $deleted = Invite::query()
+            ->withoutTeamScope()
             ->where(fn ($query) => $query
                 ->where('expires_at', '<', $cutoff)
                 ->orWhere('accepted_at', '<', $cutoff)

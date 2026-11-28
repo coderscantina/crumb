@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Models\Concerns\BelongsToTeam;
 use App\Models\User;
 use App\Services\Auth\AuthorizationService;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Base policy for resources whose abilities follow the standard
@@ -27,7 +29,7 @@ abstract class ResourcePolicy
 
     public function view(User $user, mixed $model): bool
     {
-        return $this->can($user, "{$this->resource}.view");
+        return $this->can($user, "{$this->resource}.view", $model);
     }
 
     public function create(User $user): bool
@@ -37,16 +39,25 @@ abstract class ResourcePolicy
 
     public function update(User $user, mixed $model): bool
     {
-        return $this->can($user, "{$this->resource}.manage");
+        return $this->can($user, "{$this->resource}.manage", $model);
     }
 
     public function delete(User $user, mixed $model): bool
     {
-        return $this->can($user, "{$this->resource}.manage");
+        return $this->can($user, "{$this->resource}.manage", $model);
     }
 
-    protected function can(User $user, string $ability): bool
+    /**
+     * A row of a team is checked against the user's role in that team, not
+     * the current one, so a row that reached a policy from elsewhere still
+     * gets the right answer.
+     */
+    protected function can(User $user, string $ability, mixed $model = null): bool
     {
-        return app(AuthorizationService::class)->can($user, $ability);
+        $team = $model instanceof Model && in_array(BelongsToTeam::class, class_uses_recursive($model), true)
+            ? (string) $model->getAttribute('team_id')
+            : null;
+
+        return app(AuthorizationService::class)->can($user, $ability, $team);
     }
 }

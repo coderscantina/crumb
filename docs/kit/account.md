@@ -7,7 +7,9 @@ read rarely, and a subscription would buy nothing.
 
 ## The people surface
 
-`/users` lists accounts and outstanding invitations as one table. The merge is
+`/users` lists the current team's members and its outstanding invitations as
+one table, each member with their role in this team. Removing someone takes
+them out of the team; their account and their other teams stay. The merge is
 a SQL union in `App\Services\Account\PeopleDirectory`, not two requests stitched
 together in the browser, because a page of a merged list has to be a page of the
 merged list. Paginating two sources separately and concatenating them gives a
@@ -15,7 +17,7 @@ page 2 that skips rows.
 
 The list is the reactive query `people.list` (`App\Queries\People\ListPeople`), so
 an account or invitation that changes anywhere reaches every open page over
-Reverb, and the page joins `presence.users` to show who else is looking. The
+Reverb, and the page joins `presence.<team>.users` to show who else is looking. The
 export stays REST. Args carry the viewer's id, and `authorize()` refuses any
 id but the caller's.
 
@@ -192,8 +194,8 @@ trade-off flips.
 `DELETE /api/account` behind `password.confirmed`. The
 UI adds a third gate: the address has to be typed out before the button works,
 so a stray click cannot get past it. Deleting cascades to sessions, the security
-trail and any pending address change, and `MembershipGuard` still refuses to
-remove the last owner.
+trail, its team memberships and any pending address change, and
+`MembershipGuard` refuses while the account is the last owner of any team.
 
 ## What is deliberately not here
 

@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Support;
 
+use App\Models\Membership;
 use App\Models\Role;
+use App\Models\Team;
 use App\Models\User;
 use App\Services\Auth\AuthorizationService;
+use App\Support\CurrentTeam;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -18,12 +21,14 @@ final class AuthorizationServiceTest extends TestCase
     use RefreshDatabase;
 
     #[Test]
-    public function it_answers_from_the_users_role(): void
+    public function it_answers_from_the_users_role_in_the_current_team(): void
     {
-        $this->seedRoles();
-        $member = User::factory()->create(['role_id' => Role::byKey('member')->id]);
-        $admin = User::factory()->create(['role_id' => Role::byKey('admin')->id]);
+        $member = User::factory()->create();
+        $admin = User::factory()->create();
+        $this->assignRole($member, 'member');
+        $this->assignRole($admin, 'admin');
         $service = app(AuthorizationService::class);
+        $this->actingAs($member);
 
         $this->assertTrue($service->can($member, 'app.access'));
         $this->assertFalse($service->can($member, 'users.manage'));
@@ -41,22 +46,36 @@ final class AuthorizationServiceTest extends TestCase
     }
 
     #[Test]
-    public function a_role_change_is_visible_after_invalidation(): void
+    public function a_role_in_one_team_grants_nothing_in_another(): void
     {
-        $this->seedRoles();
-        $user = User::factory()->create(['role_id' => Role::byKey('member')->id]);
+        $user = User::factory()->create();
+        $other = Team::factory()->create();
+        $this->assignRole($user, 'admin');
         $service = app(AuthorizationService::class);
 
-        $this->assertFalse($service->can($user, 'users.view'));
+        $this->assertTrue($service->can($user, 'users.manage', $this->team()));
+        $this->assertFalse($service->can($user, 'app.access', $other));
+        $this->assertFalse($service->can($user, 'app.access'), 'outside a request there is no current team');
+        $this->assertTrue(app(CurrentTeam::class)->run($this->team(), fn () => $service->can($user, 'users.manage')));
+        $this->assertFalse(app(CurrentTeam::class)->run($other, fn () => $service->can($user, 'app.access')));
+    }
 
-        $user->role_id = Role::byKey('admin')->id;
-        $user->save();
+    #[Test]
+    public function a_role_change_is_visible_after_invalidation(): void
+    {
+        $user = User::factory()->create();
+        $this->assignRole($user, 'member');
+        $service = app(AuthorizationService::class);
 
-        $this->assertFalse($service->can($user, 'users.view'), 'cached graph still answers');
+        $this->assertFalse($service->can($user, 'users.view', $this->team()));
+
+        Membership::query()->withoutTeamScope()->where('user_id', $user->id)->update(['role_id' => Role::byKey('admin')->id]);
+
+        $this->assertFalse($service->can($user, 'users.view', $this->team()), 'cached graph still answers');
 
         $service->invalidateUser($user);
 
-        $this->assertTrue($service->can($user, 'users.view'));
+        $this->assertTrue($service->can($user, 'users.view', $this->team()));
     }
 
     #[Test]

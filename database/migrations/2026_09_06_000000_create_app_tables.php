@@ -61,9 +61,11 @@ return new class extends Migration
         // A named list state: the search term, the filter chips, the sort and
         // the page size of one table, kept so the user can come back to it.
         // `scope` is the table's own key ("people"), so two lists never see
-        // each other's views.
+        // each other's views. Per team: a list in one team is not the list
+        // of the same name in another.
         Schema::create('saved_views', function (Blueprint $table) {
             $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
             $table->foreignUlid('user_id')->constrained('users')->cascadeOnDelete();
             $table->string('scope', 64);
             $table->string('name', 80);
@@ -71,8 +73,8 @@ return new class extends Migration
             $table->boolean('is_default')->default(false);
             $table->timestamps();
 
-            $table->unique(['user_id', 'scope', 'name']);
-            $table->index(['user_id', 'scope']);
+            $table->unique(['team_id', 'user_id', 'scope', 'name']);
+            $table->index(['team_id', 'user_id', 'scope']);
         });
 
         // The inbox. Laravel's own notifications table with the escalation
@@ -144,8 +146,13 @@ return new class extends Migration
         // transaction as the change so a rolled-back write leaves no entry.
         // `changes` maps a field to its before and after; a hidden or
         // encrypted field is listed as redacted, never with its values.
+        //
+        // `team_id` is the subject's team. An entry about something no team
+        // owns (a person's own account) carries the team it was made in, or
+        // none from a console command, and is then in nobody's history.
         Schema::create('audit_entries', function (Blueprint $table) {
             $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->nullable()->constrained('teams')->cascadeOnDelete();
             $table->ulidMorphs('subject');
             $table->string('event', 16);
             // Not foreign keys: the trail outlives the people in it, and the
@@ -164,6 +171,7 @@ return new class extends Migration
         // `name` for display and the download header only.
         Schema::create('attachments', function (Blueprint $table) {
             $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
             $table->ulidMorphs('attachable');
             $table->foreignUlid('uploaded_by')->nullable()->constrained('users')->nullOnDelete();
             $table->string('disk', 32);
@@ -182,6 +190,7 @@ return new class extends Migration
         // and is stored encrypted, because it has to be read back to sign.
         Schema::create('webhook_endpoints', function (Blueprint $table) {
             $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
             $table->string('url', 2048);
             $table->string('description')->nullable();
             $table->text('secret');
@@ -195,6 +204,7 @@ return new class extends Migration
         // a duplicate.
         Schema::create('webhook_deliveries', function (Blueprint $table) {
             $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
             $table->foreignUlid('webhook_endpoint_id')->constrained('webhook_endpoints')->cascadeOnDelete();
             $table->string('event', 96);
             $table->json('payload');

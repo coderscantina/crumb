@@ -7,20 +7,24 @@ namespace App\Models;
 use App\Models\Concerns\Auditable;
 use App\Notifications\ResetPasswordNotification;
 use App\Notifications\VerifyEmailNotification;
+use App\Support\CurrentTeam;
 use CodersCantina\Filter\Filterable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Kit\Reactive\Invalidation\HasReactiveInvalidation;
 use Laravel\Sanctum\HasApiTokens;
 use Laravel\Sanctum\PersonalAccessToken;
@@ -35,7 +39,7 @@ use Laravel\Sanctum\TransientToken;
  * @property string|null $phone
  * @property Carbon|null $phone_verified_at
  * @property string|null $avatar_path
- * @property string|null $role_id
+ * @property string|null $current_team_id
  * @property bool $is_root
  * @property string|null $two_factor_secret
  * @property array<int, string>|null $two_factor_backup_codes
@@ -44,7 +48,7 @@ use Laravel\Sanctum\TransientToken;
  * @property Carbon|null $last_login_at
  * @property string|null $remember_token
  */
-#[Fillable(['name', 'email', 'password', 'locale', 'role_id'])]
+#[Fillable(['name', 'email', 'password', 'locale'])]
 #[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_backup_codes'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -103,11 +107,72 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * @return BelongsTo<Role, $this>
+     * The role in the current team, or none outside one. Read through the
+     * membership, so a person in two teams has the role of the team the
+     * request acts in.
+     *
+     * @return HasOneThrough<Role, Membership, $this>
      */
-    public function role(): BelongsTo
+    public function role(): HasOneThrough
     {
-        return $this->belongsTo(Role::class);
+        return $this->hasOneThrough(Role::class, Membership::class, 'user_id', 'id', 'id', 'role_id')
+            ->where('memberships.team_id', app(CurrentTeam::class)->id() ?? '');
+    }
+
+    /**
+     * Every team this person belongs to, across the team scope: this is what
+     * the team switcher lists and what a current team is checked against.
+     *
+     * @return HasMany<Membership, $this>
+     */
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(Membership::class)->withoutTeamScope();
+    }
+
+    /**
+     * The team the app opens in: `current_team_id` while a membership in it
+     * exists, otherwise the oldest membership, otherwise none.
+     */
+    public function currentTeamId(): ?string
+    {
+        $teams = $this->memberships()->orderBy('id')->pluck('team_id');
+
+        if ($this->current_team_id !== null && $teams->contains($this->current_team_id)) {
+            return $this->current_team_id;
+        }
+
+        $first = $teams->first();
+
+        return is_string($first) ? $first : null;
+    }
+
+    /**
+     * The members of a team as a `users` table: every user column plus their
+     * `role_id` there, so filters and sorts written against `users` read it
+     * unchanged and no column is ambiguous. For listing only; a row read
+     * through it carries `role_id` and is not saved back.
+     *
+     * @param  Builder<User>  $query
+     * @return Builder<User>
+     */
+    public function scopeMembersOf(Builder $query, ?string $team): Builder
+    {
+        return $query->fromSub(self::membersTable($team), 'users');
+    }
+
+    /** The query behind membersOf(), for the people list's raw union. */
+    public static function membersTable(?string $team): QueryBuilder
+    {
+        return DB::table('users')
+            ->join('memberships', 'memberships.user_id', '=', 'users.id')
+            ->where('memberships.team_id', $team ?? '')
+            ->select(['users.*', 'memberships.role_id']);
+    }
+
+    public function isMemberOf(Team|string $team): bool
+    {
+        return $this->memberships()->where('team_id', $team instanceof Team ? $team->id : $team)->exists();
     }
 
     /**

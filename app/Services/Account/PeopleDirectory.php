@@ -8,6 +8,7 @@ use App\Data\PersonData;
 use App\Http\Filters\PeopleFilter;
 use App\Models\Invite;
 use App\Models\User;
+use App\Support\CurrentTeam;
 use App\Support\Filtering\SortString;
 use Generator;
 use Illuminate\Database\Query\Builder;
@@ -184,7 +185,8 @@ class PeopleDirectory
      */
     private function users(array $filters): Builder
     {
-        $query = DB::table('users')->select([
+        // Only the members of the current team, with their role there.
+        $query = DB::query()->fromSub(User::membersTable(app(CurrentTeam::class)->id()), 'users')->select([
             DB::raw("'user' as kind"),
             'id',
             DB::raw('name as sort_name'),
@@ -201,7 +203,9 @@ class PeopleDirectory
      */
     private function invites(array $filters): Builder
     {
+        // A raw query, so the team scope is stated rather than inherited.
         $query = DB::table('invites')
+            ->where('team_id', app(CurrentTeam::class)->id() ?? '')
             ->select([
                 DB::raw("'invite' as kind"),
                 'id',

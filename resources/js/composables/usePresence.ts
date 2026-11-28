@@ -115,9 +115,10 @@ function release(resource: string): void {
  * something that is not worth a database write.
  *
  * The resource names the channel and the ability behind it: `usePresence('users')`
- * joins `presence.users`, which `App\Support\Presence` opens to whoever has
- * `users.view`. Pass a getter to follow a route parameter; the old channel is
- * left as the new one is joined.
+ * joins `presence.<team>.users`, which `App\Support\Presence` opens to whoever
+ * has `users.view` in that team, so two teams never share a roster. Pass a
+ * getter to follow a route parameter; the old channel is left as the new one
+ * is joined, and so is a team switch.
  *
  * Whispers go client to client through Reverb without touching PHP, so they
  * suit cursors, typing flags and selections: state that is stale the moment
@@ -127,7 +128,7 @@ function release(resource: string): void {
  * mousemove.
  */
 export function usePresence(resource: MaybeRefOrGetter<string | null>): UsePresenceReturn {
-  const { user } = useAuth()
+  const { user, me } = useAuth()
   const state = shallowRef<ChannelState | null>(null)
   const handlers: Array<[string, (payload: never) => void]> = []
 
@@ -145,7 +146,12 @@ export function usePresence(resource: MaybeRefOrGetter<string | null>): UsePrese
   }
 
   watch(
-    () => toValue(resource),
+    () => {
+      const name = toValue(resource)
+      const team = me.value?.team?.id
+
+      return name && team ? `${team}.${name}` : null
+    },
     (next) => {
       if (next === held) return
 

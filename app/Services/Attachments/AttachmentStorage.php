@@ -7,6 +7,7 @@ namespace App\Services\Attachments;
 use App\Jobs\GenerateThumbnail;
 use App\Models\Attachment;
 use App\Models\User;
+use App\Support\CurrentTeam;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
@@ -35,6 +36,8 @@ class AttachmentStorage
 
         /** @var Attachment $attachment */
         $attachment = $record->morphMany(Attachment::class, 'attachable')->create([
+            // The record's team; a record no team owns files it in the current one.
+            'team_id' => $record->getAttributes()['team_id'] ?? app(CurrentTeam::class)->id(),
             'uploaded_by' => $uploader->id,
             'disk' => $disk,
             'path' => $path,

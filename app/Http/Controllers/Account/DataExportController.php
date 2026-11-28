@@ -46,7 +46,9 @@ class DataExportController extends Controller
                 ->get()
                 ->map(fn (SecurityEvent $event): SecurityEventData => SecurityEventData::fromModel($event))
                 ->all(),
+            // Every team's: this is the person's own data, not a team's.
             'invitationsSent' => Invite::query()
+                ->withoutTeamScope()
                 ->with(['role', 'inviter'])
                 ->where('invited_by', $user->id)
                 ->orderByDesc('id')

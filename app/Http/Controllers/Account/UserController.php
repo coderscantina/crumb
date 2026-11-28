@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Account;
 
 use App\Actions\Users\ChangeUserRole;
-use App\Actions\Users\DeleteUser;
+use App\Actions\Users\RemoveMember;
 use App\Data\RoleData;
 use App\Data\UserData;
 use App\Http\Controllers\Controller;
@@ -13,6 +13,7 @@ use App\Http\Filters\UserFilter;
 use App\Http\Requests\Users\UpdateUserRoleRequest;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\CurrentTeam;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -27,7 +28,7 @@ class UserController extends Controller
 
         $filter = new UserFilter($request->query());
 
-        $users = User::query()->with('role')->filter($filter);
+        $users = User::query()->membersOf(app(CurrentTeam::class)->id())->with('role')->filter($filter);
 
         // A list with no ORDER BY is a list whose page 2 may repeat page 1,
         // and `sort=` naming a column that is not sortable leaves the filter
@@ -60,11 +61,12 @@ class UserController extends Controller
         return UserData::fromModel($user->load('role'));
     }
 
-    public function destroy(User $user, DeleteUser $deleteUser): Response
+    /** Removes the person from the current team; their account stays. */
+    public function destroy(User $user, RemoveMember $removeMember): Response
     {
         $this->authorize('delete', $user);
 
-        $deleteUser->execute($user);
+        $removeMember->execute($user);
 
         return response()->noContent();
     }

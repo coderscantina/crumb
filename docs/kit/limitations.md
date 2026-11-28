@@ -107,8 +107,9 @@ subscription in the first place, because nothing can push on it; every fetch
 goes to `/rq/query` and the 30 second poll is the only freshness the client
 gets.
 
-## No multi-tenancy
+## Tenancy is by team only
 
-Ability strings carry no scope (`posts.view`, not `workspace.posts.view`). That
-is deliberate: when a tenant scope arrives, `can()` gains a scope argument and
-the strings stay as they are. Until then, one instance is one tenant.
+crumb added team tenancy to kit ([conventions](conventions.md#team-tenancy)).
+Ability strings still carry no scope (`posts.view`, not `team.posts.view`): the
+team is `can()`'s scope argument. There is no team inside a team; clients and
+projects are crumb models below a team, with their own rights.

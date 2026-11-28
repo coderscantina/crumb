@@ -30,11 +30,11 @@ class WebhookEndpointPolicy
 
     public function update(User $user, WebhookEndpoint $endpoint): bool
     {
-        return $this->authorization->can($user, 'webhooks.manage');
+        return $this->authorization->can($user, 'webhooks.manage', $endpoint->team_id);
     }
 
     public function delete(User $user, WebhookEndpoint $endpoint): bool
     {
-        return $this->authorization->can($user, 'webhooks.manage');
+        return $this->authorization->can($user, 'webhooks.manage', $endpoint->team_id);
     }
 }

@@ -11,9 +11,10 @@ Realtime off means presence off. `usePresence` returns an empty roster and
 
 ## The channel
 
-One channel per screen, named after the resource it belongs to:
-`presence.users` is the roster of the people list. The resource segment names
-the ability that opens it, so a new roster registers nothing:
+One channel per screen and team, named after the team and the resource it
+belongs to: `presence.<team>.users` is the roster of the people list in that
+team. The resource segment names the ability that opens it, checked in that
+team, so a new roster registers nothing and two teams never share one:
 
 ```php
 // app/Support/Presence.php
@@ -24,8 +25,8 @@ Presence::ability('anything'); // 'app.access', the fallback
 `routes/channels.php` holds the one callback:
 
 ```php
-Broadcast::channel('presence.{resource}', fn (User $user, string $resource): ?array
-    => Presence::join($user, $resource));
+Broadcast::channel('presence.{team}.{resource}', fn (User $user, string $team, string $resource): ?array
+    => Presence::join($user, $team, $resource));
 ```
 
 The payload every other member receives is `PresenceMemberData`: id, name,

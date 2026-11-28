@@ -38,7 +38,8 @@ final class AuditTrailTest extends TestCase
         $entry = AuditEntry::query()->where('subject_id', $target->id)->where('event', 'updated')->sole();
 
         $this->assertSame($admin->id, $entry->actor_id);
-        $this->assertSame(['name' => ['before' => 'Ada', 'after' => 'Grace']], $entry->changes);
+        // assertEquals: MySQL's JSON type does not keep key order.
+        $this->assertEquals(['name' => ['before' => 'Ada', 'after' => 'Grace']], $entry->changes);
     }
 
     #[Test]
@@ -50,7 +51,8 @@ final class AuditTrailTest extends TestCase
         $user->two_factor_secret = 'JBSWY3DPEHPK3PXP';
         $user->save();
 
-        $changes = AuditEntry::query()->where('subject_id', $user->id)->where('event', 'updated')->sole()->changes;
+        // Saved outside any team, so the entry belongs to none.
+        $changes = AuditEntry::query()->withoutTeamScope()->where('subject_id', $user->id)->where('event', 'updated')->sole()->changes;
 
         $this->assertSame(['redacted' => true], $changes['password']);
         $this->assertSame(['redacted' => true], $changes['two_factor_secret']);
@@ -91,6 +93,7 @@ final class AuditTrailTest extends TestCase
     {
         $admin = $this->createAndActAs(role: 'admin');
         $target = User::factory()->create(['name' => 'Ada']);
+        $this->assignRole($target, 'member');
         Reactive::fake();
 
         $this->actingAsSubscriber($admin, 'audit.history', ['type' => 'users', 'id' => $target->id]);

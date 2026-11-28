@@ -29,6 +29,7 @@ class WebhookFanOut
 
         foreach ($endpoints as $endpoint) {
             WebhookDelivery::query()->create([
+                'team_id' => $endpoint->team_id,
                 'webhook_endpoint_id' => $endpoint->id,
                 'event' => $event,
                 'payload' => [

@@ -9,6 +9,7 @@ use App\Services\Auth\AuthorizationService;
 use App\Services\Auth\MembershipGuard;
 use Illuminate\Support\Facades\DB;
 
+/** Deletes an account, its memberships with it, unless that orphans a team. */
 class DeleteUser
 {
     public function __construct(
@@ -21,7 +22,7 @@ class DeleteUser
         DB::transaction(function () use ($user) {
             $locked = User::query()->lockForUpdate()->findOrFail($user->id);
 
-            $this->guard->ensureNotLastOwner($locked);
+            $this->guard->ensureNotLastOwnerAnywhere($locked);
 
             DB::table('sessions')->where('user_id', $locked->id)->delete();
             $locked->delete();

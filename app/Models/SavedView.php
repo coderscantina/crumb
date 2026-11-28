@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTeam;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -13,6 +14,7 @@ use Illuminate\Support\Carbon;
  * stored so it can be reapplied. Private to the user who saved it.
  *
  * @property string $id
+ * @property string $team_id
  * @property string $user_id
  * @property string $scope
  * @property string $name
@@ -24,6 +26,8 @@ use Illuminate\Support\Carbon;
 #[Fillable(['scope', 'name', 'params', 'is_default'])]
 class SavedView extends Model
 {
+    use BelongsToTeam;
+
     /**
      * @return array<string, string>
      */

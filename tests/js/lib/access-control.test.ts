@@ -25,6 +25,8 @@ const me = (abilities: string[], isRoot = false): App.Data.MeData => ({
     createdAt: '',
   },
   abilities,
+  team: { id: 'team', name: 'Team' },
+  teams: [{ id: 'team', name: 'Team' }],
 })
 
 describe('hasAbilityRequirement', () => {

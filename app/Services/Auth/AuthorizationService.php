@@ -5,31 +5,41 @@ declare(strict_types=1);
 namespace App\Services\Auth;
 
 use App\Models\Role;
+use App\Models\Team;
 use App\Models\User;
+use App\Support\CurrentTeam;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Kit\Reactive\Contracts\Registry;
 use Laravel\Sanctum\PersonalAccessToken;
 
 /**
- * Answers "can this user do X" from a per-user ability list cached for an
- * hour and busted on role change. `is_root` short-circuits to every ability.
+ * Answers "can this user do X in this team". A person's abilities are those
+ * of their role in the team asked about; outside a team they have none.
+ * `is_root` holds every ability in every team.
  *
- * Scope is deliberately absent from the signature. When a tenant boundary
- * arrives, can() gains a scope argument and the ability strings stay.
+ * The ability strings carry no scope (`users.view`, not `team.users.view`):
+ * the team is the scope argument, and left out it is the current team. The
+ * abilities of every team a person is in are cached as one entry for an
+ * hour, so one forget busts them all on any membership or role change.
  */
 class AuthorizationService
 {
-    public function can(User $user, string $ability): bool
+    /**
+     * Impure: the answer follows memberships and roles as they change.
+     *
+     * @phpstan-impure
+     */
+    public function can(User $user, string $ability, Team|string|null $team = null): bool
     {
         return $this->tokenAllows($user, $ability)
-            && ($user->is_root || in_array($ability, $this->abilitiesFor($user), true));
+            && ($user->is_root || in_array($ability, $this->abilitiesFor($user, $team), true));
     }
 
     /**
      * @return array<int, string>
      */
-    public function abilitiesFor(User $user): array
+    public function abilitiesFor(User $user, Team|string|null $team = null): array
     {
         if ($user->is_root) {
             /** @var array<int, string> $all */
@@ -38,14 +48,20 @@ class AuthorizationService
             return $all;
         }
 
-        /** @var array<int, string> $abilities */
-        $abilities = Cache::remember(
+        $teamId = $team instanceof Team ? $team->id : ($team ?? app(CurrentTeam::class)->id());
+
+        if ($teamId === null) {
+            return [];
+        }
+
+        /** @var array<string, array<int, string>> $byTeam */
+        $byTeam = Cache::remember(
             $this->cacheKey($user->id),
             now()->addSeconds((int) config('abilities.cache_ttl_seconds', 3600)),
-            fn () => $this->load($user),
+            fn () => $this->load($user->id),
         );
 
-        return $abilities;
+        return $byTeam[$teamId] ?? [];
     }
 
     /**
@@ -64,9 +80,10 @@ class AuthorizationService
 
     public function invalidateRole(Role $role): void
     {
-        DB::table('users')
+        DB::table('memberships')
             ->where('role_id', $role->id)
-            ->pluck('id')
+            ->distinct()
+            ->pluck('user_id')
             ->each(fn (string $id) => $this->invalidateUser($id));
     }
 
@@ -84,28 +101,28 @@ class AuthorizationService
     }
 
     /**
-     * @return array<int, string>
+     * @return array<string, array<int, string>> team id => abilities
      */
-    private function load(User $user): array
+    private function load(string $userId): array
     {
-        if ($user->role_id === null) {
-            return [];
+        $rows = DB::table('memberships')
+            ->join('roles', 'roles.id', '=', 'memberships.role_id')
+            ->where('memberships.user_id', $userId)
+            ->pluck('roles.abilities', 'memberships.team_id');
+
+        $abilities = [];
+
+        foreach ($rows as $teamId => $json) {
+            /** @var array<int, string> $decoded */
+            $decoded = is_string($json) ? json_decode($json, true, 512, JSON_THROW_ON_ERROR) : [];
+            $abilities[(string) $teamId] = $decoded;
         }
 
-        $abilities = DB::table('roles')->where('id', $user->role_id)->value('abilities');
-
-        if (! is_string($abilities)) {
-            return [];
-        }
-
-        /** @var array<int, string> $decoded */
-        $decoded = json_decode($abilities, true, 512, JSON_THROW_ON_ERROR);
-
-        return $decoded;
+        return $abilities;
     }
 
     private function cacheKey(string $userId): string
     {
-        return "authz:user:{$userId}:v1";
+        return "authz:user:{$userId}:v2";
     }
 }

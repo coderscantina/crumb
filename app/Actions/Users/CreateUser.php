@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace App\Actions\Users;
 
+use App\Models\Membership;
 use App\Models\Role;
+use App\Models\Team;
 use App\Models\User;
+use App\Support\CurrentTeam;
 use App\Support\InstallState;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Creates an account. The very first account becomes the owner; later
- * accounts get the role they were invited with, or none at all.
+ * Creates an account. The very first account gets a team of its own and
+ * becomes its owner; every later account joins a team through an invite.
  */
 class CreateUser
 {
@@ -23,9 +26,9 @@ class CreateUser
     /**
      * @param  array{name: string, email: string, password: string, locale?: string, email_verified_at?: Carbon|null}  $attributes
      */
-    public function execute(array $attributes, ?Role $role = null): User
+    public function execute(array $attributes): User
     {
-        $user = DB::transaction(function () use ($attributes, $role) {
+        $user = DB::transaction(function () use ($attributes) {
             // Serialise first-account detection: two concurrent registrations
             // on a fresh install must not both become owner.
             $isFirst = ! User::query()->lockForUpdate()->exists();
@@ -36,10 +39,14 @@ class CreateUser
                 'email' => $attributes['email'],
                 'password' => $attributes['password'],
                 'locale' => $attributes['locale'] ?? app()->getLocale(),
-                'role_id' => $isFirst ? Role::byKey(Role::OWNER)->id : $role?->id,
             ]);
             $user->email_verified_at = $attributes['email_verified_at'] ?? null;
             $user->save();
+
+            if ($isFirst) {
+                $team = Team::query()->create(['name' => __('teams.first', ['name' => $user->name])]);
+                $this->join($user, $team, Role::byKey(Role::OWNER));
+            }
 
             return $user;
         });
@@ -47,5 +54,20 @@ class CreateUser
         $this->state->closeRegistration();
 
         return $user;
+    }
+
+    /** Adds the account to a team with a role and opens the app in it. */
+    public function join(User $user, Team $team, Role $role): Membership
+    {
+        $membership = Membership::query()->withoutTeamScope()->firstOrCreate(
+            ['team_id' => $team->id, 'user_id' => $user->id],
+            ['role_id' => $role->id],
+        );
+
+        $user->current_team_id = $team->id;
+        $user->save();
+        app(CurrentTeam::class)->forget();
+
+        return $membership;
     }
 }

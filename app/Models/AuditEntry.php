@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTeam;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\MassPrunable;
@@ -19,6 +20,7 @@ use Illuminate\Support\Carbon;
  * a hidden or encrypted one. A create has no `before`, a delete no `after`.
  *
  * @property string $id
+ * @property string|null $team_id
  * @property string $subject_type
  * @property string $subject_id
  * @property string $event
@@ -26,9 +28,10 @@ use Illuminate\Support\Carbon;
  * @property array<string, array{before?: mixed, after?: mixed, redacted?: true}> $changes
  * @property Carbon $created_at
  */
-#[Fillable(['subject_type', 'subject_id', 'event', 'actor_id', 'changes', 'created_at'])]
+#[Fillable(['team_id', 'subject_type', 'subject_id', 'event', 'actor_id', 'changes', 'created_at'])]
 class AuditEntry extends Model
 {
+    use BelongsToTeam;
     use MassPrunable;
 
     public const string CREATED = 'created';
@@ -78,7 +81,8 @@ class AuditEntry extends Model
         $days = config('kit.audit.retention_days');
 
         return is_numeric($days)
-            ? static::query()->where('created_at', '<', now()->subDays((int) $days))
+            // Every team's entries: retention is one rule for the installation.
+            ? static::query()->withoutTeamScope()->where('created_at', '<', now()->subDays((int) $days))
             : static::query()->whereRaw('1 = 0');
     }
 }

@@ -15,6 +15,14 @@ use Tests\TestCase;
 final class {{ feature }}FilterTest extends TestCase
 {
     use RefreshDatabase;
+
+    /** Rows belong to a team, and a query sees the current team's only. */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->createAndActAs(role: 'admin');
+    }
 {{ search_test }}
     #[Test]
     public function a_sort_column_outside_the_allow_list_is_ignored(): void

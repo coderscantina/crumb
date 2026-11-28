@@ -6,6 +6,7 @@ namespace App\Services\Audit;
 
 use App\Models\AuditEntry;
 use App\Services\Webhooks\WebhookFanOut;
+use App\Support\CurrentTeam;
 use BackedEnum;
 use DateTimeInterface;
 use Illuminate\Contracts\Support\Arrayable;
@@ -42,6 +43,9 @@ class AuditLog
         }
 
         $entry = AuditEntry::query()->create([
+            // The subject's team, or the team the change was made in for a
+            // subject no team owns.
+            'team_id' => $subject->getAttributes()['team_id'] ?? app(CurrentTeam::class)->id(),
             'subject_type' => $subject->getMorphClass(),
             'subject_id' => (string) $subject->getKey(),
             'event' => $event,

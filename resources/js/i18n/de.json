@@ -42,7 +42,9 @@
     "userMenu": "Kontomenü",
     "language": "Sprache",
     "menu": "Menü",
-    "mobileNavigation": "Schnellnavigation"
+    "mobileNavigation": "Schnellnavigation",
+    "team": "Team",
+    "teamSwitchError": "Team konnte nicht gewechselt werden: {error}"
   },
   "colorMode": {
     "label": "Erscheinungsbild",
@@ -339,9 +341,9 @@
     "allRoles": "Alle Rollen",
     "changeRole": "Rolle ändern",
     "roleChanged": "Rolle aktualisiert.",
-    "removed": "Konto entfernt.",
-    "removeConfirm": "{name} entfernen?",
-    "removeTitle": "Konto entfernen",
+    "removed": "Aus dem Team entfernt.",
+    "removeConfirm": "{name} aus diesem Team entfernen? Das Konto und andere Teams bleiben bestehen.",
+    "removeTitle": "Aus dem Team entfernen",
     "twoFactorOn": "Zwei-Faktor-Authentifizierung ist aktiv",
     "invitedPerson": "Eingeladen, noch nicht registriert",
     "expires": "Läuft ab {when}",

@@ -9,12 +9,14 @@ use App\Models\Invite;
 use App\Models\User;
 use App\Notifications\InviteAcceptedNotification;
 use App\Services\Auth\AuthorizationService;
+use App\Support\CurrentTeam;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Accepts an invite either for an existing account with the invited address
- * or by creating one. Either way the account ends up with the invited role.
+ * or by creating one. Either way the account joins the invite's team with the
+ * invited role, and the app opens in that team.
  */
 class AcceptInvite
 {
@@ -32,7 +34,9 @@ class AcceptInvite
             throw new AuthorizationException(__('auth.invite_invalid'));
         }
 
-        return DB::transaction(function () use ($invite, $existing, $registration) {
+        // The invitee is not in the team yet, so the team scope cannot be the
+        // signed-in user's: everything here acts in the invite's team.
+        return app(CurrentTeam::class)->run($invite->team_id, fn (): User => DB::transaction(function () use ($invite, $existing, $registration) {
             $locked = Invite::query()->lockForUpdate()->findOrFail($invite->id);
 
             if (! $locked->isPending()) {
@@ -45,9 +49,6 @@ class AcceptInvite
                 }
 
                 $user = $existing;
-                $user->role_id ??= $locked->role_id;
-                $user->save();
-                $this->authorization->invalidateUser($user);
             } else {
                 if ($registration === null) {
                     throw new AuthorizationException(__('auth.invite_requires_account'));
@@ -59,8 +60,12 @@ class AcceptInvite
                     'password' => $registration['password'],
                     // The invite went to this address, which is verification enough.
                     'email_verified_at' => now(),
-                ], $locked->role);
+                ]);
             }
+
+            // Someone already in the team keeps the role they have.
+            $this->createUser->join($user, $locked->team, $locked->role);
+            $this->authorization->invalidateUser($user);
 
             $locked->accepted_at = now();
             $locked->save();
@@ -70,6 +75,6 @@ class AcceptInvite
             $locked->inviter?->notify(new InviteAcceptedNotification($user->name, $user->email));
 
             return $user;
-        });
+        }));
     }
 }

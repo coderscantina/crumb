@@ -63,6 +63,8 @@ declare namespace App {
     export type MeData = {
       user: App.Data.UserData,
       abilities: string[],
+      team: App.Data.TeamData | null,
+      teams: App.Data.TeamData[],
     };
     export type NotificationChannelData = {
       key: string,
@@ -197,6 +199,10 @@ declare namespace App {
       createdAt: string,
       current: boolean,
     };
+    export type TeamData = {
+      id: string,
+      name: string,
+    };
     export type UserData = {
       id: string,
       name: string,
@@ -266,6 +272,7 @@ declare namespace App {
       wssPort: number,
       forceTLS: boolean,
     };
+    export type HostingMode = 'full' | 'shared';
     export type RuntimeConfigPayload = {
       version: string,
       apiBaseUrl: string,

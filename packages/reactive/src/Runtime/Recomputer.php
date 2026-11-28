@@ -8,10 +8,12 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Kit\Reactive\Contracts\Metrics;
+use Kit\Reactive\Contracts\Partition;
 use Kit\Reactive\Contracts\Pusher;
 use Kit\Reactive\Contracts\Registry;
 use Kit\Reactive\Query;
 use Kit\Reactive\Registry\Catalog;
+use Kit\Reactive\Registry\Computation;
 use Kit\Reactive\Registry\LastRecompute;
 use Kit\Reactive\Registry\Subscription;
 use Spatie\LaravelData\Data;
@@ -32,6 +34,7 @@ final class Recomputer
         private readonly Metrics $metrics,
         private readonly Catalog $catalog,
         private readonly QueryRunner $runner,
+        private readonly Partition $partition,
     ) {}
 
     /**
@@ -59,6 +62,17 @@ final class Recomputer
             return RecomputeOutcome::Gone;
         }
 
+        // The query and every subscriber's authorize() run in the partition
+        // the computation was created in, whoever's request this is.
+        return $this->partition->run(
+            $computation->partition,
+            fn (): RecomputeOutcome => $this->recompute($computation, $triggerMutationId, $lockWaitMs, $inline),
+        );
+    }
+
+    private function recompute(Computation $computation, int $triggerMutationId, ?int $lockWaitMs, bool $inline): RecomputeOutcome
+    {
+        $computationKey = $computation->key;
         $started = hrtime(true);
 
         // Read the counter before the query: everything committed up to this

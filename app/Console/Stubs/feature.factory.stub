@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Database\Factories;
 
 use App\Models\{{ feature }};
+use App\Models\Team;
+use App\Support\CurrentTeam;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -26,6 +28,8 @@ class {{ feature }}Factory extends Factory
     {
         return [
             'id' => (string) Str::ulid(),
+            // The team the test acts in, or a team of its own.
+            'team_id' => app(CurrentTeam::class)->id() ?? Team::factory(),
 {{ definitions }}
         ];
     }

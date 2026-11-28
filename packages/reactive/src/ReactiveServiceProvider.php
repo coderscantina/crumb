@@ -22,6 +22,7 @@ use Kit\Reactive\Console\ClearCommand;
 use Kit\Reactive\Console\GcCommand;
 use Kit\Reactive\Console\InspectCommand;
 use Kit\Reactive\Contracts\Metrics;
+use Kit\Reactive\Contracts\Partition;
 use Kit\Reactive\Contracts\Pusher;
 use Kit\Reactive\Contracts\Registry;
 use Kit\Reactive\Http\Controllers\ReactiveController;
@@ -30,6 +31,7 @@ use Kit\Reactive\Listeners\CleanupOnChannelRemoved;
 use Kit\Reactive\Listeners\PurgeUserSubscriptionsOnLogout;
 use Kit\Reactive\Metrics\ArrayMetrics;
 use Kit\Reactive\Metrics\RedisMetrics;
+use Kit\Reactive\Partition\NoPartition;
 use Kit\Reactive\Push\BroadcastPusher;
 use Kit\Reactive\Registry\ArrayRegistry;
 use Kit\Reactive\Registry\Catalog;
@@ -93,6 +95,9 @@ class ReactiveServiceProvider extends ServiceProvider
         $this->app->singleton(ChangeBuffer::class, fn ($app) => new ChangeBuffer($app->make(Registry::class)));
 
         $this->app->bind(Pusher::class, BroadcastPusher::class);
+
+        // An app with tenants binds its own; see Contracts\Partition.
+        $this->app->bindIf(Partition::class, NoPartition::class);
 
         $this->app->booting(function (): void {
             $flush = (array) $this->app['config']->get('octane.flush', []);

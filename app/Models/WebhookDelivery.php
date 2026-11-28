@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Jobs\DeliverWebhook;
+use App\Models\Concerns\BelongsToTeam;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\MassPrunable;
@@ -18,6 +19,7 @@ use Illuminate\Support\Carbon;
  * an event (a record change, a test ping) goes through the same door.
  *
  * @property string $id
+ * @property string $team_id
  * @property string $webhook_endpoint_id
  * @property string $event
  * @property array<string, mixed> $payload
@@ -30,9 +32,10 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  * @property-read WebhookEndpoint $endpoint
  */
-#[Fillable(['webhook_endpoint_id', 'event', 'payload', 'status', 'attempts', 'response_status', 'response_body', 'delivered_at'])]
+#[Fillable(['team_id', 'webhook_endpoint_id', 'event', 'payload', 'status', 'attempts', 'response_status', 'response_body', 'delivered_at'])]
 class WebhookDelivery extends Model
 {
+    use BelongsToTeam;
     use MassPrunable;
 
     public const string PENDING = 'pending';
@@ -74,6 +77,6 @@ class WebhookDelivery extends Model
      */
     public function prunable(): Builder
     {
-        return static::query()->where('created_at', '<', now()->subDays((int) config('kit.webhooks.retention_days', 30)));
+        return static::query()->withoutTeamScope()->where('created_at', '<', now()->subDays((int) config('kit.webhooks.retention_days', 30)));
     }
 }

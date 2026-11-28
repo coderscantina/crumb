@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTeam;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
@@ -15,6 +16,7 @@ use Illuminate\Support\Carbon;
  * stored, so a database read cannot be turned into an accepted invite.
  *
  * @property string $id
+ * @property string $team_id
  * @property string $email
  * @property string $role_id
  * @property string|null $invited_by
@@ -23,10 +25,12 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $accepted_at
  * @property Carbon|null $declined_at
  */
-#[Fillable(['email', 'role_id', 'invited_by', 'token_hash', 'expires_at'])]
+#[Fillable(['team_id', 'email', 'role_id', 'invited_by', 'token_hash', 'expires_at'])]
 #[Hidden(['token_hash'])]
 class Invite extends Model
 {
+    use BelongsToTeam;
+
     /**
      * @return array<string, string>
      */

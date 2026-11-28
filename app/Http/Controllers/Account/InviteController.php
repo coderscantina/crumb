@@ -79,22 +79,22 @@ class InviteController extends Controller
     /**
      * Token-gated: without the token from the mail the invite does not exist.
      */
-    public function show(InviteTokenRequest $request, Invite $invite): PublicInviteData
+    public function show(InviteTokenRequest $request, Invite $publicInvite): PublicInviteData
     {
-        abort_unless($invite->isPending() && $invite->tokenMatches($request->string('token')->toString()), 404);
+        abort_unless($publicInvite->isPending() && $publicInvite->tokenMatches($request->string('token')->toString()), 404);
 
-        $invite->load(['role', 'inviter']);
+        $publicInvite->load(['role', 'inviter']);
 
-        return PublicInviteData::fromModel($invite, User::query()->where('email', $invite->email)->exists());
+        return PublicInviteData::fromModel($publicInvite, User::query()->where('email', $publicInvite->email)->exists());
     }
 
-    public function accept(AcceptInviteRequest $request, Invite $invite, AcceptInvite $acceptInvite): JsonResponse
+    public function accept(AcceptInviteRequest $request, Invite $publicInvite, AcceptInvite $acceptInvite): JsonResponse
     {
         $registration = $request->user() === null
             ? ['name' => $request->string('name')->toString(), 'password' => $request->string('password')->toString()]
             : null;
 
-        $user = $acceptInvite->execute($invite, $request->string('token')->toString(), $request->user(), $registration);
+        $user = $acceptInvite->execute($publicInvite, $request->string('token')->toString(), $request->user(), $registration);
 
         if ($request->user() === null) {
             Auth::guard('web')->login($user);
@@ -104,9 +104,9 @@ class InviteController extends Controller
         return response()->json(['user' => UserData::fromModel($user->load('role'))]);
     }
 
-    public function decline(InviteTokenRequest $request, Invite $invite, DeclineInvite $declineInvite): Response
+    public function decline(InviteTokenRequest $request, Invite $publicInvite, DeclineInvite $declineInvite): Response
     {
-        $declineInvite->execute($invite, $request->string('token')->toString());
+        $declineInvite->execute($publicInvite, $request->string('token')->toString());
 
         return response()->noContent();
     }

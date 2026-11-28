@@ -65,11 +65,8 @@ final class NotificationSettingsTest extends TestCase
             'preferences' => ['security.alert' => ['sms']],
         ])->assertOk();
 
-        $this->assertDatabaseHas('notification_preferences', [
-            'user_id' => $user->id,
-            'type' => 'security.alert',
-            'channels' => json_encode(['sms', 'mail']),
-        ]);
+        // Read back rather than matched as JSON text, which MySQL reformats.
+        $this->assertSame(['sms', 'mail'], $user->notificationPreferences()->where('type', 'security.alert')->sole()->channels);
     }
 
     #[Test]

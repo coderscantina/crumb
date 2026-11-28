@@ -13,6 +13,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Notifications\InviteNotification;
 use App\Policies\InvitePolicy;
+use App\Support\CurrentTeam;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
@@ -39,7 +40,7 @@ final class InviteTest extends TestCase
         $admin = User::factory()->create();
         $this->assignRole($admin, 'admin');
 
-        $invite = app(CreateInvite::class)->execute($email, Role::byKey($role), $admin)->id;
+        $invite = app(CurrentTeam::class)->run($this->team(), fn () => app(CreateInvite::class)->execute($email, Role::byKey($role), $admin)->id);
 
         $token = null;
         Notification::assertSentTo(new AnonymousNotifiable, InviteNotification::class, function (InviteNotification $notification, array $channels, AnonymousNotifiable $notifiable) use (&$token, $email) {
@@ -49,7 +50,7 @@ final class InviteTest extends TestCase
             return $notifiable->routes['mail'] === $email;
         });
 
-        return [Invite::query()->findOrFail($invite), (string) $token];
+        return [Invite::query()->withoutTeamScope()->findOrFail($invite), (string) $token];
     }
 
     #[Test]

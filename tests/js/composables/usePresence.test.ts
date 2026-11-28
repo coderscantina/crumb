@@ -10,7 +10,10 @@ vi.mock('~/lib/reactive', async () => ({
 }))
 
 vi.mock('~/composables/useAuth', () => ({
-  useAuth: () => ({ user: ref({ id: 'me', name: 'Me' }) }),
+  useAuth: () => ({
+    user: ref({ id: 'me', name: 'Me' }),
+    me: ref({ team: { id: 't1', name: 'Team' } }),
+  }),
 }))
 
 const { usePresence } = await import('~/composables/usePresence')
@@ -22,10 +25,10 @@ const mount = (resource: string): Harness<Presence> => withSetup(() => usePresen
 describe('usePresence', () => {
   beforeEach(resetEcho)
 
-  it('joins the channel named after the resource and orders the roster by name', () => {
+  it('joins the channel named after the team and the resource and orders the roster by name', () => {
     const { result, unmount } = mount('board')
 
-    expect(channels[0]?.name).toBe('presence.board')
+    expect(channels[0]?.name).toBe('presence.t1.board')
 
     channels[0]?.here([member('me', 'Zoe'), member('two', 'Ada')])
 
@@ -62,7 +65,7 @@ describe('usePresence', () => {
     expect(left).toEqual([])
 
     second.unmount()
-    expect(left).toEqual(['presence.board'])
+    expect(left).toEqual(['presence.t1.board'])
   })
 
   it('stamps the sender on a whisper and delivers it to a listener', () => {
@@ -88,8 +91,11 @@ describe('usePresence', () => {
     resource.value = 'other'
     await Promise.resolve()
 
-    expect(channels.map((channel) => channel.name)).toEqual(['presence.board', 'presence.other'])
-    expect(left).toEqual(['presence.board'])
+    expect(channels.map((channel) => channel.name)).toEqual([
+      'presence.t1.board',
+      'presence.t1.other',
+    ])
+    expect(left).toEqual(['presence.t1.board'])
 
     unmount()
   })

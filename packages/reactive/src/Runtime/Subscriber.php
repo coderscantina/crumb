@@ -9,6 +9,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Kit\Reactive\Contracts\Metrics;
+use Kit\Reactive\Contracts\Partition;
 use Kit\Reactive\Contracts\Registry;
 use Kit\Reactive\Query;
 use Kit\Reactive\Registry\Computation;
@@ -30,6 +31,7 @@ final class Subscriber
         private readonly Registry $registry,
         private readonly Metrics $metrics,
         private readonly QueryRunner $queries,
+        private readonly Partition $partition,
     ) {}
 
     /**
@@ -72,7 +74,8 @@ final class Subscriber
         // arrays, and two subscribers whose payloads differ only in key
         // order must land on one computation.
         $canonical = $args->toArray();
-        $key = Computation::keyFor($name, $canonical);
+        $partition = $this->partition->current();
+        $key = Computation::keyFor($name, $canonical, $partition);
         $existing = $this->registry->computation($key);
 
         if ($existing !== null) {
@@ -96,6 +99,7 @@ final class Subscriber
             createdAt: time(),
             tables: $outcome->tables,
             deps: $outcome->deps,
+            partition: $partition,
         );
 
         $this->registry->putComputation($computation);

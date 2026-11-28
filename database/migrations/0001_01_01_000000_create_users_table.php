@@ -19,6 +19,13 @@ return new class extends Migration
             $table->timestamps();
         });
 
+        // The tenant. Everything below a team carries team_id.
+        Schema::create('teams', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->string('name', 128);
+            $table->timestamps();
+        });
+
         Schema::create('users', function (Blueprint $table) {
             $table->ulid('id')->primary();
             $table->string('name', 128);
@@ -31,7 +38,9 @@ return new class extends Migration
             $table->string('phone', 24)->nullable();
             $table->timestamp('phone_verified_at')->nullable();
             $table->string('avatar_path')->nullable();
-            $table->foreignUlid('role_id')->nullable()->constrained('roles')->nullOnDelete();
+            // The team the app opens in. Only honoured while a membership in
+            // it exists; otherwise the oldest membership wins.
+            $table->foreignUlid('current_team_id')->nullable()->constrained('teams')->nullOnDelete();
             $table->boolean('is_root')->default(false);
             $table->text('two_factor_secret')->nullable();
             $table->text('two_factor_backup_codes')->nullable();
@@ -39,6 +48,19 @@ return new class extends Migration
             $table->rememberToken();
             $table->timestamp('last_login_at')->nullable();
             $table->timestamps();
+        });
+
+        // A person in a team, with their role there. Roles are shared
+        // definitions; the assignment is per team.
+        Schema::create('memberships', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('user_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignUlid('role_id')->constrained('roles');
+            $table->timestamps();
+
+            $table->unique(['team_id', 'user_id']);
+            $table->index('user_id');
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
@@ -58,6 +80,7 @@ return new class extends Migration
 
         Schema::create('invites', function (Blueprint $table) {
             $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
             $table->string('email');
             $table->foreignUlid('role_id')->constrained('roles')->cascadeOnDelete();
             $table->foreignUlid('invited_by')->nullable()->constrained('users')->nullOnDelete();
@@ -67,7 +90,7 @@ return new class extends Migration
             $table->timestamp('declined_at')->nullable();
             $table->timestamps();
 
-            $table->index(['email', 'accepted_at']);
+            $table->index(['team_id', 'email', 'accepted_at']);
         });
     }
 
@@ -76,7 +99,9 @@ return new class extends Migration
         Schema::dropIfExists('invites');
         Schema::dropIfExists('sessions');
         Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('memberships');
         Schema::dropIfExists('users');
+        Schema::dropIfExists('teams');
         Schema::dropIfExists('roles');
     }
 };

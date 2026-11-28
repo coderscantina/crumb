@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Tests;
 
 use App\Actions\Roles\SyncRoles;
+use App\Models\Membership;
 use App\Models\Role;
+use App\Models\Team;
 use App\Models\User;
+use App\Services\Auth\AuthorizationService;
+use App\Support\CurrentTeam;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +20,9 @@ use Kit\Reactive\Invalidation\ChangeBuffer;
 abstract class TestCase extends BaseTestCase
 {
     protected User $user;
+
+    /** The team createAndActAs() and assignRole() put people in, made on first use. */
+    private ?Team $team = null;
 
     private bool $booted = false;
 
@@ -72,6 +79,7 @@ abstract class TestCase extends BaseTestCase
     {
         $this->app['auth']->forgetGuards();
         $this->flushSession();
+        app(CurrentTeam::class)->forget();
 
         return parent::actingAs($user, $guard);
     }
@@ -94,21 +102,38 @@ abstract class TestCase extends BaseTestCase
         return $this->user;
     }
 
-    protected function assignRole(User $user, string $roleKey): void
+    protected function team(): Team
+    {
+        return $this->team ??= Team::factory()->create();
+    }
+
+    /** Gives the user a role in a team, the test's team by default, and opens the app there. */
+    protected function assignRole(User $user, string $roleKey, ?Team $team = null): void
     {
         if (! Role::query()->where('key', $roleKey)->exists()) {
             $this->seedRoles();
         }
 
-        $user->role_id = Role::byKey($roleKey)->id;
+        $team ??= $this->team();
+
+        Membership::query()->withoutTeamScope()->updateOrCreate(
+            ['team_id' => $team->id, 'user_id' => $user->id],
+            ['role_id' => Role::byKey($roleKey)->id],
+        );
+
+        $user->current_team_id = $team->id;
         $user->save();
         $user->unsetRelation('role');
+
+        app(CurrentTeam::class)->forget();
+        app(AuthorizationService::class)->invalidateUser($user);
     }
 
-    protected function assertRole(User $user, string $roleKey): void
+    protected function assertRole(User $user, string $roleKey, ?Team $team = null): void
     {
-        $this->assertDatabaseHas('users', [
-            'id' => $user->id,
+        $this->assertDatabaseHas('memberships', [
+            'team_id' => ($team ?? $this->team())->id,
+            'user_id' => $user->id,
             'role_id' => Role::byKey($roleKey)->id,
         ]);
     }

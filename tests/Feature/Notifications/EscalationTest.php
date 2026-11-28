@@ -128,7 +128,8 @@ final class EscalationTest extends TestCase
         // The plan, written at insert time rather than patched in afterwards.
         $this->assertSame(['mail'], $row->channels);
         $this->assertArrayHasKey('database', $row->deliveries);
-        $this->assertSame(
+        // assertEquals: MySQL's JSON type does not keep key order.
+        $this->assertEquals(
             ['event' => 'password_changed', 'ipAddress' => '203.0.113.9', 'device' => __('auth.unknown_device')],
             $row->data,
         );

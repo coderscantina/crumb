@@ -12,6 +12,7 @@ return new class extends Migration
     {
         Schema::create('{{ table }}', function (Blueprint $table): void {
             $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
 {{ columns }}
             $table->timestamps();
         });

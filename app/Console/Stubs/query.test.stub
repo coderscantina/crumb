@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\{{ feature }};
 
 use App\Models\{{ feature }};
+use App\Models\Team;
 use App\Queries\{{ feature }}\{{ class }};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Kit\Reactive\Facades\Reactive;
@@ -30,6 +31,19 @@ final class {{ class }}Test extends TestCase
         {{ feature }}::factory()->create({{ factory_state }});
 
         Reactive::assertPushed('{{ name }}', fn (mixed $result) => {{ pushed }});
+    }
+
+    #[Test]
+    public function another_teams_rows_never_reach_the_result(): void
+    {
+        $user = $this->createAndActAs(role: 'admin');
+        Reactive::fake();
+
+        $this->actingAsSubscriber($user, '{{ name }}');
+
+        {{ feature }}::factory()->for(Team::factory())->create({{ factory_state }});
+
+        Reactive::assertNotPushed();
     }
 
     #[Test]

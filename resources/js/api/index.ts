@@ -5,6 +5,7 @@ import { AuthResource } from '~/api/resources/auth'
 import { InvitesResource } from '~/api/resources/invites'
 import { NotificationsResource } from '~/api/resources/notifications'
 import { PeopleResource } from '~/api/resources/people'
+import { TeamsResource } from '~/api/resources/teams'
 import { UsersResource } from '~/api/resources/users'
 import { ViewsResource } from '~/api/resources/views'
 import { runtimeConfig } from '~/lib/runtime-config'
@@ -22,5 +23,6 @@ export const api = {
   people: new PeopleResource(client),
   users: new UsersResource(client),
   views: new ViewsResource(client),
+  teams: new TeamsResource(client),
   // kit:resources
 }

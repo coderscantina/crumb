@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTeam;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -19,6 +20,7 @@ use Illuminate\Support\Str;
  * Standard Webhooks library.
  *
  * @property string $id
+ * @property string $team_id
  * @property string $url
  * @property string|null $description
  * @property string $secret
@@ -31,6 +33,8 @@ use Illuminate\Support\Str;
 #[Hidden(['secret'])]
 class WebhookEndpoint extends Model
 {
+    use BelongsToTeam;
+
     /**
      * @return array<string, string>
      */

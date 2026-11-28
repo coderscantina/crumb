@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { api } from '~/api'
 import InstallDialog from '~/components/app/InstallDialog.vue'
 import Icon from '~/components/Icon.vue'
 import { Avatar } from '~/components/ui/avatar'
@@ -26,6 +27,7 @@ import {
   navigationIcons,
 } from '~/lib/access-control'
 import { appConfig } from '~/lib/app-config'
+import { toastError } from '~/lib/toast-error'
 import { type LocaleCode, useI18n } from '~/plugins/i18n'
 
 const { t, locale, locales, setLocale } = useI18n()
@@ -63,6 +65,22 @@ const install = async () => {
     return
   }
   installOpen.value = true
+}
+
+/**
+ * A team switch reloads the app: every cached list, live query and roster
+ * belongs to the team being left, and a fresh start is the one way to be
+ * sure none of it is shown in the next one.
+ */
+const switchTeam = async (teamId: string) => {
+  if (teamId === auth.me.value?.team?.id) return
+
+  try {
+    await api.teams.switch(teamId)
+    window.location.assign('/')
+  } catch (error) {
+    toastError(t, 'shell.teamSwitchError', error)
+  }
 }
 
 const logout = async () => {
@@ -107,6 +125,30 @@ const logout = async () => {
         </div>
       </div>
       <DropdownMenuSeparator />
+
+      <template v-if="(auth.me.value?.teams.length ?? 0) > 1">
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            <Icon name="lucide:building-2" />
+            <span class="truncate">{{ auth.me.value?.team?.name ?? t('shell.team') }}</span>
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            <DropdownMenuRadioGroup
+              :model-value="auth.me.value?.team?.id"
+              @update:model-value="switchTeam(String($event))"
+            >
+              <DropdownMenuRadioItem
+                v-for="team in auth.me.value?.teams"
+                :key="team.id"
+                :value="team.id"
+              >
+                {{ team.name }}
+              </DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+        <DropdownMenuSeparator />
+      </template>
 
       <DropdownMenuGroup>
         <DropdownMenuItem

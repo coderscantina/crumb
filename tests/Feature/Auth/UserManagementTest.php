@@ -116,6 +116,8 @@ final class UserManagementTest extends TestCase
         $root = User::factory()->root()->create();
         $owner = User::factory()->create();
         $this->assignRole($owner, 'owner');
+        // Root holds every ability, but acts in a team like anyone else.
+        $this->assignRole($root, 'member');
 
         $this->actingAs($root);
         $this->postJson('/auth/password/confirm', ['password' => 'password'])->assertOk();

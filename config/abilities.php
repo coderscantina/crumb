@@ -13,8 +13,8 @@ declare(strict_types=1);
 | roles table by `kit:setup` (and `authorization:sync-roles`), so editing this
 | file and re-running setup is how a role changes.
 |
-| Abilities carry no scope on purpose. When a tenant scope arrives, can() gains
-| a scope argument and these strings stay as they are.
+| Abilities carry no scope: a role is held in a team, and the team is can()'s
+| scope argument (docs/kit/conventions.md, team tenancy).
 |
 */
 

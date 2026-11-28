@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Presence;
 
 use App\Data\PresenceMemberData;
+use App\Models\Team;
 use App\Models\User;
 use App\Support\Presence;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -51,7 +52,7 @@ final class PresenceChannelTest extends TestCase
 
         $response = $this->postJson('/broadcasting/auth', [
             'socket_id' => '1234.5678',
-            'channel_name' => 'presence-presence.users',
+            'channel_name' => "presence-presence.{$this->team()->id}.users",
         ])->assertOk();
 
         $data = json_decode((string) $response->json('channel_data'), true);
@@ -69,7 +70,20 @@ final class PresenceChannelTest extends TestCase
 
         $this->postJson('/broadcasting/auth', [
             'socket_id' => '1234.5678',
-            'channel_name' => 'presence-presence.users',
+            'channel_name' => "presence-presence.{$this->team()->id}.users",
+        ])->assertForbidden();
+    }
+
+    #[Test]
+    public function another_teams_roster_is_closed_whatever_the_role_at_home(): void
+    {
+        $this->createAndActAs(role: 'owner');
+        $other = Team::factory()->create();
+        $this->assignRole(User::factory()->create(), 'owner', $other);
+
+        $this->postJson('/broadcasting/auth', [
+            'socket_id' => '1234.5678',
+            'channel_name' => "presence-presence.{$other->id}.users",
         ])->assertForbidden();
     }
 
@@ -78,8 +92,9 @@ final class PresenceChannelTest extends TestCase
     {
         $user = $this->createAndActAs(role: 'owner');
 
-        $this->assertNull(Presence::join($user, 'Users'));
-        $this->assertNull(Presence::join($user, '../secrets'));
+        $this->assertNull(Presence::join($user, $this->team()->id, 'Users'));
+        $this->assertNull(Presence::join($user, $this->team()->id, '../secrets'));
+        $this->assertNull(Presence::join($user, 'not-a-team', 'users'));
     }
 
     #[Test]
@@ -91,7 +106,7 @@ final class PresenceChannelTest extends TestCase
         // rather than inviting the visitor to sign in.
         $this->postJson('/broadcasting/auth', [
             'socket_id' => '1234.5678',
-            'channel_name' => 'presence-presence.users',
+            'channel_name' => 'presence-presence.01ARZ3NDEKTSV4RRFFQ69G5FAV.users',
         ])->assertForbidden();
     }
 }

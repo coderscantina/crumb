@@ -32,7 +32,7 @@ class UserFactory extends Factory
             // Every column, not just the required ones: models are strict about
             // missing attributes and a created (unrefreshed) instance has only
             // what the factory gave it, not the database defaults.
-            'role_id' => null,
+            'current_team_id' => null,
             'is_root' => false,
             'two_factor_secret' => null,
             'two_factor_backup_codes' => null,

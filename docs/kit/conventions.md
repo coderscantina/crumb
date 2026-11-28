@@ -80,15 +80,17 @@ Nothing here has shipped to a database anyone has to protect, so the schema is k
 
 ## Team tenancy
 
-Every model below a team carries `team_id` and uses `App\Models\Concerns\BelongsToTeam` ([0003](../decisions/0003-tenancy.md)). The trait adds a global scope, so a query only ever sees the current team's rows, and fills `team_id` on create.
+Every model below a team carries `team_id` and uses `App\Models\Concerns\BelongsToTeam` ([0003](../decisions/0003-tenancy.md)). The trait adds a global scope, so a query only ever sees the current team's rows, and it fills `team_id` on create. `make:feature` writes both, and a cross-team test.
 
-- The current team is the signed-in user's `current_team_id`. `App\Support\CurrentTeam` holds it for the request; the `team` middleware sets it on every authenticated route group and the reactive transport sets it for each query and mutation.
-- Without a current team (a console command, a queued job, a seeder) a `BelongsToTeam` query returns nothing rather than everything. Code that genuinely works across teams says so: `Model::query()->withoutTeamScope()`, or `CurrentTeam::run($team, fn () => ...)` to act as one team.
-- A row of another team is a 404 at the route binding, never a 403, so an id cannot be probed.
-- Abilities are checked against a team: `AuthorizationService::can($user, 'ability', $team)`. Left out, the scope is the current team. A user's role is per team (`team_user.role_id`); `is_root` is the installation operator and holds every ability in every team.
-- Every query, mutation and endpoint that reads or writes team data has a cross-team test: a user of team A gets nothing of team B, and cannot change it.
+- The current team is `App\Support\CurrentTeam`. In a request it is the signed-in user's `current_team_id` while a membership in it exists, otherwise their oldest membership. A queued job runs in the team that dispatched it (the team id rides in the job payload), and a reactive recompute in the team its computation was made in.
+- Without a current team (a console command, a scheduled prune) a `BelongsToTeam` query returns no rows, never every team's. Code that genuinely works across teams says so: `Model::query()->withoutTeamScope()`, or `app(CurrentTeam::class)->run($team, fn () => ...)` to act as one team.
+- A raw `DB::table()` query skips the global scope. Where one reads team data (the people list's union), it states `team_id` itself.
+- Another team's row is a 404 at the route binding, so an id cannot be probed. `{user}` binds members of the current team only; the token-gated invite pages bind `{publicInvite}` across teams.
+- Abilities are checked against a team: `AuthorizationService::can($user, 'ability', $team)`. Left out, the scope is the current team; `ResourcePolicy` passes the row's own team. A person's role is per team (`memberships.role_id`), and `$user->role` is the role in the current team. `is_root` holds every ability in every team, but still needs a membership to have a current team.
+- The reactive layer partitions computations by team (`Kit\Reactive\Contracts\Partition`), so the same query with the same args in two teams is two computations. Presence rosters are `presence.<team>.<resource>`.
+- Every query, mutation and endpoint that reads or writes team data has a cross-team test: a user of team A gets nothing of team B and cannot change it. `tests/Feature/Teams/CrossTeamTest.php` covers what kit ships.
 
-Users, sessions, tokens and notification settings belong to a person, not a team, and stay unscoped. Roles are shared definitions; the assignment is what is per team.
+Users, sessions, tokens, notification settings and the inbox belong to a person, not a team, and stay unscoped. Roles are shared definitions; the assignment is what is per team.
 
 ## Definition of done
 

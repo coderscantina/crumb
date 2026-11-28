@@ -31,6 +31,7 @@ final class {{ class }}Test extends TestCase
         });
 
         $this->assertDatabaseCount('{{ table }}', 1);
+        $this->assertDatabaseHas('{{ table }}', ['team_id' => $this->team()->id]);
 
         // One batch, not one job per row: the runner dispatches after commit.
         $this->assertCount(1, $batches);

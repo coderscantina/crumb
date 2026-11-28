@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Models\Membership;
 use App\Models\Role;
+use App\Models\Team;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -23,8 +25,12 @@ class DevSeeder extends Seeder
         return "{$role}@kit.test";
     }
 
+    public const string TEAM = 'Dev team';
+
     public function run(): void
     {
+        $team = Team::query()->firstOrCreate(['name' => self::TEAM]);
+
         foreach (Role::query()->get() as $role) {
             $user = User::query()->firstOrNew(['email' => self::email($role->key)]);
 
@@ -33,13 +39,18 @@ class DevSeeder extends Seeder
             }
 
             $user->name = $role->name;
-            $user->role_id = $role->id;
+            $user->current_team_id = $team->id;
             $user->is_root = false;
             $user->email_verified_at ??= now();
             $user->two_factor_secret = null;
             $user->two_factor_backup_codes = null;
             $user->two_factor_confirmed_at = null;
             $user->save();
+
+            Membership::query()->withoutTeamScope()->updateOrCreate(
+                ['team_id' => $team->id, 'user_id' => $user->id],
+                ['role_id' => $role->id],
+            );
         }
     }
 }

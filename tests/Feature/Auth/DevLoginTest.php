@@ -6,6 +6,7 @@ namespace Tests\Feature\Auth;
 
 use App\Http\Controllers\Auth\DevLoginController;
 use App\Models\SecurityEvent;
+use App\Models\Team;
 use App\Models\User;
 use Database\Seeders\DevSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -34,7 +35,7 @@ final class DevLoginTest extends TestCase
 
         $admin = User::query()->where('email', 'admin@kit.test')->firstOrFail();
         $this->assertAuthenticatedAs($admin);
-        $this->assertRole($admin, 'admin');
+        $this->assertRole($admin, 'admin', Team::query()->where('name', DevSeeder::TEAM)->sole());
         $this->assertNotNull($admin->last_login_at);
         $this->assertDatabaseHas('security_events', ['user_id' => $admin->id, 'event' => SecurityEvent::SIGNED_IN]);
     }
