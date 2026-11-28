@@ -8,12 +8,16 @@ use RuntimeException;
 
 /**
  * The banner runtime as `bun run build` in packages/runtime wrote it: the
- * loader every project file ends with, and the UI chunk published beside
- * the project files (packages/runtime/README.md, publishing).
+ * loader every project file ends with, the UI chunk published beside the
+ * project files, and for TCF projects the TCF chunk beside them and the
+ * __tcfapi stub inlined before the loader (packages/runtime/README.md,
+ * publishing).
+ *
+ * @phpstan-type Manifest array{loader: string, ui: string, tcf: string, tcfStub: string}
  */
 final class RuntimeBuild
 {
-    /** @var array{loader: string, ui: string}|null */
+    /** @var Manifest|null */
     private ?array $manifest = null;
 
     public function loader(): string
@@ -32,10 +36,27 @@ final class RuntimeBuild
         return $this->read($this->uiFile());
     }
 
-    /** Whether `$file` is one of the two files the build published. */
+    /** `crumb-tcf.<hash>.js`, the TCF module; the hash changes with its content. */
+    public function tcfFile(): string
+    {
+        return $this->manifest()['tcf'];
+    }
+
+    public function tcf(): string
+    {
+        return $this->read($this->tcfFile());
+    }
+
+    /** The __tcfapi stub a TCF project's file runs before the loader. */
+    public function tcfStub(): string
+    {
+        return $this->read($this->manifest()['tcfStub']);
+    }
+
+    /** Whether `$file` is one of the files the build published. */
     public function serves(string $file): bool
     {
-        return in_array($file, [$this->manifest()['loader'], $this->manifest()['ui']], true);
+        return in_array($file, array_values($this->manifest()), true);
     }
 
     public function read(string $file): string
@@ -51,7 +72,7 @@ final class RuntimeBuild
     }
 
     /**
-     * @return array{loader: string, ui: string}
+     * @return Manifest
      */
     private function manifest(): array
     {
@@ -59,7 +80,7 @@ final class RuntimeBuild
             return $this->manifest;
         }
 
-        /** @var array{loader: string, ui: string} $manifest */
+        /** @var Manifest $manifest */
         $manifest = json_decode($this->read('manifest.json'), true, 512, JSON_THROW_ON_ERROR);
 
         return $this->manifest = $manifest;

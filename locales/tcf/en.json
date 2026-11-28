@@ -1,0 +1,20 @@
+{
+  "locale": "en",
+  "reviewed": false,
+  "status": "Unreviewed draft written for milestone 07. Not legal copy. Purpose and feature texts come from the GVL, these are crumb's own labels around them.",
+  "labels": {
+    "intro": "We and our {vendors} partners store and access information on your device, such as cookies, and process personal data, such as unique identifiers and browsing data, for the purposes below. Some partners rely on their legitimate interest instead of your consent; you can object to that in the settings. Your choices apply to this website only, and you can change them at any time in the settings.",
+    "purposes": "Purposes",
+    "specialPurposes": "Special purposes",
+    "features": "Features",
+    "specialFeatures": "Special features",
+    "vendors": "Partners",
+    "consent": "Consent",
+    "legitimateInterest": "Legitimate interest",
+    "retention": "{days} days",
+    "cookies": "Cookies last up to {days} days",
+    "otherStorage": "Also uses other storage on your device",
+    "dataCategories": "Data used",
+    "legIntClaim": "Legitimate interest claim"
+  }
+}

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Actions\Publishing;
 
+use App\Actions\Tcf\CompiledTcf;
+use App\Actions\Tcf\CompileTcf;
 use App\Models\Category;
 use App\Models\Project;
 use App\Models\Service;
@@ -19,13 +21,19 @@ use App\Support\Theme;
  */
 final readonly class CompileProject
 {
-    public function __construct(private LocaleSources $sources) {}
+    public function __construct(
+        private LocaleSources $sources,
+        private CompileTcf $compileTcf,
+    ) {}
 
     public function execute(Project $project): Compiled
     {
-        $project->loadMissing(['categories', 'services.category']);
+        $project->loadMissing(['categories', 'services.category', 'tcfSetting']);
         $categories = $project->categories;
         $services = $project->services;
+        $tcf = $this->compileTcf->execute($project);
+        $problems = is_string($tcf) ? [$tcf] : [];
+        $tcf = $tcf instanceof CompiledTcf ? $tcf : null;
 
         $config = [
             'schema' => 1,
@@ -50,8 +58,7 @@ final readonly class CompileProject
                 'cookies' => array_values($service->cookies),
                 'storage' => array_values($service->storage),
                 'consentMode' => array_values($service->consent_mode),
-                // Milestone 07 sets TCF vendors with the TCF config.
-                'tcfVendor' => null,
+                'tcfVendor' => $tcf?->hasVendor($service->tcf_vendor) ? $service->tcf_vendor : null,
             ])->values()->all(),
             'locales' => [
                 'default' => $project->default_locale,
@@ -64,11 +71,10 @@ final readonly class CompileProject
                 'tokens' => (object) collect(Theme::tokens($project->theme))->sortKeys()->all(),
                 'css' => $project->theme['css'],
             ],
-            'tcf' => null,
+            'tcf' => $tcf?->config,
         ];
 
         $locales = [];
-        $problems = [];
 
         if ($project->privacy_policy_url === null) {
             $problems[] = 'projects.problems.privacyPolicy';
@@ -76,6 +82,9 @@ final readonly class CompileProject
 
         foreach ($project->locales as $locale) {
             $locales[$locale] = $this->localeFile($project, $locale);
+            if ($tcf !== null) {
+                $locales[$locale]['tcf'] = $tcf->locales[$locale];
+            }
 
             if ($project->imprint_url === null && str_contains($locales[$locale]['banner']['description'], '{imprint}')) {
                 $problems[] = 'projects.problems.imprint';
@@ -88,13 +97,14 @@ final readonly class CompileProject
             scope: [
                 'categories' => $categories->pluck('key')->sort()->values()->all(),
                 'services' => $services->mapWithKeys(fn (Service $service): array => [$service->key => $service->category->key])->sortKeys()->all(),
+                'tcf' => $tcf?->scope(),
             ],
             problems: array_values(array_unique($problems)),
         );
     }
 
     /**
-     * @return array{schema: int, locale: string, reviewed: bool, banner: array<string, string>, links: object, categories: object, services: object}
+     * @return array{schema: int, locale: string, reviewed: bool, banner: array<string, string>, links: object, categories: object, services: object, tcf?: array<string, mixed>}
      */
     private function localeFile(Project $project, string $locale): array
     {

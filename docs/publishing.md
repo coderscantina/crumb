@@ -10,10 +10,13 @@ A project is identified everywhere by its public key, twelve lowercase letters a
 | --- | --- | --- |
 | `l/<key>.v<N>/<locale>.json` | One `$defs/LocaleFile` per locale of the project | `public, max-age=31536000, immutable`, plus `Access-Control-Allow-Origin: *` |
 | `crumb-ui.<hash>.js` | The runtime's UI chunk, copied from `packages/runtime/dist` when missing | `public, max-age=31536000, immutable` |
-| `p_<key>.v<N>.js` | `self.crumbConfig=<config>;` followed by the runtime's loader | `public, max-age=31536000, immutable` |
+| `crumb-tcf.<hash>.js` | The TCF module, copied the same way, once a TCF project is published | `public, max-age=31536000, immutable` |
+| `p_<key>.v<N>.js` | `self.crumbConfig=<config>;` followed by the runtime's loader; on TCF projects the `__tcfapi` stub goes between them | `public, max-age=31536000, immutable` |
 | `p_<key>.js` | The pointer sites embed: the same content as `p_<key>.v<N>.js` | `public, max-age=300` (`CRUMB_POINTER_MAX_AGE`) |
 
 The pointer is a copy, not a redirect: a bucket or a shared host cannot redirect per project, and the tag must load synchronously before the tags it controls. A host that can redirect (nginx, a CloudFront function) may answer `p_<key>.js` with a 302 to the versioned file instead, as the fixture server does; an edge function that knows the country answers it with `self.crumbRegion="AT";` followed by the project file.
+
+A TCF project's locale files carry the GVL texts and the selected vendors' declarations ([consent model](contracts/consent-model.md#tcf), [TCF](tcf.md)).
 
 The version `N` rises on every publish. A version whose project file already exists is skipped, never rewritten, because browsers and CDNs keep it forever. The scope version rises only when a category or service was added or a service moved to another category since the last publish; a text, theme or policy change keeps the visitors' choices. Each publish is a row in `publications` with the config and locale files exactly as written, so milestone 05 can show what visitors of a config version were asked.
 
@@ -39,7 +42,7 @@ The files land in `public/crumb/`, which Apache serves without PHP. `public/crum
 ## nginx
 
 ```nginx
-location ~ ^/crumb/(p_[a-z0-9]+\.v[0-9]+|crumb-ui\.[0-9a-f]+)\.js$ {
+location ~ ^/crumb/(p_[a-z0-9]+\.v[0-9]+|crumb-(ui|tcf)\.[0-9a-f]+)\.js$ {
     add_header Cache-Control "public, max-age=31536000, immutable";
 }
 location ~ ^/crumb/p_[a-z0-9]+\.js$ {

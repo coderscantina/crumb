@@ -25,7 +25,7 @@ use stdClass;
  * @property int|null $scope_version
  * @property stdClass $config `$defs/Config`, decoded as objects so empty maps stay `{}`
  * @property stdClass $locales locale => `$defs/LocaleFile`
- * @property array{categories: array<int, string>, services: array<string, string>} $scope
+ * @property array{categories: array<int, string>, services: array<string, string>, tcf?: array{vendors: array<int, int>, policyVersion: int}|null} $scope
  * @property string|null $requested_by
  * @property string|null $decided_by
  * @property Carbon|null $decided_at
