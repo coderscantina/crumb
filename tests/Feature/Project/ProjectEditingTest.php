@@ -143,6 +143,26 @@ final class ProjectEditingTest extends TestCase
     }
 
     #[Test]
+    public function custom_css_may_call_no_function_that_loads_a_resource(): void
+    {
+        $project = $this->projectFor(ClientRights::ReadOnly);
+        $theme = fn (string $css): array => ['id' => $project->id, 'version' => $project->fresh()?->version, 'layout' => 'box', 'position' => 'bottom-right', 'css' => $css];
+
+        foreach ([
+            '.layer { background-image: image-set("https://tracker.example/x.png" 1x) }',
+            '.layer { background-image: -webkit-image-set("https://tracker.example/x.png" 1x) }',
+            '.layer { background-image: IMAGE("https://tracker.example/x.png") }',
+            '.layer { background-image: cross-fade("https://tracker.example/x.png", red 50%) }',
+            '.layer { background-image: src("https://tracker.example/x.png") }',
+            '.layer { content: attr(data-x) }',
+        ] as $css) {
+            $this->mutate('projects.updateTheme', $theme($css))->assertJsonValidationErrors('css');
+        }
+
+        $this->mutate('projects.updateTheme', $theme('.layer:not(.inline) { background: linear-gradient(rgb(0 0 0 / 5%), transparent); padding: calc(var(--crumb-spacing) * 2) }'))->assertOk();
+    }
+
+    #[Test]
     public function text_overrides_name_known_texts_and_an_empty_one_falls_back_to_the_shipped_text(): void
     {
         $project = $this->projectFor(ClientRights::ReadOnly);
