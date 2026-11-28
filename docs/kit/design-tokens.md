@@ -245,6 +245,23 @@ against the surface is what a hover has to keep. The dark ring is the 400,
 because the 500 on gray-900 is a 3:1 ring and a ring that faint is the reason
 focus is hard to see.
 
+## Charts
+
+Charts take their colours from the series tokens, in fixed order: assign `series-1` to the first series, `series-2` to the second, and never pick one by rank or value. A chart of one thing uses `series-1` alone. What is left over ("Other", a comparison line) is `series-other`, and grid lines are `series-grid`.
+
+| Token          | Light    | Dark     |
+| -------------- | -------- | -------- |
+| `series-1`     | #257de0  | #338ced  |
+| `series-2`     | #f47230  | #e76624  |
+| `series-3`     | #00b894  | #00a888  |
+| `series-4`     | #f2a600  | #d28e05  |
+| `series-other` | gray-250 | gray-600 |
+| `series-grid`  | gray-100 | gray-875 |
+
+The four pass the colour-blind separation check on the card rung in both modes (worst neighbouring pair ΔE 11.8 light, 11.1 dark under protanopia, target 8), and the first three pass it for every pair. In light mode `series-2` to `series-4` are below 3:1 against white, so a chart always names its series in words: the legend carries the name and the value, and the same numbers are in a table for screen readers. Text never takes a series colour.
+
+The stat components are in `resources/js/components/stats/`: `StatPanel`, `StatTile`, `ChangeIndicator`, `Sparkline`, `StackedBarChart`, `TrendChart` (both on `ChartFrame`), `DistributionList`, `MeterList` and `CalendarHeatmap`.
+
 ## Customising the real app
 
 Everything above lives in three blocks of `app.css`:
