@@ -1,0 +1,135 @@
+import type { Config, Service } from "./contract.ts";
+
+export interface Blocker {
+  /** Runs blocked scripts and loads blocked iframes whose service is allowed now. */
+  release(): void;
+  /** Loads the iframes of one service for this page view, without a stored choice. */
+  load(frame: HTMLIFrameElement): void;
+  /** Services whose scripts ran on this page view. */
+  ran: Set<string>;
+}
+
+/**
+ * Blocks scripts and iframes of services that may not run yet: markup marked with data-crumb, and tags added
+ * later without markup, matched by the services' hosts. Insertions through the DOM methods tag managers use
+ * are checked before the browser fetches anything; a MutationObserver catches what the parser adds.
+ */
+export function createBlocker(
+  config: Config,
+  allows: (service: Service) => boolean,
+  blockedFrame: (frame: HTMLIFrameElement) => void,
+): Blocker {
+  const services = new Map(config.services.map((service) => [service.key, service]));
+  const once = new Set<string>();
+  const ran = new Set<string>();
+  const seen = new WeakSet<Element>();
+  let queue = Promise.resolve();
+
+  const permitted = (key: string | undefined, frame?: boolean): boolean => {
+    const service = key ? services.get(key) : undefined;
+    return !!service && (allows(service) || (!!frame && once.has(service.key)));
+  };
+
+  const byHost = (url: string): string | undefined => {
+    const host = new URL(url, location.href).hostname;
+    return config.services.find((service) =>
+      service.hosts.some((pattern) => (pattern.startsWith("*.") ? host.endsWith(pattern.slice(1)) : host === pattern)),
+    )?.key;
+  };
+
+  const guard = (element: Element): void => {
+    if (element instanceof HTMLScriptElement) {
+      if (element.type === "text/plain") return;
+      const key = element.dataset.crumb ?? (element.src ? byHost(element.src) : undefined);
+      if (!key) return;
+      if (permitted(key)) ran.add(key);
+      else {
+        element.type = "text/plain";
+        element.dataset.crumb = key;
+      }
+    } else if (element instanceof HTMLIFrameElement) {
+      const src = element.getAttribute("src");
+      const key = element.dataset.crumb ?? (src ? byHost(src) : undefined);
+      if (!key) return;
+      element.dataset.crumb = key;
+      if (src && !permitted(key, true)) {
+        element.dataset.src = src;
+        element.removeAttribute("src");
+      }
+      if (element.dataset.src && !permitted(key, true) && !seen.has(element)) {
+        seen.add(element);
+        blockedFrame(element);
+      } else show(element);
+    }
+  };
+
+  const show = (frame: HTMLIFrameElement): void => {
+    const src = frame.dataset.src;
+    if (!src || !permitted(frame.dataset.crumb, true)) return;
+    frame.removeAttribute("srcdoc");
+    frame.removeAttribute("data-src");
+    frame.src = src;
+  };
+
+  /** Replaces a blocked script with a live copy, in document order, waiting for external scripts that were not async. */
+  const run = (blocked: HTMLScriptElement): void => {
+    seen.add(blocked);
+    queue = queue.then(
+      () =>
+        new Promise<void>((done) => {
+          const script = document.createElement("script");
+          for (const { name, value } of blocked.attributes) if (name !== "type") script.setAttribute(name, value);
+          script.text = blocked.text;
+          if (script.src && !blocked.async) {
+            script.async = false;
+            script.onload = script.onerror = () => done();
+          } else done();
+          ran.add(blocked.dataset.crumb ?? "");
+          blocked.replaceWith(script);
+        }),
+    );
+  };
+
+  const release = (): void => {
+    document.querySelectorAll<HTMLIFrameElement>("iframe[data-crumb][data-src]").forEach(show);
+    // Before DOMContentLoaded an inline script may not be fully parsed yet.
+    if (document.readyState === "loading") return;
+    for (const script of document.querySelectorAll<HTMLScriptElement>('script[type="text/plain"][data-crumb]')) {
+      if (!seen.has(script) && permitted(script.dataset.crumb)) run(script);
+    }
+  };
+
+  const check = (node: unknown): void => {
+    if (node instanceof Element) guard(node);
+    if (node instanceof Element || node instanceof DocumentFragment) node.querySelectorAll("script,iframe").forEach(guard);
+  };
+
+  wrap(Node.prototype, ["appendChild", "insertBefore", "replaceChild"], check);
+  wrap(Element.prototype, ["append", "prepend", "before", "after", "replaceWith", "insertAdjacentElement"], check);
+  new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach(check))).observe(document, {
+    childList: true,
+    subtree: true,
+  });
+  document.addEventListener("DOMContentLoaded", release);
+
+  return {
+    release,
+    load(frame) {
+      once.add(frame.dataset.crumb ?? "");
+      release();
+    },
+    ran,
+  };
+}
+
+/** Wraps DOM insertion methods so every argument is checked before the browser sees it. */
+function wrap<T extends object>(proto: T, names: (keyof T & string)[], check: (node: unknown) => void): void {
+  for (const name of names) {
+    const original = proto[name];
+    if (typeof original !== "function") continue;
+    proto[name] = function (this: unknown, ...nodes: unknown[]): unknown {
+      nodes.forEach(check);
+      return Reflect.apply(original, this, nodes);
+    } as T[typeof name];
+  }
+}
