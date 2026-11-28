@@ -42,6 +42,7 @@ final class ProjectData extends Data
         public array $locales,
         public ?string $privacyPolicyUrl,
         public ?string $imprintUrl,
+        public ?string $cookieDomain,
         public ConsentMode $policyDefault,
         #[DataCollectionOf(RegionModeData::class)]
         public array $policyRegions,
@@ -50,6 +51,8 @@ final class ProjectData extends Data
         public string $position,
         public ThemeTokensData $tokens,
         public string $css,
+        #[LiteralTypeScriptType("'bottom-left' | 'bottom-right' | null")]
+        public ?string $settingsButton,
         #[LiteralTypeScriptType('Record<string, Record<string, string>>')]
         public array $texts,
         public int $version,
@@ -85,6 +88,7 @@ final class ProjectData extends Data
             locales: $project->locales,
             privacyPolicyUrl: $project->privacy_policy_url,
             imprintUrl: $project->imprint_url,
+            cookieDomain: $project->cookie_domain,
             policyDefault: $project->policy_default,
             policyRegions: $regions,
             reaskAfterRejectDays: $project->reask_after_reject_days,
@@ -92,6 +96,7 @@ final class ProjectData extends Data
             position: $project->theme['position'],
             tokens: ThemeTokensData::from($project->theme['tokens'] ?? []),
             css: $project->theme['css'],
+            settingsButton: $project->theme['settingsButton'] ?? null,
             texts: $project->texts,
             version: $project->currentVersion(),
             liveVersion: $live?->config_version,

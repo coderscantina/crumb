@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'domain' => 'Enter a host name such as www.example.com, without https:// or a path.',
+    'cookieDomain' => ':domain is not under this domain. Every domain of the project has to be.',
     'theme' => [
         'position' => 'This layout does not have that position.',
         'opaque' => 'Text colours must be opaque.',
@@ -43,6 +44,7 @@ return [
         'tcfVendorList' => 'TCF is on, but no Global Vendor List has been synced yet: run php artisan tcf:sync.',
         'tcfVendors' => 'TCF is on, but none of the selected vendors is in the current Global Vendor List.',
         'tcfCountry' => 'TCF is on: choose the publisher\'s country in the TCF tab.',
+        'sharedTcf' => 'Shared consent across subdomains does not work with TCF yet: empty the shared consent domain in the settings, or turn TCF off.',
     ],
     'tcf' => [
         'off' => 'TCF is off for this installation: it needs an IAB CMP ID in CRUMB_TCF_CMP_ID.',

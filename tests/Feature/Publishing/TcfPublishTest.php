@@ -164,6 +164,18 @@ final class TcfPublishTest extends TestCase
     }
 
     #[Test]
+    public function a_tcf_project_cannot_share_consent_across_subdomains(): void
+    {
+        // The TC string is stored per origin, so a subdomain could keep an older TCF choice than the shared cookie.
+        $this->project->update(['cookie_domain' => 'example.com']);
+
+        $this->mutate('projects.publish', ['id' => $this->project->id])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['project' => 'Shared consent across subdomains does not work with TCF yet']);
+        $this->assertSame([], $this->disk->allFiles());
+    }
+
+    #[Test]
     public function a_tcf_project_without_a_vendor_list_cannot_publish(): void
     {
         TcfVendorList::query()->delete();

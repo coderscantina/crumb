@@ -253,6 +253,8 @@ return new class extends Migration
             $table->json('locales');
             $table->string('privacy_policy_url', 2048)->nullable();
             $table->string('imprint_url', 2048)->nullable();
+            // The registrable domain whose subdomains share one consent (0021).
+            $table->string('cookie_domain', 253)->nullable();
             $table->string('policy_default', 8)->default('opt-in');
             $table->json('policy_regions');
             $table->unsignedSmallInteger('reask_after_reject_days')->default(182);

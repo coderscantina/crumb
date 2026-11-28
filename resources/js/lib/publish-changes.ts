@@ -23,6 +23,8 @@ const PLACES = {
   layout: ['theme', 'lucide:panel-bottom'],
   position: ['theme', 'lucide:move'],
   look: ['theme', 'lucide:palette'],
+  'settings-button': ['theme', 'lucide:cookie'],
+  'shared-consent': ['settings', 'lucide:link-2'],
   'policy-default': ['policy', 'lucide:scale'],
   'policy-regions': ['policy', 'lucide:globe'],
   'policy-reask': ['policy', 'lucide:timer-reset'],
@@ -79,6 +81,8 @@ export function describeChange(change: Change, t: Translate) {
       to: t(`projects.theme.positions.${change.to}`),
     },
     look: {},
+    'settings-button': { to: change.to && t(`projects.theme.positions.${change.to}`) },
+    'shared-consent': { to: change.to },
     'policy-default': {
       from: t(`projects.policy.modes.${change.from}`),
       to: t(`projects.policy.modes.${change.to}`),
@@ -90,11 +94,15 @@ export function describeChange(change: Change, t: Translate) {
     'tcf-vendors': { count: change.count },
   }
 
-  // The preselected switch reads differently on and off.
+  // The preselected switch reads differently on and off, and so do the
+  // settings button and shared consent when they are removed.
   const key =
     change.type === 'category-preselected'
       ? `projects.changes.category-preselected-${change.to}`
-      : `projects.changes.${change.type}`
+      : (change.type === 'settings-button' || change.type === 'shared-consent') &&
+          change.to === null
+        ? `projects.changes.${change.type}-off`
+        : `projects.changes.${change.type}`
 
   return { text: t(key, values[change.type]), icon, section }
 }

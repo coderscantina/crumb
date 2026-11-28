@@ -11,7 +11,8 @@ use stdClass;
 /**
  * What differs between two publishes of a project, as the list a person
  * reads before publishing or approving: services, the tags crumb loads,
- * categories, texts per language, links, the look, the policy and TCF. Both
+ * categories, texts per language, links, shared consent, the look, the
+ * policy and TCF. Both
  * sides are a config with its locale files (`$defs/Config`,
  * `$defs/LocaleFile`), compiled or as a publication row keeps them.
  *
@@ -41,6 +42,9 @@ final readonly class DescribeChanges
             ...$this->scripts($before, $after, $oldTexts, $newTexts),
             ...$this->categories($before, $after, $oldTexts, $newTexts),
             ...$this->locales($before, $after, $was, $now),
+            ...(($before['cookieDomain'] ?? null) !== ($after['cookieDomain'] ?? null)
+                ? [new PublishChangeData(Type::SharedConsent, from: $before['cookieDomain'] ?? null, to: $after['cookieDomain'] ?? null)]
+                : []),
             ...$this->look($before['theme'], $after['theme']),
             ...$this->policy($before['policy'], $after['policy']),
             ...$this->tcf($before['tcf'] ?? null, $after['tcf'] ?? null),
@@ -267,6 +271,10 @@ final readonly class DescribeChanges
 
         if (self::canonical($before['tokens']) !== self::canonical($after['tokens']) || $before['css'] !== $after['css']) {
             $changes[] = new PublishChangeData(Type::Look);
+        }
+
+        if (($before['settingsButton'] ?? null) !== ($after['settingsButton'] ?? null)) {
+            $changes[] = new PublishChangeData(Type::SettingsButton, from: $before['settingsButton'] ?? null, to: $after['settingsButton'] ?? null);
         }
 
         return $changes;

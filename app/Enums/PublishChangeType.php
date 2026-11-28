@@ -35,6 +35,10 @@ enum PublishChangeType: string
     case Position = 'position';
     /** Colours, button style, shape or custom CSS. */
     case Look = 'look';
+    /** The settings button's corner: `to`, or null when it is removed. */
+    case SettingsButton = 'settings-button';
+    /** The domain whose subdomains share one consent: `to`, or null when sharing stops (0021). */
+    case SharedConsent = 'shared-consent';
     case PolicyDefault = 'policy-default';
     /** `count` regions whose mode differs. */
     case PolicyRegions = 'policy-regions';

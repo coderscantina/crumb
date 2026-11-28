@@ -18,7 +18,7 @@ import { useReactiveForm, useReactiveMutation, useReactiveQuery } from '~/lib/re
 import { sameJson } from '~/lib/same-json'
 import { useI18n } from '~/plugins/i18n'
 
-/** Name, domains, languages and the two links every banner carries. */
+/** Name, domains, shared consent, languages and the two links every banner carries. */
 const props = defineProps<{ project: App.Data.ProjectData }>()
 
 const { t } = useI18n()
@@ -28,7 +28,15 @@ const access = useProjectAccess(() => props.project)
 const sources = useReactiveQuery('projects.textSources')
 
 const form = useReactiveForm(() => props.project, {
-  fields: ['name', 'domains', 'defaultLocale', 'locales', 'privacyPolicyUrl', 'imprintUrl'],
+  fields: [
+    'name',
+    'domains',
+    'cookieDomain',
+    'defaultLocale',
+    'locales',
+    'privacyPolicyUrl',
+    'imprintUrl',
+  ],
   equals: sameJson,
 })
 const settings = form.fields
@@ -88,6 +96,7 @@ const submit = () => {
     locales: settings.locales,
     privacyPolicyUrl: settings.privacyPolicyUrl || null,
     imprintUrl: settings.imprintUrl || null,
+    cookieDomain: settings.cookieDomain?.trim().toLowerCase() || null,
   })
 }
 
@@ -139,6 +148,15 @@ const destroy = async () => {
             {{ fieldError('domains') }}
           </p>
         </div>
+        <FormField
+          id="settings-cookie-domain"
+          :model-value="settings.cookieDomain ?? ''"
+          :label="t('projects.fields.cookieDomain')"
+          :description="t('projects.settings.cookieDomainHint')"
+          :error="fieldError('cookieDomain')"
+          :readonly="!access.canEdit.value"
+          @update:model-value="(domain) => (settings.cookieDomain = domain)"
+        />
       </SettingsSection>
 
       <SettingsSection

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Data;
 
 use App\Rules\BoundedString;
+use App\Rules\CookieDomain;
 use App\Rules\Domain;
 use App\Rules\ShippedLocale;
 use Spatie\LaravelData\Attributes\Validation\Rule;
@@ -14,7 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The arguments `projects.update` takes: the settings tab. The default
- * locale must be one of the project's locales.
+ * locale must be one of the project's locales, and every domain must be
+ * under the cookie domain when consent is shared.
  */
 #[TypeScript]
 final class UpdateProjectArgs extends Data
@@ -34,6 +36,7 @@ final class UpdateProjectArgs extends Data
         public array $locales,
         public ?string $privacyPolicyUrl = null,
         public ?string $imprintUrl = null,
+        public ?string $cookieDomain = null,
     ) {}
 
     /**
@@ -49,6 +52,7 @@ final class UpdateProjectArgs extends Data
             'defaultLocale' => ['required', 'string', 'in_array:locales.*'],
             'privacyPolicyUrl' => ['nullable', 'string', 'max:2048', 'url:http,https'],
             'imprintUrl' => ['nullable', 'string', 'max:2048', 'url:http,https'],
+            'cookieDomain' => ['nullable', 'string', new Domain, new CookieDomain],
         ];
     }
 }
