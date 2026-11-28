@@ -44,6 +44,7 @@ export const navigationIcons: Record<string, string> = {
   webhook: 'lucide:webhook',
   banner: 'lucide:panel-bottom',
   building: 'lucide:building-2',
+  languages: 'lucide:languages',
 }
 
 /**
@@ -57,6 +58,7 @@ export const navigationItems: NavigationItem[] = [
   { labelKey: 'nav.users', icon: 'users', routeName: 'users' },
   { labelKey: 'nav.assistant', icon: 'sparkles', routeName: 'assistant' },
   { labelKey: 'nav.webhooks', icon: 'webhook', routeName: 'webhooks' },
+  { labelKey: 'nav.translations', icon: 'languages', routeName: 'translations' },
   // kit:nav
 ]
 
@@ -93,6 +95,9 @@ export const routeAccessRequirements: Record<AppRouteName, RouteAccessRequiremen
   clients: { abilities: 'clients.view' },
   projects: { abilities: 'projects.view' },
   project: { abilities: 'projects.view' },
+  // The shipped texts are the platform's: only is_root holds this.
+  translations: { abilities: 'locales.manage' },
+  translation: { abilities: 'locales.manage' },
   // kit:access
 }
 

@@ -112,6 +112,10 @@ declare namespace App {
       storage: App.Data.ServiceStorageData[],
       consentMode: string[],
     };
+    export type DraftTranslationArgs = {
+      locale: string,
+      paths: string[],
+    };
     export type IdArgs = {
       id: string,
     };
@@ -399,6 +403,29 @@ declare namespace App {
       spacing: string | null,
       shadow: string | null,
     };
+    export type TranslationData = {
+      locale: string,
+      reviewed: boolean,
+      editable: boolean,
+      entries: App.Data.TranslationEntryData[],
+    };
+    export type TranslationEntryData = {
+      path: string,
+      de: string,
+      en: string,
+      text: string | null,
+      state: App.Enums.TranslationState | null,
+      stale: boolean,
+    };
+    export type TranslationSummaryData = {
+      locale: string,
+      source: boolean,
+      reviewed: boolean,
+      texts: number,
+      drafts: number,
+      checked: number,
+      stale: number,
+    };
     export type UpdateCategoryArgs = {
       id: string,
       preselected: boolean,
@@ -507,6 +534,7 @@ declare namespace App {
     export type NotificationChannel = 'mail' | 'sms';
     export type NotificationStatus = 'unseen' | 'seen' | 'archived';
     export type PublicationStatus = 'pending' | 'published' | 'rejected' | 'superseded';
+    export type TranslationState = 'ai-draft' | 'checked';
   }
   namespace Services {
     namespace Ai {
@@ -775,6 +803,9 @@ declare namespace Kit {
   export type AiMap = {
     'assistant.ask': {
       args: App.Ai.Data.AskAssistantArgs
+    }
+    'translations.draft': {
+      args: App.Data.DraftTranslationArgs
     }
   }
 }
