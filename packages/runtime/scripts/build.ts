@@ -20,7 +20,8 @@ export interface Build {
 
 export async function build(): Promise<Build> {
   const tokens = await minifyCss("src/ui/tokens.css");
-  const bannerCss = tokens + (await minifyCss("src/ui/banner.css"));
+  // The first, anonymous cascade layer: custom CSS cannot override an important declaration in it (see guard.css).
+  const bannerCss = `@layer{${important(tokens + (await minifyCss("src/ui/guard.css")))}}${await minifyCss("src/ui/banner.css")}`;
   const placeholderCss =
     tokens.replaceAll(':host(:not([data-palette="fixed"]))', ':root:not([data-palette="fixed"])').replaceAll(":host", ":root") +
     (await minifyCss("src/ui/placeholder.css"));
@@ -51,6 +52,11 @@ async function bundle(entry: string, define: Record<string, string>): Promise<st
   const [output] = result.outputs;
   if (!output) throw new Error(`building ${entry} produced nothing`);
   return (await output.text()).trim();
+}
+
+/** Makes every declaration of minified CSS important. Declarations end at `;` or `}`, selectors at `{`. */
+function important(css: string): string {
+  return css.replace(/([^{};]+:[^{};]+)(?=[;}])/g, "$1!important");
 }
 
 async function minifyCss(entry: string): Promise<string> {

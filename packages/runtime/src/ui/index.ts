@@ -17,11 +17,13 @@ const createUi: UiFactory = (host) => {
   const { layout, position, tokens, css } = config.theme;
   const optional = config.categories.filter((category) => category.key !== "necessary");
   const fixed = (["background", "text", "primary", "secondary", "border"] as const).some((name) => tokens[name]);
-  const variables = tokenStyle(tokens);
+  const declarations = tokenStyle(tokens);
+  const variables = declarations.join(";");
 
-  const root = h("div", { "data-crumb-banner": "", style: variables, ...(fixed && { "data-palette": "fixed" }) });
+  const root = h("div", { "data-crumb-banner": "", ...(fixed && { "data-palette": "fixed" }) });
   const shadow = root.attachShadow({ mode: "open" });
-  shadow.append(h("style", {}, __BANNER_CSS__ + css));
+  // The project's tokens go in a layer before the default tokens and the guardrail, so custom CSS cannot change them either.
+  shadow.append(h("style", {}, `@layer{:host{${declarations.map((declaration) => `${declaration}!important`).join(";")}}}${__BANNER_CSS__}${css}`));
   let first: HTMLElement | undefined;
 
   const mount = (): void => {
@@ -204,11 +206,11 @@ function h<Tag extends keyof HTMLElementTagNameMap>(
   return element;
 }
 
-/** Project tokens as custom properties, plus a readable text colour on the primary colour. */
-function tokenStyle(tokens: ThemeTokens): string {
+/** Project tokens as custom property declarations, plus a readable text colour on the primary colour. */
+function tokenStyle(tokens: ThemeTokens): string[] {
   const style = Object.entries(tokens).map(([name, value]) => `--crumb-${name}:${value}`);
   if (tokens.primary) style.push(`--crumb-on-primary:${luminance(tokens.primary) > 0.18 ? "#0b0b0d" : "#ffffff"}`);
-  return style.join(";");
+  return style;
 }
 
 /** Relative luminance of a #rgb, #rrggbb or #rrggbbaa colour, as WCAG defines it. */

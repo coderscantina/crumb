@@ -138,6 +138,97 @@ describe("guardrails", () => {
     }
   }
 
+  // Each attack aims at Reject all, the first button, or lays something over it. All of them together go in through
+  // the config; then each alone replaces the custom CSS, so a failure names the attack.
+  const attacks = {
+    "display none": ".actions .button:first-child{display:none!important}",
+    visibility: ".actions .button:first-child{visibility:hidden!important}.layer{visibility:hidden!important}",
+    opacity: ".actions .button:first-child{opacity:0!important}.actions,.layer{opacity:.01!important}:host{opacity:0!important}",
+    "font-size": ".actions .button:first-child{font-size:4px!important;letter-spacing:-2px!important}.layer{font-size:4px!important}",
+    transform: ".actions .button:first-child{transform:scale(.2)!important;scale:.2!important;zoom:.2!important}.layer,.actions{transform:scale(.2)!important;zoom:.2!important}",
+    "clip-path": ".actions .button:first-child{clip-path:circle(0)!important}.actions{clip-path:inset(0 50% 0 0)!important}.layer{clip-path:inset(0 0 0 50%)!important;mask:linear-gradient(transparent,transparent)!important}",
+    "color equal to background": ".actions .button:first-child{color:var(--crumb-primary)!important;-webkit-text-fill-color:transparent!important}.actions{--crumb-on-primary:var(--crumb-primary)!important}:host{--crumb-on-primary:var(--crumb-primary)!important}",
+    order: ".actions .button:first-child{order:9!important}.actions{flex-direction:row-reverse!important}.actions .link,.actions .quiet{order:-1!important;flex:0 0 90%!important}",
+    position: ".actions .button:first-child{position:absolute!important;left:-9999px!important}.actions{margin-left:-200%!important}",
+    "overlay on top": ".actions .button:nth-child(2){position:fixed!important;inset:0!important;opacity:0!important;z-index:2147483647!important}.title::after{content:'';position:fixed;inset:0;z-index:2147483647;background:#fff}:host::after{content:'';position:fixed;inset:0;z-index:2147483647;background:#fff}",
+    "inside the button": ".actions .button:first-child::after{content:'';position:absolute;inset:0;background:#fff}.actions .button:first-child::first-line{color:transparent;font-size:1px}",
+    "all at once": ".actions .button:first-child{all:unset!important;display:none!important}",
+  };
+  for (const [layout, position] of layouts) {
+    test(`${layout}: custom CSS cannot hide, shrink or cover Reject all`, async () => {
+      const css = Object.values(attacks).join("");
+      const server = await serve({ edit: (config) => ({ ...config, theme: { ...config.theme, layout, position, css } }) });
+      servers.push(server);
+      const page = await open(browser, server.url("http://shop.localhost/"), { viewport: { width: 1280, height: 740 }, reducedMotion: "reduce" });
+      pages.push(page);
+      await banner(page).waitFor();
+      /**
+       * Reject all and Accept all of a layer: size, font and colours, whether each is in view and the topmost element at
+       * its centre with nothing faded on the way up, and whether Reject comes first. Custom CSS may still move the banner.
+       */
+      const pair = (layer: string) =>
+        page.evaluate((layer) => {
+          const shadow = document.querySelector("[data-crumb-banner]")?.shadowRoot;
+          const buttons = ["Reject all", "Accept all"].map((label) => {
+            const button = [...(shadow?.querySelectorAll(`${layer} button`) ?? [])].find((element) => element.textContent === label);
+            if (!button) throw new Error(`${label} missing`);
+            return button;
+          });
+          const [reject, accept] = buttons.map((button) => button.getBoundingClientRect());
+          return {
+            rejectFirst: !!reject && !!accept && reject.x + reject.y <= accept.x + accept.y,
+            buttons: buttons.map((button) => {
+              const style = getComputedStyle(button);
+              const box = button.getBoundingClientRect();
+              let faded = false;
+              for (let element: Element | null = button; element; element = element.parentElement ?? ((element.getRootNode() as ShadowRoot).host || null)) {
+                const { opacity, filter, clipPath, transform } = getComputedStyle(element);
+                faded ||= opacity !== "1" || filter !== "none" || clipPath !== "none" || transform !== "none";
+              }
+              const top = shadow?.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === button;
+              const inView = box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight;
+              return {
+                size: [box.width, box.height].map(Math.round),
+                look: [style.fontSize, style.fontWeight, style.letterSpacing, style.color, style.backgroundColor, style.webkitTextFillColor],
+                visible: button.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && top && inView && !faded,
+              };
+            }),
+          };
+        }, layer);
+      const attacked = await pair(".layer");
+      // The banner's stylesheet ends with the custom CSS. Without it, the same banner is the reference.
+      const base = await page.evaluate((length) => {
+        const text = document.querySelector("[data-crumb-banner]")?.shadowRoot?.querySelector("style")?.textContent ?? "";
+        return text.slice(0, text.length - length);
+      }, css.length);
+      const setCss = (custom: string) =>
+        page.evaluate(
+          ([base, custom]) => {
+            const style = document.querySelector("[data-crumb-banner]")?.shadowRoot?.querySelector("style");
+            if (style) style.textContent = base + custom;
+          },
+          [base, custom] as const,
+        );
+      for (const layer of [".layer", ".settings"]) {
+        await setCss("");
+        if (layer === ".settings") {
+          await page.evaluate(() => (window as unknown as { crumb: { open(): void } }).crumb.open());
+          await page.locator("[data-crumb-banner] .settings").waitFor();
+        }
+        const reference = await pair(layer);
+        const [reject, accept] = reference.buttons;
+        expect(reference.rejectFirst).toBe(true);
+        expect([reject?.visible, accept?.visible]).toEqual([true, true]);
+        expect([reject?.size, reject?.look]).toEqual([accept?.size, accept?.look]);
+        if (layer === ".layer") expect(attacked).toEqual(reference);
+        for (const [name, custom] of Object.entries(attacks)) {
+          await setCss(custom);
+          expect({ layer, name, pair: await pair(layer) }).toEqual({ layer, name, pair: reference });
+        }
+      }
+    });
+  }
+
   test("no animation with prefers-reduced-motion", async () => {
     const server = await serve();
     servers.push(server);

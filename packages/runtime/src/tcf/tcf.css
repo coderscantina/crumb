@@ -43,11 +43,4 @@
   font-weight: 500;
 }
 
-/* The TCF text makes the layers long: the choices stay in view while it scrolls. */
-.layer:has(.tcf) > .actions {
-  position: sticky;
-  bottom: calc(var(--crumb-spacing) * -1.25);
-  margin-bottom: calc(var(--crumb-spacing) * -1.25);
-  padding-block: 12px calc(var(--crumb-spacing) * 1.25);
-  background: var(--crumb-background);
-}
+/* The sticky choices row of the TCF layers is in ../ui/guard.css, which custom CSS cannot override. */

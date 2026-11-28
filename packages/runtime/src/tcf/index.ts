@@ -17,8 +17,11 @@ const KEY = "crumb-tcf";
 const NO_LEGITIMATE_INTEREST = [1, 3, 4, 5, 6];
 const GOOGLE = 755;
 /**
- * Google's mapping of TCF purposes to Consent Mode's ad signals. A signal needs each purpose with consent or, where
- * TCF allows it, legitimate interest not objected to, and consent to Google as a vendor.
+ * Google's mapping of TCF purposes to Consent Mode's ad signals, checked on 2026-11-28 against
+ * https://developers.google.com/tag-platform/security/guides/implement-TCF-strings and
+ * https://support.google.com/admanager/answer/9805023 (Google needs consent for 1, 3 and 4; 7 is flexible).
+ * A signal needs each purpose with consent or, where TCF allows it, legitimate interest not objected to, and
+ * consent to Google as a vendor.
  */
 const SIGNALS: [ConsentModeSignal, number[]][] = [
   ["ad_storage", [1]],
