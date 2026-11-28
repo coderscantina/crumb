@@ -32,7 +32,9 @@
     "data": "Deine Daten",
     "notifications": "Benachrichtigungen",
     "webhooks": "Webhooks",
-    "api": "API-Zugang"
+    "api": "API-Zugang",
+    "clients": "Kunden",
+    "projects": "Projekte"
   },
   "shell": {
     "skipToContent": "Zum Inhalt springen",
@@ -414,6 +416,79 @@
       "test": {
         "success": "Testereignis eingereiht.",
         "error": "Das Testereignis konnte nicht gesendet werden: {error}"
+      }
+    },
+    "clients": {
+      "create": {
+        "error": "Das hat nicht geklappt: {error}"
+      },
+      "update": {
+        "error": "Das hat nicht geklappt: {error}"
+      },
+      "delete": {
+        "error": "Das hat nicht geklappt: {error}"
+      },
+      "invite": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Einladung gesendet"
+      }
+    },
+    "projects": {
+      "create": {
+        "error": "Das hat nicht geklappt: {error}"
+      },
+      "update": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Einstellungen gespeichert"
+      },
+      "delete": {
+        "error": "Das hat nicht geklappt: {error}"
+      },
+      "updatePolicy": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Richtlinie gespeichert"
+      },
+      "updateTheme": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Gestaltung gespeichert"
+      },
+      "updateTexts": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Texte gespeichert"
+      },
+      "publish": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Erledigt"
+      },
+      "approve": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Veröffentlicht"
+      },
+      "reject": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Abgelehnt"
+      }
+    },
+    "categories": {
+      "create": {
+        "error": "Das hat nicht geklappt: {error}"
+      },
+      "update": {
+        "error": "Das hat nicht geklappt: {error}"
+      },
+      "delete": {
+        "error": "Das hat nicht geklappt: {error}"
+      }
+    },
+    "services": {
+      "create": {
+        "error": "Das hat nicht geklappt: {error}"
+      },
+      "update": {
+        "error": "Das hat nicht geklappt: {error}"
+      },
+      "delete": {
+        "error": "Das hat nicht geklappt: {error}"
       }
     }
   },
@@ -833,5 +908,271 @@
     "message": "Was du hier geändert hast, ist noch nicht gespeichert.",
     "discard": "Verwerfen",
     "keepEditing": "Weiter bearbeiten"
+  },
+  "clients": {
+    "title": "Kunden",
+    "description": "Für wen du Banner baust, und was deren Leute damit tun dürfen.",
+    "empty": "Noch keine Kunden.",
+    "create": "Kunde hinzufügen",
+    "createTitle": "Kunde hinzufügen",
+    "editTitle": "Kunde bearbeiten",
+    "deleteTitle": "Kunde entfernen",
+    "deleteConfirm": "{client} entfernen? Deren Leute verlieren den Zugang zu diesem Team.",
+    "invite": "Person einladen",
+    "inviteTitle": "Jemanden von {client} einladen",
+    "sendInvite": "Einladung senden",
+    "fields": {
+      "name": "Name",
+      "rights": "Ihre Rechte",
+      "people": "Personen",
+      "projects": "Projekte",
+      "email": "E-Mail"
+    },
+    "rights": {
+      "read-only": "Nur lesen",
+      "approve": "Vor Veröffentlichung freigeben",
+      "edit": "Eigene Projekte bearbeiten"
+    },
+    "rightsHint": {
+      "read-only": "Sie sehen ihre Projekte und was veröffentlicht ist.",
+      "approve": "Nichts von ihnen geht live, bevor jemand von ihnen es freigibt.",
+      "edit": "Sie ändern und veröffentlichen ihre Projekte selbst."
+    }
+  },
+  "projects": {
+    "title": "Projekte",
+    "description": "Jedes Banner, die Sites, auf denen es läuft, und was live ist.",
+    "empty": "Noch keine Projekte.",
+    "create": "Neues Projekt",
+    "createTitle": "Neues Projekt",
+    "createDescription": "Ein Banner für einen Kunden, auf einer oder mehreren Domains. Es startet überall mit Opt-in und den mitgelieferten Texten.",
+    "noClients": "Lege zuerst einen Kunden an.",
+    "fields": {
+      "name": "Name",
+      "client": "Kunde",
+      "domains": "Domains",
+      "state": "Live",
+      "defaultLocale": "Standardsprache",
+      "privacyPolicyUrl": "Datenschutzerklärung",
+      "imprintUrl": "Impressum"
+    },
+    "state": {
+      "live": "Version {version}",
+      "draft": "Nicht veröffentlicht",
+      "awaiting": "Wartet auf Freigabe"
+    },
+    "tabs": {
+      "overview": "Übersicht",
+      "services": "Dienste",
+      "texts": "Texte",
+      "theme": "Gestaltung",
+      "policy": "Richtlinie",
+      "settings": "Einstellungen"
+    },
+    "locales": {
+      "de": "Deutsch",
+      "en": "Englisch"
+    },
+    "problems": {
+      "privacyPolicy": "Trage in den Einstellungen den Link zur Datenschutzerklärung ein: Das Banner verlinkt sie.",
+      "imprint": "Ein Text verlinkt das Impressum: Trage seinen Link in den Einstellungen ein."
+    },
+    "publish": {
+      "live": "Live auf den Sites",
+      "action": "Version {version} veröffentlichen",
+      "request": "Freigabe beim Kunden anfragen",
+      "asksAgain": "Wer schon gewählt hat, wird erneut gefragt: Ein Dienst oder eine Kategorie ist neu oder verschoben.",
+      "keepsChoices": "Besucher behalten ihre Wahl.",
+      "pending": "{name} hat am {when} eine Veröffentlichung angefragt. Sie geht live, sobald der Kunde freigibt.",
+      "someone": "Jemand",
+      "approve": "Freigeben und veröffentlichen",
+      "reject": "Ablehnen"
+    },
+    "embed": {
+      "title": "Einbinden",
+      "hint": "Als Erstes im <head> jeder Seite, vor jedem Tag, das es steuert.",
+      "markup": "Kennzeichnen, was auf Einwilligung wartet",
+      "copied": "Kopiert",
+      "checkTitle": "Installation prüfen",
+      "check": "Jetzt prüfen",
+      "checkFailed": "Die Prüfung lief nicht: {error}",
+      "noDomains": "Trage die Domains in den Einstellungen ein, um sie zu prüfen.",
+      "checked": "Geprüft {when}",
+      "status": {
+        "found": "lädt das Banner",
+        "missing": "Tag auf der Startseite nicht gefunden",
+        "unreachable": "nicht erreichbar"
+      }
+    },
+    "history": {
+      "title": "Verlauf",
+      "empty": "Noch nichts veröffentlicht.",
+      "askedAgain": "erneut gefragt",
+      "decidedBy": "entschieden von {name}",
+      "status": {
+        "pending": "Wartet",
+        "published": "Veröffentlicht",
+        "rejected": "Abgelehnt",
+        "superseded": "Ersetzt"
+      }
+    },
+    "categories": {
+      "necessary": "Notwendig",
+      "functional": "Funktional",
+      "analytics": "Statistik",
+      "marketing": "Marketing",
+      "add": "Kategorie hinzufügen",
+      "createTitle": "Kategorie hinzufügen",
+      "editTitle": "Kategorie bearbeiten",
+      "preselected": "In Opt-out-Regionen vorausgewählt",
+      "preselectedHint": "Läuft vor einer Wahl, wo die Richtlinie Opt-out ist. Opt-in-Regionen wählen nie vor.",
+      "fields": {
+        "key": "Schlüssel",
+        "name": "Name",
+        "description": "Beschreibung",
+        "preselected": "Vorausgewählt"
+      }
+    },
+    "services": {
+      "add": "Dienst hinzufügen",
+      "createTitle": "Dienst hinzufügen",
+      "editTitle": "Dienst bearbeiten",
+      "createDescription": "Wähle einen aus dem Katalog oder beschreibe deinen eigenen.",
+      "catalog": "Aus dem Katalog",
+      "custom": "Ein eigener Dienst",
+      "deleteTitle": "Dienst entfernen",
+      "deleteConfirm": "{service} entfernen? Seine Tags laufen ab der nächsten Veröffentlichung nicht mehr.",
+      "none": "Noch nichts hier.",
+      "keyHint": "Steht in data-crumb auf der Site. Er lässt sich später nicht ändern.",
+      "hostsHint": "Einer pro Zeile. Skripte und Frames von diesen Hosts warten auf Einwilligung; *.example.com deckt Subdomains ab.",
+      "shippedDescription": "Die veröffentlichten Texte nutzen in jeder Sprache die Katalogbeschreibung, außer der Tab Texte überschreibt sie.",
+      "cookieName": "Cookie-Name",
+      "retention": "Speicherdauer",
+      "session": "Sitzung",
+      "days": "Tage",
+      "addCookie": "Cookie hinzufügen",
+      "storageKey": "Schlüssel",
+      "addStorage": "Speicherschlüssel hinzufügen",
+      "fields": {
+        "name": "Name",
+        "vendor": "Anbieter",
+        "key": "Schlüssel",
+        "category": "Kategorie",
+        "description": "Beschreibung",
+        "privacyPolicyUrl": "Datenschutzerklärung",
+        "hosts": "Hosts",
+        "cookies": "Cookies",
+        "storage": "Local und Session Storage",
+        "consentMode": "Signale für Google Consent Mode"
+      },
+      "hostCount": "{count} Host | {count} Hosts",
+      "cookieCount": "{count} Cookie | {count} Cookies"
+    },
+    "texts": {
+      "banner": "Banner",
+      "bannerHint": "Ein leeres Feld nutzt den mitgelieferten Text, der darin steht. Die Beschreibung verlinkt {'{privacyPolicy}'} und {'{imprint}'}.",
+      "categories": "Kategorien",
+      "services": "Dienste",
+      "name": "{of}: Name",
+      "description": "{of}: Beschreibung",
+      "unreviewed": "Mitgelieferter Text ist ein ungeprüfter Entwurf",
+      "save": "Texte speichern",
+      "keys": {
+        "title": "Titel",
+        "description": "Beschreibung",
+        "acceptAll": "Alle akzeptieren",
+        "rejectAll": "Alle ablehnen",
+        "settings": "Link Einstellungen",
+        "save": "Auswahl speichern",
+        "close": "Schließen",
+        "placeholder": "Blockierter Inhalt",
+        "placeholderLoad": "Knopf Inhalt laden",
+        "privacyPolicy": "Link Datenschutzerklärung",
+        "imprint": "Link Impressum"
+      }
+    },
+    "theme": {
+      "layout": "Layout",
+      "position": "Position",
+      "colors": "Farben",
+      "colorsHint": "Leere Farben folgen dem hellen oder dunklen Modus des Besuchers. Sobald eine Farbe gesetzt ist, steht die Palette fest.",
+      "shape": "Schrift und Form",
+      "default": "Standard",
+      "css": "Eigenes CSS",
+      "cssHint": "Gilt nur im Banner. Es darf nichts laden und nichts animieren.",
+      "reset": "Zurücksetzen",
+      "save": "Gestaltung speichern",
+      "firstLayer": "Banner",
+      "settingsLayer": "Einstellungen",
+      "desktop": "Desktop",
+      "phone": "Telefon",
+      "previewTitle": "Vorschau des Banners",
+      "layouts": {
+        "bar": "Leiste",
+        "box": "Box",
+        "modal": "Modal",
+        "inline": "Inline"
+      },
+      "positions": {
+        "bottom": "Unten",
+        "top": "Oben",
+        "bottom-right": "Unten rechts",
+        "bottom-left": "Unten links",
+        "top-right": "Oben rechts",
+        "top-left": "Oben links",
+        "center": "Mitte"
+      },
+      "tokens": {
+        "background": "Hintergrund",
+        "text": "Text",
+        "primary": "Knöpfe",
+        "secondary": "Links",
+        "border": "Rahmen",
+        "font": "Schriften",
+        "radius": "Radius",
+        "spacing": "Abstand",
+        "shadow": "Schatten"
+      },
+      "guardrails": {
+        "missing": "Die Vorschau zeigt keinen Knopf Alle ablehnen oder Alle akzeptieren.",
+        "hidden": "Eigenes CSS versteckt Alle ablehnen oder Alle akzeptieren.",
+        "size": "Alle ablehnen und Alle akzeptieren müssen gleich groß sein.",
+        "weight": "Alle ablehnen und Alle akzeptieren brauchen dieselbe Schriftstärke und -größe.",
+        "colours": "Alle ablehnen und Alle akzeptieren brauchen dieselben Farben.",
+        "runtime": "Diese Gestaltung hat kein eigenes CSS: Bei dieser Breite setzt das Banner selbst die Größen unterschiedlich."
+      }
+    },
+    "policy": {
+      "default": "Standardmodus",
+      "defaultHint": "Wo keine Region abweicht. Ohne Regionssignal fragt das Banner immer zuerst.",
+      "modes": {
+        "opt-in": "Opt-in",
+        "opt-out": "Opt-out"
+      },
+      "modesHint": {
+        "opt-in": "Nichts Optionales läuft, bevor der Besucher zustimmt. Pflicht im EWR, im Vereinigten Königreich und in der Schweiz.",
+        "opt-out": "Vorausgewählte Kategorien laufen, bis der Besucher widerspricht. Ein GPC-Signal gilt als Widerspruch."
+      },
+      "regions": "Abweichende Regionen",
+      "regionsHint": "Ein Ländercode, EEA, UK, CH oder ein US-Bundesstaat wie US-CA.",
+      "noRegions": "Keine Abweichungen: Der Standardmodus gilt überall.",
+      "region": "Region",
+      "addRegion": "Region hinzufügen",
+      "reask": "Erneut fragen",
+      "reaskHint": "Nach einer Ablehnung bleibt das Banner so lange weg und fragt dann erneut.",
+      "reaskLabel": "Wartezeit nach Ablehnung",
+      "save": "Richtlinie speichern"
+    },
+    "settings": {
+      "site": "Site",
+      "languages": "Sprachen",
+      "languagesHint": "Das Banner nimmt die Sprache der Seite, dann die des Browsers, dann die Standardsprache.",
+      "links": "Links",
+      "linksHint": "Das Banner verlinkt beide; eine Veröffentlichung braucht die Datenschutzerklärung.",
+      "deleteTitle": "Projekt löschen",
+      "deleteHint": "Veröffentlichte Dateien bleiben online, bis das Tag von der Site entfernt ist.",
+      "delete": "Projekt löschen",
+      "deleteConfirm": "{project} mit seinen Diensten und dem Verlauf löschen?"
+    }
   }
 }

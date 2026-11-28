@@ -64,7 +64,7 @@ class AcceptInvite
             }
 
             // Someone already in the team keeps the role they have.
-            $this->createUser->join($user, $locked->team, $locked->role);
+            $this->createUser->join($user, $locked->team, $locked->role, $locked->client_id);
             $this->authorization->invalidateUser($user);
 
             $locked->accepted_at = now();

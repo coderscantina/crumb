@@ -49,7 +49,8 @@ class UserController extends Controller
     {
         $this->authorize('viewAny', User::class);
 
-        return RoleData::collect(Role::query()->orderByDesc('level')->get())->toArray();
+        // The client role is given with a client, on the client page.
+        return RoleData::collect(Role::query()->where('key', '!=', Role::CLIENT)->orderByDesc('level')->get())->toArray();
     }
 
     public function updateRole(UpdateUserRoleRequest $request, User $user, ChangeUserRole $changeUserRole): UserData

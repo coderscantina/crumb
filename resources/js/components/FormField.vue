@@ -16,6 +16,7 @@ const props = defineProps<{
   description?: string
   required?: boolean
   autofocus?: boolean
+  readonly?: boolean
 }>()
 
 const { t } = useI18n()
@@ -72,6 +73,7 @@ const describedBy = computed(() => {
         :autocomplete="autocomplete"
         :required="required"
         :autofocus="autofocus"
+        :readonly="readonly"
         :aria-invalid="error ? true : undefined"
         :aria-describedby="describedBy"
         :class="[isPassword && 'pr-10', error && 'border-destructive']"

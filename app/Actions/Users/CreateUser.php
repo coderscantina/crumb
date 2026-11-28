@@ -56,12 +56,15 @@ class CreateUser
         return $user;
     }
 
-    /** Adds the account to a team with a role and opens the app in it. */
-    public function join(User $user, Team $team, Role $role): Membership
+    /**
+     * Adds the account to a team with a role and opens the app in it. With a
+     * client, the account joins as one of that client's people.
+     */
+    public function join(User $user, Team $team, Role $role, ?string $clientId = null): Membership
     {
         $membership = Membership::query()->withoutTeamScope()->firstOrCreate(
             ['team_id' => $team->id, 'user_id' => $user->id],
-            ['role_id' => $role->id],
+            ['role_id' => $role->id, 'client_id' => $clientId],
         );
 
         $user->current_team_id = $team->id;

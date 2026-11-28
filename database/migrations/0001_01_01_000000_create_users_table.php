@@ -57,6 +57,10 @@ return new class extends Migration
             $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
             $table->foreignUlid('user_id')->constrained('users')->cascadeOnDelete();
             $table->foreignUlid('role_id')->constrained('roles');
+            // Set for a client's person: they see that client's projects
+            // only. No foreign key, the clients table comes later; deleting
+            // a client deletes these memberships with it.
+            $table->ulid('client_id')->nullable()->index();
             $table->timestamps();
 
             $table->unique(['team_id', 'user_id']);
@@ -83,6 +87,9 @@ return new class extends Migration
             $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
             $table->string('email');
             $table->foreignUlid('role_id')->constrained('roles')->cascadeOnDelete();
+            // The client an invited client person joins; copied to the
+            // membership on accept.
+            $table->ulid('client_id')->nullable();
             $table->foreignUlid('invited_by')->nullable()->constrained('users')->nullOnDelete();
             $table->string('token_hash', 64);
             $table->timestamp('expires_at');

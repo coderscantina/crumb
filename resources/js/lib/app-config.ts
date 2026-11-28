@@ -116,7 +116,7 @@ export const appConfig = defineAppConfig({
   },
   sidebar: {
     sections: [
-      { items: ['dashboard'] },
+      { items: ['dashboard', 'projects', 'clients'] },
       { labelKey: 'nav.sections.manage', items: ['users', 'assistant'] },
     ],
     overflowSection: 1,

@@ -1,0 +1,96 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Actions\Publishing;
+
+use App\Enums\PublicationStatus;
+use App\Models\Project;
+use App\Models\Publication;
+use App\Support\RuntimeBuild;
+use Illuminate\Contracts\Filesystem\Filesystem;
+use Illuminate\Support\Facades\Storage;
+use stdClass;
+
+/**
+ * Writes a publication's files to the publish disk and makes it the live
+ * version (decision 0004, packages/runtime/README.md):
+ *
+ *   l/<key>.v<N>/<locale>.json   texts, CORS-readable, cached forever
+ *   crumb-ui.<hash>.js           the runtime's UI chunk, cached forever
+ *   p_<key>.v<N>.js              the config inlined before the loader, cached forever
+ *   p_<key>.js                   the pointer sites embed, short-lived
+ *
+ * The version is always raised; the scope version only when visitors must be
+ * asked again. A version number whose project file already exists is never
+ * written twice, since browsers and CDNs keep it forever: a publish that
+ * wrote files and then failed to commit leaves a gap, not a changed file.
+ * The pointer goes last, so it never names a file that is not there yet.
+ */
+final readonly class WritePublication
+{
+    public const string IMMUTABLE = 'public, max-age=31536000, immutable';
+
+    public function __construct(private RuntimeBuild $runtime) {}
+
+    public function execute(Project $project, Publication $publication, Compiled $compiled): Publication
+    {
+        $disk = Storage::disk((string) config('crumb.publish.disk'));
+        $live = $project->livePublication()->first();
+
+        $version = ($live->config_version ?? 0) + 1;
+        while ($disk->exists($this->projectFile($project, $version))) {
+            $version++;
+        }
+
+        $scopeVersion = $compiled->scopeChangedFrom($live?->scope) ? ($live->scope_version ?? 0) + 1 : (int) $live?->scope_version;
+        $base = Project::publishUrl()."/l/{$project->key}.v{$version}/";
+        $config = Compiled::stamp($compiled->config, $version, $scopeVersion, $base);
+
+        /** @var stdClass $file */
+        foreach ((array) $compiled->locales as $locale => $file) {
+            $this->put($disk, "l/{$project->key}.v{$version}/{$locale}.json", Compiled::json($file), 'application/json; charset=utf-8', self::IMMUTABLE);
+        }
+
+        $ui = $this->runtime->uiFile();
+        if (! $disk->exists($ui)) {
+            $this->put($disk, $ui, $this->runtime->ui(), 'text/javascript; charset=utf-8', self::IMMUTABLE);
+        }
+
+        $source = self::projectSource($config, $this->runtime->loader());
+        $this->put($disk, $this->projectFile($project, $version), $source, 'text/javascript; charset=utf-8', self::IMMUTABLE);
+        // The pointer is the project file itself, not a redirect: a static
+        // host or a bucket cannot redirect, and the tag that loads it must
+        // run synchronously before any tag it controls.
+        $this->put($disk, "p_{$project->key}.js", $source, 'text/javascript; charset=utf-8', 'public, max-age='.(int) config('crumb.publish.pointer_max_age'));
+
+        $publication->status = PublicationStatus::Published;
+        $publication->config_version = $version;
+        $publication->scope_version = $scopeVersion;
+        $publication->config = $config;
+        $publication->locales = $compiled->locales;
+        $publication->scope = $compiled->scope;
+        $publication->published_at = now();
+        $publication->save();
+
+        return $publication;
+    }
+
+    /** `p_<key>.v<N>.js`: the same shape as the runtime's own projectFile(). */
+    public static function projectSource(stdClass $config, string $loader): string
+    {
+        return 'self.crumbConfig='.Compiled::json($config).";\n".$loader;
+    }
+
+    private function projectFile(Project $project, int $version): string
+    {
+        return "p_{$project->key}.v{$version}.js";
+    }
+
+    private function put(Filesystem $disk, string $path, string $contents, string $type, string $cache): void
+    {
+        // S3 reads these as object metadata; the local disk ignores them and
+        // public/crumb/.htaccess sets the same headers.
+        $disk->put($path, $contents, ['visibility' => 'public', 'ContentType' => $type, 'CacheControl' => $cache]);
+    }
+}

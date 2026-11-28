@@ -16,6 +16,8 @@ use App\Http\Controllers\Account\SecurityActivityController;
 use App\Http\Controllers\Account\SessionController;
 use App\Http\Controllers\Account\UserController;
 use App\Http\Controllers\Ai\AiStreamController;
+use App\Http\Controllers\Projects\CheckInstallProjectController;
+use App\Http\Controllers\Projects\RuntimeAssetController;
 use App\Http\Controllers\Records\AttachmentController;
 use App\Http\Controllers\Teams\SwitchTeamController;
 use Illuminate\Support\Facades\Route;
@@ -109,6 +111,8 @@ Route::prefix('api')->name('api.')->middleware('web')->group(function (): void {
 
         // make:endpoint adds routes here, inside the authenticated group.
         Route::post('teams/switch', SwitchTeamController::class)->name('teams.switch');
+        Route::post('projects/{project}/install-check', CheckInstallProjectController::class)->middleware('throttle:sensitive')->name('projects.install-check');
+        Route::get('runtime/{file}', RuntimeAssetController::class)->where('file', '[A-Za-z0-9.-]+\.js')->name('runtime.asset');
         // kit:api
     });
 

@@ -1,0 +1,223 @@
+{
+  "source": "Names, cookie names and retention checked against the Open Cookie Database at 7786335 (Apache-2.0, see NOTICE). First-party cookies only: those are what the runtime can delete on revoke.",
+  "services": [
+    {
+      "key": "google-analytics",
+      "name": "Google Analytics 4",
+      "vendor": "Google Ireland Limited",
+      "category": "analytics",
+      "privacyPolicyUrl": "https://policies.google.com/privacy",
+      "hosts": ["www.googletagmanager.com", "*.google-analytics.com"],
+      "cookies": [
+        { "name": "_ga", "retentionDays": 730 },
+        { "name": "_ga_*", "retentionDays": 730 },
+        { "name": "_gid", "retentionDays": 1 }
+      ],
+      "storage": [],
+      "consentMode": ["analytics_storage"]
+    },
+    {
+      "key": "google-ads",
+      "name": "Google Ads conversion tracking",
+      "vendor": "Google Ireland Limited",
+      "category": "marketing",
+      "privacyPolicyUrl": "https://policies.google.com/privacy",
+      "hosts": ["www.googleadservices.com", "googleads.g.doubleclick.net"],
+      "cookies": [
+        { "name": "_gcl_au", "retentionDays": 90 },
+        { "name": "_gcl_aw", "retentionDays": 90 },
+        { "name": "_gcl_gs", "retentionDays": 90 }
+      ],
+      "storage": [],
+      "consentMode": ["ad_storage", "ad_user_data", "ad_personalization"]
+    },
+    {
+      "key": "meta-pixel",
+      "name": "Meta Pixel",
+      "vendor": "Meta Platforms Ireland Limited",
+      "category": "marketing",
+      "privacyPolicyUrl": "https://www.facebook.com/privacy/policy/",
+      "hosts": ["connect.facebook.net"],
+      "cookies": [
+        { "name": "_fbp", "retentionDays": 90 },
+        { "name": "_fbc", "retentionDays": 90 }
+      ],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "youtube",
+      "name": "YouTube",
+      "vendor": "Google Ireland Limited",
+      "category": "marketing",
+      "privacyPolicyUrl": "https://policies.google.com/privacy",
+      "hosts": ["www.youtube.com", "www.youtube-nocookie.com"],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "vimeo",
+      "name": "Vimeo",
+      "vendor": "Vimeo.com, Inc.",
+      "category": "functional",
+      "privacyPolicyUrl": "https://vimeo.com/privacy",
+      "hosts": ["player.vimeo.com"],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "google-maps",
+      "name": "Google Maps",
+      "vendor": "Google Ireland Limited",
+      "category": "functional",
+      "privacyPolicyUrl": "https://policies.google.com/privacy",
+      "hosts": ["maps.googleapis.com", "maps.google.com"],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "matomo",
+      "name": "Matomo",
+      "vendor": "Run by the site operator",
+      "category": "analytics",
+      "privacyPolicyUrl": "https://matomo.org/privacy-policy/",
+      "hosts": [],
+      "cookies": [
+        { "name": "_pk_id*", "retentionDays": 395 },
+        { "name": "_pk_ref*", "retentionDays": 183 },
+        { "name": "_pk_ses*", "retentionDays": 1 }
+      ],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "hotjar",
+      "name": "Hotjar",
+      "vendor": "Hotjar Ltd.",
+      "category": "analytics",
+      "privacyPolicyUrl": "https://www.hotjar.com/legal/policies/privacy/",
+      "hosts": ["static.hotjar.com", "script.hotjar.com"],
+      "cookies": [
+        { "name": "_hjid", "retentionDays": 365 },
+        { "name": "_hjSessionUser_*", "retentionDays": 365 },
+        { "name": "_hjSession_*", "retentionDays": 1 }
+      ],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "microsoft-clarity",
+      "name": "Microsoft Clarity",
+      "vendor": "Microsoft Ireland Operations Limited",
+      "category": "analytics",
+      "privacyPolicyUrl": "https://privacy.microsoft.com/privacystatement",
+      "hosts": ["www.clarity.ms", "*.clarity.ms"],
+      "cookies": [
+        { "name": "_clck", "retentionDays": 365 },
+        { "name": "_clsk", "retentionDays": 1 }
+      ],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "linkedin-insight",
+      "name": "LinkedIn Insight Tag",
+      "vendor": "LinkedIn Ireland Unlimited Company",
+      "category": "marketing",
+      "privacyPolicyUrl": "https://www.linkedin.com/legal/privacy-policy",
+      "hosts": ["snap.licdn.com", "px.ads.linkedin.com"],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "tiktok-pixel",
+      "name": "TikTok Pixel",
+      "vendor": "TikTok Technology Limited",
+      "category": "marketing",
+      "privacyPolicyUrl": "https://www.tiktok.com/legal/page/eea/privacy-policy/en",
+      "hosts": ["analytics.tiktok.com"],
+      "cookies": [
+        { "name": "_ttp", "retentionDays": 389 },
+        { "name": "_tt_enable_cookie", "retentionDays": 389 }
+      ],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "pinterest-tag",
+      "name": "Pinterest Tag",
+      "vendor": "Pinterest Europe Limited",
+      "category": "marketing",
+      "privacyPolicyUrl": "https://policy.pinterest.com/privacy-policy",
+      "hosts": ["s.pinimg.com", "ct.pinterest.com"],
+      "cookies": [
+        { "name": "_pinterest_ct", "retentionDays": 365 },
+        { "name": "_pinterest_ct_rt", "retentionDays": 365 }
+      ],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "microsoft-ads",
+      "name": "Microsoft Advertising (UET)",
+      "vendor": "Microsoft Ireland Operations Limited",
+      "category": "marketing",
+      "privacyPolicyUrl": "https://privacy.microsoft.com/privacystatement",
+      "hosts": ["bat.bing.com"],
+      "cookies": [
+        { "name": "_uetsid", "retentionDays": 1 },
+        { "name": "_uetvid", "retentionDays": 16 }
+      ],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "hubspot",
+      "name": "HubSpot",
+      "vendor": "HubSpot Ireland Limited",
+      "category": "marketing",
+      "privacyPolicyUrl": "https://legal.hubspot.com/privacy-policy",
+      "hosts": ["js.hs-scripts.com", "js.hs-analytics.net", "js.hs-banner.com"],
+      "cookies": [
+        { "name": "__hstc", "retentionDays": 395 },
+        { "name": "hubspotutk", "retentionDays": 395 },
+        { "name": "__hssc", "retentionDays": 1 }
+      ],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "intercom",
+      "name": "Intercom",
+      "vendor": "Intercom R&D Unlimited Company",
+      "category": "functional",
+      "privacyPolicyUrl": "https://www.intercom.com/legal/privacy",
+      "hosts": ["widget.intercom.io", "js.intercomcdn.com"],
+      "cookies": [
+        { "name": "intercom-id-*", "retentionDays": 270 },
+        { "name": "intercom-session-*", "retentionDays": 7 },
+        { "name": "intercom-device-id-*", "retentionDays": 270 }
+      ],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "stripe",
+      "name": "Stripe",
+      "vendor": "Stripe Payments Europe, Limited",
+      "category": "necessary",
+      "privacyPolicyUrl": "https://stripe.com/privacy",
+      "hosts": ["js.stripe.com"],
+      "cookies": [
+        { "name": "__stripe_mid", "retentionDays": 365 },
+        { "name": "__stripe_sid", "retentionDays": 1 }
+      ],
+      "storage": [],
+      "consentMode": []
+    }
+  ]
+}

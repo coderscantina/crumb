@@ -48,3 +48,8 @@ frankenphp-worker.php
 /dist
 /.claude/settings.local.json
 /.env.smoke
+
+# crumb: published banners and the runtime build they are made from
+/public/crumb/*
+!/public/crumb/.htaccess
+/packages/runtime/dist

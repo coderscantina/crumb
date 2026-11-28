@@ -29,6 +29,11 @@ return [
         'roles.manage',
         'ai.use',
         'webhooks.manage',
+        'clients.view',
+        'clients.manage',
+        'projects.view',
+        'projects.manage',
+        'projects.publish',
         // kit:abilities
     ],
 
@@ -45,6 +50,11 @@ return [
                 'roles.manage',
                 'ai.use',
                 'webhooks.manage',
+                'clients.view',
+                'clients.manage',
+                'projects.view',
+                'projects.manage',
+                'projects.publish',
                 // kit:role:owner
             ],
         ],
@@ -59,6 +69,11 @@ return [
                 'invites.manage',
                 'ai.use',
                 'webhooks.manage',
+                'clients.view',
+                'clients.manage',
+                'projects.view',
+                'projects.manage',
+                'projects.publish',
                 // kit:role:admin
             ],
         ],
@@ -67,7 +82,25 @@ return [
             'level' => 100,
             'abilities' => [
                 'app.access',
+                'clients.view',
+                'projects.view',
+                'projects.manage',
+                'projects.publish',
                 // kit:role:member
+            ],
+        ],
+        // A client's person. The membership names the client; its projects
+        // are all they see, and the client's rights narrow what these
+        // abilities allow there (ProjectPolicy). Invited from the client
+        // page, never from the people page.
+        'client' => [
+            'name' => 'Client',
+            'level' => 50,
+            'abilities' => [
+                'app.access',
+                'projects.view',
+                'projects.manage',
+                'projects.publish',
             ],
         ],
     ],

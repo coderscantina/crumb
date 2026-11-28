@@ -322,6 +322,11 @@ export function createReactive<M extends ReactiveMapLike>(options: ReactiveOptio
         if (pendingId !== undefined) {
           rewriteKeys(markCommitted(state, pendingId, response.mutationId))
         }
+        // Without a socket nothing pushes this write back. Refetch what is on
+        // screen now, so the author sees it at once instead of at the next poll.
+        if (echo === null) {
+          void client?.invalidateQueries({ queryKey: ['rq'], refetchType: 'active' })
+        }
         mutationOptions.onSuccess?.(response.result, args)
         options.onMutationSuccess?.(name)
       },

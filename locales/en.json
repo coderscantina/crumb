@@ -1,0 +1,68 @@
+{
+  "locale": "en",
+  "reviewed": false,
+  "status": "Unreviewed draft written for milestone 04 so publishing has a source. Not legal copy. Milestone 08 replaces it with the reviewed text, which needs Mike's approval.",
+  "banner": {
+    "title": "Your privacy choices",
+    "description": "We use cookies and similar technologies. Some are needed to run this website. Others help us understand how it is used, show embedded content or measure advertising, and we only use them if you agree. You can change your choice at any time. More in our {privacyPolicy}.",
+    "acceptAll": "Accept all",
+    "rejectAll": "Reject all",
+    "settings": "Settings",
+    "save": "Save choices",
+    "close": "Close",
+    "placeholder": "This content from {service} is blocked until you agree to it.",
+    "placeholderLoad": "Load content",
+    "privacyPolicy": "privacy policy",
+    "imprint": "imprint"
+  },
+  "categories": {
+    "necessary": {
+      "name": "Necessary",
+      "description": "Needed for the website to work, for example to keep you signed in or to remember this choice. They cannot be switched off."
+    },
+    "functional": {
+      "name": "Functional",
+      "description": "Extra features such as embedded maps, videos or chat."
+    },
+    "analytics": {
+      "name": "Analytics",
+      "description": "Statistics on how the website is used, so we can improve it."
+    },
+    "marketing": {
+      "name": "Marketing",
+      "description": "Measuring and personalising advertising, also on other websites."
+    }
+  },
+  "services": {
+    "google-analytics": {
+      "description": "Measures how visitors use the website: pages viewed, time spent and where they came from."
+    },
+    "google-ads": { "description": "Measures which ads led to a purchase or sign-up." },
+    "meta-pixel": {
+      "description": "Measures the effect of ads on Facebook and Instagram and builds audiences for them."
+    },
+    "youtube": {
+      "description": "Plays embedded videos. YouTube may set cookies and track viewing."
+    },
+    "vimeo": { "description": "Plays embedded videos." },
+    "google-maps": { "description": "Shows embedded maps." },
+    "matomo": { "description": "Measures how visitors use the website. Run by the site operator." },
+    "hotjar": {
+      "description": "Records how visitors use pages, such as clicks and scrolling, to improve them."
+    },
+    "microsoft-clarity": {
+      "description": "Records how visitors use pages, such as clicks and scrolling, to improve them."
+    },
+    "linkedin-insight": {
+      "description": "Measures the effect of ads on LinkedIn and builds audiences for them."
+    },
+    "tiktok-pixel": {
+      "description": "Measures the effect of ads on TikTok and builds audiences for them."
+    },
+    "pinterest-tag": { "description": "Measures the effect of ads on Pinterest." },
+    "microsoft-ads": { "description": "Measures which ads on Bing led to a purchase or sign-up." },
+    "hubspot": { "description": "Tracks visits and forms for marketing and sales follow-up." },
+    "intercom": { "description": "Runs the chat window and remembers your conversation." },
+    "stripe": { "description": "Processes payments and prevents fraud." }
+  }
+}

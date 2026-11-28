@@ -219,6 +219,130 @@ return new class extends Migration
             $table->index('created_at');
         });
 
+        // An agency's customer. Its people see only its projects, and
+        // `rights` is what they may do there: `read-only`, `approve` (every
+        // publish waits for one of them to approve it) or `edit` (they change
+        // and publish their projects themselves). Decision 0003.
+        Schema::create('clients', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->string('name', 128);
+            $table->string('rights', 16)->default('read-only');
+            $table->unsignedInteger('version')->default(1);
+            $table->timestamps();
+
+            $table->index(['team_id', 'name']);
+        });
+
+        // One site, or a group of domains sharing one banner. `key` is the
+        // public project key in every published file name (p_<key>.js), so it
+        // is unique across teams and never changes. `version` is the edit
+        // lock forms hold; what was published lives in `publications`, so a
+        // publish never moves it. Texts, theme and policy are edited as
+        // wholes, so they are columns rather than rows: `texts` maps a locale
+        // to its overrides of the shipped sources, `policy_regions` a region
+        // to its mode.
+        Schema::create('projects', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('client_id')->constrained('clients')->restrictOnDelete();
+            $table->string('key', 32)->unique();
+            $table->string('name', 128);
+            $table->json('domains');
+            $table->string('default_locale', 2);
+            $table->json('locales');
+            $table->string('privacy_policy_url', 2048)->nullable();
+            $table->string('imprint_url', 2048)->nullable();
+            $table->string('policy_default', 8)->default('opt-in');
+            $table->json('policy_regions');
+            $table->unsignedSmallInteger('reask_after_reject_days')->default(182);
+            $table->json('theme');
+            $table->json('texts');
+            $table->unsignedInteger('version')->default(1);
+            $table->timestamps();
+
+            $table->index(['team_id', 'client_id']);
+        });
+
+        // A purpose group visitors accept or reject. Every project has
+        // necessary, functional, analytics and marketing; custom ones carry
+        // their own name and description for locales without an override.
+        Schema::create('categories', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->string('key', 32);
+            $table->string('name', 128)->nullable();
+            $table->text('description')->nullable();
+            $table->boolean('preselected')->default(false);
+            $table->unsignedSmallInteger('position')->default(0);
+            $table->timestamps();
+
+            $table->unique(['project_id', 'key']);
+        });
+
+        // One vendor integration on a project's sites. `catalog_key` names
+        // the catalogue entry it was added from, whose shipped descriptions
+        // it uses in every locale without an override. Hosts, cookies,
+        // storage and Consent Mode signals are the config's own shapes; the
+        // TCF vendor ID arrives with milestone 07.
+        Schema::create('services', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->foreignUlid('category_id')->constrained('categories')->restrictOnDelete();
+            $table->string('key', 32);
+            $table->string('catalog_key', 32)->nullable();
+            $table->string('name', 128);
+            $table->string('vendor', 128);
+            $table->text('description');
+            $table->string('privacy_policy_url', 2048);
+            $table->json('hosts');
+            $table->json('cookies');
+            $table->json('storage');
+            $table->json('consent_mode');
+            $table->unsignedInteger('version')->default(1);
+            $table->timestamps();
+
+            $table->unique(['project_id', 'key']);
+        });
+
+        // Every publish of a project, and every publish waiting for a
+        // client's approval. `config` and `locales` are the compiled files
+        // without the version stamps, which are set when the files are
+        // written; `scope` is what scope_version is compared against. A
+        // published row is the record of what visitors of that config
+        // version were asked, which consent records point at by version.
+        Schema::create('publications', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->string('status', 16);
+            $table->unsignedInteger('config_version')->nullable();
+            $table->unsignedInteger('scope_version')->nullable();
+            $table->json('config');
+            $table->json('locales');
+            $table->json('scope');
+            $table->foreignUlid('requested_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUlid('decided_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamp('decided_at')->nullable();
+            $table->timestamp('published_at')->nullable();
+            $table->timestamps();
+
+            $table->index(['project_id', 'status']);
+        });
+
+        // The last install check of a project: per domain, whether its home
+        // page loads the project's pointer file.
+        Schema::create('install_checks', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->unique()->constrained('projects')->cascadeOnDelete();
+            $table->json('results');
+            $table->timestamp('checked_at');
+            $table->timestamps();
+        });
+
         // The reactive registry for REACTIVE_REGISTRY=database, the shared-host
         // mode's stand-in for Redis. Created in every mode, so switching is a
         // config change. Expiries are unix seconds; lock expiries milliseconds.
@@ -264,6 +388,12 @@ return new class extends Migration
         Schema::dropIfExists('reactive_deps');
         Schema::dropIfExists('reactive_subscriptions');
         Schema::dropIfExists('reactive_computations');
+        Schema::dropIfExists('install_checks');
+        Schema::dropIfExists('publications');
+        Schema::dropIfExists('services');
+        Schema::dropIfExists('categories');
+        Schema::dropIfExists('projects');
+        Schema::dropIfExists('clients');
         Schema::dropIfExists('webhook_deliveries');
         Schema::dropIfExists('webhook_endpoints');
         Schema::dropIfExists('attachments');

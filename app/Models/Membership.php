@@ -16,8 +16,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $team_id
  * @property string $user_id
  * @property string $role_id
+ * @property string|null $client_id set for a client's person, who sees that client's projects only
  */
-#[Fillable(['team_id', 'user_id', 'role_id'])]
+#[Fillable(['team_id', 'user_id', 'role_id', 'client_id'])]
 class Membership extends Model
 {
     use BelongsToTeam;
@@ -28,6 +29,14 @@ class Membership extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return BelongsTo<Client, $this>
+     */
+    public function client(): BelongsTo
+    {
+        return $this->belongsTo(Client::class);
     }
 
     /**

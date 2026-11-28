@@ -32,7 +32,9 @@
     "data": "Your data",
     "notifications": "Notifications",
     "webhooks": "Webhooks",
-    "api": "API access"
+    "api": "API access",
+    "clients": "Clients",
+    "projects": "Projects"
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -414,6 +416,79 @@
       "test": {
         "success": "Test event queued.",
         "error": "Could not send the test event: {error}"
+      }
+    },
+    "clients": {
+      "create": {
+        "error": "That did not work: {error}"
+      },
+      "update": {
+        "error": "That did not work: {error}"
+      },
+      "delete": {
+        "error": "That did not work: {error}"
+      },
+      "invite": {
+        "error": "That did not work: {error}",
+        "success": "Invite sent"
+      }
+    },
+    "projects": {
+      "create": {
+        "error": "That did not work: {error}"
+      },
+      "update": {
+        "error": "That did not work: {error}",
+        "success": "Settings saved"
+      },
+      "delete": {
+        "error": "That did not work: {error}"
+      },
+      "updatePolicy": {
+        "error": "That did not work: {error}",
+        "success": "Policy saved"
+      },
+      "updateTheme": {
+        "error": "That did not work: {error}",
+        "success": "Theme saved"
+      },
+      "updateTexts": {
+        "error": "That did not work: {error}",
+        "success": "Texts saved"
+      },
+      "publish": {
+        "error": "That did not work: {error}",
+        "success": "Done"
+      },
+      "approve": {
+        "error": "That did not work: {error}",
+        "success": "Published"
+      },
+      "reject": {
+        "error": "That did not work: {error}",
+        "success": "Declined"
+      }
+    },
+    "categories": {
+      "create": {
+        "error": "That did not work: {error}"
+      },
+      "update": {
+        "error": "That did not work: {error}"
+      },
+      "delete": {
+        "error": "That did not work: {error}"
+      }
+    },
+    "services": {
+      "create": {
+        "error": "That did not work: {error}"
+      },
+      "update": {
+        "error": "That did not work: {error}"
+      },
+      "delete": {
+        "error": "That did not work: {error}"
       }
     }
   },
@@ -833,5 +908,271 @@
     "message": "What you changed here has not been saved.",
     "discard": "Discard",
     "keepEditing": "Keep editing"
+  },
+  "clients": {
+    "title": "Clients",
+    "description": "Who you build banners for, and what their people may do with them.",
+    "empty": "No clients yet.",
+    "create": "Add client",
+    "createTitle": "Add a client",
+    "editTitle": "Edit client",
+    "deleteTitle": "Remove client",
+    "deleteConfirm": "Remove {client}? Their people lose access to this team.",
+    "invite": "Invite a person",
+    "inviteTitle": "Invite someone from {client}",
+    "sendInvite": "Send invite",
+    "fields": {
+      "name": "Name",
+      "rights": "Their rights",
+      "people": "People",
+      "projects": "Projects",
+      "email": "Email"
+    },
+    "rights": {
+      "read-only": "Read-only",
+      "approve": "Approve before publish",
+      "edit": "Edit own projects"
+    },
+    "rightsHint": {
+      "read-only": "They see their projects and what is published.",
+      "approve": "Nothing of theirs goes live until one of them approves it.",
+      "edit": "They change and publish their projects themselves."
+    }
+  },
+  "projects": {
+    "title": "Projects",
+    "description": "Every banner, the sites it runs on and what is live.",
+    "empty": "No projects yet.",
+    "create": "New project",
+    "createTitle": "New project",
+    "createDescription": "A banner for one client, on one or more domains. It starts opt-in everywhere with the shipped texts.",
+    "noClients": "Add a client first.",
+    "fields": {
+      "name": "Name",
+      "client": "Client",
+      "domains": "Domains",
+      "state": "Live",
+      "defaultLocale": "Default language",
+      "privacyPolicyUrl": "Privacy policy",
+      "imprintUrl": "Imprint"
+    },
+    "state": {
+      "live": "Version {version}",
+      "draft": "Not published",
+      "awaiting": "Waiting for approval"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "services": "Services",
+      "texts": "Texts",
+      "theme": "Theme",
+      "policy": "Policy",
+      "settings": "Settings"
+    },
+    "locales": {
+      "de": "German",
+      "en": "English"
+    },
+    "problems": {
+      "privacyPolicy": "Add the privacy policy link in the settings: the banner links to it.",
+      "imprint": "A text links to the imprint: add its link in the settings."
+    },
+    "publish": {
+      "live": "Live on the sites",
+      "action": "Publish version {version}",
+      "request": "Ask the client to approve",
+      "asksAgain": "Visitors who already chose are asked again: a service or category is new or moved.",
+      "keepsChoices": "Visitors keep their choice.",
+      "pending": "{name} asked to publish on {when}. It goes live once the client approves.",
+      "someone": "Someone",
+      "approve": "Approve and publish",
+      "reject": "Decline"
+    },
+    "embed": {
+      "title": "Embed",
+      "hint": "First in the <head> of every page, before any tag it controls.",
+      "markup": "Mark what waits for consent",
+      "copied": "Copied",
+      "checkTitle": "Install check",
+      "check": "Check now",
+      "checkFailed": "The check did not run: {error}",
+      "noDomains": "Add the domains in the settings to check them.",
+      "checked": "Checked {when}",
+      "status": {
+        "found": "loads the banner",
+        "missing": "tag not found on the home page",
+        "unreachable": "could not be reached"
+      }
+    },
+    "history": {
+      "title": "History",
+      "empty": "Nothing published yet.",
+      "askedAgain": "asked again",
+      "decidedBy": "decided by {name}",
+      "status": {
+        "pending": "Waiting",
+        "published": "Published",
+        "rejected": "Declined",
+        "superseded": "Replaced"
+      }
+    },
+    "categories": {
+      "necessary": "Necessary",
+      "functional": "Functional",
+      "analytics": "Analytics",
+      "marketing": "Marketing",
+      "add": "Add category",
+      "createTitle": "Add a category",
+      "editTitle": "Edit category",
+      "preselected": "Preselected in opt-out regions",
+      "preselectedHint": "Runs before a choice where the policy is opt-out. Opt-in regions never preselect.",
+      "fields": {
+        "key": "Key",
+        "name": "Name",
+        "description": "Description",
+        "preselected": "Preselected"
+      }
+    },
+    "services": {
+      "add": "Add service",
+      "createTitle": "Add a service",
+      "editTitle": "Edit service",
+      "createDescription": "Pick one from the catalogue or describe your own.",
+      "catalog": "From the catalogue",
+      "custom": "A service of my own",
+      "deleteTitle": "Remove service",
+      "deleteConfirm": "Remove {service}? Its tags stop running on the next publish.",
+      "none": "Nothing here yet.",
+      "keyHint": "Used in data-crumb on the site. It cannot change later.",
+      "hostsHint": "One per line. Scripts and frames from these hosts wait for consent; *.example.com covers subdomains.",
+      "shippedDescription": "The published texts use the catalogue description in each language unless the Texts tab overrides it.",
+      "cookieName": "Cookie name",
+      "retention": "Retention",
+      "session": "Session",
+      "days": "days",
+      "addCookie": "Add cookie",
+      "storageKey": "Key",
+      "addStorage": "Add storage key",
+      "fields": {
+        "name": "Name",
+        "vendor": "Vendor",
+        "key": "Key",
+        "category": "Category",
+        "description": "Description",
+        "privacyPolicyUrl": "Privacy policy",
+        "hosts": "Hosts",
+        "cookies": "Cookies",
+        "storage": "Local and session storage",
+        "consentMode": "Google Consent Mode signals"
+      },
+      "hostCount": "{count} host | {count} hosts",
+      "cookieCount": "{count} cookie | {count} cookies"
+    },
+    "texts": {
+      "banner": "Banner",
+      "bannerHint": "An empty field uses the shipped text shown in it. The description links {'{privacyPolicy}'} and {'{imprint}'}.",
+      "categories": "Categories",
+      "services": "Services",
+      "name": "{of}: name",
+      "description": "{of}: description",
+      "unreviewed": "Shipped text is an unreviewed draft",
+      "save": "Save texts",
+      "keys": {
+        "title": "Title",
+        "description": "Description",
+        "acceptAll": "Accept all",
+        "rejectAll": "Reject all",
+        "settings": "Settings link",
+        "save": "Save choices",
+        "close": "Close",
+        "placeholder": "Blocked content",
+        "placeholderLoad": "Load content button",
+        "privacyPolicy": "Privacy policy link",
+        "imprint": "Imprint link"
+      }
+    },
+    "theme": {
+      "layout": "Layout",
+      "position": "Position",
+      "colors": "Colours",
+      "colorsHint": "Empty colours follow the visitor's light or dark mode. Setting any colour fixes the palette.",
+      "shape": "Type and shape",
+      "default": "Default",
+      "css": "Custom CSS",
+      "cssHint": "Applies inside the banner only. It may not load files or animate.",
+      "reset": "Reset",
+      "save": "Save theme",
+      "firstLayer": "Banner",
+      "settingsLayer": "Settings",
+      "desktop": "Desktop",
+      "phone": "Phone",
+      "previewTitle": "Banner preview",
+      "layouts": {
+        "bar": "Bar",
+        "box": "Box",
+        "modal": "Modal",
+        "inline": "Inline"
+      },
+      "positions": {
+        "bottom": "Bottom",
+        "top": "Top",
+        "bottom-right": "Bottom right",
+        "bottom-left": "Bottom left",
+        "top-right": "Top right",
+        "top-left": "Top left",
+        "center": "Centre"
+      },
+      "tokens": {
+        "background": "Background",
+        "text": "Text",
+        "primary": "Buttons",
+        "secondary": "Links",
+        "border": "Border",
+        "font": "Font stack",
+        "radius": "Radius",
+        "spacing": "Spacing",
+        "shadow": "Shadow"
+      },
+      "guardrails": {
+        "missing": "The preview shows no Reject all or Accept all button.",
+        "hidden": "Custom CSS hides Reject all or Accept all.",
+        "size": "Reject all and Accept all must be the same size.",
+        "weight": "Reject all and Accept all must use the same font weight and size.",
+        "colours": "Reject all and Accept all must use the same colours.",
+        "runtime": "This theme has no custom CSS: at this width the banner itself sizes them differently."
+      }
+    },
+    "policy": {
+      "default": "Default mode",
+      "defaultHint": "Where no region override applies. Without a region signal the banner always asks first.",
+      "modes": {
+        "opt-in": "Opt-in",
+        "opt-out": "Opt-out"
+      },
+      "modesHint": {
+        "opt-in": "Nothing optional runs until the visitor agrees. Required in the EEA, UK and Switzerland.",
+        "opt-out": "Preselected categories run until the visitor objects. A GPC signal counts as an objection."
+      },
+      "regions": "Region overrides",
+      "regionsHint": "A country code, EEA, UK, CH or a US state such as US-CA.",
+      "noRegions": "No overrides: the default mode applies everywhere.",
+      "region": "Region",
+      "addRegion": "Add region",
+      "reask": "Asking again",
+      "reaskHint": "After a reject the banner stays away this long, then asks again.",
+      "reaskLabel": "Wait after a reject",
+      "save": "Save policy"
+    },
+    "settings": {
+      "site": "Site",
+      "languages": "Languages",
+      "languagesHint": "The banner picks the page's language, then the browser's, then the default.",
+      "links": "Links",
+      "linksHint": "The banner links both; a publish needs the privacy policy.",
+      "deleteTitle": "Delete project",
+      "deleteHint": "Published files stay online until the tag is removed from the site.",
+      "delete": "Delete project",
+      "deleteConfirm": "Delete {project} with its services and history?"
+    }
   }
 }

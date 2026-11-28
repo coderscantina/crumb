@@ -1,0 +1,140 @@
+<script setup lang="ts">
+import { useI18n } from '~/plugins/i18n'
+
+import type { Config, LocaleFile } from '../../../../packages/runtime/src/contract'
+
+/**
+ * The banner as visitors see it: the runtime build that publishing ships
+ * (served from /api/runtime) runs in a same-origin frame, on a stand-in
+ * page, with the config and texts given here. Nothing is stored and no
+ * beacon leaves: the frame clears the consent cookie first and stubs
+ * sendBeacon, the locale fetch and the region lookup.
+ *
+ * After each render the frame is measured for the guardrail the runtime
+ * cannot keep against custom CSS: Reject all and Accept all must be visible
+ * with the same size, weight and colours.
+ */
+const props = defineProps<{
+  config: Config
+  texts: LocaleFile
+  layer: 'banner' | 'settings'
+  width: 'full' | 'phone'
+}>()
+
+const emit = defineEmits<{ guardrails: [problems: string[]] }>()
+
+const { t } = useI18n()
+// Written in two parts, or the SFC parser takes it for the end of this block.
+const END = '<' + '/script>'
+const frame = ref<HTMLIFrameElement | null>(null)
+
+const html = (payload: { config: Config; texts: LocaleFile; settings: boolean }) => {
+  // `<` escaped so nothing in a text can end the script element early.
+  const data = JSON.stringify(payload).replace(/</g, '\\u003c')
+  const loader = new URL('/api/runtime/loader.js', location.origin).href
+  return `<!doctype html><html lang="${payload.texts.locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>:root{color-scheme:light dark}body{margin:0;font:15px/1.6 system-ui,sans-serif;background:light-dark(#f4f4f6,#121215);color:light-dark(#3a3a40,#b9b9c0)}
+main{max-width:720px;margin:0 auto;padding:40px 24px;display:grid;gap:16px}i{display:block;height:12px;border-radius:6px;background:light-dark(#dcdce2,#2a2a30)}i:nth-child(1){height:28px;width:60%}i:nth-child(3n){width:85%}</style>
+<script>(function(){var p=${data};
+try{document.cookie='crumb=; max-age=0; path=/';localStorage.removeItem('crumb')}catch(e){}
+navigator.sendBeacon=function(){return true};
+var f=self.fetch.bind(self);self.fetch=function(u,o){u=String(u);
+if(u.indexOf(p.config.locales.base)===0)return Promise.resolve(new Response(JSON.stringify(p.texts),{headers:{'content-type':'application/json'}}));
+if(u===p.config.endpoint+'/region')return Promise.resolve(new Response('{"region":null}',{headers:{'content-type':'application/json'}}));
+return f(u,o)};
+self.crumbConfig=p.config;
+if(p.settings)addEventListener('DOMContentLoaded',function(){var n=0,w=setInterval(function(){if(self.crumb){clearInterval(w);self.crumb.open()}else if(++n>50)clearInterval(w)},40)})})()${END}
+<script src="${loader}">${END}</head><body><main aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></main></body></html>`
+}
+
+const srcdoc = ref('')
+let timer: ReturnType<typeof setTimeout> | undefined
+
+watch(
+  () => [props.config, props.texts, props.layer] as const,
+  () => {
+    clearTimeout(timer)
+    // Typing in a colour field should not restart the banner on every key.
+    timer = setTimeout(
+      () => {
+        srcdoc.value = html({
+          config: props.config,
+          texts: props.texts,
+          settings: props.layer === 'settings',
+        })
+      },
+      srcdoc.value ? 250 : 0
+    )
+  },
+  { immediate: true, deep: true }
+)
+
+onBeforeUnmount(() => clearTimeout(timer))
+
+/** Finds the banner's two main buttons in the runtime's open shadow root. */
+const measure = (doc: Document): string[] | null => {
+  const host = [...doc.querySelectorAll('body *, html > *')].find((element) =>
+    element.shadowRoot?.querySelector('.button')
+  )
+  const root = host?.shadowRoot
+  if (!root) return null
+  const buttons = [...root.querySelectorAll<HTMLElement>('.button')]
+  const find = (label: string) => buttons.find((button) => button.textContent?.trim() === label)
+  const reject = find(props.texts.banner.rejectAll)
+  const accept = find(props.texts.banner.acceptAll)
+  if (!reject || !accept)
+    return props.layer === 'banner' ? ['projects.theme.guardrails.missing'] : []
+
+  const view = doc.defaultView
+  if (!view) return null
+  const look = (button: HTMLElement) => {
+    const style = view.getComputedStyle(button)
+    const box = button.getBoundingClientRect()
+    return {
+      visible:
+        box.width > 0 &&
+        box.height > 0 &&
+        style.visibility !== 'hidden' &&
+        Number(style.opacity) > 0.5,
+      width: box.width,
+      height: box.height,
+      weight: `${style.fontWeight} ${style.fontSize}`,
+      colours: `${style.color} ${style.backgroundColor} ${style.borderTopColor}`,
+    }
+  }
+  const [a, b] = [look(reject), look(accept)]
+  const problems: string[] = []
+  if (!a.visible || !b.visible) problems.push('projects.theme.guardrails.hidden')
+  // A pixel of slack: two labels of different length round differently.
+  if (Math.abs(a.width - b.width) > 1 || Math.abs(a.height - b.height) > 1)
+    problems.push('projects.theme.guardrails.size')
+  if (a.weight !== b.weight) problems.push('projects.theme.guardrails.weight')
+  if (a.colours !== b.colours) problems.push('projects.theme.guardrails.colours')
+  return problems
+}
+
+const onLoad = () => {
+  let tries = 0
+  const poll = () => {
+    const doc = frame.value?.contentDocument
+    const problems = doc ? measure(doc) : null
+    if (problems) emit('guardrails', problems)
+    else if (++tries < 40) setTimeout(poll, 100)
+  }
+  // The banner fades in; measure once it settled.
+  setTimeout(poll, 350)
+}
+</script>
+
+<template>
+  <div class="grid justify-items-center rounded-panel border border-panel-border bg-sidebar p-3">
+    <iframe
+      ref="frame"
+      :srcdoc="srcdoc"
+      :title="t('projects.theme.previewTitle')"
+      class="h-[34rem] rounded-control border border-border bg-surface transition-[width] duration-300 motion-reduce:transition-none"
+      :class="width === 'phone' ? 'w-[360px] max-w-full' : 'w-full'"
+      @load="onLoad"
+    />
+  </div>
+</template>

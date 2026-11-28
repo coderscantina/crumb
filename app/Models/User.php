@@ -170,6 +170,23 @@ class User extends Authenticatable implements MustVerifyEmail
             ->select(['users.*', 'memberships.role_id']);
     }
 
+    /**
+     * The client this person belongs to in a team, or null for the agency's
+     * own people. A client's person sees that client's projects only.
+     */
+    public function clientIdIn(Team|string|null $team): ?string
+    {
+        $id = $team instanceof Team ? $team->id : $team;
+
+        if ($id === null) {
+            return null;
+        }
+
+        $client = $this->memberships()->where('team_id', $id)->value('client_id');
+
+        return is_string($client) ? $client : null;
+    }
+
     public function isMemberOf(Team|string $team): bool
     {
         return $this->memberships()->where('team_id', $team instanceof Team ? $team->id : $team)->exists();

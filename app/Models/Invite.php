@@ -19,13 +19,14 @@ use Illuminate\Support\Carbon;
  * @property string $team_id
  * @property string $email
  * @property string $role_id
+ * @property string|null $client_id the client a client's person joins
  * @property string|null $invited_by
  * @property string $token_hash
  * @property Carbon $expires_at
  * @property Carbon|null $accepted_at
  * @property Carbon|null $declined_at
  */
-#[Fillable(['team_id', 'email', 'role_id', 'invited_by', 'token_hash', 'expires_at'])]
+#[Fillable(['team_id', 'email', 'role_id', 'client_id', 'invited_by', 'token_hash', 'expires_at'])]
 #[Hidden(['token_hash'])]
 class Invite extends Model
 {

@@ -49,6 +49,17 @@ return [
             'report' => false,
         ],
 
+        // Published banners on a shared host: public/crumb, served by the web
+        // server itself with the headers in public/crumb/.htaccess. Hosted
+        // installs point CRUMB_PUBLISH_DISK at an S3 disk instead.
+        'crumb' => [
+            'driver' => 'local',
+            'root' => env('CRUMB_PUBLISH_ROOT', public_path('crumb')),
+            'visibility' => 'public',
+            'throw' => true,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

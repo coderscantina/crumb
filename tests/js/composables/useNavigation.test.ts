@@ -24,6 +24,7 @@ const root: App.Data.MeData = {
   abilities: [],
   team: { id: 'team', name: 'Team' },
   teams: [{ id: 'team', name: 'Team' }],
+  client: null,
 }
 
 const signIn = (me: App.Data.MeData | null) => {
@@ -46,7 +47,7 @@ describe('useNavigation', () => {
     expect(labels).toEqual([null, 'nav.sections.manage'])
 
     const first = result.sections.value[0]
-    expect(first?.items.map((item) => item.routeName)).toEqual(['dashboard'])
+    expect(first?.items.map((item) => item.routeName)).toEqual(['dashboard', 'projects', 'clients'])
 
     unmount()
   })

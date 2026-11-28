@@ -29,7 +29,7 @@ final class SetupCommandTest extends TestCase
         config(['app.version' => '1']);
 
         $this->artisan('kit:setup')->assertSuccessful()->expectsOutputToContain('Installed version 1');
-        $this->assertSame(3, Role::query()->count());
+        $this->assertSame(4, Role::query()->count());
         $this->assertSame('1', app(InstallState::class)->recordedVersion());
 
         $this->artisan('kit:setup')->assertSuccessful()->expectsOutputToContain('nothing to do');

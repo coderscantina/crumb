@@ -5,6 +5,7 @@ import { AuthResource } from '~/api/resources/auth'
 import { InvitesResource } from '~/api/resources/invites'
 import { NotificationsResource } from '~/api/resources/notifications'
 import { PeopleResource } from '~/api/resources/people'
+import { ProjectsResource } from '~/api/resources/projects'
 import { TeamsResource } from '~/api/resources/teams'
 import { UsersResource } from '~/api/resources/users'
 import { ViewsResource } from '~/api/resources/views'
@@ -24,5 +25,6 @@ export const api = {
   users: new UsersResource(client),
   views: new ViewsResource(client),
   teams: new TeamsResource(client),
+  projects: new ProjectsResource(client),
   // kit:resources
 }
