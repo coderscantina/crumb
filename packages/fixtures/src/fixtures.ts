@@ -21,6 +21,15 @@ export const deployments = [
   { host: "managed.localhost", site: "managed", config: "managed-scripts" },
 ] as const satisfies Deployment[];
 
+/**
+ * Two subdomains of shared.localhost that share one consent (decision 0021): served like deployments, but not
+ * scanned, since a scan ignores crumb's own cookie and the shop deployment already covers the page.
+ */
+export const sharedHosts = [
+  { host: "www.shared.localhost", site: "shop", config: "shared-domain" },
+  { host: "shop.shared.localhost", site: "shop", config: "shared-domain" },
+] as const satisfies Deployment[];
+
 /** Which document type each fixture directory holds. invalid/<Name>/ holds documents that must fail. */
 export const fixtureDirectories = {
   configs: "Config",

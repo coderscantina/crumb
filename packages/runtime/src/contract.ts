@@ -53,6 +53,10 @@ export type Theme = {
    * Custom CSS, already scoped to the banner root and sanitized by the control plane.
    */
   css: string;
+  /**
+   * A small button in this corner of the page that reopens the settings layer once the visitor chose, except on pages with the cookie information. Optional, added in schema 1: without it there is no button.
+   */
+  settingsButton?: "bottom-left" | "bottom-right";
 };
 export type Color = string;
 export type Length = string;
@@ -111,6 +115,10 @@ export interface Config {
    * Managed scripts, in the order they are injected. Optional, added in schema 1: a config without it injects nothing.
    */
   scripts?: ManagedScript[];
+  /**
+   * The registrable domain whose subdomains share one consent, such as example.com: the runtime writes its crumb cookie with Domain=<cookieDomain> and does not use its localStorage mirror. Optional, added in schema 1 (0021): without it the cookie belongs to the page's host alone.
+   */
+  cookieDomain?: string;
 }
 export interface Policy {
   default: Mode;
@@ -379,6 +387,14 @@ export interface LocaleFile {
      * Cookie information: shown instead of the consent ID before the visitor chose.
      */
     consentNone?: string;
+    /**
+     * Cookie information: label of the categories the visitor's current choice allows.
+     */
+    consentAllowed?: string;
+    /**
+     * Cookie information and the settings button: label of the button that opens the settings layer after a choice.
+     */
+    consentChange?: string;
   };
   links?: {
     privacyPolicy?: string;

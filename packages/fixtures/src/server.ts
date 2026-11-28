@@ -1,6 +1,6 @@
 import { join, normalize } from "node:path";
 import type { Config } from "../../runtime/src/contract.ts";
-import { deployments, readConfigs } from "./fixtures.ts";
+import { deployments, readConfigs, sharedHosts } from "./fixtures.ts";
 import { paths } from "./paths.ts";
 import { validator } from "./schema.ts";
 
@@ -52,7 +52,7 @@ export async function startFixtureServer(options: FixtureServerOptions = {}): Pr
   const publish = options.publish ?? publishWithStub;
   const beacons: FixtureServer["beacons"] = [];
   const byProject = new Map([...configs.values()].map((config) => [config.project, config]));
-  const projects = new Map(deployments.map((d) => [d.host as string, configs.get(d.config)?.project ?? ""]));
+  const projects = new Map([...deployments, ...sharedHosts].map((d) => [d.host as string, configs.get(d.config)?.project ?? ""]));
 
   const server = Bun.serve({
     hostname: "127.0.0.1",
@@ -120,7 +120,7 @@ export async function startFixtureServer(options: FixtureServerOptions = {}): Pr
 }
 
 function siteRoot(host: string): string {
-  const deployment = deployments.find((d) => d.host === host);
+  const deployment = [...deployments, ...sharedHosts].find((d) => d.host === host);
   return deployment ? join(paths.fixtures, "sites", deployment.site) : join(paths.fixtures, "vendors", host);
 }
 
