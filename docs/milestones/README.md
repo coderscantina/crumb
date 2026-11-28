@@ -9,7 +9,7 @@ Mark a milestone complete only after its acceptance criteria pass and an evidenc
 | 01 | [Contracts, fixtures and pinned sources](01-contracts-and-fixtures.md) | None | Compliance | Complete on branch, [evidence](../../evidence/m01-contracts-and-fixtures.md) |
 | 02 | [Kit foundation, shared-host mode and team tenancy](02-kit-foundation.md) | 01 | Platform | Complete on branch, [evidence](../../evidence/m02-kit-foundation.md) |
 | 03 | [Banner runtime](03-runtime.md) | 01 | Runtime | Complete on branch, [evidence](../../evidence/m03-runtime.md) |
-| 04 | [Control plane and publishing](04-control-plane.md) | 02, 03 | Control plane | Not started |
+| 04 | [Control plane and publishing](04-control-plane.md) | 02, 03 | Control plane | Complete on branch, [evidence](../../evidence/m04-control-plane.md) |
 | 05 | [Consent endpoint, records and exports](05-consent-records.md) | 04 | Control plane | Not started |
 | 06 | [Cookie scanner with two drivers](06-scanner.md) | 01, 03, 04 | Scanner | Not started |
 | 07 | [IAB TCF 2.3 module](07-tcf.md) | 01, 03, 04 | Compliance | Not started |
@@ -54,3 +54,6 @@ Waiting for Mike.
 - 02: CI does not run the fixtures and runtime checks yet.
 - 03: Chromium only. No real Google tag read the Consent Mode signals, no screen reader walkthrough. The fixture server plays the edge function and the region lookup.
 - 03: the scanner's accept-all pass sends real beacons. Milestone 06 must keep scanner visits out of consent records.
+- 04: no real S3, CloudFront or Apache was used; the S3 driver package is left for 09 and the CORS setup is documented only. The install check ran against faked responses.
+- 04: the pointer is a full copy of the project file, so a returning visitor downloads about 3.5 KB after the 5-minute cache, above the proposed "about 2 KB" in [0015](../decisions/0015-performance-targets.md).
+- 04: Google Tag Manager is not in the service catalogue, because its host would shadow GA4's in the runtime's first-match host lookup.
