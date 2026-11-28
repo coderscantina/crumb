@@ -37,6 +37,7 @@
     "storage",
     "packages/fixtures",
     "packages/runtime",
+    "packages/scanner",
     "sources"
   ],
   "overrides": [

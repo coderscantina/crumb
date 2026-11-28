@@ -26,7 +26,9 @@ use App\Support\CurrentTeam;
 use Database\Seeders\DevSeeder;
 use Illuminate\Contracts\Console\Kernel;
 
-[, $root, $command, $input] = $argv + [null, '', '', ''];
+/** @var array<int, string> $arguments */
+$arguments = $_SERVER['argv'];
+[, $root, $command, $input] = $arguments + [null, '', '', ''];
 require $root.'/vendor/autoload.php';
 $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
@@ -37,6 +39,7 @@ echo app(CurrentTeam::class)->run($team, fn (): string => match ($command) {
     'setup' => setup($team, json_decode($input, true, flags: JSON_THROW_ON_ERROR)),
     'queue' => queue($input),
     'results' => results($input),
+    default => throw new InvalidArgumentException("Unknown command {$command}."),
 });
 
 /**
