@@ -1,6 +1,12 @@
 # Consent model
 
-Owns the consent semantics and the two wire formats the runtime depends on: the published config and the consent beacon. The control plane writes them, the runtime reads and sends them. Milestone 01 turns this into a JSON Schema and TypeScript types in `packages/runtime/src/contract.ts` and fixtures in `packages/fixtures/`. Where this page and the schema disagree after milestone 01, the schema wins and this page gets fixed.
+Owns the consent semantics and the wire formats the runtime depends on: the published config, the locale files and the consent beacon. The control plane writes them, the runtime reads and sends them.
+
+The formats are defined in [schema.v1.json](schema.v1.json) as `$defs/Config`, `$defs/LocaleFile` and `$defs/Beacon`. The TypeScript types in `packages/runtime/src/contract.ts` are generated from it, and [packages/fixtures](../../packages/fixtures/README.md) holds fixtures that validate against it. Where this page and the schema disagree, the schema wins and this page gets fixed.
+
+## Schema versions
+
+`schema` in the config and the locale file is the major version, now 1. A runtime reads every config of its own major. Adding an optional field keeps the major. Removing, renaming or narrowing a field, or adding a required one, raises it. Either kind of change needs a schema version decision by Compliance before it lands.
 
 ## Terms
 
@@ -37,7 +43,7 @@ The runtime asks again when:
 
 ## Published config
 
-One file per project and version, `p_<projectKey>.v<version>.js`, which is the runtime loader with this config inlined, plus a pointer `p_<projectKey>.js` with a short cache time that loads the current version. Shape (schema in milestone 01):
+One file per project and version, `p_<projectKey>.v<version>.js`, which is the runtime loader with this config inlined, plus a pointer `p_<projectKey>.js` with a short cache time that loads the current version. An abridged example; `$defs/Config` has every field:
 
 ```json
 {
@@ -55,11 +61,32 @@ One file per project and version, `p_<projectKey>.v<version>.js`, which is the r
 }
 ```
 
-Texts are not inlined. Each locale is its own static file, loaded with the banner UI only when there is no stored consent.
+Texts are not inlined. Each locale is its own static file at `<locales.base><locale>.json` (`$defs/LocaleFile`), loaded with the banner UI only when there is no stored consent. It holds the banner texts, a name and description per category, and name, vendor, description and privacy policy URL per service. The config keeps only what the loader needs to act: each service's category, hosts, cookie and storage names, Consent Mode signals and TCF vendor.
+
+Every service lists the `hosts` its scripts and iframes come from, so the runtime can block tags injected after load without markup. `necessary` is always among the categories. `preselected` only has an effect in opt-out regions.
+
+## Site markup
+
+How a site marks what crumb controls. The runtime owns the behaviour, this page owns the attributes.
+
+```html
+<!-- first in <head>, synchronous, so it runs before any tag it controls -->
+<script src="https://cdn.example/p_abc123.js"></script>
+
+<!-- a script that waits for consent to the service ga4 -->
+<script type="text/plain" data-crumb="ga4" src="https://www.googletagmanager.com/gtag/js?id=G-XXXX"></script>
+
+<!-- an iframe that waits for consent, with a click-to-load placeholder meanwhile -->
+<iframe data-crumb="youtube" data-src="https://www.youtube.com/embed/xyz"></iframe>
+```
+
+`data-crumb` names a service key. A service key the config doesn't list never runs. Scripts and iframes added later without markup are matched against the services' `hosts`.
+
+The runtime exposes `window.crumb.acceptAll()`. The scanner's accept-all pass calls it; milestone 03 defines the rest of the public API.
 
 ## Consent beacon
 
-Sent with `navigator.sendBeacon` after each choice. No cookies, no auth.
+Sent with `navigator.sendBeacon` after each choice to the config's `endpoint`. No cookies, no auth. `choices` has one entry per non-necessary category. `region` is null without a region signal.
 
 ```json
 { "project": "abc123", "version": 42, "consentId": "<random v4 uuid>", "choices": { "analytics": true, "marketing": false }, "mode": "opt-in", "region": "AT", "gpc": false, "tcString": null }
