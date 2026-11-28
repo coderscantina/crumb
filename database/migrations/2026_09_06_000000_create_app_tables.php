@@ -208,10 +208,52 @@ return new class extends Migration
             $table->index(['webhook_endpoint_id', 'id']);
             $table->index('created_at');
         });
+
+        // The reactive registry for REACTIVE_REGISTRY=database, the shared-host
+        // mode's stand-in for Redis. Created in every mode, so switching is a
+        // config change. Expiries are unix seconds; lock expiries milliseconds.
+        Schema::create('reactive_computations', function (Blueprint $table) {
+            $table->string('key', 64)->primary();
+            $table->longText('payload');
+            $table->unsignedBigInteger('expires_at')->index();
+        });
+
+        Schema::create('reactive_subscriptions', function (Blueprint $table) {
+            $table->string('id', 64)->primary();
+            $table->string('computation_key', 64)->index();
+            $table->string('user_id', 64)->index();
+            $table->text('payload');
+            $table->unsignedBigInteger('expires_at')->index();
+        });
+
+        // dep_column '' is a table-level dependency.
+        Schema::create('reactive_deps', function (Blueprint $table) {
+            $table->string('dep_table', 64);
+            $table->string('dep_column', 64);
+            $table->string('dep_value', 191);
+            $table->string('computation_key', 64)->index();
+
+            $table->primary(['dep_table', 'dep_column', 'dep_value', 'computation_key']);
+        });
+
+        Schema::create('reactive_locks', function (Blueprint $table) {
+            $table->string('key', 96)->primary();
+            $table->string('owner', 64);
+            $table->unsignedBigInteger('expires_at');
+        });
+
+        Schema::create('reactive_mutation_ids', function (Blueprint $table) {
+            $table->id();
+        });
     }
 
     public function down(): void
     {
+        Schema::dropIfExists('reactive_mutation_ids');
+        Schema::dropIfExists('reactive_locks');
+        Schema::dropIfExists('reactive_deps');
+        Schema::dropIfExists('reactive_subscriptions');
+        Schema::dropIfExists('reactive_computations');
         Schema::dropIfExists('webhook_deliveries');
         Schema::dropIfExists('webhook_endpoints');
         Schema::dropIfExists('attachments');

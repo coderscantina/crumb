@@ -2,12 +2,19 @@
 
 declare(strict_types=1);
 
+use App\Support\HostingMode;
+
 return [
 
-    // redis in every real environment; array carries the sqlite test suite.
-    'registry' => env('REACTIVE_REGISTRY', 'redis'),
+    // redis with Redis, database on a host without it, array for the sqlite
+    // test suite.
+    // The default follows CRUMB_MODE.
+    'registry' => env('REACTIVE_REGISTRY', HostingMode::fromEnv(env('CRUMB_MODE'))->registry()),
 
     'redis_connection' => env('REACTIVE_REDIS_CONNECTION', 'default'),
+
+    // The connection the database registry uses; null is the default one.
+    'database_connection' => env('REACTIVE_DB_CONNECTION'),
 
     // Dedicated queue with its own Horizon supervisor, so a slow default
     // queue never delays a push.

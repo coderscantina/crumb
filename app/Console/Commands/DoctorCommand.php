@@ -7,10 +7,12 @@ namespace App\Console\Commands;
 use App\Services\Ai\Contracts\AiDriver;
 use App\Services\Ai\Registry\AiCatalog;
 use App\Support\FeatureGate;
+use App\Support\HostingMode;
 use App\Support\Notifications\NotificationRegistry;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Redis\Factory as RedisFactory;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
@@ -54,11 +56,16 @@ class DoctorCommand extends Command
 
     public function handle(): int
     {
-        $this->checkRedis();
-        $this->checkHorizon();
+        if (HostingMode::current()->isShared()) {
+            $this->checkCronDrain();
+        } else {
+            $this->checkRedis();
+            $this->checkHorizon();
+            $this->checkReactiveQueue();
+        }
+
         $this->checkReverb();
         $this->checkRegistry();
-        $this->checkReactiveQueue();
         $this->checkUnregisteredQueries();
         $this->checkAi();
         $this->checkNotifications();
@@ -99,6 +106,36 @@ class DoctorCommand extends Command
         } catch (Throwable $e) {
             $this->flag('redis', 'unreachable: '.$this->short($e));
         }
+    }
+
+    /**
+     * In shared-host mode the database queue is drained by `schedule:run`
+     * once a minute, so a job that has waited much longer means the cron
+     * line is missing or failing.
+     */
+    private function checkCronDrain(): void
+    {
+        if (config('queue.default') !== 'database') {
+            $this->pass('queue', 'queue connection is '.(string) config('queue.default').'; not drained by cron');
+
+            return;
+        }
+
+        try {
+            $table = (string) config('queue.connections.database.table', 'jobs');
+            $waiting = DB::table($table)->count();
+            $oldest = DB::table($table)->whereNull('reserved_at')->min('available_at');
+        } catch (Throwable $e) {
+            $this->flag('queue', 'cannot be read: '.$this->short($e));
+
+            return;
+        }
+
+        $waited = is_numeric($oldest) ? time() - (int) $oldest : 0;
+
+        $waited > 300
+            ? $this->flag('queue', "{$waiting} job(s) waiting, the oldest for ".intdiv($waited, 60).' minutes; is the `schedule:run` cron line installed?')
+            : $this->pass('queue', "{$waiting} job(s) waiting; `schedule:run` drains the database queue every minute");
     }
 
     private function checkHorizon(): void

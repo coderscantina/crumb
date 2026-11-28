@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Console\Commands\DoctorCommand;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -12,6 +14,8 @@ use Tests\TestCase;
 #[CoversClass(DoctorCommand::class)]
 final class DoctorCommandTest extends TestCase
 {
+    use RefreshDatabase;
+
     #[Test]
     public function a_healthy_checkout_passes_every_repository_check(): void
     {
@@ -71,5 +75,32 @@ final class DoctorCommandTest extends TestCase
 
         $this->artisan('kit:doctor')->assertSuccessful();
         $this->artisan('kit:doctor --strict')->assertFailed();
+    }
+
+    /**
+     * Shared-host mode has no Redis, Horizon or worker to probe. What can go
+     * wrong is the cron line, and a job that waits past five minutes says so.
+     */
+    #[Test]
+    public function in_shared_host_mode_a_stale_job_points_at_the_cron_line(): void
+    {
+        config(['kit.mode' => 'shared', 'queue.default' => 'database', 'reactive.registry' => 'database']);
+
+        $this->artisan('kit:doctor')
+            ->assertSuccessful()
+            ->doesntExpectOutputToContain('redis')
+            ->expectsOutputToContain('drains the database queue every minute');
+
+        DB::table('jobs')->insert([
+            'queue' => 'default',
+            'payload' => '{}',
+            'attempts' => 0,
+            'reserved_at' => null,
+            'available_at' => time() - 600,
+            'created_at' => time() - 600,
+        ]);
+
+        $this->artisan('kit:doctor')
+            ->expectsOutputToContain('is the `schedule:run` cron line installed?');
     }
 }

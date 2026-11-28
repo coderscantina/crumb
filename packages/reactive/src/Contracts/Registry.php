@@ -9,8 +9,8 @@ use Kit\Reactive\Registry\LastRecompute;
 use Kit\Reactive\Registry\Subscription;
 
 /**
- * The subscription registry (§4.4). Redis in every real environment; an
- * in-memory implementation carries the sqlite test suite.
+ * The subscription registry (§4.4). Redis in full mode, the database on a
+ * shared host; an in-memory implementation carries the sqlite test suite.
  *
  * Two levels. A {@see Computation} is one query with one set of args and its
  * last result; the dependency sets, the debounce and the recompute lock are

@@ -33,6 +33,7 @@ use Kit\Reactive\Metrics\RedisMetrics;
 use Kit\Reactive\Push\BroadcastPusher;
 use Kit\Reactive\Registry\ArrayRegistry;
 use Kit\Reactive\Registry\Catalog;
+use Kit\Reactive\Registry\DatabaseRegistry;
 use Kit\Reactive\Registry\RedisRegistry;
 use Kit\Reactive\Runtime\TableTracker;
 use Laravel\Reverb\Events\ChannelRemoved;
@@ -47,23 +48,32 @@ class ReactiveServiceProvider extends ServiceProvider
             /** @var array<string, mixed> $config */
             $config = $app['config']->get('reactive');
 
-            return $config['registry'] === 'array'
-                ? new ArrayRegistry
-                : new RedisRegistry(
+            return match ($config['registry']) {
+                'array' => new ArrayRegistry,
+                'database' => new DatabaseRegistry(
+                    $app['db']->connection($config['database_connection'] ?? null),
+                    (int) $config['ttl_seconds'],
+                    (int) ($config['lock_wait_ms'] ?? 5000),
+                ),
+                default => new RedisRegistry(
                     $app->make(RedisFactory::class),
                     (string) $config['redis_connection'],
                     (int) $config['ttl_seconds'],
                     (int) ($config['lock_wait_ms'] ?? 5000),
-                );
+                ),
+            };
         });
 
         $this->app->singleton(Metrics::class, function ($app) {
             /** @var array<string, mixed> $config */
             $config = $app['config']->get('reactive');
 
-            return $config['registry'] === 'array'
-                ? new ArrayMetrics
-                : new RedisMetrics($app->make(RedisFactory::class), (string) $config['redis_connection']);
+            // Without Redis the counters are kept per process: they are best
+            // effort, and a database write per request would cost more than
+            // /rq/health is worth on a shared host.
+            return $config['registry'] === 'redis'
+                ? new RedisMetrics($app->make(RedisFactory::class), (string) $config['redis_connection'])
+                : new ArrayMetrics;
         });
 
         $this->app->singleton(Catalog::class, function ($app) {

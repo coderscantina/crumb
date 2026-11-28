@@ -2,7 +2,23 @@
 
 declare(strict_types=1);
 
+use App\Support\HostingMode;
+
 return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Hosting mode
+    |--------------------------------------------------------------------------
+    |
+    | CRUMB_MODE=full runs kit's stack on Redis, Horizon, Reverb and Octane.
+    | CRUMB_MODE=shared runs on PHP-FPM, the database and cron alone. The mode
+    | picks the cache, queue, session, broadcast and registry defaults in their
+    | own config files; App\Support\HostingMode lists what it switches.
+    |
+    */
+
+    'mode' => HostingMode::fromEnv(env('CRUMB_MODE'))->value,
 
     /*
     |--------------------------------------------------------------------------
@@ -132,8 +148,9 @@ return [
     | Required environment
     |--------------------------------------------------------------------------
     |
-    | config:validate refuses to boot a production container when any of these
-    | is unset. Local and testing environments only need the "always" list.
+    | config:validate refuses to boot production when any of these is unset.
+    | Local and testing environments only need the "always" list; "full" is
+    | added in full mode, where Redis and Reverb are part of the stack.
     |
     */
 
@@ -141,9 +158,11 @@ return [
         'always' => ['APP_NAME', 'APP_ENV', 'APP_KEY', 'APP_URL', 'DB_CONNECTION'],
         'production' => [
             'DB_HOST', 'DB_DATABASE', 'DB_USERNAME', 'DB_PASSWORD',
+            'MAIL_MAILER', 'MAIL_FROM_ADDRESS',
+        ],
+        'full' => [
             'REDIS_HOST',
             'REVERB_APP_ID', 'REVERB_APP_KEY', 'REVERB_APP_SECRET', 'REVERB_HOST',
-            'MAIL_MAILER', 'MAIL_FROM_ADDRESS',
         ],
     ],
 

@@ -48,11 +48,7 @@ services:
       REDIS_CLIENT: predis
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      CACHE_STORE: redis
-      QUEUE_CONNECTION: redis
-      SESSION_DRIVER: redis
-      BROADCAST_CONNECTION: reverb
-      REACTIVE_REGISTRY: redis
+      CRUMB_MODE: full
       REVERB_APP_ID: ${REVERB_APP_ID:-kit}
       REVERB_APP_KEY: ${REVERB_APP_KEY:-kit-local-key}
       REVERB_APP_SECRET: ${REVERB_APP_SECRET:-kit-local-secret}

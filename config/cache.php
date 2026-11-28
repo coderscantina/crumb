@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Support\HostingMode;
 use Illuminate\Support\Str;
 
 return [
@@ -17,7 +18,8 @@ return [
     |
     */
 
-    'default' => env('CACHE_STORE', 'redis'),
+    // The default follows CRUMB_MODE: redis in full mode, database on a shared host.
+    'default' => env('CACHE_STORE', HostingMode::fromEnv(env('CRUMB_MODE'))->store()),
 
     /*
     |--------------------------------------------------------------------------

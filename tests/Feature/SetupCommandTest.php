@@ -72,4 +72,17 @@ final class SetupCommandTest extends TestCase
 
         $this->artisan('config:validate')->assertSuccessful();
     }
+
+    #[Test]
+    public function a_shared_host_in_production_does_not_need_redis_or_reverb(): void
+    {
+        $this->app['env'] = 'production';
+        config(['kit.required_env' => ['always' => ['APP_KEY'], 'production' => [], 'full' => ['DEFINITELY_NOT_SET_9']]]);
+
+        $this->artisan('config:validate')->assertFailed();
+
+        config(['kit.mode' => 'shared']);
+
+        $this->artisan('config:validate')->assertSuccessful();
+    }
 }

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Support\HostingMode;
+
 return [
 
     /*
@@ -15,7 +17,9 @@ return [
     |
     */
 
-    'default' => env('QUEUE_CONNECTION', 'redis'),
+    // The default follows CRUMB_MODE: redis for Horizon in full mode, database on
+    // a shared host, drained by `schedule:run` (routes/console.php).
+    'default' => env('QUEUE_CONNECTION', HostingMode::fromEnv(env('CRUMB_MODE'))->store()),
 
     /*
     |--------------------------------------------------------------------------

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Support\HostingMode;
 use Illuminate\Support\Str;
 
 return [
@@ -20,7 +21,7 @@ return [
     |
     */
 
-    'driver' => env('SESSION_DRIVER', 'redis'),
+    'driver' => env('SESSION_DRIVER', HostingMode::fromEnv(env('CRUMB_MODE'))->store()),
 
     /*
     |--------------------------------------------------------------------------

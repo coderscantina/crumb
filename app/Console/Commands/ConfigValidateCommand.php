@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Support\HostingMode;
 use Illuminate\Console\Command;
 use Illuminate\Support\Env;
 
@@ -27,6 +28,10 @@ class ConfigValidateCommand extends Command
 
         if (app()->isProduction()) {
             $keys = [...$keys, ...($required['production'] ?? [])];
+
+            if (! HostingMode::current()->isShared()) {
+                $keys = [...$keys, ...($required['full'] ?? [])];
+            }
         }
 
         $missing = array_values(array_filter($keys, fn (string $key) => $this->isBlank($key)));

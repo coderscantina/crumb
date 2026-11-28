@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Support\HostingMode;
+
 return [
 
     /*
@@ -17,7 +19,8 @@ return [
     |
     */
 
-    'default' => env('BROADCAST_CONNECTION', 'null'),
+    // Reverb in full mode. On a shared host nothing listens, so the client polls.
+    'default' => env('BROADCAST_CONNECTION', HostingMode::fromEnv(env('CRUMB_MODE'))->broadcaster()),
 
     /*
     |--------------------------------------------------------------------------
