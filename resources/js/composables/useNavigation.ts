@@ -27,9 +27,13 @@ export interface NavigationBack {
 /** The last page outside the settings area, so leaving settings returns there. */
 const lastAppPath = ref<string | null>(null)
 
+/** Pages that say "you cannot be here" are no place to come back to. */
+const DEAD_ENDS = new Set<unknown>(['access-denied', 'not-found'])
+
 /** Called by the router after every navigation. */
 export const rememberAppRoute = (to: RouteLocationNormalized): void => {
-  if (to.meta.layout === 'app' && to.meta.area !== 'settings') lastAppPath.value = to.fullPath
+  if (to.meta.layout !== 'app' || to.meta.area === 'settings' || DEAD_ENDS.has(to.name)) return
+  lastAppPath.value = to.fullPath
 }
 
 /** Whether `item` is the page the route shows, or a parent of it. */

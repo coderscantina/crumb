@@ -159,7 +159,7 @@ const creatingClient = computed({
         </div>
 
         <CommandList
-          class="max-h-[min(26rem,calc(var(--reka-popover-content-available-height,100vh)-4rem))] scroll-py-1"
+          class="max-h-[min(26rem,calc(var(--reka-popover-content-available-height,100vh)-4rem))] scroll-pt-1 scroll-pb-24"
         >
           <div
             v-if="scope.loading.value"

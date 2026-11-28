@@ -1,6 +1,10 @@
 import type { RouteLocationRaw, RouteParamsRawGeneric } from 'vue-router'
 
-import { projectSectionRouteName, projectSections } from '~/lib/project-sections'
+import {
+  projectSectionLabelKey,
+  projectSectionRouteName,
+  projectSections,
+} from '~/lib/project-sections'
 import { runtimeConfig } from '~/lib/runtime-config'
 
 export type AppRouteName = string
@@ -138,7 +142,7 @@ export const projectNavigation = (projectId: string): NavigationGroup[] => {
 
   for (const section of projectSections) {
     const item: NavigationItem = {
-      labelKey: `projects.sections.${section.name}`,
+      labelKey: projectSectionLabelKey(section.name),
       icon: section.icon,
       routeName: projectSectionRouteName(section.name),
       params: { id: projectId },
