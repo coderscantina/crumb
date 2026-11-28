@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import ProjectConsent from '~/components/consent/ProjectConsent.vue'
 import EmbedSnippet from '~/components/projects/EmbedSnippet.vue'
 import PolicyEditor from '~/components/projects/PolicyEditor.vue'
 import ProjectSettings from '~/components/projects/ProjectSettings.vue'
@@ -16,6 +15,7 @@ import { useAuth } from '~/composables/useAuth'
 import { usePageMeta } from '~/composables/usePageMeta'
 import { hasAbilityRequirement } from '~/lib/access-control'
 import { useReactiveQuery } from '~/lib/reactive'
+import ProjectStats from '~/pages/projects/Stats.vue'
 import { useI18n } from '~/plugins/i18n'
 
 /**
@@ -123,9 +123,9 @@ usePageMeta(() => ({
         v-else-if="tab === 'tcf'"
         :project="project.data.value"
       />
-      <ProjectConsent
+      <ProjectStats
         v-else-if="tab === 'consent'"
-        :project="project.data.value"
+        :project-id="project.data.value.id"
       />
       <ProjectSettings
         v-else
