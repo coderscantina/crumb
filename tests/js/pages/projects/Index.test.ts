@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest'
+
+import Index from '~/pages/projects/Index.vue'
+
+import { mountWithQuery } from '../../support/harness'
+
+describe('Projects page', () => {
+  it('lists every project with its client and what is live', () => {
+    const { wrapper } = mountWithQuery(Index, {
+      seed: [
+        [
+          ['rq', 'projects.list', { clientId: null }],
+          [
+            {
+              id: '1',
+              key: 'abc123',
+              name: 'Shop',
+              clientId: 'c',
+              clientName: 'Bakery',
+              domains: ['shop.example.com'],
+              liveVersion: 4,
+              publishedAt: null,
+              awaitingApproval: false,
+            },
+            {
+              id: '2',
+              key: 'def456',
+              name: 'Blog',
+              clientId: 'c',
+              clientName: 'Bakery',
+              domains: [],
+              liveVersion: null,
+              publishedAt: null,
+              awaitingApproval: true,
+            },
+          ],
+        ],
+      ],
+    })
+
+    expect(wrapper.get('table').attributes('aria-label')).toBe('Projects')
+    expect(wrapper.text()).toContain('Shop')
+    expect(wrapper.text()).toContain('Version 4')
+    expect(wrapper.text()).toContain('Waiting for approval')
+    wrapper.unmount()
+  })
+})

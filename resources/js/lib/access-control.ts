@@ -42,6 +42,8 @@ export const navigationIcons: Record<string, string> = {
   box: 'lucide:box',
   key: 'lucide:key-round',
   webhook: 'lucide:webhook',
+  banner: 'lucide:panel-bottom',
+  building: 'lucide:building-2',
 }
 
 /**
@@ -50,6 +52,8 @@ export const navigationIcons: Record<string, string> = {
  */
 export const navigationItems: NavigationItem[] = [
   { labelKey: 'nav.dashboard', icon: 'home', routeName: 'dashboard' },
+  { labelKey: 'nav.projects', icon: 'banner', routeName: 'projects' },
+  { labelKey: 'nav.clients', icon: 'building', routeName: 'clients' },
   { labelKey: 'nav.users', icon: 'users', routeName: 'users' },
   { labelKey: 'nav.assistant', icon: 'sparkles', routeName: 'assistant' },
   { labelKey: 'nav.webhooks', icon: 'webhook', routeName: 'webhooks' },
@@ -86,6 +90,9 @@ export const routeAccessRequirements: Record<AppRouteName, RouteAccessRequiremen
     abilities: 'ai.use',
     check: () => runtimeConfig.features.ai,
   },
+  clients: { abilities: 'clients.view' },
+  projects: { abilities: 'projects.view' },
+  project: { abilities: 'projects.view' },
   // kit:access
 }
 
