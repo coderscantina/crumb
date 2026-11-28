@@ -34,6 +34,19 @@ return [
     'problems' => [
         'privacyPolicy' => 'Add the privacy policy URL in the settings: the banner links to it.',
         'imprint' => 'A text links to {imprint}: add the imprint URL in the settings.',
+        'tcfVendorList' => 'TCF is on, but no Global Vendor List has been synced yet: run php artisan tcf:sync.',
+        'tcfVendors' => 'TCF is on, but none of the selected vendors is in the current Global Vendor List.',
+        'tcfCountry' => 'TCF is on: choose the publisher\'s country in the TCF tab.',
+    ],
+    'tcf' => [
+        'off' => 'TCF is off for this installation: it needs an IAB CMP ID in CRUMB_TCF_CMP_ID.',
+        'noVendorList' => 'No Global Vendor List has been synced yet: run php artisan tcf:sync.',
+        'unknownVendors' => 'Not in the current Global Vendor List: :ids.',
+        'noVendors' => 'Select at least one vendor.',
+        'country' => 'Choose the country whose law applies to the publisher.',
+        'service' => 'That service is not part of this project.',
+        'serviceVendor' => 'A service can only belong to a selected vendor.',
+        'stale' => 'Someone else saved these settings meanwhile. Reload and try again.',
     ],
     'publishing' => [
         'nothingPending' => 'This publish is no longer waiting for approval.',

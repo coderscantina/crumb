@@ -5,6 +5,7 @@ import ProjectSettings from '~/components/projects/ProjectSettings.vue'
 import PublicationHistory from '~/components/projects/PublicationHistory.vue'
 import PublishPanel from '~/components/projects/PublishPanel.vue'
 import ServicesEditor from '~/components/projects/ServicesEditor.vue'
+import TcfEditor from '~/components/projects/TcfEditor.vue'
 import TextsEditor from '~/components/projects/TextsEditor.vue'
 import ThemeEditor from '~/components/projects/ThemeEditor.vue'
 import { Skeleton } from '~/components/ui/skeleton'
@@ -22,7 +23,7 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
-const TABS = ['overview', 'services', 'texts', 'theme', 'policy', 'settings'] as const
+const TABS = ['overview', 'services', 'texts', 'theme', 'policy', 'tcf', 'settings'] as const
 type Tab = (typeof TABS)[number]
 
 const id = computed(() => String(route.params.id))
@@ -91,6 +92,10 @@ usePageMeta(() => ({
       />
       <PolicyEditor
         v-else-if="tab === 'policy'"
+        :project="project.data.value"
+      />
+      <TcfEditor
+        v-else-if="tab === 'tcf'"
         :project="project.data.value"
       />
       <ProjectSettings

@@ -1,0 +1,125 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Mutations\TcfSetting;
+
+use App\Data\TcfServiceVendorArgs;
+use App\Data\TcfSettingData;
+use App\Data\UpdateTcfSettingArgs;
+use App\Models\Project;
+use App\Models\TcfSetting;
+use App\Models\TcfVendorList;
+use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Validation\ValidationException;
+use Kit\Reactive\Attributes\ReactiveMutation;
+use Kit\Reactive\Concurrency\VersionConflict;
+use Kit\Reactive\Mutation;
+use Spatie\LaravelData\Data;
+
+/**
+ * Saves a project's TCF settings and which GVL vendor each of its services
+ * belongs to. Turning TCF on needs the installation's CMP ID, a synced
+ * Global Vendor List, at least one vendor from it and the publisher's
+ * country (decision 0007). The settings row is created on the first save.
+ *
+ * @extends Mutation<UpdateTcfSettingArgs>
+ */
+#[ReactiveMutation('tcfSettings.update', result: TcfSettingData::class)]
+final class UpdateTcfSetting extends Mutation
+{
+    public static function args(): string
+    {
+        return UpdateTcfSettingArgs::class;
+    }
+
+    public function authorize(Authenticatable $user, Data $args): void
+    {
+        $this->gate($user)->authorize('update', Project::query()->findOrFail($args->projectId));
+    }
+
+    /**
+     * @throws VersionConflict
+     */
+    public function handle(Data $args): TcfSettingData
+    {
+        $project = Project::query()->with(['tcfSetting', 'services'])->findOrFail($args->projectId);
+        $vendors = array_values(array_unique($args->vendors));
+        sort($vendors);
+        $this->validate($project, $args, $vendors);
+
+        $setting = $project->tcfSetting;
+        if ($setting === null) {
+            if ($args->version !== 0) {
+                throw ValidationException::withMessages(['version' => __('projects.tcf.stale')]);
+            }
+            $setting = new TcfSetting(['project_id' => $project->id]);
+            $setting->team_id = $project->team_id;
+        } else {
+            $setting = $this->lockVersion($setting, $args->version);
+        }
+
+        $setting->fill([
+            'enabled' => $args->enabled,
+            'vendors' => $vendors,
+            'publisher_country_code' => $args->publisherCountryCode,
+        ])->save();
+
+        $chosen = collect($args->services)->mapWithKeys(fn (TcfServiceVendorArgs $service): array => [$service->id => $service->tcfVendor]);
+        foreach ($project->services as $service) {
+            if (! $chosen->has($service->id)) {
+                continue;
+            }
+            $vendor = $chosen->get($service->id);
+            if ($service->tcf_vendor !== $vendor) {
+                $service->tcf_vendor = $vendor;
+                $service->save();
+            }
+        }
+
+        return TcfSettingData::fromProject($project->setRelation('tcfSetting', $setting));
+    }
+
+    /**
+     * @param  array<int, int>  $vendors
+     */
+    private function validate(Project $project, UpdateTcfSettingArgs $args, array $vendors): void
+    {
+        $errors = [];
+
+        if ($args->enabled && config('crumb.tcf.cmp_id') === null) {
+            $errors['enabled'] = __('projects.tcf.off');
+        }
+
+        $list = TcfVendorList::latest();
+        if ($args->enabled && $list === null) {
+            $errors['enabled'] = __('projects.tcf.noVendorList');
+        }
+
+        if ($list !== null) {
+            $unknown = array_diff($vendors, array_keys($list->activeVendors()));
+            if ($unknown !== []) {
+                $errors['vendors'] = __('projects.tcf.unknownVendors', ['ids' => implode(', ', $unknown)]);
+            }
+        }
+        if ($args->enabled && $vendors === []) {
+            $errors['vendors'] = __('projects.tcf.noVendors');
+        }
+        if ($args->enabled && $args->publisherCountryCode === null) {
+            $errors['publisherCountryCode'] = __('projects.tcf.country');
+        }
+
+        $services = $project->services->pluck('id')->all();
+        foreach ($args->services as $service) {
+            if (! in_array($service->id, $services, true)) {
+                $errors['services'] = __('projects.tcf.service');
+            } elseif ($service->tcfVendor !== null && ! in_array($service->tcfVendor, $vendors, true)) {
+                $errors['services'] = __('projects.tcf.serviceVendor');
+            }
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+    }
+}

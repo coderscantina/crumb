@@ -490,6 +490,11 @@
       "delete": {
         "error": "That did not work: {error}"
       }
+    },
+    "tcfSettings": {
+      "update": {
+        "error": "Something went wrong."
+      }
     }
   },
   "ai": {
@@ -967,7 +972,8 @@
       "texts": "Texts",
       "theme": "Theme",
       "policy": "Policy",
-      "settings": "Settings"
+      "settings": "Settings",
+      "tcf": "TCF"
     },
     "locales": {
       "de": "German",
@@ -1173,6 +1179,32 @@
       "deleteHint": "Published files stay online until the tag is removed from the site.",
       "delete": "Delete project",
       "deleteConfirm": "Delete {project} with its services and history?"
+    },
+    "tcf": {
+      "title": "IAB TCF",
+      "description": "For sites that sell programmatic ads. The banner then shows the purposes and vendors of the IAB Global Vendor List and answers __tcfapi with a TC string.",
+      "off": "TCF is off for this installation. It needs an IAB CMP ID in CRUMB_TCF_CMP_ID; until then nothing of TCF is published.",
+      "cmpId": "CMP ID",
+      "gvl": "Global Vendor List",
+      "gvlVersion": "Version {version}, updated {date}",
+      "noGvl": "Not synced yet. Run php artisan tcf:sync.",
+      "enabled": "Use TCF on this project",
+      "enabledHint": "Visitors are asked again when TCF is turned on or a vendor is added.",
+      "country": "Publisher's country",
+      "countryHint": "The country whose law applies to the publisher, usually where its business is registered.",
+      "countryLabel": "Country code",
+      "vendors": "Vendors",
+      "vendorsHint": "The ad tech vendors the publisher works with. Only these are shown to visitors and can receive consent.",
+      "noVendors": "No vendors selected.",
+      "removeVendor": "Remove {vendor}",
+      "search": "Search vendors by name or ID",
+      "noMatches": "No vendor matches.",
+      "more": "Showing {shown} of {total}. Search to narrow the list.",
+      "services": "Services",
+      "servicesHint": "The vendor each service belongs to. A service still runs only when its category is accepted; its vendor then reads the TCF choices.",
+      "noServices": "This project has no services yet.",
+      "noVendor": "No TCF vendor",
+      "save": "Save TCF settings"
     }
   }
 }

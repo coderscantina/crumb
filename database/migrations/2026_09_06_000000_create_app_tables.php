@@ -284,8 +284,9 @@ return new class extends Migration
         // One vendor integration on a project's sites. `catalog_key` names
         // the catalogue entry it was added from, whose shipped descriptions
         // it uses in every locale without an override. Hosts, cookies,
-        // storage and Consent Mode signals are the config's own shapes; the
-        // TCF vendor ID arrives with milestone 07.
+        // storage and Consent Mode signals are the config's own shapes.
+        // `tcf_vendor` is the GVL vendor the service belongs to on TCF
+        // projects (milestone 07).
         Schema::create('services', function (Blueprint $table) {
             $table->ulid('id')->primary();
             $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
@@ -301,6 +302,7 @@ return new class extends Migration
             $table->json('cookies');
             $table->json('storage');
             $table->json('consent_mode');
+            $table->unsignedInteger('tcf_vendor')->nullable();
             $table->unsignedInteger('version')->default(1);
             $table->timestamps();
 
@@ -379,10 +381,44 @@ return new class extends Migration
         Schema::create('reactive_mutation_ids', function (Blueprint $table) {
             $table->id();
         });
+
+        // Milestone 07, IAB TCF 2.3 (decision 0007). ---------------------------
+
+        // The Global Vendor List as `tcf:sync` last fetched it, for the whole
+        // installation, so no team. `document` is vendor-list.json as IAB
+        // publishes it, `translations` maps a language to its
+        // purposes-<lang>.json. A sync keeps the newest version only: what a
+        // publish compiled from it is kept in `publications`.
+        Schema::create('tcf_vendor_lists', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->unsignedInteger('version')->unique();
+            $table->unsignedTinyInteger('policy_version');
+            $table->timestamp('last_updated');
+            $table->longText('document');
+            $table->longText('translations');
+            $table->timestamps();
+        });
+
+        // A project's TCF settings: whether it uses TCF, the GVL vendors the
+        // publisher works with and the country whose law applies to the
+        // publisher. TCF only reaches the published config when the
+        // installation has a CMP ID (config crumb.tcf.cmp_id).
+        Schema::create('tcf_settings', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->unique()->constrained('projects')->cascadeOnDelete();
+            $table->boolean('enabled')->default(false);
+            $table->json('vendors');
+            $table->string('publisher_country_code', 2)->nullable();
+            $table->unsignedInteger('version')->default(1);
+            $table->timestamps();
+        });
     }
 
     public function down(): void
     {
+        Schema::dropIfExists('tcf_settings');
+        Schema::dropIfExists('tcf_vendor_lists');
         Schema::dropIfExists('reactive_mutation_ids');
         Schema::dropIfExists('reactive_locks');
         Schema::dropIfExists('reactive_deps');

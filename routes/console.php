@@ -10,6 +10,9 @@ Schedule::command('notifications:prune')->daily();
 Schedule::command('reactive:gc')->everyFifteenMinutes();
 // Audit entries past their retention and old webhook deliveries.
 Schedule::command('model:prune')->daily();
+// The IAB Global Vendor List; the command asks IAB only once the cached
+// copy has expired, and never while TCF is off (docs/tcf.md).
+Schedule::command('tcf:sync')->hourly();
 
 // Shared-host mode has no Horizon: the cron line that runs `schedule:run`
 // every minute also drains the database queue, then exits before the next

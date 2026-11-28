@@ -33,7 +33,20 @@ return [
     ],
     'problems' => [
         'privacyPolicy' => 'Trage in den Einstellungen die Adresse der Datenschutzerklärung ein: Das Banner verlinkt sie.',
+        'tcfVendorList' => 'TCF ist an, aber es wurde noch keine Global Vendor List synchronisiert: php artisan tcf:sync ausführen.',
+        'tcfVendors' => 'TCF ist an, aber keiner der gewählten Anbieter steht in der aktuellen Global Vendor List.',
+        'tcfCountry' => 'TCF ist an: Wähle im TCF-Tab das Land des Publishers.',
         'imprint' => 'Ein Text verlinkt {imprint}: Trage in den Einstellungen die Adresse des Impressums ein.',
+    ],
+    'tcf' => [
+        'off' => 'TCF ist für diese Installation aus: Es braucht eine IAB-CMP-ID in CRUMB_TCF_CMP_ID.',
+        'noVendorList' => 'Es wurde noch keine Global Vendor List synchronisiert: php artisan tcf:sync ausführen.',
+        'unknownVendors' => 'Nicht in der aktuellen Global Vendor List: :ids.',
+        'noVendors' => 'Wähle mindestens einen Anbieter.',
+        'country' => 'Wähle das Land, dessen Recht für den Publisher gilt.',
+        'service' => 'Dieser Dienst gehört nicht zu diesem Projekt.',
+        'serviceVendor' => 'Ein Dienst kann nur zu einem gewählten Anbieter gehören.',
+        'stale' => 'Jemand anderes hat diese Einstellungen inzwischen gespeichert. Neu laden und noch einmal versuchen.',
     ],
     'publishing' => [
         'nothingPending' => 'Diese Veröffentlichung wartet nicht mehr auf Freigabe.',

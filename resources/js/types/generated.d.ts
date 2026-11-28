@@ -384,6 +384,31 @@ declare namespace App {
       createdAt: string,
       current: boolean,
     };
+    export type TcfServiceData = {
+      id: string,
+      key: string,
+      name: string,
+      tcfVendor: number | null,
+    };
+    export type TcfServiceVendorArgs = {
+      id: string,
+      tcfVendor: number | null,
+    };
+    export type TcfSettingData = {
+      projectId: string,
+      cmpId: number | null,
+      gvlVersion: number | null,
+      gvlUpdatedAt: string | null,
+      enabled: boolean,
+      vendors: number[],
+      publisherCountryCode: string | null,
+      version: number,
+      services: App.Data.TcfServiceData[],
+    };
+    export type TcfVendorData = {
+      id: number,
+      name: string,
+    };
     export type TeamData = {
       id: string,
       name: string,
@@ -454,6 +479,14 @@ declare namespace App {
       cookies: App.Data.ServiceCookieData[],
       storage: App.Data.ServiceStorageData[],
       consentMode: string[],
+    };
+    export type UpdateTcfSettingArgs = {
+      projectId: string,
+      version: number,
+      enabled: boolean,
+      vendors: number[],
+      publisherCountryCode: string | null,
+      services: App.Data.TcfServiceVendorArgs[],
     };
     export type UserData = {
       id: string,
@@ -735,6 +768,18 @@ declare namespace Kit {
     'services.update': {
       args: App.Data.UpdateServiceArgs
       result: App.Data.ServiceData
+    }
+    'tcfSettings.show': {
+      args: App.Data.ProjectArgs
+      result: App.Data.TcfSettingData
+    }
+    'tcfSettings.update': {
+      args: App.Data.UpdateTcfSettingArgs
+      result: App.Data.TcfSettingData
+    }
+    'tcfSettings.vendors': {
+      args: Record<string, never>
+      result: Array<App.Data.TcfVendorData>
     }
     'webhooks.create': {
       args: App.Data.SaveWebhookArgs
