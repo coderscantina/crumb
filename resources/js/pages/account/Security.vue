@@ -17,11 +17,12 @@ const { t } = useI18n()
 
 usePageMeta(() => ({
   title: t('account.security.title'),
+  description: t('account.security.description'),
 }))
 </script>
 
 <template>
-  <SettingsPage :description="t('account.security.description')">
+  <SettingsPage>
     <SecurityOverview />
     <PasswordSection />
     <TwoFactorSection />

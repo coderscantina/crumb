@@ -24,6 +24,7 @@ import TableEmptyRow from '~/components/ui/TableEmptyRow.vue'
 import TableLoadingRow from '~/components/ui/TableLoadingRow.vue'
 import { SimpleTooltip } from '~/components/ui/tooltip'
 import { useFormat } from '~/composables/useFormat'
+import { useRoleLabels } from '~/composables/useRoleLabels'
 import type { TableSort } from '~/composables/useTableQueryState'
 import { useI18n } from '~/plugins/i18n'
 
@@ -40,6 +41,8 @@ const props = defineProps<{
   roles: App.Data.RoleData[]
   loading: boolean
   refetching: boolean
+  /** The client a person or an invitation belongs to, for the client's people. */
+  clientOf?: (id: string) => { id: string; name: string } | null
   /** Empty-state copy changes once a filter is on: nothing found is not nothing here. */
   filtered: boolean
   segment: PeopleSegment
@@ -62,8 +65,10 @@ const COLUMNS = 5
 /** The row whose role cell is currently a select. One at a time. */
 const editingRole = ref<string | null>(null)
 
+const labels = useRoleLabels()
+
 const roleName = (key: string | null): string =>
-  props.roles.find((role) => role.key === key)?.name ?? key ?? '–'
+  labels.name(key, props.roles.find((role) => role.key === key)?.name)
 
 const stateVariant = (state: string) =>
   state === 'active' ? 'success' : state === 'expired' ? 'destructive' : 'warning'
@@ -150,7 +155,7 @@ const emptyLabel = computed(() => {
 
         <TableCell :label="t('users.role')">
           <Select
-            v-if="editingRole === person.id"
+            v-if="editingRole === person.id && person.role !== 'client'"
             :model-value="person.role ?? ''"
             @update:model-value="chooseRole(person, String($event))"
           >
@@ -162,13 +167,14 @@ const emptyLabel = computed(() => {
                 v-for="role in roles"
                 :key="role.key"
                 :value="role.key"
+                :title="labels.hint(role.key) ?? undefined"
               >
-                {{ role.name }}
+                {{ roleName(role.key) }}
               </SelectItem>
             </SelectContent>
           </Select>
           <button
-            v-else-if="person.canAssignRole"
+            v-else-if="person.canAssignRole && person.role !== 'client'"
             type="button"
             class="cursor-pointer rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             :aria-label="t('users.changeRole')"
@@ -177,15 +183,28 @@ const emptyLabel = computed(() => {
             <Badge
               variant="secondary"
               size="sm"
+              :title="labels.hint(person.role) ?? undefined"
               >{{ roleName(person.role) }}</Badge
             >
           </button>
-          <Badge
+          <span
             v-else
-            variant="surface"
-            size="sm"
-            >{{ roleName(person.role) }}</Badge
+            class="inline-flex flex-wrap items-center gap-x-2 gap-y-1"
           >
+            <Badge
+              variant="surface"
+              size="sm"
+              :title="labels.hint(person.role) ?? undefined"
+              >{{ roleName(person.role) }}</Badge
+            >
+            <RouterLink
+              v-if="clientOf?.(person.id)"
+              :to="{ name: 'clients', query: { open: clientOf(person.id)?.id } }"
+              class="rounded-sm text-sm text-muted underline decoration-border-strong underline-offset-2 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {{ clientOf(person.id)?.name }}
+            </RouterLink>
+          </span>
         </TableCell>
 
         <TableCell :label="t('users.status')">

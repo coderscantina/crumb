@@ -61,8 +61,10 @@ const submit = () => save.mutate({ retentionMonths: Number(months.value) })
       class="flex"
     >
       <Button
+        variant="primary"
         type="submit"
-        :disabled="!dirty || save.isPending.value"
+        :loading="save.isPending.value"
+        :disabled="!dirty"
       >
         {{ t('actions.save') }}
       </Button>

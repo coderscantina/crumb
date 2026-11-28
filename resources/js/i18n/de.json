@@ -335,7 +335,7 @@
       "unverified": "Diese Adresse ist noch nicht bestätigt.",
       "resendVerification": "Link erneut senden",
       "verificationSent": "Ein neuer Bestätigungslink ist unterwegs.",
-      "description": "Wie andere dich sehen und wie die App mit dir spricht."
+      "description": "Wie andere dich sehen, und wie die App dich anspricht."
     },
     "security": {
       "title": "Sicherheit",
@@ -376,7 +376,7 @@
       "deleteWarning": "Das lässt sich nicht rückgängig machen. Exportiere vorher deine Daten, wenn du sie behalten willst.",
       "deleteTypeEmail": "Tippe {email} zur Bestätigung",
       "deleteConfirmAction": "Mein Konto schließen",
-      "description": "Was dieses Konto schützt, was darin angemeldet ist und was damit passiert ist.",
+      "description": "Was dieses Konto schützt, wo es angemeldet ist und was damit passiert ist.",
       "overview": {
         "on": "Aktiv",
         "off": "Aus",
@@ -409,11 +409,11 @@
     },
     "data": {
       "title": "Deine Daten",
-      "description": "Nimm eine Kopie dessen mit, was diese Installation über dich gespeichert hat, oder schließe das Konto."
+      "description": "Hol dir eine Kopie deiner Daten, oder schließe das Konto."
     },
     "notificationsPage": {
       "title": "Benachrichtigungen",
-      "description": "Was dich erreicht und wo. Dein Posteingang bekommt immer alles; diese Schalter entscheiden, was zusätzlich passiert."
+      "description": "Was dich neben dem Posteingang erreicht, und wo."
     },
     "notificationPrefs": {
       "title": "Was du bekommst",
@@ -450,7 +450,7 @@
     },
     "api": {
       "title": "API-Zugang",
-      "description": "Tokens, mit denen ein Skript oder ein Modell als du handelt, und wo sie sich verbinden."
+      "description": "Tokens, mit denen ein Skript oder ein Modell in deinem Namen handelt."
     }
   },
   "users": {
@@ -487,7 +487,7 @@
     },
     "invites": {
       "title": "Jemanden einladen",
-      "description": "Die Person bekommt eine Mail mit einem Link, der sie mit der gewählten Rolle registriert.",
+      "description": "Sie bekommen eine Mail mit einem Link, um diesem Team beizutreten. Die Leute eines Kunden lädst du beim Kunden ein.",
       "send": "Einladen",
       "sent": "Einladung an {email} verschickt.",
       "resend": "Erneut senden",
@@ -503,7 +503,26 @@
         "expired": "abgelaufen"
       }
     },
-    "rowActions": "Aktionen"
+    "rowActions": "Aktionen",
+    "description": "Wer in diesem Team arbeitet, und was jede Person darf.",
+    "roles": {
+      "owner": {
+        "name": "Inhaber",
+        "hint": "Alles, auch der Name des Teams, die Rollen anderer und das Entfernen von Inhabern."
+      },
+      "admin": {
+        "name": "Admin",
+        "hint": "Lädt Personen ein und entfernt sie, verwaltet Kunden und Webhooks und legt fest, wie lange Nachweise aufbewahrt werden."
+      },
+      "member": {
+        "name": "Mitglied",
+        "hint": "Baut und veröffentlicht Banner für jeden Kunden. Sieht Kunden und Einwilligungsnachweise."
+      },
+      "client": {
+        "name": "Kunde",
+        "hint": "Eine Person eines Kunden. Sieht nur dessen Projekte, mit den Rechten des Kunden."
+      }
+    }
   },
   "mutations": {
     "notifications": {
@@ -1040,7 +1059,7 @@
   },
   "webhooks": {
     "title": "Webhooks",
-    "description": "Sende Änderungen an Datensätzen an ein anderes System. Jede Zustellung ist nach Standard Webhooks signiert und wird etwa drei Stunden lang wiederholt.",
+    "description": "Änderungen an ein anderes System senden, signiert und drei Stunden lang wiederholt.",
     "create": "Neuer Endpunkt",
     "createTitle": "Neuer Endpunkt",
     "editTitle": "Endpunkt bearbeiten",
@@ -1055,7 +1074,7 @@
     "rotateSecret": "Neues Geheimnis",
     "secretTitle": "Kopiere das Signaturgeheimnis",
     "secretDescription": "Der Empfänger prüft damit jede Zustellung. Es wird jetzt und nach einem Austausch angezeigt, sonst nie.",
-    "empty": "Noch keine Endpunkte.",
+    "empty": "Noch keine Endpunkte",
     "paused": "Pausiert",
     "deliveries": "Zustellungen",
     "sendTest": "Testereignis senden",
@@ -1069,7 +1088,8 @@
     },
     "attempts": "{count} Versuch | {count} Versuche",
     "payload": "Inhalt",
-    "response": "Antwort"
+    "response": "Antwort",
+    "emptyHint": "Ein Endpunkt bekommt einen signierten POST, sobald sich ein Kunde, ein Projekt oder eine Person ändert."
   },
   "unsaved": {
     "title": "Änderungen verwerfen?",
@@ -1544,7 +1564,7 @@
   },
   "translations": {
     "title": "Übersetzungen",
-    "description": "Die mitgelieferten Bannertexte in allen 24 EU-Sprachen. Deutsch und Englisch sind der Quelltext, die anderen 22 sind Übersetzungen davon.",
+    "description": "Die mitgelieferten Bannertexte in allen 24 EU-Sprachen, und wer sie geprüft hat.",
     "language": "Sprache",
     "state": "Stand",
     "review": "Rechtliche Prüfung",
@@ -1587,7 +1607,7 @@
   },
   "consent": {
     "title": "Einwilligungen",
-    "description": "Was Besucher gewählt haben, als Nachweis für deine Kunden",
+    "description": "Was Besucher gewählt haben, als Nachweis für deine Kunden.",
     "lookup": {
       "title": "Einwilligungs-ID suchen",
       "description": "Besucher finden ihre Einwilligungs-ID in den Banner-Einstellungen. Jede Wahl unter dieser ID wird gelistet, die älteste zuerst.",
@@ -1762,13 +1782,14 @@
     "issuedTitle": "{name} ist verbunden",
     "issuedDescription": "Trage diese drei Werte dort ein, wo der Worker läuft. Token und Secret werden nicht noch einmal gezeigt; um sie zu ersetzen, widerrufe diesen Worker und verbinde einen neuen.",
     "issuedHint": "Für GitHub Actions: kopiere packages/scanner/deploy/github-action.yml aus dem crumb-Repository nach .github/workflows/ eines beliebigen Repositorys, lege CRUMB_URL als Variable und Token und Secret als Secrets an.",
-    "empty": "Noch ist kein Worker verbunden, deshalb warten die Scans. Verbinde einen, um sie auszuführen.",
+    "empty": "Kein Worker verbunden",
     "lastSeen": "Zuletzt gesehen {when}",
     "neverSeen": "Noch nicht gesehen",
     "created": "verbunden {when}",
     "revokeTitle": "Worker widerrufen?",
     "revokeConfirm": "{name} holt ab sofort keine Scans mehr. Ein Scan, den er gerade ausführt, wird neu vergeben, sobald seine Reservierung abläuft.",
-    "revokeNamed": "{name} widerrufen"
+    "revokeNamed": "{name} widerrufen",
+    "emptyHint": "Scans warten, bis einer verbunden ist. Ein Worker ist eine GitHub Action, ein Container oder bun auf einem beliebigen Rechner."
   },
   "upgrade": {
     "title": "crumb aktualisieren",
@@ -1798,7 +1819,7 @@
   },
   "team": {
     "title": "Teamdetails",
-    "description": "Das Team, in dem die App geöffnet ist. Kunden, Projekte und Personen gehören dazu.",
+    "description": "Der Name des Teams. Kunden, Projekte und Personen gehören dazu.",
     "saved": "Team gespeichert.",
     "name": {
       "title": "Name",

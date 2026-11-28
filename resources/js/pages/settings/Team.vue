@@ -17,7 +17,7 @@ const { t } = useI18n()
 const auth = useAuth()
 const errors = useFormErrors()
 
-usePageMeta(() => ({ title: t('team.title') }))
+usePageMeta(() => ({ title: t('team.title'), description: t('team.description') }))
 
 const current = computed(() => auth.me.value?.team?.name ?? '')
 const name = ref(current.value)
@@ -47,7 +47,7 @@ const save = async () => {
 </script>
 
 <template>
-  <SettingsPage :description="t('team.description')">
+  <SettingsPage>
     <SettingsSection
       id="team-name"
       :title="t('team.name.title')"

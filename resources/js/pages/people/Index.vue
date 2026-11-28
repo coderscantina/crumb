@@ -27,6 +27,7 @@ import { Sheet, SheetContent, SheetHeaderCombined } from '~/components/ui/sheet'
 import TablePaginationFooter from '~/components/ui/TablePaginationFooter.vue'
 import { useAuth } from '~/composables/useAuth'
 import { useConfirm } from '~/composables/useConfirm'
+import { usePageMeta } from '~/composables/usePageMeta'
 import { usePresenceStatus } from '~/composables/usePresenceStatus'
 import { useSavedViews } from '~/composables/useSavedViews'
 import { useStepUp } from '~/composables/useStepUp'
@@ -50,6 +51,8 @@ const { t } = useI18n()
 const auth = useAuth()
 const stepUp = useStepUp()
 const { confirm } = useConfirm()
+
+usePageMeta(() => ({ title: t('nav.users'), description: t('users.description') }))
 
 const table = useTableQueryState({
   defaultSort: { column: 'name', direction: 'asc' },
@@ -100,6 +103,21 @@ const filterFields = computed<FilterField[]>(() => [
 ])
 
 const canInvite = computed(() => hasAbilityRequirement(auth.me.value, 'invites.manage'))
+
+// A client's people and invitations are managed from the client; the list says whose they are.
+const clients = useReactiveQuery('clients.list', undefined, {
+  list: true,
+  enabled: () => hasAbilityRequirement(auth.me.value, 'clients.view'),
+})
+const clientOf = computed(() => {
+  const owners = new Map<string, { id: string; name: string }>()
+  for (const client of clients.data.value ?? []) {
+    for (const entry of [...client.people, ...client.invites]) {
+      owners.set(entry.id, { id: client.id, name: client.name })
+    }
+  }
+  return (id: string) => owners.get(id) ?? null
+})
 
 /**
  * The same parameters the table is showing. The resource drops `page` and
@@ -229,6 +247,7 @@ const onInvited = async (email: string) => {
         v-model:sort="table.sort.value"
         :rows="rows"
         :status-of="statusOf"
+        :client-of="clientOf"
         :roles="roles.data.value ?? []"
         :loading="people.isPending.value"
         :refetching="people.isFetching.value && Boolean(people.data.value)"

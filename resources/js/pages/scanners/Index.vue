@@ -3,6 +3,7 @@ import PageActions from '~/components/app/PageActions.vue'
 import Icon from '~/components/Icon.vue'
 import ScannerDialog from '~/components/scanners/ScannerDialog.vue'
 import { Button } from '~/components/ui/button'
+import { EmptyState } from '~/components/ui/empty-state'
 import { Skeleton } from '~/components/ui/skeleton'
 import { SimpleTooltip } from '~/components/ui/tooltip'
 import { useConfirm } from '~/composables/useConfirm'
@@ -58,12 +59,20 @@ const confirmRevoke = async (installation: App.Data.ScannerInstallationData) => 
       <Skeleton class="h-16 rounded-panel" />
     </div>
 
-    <p
+    <EmptyState
       v-else-if="(installations.data.value ?? []).length === 0"
-      class="rounded-panel border border-dashed border-border px-4 py-12 text-center text-sm text-muted"
+      icon="lucide:scan-search"
+      :title="t('scanners.empty')"
+      :description="t('scanners.emptyHint')"
     >
-      {{ t('scanners.empty') }}
-    </p>
+      <Button
+        variant="accent"
+        @click="connecting = true"
+      >
+        <Icon name="lucide:plus" />
+        {{ t('scanners.create') }}
+      </Button>
+    </EmptyState>
 
     <ul
       v-else

@@ -29,6 +29,7 @@ const errors = useFormErrors()
 
 usePageMeta(() => ({
   title: t('account.profile.title'),
+  description: t('account.profile.description'),
 }))
 
 const name = ref(auth.user.value?.name ?? '')
@@ -71,7 +72,7 @@ const onAvatarChanged = async () => {
 </script>
 
 <template>
-  <SettingsPage :description="t('account.profile.description')">
+  <SettingsPage>
     <SettingsSection
       id="details"
       :title="t('account.profile.details')"

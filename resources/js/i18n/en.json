@@ -335,7 +335,7 @@
       "unverified": "This address is not verified yet.",
       "resendVerification": "Resend the link",
       "verificationSent": "A new verification link is on its way.",
-      "description": "How you appear to other people, and how the app speaks to you."
+      "description": "How you appear to others, and how the app speaks to you."
     },
     "security": {
       "title": "Security",
@@ -376,7 +376,7 @@
       "deleteWarning": "This cannot be undone. Export your data first if you want to keep it.",
       "deleteTypeEmail": "Type {email} to confirm",
       "deleteConfirmAction": "Close my account",
-      "description": "What protects this account, what is signed in to it, and what has happened to it.",
+      "description": "What protects this account, where it is signed in and what happened to it.",
       "overview": {
         "on": "On",
         "off": "Off",
@@ -409,11 +409,11 @@
     },
     "data": {
       "title": "Your data",
-      "description": "Take a copy of what this installation holds about you, or close the account."
+      "description": "Take a copy of what is held about you, or close the account."
     },
     "notificationsPage": {
       "title": "Notifications",
-      "description": "What reaches you, and where. Your inbox always gets everything; these switches decide what else happens."
+      "description": "What reaches you besides the inbox, and where."
     },
     "notificationPrefs": {
       "title": "What you receive",
@@ -450,7 +450,7 @@
     },
     "api": {
       "title": "API access",
-      "description": "Tokens that let a script or a model act as you, and where they connect."
+      "description": "Tokens that let a script or a model act as you."
     }
   },
   "users": {
@@ -487,7 +487,7 @@
     },
     "invites": {
       "title": "Invite someone",
-      "description": "They get a mail with a link that signs them up with the role you pick.",
+      "description": "They get a mail with a link to join this team. A client's people are invited from the client instead.",
       "send": "Invite",
       "sent": "Invitation sent to {email}.",
       "resend": "Send again",
@@ -503,7 +503,26 @@
         "expired": "expired"
       }
     },
-    "rowActions": "Row actions"
+    "rowActions": "Row actions",
+    "description": "Who works in this team, and what each of them may do.",
+    "roles": {
+      "owner": {
+        "name": "Owner",
+        "hint": "Everything, including the team's name, other people's roles and removing owners."
+      },
+      "admin": {
+        "name": "Admin",
+        "hint": "Invites and removes people, manages clients and webhooks, and decides how long records are kept."
+      },
+      "member": {
+        "name": "Member",
+        "hint": "Builds and publishes banners for every client. Sees clients and consent records."
+      },
+      "client": {
+        "name": "Client",
+        "hint": "One of a client's people. Sees that client's projects only, with the rights the client has."
+      }
+    }
   },
   "mutations": {
     "notifications": {
@@ -1040,7 +1059,7 @@
   },
   "webhooks": {
     "title": "Webhooks",
-    "description": "Post record changes to another system. Every delivery is signed the Standard Webhooks way and retried for about three hours.",
+    "description": "Post record changes to another system, signed and retried for three hours.",
     "create": "New endpoint",
     "createTitle": "New endpoint",
     "editTitle": "Edit endpoint",
@@ -1055,7 +1074,7 @@
     "rotateSecret": "New secret",
     "secretTitle": "Copy the signing secret",
     "secretDescription": "The receiver checks every delivery with it. It is shown now and after a rotation, never in between.",
-    "empty": "No endpoints yet.",
+    "empty": "No endpoints yet",
     "paused": "Paused",
     "deliveries": "Deliveries",
     "sendTest": "Send a test event",
@@ -1069,7 +1088,8 @@
     },
     "attempts": "{count} attempt | {count} attempts",
     "payload": "Payload",
-    "response": "Response"
+    "response": "Response",
+    "emptyHint": "An endpoint gets a signed POST whenever a client, a project or a person changes."
   },
   "unsaved": {
     "title": "Discard changes?",
@@ -1544,7 +1564,7 @@
   },
   "translations": {
     "title": "Translations",
-    "description": "The shipped banner texts in all 24 EU languages. German and English are the source, the other 22 are translations of it.",
+    "description": "The shipped banner texts in all 24 EU languages, and who checked them.",
     "language": "Language",
     "state": "State",
     "review": "Legal review",
@@ -1587,7 +1607,7 @@
   },
   "consent": {
     "title": "Consent records",
-    "description": "What visitors chose, as proof for your clients",
+    "description": "What visitors chose, as proof for your clients.",
     "lookup": {
       "title": "Find a consent ID",
       "description": "Visitors find their consent ID in the banner settings. Every choice made under it is listed, oldest first.",
@@ -1762,13 +1782,14 @@
     "issuedTitle": "{name} is connected",
     "issuedDescription": "Set these three values where the worker runs. The token and the secret are not shown again; to replace them, revoke this worker and connect a new one.",
     "issuedHint": "For GitHub Actions: copy packages/scanner/deploy/github-action.yml from the crumb repository into .github/workflows/ of any repository, set CRUMB_URL as a variable and the token and secret as secrets.",
-    "empty": "No worker is connected yet, so scans wait. Connect one to run them.",
+    "empty": "No worker is connected",
     "lastSeen": "Last seen {when}",
     "neverSeen": "Not seen yet",
     "created": "connected {when}",
     "revokeTitle": "Revoke the worker?",
     "revokeConfirm": "{name} stops pulling scans at once. A scan it is running now is handed out again once its claim times out.",
-    "revokeNamed": "Revoke {name}"
+    "revokeNamed": "Revoke {name}",
+    "emptyHint": "Scans wait until one is. A worker is a GitHub Action, a container or bun on any machine."
   },
   "upgrade": {
     "title": "Update crumb",
@@ -1798,7 +1819,7 @@
   },
   "team": {
     "title": "Team details",
-    "description": "The team this app is open in. Clients, projects and people belong to it.",
+    "description": "The team's name. Clients, projects and people belong to it.",
     "saved": "Team saved.",
     "name": {
       "title": "Name",

@@ -3,6 +3,7 @@ import PageActions from '~/components/app/PageActions.vue'
 import Icon from '~/components/Icon.vue'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
+import { EmptyState } from '~/components/ui/empty-state'
 import { Sheet, SheetContent, SheetHeaderCombined } from '~/components/ui/sheet'
 import { Skeleton } from '~/components/ui/skeleton'
 import { SimpleTooltip } from '~/components/ui/tooltip'
@@ -80,12 +81,20 @@ const statusDot = (status: string) =>
       <Skeleton class="h-20 rounded-panel" />
     </div>
 
-    <p
+    <EmptyState
       v-else-if="(endpoints.data.value ?? []).length === 0"
-      class="rounded-panel border border-dashed border-border py-12 text-center text-sm text-muted"
+      icon="lucide:webhook"
+      :title="t('webhooks.empty')"
+      :description="t('webhooks.emptyHint')"
     >
-      {{ t('webhooks.empty') }}
-    </p>
+      <Button
+        variant="accent"
+        @click="openDialog(null)"
+      >
+        <Icon name="lucide:plus" />
+        {{ t('webhooks.create') }}
+      </Button>
+    </EmptyState>
 
     <ul
       v-else
