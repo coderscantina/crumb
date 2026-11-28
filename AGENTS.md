@@ -26,7 +26,7 @@ Once milestone 02 scaffolds the app and milestone 03 the runtime package, run th
 - Contracts and fixtures: `bun run check` in `packages/fixtures` (typecheck, schema validation of every fixture, the fixture site scan). `bun sources/checkout.ts` checks out and verifies the pinned sources in `.sources/`.
 - Runtime: `bun run check` in `packages/runtime` (typecheck, unit and browser tests, fixture scans with the real runtime, axe, size budget). `bun run budget` alone prints sizes, requests, long tasks and CLS.
 - Publishing end to end: `bun tests/e2e/publish.ts` after `bun run build` boots the app in shared mode on SQLite, publishes a project through the admin and checks it on the fixture shop in Chromium. [docs/publishing.md](docs/publishing.md) has the published files and the web server headers.
-- Scanner: the bun scripts the package adds. Named here once it exists.
+- Scanner: `bun run check` in `packages/scanner` (typecheck, the worker against every fixture deployment with the real runtime, actionlint on the Action template when installed). End to end: `bun tests/e2e/scan.ts` after `bun run build` runs the worker and the Cloudflare driver through the app in shared mode on SQLite and compares every stored result with `expected/`; `--screenshots` writes the findings UI to `evidence/m06/`. [docs/scanning.md](docs/scanning.md) has the setup.
 
 Documentation names a command only after the code adds it.
 
