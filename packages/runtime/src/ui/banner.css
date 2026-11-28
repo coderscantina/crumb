@@ -170,8 +170,14 @@ button {
   border-radius: var(--crumb-radius);
 }
 
+/* Reject all and Accept all stay equal: they split the row evenly and stretch to the taller label. A long word breaks rather than widen its button. */
 .button {
   flex: 1 1 0;
+  align-self: stretch;
+  min-width: 0;
+  padding-inline: 8px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
   color: var(--crumb-on-primary);
   background: var(--crumb-primary);
   border: 2px solid var(--crumb-primary);

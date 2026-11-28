@@ -1,7 +1,7 @@
 /** WCAG 2.2 AA through axe on every layout in light and dark, the design guardrails, and a keyboard-only walkthrough. */
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
 import AxeBuilder from "@axe-core/playwright";
-import { type Browser, chromium, type Page } from "playwright";
+import { type Browser, chromium, type Locator, type Page } from "playwright";
 import type { Config } from "../../src/contract.ts";
 import type { FixtureServer } from "../../../fixtures/src/index.ts";
 import { banner, open, serve } from "./harness.ts";
@@ -92,19 +92,50 @@ describe("axe", () => {
 });
 
 describe("guardrails", () => {
+  // German has the longest word on these buttons, and under about 330 px of banner it no longer fits half the row.
+  const sizes = [
+    { locale: "en", width: 1280, reject: "Reject all", accept: "Accept all" },
+    { locale: "de", width: 360, reject: "Alle ablehnen", accept: "Alle akzeptieren" },
+    { locale: "de", width: 320, reject: "Alle ablehnen", accept: "Alle akzeptieren" },
+    // Here the box and modal once fitted both buttons in one row, but not at the same width.
+    { locale: "de", width: 305, reject: "Alle ablehnen", accept: "Alle akzeptieren" },
+  ] as const;
   for (const [layout, position] of layouts) {
-    test(`${layout}: Reject all and Accept all have the same size, weight and colours`, async () => {
-      const page = await visit("http://shop.localhost/", layout, position);
-      const look = (name: string) =>
-        banner(page)
-          .getByRole("button", { name, exact: true })
-          .evaluate((button) => {
+    for (const { locale, width, reject, accept } of sizes) {
+      test(`${layout}, ${locale} at ${width} px: Reject all and Accept all have the same size, weight and colours`, async () => {
+        const server = await serve({
+          edit: (config) => ({
+            ...config,
+            theme: { ...config.theme, layout, position },
+            locales: { ...config.locales, available: [locale], default: locale },
+          }),
+        });
+        servers.push(server);
+        const page = await open(browser, server.url("http://shop.localhost/"), { viewport: { width, height: 740 } });
+        pages.push(page);
+        await banner(page).waitFor();
+        const look = (layer: Locator, name: string) =>
+          layer.getByRole("button", { name, exact: true }).evaluate((button) => {
             const style = getComputedStyle(button);
             const box = button.getBoundingClientRect();
             return [Math.round(box.width), Math.round(box.height), style.fontSize, style.fontWeight, style.color, style.backgroundColor, style.borderColor];
           });
-      expect(await look("Reject all")).toEqual(await look("Accept all"));
-    });
+        /** Buttons of the layer whose label does not fit, and the layer itself if it scrolls sideways. */
+        const overflowing = (layer: Locator) =>
+          layer.evaluate((element) =>
+            [element, ...element.querySelectorAll("button")].filter((box) => box.scrollWidth > box.clientWidth).map((box) => box.textContent),
+          );
+        const check = async (layer: Locator) => {
+          expect(await look(layer, reject)).toEqual(await look(layer, accept));
+          expect(await overflowing(layer)).toEqual([]);
+        };
+        await check(banner(page));
+        await page.evaluate(() => (window as unknown as { crumb: { open(): void } }).crumb.open());
+        const settings = page.locator("[data-crumb-banner] .settings");
+        await settings.waitFor();
+        await check(settings);
+      });
+    }
   }
 
   test("no animation with prefers-reduced-motion", async () => {
