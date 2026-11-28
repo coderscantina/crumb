@@ -36,3 +36,7 @@ A per-project lazy module: TCF projects get the `__tcfapi` stub inline and a TCF
 ## Amendment, 2026-11-28
 
 Mike confirmed the strict semantics milestone 07 built: reject all also objects to every legitimate interest; GDPR applies to all traffic of a TCF project, opt-out regions included; choices made without the TCF switches (the public API, a GPC reject) give every TCF choice only when every category was accepted; categories still decide what runs, so no limited ads load before a choice.
+
+## Amendment, 2026-11-29
+
+The README and the install guides say plainly that publishers in the EEA using Google AdSense, Ad Manager or AdMob need a Google-certified CMP, which crumb is not yet, so agencies know before they migrate such a site.

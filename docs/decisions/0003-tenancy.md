@@ -29,3 +29,7 @@ Team scope goes into the kit layer in this repo: every model below a team carrie
 ## Affected contracts
 
 None directly.
+
+## Amendment, 2026-11-29
+
+A publish whose change list shows nothing a visitor would notice (for example regenerated files after an upgrade) goes live without the client's approval, and the client's people are told in their inbox afterwards. Every publish a visitor would notice still waits for approval when the client has that right.
