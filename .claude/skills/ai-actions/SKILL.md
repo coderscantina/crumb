@@ -5,7 +5,7 @@ description: The AI contract. Use when adding or changing an AI action, a prompt
 
 # AI actions
 
-`docs/ai.md` is the full contract.
+`docs/kit/ai.md` is the full contract.
 
 An AI action is a class: `php artisan make:ai-action <feature>.<verb>` writes it to `app/Ai/Actions/`, its args class to `app/Data/` and its test to `tests/Feature/<Feature>/`. There is one endpoint, `/api/ai/stream`, and the action name selects the action; a prompt never gets its own controller.
 

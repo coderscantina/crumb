@@ -26,7 +26,7 @@ packages/reactive/       PHP: base classes, registry, runner, worker, PHPStan ru
 packages/reactive-vue/   TS: useReactiveQuery, useReactiveMutation, reconciliation
 resources/js/            the SPA
 tests/Feature/<Domain>/  the feature tests for that domain
-docs/                    this site
+docs/kit/                this site
 ```
 
 Nothing registers anything. A model finds its policy and its factory by name,

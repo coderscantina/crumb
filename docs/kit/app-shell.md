@@ -29,7 +29,7 @@ the edges under a sticky top bar.
   below. The shell renders it from `usePageMeta`, so a page never renders its
   own `<h1>`.
 
-`docs/design-tokens.md` has the tones, fills and geometry the layout is drawn
+`docs/kit/design-tokens.md` has the tones, fills and geometry the layout is drawn
 with.
 
 That file is `resources/js/lib/app-config.ts`.

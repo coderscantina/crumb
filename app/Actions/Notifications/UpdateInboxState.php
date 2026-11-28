@@ -24,7 +24,7 @@ use Kit\Reactive\Invalidation\ChangeBuffer;
  * against the right predicate wakes exactly this account's subscriptions and
  * nobody else's.
  *
- * @see docs/limitations.md#non-eloquent-writes-are-invisible
+ * @see docs/kit/limitations.md#non-eloquent-writes-are-invisible
  */
 class UpdateInboxState
 {

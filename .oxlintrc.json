@@ -18,7 +18,7 @@
       "error",
       {
         "name": "fetch",
-        "message": "REST goes through an api resource in resources/js/api/resources, reactive data through useReactiveQuery/useReactiveMutation from ~/lib/reactive, AI through useAiStream. CLAUDE.md section 4."
+        "message": "REST goes through an api resource in resources/js/api/resources, reactive data through useReactiveQuery/useReactiveMutation from ~/lib/reactive, AI through useAiStream. docs/kit/conventions.md, frontend rules."
       }
     ]
   },
@@ -30,11 +30,14 @@
   "ignorePatterns": [
     "**/node_modules",
     "public/build",
-    "docs/.vitepress/cache",
-    "docs/.vitepress/dist",
+    "docs/kit/.vitepress/cache",
+    "docs/kit/.vitepress/dist",
     "resources/js/types/*.d.ts",
     "vendor",
-    "storage"
+    "storage",
+    "packages/fixtures",
+    "packages/runtime",
+    "sources"
   ],
   "overrides": [
     {

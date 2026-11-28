@@ -23,7 +23,7 @@ use Illuminate\Http\Request;
  * answered is not a number this app will text, which is what keeps somebody
  * from pointing another person's handset at their own security alerts.
  *
- * @see docs/notifications.md
+ * @see docs/kit/notifications.md
  */
 class PhoneController extends Controller
 {

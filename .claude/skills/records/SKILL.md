@@ -5,7 +5,7 @@ description: The record contract. Use when adding history or an audit trail to a
 
 # Records
 
-`docs/records.md` is the full contract.
+`docs/kit/records.md` is the full contract.
 
 A record is addressed as `{ type, id }`, where `type` is the table. `App\Support\Records` resolves `posts` to `App\Models\Post` by name, and the trait is the opt-in: `Auditable` for history, `HasAttachments` for files. Authorization is always the record's own policy, `view` to read, `update` to attach or remove.
 

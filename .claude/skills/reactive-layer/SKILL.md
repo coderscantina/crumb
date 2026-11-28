@@ -5,7 +5,7 @@ description: The reactive contract. Use when writing or changing a query, a muta
 
 # The reactive layer
 
-`docs/architecture.md` is the full contract, `docs/adding-a-feature.md` the walkthrough, `docs/limitations.md` the costs. The inbox (`app/Queries/Notifications`, `app/Mutations/Notifications`) is the shipped example.
+`docs/kit/architecture.md` is the full contract, `docs/kit/adding-a-feature.md` the walkthrough, `docs/kit/limitations.md` the costs. The inbox (`app/Queries/Notifications`, `app/Mutations/Notifications`) is the shipped example.
 
 ## Generate
 

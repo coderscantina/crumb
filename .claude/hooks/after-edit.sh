@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PostToolUse hook for Edit and Write. Does the steps CLAUDE.md would
+# PostToolUse hook for Edit and Write. Does the steps docs/kit/conventions.md would
 # otherwise have to remind an agent of, right after the file changes:
 #
 #   - formats the file (pint for PHP, oxfmt for the frontend), so formatting

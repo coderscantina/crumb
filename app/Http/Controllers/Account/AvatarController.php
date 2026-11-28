@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Avatars are read back through the app rather than from a public bucket URL,
- * so a members-only installation stays members-only. See docs/account.md.
+ * so a members-only installation stays members-only. See docs/kit/account.md.
  */
 class AvatarController extends Controller
 {

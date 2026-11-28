@@ -16,7 +16,7 @@ case "$file" in
     exit 2
     ;;
   app/Features/*)
-    echo 'There is no app/Features. The layout is layer-first; CLAUDE.md section 1 says where each file goes.' >&2
+    echo 'There is no app/Features. The layout is layer-first; docs/kit/conventions.md says where each file goes.' >&2
     exit 2
     ;;
 esac

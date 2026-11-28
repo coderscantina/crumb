@@ -152,7 +152,7 @@ overwritten; the generated test covers both. The feature needs the
 `Versioned` trait and the `version` column, which `make:feature --versioned`
 wrote; the generator says what to add when they are missing. It also writes
 `resources/js/components/posts/UpdatePostDialog.vue`, the client half below.
-`docs/architecture.md` has the payload.
+`docs/kit/architecture.md` has the payload.
 
 ## 4. Types and the page
 

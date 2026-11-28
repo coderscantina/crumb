@@ -58,7 +58,7 @@ class MakeFilterCommand extends Command
         $this->formatWritten();
 
         $this->newLine();
-        $this->components->info("Apply it with {$names['feature']}::query()->filter(new {$names['feature']}Filter(\$params)). docs/lists.md has the client half.");
+        $this->components->info("Apply it with {$names['feature']}::query()->filter(new {$names['feature']}Filter(\$params)). docs/kit/lists.md has the client half.");
 
         return self::SUCCESS;
     }

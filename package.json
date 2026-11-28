@@ -1,8 +1,8 @@
 {
-  "name": "kit",
+  "name": "crumb",
   "private": true,
   "workspaces": [
-    "packages/reactive-vue"
+    "packages/*"
   ],
   "type": "module",
   "scripts": {
@@ -15,9 +15,9 @@
     "typecheck": "vue-tsc --noEmit",
     "test": "NODE_NO_WARNINGS=1 vitest run",
     "test:watch": "NODE_NO_WARNINGS=1 vitest",
-    "docs:dev": "php artisan docs:commands && vitepress dev docs",
-    "docs:build": "php artisan docs:commands && vitepress build docs",
-    "docs:preview": "vitepress preview docs"
+    "docs:dev": "php artisan docs:commands && vitepress dev docs/kit",
+    "docs:build": "php artisan docs:commands && vitepress build docs/kit",
+    "docs:preview": "vitepress preview docs/kit"
   },
   "dependencies": {
     "@iconify-json/lucide": "^1.2.129",

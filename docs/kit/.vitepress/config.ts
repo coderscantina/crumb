@@ -1,12 +1,13 @@
 import { defineConfig } from 'vitepress'
 
 export default defineConfig({
-  title: 'Kit',
-  description: 'Laravel + Vue with a reactive data layer.',
+  title: 'crumb app',
+  description: 'The crumb control plane: kit, Laravel and Vue with a reactive data layer.',
   cleanUrls: true,
   // localhost links are instructions, not links to check.
-  ignoreDeadLinks: [/^https?:\/\/localhost/],
-  // docs/generated is written by `php artisan docs:commands` before every
+  // ../ links point into crumb's own docs, outside this site.
+  ignoreDeadLinks: [/^https?:\/\/localhost/, /^\.\.\//],
+  // docs/kit/generated is written by `php artisan docs:commands` before every
   // dev and build run, and is not a page of its own.
   srcExclude: ['generated/**'],
   themeConfig: {
@@ -19,9 +20,10 @@ export default defineConfig({
     ],
     sidebar: [
       {
-        text: 'Kit',
+        text: 'App',
         items: [
           { text: 'Overview', link: '/' },
+          { text: 'Conventions', link: '/conventions' },
           { text: 'Architecture', link: '/architecture' },
           { text: 'Adding a feature', link: '/adding-a-feature' },
           { text: 'App shell', link: '/app-shell' },

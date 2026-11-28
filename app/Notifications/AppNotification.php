@@ -33,7 +33,7 @@ use RuntimeException;
  *
  * Delivery is queued. On the `sync` queue connection a delay is not a delay,
  * so every rung fires at once; that is a local-development quirk worth
- * knowing rather than a bug. See docs/notifications.md.
+ * knowing rather than a bug. See docs/kit/notifications.md.
  */
 abstract class AppNotification extends Notification implements ShouldQueue
 {

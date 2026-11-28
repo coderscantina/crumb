@@ -20,7 +20,7 @@ Read [docs/README.md](docs/README.md) and follow its reading order. The technica
 
 Once milestone 02 scaffolds the app and milestone 03 the runtime package, run the checks for the paths you changed:
 
-- App: `bin/gate --changed` while working, `bin/gate` before handing back (inherited from kit).
+- App: `bin/gate --changed` while working, `bin/gate` before handing back. It runs pint, PHPStan, PHPUnit on SQLite, the generated types check, oxlint, oxfmt, vue-tsc, Vitest and the generator round trip. The app's layers, generators, data paths and migration rule are in [docs/kit/conventions.md](docs/kit/conventions.md); read it before changing anything under `app/`, `resources/`, `database/` or `routes/`.
 - Contracts and fixtures: `bun run check` in `packages/fixtures` (typecheck, schema validation of every fixture, the fixture site scan). `bun sources/checkout.ts` checks out and verifies the pinned sources in `.sources/`.
 - Runtime and scanner: the bun scripts the packages add (typecheck, lint, test, size budget). Named here once they exist.
 
@@ -35,6 +35,10 @@ Filled in once the app runs: build command, data source, ports, logins. The `dem
 - `packages/runtime/src/contract.ts` is generated from `docs/contracts/schema.v1.json`. Change the schema, then run `bun run types` in `packages/fixtures`.
 - Fixture sites run on `*.localhost` hosts, which Chromium resolves to loopback by itself. Fixture URLs carry no port; the fixture server adds its own.
 - Chromium caps cookie lifetimes at 400 days. Expected scan results list what the browser stores, not what a tag asks for.
+- One migration, `create_app_tables`, holds everything the app adds until crumb ships. Change a column there and run `php artisan migrate:fresh --seed`; never stack an `ALTER`.
+- Queries, mutations, endpoints, filters and AI actions start from their generator (`php artisan make:query`, `make:mutation`, `make:endpoint`, `make:filter`, `make:ai-action`, `make:feature`). `bin/generators-roundtrip` runs at the end of the gate and must stay green after any change to the generators or stubs.
+- `resources/js/types/generated.d.ts` comes from `php artisan types:generate`. Rerun it after changing a data class, query, mutation or AI action and commit the result; the gate fails on a stale file.
+- There is no `app/Features`; the layout is layer first. Composables are imported explicitly, a bare `fetch` fails lint.
 
 ## Writing
 

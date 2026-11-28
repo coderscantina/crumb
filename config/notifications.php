@@ -14,7 +14,7 @@ declare(strict_types=1);
 | Those attempts are a ladder, not a fan-out. The type declares the rungs it
 | supports and the user's preferences decide which of them are live; rung 0
 | goes out with the row, and each later rung only fires if the notification
-| is still unseen when its delay elapses. See docs/notifications.md.
+| is still unseen when its delay elapses. See docs/kit/notifications.md.
 |
 */
 

@@ -29,7 +29,7 @@ addCollection(lucideIcons)
 
 /**
  * Density is a shell-wide switch rather than a per-component prop, so it is
- * one attribute on <html> that the CSS reads. See `docs/app-shell.md`.
+ * one attribute on <html> that the CSS reads. See `docs/kit/app-shell.md`.
  */
 document.documentElement.dataset.density = appConfig.density
 

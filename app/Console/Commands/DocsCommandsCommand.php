@@ -10,7 +10,7 @@ use Symfony\Component\Console\Descriptor\TextDescriptor;
 use Symfony\Component\Console\Output\BufferedOutput;
 
 /**
- * Writes each documented command's `--help` output into docs/generated, so a
+ * Writes each documented command's `--help` output into docs/kit/generated, so a
  * doc page embeds the real signature instead of a copy that drifts. Runs
  * before `vitepress dev` and `vitepress build`; the output is not committed.
  */
@@ -42,11 +42,11 @@ class DocsCommandsCommand extends Command
 
     protected $signature = 'docs:commands';
 
-    protected $description = 'Write the documented commands\' --help output into docs/generated';
+    protected $description = 'Write the documented commands\' --help output into docs/kit/generated';
 
     public function handle(Filesystem $files): int
     {
-        $directory = base_path('docs/generated');
+        $directory = base_path('docs/kit/generated');
         $files->ensureDirectoryExists($directory);
 
         $application = $this->getApplication();
@@ -65,7 +65,7 @@ class DocsCommandsCommand extends Command
             $files->put("{$directory}/{$slug}.md", "```\n".trim($buffer->fetch())."\n```\n");
         }
 
-        $this->components->info(count(self::COMMANDS).' command(s) written to docs/generated.');
+        $this->components->info(count(self::COMMANDS).' command(s) written to docs/kit/generated.');
 
         return self::SUCCESS;
     }

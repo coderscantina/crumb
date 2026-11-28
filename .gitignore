@@ -42,8 +42,8 @@ frankenphp-worker.php
 /public/frankenphp-worker.php
 /frankenphp
 /.phpunit.cache
-/docs/generated
-/docs/.vitepress/cache
-/docs/.vitepress/dist
+/docs/kit/generated
+/docs/kit/.vitepress/cache
+/docs/kit/.vitepress/dist
 /dist
 /.claude/settings.local.json

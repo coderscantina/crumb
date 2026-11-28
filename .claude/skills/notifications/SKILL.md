@@ -5,7 +5,7 @@ description: The notification contract. Use when adding or changing a notificati
 
 # Notifications
 
-`docs/notifications.md` is the full contract.
+`docs/kit/notifications.md` is the full contract.
 
 Every notification lands in the `notifications` inbox first; everything after that is a ladder, not a fan-out. Declare a configurable one with `#[NotificationType]` on a class extending `App\Notifications\AppNotification` in `app/Notifications`. The attribute is the whole registration: `NotificationRegistry` discovers it and the preferences screen is built from what it finds. A notification **without** the attribute is transactional (password reset, verification code) and stays out of preferences on purpose.
 

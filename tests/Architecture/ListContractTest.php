@@ -14,7 +14,7 @@ use Tests\TestCase;
 
 /**
  * The list contract's rules that a review would otherwise have to catch
- * (docs/lists.md): every filter states the parameters it accepts and the
+ * (docs/kit/lists.md): every filter states the parameters it accepts and the
  * columns it sorts by, and a table is never put inside a card.
  */
 final class ListContractTest extends TestCase

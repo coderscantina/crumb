@@ -20,7 +20,7 @@ use App\Services\Auth\AuthorizationService;
  * Row-scoped presence (everyone looking at *this* post) is a different
  * question, because an ability cannot answer it. Register that channel in
  * routes/channels.php with its own policy check and call `member()` for the
- * payload; see docs/presence.md.
+ * payload; see docs/kit/presence.md.
  */
 final class Presence
 {

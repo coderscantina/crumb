@@ -22,7 +22,7 @@ use Illuminate\Http\Request;
  * ships, so the screen cannot offer a switch for something that no longer
  * exists or miss one that was just added.
  *
- * @see docs/notifications.md
+ * @see docs/kit/notifications.md
  */
 class NotificationSettingsController extends Controller
 {

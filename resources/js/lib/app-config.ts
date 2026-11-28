@@ -12,7 +12,7 @@ import type { AppRouteName } from '~/lib/access-control'
  * appearing without anyone touching this file. This decides how the shell
  * looks, how the items are grouped and which shell affordances exist.
  *
- * See `docs/app-shell.md`.
+ * See `docs/kit/app-shell.md`.
  */
 
 export interface BrandConfig {

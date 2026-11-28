@@ -5,7 +5,7 @@ description: The machine-access contract. Use when working on personal access to
 
 # Machine access
 
-`docs/machine-access.md` is the full contract.
+`docs/kit/machine-access.md` is the full contract.
 
 ## Tokens
 

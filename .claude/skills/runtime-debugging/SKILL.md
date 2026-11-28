@@ -5,7 +5,7 @@ description: Use when kit:doctor fails or warns, a reactive push does not arrive
 
 # Runtime debugging
 
-`docs/runtime-contract.md` is the full reference.
+`docs/kit/runtime-contract.md` is the full reference.
 
 ## The local stack
 

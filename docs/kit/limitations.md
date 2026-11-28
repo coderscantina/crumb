@@ -1,7 +1,7 @@
 # Known limitations
 
 What the design does not promise. None of these is a bug; each is a trade-off
-taken on purpose, and the first two are also in `CLAUDE.md` so reviewers stop
+taken on purpose, and the first two are also in [conventions](conventions.md) so reviewers stop
 re-filing them.
 
 ## No snapshot consistency across queries
