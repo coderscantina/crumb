@@ -10,7 +10,8 @@ crumb is an open source, multi-tenant cookie consent platform. This set of docs 
 4. [Milestone index](milestones/README.md): dependency order, parallel work, briefs.
 5. [Development workflow](development-workflow.md): ownership, shared interfaces, completion evidence.
 6. [Design](design.md): visual rules for the banner and the admin.
-7. [Decisions](decisions/): the records behind the briefing. Read the ones your milestone links.
+7. [Kit conventions](kit/conventions.md): layers, generators, data paths, migrations and team tenancy in the app.
+8. [Decisions](decisions/): the records behind the briefing. Read the ones your milestone links.
 
 ## Requirements that drive the design
 

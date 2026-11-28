@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest'
+
+import Index from '~/pages/{{ page }}/Index.vue'
+
+import { mountWithQuery } from '../../support/harness'
+
+describe('{{ title }} page', () => {
+  it('renders the rows the list query returned', () => {
+    // Seeded by key, not by stubbing useReactiveQuery: if the query key
+    // drifts the page renders the empty state and this fails.
+    const { wrapper } = mountWithQuery(Index, {
+      seed: [[['rq', '{{ resource }}.list', {}], [{{ row }}]]],
+    })
+
+    // The title is the shell's title row; the page names its list instead.
+    expect(wrapper.get('table').attributes('aria-label')).toBe('{{ title }}')
+    expect(wrapper.text()).toContain({{ expected }})
+    wrapper.unmount()
+  })
+
+  it('shows the empty message when the list is empty', () => {
+    const { wrapper } = mountWithQuery(Index, {
+      seed: [[['rq', '{{ resource }}.list', {}], []]],
+    })
+
+    expect(wrapper.text()).toContain('Nothing here yet.')
+    wrapper.unmount()
+  })
+})
