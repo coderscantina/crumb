@@ -91,7 +91,7 @@ locales/                           legal text sources per locale
 ## Security and privacy
 
 - Identity comes from kit: sessions, TOTP, invites, roles. Team scope isolates every query, mutation and endpoint by team. Tests prove cross-team access fails.
-- The consent endpoint is stateless: no session, no cookies, no auth. It is rate-limited per project and validates the project key and config version.
+- The consent endpoint is stateless: no session, no cookies, no auth. It is rate-limited per project and per visitor network ([0016](decisions/0016-consent-record-lifecycle.md)) and validates the project key and config version.
 - Consent records hold no raw IP. IPv4 is truncated to /24, IPv6 to /48 before storage. They store the browser family, not the user agent string.
 - Hosted crumb is a data processor for each team. Signup includes a clickwrap DPA ([0013](decisions/0013-hosted-signup-and-dpa.md)).
 - The runtime never sets a cookie or storage item before a choice except its own consent state after the choice. It never loads third-party code itself.

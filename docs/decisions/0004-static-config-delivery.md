@@ -13,7 +13,7 @@ The banner loads on every page view of every client site. A PHP request per page
 
 ## Choice
 
-Publishing compiles each project into a versioned file with the runtime and config inlined, cached forever, plus a short-lived pointer file. Texts are separate static files per locale. Shared hosts write to `public/`; hosted writes to S3 behind CloudFront. Consent beacons go to a lean, stateless Laravel route: no session, no cookies, no auth middleware, rate-limited per project.
+Publishing compiles each project into a versioned file with the runtime and config inlined, cached forever, plus a short-lived pointer file. Texts are separate static files per locale. Shared hosts write to `public/`; hosted writes to S3 behind CloudFront. Consent beacons go to a lean, stateless Laravel route: no session, no cookies, no auth middleware, rate-limited per project and per visitor network ([0016](0016-consent-record-lifecycle.md)).
 
 ## Rejected alternatives
 
