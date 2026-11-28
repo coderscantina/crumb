@@ -71,6 +71,7 @@ final class BeaconTest extends TestCase
             'IPv4 to /24' => ['198.51.100.234', '198.51.100.0'],
             'IPv6 to /48' => ['2001:db8:abcd:12:3456:789a:bcde:f012', '2001:db8:abcd::'],
             'IPv4-mapped IPv6 as IPv4' => ['::ffff:198.51.100.234', '198.51.100.0'],
+            '6to4 to its IPv4 /24' => ['2002:cb00:714d::1', '2002:cb00:7100::'],
         ];
     }
 
