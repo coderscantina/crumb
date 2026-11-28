@@ -1,0 +1,68 @@
+name: Bug report
+description: Something isn't working as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. A report someone can reproduce without guessing saves hours, so please fill in as much as you can.
+
+        Found a security problem? Do not file it here. Follow the [security policy](https://github.com/coderscantina/crumb/security/policy).
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part is affected?
+      options:
+        - Banner runtime
+        - Control plane
+        - Scanner
+        - TCF
+        - Translations
+        - Self-hosting
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: crumb version
+      description: The release tag you are running (or commit SHA). For the banner runtime, add the @crumb-consent/runtime version.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser and version for runtime issues. PHP version, database, and install method for control plane, scanner, and self-hosting issues.
+      placeholder: Firefox 140 / PHP 8.5, MariaDB 11.4, Docker Compose
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Be specific. What did you click, call, or run? For banner issues, include the region, language, and consent mode setup, and a URL if the page is public.
+      placeholder: |
+        1. Go to ...
+        2. Click ...
+        3. See error
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Relevant log lines, browser console output, or screenshots. Do not paste consent records or other personal data. This field is rendered as code automatically.
+      render: shell

@@ -1,0 +1,6 @@
+.DS_Store
+.demo/
+.claude/worktrees/
+.claude/settings.local.json
+.sources/
+node_modules/
