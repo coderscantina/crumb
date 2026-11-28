@@ -596,8 +596,7 @@
         "success": "Texts saved"
       },
       "publish": {
-        "error": "That did not work: {error}",
-        "success": "Done"
+        "error": "That did not work: {error}"
       },
       "approve": {
         "error": "That did not work: {error}",
@@ -1180,25 +1179,23 @@
       "imprint": "A text links to the imprint: add its link in the settings."
     },
     "publish": {
-      "live": "Live on the sites",
       "action": "Publish version {version}",
       "request": "Ask the client to approve",
       "asksAgain": "Visitors who already chose are asked again: a service or category is new or moved.",
       "keepsChoices": "Visitors keep their choice.",
-      "pending": "{name} asked to publish on {when}. It goes live once the client approves.",
       "someone": "Someone",
       "approve": "Approve and publish",
-      "reject": "Decline"
+      "reject": "Decline",
+      "review": "Review and publish",
+      "short": "Publish",
+      "reviewRequest": "Review the request"
     },
     "embed": {
-      "title": "Embed",
       "hint": "First in the <head> of every page, before any tag it controls.",
       "markup": "Mark what waits for consent",
       "copied": "Copied",
-      "checkTitle": "Install check",
       "check": "Check now",
       "checkFailed": "The check did not run: {error}",
-      "noDomains": "Add the domains in the settings to check them.",
       "checked": "Checked {when}",
       "status": {
         "found": "loads the banner",
@@ -1216,7 +1213,9 @@
         "published": "Published",
         "rejected": "Declined",
         "superseded": "Replaced"
-      }
+      },
+      "error": "The history could not be loaded.",
+      "request": "Request"
     },
     "categories": {
       "necessary": "Necessary",
@@ -1233,15 +1232,15 @@
         "name": "Name",
         "description": "Description",
         "preselected": "Preselected"
-      }
+      },
+      "removeFirst": "Move or remove its services first"
     },
     "services": {
       "add": "Add service",
       "createTitle": "Add a service",
       "editTitle": "Edit service",
-      "createDescription": "Pick one from the catalogue or describe your own.",
       "catalog": "From the catalogue",
-      "custom": "A service of my own",
+      "custom": "Describe my own",
       "deleteTitle": "Remove service",
       "deleteConfirm": "Remove {service}? Its tags stop running on the next publish.",
       "none": "Nothing here yet.",
@@ -1268,7 +1267,42 @@
         "consentMode": "Google Consent Mode signals"
       },
       "hostCount": "{count} host | {count} hosts",
-      "cookieCount": "{count} cookie | {count} cookies"
+      "cookieCount": "{count} cookie | {count} cookies",
+      "pickHint": "Search the catalogue. Enter picks a service, and the search is ready for the next one.",
+      "search": "Search by name, vendor, cookie or host",
+      "all": "All",
+      "added": "{service} is added",
+      "resultCount": "{count} service | {count} services",
+      "inProject": "Added",
+      "hasTag": "crumb can load this tag",
+      "noMatches": "Nothing in the catalogue matches \"{term}\"",
+      "noMatchesHint": "Try the vendor's name or a cookie the service sets. A service the catalogue does not have can be described by hand.",
+      "customTitle": "A service of your own",
+      "customDescription": "For a tool the catalogue does not have. Visitors read the name, the vendor and the description in the banner.",
+      "backToList": "Back to the catalogue",
+      "managed": "Let crumb load the tag",
+      "managedHint": "The site then needs no code for it. The tag is added once a visitor accepts the category, and never before.",
+      "markHint": "The site keeps the tag in its own code. Mark its script or frame like this, so it waits for consent:",
+      "placement": "In the banner's settings",
+      "alwaysOn": "always on",
+      "addTag": "Add the tag",
+      "retentionUnits": {
+        "session": "session",
+        "days": "{count} day | {count} days",
+        "months": "{count} months",
+        "years": "{count} year | {count} years"
+      },
+      "loadError": "The services could not be loaded",
+      "empty": {
+        "title": "No services yet",
+        "description": "A service is one tool on the site that sets cookies or loads from another company: analytics, an ad pixel, a video player, a map. Visitors accept or reject services by category."
+      },
+      "count": "{count} service | {count} services",
+      "loadedByCrumb": "crumb loads the tag",
+      "changeId": "Change",
+      "loadedBySite": "Tag in the site's code, marked with",
+      "letCrumbLoad": "Let crumb load it",
+      "deleteManagedConfirm": "Remove {service}? crumb stops loading its tag on the next publish, and the managed script goes with it."
     },
     "texts": {
       "banner": "Banner",
@@ -1469,17 +1503,184 @@
       "add": "Add script",
       "createTitle": "Add a managed script",
       "editTitle": "Edit script",
-      "createDescription": "Pick a template and fill in the IDs from the vendor account.",
-      "template": "Template",
-      "pickTemplate": "Pick a service",
-      "example": "For example {example}",
-      "noParameters": "This template has nothing to fill in.",
-      "runsWith": "Runs with the service {service}, in {category} unless the project puts it elsewhere.",
-      "loadsWith": "Loads with {service} · {category}",
       "source": "Vendor documentation",
-      "none": "No managed scripts yet.",
       "deleteTitle": "Remove script",
-      "deleteConfirm": "Remove {script}? crumb stops loading it on the next publish. Its service stays."
+      "deleteConfirm": "Remove {script}? crumb stops loading it on the next publish. Its service stays.",
+      "pickHint": "Pick a service and fill in the ID from the vendor's account. crumb adds the service to the banner too.",
+      "invalid": "That is not a {label}. It looks like {example}.",
+      "required": "Fill in the {label}, for example {example}.",
+      "valid": "Fits",
+      "editDescription": "The new value reaches visitors with the next publish.",
+      "loadError": "The scripts could not be loaded",
+      "empty": {
+        "title": "No managed scripts yet"
+      },
+      "toServices": "All services",
+      "missing": "This template is no longer shipped. The tag is not published.",
+      "loadsAlways": "Loads on every page view, as a necessary service",
+      "loadsAfter": "Loads once a visitor accepts {category}",
+      "looksLike": "Looks like {example}"
+    },
+    "changes": {
+      "title": "What changes for visitors",
+      "none": "Nothing a visitor would notice. The published files are brought up to date.",
+      "more": "and {count} more",
+      "asksAgain": "asks again",
+      "service-added": "{name} is added to {to}",
+      "service-removed": "{name} is removed",
+      "service-moved": "{name} moves from {from} to {to}",
+      "service-changed": "{name} has new cookies, hosts or details",
+      "category-added": "{name} is a new category",
+      "category-removed": "The category {name} is removed",
+      "category-preselected-on": "{name} is switched on before a choice where opt-out applies",
+      "category-preselected-off": "{name} is no longer switched on before a choice",
+      "script-added": "crumb loads the {name} tag",
+      "script-removed": "crumb stops loading the {name} tag",
+      "script-changed": "The {name} tag has new settings",
+      "texts": "{language}: {count} text reads differently | {language}: {count} texts read differently",
+      "locale-added": "{language} is added as a language",
+      "locale-removed": "{language} is removed as a language",
+      "default-locale": "The default language changes from {from} to {to}",
+      "links": "The privacy policy or imprint link changes",
+      "layout": "The layout changes from {from} to {to}",
+      "position": "The position changes from {from} to {to}",
+      "look": "Colours, buttons or shape look different",
+      "policy-default": "The default mode changes from {from} to {to}",
+      "policy-regions": "{count} region follows another mode | {count} regions follow another mode",
+      "policy-reask": "After a reject the banner asks again after {to} days, not {from}",
+      "tcf-on": "IAB TCF is switched on",
+      "tcf-off": "IAB TCF is switched off",
+      "tcf-vendors": "{count} TCF vendor is added or removed | {count} TCF vendors are added or removed"
+    },
+    "status": {
+      "liveSince": "Version {version}, published {when}",
+      "loadError": "What would change could not be loaded.",
+      "draft": {
+        "title": "Not published yet",
+        "text": "Visitors see no banner until the project is published and the tag is on the site."
+      },
+      "live": {
+        "title": "Live"
+      },
+      "changed": {
+        "title": "{count} change is not live yet | {count} changes are not live yet"
+      },
+      "pending": {
+        "title": "Waiting for {client}",
+        "text": "{name} asked on {when}. It goes live once one of the client's people approves it.",
+        "movedOn": "The project changed after the request. Ask again to include the newer changes.",
+        "again": "Ask again"
+      },
+      "approve": {
+        "title": "{name} asks you to approve version {version}",
+        "text": "Nothing changes on the site until you approve.",
+        "declineTitle": "Decline this version?",
+        "declineConfirm": "Nothing goes live. The agency sees that you declined and can ask again."
+      }
+    },
+    "review": {
+      "title": "Publish version {version}",
+      "requestTitle": "Ask {client} to approve version {version}",
+      "description": "Version {version} is live now.",
+      "firstDescription": "The first version of this banner.",
+      "fix": "Fix",
+      "asksAgain": "Visitors who already chose are asked again, because something they were not asked about is new.",
+      "first": {
+        "title": "What goes live",
+        "services": "{count} service in {categories} categories | {count} services in {categories} categories",
+        "languages": "{count} language: {languages} | {count} languages: {languages}",
+        "policy": {
+          "opt-in": "Asks before anything optional runs",
+          "opt-out": "Runs preselected categories until the visitor objects, outside the EEA, the UK and Switzerland"
+        }
+      },
+      "done": {
+        "title": "Version {version} is live",
+        "description": "Sites pick it up within a few minutes, as browsers fetch the new file.",
+        "first": "Add this tag first in the <head> of the site. The banner shows from the next page view.",
+        "scan": "Scan the site now",
+        "close": "Done"
+      },
+      "sent": {
+        "title": "Sent to {client}",
+        "description": "It goes live once one of their people approves it. They find the request on the project's overview."
+      }
+    },
+    "install": {
+      "title": "Install on the site",
+      "tag": "The crumb tag",
+      "platform": "Platform",
+      "show": "Show",
+      "markupHint": "A tag crumb loads as a managed script needs nothing here. A tag the site keeps in its own code waits for consent once it is marked like this, with the key of its service.",
+      "platforms": {
+        "html": {
+          "name": "HTML",
+          "step1": "Paste the tag right after the opening <head> tag of every page, usually in the site's layout or header template.",
+          "step2": "Keep it above every other script, and without async or defer, so it runs before the tags it controls."
+        },
+        "wordpress": {
+          "name": "WordPress",
+          "step1": "Open the theme's header.php (Appearance, Theme file editor) or a header code plugin such as WPCode.",
+          "step2": "Paste the tag right after <head>, above wp_head() and every other script.",
+          "step3": "Exclude it from the cache or optimisation plugin, so it is not deferred, combined or moved to the footer."
+        },
+        "shopify": {
+          "name": "Shopify",
+          "step1": "In the admin, go to Online Store, Themes, then Edit code on the live theme.",
+          "step2": "Open layout/theme.liquid and paste the tag right after <head>.",
+          "step3": "Save. Switch off Shopify's own cookie banner under Settings, Customer privacy, so visitors are asked once."
+        },
+        "webflow": {
+          "name": "Webflow",
+          "step1": "Open Site settings, Custom code.",
+          "step2": "Paste the tag at the top of Head code.",
+          "step3": "Save and publish the site. Custom code needs a paid site plan."
+        },
+        "gtm": {
+          "name": "Tag Manager",
+          "step1": "Paste the tag into the page itself, above the Google Tag Manager snippet. Do not load crumb from a tag inside the container: it would start after the tags it holds back.",
+          "step2": "crumb sets Google Consent Mode before the container starts. Tags with consent checks then wait for the visitor's choice."
+        }
+      }
+    },
+    "health": {
+      "title": "Health",
+      "install": "Banner on the sites",
+      "unchecked": "Not checked yet",
+      "noDomains": "This project has no domains yet.",
+      "addDomains": "Add them",
+      "scan": "Last scan",
+      "openScans": "Open scans",
+      "scanning": "A scan is running",
+      "scanError": "The scans could not be loaded.",
+      "stale": "{when}, due for a new scan"
+    },
+    "steps": {
+      "title": "Next steps",
+      "progress": "{done} of {total} done",
+      "services": {
+        "title": "Add the services the site uses",
+        "text": "Analytics, ads, videos, maps, chat: everything that sets cookies or loads from another company.",
+        "action": "Add services"
+      },
+      "publish": {
+        "title": "Publish the first version",
+        "text": "You see what goes live before anything does.",
+        "action": "Review"
+      },
+      "install": {
+        "title": "Put the tag on the site",
+        "text": "Paste it into the site, then run the check on the right.",
+        "action": "How to install"
+      },
+      "scan": {
+        "title": "Scan the site",
+        "text": "A scan shows what the site sets before a visitor chooses.",
+        "action": "Open scans"
+      }
+    },
+    "conflict": {
+      "reloaded": "Someone else saved this while you were editing. The fields now show their version. Make your change again and save."
     }
   },
   "translations": {

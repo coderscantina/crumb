@@ -1,11 +1,16 @@
 <script setup lang="ts">
+import PageActions from '~/components/app/PageActions.vue'
 import Icon from '~/components/Icon.vue'
+import AddServiceDialog from '~/components/projects/AddServiceDialog.vue'
 import ManagedScriptDialog from '~/components/projects/ManagedScriptDialog.vue'
+import SectionError from '~/components/projects/SectionError.vue'
 import { Button } from '~/components/ui/button'
+import { EmptyState } from '~/components/ui/empty-state'
 import { Skeleton } from '~/components/ui/skeleton'
 import { SimpleTooltip } from '~/components/ui/tooltip'
 import { useConfirm } from '~/composables/useConfirm'
 import { useProjectAccess } from '~/composables/useProjectAccess'
+import { projectRoute } from '~/lib/project-routes'
 import { useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
 import { useI18n } from '~/plugins/i18n'
 
@@ -13,7 +18,8 @@ import { useI18n } from '~/plugins/i18n'
  * The tags crumb hosts for the project. Each is a template for a common
  * service with the project's own IDs; the banner loads it on the site once
  * the service's category is accepted, so the site carries only the crumb
- * snippet.
+ * snippet. Adding one uses the same catalogue dialog as the Services
+ * section, narrowed to what crumb can load.
  */
 const props = defineProps<{ project: App.Data.ProjectData }>()
 
@@ -36,8 +42,10 @@ const rows = computed(() =>
     return {
       script,
       name: template?.name ?? script.template,
-      service: service?.name ?? '',
+      // A template the catalogue no longer ships is not published.
+      missing: templates.data.value !== undefined && template === undefined,
       category: category ? (category.name ?? t(`projects.categories.${category.key}`)) : '',
+      necessary: category?.key === 'necessary',
       parameters: (template?.parameters ?? []).map((parameter) => ({
         label: parameter.label,
         value: script.parameters[parameter.key] ?? '',
@@ -46,10 +54,11 @@ const rows = computed(() =>
   })
 )
 
+const adding = ref(false)
 const editing = ref<App.Data.ManagedScriptData | null>(null)
 const open = ref(false)
 
-const edit = (script: App.Data.ManagedScriptData | null) => {
+const edit = (script: App.Data.ManagedScriptData) => {
   editing.value = script
   open.value = true
 }
@@ -71,87 +80,134 @@ const destroy = async (script: App.Data.ManagedScriptData, name: string) => {
 </script>
 
 <template>
-  <div class="grid gap-5">
-    <div class="flex flex-wrap items-start justify-between gap-3">
-      <p class="max-w-2xl text-sm text-muted">{{ t('projects.scripts.intro') }}</p>
+  <div class="grid gap-3">
+    <PageActions v-if="access.canEdit.value">
       <Button
-        v-if="access.canEdit.value"
-        variant="accent"
-        @click="edit(null)"
+        variant="primary"
+        data-add-script
+        @click="adding = true"
       >
         <Icon name="lucide:plus" />
         {{ t('projects.scripts.add') }}
       </Button>
+    </PageActions>
+
+    <div
+      v-if="scripts.isPending.value"
+      class="grid gap-3"
+      aria-busy="true"
+    >
+      <Skeleton class="h-40 rounded-panel" />
     </div>
 
-    <Skeleton
-      v-if="scripts.isPending.value"
-      class="h-24 rounded-panel"
+    <SectionError
+      v-else-if="scripts.isError.value && !scripts.data.value"
+      :title="t('projects.scripts.loadError')"
+      @retry="scripts.refetch()"
     />
-    <p
-      v-else-if="rows.length === 0"
-      class="rounded-panel border border-panel-border bg-panel px-4 py-3 text-sm text-muted"
-    >
-      {{ t('projects.scripts.none') }}
-    </p>
-    <ul
-      v-else
-      class="divide-y divide-border/60 overflow-hidden rounded-panel border border-panel-border bg-panel"
-    >
-      <li
-        v-for="row in rows"
-        :key="row.script.id"
-        class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5"
-      >
-        <div class="grid min-w-0 gap-0.5">
-          <p class="truncate font-medium text-primary">{{ row.name }}</p>
-          <p class="text-sm text-muted">
-            {{ t('projects.scripts.loadsWith', { service: row.service, category: row.category }) }}
-          </p>
-          <p
-            v-for="parameter in row.parameters"
-            :key="parameter.label"
-            class="text-sm text-muted"
-          >
-            {{ parameter.label }}:
-            <code class="font-mono text-xs break-all text-primary">{{ parameter.value }}</code>
-          </p>
-        </div>
-        <div
-          v-if="access.canEdit.value"
-          class="flex gap-1"
-        >
-          <SimpleTooltip
-            v-if="row.parameters.length > 0"
-            :tooltip="t('projects.scripts.editTitle')"
-          >
-            <Button
-              variant="ghost"
-              size="toolbar"
-              :aria-label="t('projects.scripts.editTitle')"
-              @click="edit(row.script)"
-            >
-              <Icon name="lucide:pencil" />
-            </Button>
-          </SimpleTooltip>
-          <SimpleTooltip :tooltip="t('actions.remove')">
-            <Button
-              variant="ghost"
-              size="toolbar"
-              class="text-destructive-foreground"
-              :aria-label="t('actions.remove')"
-              @click="destroy(row.script, row.name)"
-            >
-              <Icon name="lucide:trash-2" />
-            </Button>
-          </SimpleTooltip>
-        </div>
-      </li>
-    </ul>
 
+    <EmptyState
+      v-else-if="rows.length === 0"
+      icon="lucide:file-code-2"
+      :title="t('projects.scripts.empty.title')"
+      :description="t('projects.scripts.intro')"
+    >
+      <Button
+        v-if="access.canEdit.value"
+        variant="accent"
+        @click="adding = true"
+      >
+        <Icon name="lucide:plus" />
+        {{ t('projects.scripts.add') }}
+      </Button>
+    </EmptyState>
+
+    <template v-else>
+      <p class="max-w-3xl text-pretty text-muted">
+        {{ t('projects.scripts.intro') }}
+        <RouterLink
+          :to="projectRoute(project.id, 'services')"
+          class="font-medium text-primary underline underline-offset-4"
+          >{{ t('projects.scripts.toServices') }}</RouterLink
+        >
+      </p>
+      <ul
+        class="divide-y divide-border/60 overflow-hidden rounded-panel border border-panel-border bg-panel"
+      >
+        <li
+          v-for="row in rows"
+          :key="row.script.id"
+          class="flex items-start justify-between gap-x-4 gap-y-1 py-3 pr-3 pl-4.5"
+          :data-script="row.script.template"
+        >
+          <div class="grid min-w-0 gap-1">
+            <p class="truncate font-medium text-primary">{{ row.name }}</p>
+            <p
+              v-if="row.missing"
+              class="text-sm text-destructive"
+            >
+              {{ t('projects.scripts.missing') }}
+            </p>
+            <p
+              v-else
+              class="text-sm text-muted"
+            >
+              {{
+                row.necessary
+                  ? t('projects.scripts.loadsAlways')
+                  : t('projects.scripts.loadsAfter', { category: row.category })
+              }}
+            </p>
+            <p
+              v-for="parameter in row.parameters"
+              :key="parameter.label"
+              class="text-sm text-muted"
+            >
+              {{ parameter.label }}
+              <code class="ml-1 font-mono text-sm break-all text-primary select-text">{{
+                parameter.value
+              }}</code>
+            </p>
+          </div>
+          <div
+            v-if="access.canEdit.value"
+            class="flex shrink-0 gap-1"
+          >
+            <SimpleTooltip
+              v-if="row.parameters.length > 0"
+              :tooltip="t('projects.scripts.editTitle')"
+            >
+              <Button
+                variant="ghost"
+                size="toolbar"
+                :aria-label="`${t('projects.scripts.editTitle')}: ${row.name}`"
+                @click="edit(row.script)"
+              >
+                <Icon name="lucide:pencil" />
+              </Button>
+            </SimpleTooltip>
+            <SimpleTooltip :tooltip="t('actions.remove')">
+              <Button
+                variant="ghost"
+                size="toolbar"
+                :aria-label="`${t('actions.remove')}: ${row.name}`"
+                @click="destroy(row.script, row.name)"
+              >
+                <Icon name="lucide:trash-2" />
+              </Button>
+            </SimpleTooltip>
+          </div>
+        </li>
+      </ul>
+    </template>
+
+    <AddServiceDialog
+      v-model:open="adding"
+      :project="project"
+      managed-only
+    />
     <ManagedScriptDialog
       v-model:open="open"
-      :project-id="project.id"
       :templates="templates.data.value ?? []"
       :script="editing"
     />
