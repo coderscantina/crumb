@@ -40,7 +40,7 @@
     "consent": "Consent records",
     "scanners": "Scanners",
     "settings": "Settings",
-    "team": "Team",
+    "team": "Team details",
     "backToApp": "Back to the app"
   },
   "shell": {
@@ -1553,7 +1553,7 @@
     "noTeam": "No team"
   },
   "team": {
-    "title": "Team",
+    "title": "Team details",
     "description": "The team this app is open in. Clients, projects and people belong to it.",
     "saved": "Team saved.",
     "name": {

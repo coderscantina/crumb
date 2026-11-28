@@ -202,7 +202,7 @@ const creatingClient = computed({
                 v-for="project in scope.recentProjects.value"
                 :key="project.id"
                 :value="`recent:${project.id}`"
-                class="gap-3"
+                class="gap-3 max-sm:min-h-10"
                 @select="go(() => scope.selectProject(project.id))"
               >
                 <Icon
@@ -227,7 +227,7 @@ const creatingClient = computed({
                 v-for="team in teams"
                 :key="team.id"
                 :value="`team:${team.id}`"
-                class="gap-3"
+                class="gap-3 max-sm:min-h-10"
                 @select="go(() => scope.selectTeam(team.id))"
               >
                 <span
@@ -267,7 +267,7 @@ const creatingClient = computed({
                 <CommandItem
                   v-if="client.matched"
                   :value="`client:${client.id}`"
-                  class="gap-3"
+                  class="gap-3 max-sm:min-h-10"
                   @select="go(() => scope.selectClient(client.id))"
                 >
                   <Icon
@@ -304,7 +304,7 @@ const creatingClient = computed({
                   v-for="project in client.projects"
                   :key="project.id"
                   :value="`project:${project.id}`"
-                  class="gap-3 pl-9"
+                  class="gap-3 pl-9 max-sm:min-h-10"
                   @select="go(() => scope.selectProject(project.id))"
                 >
                   <span class="min-w-0 flex-1 truncate">{{ project.name }}</span>
@@ -332,12 +332,12 @@ const creatingClient = computed({
 
             <CommandGroup
               v-if="!searching && (scope.canCreateProject.value || scope.canCreateClient.value)"
-              class="border-t border-border"
+              class="sticky bottom-0 border-t border-border bg-popover"
             >
               <CommandItem
                 v-if="scope.canCreateProject.value && scope.clients.value.length > 0"
                 value="create:project"
-                class="gap-3"
+                class="gap-3 max-sm:min-h-10"
                 @select="create('project')"
               >
                 <Icon
@@ -350,7 +350,7 @@ const creatingClient = computed({
               <CommandItem
                 v-if="scope.canCreateClient.value"
                 value="create:client"
-                class="gap-3"
+                class="gap-3 max-sm:min-h-10"
                 @select="create('client')"
               >
                 <Icon

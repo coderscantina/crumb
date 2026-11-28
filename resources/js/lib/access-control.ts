@@ -60,7 +60,7 @@ export const navigationIcons: Record<string, string> = {
   consent: 'lucide:file-check-2',
   scan: 'lucide:scan-search',
   settings: 'lucide:settings',
-  team: 'lucide:users-round',
+  team: 'lucide:briefcase-business',
 }
 
 export const navigationIcon = (icon: string): string => navigationIcons[icon] ?? icon
