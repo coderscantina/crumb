@@ -64,11 +64,11 @@ crumb takes the opposite position on each of these:
 | Shared PHP host | PHP 8.5, MySQL or MariaDB, one cron line, SSH for setup | [Install on shared PHP hosting](docs/install-shared-host.md) |
 | Docker | One server with Docker Compose | [Install with Docker](docs/install-docker.md) |
 
-On a laptop stand-in for a shared host (Apache, PHP-FPM and MySQL), the consent endpoint answers at a p95 of 7 ms at 50 choices per second. The control plane is a Laravel 13 and Vue 3 app. The banner runtime will also be published to npm as `@crumb-consent/runtime`.
+On a laptop stand-in for a shared host (Apache, PHP-FPM and MySQL), the consent endpoint answers at a p95 of 7 ms at 50 choices per second. The control plane is a Laravel 13 and Vue 3 app. The banner runtime is built and served by each installation; it is not on npm.
 
 ## Not done yet
 
-- No release: no version tag, no Docker image or npm package published, no pre-built archive for shared hosts ([open decision](docs/decisions/0014-shared-host-package.md)).
+- No release yet: no version tag, no Docker image, and the pre-built zip for shared hosts ([0014](docs/decisions/0014-shared-host-package.md)) is being built.
 - The free hosted instance is being prepared and is not live.
 - Legal review of the German and English texts, and a person's check of the 22 translations.
 - Tested in Chromium only. Firefox and Safari, a real shared host such as all-inkl, a screen reader walkthrough and IAB's CMP Validator have not been tried.

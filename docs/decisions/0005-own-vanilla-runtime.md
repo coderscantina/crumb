@@ -14,7 +14,7 @@ The runtime is the part that decides speed, UX and compliance. Existing librarie
 
 ## Choice
 
-A runtime written from scratch in `packages/runtime`, no framework, published as `@crumb-consent/runtime`. The banner UI is a separate chunk loaded only without stored consent.
+A runtime written from scratch in `packages/runtime`, no framework. The banner UI is a separate chunk loaded only without stored consent.
 
 ## Rejected alternatives
 
@@ -29,3 +29,7 @@ A runtime written from scratch in `packages/runtime`, no framework, published as
 ## Affected contracts
 
 [Consent model](../contracts/consent-model.md)
+
+## Amendment, 2026-11-28
+
+Not published to npm: each installation builds and serves the runtime ([0017](0017-no-npm-runtime.md)).

@@ -2,7 +2,7 @@
 
 ## Outcome
 
-The first CalVer release is cut: app, Docker image, shared-host package if adopted, and `@crumb-consent/runtime` on npm, with every target measured.
+The first CalVer release is cut: app, Docker image and the shared-host zip with its web installer, with every target measured. The runtime is not published to npm ([0017](../decisions/0017-no-npm-runtime.md)).
 
 ## Dependencies and ownership
 
@@ -14,7 +14,7 @@ Requires 02 to 09. Platform owns the release workflow; every role signs off its 
 2. Measure every target in the [technical briefing](../technical-briefing.md#targets) and record the numbers.
 3. Security pass over tenant isolation, the consent endpoint, custom CSS and the scanner webhook.
 4. Install guides for Docker and shared hosting, README updated from plans to facts.
-5. Release with `bin/release`, npm publish, GitHub release notes.
+5. Release with `bin/release` and GitHub release notes.
 
 ## Acceptance criteria
 

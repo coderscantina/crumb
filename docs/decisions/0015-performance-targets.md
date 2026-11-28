@@ -1,6 +1,6 @@
 # 0015: Performance targets beyond the loader budget
 
-Status: Proposed
+Status: Adopted by Mike on 2026-11-28
 
 ## Problem
 
@@ -12,7 +12,7 @@ Mike agreed the 6 KB loader budget, TCF lazy loading and WCAG 2.2 AA. The other 
 
 ## Choice
 
-Recommended: banner UI chunk under 10 KB gzipped, returning visitors one request of about 2 KB, CLS 0 from the banner, no runtime task over 50 ms on 4x CPU throttling, consent endpoint p95 under 100 ms on the shared-host reference.
+Tightened by Mike on adoption: loader under 4 KB gzipped (was 6 KB), banner UI chunk under 5 KB, TCF module under 5 KB, returning visitors one request of about 2 KB, CLS 0 from the banner, no runtime task over 50 ms on 4x CPU throttling, consent endpoint p95 under 100 ms on the shared-host reference.
 
 ## Rejected alternatives
 
@@ -20,7 +20,7 @@ Recommended: banner UI chunk under 10 KB gzipped, returning visitors one request
 
 ## Consequences
 
-- Milestone 03 adds the size and long-task checks to the gate; milestone 05 adds the endpoint load test.
+- The runtime budget check fails the build on every target it measures, not only the loader. Milestone 05's load test covers the endpoint.
 
 ## Affected contracts
 

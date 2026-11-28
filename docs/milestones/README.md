@@ -34,19 +34,9 @@ Work runs in waves. A wave starts once every milestone of the previous wave is m
 
 Waiting for Mike.
 
-- Shared-host distribution: ship a pre-built archive with a web installer. Recommended. [0014](../decisions/0014-shared-host-package.md)
-- Performance targets beyond the 6 KB loader. Recommended as listed. [0015](../decisions/0015-performance-targets.md)
-- Hosted fair-use limits. Recommended: 25 projects per team, 1 million retained records per team. [0013](../decisions/0013-hosted-signup-and-dpa.md)
-- Legal review of the DE and EN texts and the DPA: who reviews and the budget. Recommended: one Austrian or German data protection lawyer for all three, before milestone 08 closes. [0009](../decisions/0009-locales-and-review.md)
-- GPC in an opt-out region counts as reject all: stored, sent as a beacon, no banner shown, so every GPC visitor creates a consent record. Recommended: keep it, the record proves the signal was honoured. Milestone 03 built it this way.
-- The default banner look. Milestone 03 built "Ink"; "Outline" and "Accent" wait for a rating on the [variants page](https://claude.ai/artifact/8NfLASyBFniH5M5vdHZfAd). Recommended: Ink. Nothing goes into the design doc until rated.
-- Who creates further teams on the hosted instance. Milestone 02 lets only the first account create a team; everyone else joins by invite. Recommended: an accepted invite or waitlist approval creates a team, per [0013](../decisions/0013-hosted-signup-and-dpa.md).
-- Consent records when a project or team is deleted. Milestone 05 deletes them with it, so the proof is gone before retention ends. Recommended: keep them until their retention runs out.
-- A per-network rate limit on the consent endpoint. The project key is public, so fake beacons can use up a project's 1,200 per minute and real choices in that minute are lost. A limit per /24 or /48 means holding that network in the cache for a minute. Recommended: add it.
-- The retention range. Milestone 05 allows 1 to 120 months, default 36. Recommended: keep it.
-- Who sees consent records. Every role can, including client people for their own client's projects; records hold the visitor's truncated network. Recommended: keep it, clients need the proof.
-- TCF consent semantics, built by milestone 07 as recommended: reject all also objects to every legitimate interest; GDPR applies to all traffic of a TCF project, opt-out regions included; choices without the TCF switches (the API, a GPC reject) give every TCF choice only when every category was accepted; categories still decide what runs, so no limited ads before a choice. Recommended: keep all four.
-- Domain for crumb. `crumb.dev` is parked for sale; `crumbconsent.eu` and `getcrumb.eu` need a proper availability check. Recommended: check and buy a `.eu` before milestone 09. No record.
+- The default banner look. Milestone 03 built "Ink"; "Outline" and "Accent" wait for Mike's rating on the [variants page](https://claude.ai/artifact/8NfLASyBFniH5M5vdHZfAd). The winner goes into the design doc. The first release waits for it.
+
+Settled on 2026-11-28: shared-host zip with web installer ([0014](../decisions/0014-shared-host-package.md)); tightened targets ([0015](../decisions/0015-performance-targets.md)); texts ship labelled unreviewed ([0009](../decisions/0009-locales-and-review.md) amendment); no fair-use limits, invites create teams, Mike's own DPA ([0013](../decisions/0013-hosted-signup-and-dpa.md) amendment); GPC as reject all ([0006](../decisions/0006-consent-modes-and-geo.md) amendment); strict TCF semantics ([0007](../decisions/0007-tcf-in-v1.md) amendment); records outlive deletion, per-network rate limit, retention and visibility as built ([0016](../decisions/0016-consent-record-lifecycle.md)); no npm ([0017](../decisions/0017-no-npm-runtime.md)); hosted at `consent.coderscantina.com` ([0018](../decisions/0018-hosted-domain.md)).
 
 ## Known gaps
 

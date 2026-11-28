@@ -1,6 +1,6 @@
 # 0014: Ship a pre-built archive for shared hosting
 
-Status: Proposed
+Status: Adopted by Mike on 2026-11-28
 
 ## Problem
 
@@ -13,7 +13,7 @@ Self-hosters on shared PHP hosts often have no shell, Composer or bun. The relea
 
 ## Choice
 
-Recommended: each release also publishes a zip with `vendor/` and built assets included, a web installer that writes `.env` and runs migrations, and a documented cron line. Upgrades replace the code and run migrations on the next admin login.
+Each release also publishes a zip with `vendor/` and built assets included, a web installer that writes `.env` and runs migrations, and a documented cron line. Upgrades replace the code and run migrations on the next admin login.
 
 ## Rejected alternatives
 
