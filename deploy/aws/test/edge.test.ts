@@ -105,6 +105,10 @@ test('a region the viewer sends, or a malformed country, never reaches the cache
   expect(
     region({ 'cloudfront-viewer-country': 'US', 'cloudfront-viewer-country-region': 'CA";x' })
   ).toBe('US')
+  // US-<state> is two letters, the only shape a consent beacon accepts.
+  expect(
+    region({ 'cloudfront-viewer-country': 'US', 'cloudfront-viewer-country-region': '123' })
+  ).toBe('US')
 })
 
 test("the pointer comes back with the region in front and the project file's own headers", async () => {
@@ -147,6 +151,9 @@ test('without a region, or with one that is not a region, the pointer is the pro
   expect(
     (await origin.invoke('/p_abc123def456.js', { 'x-crumb-region': 'AT";alert(1);//' })).body
   ).toBe(project.body)
+  expect((await origin.invoke('/p_abc123def456.js', { 'x-crumb-region': 'DE-BY' })).body).toBe(
+    project.body
+  )
 })
 
 test('only pointers are read; a missing one is a short-lived 404 and other failures surface', async () => {
