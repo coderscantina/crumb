@@ -139,7 +139,7 @@ What it hands back:
 | `snapshot`                          | the state as a flat bag, which is what a saved view stores       |
 | `apply(snapshot)`                   | put a saved view back                                            |
 
-`TableFilter` is the input: type to search, or pick a field and build a chip.
+`TableFilter` is the input: type to search, or pick a field and build a chip. Enter commits the term, which is right when every term is a request. A list that is filtered in the browser passes `instant` and narrows while typing (the projects and clients lists).
 Fields declare a type and get sensible operators for free.
 
 ```vue

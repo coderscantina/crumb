@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * The installer's one template. Colours are the admin's tokens
+ * The installer's one template. Colours and controls are the admin's tokens
  * (resources/js/assets/css/app.css), copied because the Vite build is not
  * read before the app is installed.
  *
@@ -44,6 +44,7 @@ $field = function (string $name, string $label, string $type = 'text', string $h
   --sidebar: oklch(93.2% 0.008 278.6);
   --surface: oklch(96.6% 0.004 278.6);
   --card: #fff;
+  --elevated: #fff;
   --fill: oklch(93.2% 0.008 278.6);
   --input-border: oklch(86.4% 0.012 279);
   --border: oklch(93.2% 0.008 278.6);
@@ -56,13 +57,13 @@ $field = function (string $name, string $label, string $type = 'text', string $h
   --ring: oklch(56.55% 0.143 246.33);
   --destructive-foreground: oklch(44.4% 0.177 26.899);
   --destructive-background: oklch(88.5% 0.062 18.334);
-  --success: oklch(62.7% 0.194 149.214);
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --sidebar: oklch(15.15% 0.004 285.34);
     --surface: oklch(17.89% 0.006 281);
     --card: oklch(17.89% 0.006 281);
+    --elevated: oklch(17.89% 0.006 281);
     --fill: oklch(20.63% 0.008 277.83);
     --input-border: oklch(34.38% 0.024 277.9);
     --border: oklch(23.38% 0.011 277.8);
@@ -85,7 +86,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .brand { display: flex; align-items: center; gap: 10px; color: var(--primary); font-size: 17px; font-weight: 600; }
 ol.steps { display: flex; gap: 4px; margin: 0; padding: 4px; list-style: none; background: var(--fill); border-radius: 10px; font-size: 13px; line-height: 20px; }
 ol.steps li { padding: 4px 10px; border-radius: 7px; color: var(--muted); }
-ol.steps li[aria-current] { background: var(--card); color: var(--primary); font-weight: 500; }
+ol.steps li[aria-current] { background: var(--elevated); color: var(--primary); font-weight: 500; box-shadow: 0 1px 2px rgb(0 0 0 / .12), inset 0 0 0 1px var(--border); }
 h1 { margin: 0 0 6px; color: var(--primary); font-size: 24px; line-height: 32px; font-weight: 600; }
 .lead { margin: 0 0 24px; }
 section { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
@@ -103,11 +104,12 @@ input:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 
 .has-error input { border-color: var(--destructive-foreground); }
 .hint { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 20px; }
 .error { margin: 4px 0 0; color: var(--destructive-foreground); font-size: 13px; line-height: 20px; }
-.choices { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-.choice { position: relative; }
+/* The admin's segmented control: a filled track, the chosen segment raised on it. */
+.choices { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; margin-bottom: 14px; border-radius: 10px; background: var(--fill); }
+.choice { position: relative; margin: 0; }
 .choice input { position: absolute; opacity: 0; }
-.choice span { display: block; padding: 7px 12px; border-radius: 10px; background: var(--fill); color: var(--foreground); font-size: 13px; line-height: 20px; cursor: pointer; border: 1px solid transparent; }
-.choice input:checked + span { background: var(--card); border-color: var(--accent); color: var(--primary); font-weight: 500; }
+.choice span { display: block; padding: 4px 10px; border-radius: 7px; color: var(--muted); font-size: 13px; line-height: 20px; font-weight: 400; cursor: pointer; }
+.choice input:checked + span { background: var(--elevated); color: var(--primary); font-weight: 500; box-shadow: 0 1px 2px rgb(0 0 0 / .12), inset 0 0 0 1px var(--border); }
 .choice input:focus-visible + span { outline: 2px solid var(--ring); outline-offset: 2px; }
 form:has(#db-sqlite:checked) .mysql { display: none; }
 form:has(#mail-sendmail:checked) .smtp, form:has(#mail-log:checked) .smtp { display: none; }
@@ -116,9 +118,12 @@ ul.checks li { display: grid; grid-template-columns: 20px 1fr; gap: 10px; paddin
 ul.checks li:first-child { border-top: 0; padding-top: 0; }
 ul.checks strong { color: var(--primary); font-weight: 500; }
 ul.checks p { margin: 2px 0 0; color: var(--muted); font-size: 13px; line-height: 20px; }
-.ok { color: var(--success); }
+.ok { color: var(--muted); }
 .bad { color: var(--destructive-foreground); }
-.alert { margin: 0 0 16px; padding: 12px 14px; border-radius: 10px; background: var(--destructive-background); color: var(--primary); font-size: 13px; line-height: 20px; overflow-wrap: anywhere; }
+.alert ul { margin: 6px 0 0; padding-left: 18px; }
+.alert a { color: inherit; }
+/* As the admin's alert: a tint of the tone with a hairline of it, flat. */
+.alert { margin: 0 0 16px; padding: 12px 14px; border: 1px solid color-mix(in oklch, var(--destructive-foreground) 40%, transparent); border-radius: 10px; background: color-mix(in oklch, var(--destructive-background) 10%, transparent); color: var(--destructive-foreground); font-size: 13px; line-height: 20px; overflow-wrap: anywhere; }
 .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 .button { display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-foreground); font: inherit; font-weight: 500; text-decoration: none; cursor: pointer; }
 .button:hover { background: var(--accent-hover); }
@@ -173,6 +178,17 @@ section p.body { color: var(--foreground); font-size: 15px; line-height: 24px; m
 <?php if ($page->view === 'configure') { ?>
     <p class="lead">crumb writes these settings into the file .env in its folder. You can change them there later.</p>
     <?php if ($error = $page->error('form')) { ?><p class="alert" role="alert"><?= $error ?></p><?php } ?>
+    <?php $fields = array_diff_key($page->errors, ['form' => true, 'db_connection' => true]);
+    if ($fields !== []) { ?>
+    <div class="alert" role="alert">
+        <strong>Nothing was installed. <?= count($fields) === 1 ? 'One field needs' : count($fields).' fields need' ?> another look:</strong>
+        <ul>
+            <?php foreach ($fields as $name => $message) { ?>
+            <li><a href="#<?= Page::e($name) ?>"><?= Page::e($message) ?></a></li>
+            <?php } ?>
+        </ul>
+    </div>
+    <?php } ?>
     <form method="post" action="?step=configure" novalidate>
         <input type="hidden" name="_token" value="<?= Page::e($page->token) ?>">
 

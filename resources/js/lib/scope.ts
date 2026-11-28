@@ -67,3 +67,50 @@ export function filterScopeTree(tree: ScopeClient[], term: string): ScopeMatch[]
     return projects.length > 0 ? [{ ...client, projects, matched: false }] : []
   })
 }
+
+/**
+ * The first clients of a tree, as many as fit in `rows` list rows (a client
+ * and each of its projects take one), and how many clients that leaves out.
+ * The selector and the palette draw this instead of every row a large team
+ * has: search reaches the rest, and a list of a thousand rows opens slowly.
+ */
+export function capScopeTree<T extends ScopeClient>(
+  tree: T[],
+  rows: number
+): { clients: T[]; hidden: number } {
+  const clients: T[] = []
+  let used = 0
+
+  for (const client of tree) {
+    const size = 1 + client.projects.length
+    // The first client always shows, however many projects it has.
+    if (clients.length > 0 && used + size > rows) break
+    clients.push(client)
+    used += size
+  }
+
+  return { clients, hidden: tree.length - clients.length }
+}
+
+/** The projects a search term finds by name, client or domain, the first `limit` of them. */
+export function findScopeProjects(
+  projects: ReadonlyArray<ScopeProject>,
+  term: string,
+  limit: number
+): ScopeProject[] {
+  const needle = normalize(term)
+  if (needle === '') return projects.slice(0, limit)
+
+  const found: ScopeProject[] = []
+  for (const project of projects) {
+    if (
+      normalize(project.name).includes(needle) ||
+      normalize(project.clientName).includes(needle) ||
+      project.domains.some((domain) => normalize(domain).includes(needle))
+    ) {
+      found.push(project)
+      if (found.length === limit) break
+    }
+  }
+  return found
+}

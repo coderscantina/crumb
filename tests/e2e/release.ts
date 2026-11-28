@@ -247,10 +247,10 @@ try {
     await watcher.close()
   }
 
-  await admin.getByLabel('Invite a person').click()
+  await admin.getByRole('button', { name: 'Open Fixture client' }).click()
   const inviteDialog = admin.getByRole('dialog')
   const invited = await logSize()
-  await inviteDialog.getByLabel('Email').fill(person.email)
+  await inviteDialog.getByLabel('Invite by email').fill(person.email)
   await inviteDialog.getByRole('button', { name: 'Send invite' }).click()
   await admin.getByText('Invite sent').waitFor()
   const invite = await mailedLink(invited, /\/invites\/[0-9A-Za-z]+\?token=[0-9A-Za-z]+/)

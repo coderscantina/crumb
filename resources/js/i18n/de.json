@@ -84,7 +84,13 @@
       "pointOne": "Live-Daten: Was sich am Server ändert, ändert sich im Browser.",
       "pointTwo": "Rollen und Rechte ab dem ersten Commit.",
       "pointThree": "Tastatur zuerst, hell und dunkel, auf jeder Bildschirmgröße.",
-      "footer": "Mit der Anmeldung stimmst du den Nutzungsbedingungen zu."
+      "footer": "Mit der Anmeldung stimmst du den Nutzungsbedingungen zu.",
+      "banner": {
+        "title": "Cookies auf dieser Site",
+        "text": "Wir nutzen Cookies für Statistik und eingebettete Medien. Du entscheidest, welche, und kannst das jederzeit ändern.",
+        "reject": "Alle ablehnen",
+        "accept": "Alle akzeptieren"
+      }
     },
     "fields": {
       "name": "Name",
@@ -523,7 +529,26 @@
         "expired": "abgelaufen"
       }
     },
-    "rowActions": "Aktionen"
+    "rowActions": "Aktionen",
+    "description": "Wer in diesem Team arbeitet, und was jede Person darf.",
+    "roles": {
+      "owner": {
+        "name": "Inhaber",
+        "hint": "Alles, auch der Name des Teams, die Rollen anderer und das Entfernen von Inhabern."
+      },
+      "admin": {
+        "name": "Admin",
+        "hint": "Lädt Personen ein und entfernt sie, verwaltet Kunden und Webhooks und legt fest, wie lange Nachweise aufbewahrt werden."
+      },
+      "member": {
+        "name": "Mitglied",
+        "hint": "Baut und veröffentlicht Banner für jeden Kunden. Sieht Kunden und Einwilligungsnachweise."
+      },
+      "client": {
+        "name": "Kunde",
+        "hint": "Eine Person eines Kunden. Sieht nur dessen Projekte, mit den Rechten des Kunden."
+      }
+    }
   },
   "mutations": {
     "notifications": {
@@ -562,10 +587,12 @@
         "error": "Das hat nicht geklappt: {error}"
       },
       "update": {
-        "error": "Das hat nicht geklappt: {error}"
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Kunde gespeichert."
       },
       "delete": {
-        "error": "Das hat nicht geklappt: {error}"
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Kunde entfernt."
       },
       "invite": {
         "error": "Das hat nicht geklappt: {error}",
@@ -596,7 +623,8 @@
         "success": "Texte gespeichert"
       },
       "publish": {
-        "error": "Das hat nicht geklappt: {error}"
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Erledigt"
       },
       "approve": {
         "error": "Das hat nicht geklappt: {error}",
@@ -1088,7 +1116,8 @@
     },
     "attempts": "{count} Versuch | {count} Versuche",
     "payload": "Inhalt",
-    "response": "Antwort"
+    "response": "Antwort",
+    "emptyHint": "Ein Endpunkt bekommt einen signierten POST, sobald sich ein Kunde, ein Projekt oder eine Person ändert. Mit Neuer Endpunkt fügst du einen hinzu."
   },
   "unsaved": {
     "title": "Änderungen verwerfen?",
@@ -1113,7 +1142,8 @@
       "rights": "Ihre Rechte",
       "people": "Personen",
       "projects": "Projekte",
-      "email": "E-Mail"
+      "email": "E-Mail",
+      "client": "Kunde"
     },
     "rights": {
       "read-only": "Nur lesen",
@@ -1124,6 +1154,32 @@
       "read-only": "Sie sehen ihre Projekte und was veröffentlicht ist.",
       "approve": "Nichts von ihnen geht live, bevor jemand von ihnen es freigibt.",
       "edit": "Sie ändern und veröffentlichen ihre Projekte selbst."
+    },
+    "emptyHint": "Ein Kunde ist, für wen ein Banner gedacht ist. Lege einen an und lade dann seine Leute ein, um die eigenen Projekte zu sehen, freizugeben oder zu bearbeiten.",
+    "listError": "Die Kunden konnten nicht geladen werden.",
+    "search": "Kunden und ihre Leute durchsuchen…",
+    "noMatch": "Kein Kunde passt zu dieser Suche.",
+    "open": "{client} öffnen",
+    "details": "Name und Rechte",
+    "invited": "{count} eingeladen",
+    "nobody": "Noch niemand",
+    "deleteHint": "Seine Leute verlieren den Zugang zu diesem Team. Ihre Konten bleiben bestehen.",
+    "deleteBlocked": "Ein Kunde mit Projekten kann nicht entfernt werden. Lösche oder verschiebe zuerst seine Projekte.",
+    "people": {
+      "title": "Personen",
+      "none": "Von diesem Kunden kann sich noch niemand anmelden.",
+      "inviteLabel": "Per E-Mail einladen",
+      "invited": "Eingeladen, Link läuft ab {when}",
+      "expired": "Einladung abgelaufen",
+      "remove": "{name} entfernen",
+      "resend": "Einladung an {email} erneut senden",
+      "revoke": "Einladung für {email} zurückziehen"
+    },
+    "projects": {
+      "none": "Noch keine Projekte.",
+      "count": "{count} Projekt | {count} Projekte",
+      "unit": "Projekt | Projekte",
+      "open": "Projekte öffnen"
     }
   },
   "projects": {
@@ -1188,7 +1244,9 @@
       "reject": "Ablehnen",
       "review": "Prüfen und veröffentlichen",
       "short": "Veröffentlichen",
-      "reviewRequest": "Anfrage prüfen"
+      "reviewRequest": "Anfrage prüfen",
+      "live": "Live auf den Sites",
+      "pending": "{name} hat am {when} eine Veröffentlichung angefragt. Sie geht live, sobald der Kunde freigibt."
     },
     "embed": {
       "hint": "Als Erstes im <head> jeder Seite, vor jedem Tag, das es steuert.",
@@ -1201,7 +1259,10 @@
         "found": "lädt das Banner",
         "missing": "Tag auf der Startseite nicht gefunden",
         "unreachable": "nicht erreichbar"
-      }
+      },
+      "title": "Einbinden",
+      "checkTitle": "Installation prüfen",
+      "noDomains": "Trage die Domains in den Einstellungen ein, um sie zu prüfen."
     },
     "history": {
       "title": "Verlauf",
@@ -1303,7 +1364,8 @@
       "loadedBySite": "Tag im Code der Website, markiert mit",
       "letCrumbLoad": "Von crumb laden lassen",
       "deleteManagedConfirm": "{service} entfernen? crumb lädt das Tag ab der nächsten Veröffentlichung nicht mehr, und das verwaltete Skript wird mit entfernt.",
-      "changeDetails": "Angaben ändern"
+      "changeDetails": "Angaben ändern",
+      "createDescription": "Wähle einen aus dem Katalog oder beschreibe deinen eigenen."
     },
     "texts": {
       "banner": "Banner",
@@ -1414,7 +1476,9 @@
       "previewWidth": "Bildschirm",
       "previewError": "Die Vorschau konnte nicht geladen werden.",
       "pickColor": "Farbe wählen",
-      "useDefault": "Standard verwenden"
+      "useDefault": "Standard verwenden",
+      "presetsHint": "Setzt Stil und Farbe der Knöpfe, hell und dunkel. Jedes Token lässt sich danach noch ändern.",
+      "reset": "Zurücksetzen"
     },
     "policy": {
       "default": "Wie das Banner fragt",
@@ -1458,7 +1522,9 @@
           "opt-out": "Das Banner ist ein Hinweis mit Einstellungen und Ablehnen. Global Privacy Control lehnt für den Besucher ab."
         },
         "preselectHint": "Welche Kategorien vor einer Auswahl laufen, legst du je Kategorie fest, unter"
-      }
+      },
+      "noRegions": "Keine Abweichungen: Der Standardmodus gilt überall.",
+      "region": "Region"
     },
     "settings": {
       "site": "Site",
@@ -1503,7 +1569,9 @@
       "loadError": "Die TCF-Einstellungen konnten nicht geladen werden",
       "countryPlaceholder": "Land wählen",
       "selectedCount": "{selected} von {total} gewählt",
-      "selectedOnly": "Nur gewählte"
+      "selectedOnly": "Nur gewählte",
+      "countryLabel": "Ländercode",
+      "removeVendor": "{vendor} entfernen"
     },
     "sections": {
       "overview": "Übersicht",
@@ -1570,7 +1638,15 @@
       "missing": "Diese Vorlage wird nicht mehr mitgeliefert. Das Tag wird nicht veröffentlicht.",
       "loadsAlways": "Lädt bei jedem Seitenaufruf, als notwendiger Dienst",
       "loadsAfter": "Lädt, sobald ein Besucher {category} akzeptiert",
-      "looksLike": "Sieht aus wie {example}"
+      "looksLike": "Sieht aus wie {example}",
+      "createDescription": "Wähle eine Vorlage und trage die IDs aus dem Konto beim Anbieter ein.",
+      "template": "Vorlage",
+      "pickTemplate": "Dienst wählen",
+      "example": "Zum Beispiel {example}",
+      "noParameters": "Bei dieser Vorlage gibt es nichts einzutragen.",
+      "runsWith": "Läuft mit dem Dienst {service}, in {category}, solange das Projekt ihn nicht woanders einordnet.",
+      "loadsWith": "Lädt mit {service} · {category}",
+      "none": "Noch keine verwalteten Skripte."
     },
     "changes": {
       "title": "Was sich für Besucher ändert",
@@ -1740,6 +1816,60 @@
       "conflict": "Jemand anderes hat {count} der Einstellungen geändert, die du bearbeitet hast. Speichern behält deine Fassung. | Jemand anderes hat {count} der Einstellungen geändert, die du bearbeitet hast. Speichern behält deine Fassung.",
       "takeTheirs": "Ihre übernehmen",
       "saveMine": "Meine speichern"
+    },
+    "list": {
+      "search": "Projekte, Domains und Kunden durchsuchen…",
+      "columns": {
+        "project": "Projekt",
+        "banner": "Banner",
+        "scan": "Letzter Scan",
+        "optIn": "Opt-in, 30 Tage",
+        "choices": "Entscheidungen"
+      },
+      "segments": {
+        "all": "Alle",
+        "attention": "Braucht Aufmerksamkeit",
+        "approval": "Wartet auf Freigabe",
+        "draft": "Nicht veröffentlicht"
+      },
+      "state": {
+        "live": "Live",
+        "approval": "Wartet auf Freigabe",
+        "changed": "Änderungen nicht live",
+        "draft": "Nicht veröffentlicht"
+      },
+      "version": "v{version}",
+      "noDomains": "Noch keine Domains",
+      "scan": {
+        "violations": "{count} Verstoß | {count} Verstöße",
+        "failed": "Fehlgeschlagen",
+        "missing": "Noch nie gescannt",
+        "stale": "Veraltet",
+        "clean": "Nichts gefunden",
+        "none": "Nicht gescannt",
+        "install": "Banner fehlt auf {count} Domain | Banner fehlt auf {count} Domains"
+      },
+      "select": "{project} auswählen",
+      "selectAll": "Alle Projekte auf dieser Seite auswählen",
+      "selected": "{count} ausgewählt",
+      "scanSelected": "Jetzt scannen",
+      "clearSelection": "Aufheben",
+      "scanQueued": "Scan für {count} Projekt gestartet. | Scans für {count} Projekte gestartet.",
+      "empty": {
+        "hint": "Ein Projekt ist ein Banner für einen Kunden, auf einer oder mehreren Domains. Mit Neues Projekt legst du eines an.",
+        "filtered": "Kein Projekt passt",
+        "filteredHint": "Nichts passt zu dieser Suche und diesen Filtern.",
+        "reset": "Alle Projekte zeigen"
+      },
+      "scanFilter": {
+        "violations": "Verstöße",
+        "failed": "Fehlgeschlagen",
+        "missing": "Noch nie gescannt",
+        "stale": "Veraltet",
+        "clean": "Nichts gefunden"
+      },
+      "optInShort": "Opt-in",
+      "unchecked": "{count} Sprache ungeprüft | {count} Sprachen ungeprüft"
     }
   },
   "translations": {
@@ -1973,7 +2103,8 @@
     "created": "verbunden {when}",
     "revokeTitle": "Worker widerrufen?",
     "revokeConfirm": "{name} holt ab sofort keine Scans mehr. Ein Scan, den er gerade ausführt, wird neu vergeben, sobald seine Reservierung abläuft.",
-    "revokeNamed": "{name} widerrufen"
+    "revokeNamed": "{name} widerrufen",
+    "emptyHint": "Scans warten, bis einer verbunden ist. Ein Worker ist eine GitHub Action, ein Container oder bun auf einem beliebigen Rechner."
   },
   "upgrade": {
     "title": "crumb aktualisieren",
@@ -1999,7 +2130,8 @@
     "nothing": "Noch keine Projekte.",
     "noMatch": "Nichts passt zu „{term}“.",
     "failed": "Kunden und Projekte konnten nicht geladen werden.",
-    "noTeam": "Kein Team"
+    "noTeam": "Kein Team",
+    "more": "{count} weiterer Kunde. Tippe, um ihn zu finden. | {count} weitere Kunden. Tippe, um einen zu finden."
   },
   "team": {
     "title": "Teamdetails",
@@ -2009,6 +2141,57 @@
       "title": "Name",
       "description": "Erscheint in der Teamauswahl und in Einladungen.",
       "label": "Teamname"
+    }
+  },
+  "onboarding": {
+    "title": "Bring dein erstes Banner live",
+    "description": "Fünf Schritte vom leeren Team zur ersten erfassten Entscheidung. Jeder hakt sich selbst ab.",
+    "progress": "{done} von {total} erledigt",
+    "done": "Erledigt",
+    "dismiss": "Anleitung ausblenden",
+    "steps": {
+      "client": {
+        "title": "Kunde hinzufügen",
+        "body": "Ein Kunde ist, für wen das Banner gedacht ist. Seine Leute können später eingeladen werden, um es zu sehen, freizugeben oder zu bearbeiten.",
+        "ask": "Bitte einen Inhaber oder Admin dieses Teams, den ersten Kunden anzulegen."
+      },
+      "project": {
+        "title": "Projekt anlegen",
+        "body": "Ein Projekt ist ein Banner auf einer oder mehreren Domains. Es startet überall mit Opt-in und den mitgelieferten Texten."
+      },
+      "publish": {
+        "title": "Banner veröffentlichen",
+        "body": "Trage den Link zur Datenschutzerklärung der Site ein, füge ihre Dienste hinzu und veröffentliche dann. Vorher erreicht nichts die Site.",
+        "action": "Projekt öffnen"
+      },
+      "snippet": {
+        "title": "Snippet in die Site einbauen",
+        "body": "Setze dieses Tag an den Anfang des <head>, vor die Skripte, die es steuert. Lass crumb danach suchen.",
+        "action": "Site prüfen"
+      },
+      "consent": {
+        "title": "Die erste Entscheidung sehen",
+        "body": "Öffne die Site und beantworte das Banner. Die Entscheidung wird hier innerhalb von fünf Minuten gezählt.",
+        "waiting": "Warte auf die erste Entscheidung"
+      }
+    },
+    "snippet": {
+      "copied": "Snippet kopiert.",
+      "missing": "Noch nicht gefunden auf {domains}.",
+      "checkFailed": "Die Site konnte nicht geprüft werden: {error}"
+    },
+    "client": {
+      "title": "Willkommen, {name}",
+      "intro": "{team} betreibt hier die Cookie-Banner von {client}.",
+      "rights": {
+        "read-only": "Du siehst jedes Banner, was live ist, die Scans und die Einwilligungsnachweise.",
+        "approve": "Nichts von euch geht live, bevor jemand von euch es freigibt. Was auf dich wartet, steht hier.",
+        "edit": "Du kannst eure Banner selbst ändern und veröffentlichen."
+      },
+      "dismiss": "Verstanden",
+      "waiting": "{count} Veröffentlichung wartet auf deine Freigabe | {count} Veröffentlichungen warten auf deine Freigabe",
+      "since": "angefragt {time}",
+      "review": "Prüfen"
     }
   }
 }

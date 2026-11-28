@@ -171,6 +171,66 @@ try {
   await page.waitForURL(`${app}/settings/users`)
   check(true, 'links from before the move (?tab=, /account, /users) still land')
 
+  // The projects list: search, sort and the segments live in the URL.
+  // The project's own link is the one in a row's first cell; a row may link
+  // to its scans and its texts too, once those answers have arrived.
+  const projectNames = () => page.locator('tbody tr td:first-child a').allTextContents()
+  await page.goto(`${app}/projects`)
+  await page.getByRole('link', { name: 'Filialfinder' }).waitFor()
+  await page.getByPlaceholder('Search projects, domains and clients…').fill('sonnleitner')
+  await page.waitForURL(/\/projects\?q=sonnleitner$/)
+  await page.getByRole('link', { name: 'Buchungsportal' }).waitFor({ state: 'detached' })
+  const found = await projectNames()
+  check(
+    found.join() === 'Filialfinder,Onlineshop',
+    `searching the list finds projects by their client, and the URL holds the term (${found.join()})`
+  )
+  await page.goto(`${app}/projects?sort=-name&status=draft`)
+  await page.getByRole('link', { name: 'Onlineshop' }).waitFor()
+  const sorted = await projectNames()
+  check(
+    sorted.length === 6 &&
+      sorted[0] === 'Onlineshop' &&
+      (await page.getByRole('tab', { name: /Not published/ }).getAttribute('aria-selected')) ===
+        'true',
+    'a linked list opens sorted and on its segment'
+  )
+  await page.getByRole('checkbox', { name: 'Select Onlineshop' }).check()
+  await page.getByRole('checkbox', { name: 'Select Filialfinder' }).check()
+  await page.getByRole('button', { name: 'Scan now' }).click()
+  await page.getByText('Scans started for 2 projects.').waitFor()
+  check(
+    (await page.getByRole('checkbox', { checked: true }).count()) === 0,
+    'ticked projects are scanned together, and the selection clears'
+  )
+
+  // A client opens as a panel, by its URL too, and its people are invited there.
+  await page.goto(`${app}/clients`)
+  await page.getByRole('button', { name: 'Open Alpenrad Verleih' }).click()
+  await page.waitForURL(/\/clients\?open=[0-9a-z]{26}$/i)
+  const panel = page.getByRole('dialog')
+  await panel.getByLabel('Invite by email').fill('verleih@alpenrad.example')
+  await panel.getByRole('button', { name: 'Send invite' }).click()
+  await panel.getByText('verleih@alpenrad.example').waitFor()
+  await page.reload()
+  await page.getByRole('dialog').getByText('Invited, link expires').waitFor()
+  await page.keyboard.press('Escape')
+  await page.waitForURL(`${app}/clients`)
+  check(
+    (await page.getByRole('row').filter({ hasText: 'Alpenrad Verleih' }).textContent())?.includes(
+      '1 invited'
+    ) === true,
+    "a client's panel survives a reload, invites a person and the list says so"
+  )
+  await page.goto(`${app}/settings/users`)
+  await page
+    .getByRole('row')
+    .filter({ hasText: 'verleih@alpenrad.example' })
+    .getByRole('link', { name: 'Alpenrad Verleih' })
+    .click()
+  await page.waitForURL(/\/clients\?open=[0-9a-z]{26}$/i)
+  check(true, 'the users list names the client of an invited person and leads back to it')
+
   // A client in the selector narrows the projects list, in the URL.
   await page.goto(`${app}/projects`)
   await selector.click()

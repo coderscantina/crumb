@@ -77,7 +77,6 @@ const submit = async () => {
     <Alert
       v-if="verified && !showTotp"
       color="success"
-      variant="modern"
       icon="lucide:mail-check"
     >
       {{ t('auth.login.verified') }}

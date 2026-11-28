@@ -27,8 +27,10 @@ the edges under a sticky top bar.
   (72rem) and centre in the canvas. A `data-bleed` page takes the full width.
 - **Page title row.** The first row of the canvas: the page title, a bullet and
   its description, and the page's actions at the right end, with a hairline
-  below. The shell renders it from `usePageMeta`, so a page never renders its
-  own `<h1>`.
+  below. From `sm` up it is one row: the description truncates before it would
+  wrap, so keep it to one short sentence. The shell renders it from
+  `usePageMeta`, so a page never renders its own `<h1>`, and a settings page
+  passes its description there like any other.
 
 `docs/kit/design-tokens.md` has the tones, fills and geometry the layout is drawn
 with.
@@ -56,6 +58,11 @@ to go, Escape to close. It lists recent projects (this browser, per team),
 the person's teams, every client with its projects, and "New project" and
 "Add client" where the person may create. A client's person gets their own
 client and its projects, because that is all `projects.list` answers them.
+
+It draws at most 60 rows of clients and projects (`capScopeTree` in
+`lib/scope.ts`) and says how many clients that leaves out; typing reaches all
+of them. With 400 clients and 1,200 projects, drawing every row took 841 ms to
+open and the capped list 113 ms (one run each, Chromium on an M1 Pro).
 
 The URL holds the selection, so the selector only navigates: a project is
 `/projects/:id/...`, a client is `/projects?client=<id>`. The team is the one
@@ -259,9 +266,10 @@ help is generated rather than maintained.
 Shortcuts do not fire while focus is in a text field or inside a dialog unless
 you pass `allowInInput` / `allowInOverlay`.
 
-The command palette lists the open project's sections, every project the
-person may open (by name, client or domain), the team's pages, the settings
-pages and the commands, "New project" and "Add client" included.
+The command palette lists the open project's sections, the projects (the five
+opened last, then up to 20 that the term finds by name, client or domain, in
+`components/CommandPaletteProjects.vue`), the team's pages, the settings pages
+and the commands, "New project" and "Add client" included.
 
 The shell binds `mod+b` (sidebar), `mod+k` (palette), `?` (help) and `/`
 (page search). `/` focuses the first `[data-shortcut-search]` or
@@ -328,7 +336,9 @@ instead. It disappears once the app runs standalone. See
 
 `layouts/UnauthenticatedLayout.vue` is a two-column split: a brand panel that
 disappears below `lg`, and the form. All the brand-panel copy lives under
-`auth.marketing.*` in `i18n/en.json`, so rewriting it is a message edit.
+`auth.marketing.*` in `i18n/en.json`, so rewriting it is a message edit. A
+route with `meta.wide` (the DPA step) gets a column wide enough to read a text
+in.
 
 Each page is `components/app/AuthPanel.vue` plus a form. The panel takes a
 title, an optional description and a `footer` slot for the cross-link.

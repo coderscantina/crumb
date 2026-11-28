@@ -12,13 +12,11 @@ import { useI18n } from '~/plugins/i18n'
  */
 const { t } = useI18n()
 
-usePageMeta(() => ({
-  title: t('account.data.title'),
-}))
+usePageMeta(() => ({ title: t('account.data.title'), description: t('account.data.description') }))
 </script>
 
 <template>
-  <SettingsPage :description="t('account.data.description')">
+  <SettingsPage>
     <ExportSection />
     <CloseAccountSection />
   </SettingsPage>

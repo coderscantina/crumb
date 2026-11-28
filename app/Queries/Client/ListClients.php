@@ -14,8 +14,8 @@ use Kit\Reactive\Query;
 use Spatie\LaravelData\Data;
 
 /**
- * The agency's clients by name, with their rights, project count and the
- * people who can sign in for them.
+ * The agency's clients by name, with their rights, project count, the
+ * people who can sign in for them and the invitations still open.
  *
  * @extends Query<NoArgs>
  */
@@ -38,7 +38,7 @@ final class ListClients extends Query
     public function handle(Data $args): mixed
     {
         return ClientData::collect(
-            Client::query()->withCount('projects')->with('memberships.user')->orderBy('name')->orderBy('id')->get(),
+            Client::query()->withCount('projects')->with(['memberships.user', 'openInvites'])->orderBy('name')->orderBy('id')->get(),
         );
     }
 }

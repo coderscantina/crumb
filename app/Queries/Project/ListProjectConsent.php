@@ -18,9 +18,10 @@ use Kit\Reactive\Query;
 use Spatie\LaravelData\Data;
 
 /**
- * The ten projects with the most consent records in the last days, with
- * what visitors chose, the period before and the records over time: every
- * client's projects, or one client's. Read from the daily statistics.
+ * The projects with the most consent records in the last days, with what
+ * visitors chose, the period before and the records over time: every
+ * client's projects, or one client's. The ten largest for the dashboard,
+ * all of them for the projects list. Read from the daily statistics.
  *
  * @extends Query<ProjectConsentArgs>
  */
@@ -77,7 +78,7 @@ final class ListProjectConsent extends Query
                 sum(case when day < ? then rejected else 0 end) as previous_rejected', array_fill(0, 5, $since))
             ->orderByDesc('records')
             ->orderBy('project_id')
-            ->limit(self::LIMIT)
+            ->when(! $args->all, fn ($query) => $query->limit(self::LIMIT))
             ->get();
 
         $steps = min($args->days, self::STEPS);

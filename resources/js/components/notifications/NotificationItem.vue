@@ -4,7 +4,12 @@ import { computed } from 'vue'
 import Icon from '~/components/Icon.vue'
 import { Button } from '~/components/ui/button'
 import { useFormat } from '~/composables/useFormat'
-import { messageKeyFor, notificationChannelIcons, presentationFor } from '~/lib/notifications'
+import {
+  messageKeyFor,
+  notificationChannelIcons,
+  notificationRoute,
+  presentationFor,
+} from '~/lib/notifications'
 import { useI18n } from '~/plugins/i18n'
 
 /**
@@ -36,6 +41,7 @@ const { t, te } = useI18n()
 const format = useFormat()
 
 const presentation = computed(() => presentationFor(props.notification.type))
+const to = computed(() => notificationRoute(props.notification))
 const messageKey = computed(() => `notifications.types.${messageKeyFor(props.notification.type)}`)
 
 const title = computed(() => {
@@ -61,8 +67,8 @@ const delivered = computed(() =>
 
 <template>
   <component
-    :is="presentation.to ? 'RouterLink' : 'div'"
-    :to="presentation.to"
+    :is="to ? 'RouterLink' : 'div'"
+    :to="to"
     class="group relative flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left transition-colors duration-200 ease-butter hover:bg-secondary/70"
     :class="unseen ? 'bg-secondary/40' : ''"
     @click="emit('open', notification)"

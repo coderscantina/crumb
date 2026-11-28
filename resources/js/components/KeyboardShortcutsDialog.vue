@@ -70,7 +70,7 @@ useShortcut({
                 <kbd
                   v-for="token in item.tokens"
                   :key="token"
-                  class="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-xs"
+                  class="grid h-6 min-w-6 place-items-center rounded-md bg-fill-strong px-1.5 font-sans text-xs font-medium text-primary"
                 >
                   {{ token }}
                 </kbd>

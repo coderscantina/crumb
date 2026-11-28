@@ -10,7 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '~/components/ui/popover
 import { Skeleton } from '~/components/ui/skeleton'
 import { useAuth } from '~/composables/useAuth'
 import { useScope } from '~/composables/useScope'
-import { filterScopeTree } from '~/lib/scope'
+import { capScopeTree, filterScopeTree } from '~/lib/scope'
 import { useI18n } from '~/plugins/i18n'
 
 /**
@@ -31,7 +31,11 @@ watch(open, (value) => {
 })
 
 const searching = computed(() => term.value.trim() !== '')
-const clients = computed(() => filterScopeTree(scope.clients.value, term.value))
+/** Rows of clients and projects drawn at once. Search reaches the rest. */
+const ROWS = 60
+const matching = computed(() => filterScopeTree(scope.clients.value, term.value))
+const capped = computed(() => capScopeTree(matching.value, ROWS))
+const clients = computed(() => capped.value.clients)
 const teams = computed(() => {
   const needle = term.value.trim().toLocaleLowerCase()
   return scope.teams.value.filter((team) => team.name.toLocaleLowerCase().includes(needle))
@@ -328,6 +332,13 @@ const creatingClient = computed({
               class="px-4 py-5 text-center text-sm text-muted"
             >
               {{ scope.canCreateClient.value ? t('scope.noClients') : t('scope.nothing') }}
+            </p>
+
+            <p
+              v-if="capped.hidden > 0"
+              class="px-3 pt-1 pb-3 text-sm text-muted"
+            >
+              {{ t('scope.more', { count: capped.hidden }) }}
             </p>
 
             <CommandGroup

@@ -43,6 +43,11 @@ const props = defineProps<{
   fields: FilterField[]
   /** Placeholder for the resting state, before a field is picked. */
   placeholder?: string
+  /**
+   * Narrows while typing, for a list that is filtered in the browser. Without
+   * it Enter commits the term, which is right when every term is a request.
+   */
+  instant?: boolean
 }>()
 
 const filters = defineModel<Record<string, string>>({ required: true })
@@ -162,12 +167,22 @@ const focusInput = () => {
 }
 
 const resetPending = () => {
+  // An instant term is what the list shows, so it stays in the field when
+  // attention leaves; a half-built chip does not.
+  const keepsTerm = props.instant && stage.value === 'field' && !editing.value
+
   pendingField.value = null
   pendingOperator.value = null
   editing.value = null
   stage.value = 'field'
-  input.value = ''
+  if (!keepsTerm) input.value = ''
   highlighted.value = 0
+}
+
+/** While typing at rest, an instant filter's text is the term. */
+const onInput = () => {
+  open.value = true
+  if (props.instant && stage.value === 'field' && !editing.value) search.value = input.value.trim()
 }
 
 const commit = (filter: ActiveFilter) => {
@@ -195,6 +210,8 @@ const removeFilter = (field: string) => {
 }
 
 const chooseField = (field: FilterField) => {
+  // What was typed named the field, so it is not a term any more.
+  if (props.instant) search.value = ''
   pendingField.value = field
   pendingOperator.value = null
   input.value = ''
@@ -365,9 +382,11 @@ const onKeydown = (event: KeyboardEvent) => {
     event.preventDefault()
 
     if (stage.value !== 'field' || editing.value) resetPending()
-    else if (open.value) open.value = false
-    else if (input.value !== '') input.value = ''
-    else clearAll()
+    else if (open.value && items.value.length > 0) open.value = false
+    else if (input.value !== '') {
+      input.value = ''
+      if (props.instant) search.value = ''
+    } else clearAll()
 
     return
   }
@@ -388,7 +407,11 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onClickOutside))
 // The term can be cleared from outside (a reset, a saved view); the input
 // mirrors it only while it is not busy building a chip.
 watch(search, (value) => {
-  if (stage.value === 'field' && !editing.value) input.value = value
+  // Not while the field already says it: an instant term is trimmed, and
+  // writing it back would eat the space being typed.
+  if (stage.value === 'field' && !editing.value && input.value.trim() !== value) {
+    input.value = value
+  }
 })
 
 const hasAnything = computed(
@@ -490,7 +513,7 @@ watch(isDateStage, (active) => {
           open && items.length > 0 ? `${listboxId}-item-${highlighted}` : undefined
         "
         @focus="open = true"
-        @input="open = true"
+        @input="onInput"
         @keydown="onKeydown"
       />
 
@@ -508,8 +531,9 @@ watch(isDateStage, (active) => {
       </button>
     </div>
 
+    <!-- An instant filter with no field to offer is a search field: no list. -->
     <div
-      v-if="open"
+      v-if="open && !(instant && stage === 'field' && items.length === 0)"
       :id="listboxId"
       ref="listEl"
       role="listbox"

@@ -35,6 +35,6 @@ final class CreateClient extends Mutation
     {
         $client = Client::query()->create(['name' => $args->name, 'rights' => $args->rights]);
 
-        return ClientData::fromModel($client->loadCount('projects')->load('memberships.user'));
+        return ClientData::fromModel($client->loadCount('projects')->load(['memberships.user', 'openInvites']));
     }
 }

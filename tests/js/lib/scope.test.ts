@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildScopeTree, filterScopeTree, type ScopeProject } from '~/lib/scope'
+import {
+  buildScopeTree,
+  capScopeTree,
+  filterScopeTree,
+  findScopeProjects,
+  type ScopeProject,
+} from '~/lib/scope'
 
 const project = (id: string, name: string, clientId: string, domain: string): ScopeProject => ({
   id,
@@ -59,5 +65,30 @@ describe('filterScopeTree', () => {
     expect(filterScopeTree(tree, '  ')).toMatchObject(tree)
     expect(filterScopeTree(tree, '  ').every((client) => client.matched)).toBe(true)
     expect(filterScopeTree(tree, 'nope')).toEqual([])
+  })
+})
+
+describe('capScopeTree', () => {
+  const tree = buildScopeTree([{ id: 'e', name: 'Empty' }], projects)
+
+  it('draws the clients that fit in the rows and counts the rest', () => {
+    // Bakery takes three rows (itself and two projects), Empty one, Zoo two.
+    expect(capScopeTree(tree, 4)).toMatchObject({
+      clients: [{ name: 'Bakery' }, { name: 'Empty' }],
+      hidden: 1,
+    })
+    expect(capScopeTree(tree, 60).hidden).toBe(0)
+  })
+
+  it('always draws the first client, however large', () => {
+    expect(capScopeTree(tree, 1)).toMatchObject({ clients: [{ name: 'Bakery' }], hidden: 2 })
+  })
+})
+
+describe('findScopeProjects', () => {
+  it('finds by name, client or domain and stops at the limit', () => {
+    expect(findScopeProjects(projects, 'zoo', 5).map((entry) => entry.name)).toEqual(['Tickets'])
+    expect(findScopeProjects(projects, 'BAKERY', 1).map((entry) => entry.name)).toEqual(['Shop'])
+    expect(findScopeProjects(projects, '', 2)).toHaveLength(2)
   })
 })

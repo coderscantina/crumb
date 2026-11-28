@@ -341,45 +341,28 @@ html[dir='rtl'],
   }
 }
 
-/* Toast Type Variants - Using Tailwind semantic colors */
-[data-rich-colors='true'][data-sonner-toast][data-type='success'] {
-  @apply border-success bg-success-background text-success-foreground;
-  @apply dark:border-success dark:bg-success-background dark:text-success-foreground;
+/* Toast types. A toast is a receipt on the popover rung, so its type is the
+   colour of its icon and nothing else. Only an error carries a tint (8% of
+   the tone, a hairline at 30%), because it is the one that has to be read. */
+[data-rich-colors='true'][data-sonner-toast][data-type='success'] [data-icon] {
+  @apply text-success;
 }
 
-[data-rich-colors='true'][data-sonner-toast][data-type='success'] [data-close-button] {
-  @apply border-success bg-success-background text-success-foreground;
-  @apply dark:border-success dark:bg-success-background dark:text-success-foreground;
+[data-rich-colors='true'][data-sonner-toast][data-type='info'] [data-icon] {
+  @apply text-info;
 }
 
-[data-rich-colors='true'][data-sonner-toast][data-type='info'] {
-  @apply border-info bg-info-background text-info-foreground;
-  @apply dark:border-info dark:bg-info-background dark:text-info-foreground;
-}
-
-[data-rich-colors='true'][data-sonner-toast][data-type='info'] [data-close-button] {
-  @apply border-info bg-info-background text-info-foreground;
-  @apply dark:border-info dark:bg-info-background dark:text-info-foreground;
-}
-
-[data-rich-colors='true'][data-sonner-toast][data-type='warning'] {
-  @apply border-warning bg-warning-background text-warning-foreground;
-  @apply dark:border-warning dark:bg-warning-background dark:text-warning-foreground;
-}
-
-[data-rich-colors='true'][data-sonner-toast][data-type='warning'] [data-close-button] {
-  @apply border-warning bg-warning-background text-warning-foreground;
-  @apply dark:border-warning dark:bg-warning-background dark:text-warning-foreground;
+[data-rich-colors='true'][data-sonner-toast][data-type='warning'] [data-icon] {
+  @apply text-warning;
 }
 
 [data-rich-colors='true'][data-sonner-toast][data-type='error'] {
-  @apply border-destructive bg-destructive-background text-destructive-foreground;
-  @apply dark:border-destructive dark:bg-destructive-background dark:text-destructive-foreground;
+  border-color: color-mix(in oklch, var(--color-destructive) 30%, var(--color-popover-border));
+  background: color-mix(in oklch, var(--color-destructive) 8%, var(--color-popover));
 }
 
-[data-rich-colors='true'][data-sonner-toast][data-type='error'] [data-close-button] {
-  @apply border-destructive bg-destructive-background text-destructive-foreground;
-  @apply dark:border-destructive dark:bg-destructive-background dark:text-destructive-foreground;
+[data-rich-colors='true'][data-sonner-toast][data-type='error'] [data-icon] {
+  @apply text-destructive;
 }
 
 /* Inverted Toast Styles */

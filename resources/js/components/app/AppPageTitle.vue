@@ -15,10 +15,14 @@ const { title, description } = useCurrentPageMeta()
     v-if="title"
     class="border-b border-border px-shell-gutter-x"
   >
+    <!-- One line from `sm` up: the description gives way first and truncates,
+         so a long one never pushes the actions onto a second row. -->
     <div
-      class="mx-auto flex min-h-shell-title max-w-shell flex-wrap items-center gap-x-3 gap-y-2 py-3"
+      class="mx-auto flex min-h-shell-title max-w-shell items-center gap-x-3 gap-y-2 py-3 max-sm:flex-wrap"
     >
-      <h1 class="min-w-0 truncate text-lg font-semibold text-primary">{{ title }}</h1>
+      <h1 class="min-w-0 shrink-0 truncate text-lg font-semibold text-primary max-sm:shrink">
+        {{ title }}
+      </h1>
       <template v-if="description">
         <span
           class="text-muted max-sm:hidden"
@@ -26,12 +30,17 @@ const { title, description } = useCurrentPageMeta()
         >
           •
         </span>
-        <p class="min-w-0 truncate text-base text-muted max-sm:basis-full">{{ description }}</p>
+        <p
+          class="min-w-0 flex-1 truncate text-base text-muted max-sm:line-clamp-2 max-sm:basis-full max-sm:whitespace-normal"
+          :title="description"
+        >
+          {{ description }}
+        </p>
       </template>
       <!-- Filled by `<PageActions>` from whichever page is mounted. -->
       <div
         id="app-page-actions"
-        class="ml-auto flex flex-wrap items-center justify-end gap-2 empty:hidden"
+        class="ml-auto flex shrink-0 items-center justify-end gap-2 empty:hidden max-sm:flex-wrap"
       />
     </div>
   </div>

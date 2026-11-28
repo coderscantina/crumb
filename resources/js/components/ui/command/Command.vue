@@ -68,12 +68,11 @@ function filterItems() {
   filterState.filtered.count = itemCount
 }
 
-watch(
-  () => filterState.search,
-  () => {
-    filterItems()
-  }
-)
+// An item that mounts while a search is on (a list that follows the term) is
+// scored too, and its group counted, so it never shows under "nothing matches".
+watch([() => filterState.search, () => allItems.value.size], () => {
+  filterItems()
+})
 
 provideCommandContext({
   allItems,

@@ -66,6 +66,19 @@ final class ProjectConsentTest extends TestCase
     }
 
     #[Test]
+    public function it_lists_the_ten_largest_or_all_of_them(): void
+    {
+        $this->createAndActAs(role: 'member');
+        foreach (range(1, 11) as $ignored) {
+            $this->record($this->projectFor(ClientRights::ReadOnly), true, '2026-11-28 10:00:00');
+        }
+        $this->artisan('consent:rollup --lag=0')->assertSuccessful();
+
+        $this->consent()->assertOk()->assertJsonCount(10, 'result');
+        $this->consent(['all' => true])->assertOk()->assertJsonCount(11, 'result');
+    }
+
+    #[Test]
     public function a_clients_person_sees_their_own_clients_projects_only(): void
     {
         $this->createAndActAs(role: 'owner');

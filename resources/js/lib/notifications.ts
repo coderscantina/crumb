@@ -1,5 +1,7 @@
 import type { RouteLocationRaw } from 'vue-router'
 
+import { projectRoute } from '~/lib/project-routes'
+
 /**
  * How each notification type looks and where clicking it goes.
  *
@@ -12,7 +14,8 @@ export interface NotificationPresentation {
   icon: string
   /** Paints the icon. `alert` is for things the reader may need to act on. */
   tone: 'default' | 'alert'
-  to?: RouteLocationRaw
+  /** Where the row leads: a fixed place, or the place its data names. */
+  to?: RouteLocationRaw | ((data: Record<string, unknown>) => RouteLocationRaw)
 }
 
 export const notificationPresentation: Record<string, NotificationPresentation> = {
@@ -24,7 +27,11 @@ export const notificationPresentation: Record<string, NotificationPresentation> 
   'scans.violations': {
     icon: 'lucide:cookie',
     tone: 'alert',
-    to: { name: 'projects' },
+    // The scans of the project the findings are in; the list for a row written without one.
+    to: (data) =>
+      typeof data.projectId === 'string'
+        ? projectRoute(data.projectId, 'scans')
+        : { name: 'projects' },
   },
   'people.invite_accepted': {
     icon: 'lucide:user-round-check',
@@ -40,6 +47,15 @@ export const fallbackNotificationPresentation: NotificationPresentation = {
 
 export const presentationFor = (type: string): NotificationPresentation =>
   notificationPresentation[type] ?? fallbackNotificationPresentation
+
+/** Where clicking a notification goes, with its own data filled in. */
+export const notificationRoute = (
+  notification: Pick<App.Data.NotificationData, 'type' | 'data'>
+): RouteLocationRaw | undefined => {
+  const { to } = presentationFor(notification.type)
+
+  return typeof to === 'function' ? to(notification.data) : to
+}
 
 export const notificationChannelIcons: Record<string, string> = {
   push: 'lucide:monitor-smartphone',

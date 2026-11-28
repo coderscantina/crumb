@@ -84,7 +84,13 @@
       "pointOne": "Live data: what changes on the server changes in the browser.",
       "pointTwo": "Roles and abilities from the first commit.",
       "pointThree": "Keyboard-first, light and dark, on every screen size.",
-      "footer": "By signing in you agree to the terms of service."
+      "footer": "By signing in you agree to the terms of service.",
+      "banner": {
+        "title": "Cookies on this site",
+        "text": "We use cookies for statistics and embedded media. You decide which, and you can change it at any time.",
+        "reject": "Reject all",
+        "accept": "Accept all"
+      }
     },
     "fields": {
       "name": "Name",
@@ -523,7 +529,26 @@
         "expired": "expired"
       }
     },
-    "rowActions": "Row actions"
+    "rowActions": "Row actions",
+    "description": "Who works in this team, and what each of them may do.",
+    "roles": {
+      "owner": {
+        "name": "Owner",
+        "hint": "Everything, including the team's name, other people's roles and removing owners."
+      },
+      "admin": {
+        "name": "Admin",
+        "hint": "Invites and removes people, manages clients and webhooks, and decides how long records are kept."
+      },
+      "member": {
+        "name": "Member",
+        "hint": "Builds and publishes banners for every client. Sees clients and consent records."
+      },
+      "client": {
+        "name": "Client",
+        "hint": "One of a client's people. Sees that client's projects only, with the rights the client has."
+      }
+    }
   },
   "mutations": {
     "notifications": {
@@ -562,10 +587,12 @@
         "error": "That did not work: {error}"
       },
       "update": {
-        "error": "That did not work: {error}"
+        "error": "That did not work: {error}",
+        "success": "Client saved."
       },
       "delete": {
-        "error": "That did not work: {error}"
+        "error": "That did not work: {error}",
+        "success": "Client removed."
       },
       "invite": {
         "error": "That did not work: {error}",
@@ -596,7 +623,8 @@
         "success": "Texts saved"
       },
       "publish": {
-        "error": "That did not work: {error}"
+        "error": "That did not work: {error}",
+        "success": "Done"
       },
       "approve": {
         "error": "That did not work: {error}",
@@ -1088,7 +1116,8 @@
     },
     "attempts": "{count} attempt | {count} attempts",
     "payload": "Payload",
-    "response": "Response"
+    "response": "Response",
+    "emptyHint": "An endpoint gets a signed POST whenever a client, a project or a person changes. New endpoint adds one."
   },
   "unsaved": {
     "title": "Discard changes?",
@@ -1113,7 +1142,8 @@
       "rights": "Their rights",
       "people": "People",
       "projects": "Projects",
-      "email": "Email"
+      "email": "Email",
+      "client": "Client"
     },
     "rights": {
       "read-only": "Read-only",
@@ -1124,6 +1154,32 @@
       "read-only": "They see their projects and what is published.",
       "approve": "Nothing of theirs goes live until one of them approves it.",
       "edit": "They change and publish their projects themselves."
+    },
+    "emptyHint": "A client is who a banner is for. Add one, then invite its people to see, approve or edit their own projects.",
+    "listError": "The clients could not be loaded.",
+    "search": "Search clients and their people…",
+    "noMatch": "No client matches this search.",
+    "open": "Open {client}",
+    "details": "Name and rights",
+    "invited": "{count} invited",
+    "nobody": "Nobody yet",
+    "deleteHint": "Its people lose access to this team. Their accounts stay.",
+    "deleteBlocked": "A client with projects cannot be removed. Delete or move its projects first.",
+    "people": {
+      "title": "People",
+      "none": "Nobody from this client can sign in yet.",
+      "inviteLabel": "Invite by email",
+      "invited": "Invited, link expires {when}",
+      "expired": "Invitation expired",
+      "remove": "Remove {name}",
+      "resend": "Send the invitation to {email} again",
+      "revoke": "Revoke the invitation for {email}"
+    },
+    "projects": {
+      "none": "No projects yet.",
+      "count": "{count} project | {count} projects",
+      "unit": "project | projects",
+      "open": "Open projects"
     }
   },
   "projects": {
@@ -1188,7 +1244,9 @@
       "reject": "Decline",
       "review": "Review and publish",
       "short": "Publish",
-      "reviewRequest": "Review the request"
+      "reviewRequest": "Review the request",
+      "live": "Live on the sites",
+      "pending": "{name} asked to publish on {when}. It goes live once the client approves."
     },
     "embed": {
       "hint": "First in the <head> of every page, before any tag it controls.",
@@ -1201,7 +1259,10 @@
         "found": "loads the banner",
         "missing": "tag not found on the home page",
         "unreachable": "could not be reached"
-      }
+      },
+      "title": "Embed",
+      "checkTitle": "Install check",
+      "noDomains": "Add the domains in the settings to check them."
     },
     "history": {
       "title": "History",
@@ -1303,7 +1364,8 @@
       "loadedBySite": "Tag in the site's code, marked with",
       "letCrumbLoad": "Let crumb load it",
       "deleteManagedConfirm": "Remove {service}? crumb stops loading its tag on the next publish, and the managed script goes with it.",
-      "changeDetails": "Change details"
+      "changeDetails": "Change details",
+      "createDescription": "Pick one from the catalogue or describe your own."
     },
     "texts": {
       "banner": "Banner",
@@ -1414,7 +1476,9 @@
       "previewWidth": "Screen",
       "previewError": "The preview could not be loaded.",
       "pickColor": "pick a colour",
-      "useDefault": "Use the default"
+      "useDefault": "Use the default",
+      "presetsHint": "Sets the button style and colour, light and dark. Every token can still be changed afterwards.",
+      "reset": "Reset"
     },
     "policy": {
       "default": "How the banner asks",
@@ -1458,7 +1522,9 @@
           "opt-out": "The banner is a notice with Settings and Reject. Global Privacy Control rejects for the visitor."
         },
         "preselectHint": "Which categories run before a choice is set per category, under"
-      }
+      },
+      "noRegions": "No overrides: the default mode applies everywhere.",
+      "region": "Region"
     },
     "settings": {
       "site": "Site",
@@ -1503,7 +1569,9 @@
       "loadError": "The TCF settings could not be loaded",
       "countryPlaceholder": "Pick a country",
       "selectedCount": "{selected} of {total} selected",
-      "selectedOnly": "Selected only"
+      "selectedOnly": "Selected only",
+      "countryLabel": "Country code",
+      "removeVendor": "Remove {vendor}"
     },
     "sections": {
       "overview": "Overview",
@@ -1570,7 +1638,15 @@
       "missing": "This template is no longer shipped. The tag is not published.",
       "loadsAlways": "Loads on every page view, as a necessary service",
       "loadsAfter": "Loads once a visitor accepts {category}",
-      "looksLike": "Looks like {example}"
+      "looksLike": "Looks like {example}",
+      "createDescription": "Pick a template and fill in the IDs from the vendor account.",
+      "template": "Template",
+      "pickTemplate": "Pick a service",
+      "example": "For example {example}",
+      "noParameters": "This template has nothing to fill in.",
+      "runsWith": "Runs with the service {service}, in {category} unless the project puts it elsewhere.",
+      "loadsWith": "Loads with {service} · {category}",
+      "none": "No managed scripts yet."
     },
     "changes": {
       "title": "What changes for visitors",
@@ -1740,6 +1816,60 @@
       "conflict": "Someone else changed {count} of the settings you edited. Saving keeps your version of it. | Someone else changed {count} of the settings you edited. Saving keeps your version of them.",
       "takeTheirs": "Take theirs",
       "saveMine": "Save mine"
+    },
+    "list": {
+      "search": "Search projects, domains and clients…",
+      "columns": {
+        "project": "Project",
+        "banner": "Banner",
+        "scan": "Last scan",
+        "optIn": "Opt-in, 30 days",
+        "choices": "Choices"
+      },
+      "segments": {
+        "all": "All",
+        "attention": "Needs attention",
+        "approval": "Waiting for approval",
+        "draft": "Not published"
+      },
+      "state": {
+        "live": "Live",
+        "approval": "Waiting for approval",
+        "changed": "Changes not live",
+        "draft": "Not published"
+      },
+      "version": "v{version}",
+      "noDomains": "No domains yet",
+      "scan": {
+        "violations": "{count} violation | {count} violations",
+        "failed": "Failed",
+        "missing": "Never scanned",
+        "stale": "Out of date",
+        "clean": "Nothing found",
+        "none": "Not scanned",
+        "install": "Banner missing on {count} domain | Banner missing on {count} domains"
+      },
+      "select": "Select {project}",
+      "selectAll": "Select every project on this page",
+      "selected": "{count} selected",
+      "scanSelected": "Scan now",
+      "clearSelection": "Clear",
+      "scanQueued": "Scan started for {count} project. | Scans started for {count} projects.",
+      "empty": {
+        "hint": "A project is one banner for one client, on one or more domains. New project starts one.",
+        "filtered": "No project matches",
+        "filteredHint": "Nothing fits this search and these filters.",
+        "reset": "Show all projects"
+      },
+      "scanFilter": {
+        "violations": "Violations",
+        "failed": "Failed",
+        "missing": "Never scanned",
+        "stale": "Out of date",
+        "clean": "Nothing found"
+      },
+      "optInShort": "opt-in",
+      "unchecked": "{count} language unchecked | {count} languages unchecked"
     }
   },
   "translations": {
@@ -1973,7 +2103,8 @@
     "created": "connected {when}",
     "revokeTitle": "Revoke the worker?",
     "revokeConfirm": "{name} stops pulling scans at once. A scan it is running now is handed out again once its claim times out.",
-    "revokeNamed": "Revoke {name}"
+    "revokeNamed": "Revoke {name}",
+    "emptyHint": "Scans wait until one is. A worker is a GitHub Action, a container or bun on any machine."
   },
   "upgrade": {
     "title": "Update crumb",
@@ -1999,7 +2130,8 @@
     "nothing": "No projects yet.",
     "noMatch": "Nothing matches \"{term}\".",
     "failed": "Clients and projects could not be loaded.",
-    "noTeam": "No team"
+    "noTeam": "No team",
+    "more": "{count} more client. Type to find it. | {count} more clients. Type to find one."
   },
   "team": {
     "title": "Team details",
@@ -2009,6 +2141,57 @@
       "title": "Name",
       "description": "Shown in the team switcher and in invites.",
       "label": "Team name"
+    }
+  },
+  "onboarding": {
+    "title": "Get your first banner live",
+    "description": "Five steps from an empty team to the first recorded choice. Each one ticks itself off.",
+    "progress": "{done} of {total} done",
+    "done": "Done",
+    "dismiss": "Hide this guide",
+    "steps": {
+      "client": {
+        "title": "Add a client",
+        "body": "A client is who the banner is for. Their people can be invited later to see, approve or edit it.",
+        "ask": "Ask an owner or admin of this team to add the first client."
+      },
+      "project": {
+        "title": "Create a project",
+        "body": "A project is one banner on one or more domains. It starts opt-in everywhere, with the shipped texts."
+      },
+      "publish": {
+        "title": "Publish the banner",
+        "body": "Set the link to the site's privacy policy, add the services the site uses, then publish. Nothing reaches the site before that.",
+        "action": "Open the project"
+      },
+      "snippet": {
+        "title": "Add the snippet to the site",
+        "body": "Put this tag first in the page's <head>, before the scripts it controls. Then let crumb look for it.",
+        "action": "Check the site"
+      },
+      "consent": {
+        "title": "See the first choice come in",
+        "body": "Open the site and answer the banner. The choice is counted here within five minutes.",
+        "waiting": "Waiting for the first choice"
+      }
+    },
+    "snippet": {
+      "copied": "Snippet copied.",
+      "missing": "Not found yet on {domains}.",
+      "checkFailed": "The site could not be checked: {error}"
+    },
+    "client": {
+      "title": "Welcome, {name}",
+      "intro": "{team} runs the cookie banners of {client} here.",
+      "rights": {
+        "read-only": "You can see each banner, what is live, its scans and the consent records.",
+        "approve": "Nothing of yours goes live until one of you approves it. What waits for you is listed here.",
+        "edit": "You can change and publish your banners yourself."
+      },
+      "dismiss": "Got it",
+      "waiting": "{count} publish waits for your approval | {count} publishes wait for your approval",
+      "since": "asked {time}",
+      "review": "Review"
     }
   }
 }

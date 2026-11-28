@@ -247,9 +247,9 @@ try {
   const log = join(root, 'storage/logs/laravel.log')
   const before = await size(log)
   await page.goto(`${app}/clients`)
-  await page.getByLabel('Invite a person').click()
+  await page.getByRole('button', { name: 'Open Fixture client' }).click()
   const invite = page.getByRole('dialog')
-  await invite.getByLabel('Email').fill('person@client.test')
+  await invite.getByLabel('Invite by email').fill('person@client.test')
   await invite.getByRole('button', { name: 'Send invite' }).click()
   await page.getByText('Invite sent').waitFor()
   const link = await until(
