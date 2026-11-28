@@ -10,7 +10,7 @@ Mark a milestone complete only after its acceptance criteria pass and an evidenc
 | 02 | [Kit foundation, shared-host mode and team tenancy](02-kit-foundation.md) | 01 | Platform | Complete on branch, [evidence](../../evidence/m02-kit-foundation.md) |
 | 03 | [Banner runtime](03-runtime.md) | 01 | Runtime | Complete on branch, [evidence](../../evidence/m03-runtime.md) |
 | 04 | [Control plane and publishing](04-control-plane.md) | 02, 03 | Control plane | Complete on branch, [evidence](../../evidence/m04-control-plane.md) |
-| 05 | [Consent endpoint, records and exports](05-consent-records.md) | 04 | Control plane | Not started |
+| 05 | [Consent endpoint, records and exports](05-consent-records.md) | 04 | Control plane | Complete on branch, [evidence](../../evidence/m05-consent-records.md) |
 | 06 | [Cookie scanner with two drivers](06-scanner.md) | 01, 03, 04 | Scanner | Not started |
 | 07 | [IAB TCF 2.3 module](07-tcf.md) | 01, 03, 04 | Compliance | Not started |
 | 08 | [24 locales and the translation pipeline](08-locales-and-ai.md) | 04 | Compliance | Complete on branch, [evidence](../../evidence/m08-locales-and-ai.md) |
@@ -41,6 +41,10 @@ Waiting for Mike.
 - GPC in an opt-out region counts as reject all: stored, sent as a beacon, no banner shown, so every GPC visitor creates a consent record. Recommended: keep it, the record proves the signal was honoured. Milestone 03 built it this way.
 - The default banner look. Milestone 03 built "Ink"; "Outline" and "Accent" wait for a rating on the [variants page](https://claude.ai/artifact/8NfLASyBFniH5M5vdHZfAd). Recommended: Ink. Nothing goes into the design doc until rated.
 - Who creates further teams on the hosted instance. Milestone 02 lets only the first account create a team; everyone else joins by invite. Recommended: an accepted invite or waitlist approval creates a team, per [0013](../decisions/0013-hosted-signup-and-dpa.md).
+- Consent records when a project or team is deleted. Milestone 05 deletes them with it, so the proof is gone before retention ends. Recommended: keep them until their retention runs out.
+- A per-network rate limit on the consent endpoint. The project key is public, so fake beacons can use up a project's 1,200 per minute and real choices in that minute are lost. A limit per /24 or /48 means holding that network in the cache for a minute. Recommended: add it.
+- The retention range. Milestone 05 allows 1 to 120 months, default 36. Recommended: keep it.
+- Who sees consent records. Every role can, including client people for their own client's projects; records hold the visitor's truncated network. Recommended: keep it, clients need the proof.
 - Domain for crumb. `crumb.dev` is parked for sale; `crumbconsent.eu` and `getcrumb.eu` need a proper availability check. Recommended: check and buy a `.eu` before milestone 09. No record.
 
 ## Known gaps
@@ -58,4 +62,8 @@ Waiting for Mike.
 - 04: the pointer is a full copy of the project file, so a returning visitor downloads about 3.5 KB after the 5-minute cache, above the proposed "about 2 KB" in [0015](../decisions/0015-performance-targets.md).
 - 08: the DE and EN texts in `locales/` are unreviewed drafts, and no person has checked the 22 AI-drafted translations (Maltese and Irish are the weakest). The lawyer should also decide whether the banner mentions transfers outside the EU and the imprint. The AI translation action never ran against OpenRouter.
 - 08: `locales:check` runs in `bin/gate` and PHPUnit; adding it as its own CI step is for Platform.
+- 05: `bootstrap/app.php` reads `TRUSTED_PROXIES` with `env()`, which stops working after `config:cache`. Behind a proxy or CDN, records then store the proxy's network and the region lookup answers for the proxy. Platform fixes this before 09.
+- 05: the load test ran on a laptop (nginx, PHP-FPM, MySQL): p95 6.7 ms at 50 beacons/s, 13.8 ms with a million records. Not on all-inkl, not on MariaDB or Apache. The region lookup has no rate limit.
+- 05: exports stop at 25,000 records for CSV and 1,000 for PDF; bigger ones need a queued job. 365-day stats take 2.2 s on a million records. The PDF test needs `pdftotext` (poppler) in CI.
+- 04/08: the admin pages were screenshotted with 2 locales; with 24 the project texts tabs overflowed (fixed at integration). Other pages listing locales were not re-checked at 24.
 - 04: Google Tag Manager is not in the service catalogue, because its host would shadow GA4's in the runtime's first-match host lookup.
