@@ -677,6 +677,13 @@
       },
       "suggest": {
         "error": "Something went wrong."
+      },
+      "shareReport": {
+        "error": "Something went wrong."
+      },
+      "subscribeReport": {
+        "error": "Something went wrong.",
+        "success": "Weekly report updated."
       }
     },
     "scannerInstallations": {
@@ -809,6 +816,12 @@
         "hint": "A scan found something set before consent.",
         "title": "Set before consent on {project}",
         "body": "{count} cookie, storage key or request is set before consent without being necessary. | {count} cookies, storage keys or requests are set before consent without being necessary."
+      },
+      "scans_report": {
+        "label": "Weekly scan report",
+        "hint": "The latest scan of the projects you follow, every Monday.",
+        "title": "Your weekly scan report",
+        "body": "{count} project scanned, {violations} with something set before consent. | {count} projects scanned, {violations} with something set before consent."
       }
     }
   },
@@ -2081,7 +2094,43 @@
     "edit": "Edit",
     "loadError": "The scans could not be loaded",
     "schedule": "Schedule",
-    "findingsError": "The findings of this scan could not be loaded"
+    "findingsError": "The findings of this scan could not be loaded",
+    "findingsOf": "Scan of {date}, {pages} page | Scan of {date}, {pages} pages",
+    "report": {
+      "title": "Scan report",
+      "pageTitle": "Scan report for {project}",
+      "ran": "Scanned on {date}, {pages} page covered | Scanned on {date}, {pages} pages covered",
+      "error": "The report could not be loaded",
+      "refused": {
+        "title": "This link no longer opens the report",
+        "description": "Report links expire after 30 days, and a changed link does not open at all. Ask whoever sent it for a new one."
+      },
+      "changes": {
+        "title": "Since the scan before",
+        "first": "This is the first finished scan of the project, so there is nothing to compare with.",
+        "since": "Compared with the scan of {date}.",
+        "violations": "Set before consent: {before} then, {now} now.",
+        "none": "Nothing appeared and nothing went away.",
+        "appeared": "New",
+        "gone": "Gone"
+      },
+      "uncovered": "Seen on the site but not yet asked about in the banner.",
+      "pages": "Pages covered ({count})",
+      "footer": "This report shows the scan as it was. Its link opens without signing in until {date}.",
+      "share": "Share report",
+      "shareTitle": "Share this report",
+      "shareDescription": "Anyone with the link can read this scan's report without signing in, until {date}. It opens nothing else.",
+      "link": "Link",
+      "open": "Open",
+      "done": "Done",
+      "weekly": {
+        "label": "Weekly report by email",
+        "hint": "To you, with a link to each latest report, clean ones included.",
+        "none": "Off",
+        "project": "For this project",
+        "client": "For every project of {client}"
+      }
+    }
   },
   "hosted": {
     "fields": {

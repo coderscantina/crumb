@@ -8,13 +8,15 @@ import CommandPalette from '~/components/CommandPalette.vue'
 import ConfirmDialog from '~/components/ConfirmDialog.vue'
 import KeyboardShortcutsDialog from '~/components/KeyboardShortcutsDialog.vue'
 import AppLayout from '~/layouts/AppLayout.vue'
+import DocumentLayout from '~/layouts/DocumentLayout.vue'
 import UnauthenticatedLayout from '~/layouts/UnauthenticatedLayout.vue'
 
 const route = useRoute()
 
-const layout = computed(() =>
-  route.meta.layout === 'unauthenticated' ? UnauthenticatedLayout : AppLayout
-)
+const layout = computed(() => {
+  if (route.meta.layout === 'unauthenticated') return UnauthenticatedLayout
+  return route.meta.layout === 'document' ? DocumentLayout : AppLayout
+})
 
 /**
  * Keyed on the top-level route record, so a page re-enters when the section

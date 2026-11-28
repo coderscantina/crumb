@@ -8,6 +8,7 @@ import { InvitesResource } from '~/api/resources/invites'
 import { NotificationsResource } from '~/api/resources/notifications'
 import { PeopleResource } from '~/api/resources/people'
 import { ProjectsResource } from '~/api/resources/projects'
+import { ScanReportsResource } from '~/api/resources/scan-reports'
 import { TeamsResource } from '~/api/resources/teams'
 import { TranslationsResource } from '~/api/resources/translations'
 import { UpgradeResource } from '~/api/resources/upgrade'
@@ -30,6 +31,7 @@ export const api = {
   views: new ViewsResource(client),
   teams: new TeamsResource(client),
   projects: new ProjectsResource(client),
+  scanReports: new ScanReportsResource(client),
   translations: new TranslationsResource(client),
   consentRecords: new ConsentRecordsResource(client),
   hosted: new HostedResource(client),

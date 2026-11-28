@@ -32,6 +32,8 @@ Schedule::command('tcf:sync')->hourly();
 // Weekly cookie scans (milestone 06). Hourly, so a project is scanned within
 // an hour of its week running out.
 Schedule::command('scans:schedule')->hourly();
+// The weekly scan report for everyone who asked for one, Monday morning.
+Schedule::command('scans:reports')->weeklyOn(1, '07:00');
 
 // Shared-host mode has no Horizon: the cron line that runs `schedule:run`
 // every minute also drains the database queue, then exits before the next

@@ -3,13 +3,16 @@ import PageActions from '~/components/app/PageActions.vue'
 import Icon from '~/components/Icon.vue'
 import SectionError from '~/components/projects/SectionError.vue'
 import ScanFindings from '~/components/scans/ScanFindings.vue'
+import ScanReportShare from '~/components/scans/ScanReportShare.vue'
 import ScanSettingsDialog from '~/components/scans/ScanSettingsDialog.vue'
 import StatPanel from '~/components/stats/StatPanel.vue'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { EmptyState } from '~/components/ui/empty-state'
+import { SelectField } from '~/components/ui/form'
 import { Skeleton } from '~/components/ui/skeleton'
 import { Switch } from '~/components/ui/switch'
+import { useAuth } from '~/composables/useAuth'
 import { useFormat } from '~/composables/useFormat'
 import { useProjectAccess } from '~/composables/useProjectAccess'
 import { useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
@@ -27,6 +30,7 @@ const { dateTime } = useFormat()
 const route = useRoute()
 const router = useRouter()
 const access = useProjectAccess(() => props.project)
+const auth = useAuth()
 
 const overview = useReactiveQuery('scans.overview', () => ({ projectId: props.project.id }))
 const request = useReactiveMutation('scans.request')
@@ -51,6 +55,30 @@ const selectedId = computed<string | null>({
   },
   set: (id) => router.replace({ query: { ...route.query, scan: id ?? undefined } }),
 })
+
+const selected = computed(() => scans.value.find((scan) => scan.id === selectedId.value) ?? null)
+
+const userId = computed(() => auth.user.value?.id ?? '')
+const subscription = useReactiveQuery(
+  'scans.reportSubscription',
+  () => ({ projectId: props.project.id, userId: userId.value }),
+  { enabled: () => userId.value !== '' }
+)
+const subscribe = useReactiveMutation('scans.subscribeReport', {
+  optimistic: (cache, args) =>
+    cache.patch(
+      ['scans.reportSubscription', { projectId: args.projectId, userId: userId.value }],
+      (current) => ({ ...current, scope: args.scope })
+    ),
+})
+const reportOptions = computed(() => [
+  { value: 'none' as const, label: t('scans.report.weekly.none') },
+  { value: 'project' as const, label: t('scans.report.weekly.project') },
+  {
+    value: 'client' as const,
+    label: t('scans.report.weekly.client', { client: subscription.data.value?.clientName ?? '' }),
+  },
+])
 
 const startUrls = computed(() =>
   overview.data.value?.startUrls.length
@@ -93,11 +121,30 @@ const setWeekly = (weekly: boolean) =>
     <div
       class="grid min-w-0 content-start gap-3 max-lg:order-2 lg:col-start-1 lg:row-span-2 lg:row-start-1"
     >
-      <ScanFindings
-        v-if="selectedId"
-        :scan-id="selectedId"
-        :project="project"
-      />
+      <template v-if="selectedId">
+        <div
+          v-if="selected"
+          class="flex min-h-9 flex-wrap items-center justify-between gap-x-3 gap-y-2"
+        >
+          <p class="text-sm text-muted tabular-nums">
+            {{
+              t('scans.findingsOf', {
+                date: dateTime(selected.finishedAt ?? selected.createdAt),
+                pages: selected.pages,
+                count: selected.pages,
+              })
+            }}
+          </p>
+          <ScanReportShare
+            v-if="access.canEdit.value"
+            :scan-id="selectedId"
+          />
+        </div>
+        <ScanFindings
+          :scan-id="selectedId"
+          :project="project"
+        />
+      </template>
       <Skeleton
         v-else-if="overview.isPending.value"
         class="h-64 rounded-panel"
@@ -173,6 +220,19 @@ const setWeekly = (weekly: boolean) =>
               @update:model-value="setWeekly"
             />
           </div>
+          <SelectField
+            id="scan-report-weekly"
+            name="report"
+            class="border-t border-border pt-4"
+            :label="t('scans.report.weekly.label')"
+            :description="t('scans.report.weekly.hint')"
+            :model-value="subscription.data.value?.scope ?? 'none'"
+            :options="reportOptions"
+            :disabled="!subscription.data.value"
+            @update:model-value="
+              (scope) => scope && subscribe.mutate({ projectId: project.id, scope })
+            "
+          />
           <div class="grid gap-1.5 border-t border-border pt-4">
             <div class="flex min-h-8 items-center justify-between gap-3">
               <p class="text-sm font-medium text-muted select-none">{{ t('scans.startUrls') }}</p>

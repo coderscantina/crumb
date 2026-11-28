@@ -589,6 +589,22 @@ return new class extends Migration
 
             $table->index(['scan_id', 'type']);
         });
+
+        // A person who asked for the weekly scan report by email: of one
+        // project, or of every project of one client. Exactly one of the two
+        // is set. Whether the person may still see a project is checked when
+        // the report is sent.
+        Schema::create('scan_report_subscriptions', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('user_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->nullable()->constrained('projects')->cascadeOnDelete();
+            $table->foreignUlid('client_id')->nullable()->constrained('clients')->cascadeOnDelete();
+            $table->timestamps();
+
+            $table->unique(['user_id', 'project_id']);
+            $table->unique(['user_id', 'client_id']);
+        });
         // ---- end of milestone 06 -------------------------------------------
 
         // Milestone 09, hosted signup (decision 0013, docs/hosted.md). --------
@@ -628,6 +644,7 @@ return new class extends Migration
     {
         Schema::dropIfExists('dpa_acceptances');
         Schema::dropIfExists('signups');
+        Schema::dropIfExists('scan_report_subscriptions');
         Schema::dropIfExists('scan_findings');
         Schema::dropIfExists('scans');
         Schema::dropIfExists('scan_settings');

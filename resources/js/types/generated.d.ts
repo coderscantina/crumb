@@ -524,6 +524,14 @@ declare namespace App {
       region: string,
       mode: App.Enums.ConsentMode,
     };
+    export type ReportSubscriptionArgs = {
+      projectId: string,
+      userId: string,
+    };
+    export type ReportSubscriptionData = {
+      scope: App.Enums.ScanReportScope,
+      clientName: string,
+    };
     export type RoleData = {
       key: string,
       name: string,
@@ -575,6 +583,36 @@ declare namespace App {
       startUrls: string[],
       defaultStartUrls: string[],
       scans: App.Data.ScanData[],
+    };
+    export type ScanReportData = {
+      scanId: string,
+      projectName: string,
+      clientName: string,
+      domains: string[],
+      finishedAt: string,
+      pages: string[],
+      findings: App.Data.FindingData[],
+      violations: number,
+      errors: {
+        url: string | null,
+        pass: string | null,
+        message: string,
+      }[],
+      previousFinishedAt: string | null,
+      previousViolations: number | null,
+      appeared: App.Data.ScanReportItemData[],
+      gone: App.Data.ScanReportItemData[],
+      expiresAt: string,
+    };
+    export type ScanReportItemData = {
+      type: App.Enums.FindingType,
+      name: string,
+      scope: string | null,
+      violation: boolean,
+    };
+    export type ScanReportLinkData = {
+      url: string,
+      expiresAt: string,
     };
     export type ScannerInstallationData = {
       id: string,
@@ -643,6 +681,10 @@ declare namespace App {
       lastActiveAt: string,
       createdAt: string,
       current: boolean,
+    };
+    export type SubscribeReportScanArgs = {
+      projectId: string,
+      scope: App.Enums.ScanReportScope,
     };
     export type TcfServiceData = {
       id: string,
@@ -857,6 +899,7 @@ declare namespace App {
     export type PublicationStatus = 'pending' | 'published' | 'rejected' | 'superseded';
     export type PublishChangeType = 'service-added' | 'service-removed' | 'service-moved' | 'service-changed' | 'category-added' | 'category-removed' | 'category-preselected' | 'script-added' | 'script-removed' | 'script-changed' | 'texts' | 'locale-added' | 'locale-removed' | 'default-locale' | 'links' | 'layout' | 'position' | 'look' | 'policy-default' | 'policy-regions' | 'policy-reask' | 'tcf-on' | 'tcf-off' | 'tcf-vendors';
     export type ScanDriver = 'playwright-worker' | 'cloudflare';
+    export type ScanReportScope = 'none' | 'project' | 'client';
     export type ScanStatus = 'queued' | 'running' | 'done' | 'failed';
     export type TranslationState = 'ai-draft' | 'checked';
   }
@@ -1145,9 +1188,21 @@ declare namespace Kit {
       args: App.Data.ProjectArgs
       result: App.Data.ScanOverviewData
     }
+    'scans.reportSubscription': {
+      args: App.Data.ReportSubscriptionArgs
+      result: App.Data.ReportSubscriptionData
+    }
     'scans.request': {
       args: App.Data.ProjectArgs
       result: App.Data.ScanData
+    }
+    'scans.shareReport': {
+      args: App.Data.ScanArgs
+      result: App.Data.ScanReportLinkData
+    }
+    'scans.subscribeReport': {
+      args: App.Data.SubscribeReportScanArgs
+      result: App.Data.ReportSubscriptionData
     }
     'scans.suggest': {
       args: App.Data.ScanArgs
