@@ -13,6 +13,7 @@ Owns the visual rules for the banner and the admin.
 - Light and dark mode, following the system by default.
 - Widths checked at 360, 768 and 1280 px.
 - Screenshots for evidence in both modes.
+- Statistics: every block is a `StatPanel` with the same header. A tile puts the quiet label above the figure. A chart's legend is also its readout, so nothing floats over the marks. Accepted all is `series-1`, rejected all `series-2`, a choice per category `series-3`, everywhere. A change against the period before is green or red by what it means (a rising reject rate is red), and muted when it is within a twentieth of the old value or says nothing about good or bad (volume, GPC). The period is one choice for the whole app, in the title row. Chart text is 13 px like b10cks, not the 15 px body.
 
 ## Banner
 
