@@ -26,7 +26,7 @@ use stdClass;
  * Eloquent so no model event or reactive invalidation rides along.
  *
  * Two limits (decision 0016). Per visitor network and project, counted in
- * the cache in one-minute windows before anything touches the database, so
+ * the cache for a minute before anything else touches the database, so
  * one network cannot use up a project's limit. Per project, counted from the
  * project's own records of the last minute.
  */
@@ -99,14 +99,15 @@ final readonly class RecordConsent
     }
 
     /**
-     * Counts one beacon from the network to the project in the current
-     * minute and answers the count so far. The first of a minute adds the
-     * key, every later one increments it: one cache write either way, on
-     * Redis and on a shared host's database cache.
+     * Counts one beacon from the network to the project and answers the
+     * count of the window, which starts with the network's first beacon and
+     * lasts a minute. The first beacon adds the key, every later one
+     * increments it: one cache write either way, on Redis and on a shared
+     * host's database cache (pruned by `cache:prune-database`).
      */
     private static function networkHits(string $projectKey, string $network): int
     {
-        $key = 'crumb:beacon:'.$projectKey.':'.$network.':'.intdiv(now()->getTimestamp(), 60);
+        $key = 'crumb:beacon:'.$projectKey.':'.$network;
 
         return Cache::add($key, 1, 60) ? 1 : (int) Cache::increment($key);
     }

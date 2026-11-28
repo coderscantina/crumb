@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Consent;
 
 use App\Actions\Consent\RecordConsent;
+use App\Console\Commands\PruneDatabaseCacheCommand;
 use App\Enums\PublicationStatus;
 use App\Http\Controllers\Consent\BeaconController;
 use App\Models\ConsentRecord;
@@ -22,6 +23,7 @@ use Tests\TestCase;
 #[CoversClass(BeaconController::class)]
 #[CoversClass(RecordConsent::class)]
 #[CoversClass(IpNetwork::class)]
+#[CoversClass(PruneDatabaseCacheCommand::class)]
 final class BeaconTest extends TestCase
 {
     use RecordsConsent;
@@ -180,6 +182,7 @@ final class BeaconTest extends TestCase
         $other = $this->publishedProject();
 
         $this->sendBeacon($this->beaconFor($project), '203.0.113.7')->assertNoContent();
+        $this->travelTo('2026-11-28 10:00:59');
         $this->sendBeacon($this->beaconFor($project), '203.0.113.200')->assertNoContent();
         $this->sendBeacon($this->beaconFor($project), '203.0.113.9')->assertTooManyRequests();
         $this->sendBeacon($this->beaconFor($project), '198.51.100.1')->assertNoContent();
@@ -204,10 +207,17 @@ final class BeaconTest extends TestCase
 
         $this->sendBeacon($this->beaconFor($project))->assertNoContent();
         $this->sendBeacon($this->beaconFor($project))->assertTooManyRequests();
-        $this->assertSame(1, DB::table('cache')->count());
+        $this->sendBeacon($this->beaconFor($project), '198.51.100.1')->assertNoContent();
+        $this->assertSame(2, DB::table('cache')->count());
 
-        $this->travelTo('2026-11-28 10:01:00');
+        // A returning network takes over its expired row.
+        $this->travelTo('2026-11-28 10:01:30');
         $this->sendBeacon($this->beaconFor($project))->assertNoContent();
+        $this->assertSame(2, DB::table('cache')->count());
+
+        // The hourly prune deletes the row of the network that never came back.
+        $this->artisan('cache:prune-database')->expectsOutputToContain('Deleted 1 expired cache row(s)')->assertSuccessful();
+        $this->assertSame(1, DB::table('cache')->count());
     }
 
     #[Test]
