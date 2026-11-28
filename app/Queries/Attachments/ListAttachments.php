@@ -32,7 +32,7 @@ final class ListAttachments extends Query
 
     public function authorize(Authenticatable $user, Data $args): void
     {
-        Records::authorize($this->gate($user), 'view', $args->type, $args->id, HasAttachments::class);
+        Records::authorize($user, 'view', $args->type, $args->id, HasAttachments::class);
     }
 
     /**

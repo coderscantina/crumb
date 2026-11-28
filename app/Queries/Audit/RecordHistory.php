@@ -33,7 +33,7 @@ final class RecordHistory extends Query
     /** Whoever may view the record may read its history. */
     public function authorize(Authenticatable $user, Data $args): void
     {
-        Records::authorize($this->gate($user), 'view', $args->type, $args->id, Auditable::class);
+        Records::authorize($user, 'view', $args->type, $args->id, Auditable::class);
     }
 
     /**

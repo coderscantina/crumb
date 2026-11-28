@@ -33,7 +33,7 @@ class AttachmentController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        $record = Records::authorize(Gate::forUser($user), 'update', $request->string('type')->toString(), $request->string('id')->toString(), HasAttachments::class);
+        $record = Records::authorize($user, 'update', $request->string('type')->toString(), $request->string('id')->toString(), HasAttachments::class);
         abort_if($record === null, 404);
 
         $attachment = $this->attachments->store($record, $request->file('file'), $user);
