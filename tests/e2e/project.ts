@@ -172,6 +172,7 @@ try {
   await page.keyboard.press('Escape')
   await dialog.waitFor({ state: 'detached' })
   const service = (key: string) => page.locator(`[data-service="${key}"]`)
+  await service('youtube').waitFor()
   check(
     (await page.locator('[data-category="analytics"] [data-service]').count()) === 1 &&
       (await page.locator('[data-category="marketing"] [data-service]').count()) === 2 &&
@@ -207,7 +208,7 @@ try {
   await result.getByRole('button', { name: 'Done' }).click()
   await dialog.waitFor({ state: 'detached' })
   check(
-    (await page.locator('[data-publish]').count()) === 0,
+    await eventually(async () => (await page.locator('[data-publish]').count()) === 0),
     'with nothing left to publish the publish button is gone'
   )
 
@@ -350,7 +351,8 @@ try {
   await page.getByText('2 things set before consent').first().waitFor()
   const known = page.locator('[data-add-known]')
   check(
-    (await known.count()) === 3 && (await known.first().textContent())?.trim() === 'Add Hotjar',
+    (await eventually(async () => (await known.count()) === 3)) &&
+      (await known.first().textContent())?.trim() === 'Add Hotjar',
     'findings that belong to a catalogue service offer to add that service'
   )
   await known.first().click()
@@ -480,6 +482,16 @@ async function projectIds(page: Page): Promise<Record<string, string>> {
     const { result } = (await response.json()) as { result: { id: string; name: string }[] }
     return Object.fromEntries(result.map((project) => [project.name, project.id]))
   })
+}
+
+/** Whether something becomes true within a few seconds: for what a refetch brings. */
+async function eventually(read: () => Promise<boolean>, ms = 8000): Promise<boolean> {
+  const end = Date.now() + ms
+  while (Date.now() < end) {
+    if (await read()) return true
+    await Bun.sleep(100)
+  }
+  return false
 }
 
 /** Every panel has its data: no skeleton is left. */

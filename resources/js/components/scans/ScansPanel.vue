@@ -74,9 +74,11 @@ const setWeekly = (weekly: boolean) =>
 
   <div
     v-else
-    class="grid gap-3 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start"
+    class="grid gap-3 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:items-start"
   >
-    <div class="grid min-w-0 content-start gap-3 max-lg:order-last">
+    <div
+      class="grid min-w-0 content-start gap-3 max-lg:order-2 lg:col-start-1 lg:row-span-2 lg:row-start-1"
+    >
       <ScanFindings
         v-if="selectedId"
         :scan-id="selectedId"
@@ -94,64 +96,65 @@ const setWeekly = (weekly: boolean) =>
       />
     </div>
 
-    <div class="grid min-w-0 content-start gap-3">
-      <StatPanel :title="t('scans.latest')">
-        <div class="grid gap-4">
-          <div
-            class="grid min-h-13 content-start gap-0.5"
-            :data-scan-status="latest?.status ?? 'none'"
-          >
-            <Skeleton
-              v-if="overview.isPending.value"
-              class="h-7 w-48"
-            />
-            <template v-else-if="latest">
-              <p class="flex items-center gap-2 text-lg font-semibold text-primary">
-                <Icon
-                  v-if="busy"
-                  name="lucide:loader-circle"
-                  class="text-muted motion-safe:animate-spin"
-                  aria-hidden="true"
-                />
-                {{
-                  t(`scans.status.${latest.status}`, { pages: latest.pages, count: latest.pages })
-                }}
-              </p>
-              <p class="text-sm text-muted tabular-nums">
-                <template v-if="latest.status === 'queued'">{{
-                  t(`scans.waiting.${latest.driver}`)
-                }}</template>
-                <template v-else>{{ dateTime(latest.finishedAt ?? latest.createdAt) }}</template>
-              </p>
-              <p
-                v-if="latest.status === 'failed' && latest.errors[0]"
-                class="text-sm text-destructive select-text"
-              >
-                {{ latest.errors[0].message }}
-              </p>
-            </template>
-            <p
-              v-else
-              class="text-lg font-semibold text-primary"
-            >
-              {{ t('scans.never') }}
+    <StatPanel
+      :title="t('scans.latest')"
+      class="max-lg:order-1 lg:col-start-2 lg:row-start-1"
+    >
+      <div class="grid gap-4">
+        <div
+          class="grid min-h-13 content-start gap-0.5"
+          :data-scan-status="latest?.status ?? 'none'"
+        >
+          <Skeleton
+            v-if="overview.isPending.value"
+            class="h-7 w-48"
+          />
+          <template v-else-if="latest">
+            <p class="flex items-center gap-2 text-lg font-semibold text-primary">
+              <Icon
+                v-if="busy"
+                name="lucide:loader-circle"
+                class="text-muted motion-safe:animate-spin"
+                aria-hidden="true"
+              />
+              {{ t(`scans.status.${latest.status}`, { pages: latest.pages, count: latest.pages }) }}
             </p>
-          </div>
-          <Button
-            v-if="access.canEdit.value"
-            variant="accent"
-            class="justify-self-start"
-            :loading="request.isPending.value"
-            :disabled="busy || !overview.data.value"
-            data-scan-now
-            @click="request.mutate({ projectId: project.id })"
+            <p class="text-sm text-muted tabular-nums">
+              <template v-if="latest.status === 'queued'">{{
+                t(`scans.waiting.${latest.driver}`)
+              }}</template>
+              <template v-else>{{ dateTime(latest.finishedAt ?? latest.createdAt) }}</template>
+            </p>
+            <p
+              v-if="latest.status === 'failed' && latest.errors[0]"
+              class="text-sm text-destructive select-text"
+            >
+              {{ latest.errors[0].message }}
+            </p>
+          </template>
+          <p
+            v-else
+            class="text-lg font-semibold text-primary"
           >
-            <Icon name="lucide:scan-search" />
-            {{ t('scans.scanNow') }}
-          </Button>
+            {{ t('scans.never') }}
+          </p>
         </div>
-      </StatPanel>
+        <Button
+          v-if="access.canEdit.value"
+          variant="accent"
+          class="justify-self-start"
+          :loading="request.isPending.value"
+          :disabled="busy || !overview.data.value"
+          data-scan-now
+          @click="request.mutate({ projectId: project.id })"
+        >
+          <Icon name="lucide:scan-search" />
+          {{ t('scans.scanNow') }}
+        </Button>
+      </div>
+    </StatPanel>
 
+    <div class="grid min-w-0 content-start gap-3 max-lg:order-3 lg:col-start-2 lg:row-start-2">
       <StatPanel :title="t('scans.schedule')">
         <div class="grid gap-4">
           <div class="flex items-start justify-between gap-3">

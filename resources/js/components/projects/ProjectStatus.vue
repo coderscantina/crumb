@@ -124,7 +124,7 @@ const decline = async () => {
 
       <div
         v-if="state === 'pending' && access.canApprove.value && pending"
-        class="flex flex-wrap gap-2"
+        class="flex flex-wrap justify-end gap-2 max-sm:w-full"
       >
         <Button
           variant="ghost"

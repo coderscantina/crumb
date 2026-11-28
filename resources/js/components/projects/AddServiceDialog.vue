@@ -90,8 +90,15 @@ const rows = computed(() =>
     })
 )
 
-watch([term, filter], () => {
-  active.value = 0
+/** The first row that can still be picked: Enter should never land on one that is done. */
+const firstOpen = () =>
+  Math.max(
+    rows.value.findIndex((row) => !row.done),
+    0
+  )
+
+watch([term, filter, () => rows.value.length], () => {
+  active.value = firstOpen()
 })
 
 const activeRow = computed(() => rows.value[active.value])
@@ -100,8 +107,15 @@ const pickActive = () => {
 }
 
 const move = (step: number) => {
-  if (rows.value.length === 0) return
-  active.value = (active.value + step + rows.value.length) % rows.value.length
+  const count = rows.value.length
+  if (count === 0) return
+  // Skip what is already in the project, unless nothing else is left.
+  let next = active.value
+  for (let tries = 0; tries < count; tries++) {
+    next = (next + step + count) % count
+    if (!rows.value[next]?.done) break
+  }
+  active.value = next
   void nextTick(() =>
     listbox.value?.querySelector('[data-active="true"]')?.scrollIntoView({ block: 'nearest' })
   )
@@ -140,6 +154,7 @@ const pick = (entry: App.Data.CatalogEntryData) => {
 
 const back = () => {
   picked.value = null
+  active.value = firstOpen()
   void nextTick(() => searchField.value?.focus())
 }
 
@@ -363,7 +378,7 @@ const customize = () => {
             :aria-disabled="row.done"
             :data-active="index === active"
             :data-service="row.entry.key"
-            @mousemove="active = index"
+            @mousemove="row.done || (active = index)"
             @click="row.done || pick(row.entry)"
           >
             <span class="grid min-w-0 flex-1">

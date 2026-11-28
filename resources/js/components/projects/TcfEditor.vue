@@ -223,7 +223,7 @@ const serviceOptions = computed(() => [
           <div
             v-for="service in tcf.services"
             :key="service.id"
-            class="grid grid-cols-[minmax(0,1fr)_minmax(0,13rem)] items-center gap-3"
+            class="grid items-center gap-x-3 gap-y-1.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,13rem)]"
           >
             <label
               :for="`tcf-service-${service.id}`"

@@ -246,12 +246,14 @@ const categoryName = (row: App.Data.CategoryData) => row.name ?? t(`projects.cat
                 class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-primary"
                 data-loading="managed"
               >
-                <Icon
-                  name="lucide:file-code-2"
-                  class="text-muted"
-                  aria-hidden="true"
-                />
-                {{ t('projects.services.loadedByCrumb') }}
+                <span class="inline-flex items-center gap-2">
+                  <Icon
+                    name="lucide:file-code-2"
+                    class="text-muted"
+                    aria-hidden="true"
+                  />
+                  {{ t('projects.services.loadedByCrumb') }}
+                </span>
                 <code
                   v-for="value in row.ids"
                   :key="value"
@@ -272,11 +274,13 @@ const categoryName = (row: App.Data.CategoryData) => row.name ?? t(`projects.cat
                 class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted"
                 data-loading="site"
               >
-                <Icon
-                  name="lucide:code-xml"
-                  aria-hidden="true"
-                />
-                {{ t('projects.services.loadedBySite') }}
+                <span class="inline-flex items-center gap-2">
+                  <Icon
+                    name="lucide:code-xml"
+                    aria-hidden="true"
+                  />
+                  {{ t('projects.services.loadedBySite') }}
+                </span>
                 <code class="font-mono text-sm break-all select-text"
                   >data-crumb="{{ row.service.key }}"</code
                 >

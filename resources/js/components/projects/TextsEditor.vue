@@ -396,6 +396,7 @@ const localeOptions = computed(() => [
                 :model-value="field.value"
                 :placeholder="field.fallback"
                 :rows="field.path === 'banner.description' ? 5 : 3"
+                class="field-sizing-content"
                 :lang="locale"
                 :readonly="!access.canEdit.value"
                 @update:model-value="(value) => update(field.path, value)"

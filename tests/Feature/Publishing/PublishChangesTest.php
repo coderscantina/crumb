@@ -81,7 +81,10 @@ final class PublishChangesTest extends TestCase
         ]);
 
         $preview = $this->preview($project);
-        $changes = collect($preview['changes'])->keyBy(fn (array $change): string => $change['type'].':'.($change['key'] ?? ''));
+        $changes = [];
+        foreach ($preview['changes'] as $change) {
+            $changes[$change['type'].':'.($change['key'] ?? '')] = $change;
+        }
 
         $this->assertFalse($preview['unchanged']);
         $this->assertTrue($preview['asksAgain']);
@@ -89,7 +92,7 @@ final class PublishChangesTest extends TestCase
             'service-moved:ga4', 'service-changed:maps', 'service-removed:chat', 'service-added:fathom', 'script-added:fathom',
             'category-added:social', 'category-preselected:analytics', 'texts:en', 'locale-added:fr', 'links:',
             'layout:', 'look:', 'policy-default:', 'policy-regions:', 'policy-reask:',
-        ], $changes->keys()->all());
+        ], array_keys($changes));
 
         $this->assertSame(['analytics', 'marketing', true], [$changes['service-moved:ga4']['from'], $changes['service-moved:ga4']['to'], $changes['service-moved:ga4']['asksAgain']]);
         $this->assertSame('Analytics tool', $changes['service-moved:ga4']['name']);
@@ -133,10 +136,8 @@ final class PublishChangesTest extends TestCase
         $this->assertFalse($preview['unchanged'], 'the project moved on from the request');
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    private function preview(Project $project): array
+    /** The preview as the client gets it. */
+    private function preview(Project $project): mixed
     {
         return $this->postJson('/rq/subscribe', ['query' => 'projects.preview', 'args' => ['projectId' => $project->id]])->assertOk()->json('result');
     }

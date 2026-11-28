@@ -10,7 +10,8 @@ import { useI18n } from '~/plugins/i18n'
 /**
  * The way from a new project to a working banner: services, a first
  * publish, the tag on the site, a scan. It shows what is done and what is
- * next, and leaves once nothing is left.
+ * next, and leaves once nothing is left. Only for people who can do the
+ * steps: a client's person who approves has nothing to set up.
  */
 const props = defineProps<{ project: App.Data.ProjectData }>()
 
@@ -57,7 +58,7 @@ const done = computed(() => steps.value.filter((step) => step.done).length)
 
 <template>
   <StatPanel
-    v-if="next"
+    v-if="next && access.canEdit.value"
     :title="t('projects.steps.title')"
     :meta="t('projects.steps.progress', { done, total: steps.length })"
     data-next-steps

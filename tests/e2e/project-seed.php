@@ -17,8 +17,8 @@ use App\Enums\ScanDriver;
 use App\Enums\ScanStatus;
 use App\Models\Project;
 use App\Models\Scan;
-use App\Models\Team;
 use App\Models\TcfVendorList;
+use App\Models\Team;
 use App\Support\CurrentTeam;
 
 $team = Team::query()->where('name', 'Dev team')->firstOrFail();
