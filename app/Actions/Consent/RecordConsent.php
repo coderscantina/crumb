@@ -67,8 +67,6 @@ final readonly class RecordConsent
             return BeaconResult::Limited;
         }
 
-        ksort($choices);
-
         DB::table('consent_records')->insert([
             'id' => (string) Str::ulid(),
             'team_id' => $publication->team_id,

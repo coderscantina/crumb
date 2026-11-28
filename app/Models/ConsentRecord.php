@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\ConsentMode;
 use App\Models\Concerns\BelongsToTeam;
 use Database\Factories\ConsentRecordFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -24,7 +25,7 @@ use LogicException;
  * @property string $project_id
  * @property string $consent_id
  * @property int $config_version
- * @property array<string, bool> $choices category => accepted
+ * @property array<string, bool> $choices category => accepted, by key
  * @property ConsentMode $mode
  * @property string|null $region
  * @property bool $gpc
@@ -55,11 +56,31 @@ class ConsentRecord extends Model
     {
         return [
             'config_version' => 'integer',
-            'choices' => 'array',
             'mode' => ConsentMode::class,
             'gpc' => 'boolean',
             'created_at' => 'datetime',
         ];
+    }
+
+    /**
+     * The choices by category key. MySQL stores JSON objects in its own key
+     * order, so the order is set on reading, for lookups and exports that
+     * read the same on every database.
+     *
+     * @return Attribute<array<string, bool>, array<string, bool>>
+     */
+    protected function choices(): Attribute
+    {
+        return Attribute::make(
+            get: function (string $value): array {
+                /** @var array<string, bool> $choices */
+                $choices = json_decode($value, true, 2, JSON_THROW_ON_ERROR);
+                ksort($choices);
+
+                return $choices;
+            },
+            set: fn (array $choices): string => json_encode((object) $choices, JSON_THROW_ON_ERROR),
+        );
     }
 
     /**
