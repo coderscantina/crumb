@@ -10,6 +10,9 @@ Schedule::command('notifications:prune')->daily();
 Schedule::command('reactive:gc')->everyFifteenMinutes();
 // Audit entries past their retention and old webhook deliveries.
 Schedule::command('model:prune')->daily();
+// Weekly cookie scans (milestone 06). Hourly, so a project is scanned within
+// an hour of its week running out.
+Schedule::command('scans:schedule')->hourly();
 
 // Shared-host mode has no Horizon: the cron line that runs `schedule:run`
 // every minute also drains the database queue, then exits before the next

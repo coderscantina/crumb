@@ -490,6 +490,17 @@
       "delete": {
         "error": "That did not work: {error}"
       }
+    },
+    "scans": {
+      "request": {
+        "error": "Something went wrong."
+      },
+      "updateSettings": {
+        "error": "Something went wrong."
+      },
+      "suggest": {
+        "error": "Something went wrong."
+      }
     }
   },
   "ai": {

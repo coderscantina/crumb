@@ -490,6 +490,17 @@
       "delete": {
         "error": "Das hat nicht geklappt: {error}"
       }
+    },
+    "scans": {
+      "request": {
+        "error": "Etwas ist schiefgelaufen."
+      },
+      "updateSettings": {
+        "error": "Etwas ist schiefgelaufen."
+      },
+      "suggest": {
+        "error": "Etwas ist schiefgelaufen."
+      }
     }
   },
   "ai": {
