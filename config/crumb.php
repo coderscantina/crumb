@@ -66,7 +66,7 @@ return [
         'enabled' => (bool) env('CRUMB_HOSTED', false),
         // Names resources/legal/dpa/<version>.md. A new version asks every
         // team's owner to accept again.
-        'dpa_version' => (string) env('CRUMB_DPA_VERSION', 'placeholder'),
+        'dpa_version' => (string) env('CRUMB_DPA_VERSION', '2026-11-draft'),
         // How long a signup invite stays valid.
         'signup_expiry_days' => (int) env('CRUMB_SIGNUP_EXPIRY_DAYS', 14),
         'limits' => [

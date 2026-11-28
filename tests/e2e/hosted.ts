@@ -118,8 +118,8 @@ try {
   await owner.locator('#password_confirmation').fill(password)
   await owner.getByRole('button', { name: 'Create team' }).click()
   await owner.waitForURL(`${app}/dpa`)
-  await owner.getByText('THIS IS A PLACEHOLDER, NOT THE DATA PROCESSING AGREEMENT.').waitFor()
-  check(true, 'a completed signup lands on the DPA step with the placeholder marked as not the DPA')
+  await owner.getByText("UNREVIEWED DRAFT BY CLAUDE FOR MIKE'S EDIT, NOT YET IN FORCE.").waitFor()
+  check(true, 'a completed signup lands on the DPA step with the draft marked as not in force')
 
   await owner.goto(`${app}/projects`)
   await owner.waitForURL(`${app}/dpa`)
