@@ -1222,7 +1222,8 @@
       "state": "Live",
       "defaultLocale": "Standardsprache",
       "privacyPolicyUrl": "Datenschutzerklärung",
-      "imprintUrl": "Impressum"
+      "imprintUrl": "Impressum",
+      "cookieDomain": "Gemeinsame Einwilligungs-Domain"
     },
     "state": {
       "live": "Version {version}",
@@ -1260,7 +1261,8 @@
     },
     "problems": {
       "privacyPolicy": "Trage in den Einstellungen den Link zur Datenschutzerklärung ein: Das Banner verlinkt sie.",
-      "imprint": "Ein Text verlinkt das Impressum: Trage seinen Link in den Einstellungen ein."
+      "imprint": "Ein Text verlinkt das Impressum: Trage seinen Link in den Einstellungen ein.",
+      "sharedTcf": "Eine gemeinsame Einwilligung für Subdomains geht noch nicht mit TCF: Leere in den Einstellungen die gemeinsame Einwilligungs-Domain oder schalte TCF aus."
     },
     "publish": {
       "action": "Version {version} veröffentlichen",
@@ -1424,7 +1426,9 @@
         "cookieProvider": "Anbieter",
         "consentId": "Einwilligungs-ID",
         "consentDate": "Datum der Auswahl",
-        "consentNone": "Noch keine Auswahl"
+        "consentNone": "Noch keine Auswahl",
+        "consentAllowed": "Erlaubte Kategorien",
+        "consentChange": "Button Cookie-Auswahl ändern"
       },
       "cookies": "Cookie-Informationen",
       "language": "Sprache",
@@ -1457,6 +1461,9 @@
       "default": "Standard",
       "css": "Eigenes CSS",
       "cssHint": "Gilt nur im Banner. Es darf nichts laden und nichts animieren.",
+      "settingsButton": "Einstellungs-Button",
+      "settingsButtonHint": "Besucher ändern ihre Wahl später über einen kleinen Button in dieser Ecke. Seiten mit den Cookie-Informationen kommen ohne ihn aus.",
+      "settingsButtonOff": "Aus",
       "save": "Gestaltung speichern",
       "firstLayer": "Banner",
       "settingsLayer": "Einstellungen",
@@ -1565,6 +1572,7 @@
       "delete": "Projekt löschen",
       "deleteConfirm": "{project} mit seinen Diensten und dem Verlauf löschen?",
       "siteHint": "Der Name ist für dich und den Kunden. Auf den Domains läuft das Banner: Die Installationsprüfung und die Scans rufen sie auf.",
+      "cookieDomainHint": "Um einmal für alle Subdomains wie shop.example.com und blog.example.com zu fragen, trage example.com ein. Jede Domain oben muss darunter liegen. Leer: Jede Domain fragt für sich.",
       "languageCount": "{count} von {total} Sprachen",
       "selectAll": "Alle auswählen",
       "onlyDefault": "Nur die Standardsprache",
@@ -1700,6 +1708,10 @@
       "layout": "Das Layout wechselt von {from} zu {to}",
       "position": "Die Position wechselt von {from} zu {to}",
       "look": "Farben, Schaltflächen oder Form sehen anders aus",
+      "settings-button": "Einstellungs-Button: {to}",
+      "settings-button-off": "Der Einstellungs-Button entfällt",
+      "shared-consent": "Die Einwilligung gilt für alle Subdomains von {to}",
+      "shared-consent-off": "Die Einwilligung gilt nicht mehr für alle Subdomains",
       "policy-default": "Der Standardmodus wechselt von {from} zu {to}",
       "policy-regions": "{count} Region folgt einem anderen Modus | {count} Regionen folgen einem anderen Modus",
       "policy-reask": "Nach einer Ablehnung fragt das Banner nach {to} Tagen erneut, nicht nach {from}",

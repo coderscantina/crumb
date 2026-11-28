@@ -67,6 +67,12 @@ Texts are not inlined. Each locale is its own static file at `<locales.base><loc
 
 `theme.tokens` overrides the default look; every token is optional. `buttons` draws Reject all and Accept all `filled` in the primary colour (the default) or as an `outline` in it on the background, always both alike. `dark` holds colours for visitors in dark mode, applied over the light ones and the dark defaults. Without `dark`, a project that sets any colour gets exactly that palette in light and dark mode; with it, the banner follows the visitor's scheme. Both fields were added in schema 1 as optional fields, so the major stays 1. The theme editor's presets are token values: Ink sets nothing, Outline `{"buttons": "outline"}`, Accent `{"primary": "#0f6b5c", "dark": {"primary": "#63c7b2"}}`.
 
+`theme.settingsButton` puts a small button that reopens the settings layer in the `bottom-left` or `bottom-right` corner of every page once the visitor chose, except on pages with the [cookie information](#site-markup). Added in schema 1 as an optional field; without it there is no button.
+
+### Shared consent
+
+`cookieDomain` names the registrable domain whose subdomains share one consent ([0021](../decisions/0021-subdomain-consent.md)), for example `example.com` for `www.`, `shop.` and `blog.example.com`. The runtime writes its `crumb` cookie with `Domain=<cookieDomain>` and does not use its localStorage mirror, which belongs to one origin. Where a browser refuses that cookie, on a page outside that domain or for a public suffix, it keeps a cookie for the page's host, as without the field. The control plane only publishes a domain every project domain is under, and refuses it on TCF projects: their TC string is stored per origin, so a subdomain could hold an older TCF choice than the shared cookie. Added in schema 1 as an optional field; without it consent belongs to each host.
+
 Every service lists the `hosts` its scripts and iframes come from, so the runtime can block tags injected after load without markup. `necessary` is always among the categories. `preselected` only has an effect in opt-out regions.
 
 ### Managed scripts
@@ -86,7 +92,7 @@ The control plane renders the entries from script templates (`resources/catalog/
 
 ### Cookie information labels
 
-`banner` in a locale file also carries the labels of the cookie information ([site markup](#site-markup)): `cookieName`, `cookieType`, `cookieRetention`, `cookieSession`, `cookiePersistent`, `cookieProvider`, `consentId`, `consentDate` and `consentNone`. They were added in schema 1 as optional fields. The runtime falls back to English where a locale file lacks one.
+`banner` in a locale file also carries the labels of the cookie information ([site markup](#site-markup)): `cookieName`, `cookieType`, `cookieRetention`, `cookieSession`, `cookiePersistent`, `cookieProvider`, `consentId`, `consentDate`, `consentNone`, `consentAllowed` (the categories the current choice allows) and `consentChange` (the button that opens the settings layer, also the name of the settings button). They were added in schema 1 as optional fields. The runtime falls back to English where a locale file lacks one.
 
 ## Site markup
 
@@ -108,7 +114,7 @@ How a site marks what crumb controls. The runtime owns the behaviour, this page 
 
 `data-crumb` names a service key. A service key the config doesn't list never runs. Scripts and iframes added later without markup are matched against the services' `hosts`. A tag the project has as a [managed script](#managed-scripts) needs no markup at all: crumb adds it itself.
 
-`data-crumb-cookies` marks an empty element, usually in the privacy policy page. The runtime fills it with the project's categories and their descriptions, every service with its vendor, description and privacy policy link, and a table of the service's cookies and storage keys with their type and retention, in the visitor's language. Above them it shows the visitor's consent ID and the date of the current choice, or that no choice was made yet, and a button that opens the settings layer. It renders in a shadow root with the project's theme tokens and button style, its headings are levels 3 and 4, so it belongs under a level 2 heading, and it takes its place in the page's flow once it has loaded: give the element a `min-height` where content follows it. The element is looked for once, when the page has been parsed; its code and the texts load only on pages that have it.
+`data-crumb-cookies` marks an empty element, usually in the privacy policy page. The runtime fills it with the project's categories and their descriptions, every service with its vendor, description and privacy policy link, and a table of the service's cookies and storage keys with their type and retention, in the visitor's language. Above them it shows the visitor's consent ID, the date of the current choice and the categories it allows, with a button that opens the settings layer. Before a choice it asks there instead, with the banner text and the first layer's choices in the same order, and the first layer stays hidden on that page so it does not cover the declaration (on TCF projects the first layer shows as on any page). It renders in a shadow root with the project's theme tokens and button style, its headings are levels 3 and 4, so it belongs under a level 2 heading, and it takes its place in the page's flow once it has loaded: give the element a `min-height` where content follows it. The element is looked for once, when the page has been parsed; its code and the texts load only on pages that have it.
 
 The runtime exposes `window.crumb`: `acceptAll()`, `rejectAll()`, `accept(categories)`, `open()` for the settings layer, and `state()`. It fires `crumb:change` on `window` after every change. The scanner's accept-all pass calls `acceptAll()`. [packages/runtime](../../packages/runtime/README.md) documents the API, the published files and the stored state.
 

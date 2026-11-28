@@ -94,6 +94,12 @@
             "$ref": "#/$defs/ManagedScript"
           },
           "description": "Managed scripts, in the order they are injected. Optional, added in schema 1: a config without it injects nothing."
+        },
+        "cookieDomain": {
+          "type": "string",
+          "maxLength": 253,
+          "pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$",
+          "description": "The registrable domain whose subdomains share one consent, such as example.com: the runtime writes its crumb cookie with Domain=<cookieDomain> and does not use its localStorage mirror. Where a browser refuses that cookie, on a page outside the domain or for a public suffix, the page's host keeps its own. Optional, added in schema 1 (0021): without it the cookie belongs to the page's host alone."
         }
       }
     },
@@ -365,6 +371,11 @@
         "css": {
           "type": "string",
           "description": "Custom CSS, already scoped to the banner root and sanitized by the control plane."
+        },
+        "settingsButton": {
+          "type": "string",
+          "enum": ["bottom-left", "bottom-right"],
+          "description": "A small button in this corner of the page that reopens the settings layer once the visitor chose, except on pages with the cookie information. Optional, added in schema 1: without it there is no button."
         }
       },
       "allOf": [
@@ -725,6 +736,16 @@
               "type": "string",
               "minLength": 1,
               "description": "Cookie information: shown instead of the consent ID before the visitor chose."
+            },
+            "consentAllowed": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information: label of the categories the visitor's current choice allows."
+            },
+            "consentChange": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information and the settings button: label of the button that opens the settings layer after a choice."
             }
           }
         },

@@ -21,7 +21,9 @@
     "cookieProvider": "Provider",
     "consentId": "Your consent ID",
     "consentDate": "Chosen on",
-    "consentNone": "You have not made a choice yet."
+    "consentNone": "You have not made a choice yet.",
+    "consentAllowed": "Allowed categories",
+    "consentChange": "Change cookie choices"
   },
   "links": {
     "privacyPolicy": "http://crumb.localhost/fixture/privacy"

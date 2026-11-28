@@ -22,7 +22,9 @@
     "cookieProvider": "Leverandør",
     "consentId": "Din samtykke-ID",
     "consentDate": "Valgt den",
-    "consentNone": "Du har ikke tatt et valg ennå."
+    "consentNone": "Du har ikke tatt et valg ennå.",
+    "consentAllowed": "Tillatte kategorier",
+    "consentChange": "Endre informasjonskapselvalg"
   },
   "categories": {
     "necessary": {
@@ -394,6 +396,14 @@
     "services.outbrain.description": {
       "state": "ai-draft",
       "revision": "94638bc6bf79"
+    },
+    "banner.consentAllowed": {
+      "state": "ai-draft",
+      "revision": "4a65093e1459"
+    },
+    "banner.consentChange": {
+      "state": "ai-draft",
+      "revision": "adbf0877f10a"
     }
   }
 }

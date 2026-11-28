@@ -1222,7 +1222,8 @@
       "state": "Live",
       "defaultLocale": "Default language",
       "privacyPolicyUrl": "Privacy policy",
-      "imprintUrl": "Imprint"
+      "imprintUrl": "Imprint",
+      "cookieDomain": "Shared consent domain"
     },
     "state": {
       "live": "Version {version}",
@@ -1260,7 +1261,8 @@
     },
     "problems": {
       "privacyPolicy": "Add the privacy policy link in the settings: the banner links to it.",
-      "imprint": "A text links to the imprint: add its link in the settings."
+      "imprint": "A text links to the imprint: add its link in the settings.",
+      "sharedTcf": "Shared consent across subdomains does not work with TCF yet: empty the shared consent domain in the settings, or turn TCF off."
     },
     "publish": {
       "action": "Publish version {version}",
@@ -1424,7 +1426,9 @@
         "cookieProvider": "Provider",
         "consentId": "Consent ID",
         "consentDate": "Date of the choice",
-        "consentNone": "No choice yet"
+        "consentNone": "No choice yet",
+        "consentAllowed": "Allowed categories",
+        "consentChange": "Change cookie choices button"
       },
       "cookies": "Cookie information",
       "language": "Language",
@@ -1457,6 +1461,9 @@
       "default": "Default",
       "css": "Custom CSS",
       "cssHint": "Applies inside the banner only. It may not load files or animate.",
+      "settingsButton": "Settings button",
+      "settingsButtonHint": "Lets visitors change their choice later, from a small button in this corner. Pages with the cookie information do without it.",
+      "settingsButtonOff": "Off",
       "save": "Save theme",
       "firstLayer": "Banner",
       "settingsLayer": "Settings",
@@ -1565,6 +1572,7 @@
       "delete": "Delete project",
       "deleteConfirm": "Delete {project} with its services and history?",
       "siteHint": "The name is for you and the client. The domains are where the banner runs: the install check and the scans visit them.",
+      "cookieDomainHint": "To ask once for every subdomain, such as shop.example.com and blog.example.com, enter example.com. Every domain above has to be under it. Empty: each domain asks on its own.",
       "languageCount": "{count} of {total} languages",
       "selectAll": "Select all",
       "onlyDefault": "Only the default",
@@ -1700,6 +1708,10 @@
       "layout": "The layout changes from {from} to {to}",
       "position": "The position changes from {from} to {to}",
       "look": "Colours, buttons or shape look different",
+      "settings-button": "Settings button: {to}",
+      "settings-button-off": "The settings button is removed",
+      "shared-consent": "Consent is shared across the subdomains of {to}",
+      "shared-consent-off": "Consent is no longer shared across subdomains",
       "policy-default": "The default mode changes from {from} to {to}",
       "policy-regions": "{count} region follows another mode | {count} regions follow another mode",
       "policy-reask": "After a reject the banner asks again after {to} days, not {from}",

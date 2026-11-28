@@ -22,7 +22,9 @@
     "cookieProvider": "Sağlayıcı",
     "consentId": "Onay kimliğiniz",
     "consentDate": "Seçim tarihi",
-    "consentNone": "Henüz bir seçim yapmadınız."
+    "consentNone": "Henüz bir seçim yapmadınız.",
+    "consentAllowed": "İzin verilen kategoriler",
+    "consentChange": "Çerez tercihlerini değiştir"
   },
   "categories": {
     "necessary": {
@@ -394,6 +396,14 @@
     "services.outbrain.description": {
       "state": "ai-draft",
       "revision": "94638bc6bf79"
+    },
+    "banner.consentAllowed": {
+      "state": "ai-draft",
+      "revision": "4a65093e1459"
+    },
+    "banner.consentChange": {
+      "state": "ai-draft",
+      "revision": "adbf0877f10a"
     }
   }
 }

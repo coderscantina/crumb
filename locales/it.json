@@ -1,7 +1,7 @@
 {
   "locale": "it",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2).",
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5).",
   "banner": {
     "title": "Impostazioni privacy",
     "description": "Utilizziamo cookie e tecnologie simili. Alcuni sono necessari per il funzionamento di questo sito. Con il tuo consenso, noi e fornitori terzi li utilizziamo anche per contenuti incorporati, per analizzare l'utilizzo del sito e per la pubblicità. Il consenso è facoltativo: puoi rifiutare con la stessa facilità con cui accetti e modificare o revocare la tua scelta in qualsiasi momento. Maggiori informazioni nella nostra {privacyPolicy}.",
@@ -22,7 +22,9 @@
     "cookieProvider": "Fornitore",
     "consentId": "Il tuo ID di consenso",
     "consentDate": "Scelto il",
-    "consentNone": "Non hai ancora fatto una scelta."
+    "consentNone": "Non hai ancora fatto una scelta.",
+    "consentAllowed": "Categorie consentite",
+    "consentChange": "Modifica le scelte sui cookie"
   },
   "categories": {
     "necessary": {
@@ -226,6 +228,14 @@
     "banner.consentNone": {
       "state": "ai-draft",
       "revision": "e59cc44fe10f"
+    },
+    "banner.consentAllowed": {
+      "state": "ai-draft",
+      "revision": "4a65093e1459"
+    },
+    "banner.consentChange": {
+      "state": "ai-draft",
+      "revision": "adbf0877f10a"
     },
     "categories.necessary.name": {
       "state": "ai-draft",

@@ -34,17 +34,18 @@ use Kit\Reactive\Concurrency\Versioned;
  * @property array<int, string> $locales
  * @property string|null $privacy_policy_url
  * @property string|null $imprint_url
+ * @property string|null $cookie_domain the registrable domain whose subdomains share one consent (0021)
  * @property ConsentMode $policy_default
  * @property array<string, string> $policy_regions region => mode
  * @property int $reask_after_reject_days
- * @property array{layout: string, position: string, tokens: array<string, string>, css: string} $theme
+ * @property array{layout: string, position: string, tokens: array<string, string>, css: string, settingsButton?: string} $theme
  * @property array<string, array<string, string>> $texts locale => text path => override
  * @property int $version
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
 #[Fillable([
-    'client_id', 'name', 'domains', 'default_locale', 'locales', 'privacy_policy_url', 'imprint_url',
+    'client_id', 'name', 'domains', 'default_locale', 'locales', 'privacy_policy_url', 'imprint_url', 'cookie_domain',
     'policy_default', 'policy_regions', 'reask_after_reject_days', 'theme', 'texts',
 ])]
 class Project extends Model

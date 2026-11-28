@@ -435,6 +435,7 @@ declare namespace App {
       locales: string[],
       privacyPolicyUrl: string | null,
       imprintUrl: string | null,
+      cookieDomain: string | null,
       policyDefault: App.Enums.ConsentMode,
       policyRegions: App.Data.RegionModeData[],
       reaskAfterRejectDays: number,
@@ -442,6 +443,7 @@ declare namespace App {
       position: string,
       tokens: App.Data.ThemeTokensData,
       css: string,
+      settingsButton: 'bottom-left' | 'bottom-right' | null,
       texts: Record<string, Record<string, string>>,
       version: number,
       liveVersion: number | null,
@@ -738,6 +740,7 @@ declare namespace App {
       locales: string[],
       privacyPolicyUrl: string | null,
       imprintUrl: string | null,
+      cookieDomain: string | null,
     };
     export type UpdateProjectPolicyArgs = {
       id: string,
@@ -759,6 +762,7 @@ declare namespace App {
       position: string,
       tokens: App.Data.ThemeTokensData | null,
       css: string | null,
+      settingsButton: 'bottom-left' | 'bottom-right' | null,
     };
     export type UpdateScanSettingsArgs = {
       projectId: string,
@@ -847,7 +851,7 @@ declare namespace App {
     export type NotificationChannel = 'mail' | 'sms';
     export type NotificationStatus = 'unseen' | 'seen' | 'archived';
     export type PublicationStatus = 'pending' | 'published' | 'rejected' | 'superseded';
-    export type PublishChangeType = 'service-added' | 'service-removed' | 'service-moved' | 'service-changed' | 'category-added' | 'category-removed' | 'category-preselected' | 'script-added' | 'script-removed' | 'script-changed' | 'texts' | 'locale-added' | 'locale-removed' | 'default-locale' | 'links' | 'layout' | 'position' | 'look' | 'policy-default' | 'policy-regions' | 'policy-reask' | 'tcf-on' | 'tcf-off' | 'tcf-vendors';
+    export type PublishChangeType = 'service-added' | 'service-removed' | 'service-moved' | 'service-changed' | 'category-added' | 'category-removed' | 'category-preselected' | 'script-added' | 'script-removed' | 'script-changed' | 'texts' | 'locale-added' | 'locale-removed' | 'default-locale' | 'links' | 'layout' | 'position' | 'look' | 'settings-button' | 'shared-consent' | 'policy-default' | 'policy-regions' | 'policy-reask' | 'tcf-on' | 'tcf-off' | 'tcf-vendors';
     export type ScanDriver = 'playwright-worker' | 'cloudflare';
     export type ScanStatus = 'queued' | 'running' | 'done' | 'failed';
     export type TranslationState = 'ai-draft' | 'checked';

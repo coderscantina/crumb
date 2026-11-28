@@ -31,9 +31,12 @@ afterEach(async () => {
 afterAll(() => browser.close());
 
 /** Opens a page of the managed fixture site. `lang` sets the page's language, which picks the locale. */
-async function visit(path: string, options: BrowserContextOptions & { tokens?: Config["theme"]["tokens"]; lang?: string } = {}): Promise<Page> {
-  const { tokens, lang, ...contextOptions } = options;
-  const server = await serve({ edit: (config) => (tokens ? { ...config, theme: { ...config.theme, tokens } } : config) });
+async function visit(
+  path: string,
+  options: BrowserContextOptions & { tokens?: Config["theme"]["tokens"]; lang?: string; region?: string; edit?: (config: Config) => Config } = {},
+): Promise<Page> {
+  const { tokens, lang, region, edit = (config) => config, ...contextOptions } = options;
+  const server = await serve({ region, edit: (config) => edit(tokens ? { ...config, theme: { ...config.theme, tokens } } : config) });
   servers.push(server);
   const context = await browser.newContext(contextOptions);
   const page = await context.newPage();
@@ -52,11 +55,12 @@ async function visit(path: string, options: BrowserContextOptions & { tokens?: C
     }, lang);
   }
   await page.goto(server.url(`http://managed.localhost${path}`), { waitUntil: "load" });
-  await banner(page).waitFor();
+  await (path === "/privacy" ? embed(page).locator(".consent") : banner(page)).waitFor();
   return page;
 }
 
 const embed = (page: Page) => page.locator("[data-crumb-cookies]");
+const state = (page: Page) => page.evaluate(() => (window as unknown as { crumb: { state(): ConsentState } }).crumb.state());
 const loadedChunk = (page: Page) => page.evaluate(() => performance.getEntriesByType("resource").some((entry) => entry.name.includes("/crumb-cookies.")));
 const rows = (page: Page, service: string) =>
   embed(page).getByRole("table", { name: service }).locator("tbody tr").evaluateAll((rows) => rows.map((row) => Array.from(row.children, (cell) => cell.textContent)));
@@ -103,42 +107,81 @@ test("renders in the page's language", async () => {
   expect((await rows(page, "Session")).map((row) => row[2])).toEqual(["Sitzung", "Sitzung", "Bis zur Löschung"]);
 });
 
-test("shows the consent ID and the date of the choice once the visitor chose", async () => {
+test("asks above the declaration instead of covering it, with the first layer's choices in its order", async () => {
+  const page = await visit("/privacy");
+  await page.waitForTimeout(500);
+  expect(await banner(page).count()).toBe(0);
+  const ask = embed(page).locator(".ask");
+  expect(await ask.getByRole("button").allTextContents()).toEqual(["Reject all", "Accept all", "Settings"]);
+  const [reject, accept] = await Promise.all(["Reject all", "Accept all"].map((name) => ask.getByRole("button", { name, exact: true }).boundingBox()));
+  expect([reject?.width, reject?.height]).toEqual([accept?.width, accept?.height]);
+  // The ask comes before the first category of the declaration.
+  expect(await embed(page).evaluate((element) => element.shadowRoot?.querySelector(".consent + section") !== null)).toBe(true);
+
+  await ask.getByRole("button", { name: "Accept all" }).click();
+  expect((await state(page)).choices).toEqual({ functional: true, analytics: true, marketing: true });
+  expect(await ask.count()).toBe(0);
+});
+
+test("in opt-out the embed offers Close, which keeps what runs", async () => {
+  // The region signal makes the default mode apply; without one the runtime asks opt-in.
+  const page = await visit("/privacy", {
+    region: "AT",
+    edit: (config) => {
+      const optOut = structuredClone(config);
+      optOut.policy.default = "opt-out";
+      for (const category of optOut.categories) category.preselected = category.key !== "marketing";
+      return optOut;
+    },
+  });
+  const ask = embed(page).locator(".ask");
+  expect(await ask.getByRole("button").allTextContents()).toEqual(["Reject all", "Close", "Settings"]);
+  await ask.getByRole("button", { name: "Close" }).click();
+  expect((await state(page)).choices).toEqual({ functional: true, analytics: true, marketing: false });
+});
+
+test("shows the consent ID, the date and the allowed categories once the visitor chose", async () => {
   const page = await visit("/privacy");
   await embed(page).getByText("You have not made a choice yet.").waitFor();
   const before = Date.now();
 
-  await banner(page).getByRole("button", { name: "Reject all" }).click();
-  const state = await page.evaluate(() => (window as unknown as { crumb: { state(): ConsentState } }).crumb.state());
-  expect(await embed(page).locator("dd").first().textContent()).toBe(state.consentId ?? "");
+  await embed(page).getByRole("button", { name: "Reject all" }).click();
+  expect(await embed(page).locator("dd").first().textContent()).toBe((await state(page)).consentId ?? "");
   const chosen = Date.parse((await embed(page).locator("time").getAttribute("datetime")) ?? "");
   expect(Math.abs(chosen - before)).toBeLessThan(5000);
+  expect(await embed(page).locator("dt").allTextContents()).toEqual(["Your consent ID", "Chosen on", "Allowed categories"]);
+  expect(await embed(page).locator("dd").last().textContent()).toBe("Necessary");
   expect(await embed(page).getByText("You have not made a choice yet.").count()).toBe(0);
 });
 
-test("the button opens the settings layer", async () => {
+test("Change cookie choices opens the settings layer, and the allowed categories follow", async () => {
   const page = await visit("/privacy");
-  await banner(page).getByRole("button", { name: "Reject all" }).click();
-  await embed(page).getByRole("button", { name: "Settings" }).click();
+  await embed(page).getByRole("button", { name: "Reject all" }).click();
+  await embed(page).getByRole("button", { name: "Change cookie choices" }).click();
 
   const settings = page.getByRole("dialog");
   await settings.getByRole("switch", { name: "Analytics" }).check();
   await settings.getByRole("button", { name: "Save choices" }).click();
-  const state = await page.evaluate(() => (window as unknown as { crumb: { state(): ConsentState } }).crumb.state());
-  expect(state.choices).toEqual({ functional: false, analytics: true, marketing: false });
+  expect((await state(page)).choices).toEqual({ functional: false, analytics: true, marketing: false });
+  expect(await embed(page).locator("dd").last().textContent()).toBe("Necessary, Analytics");
 });
+
+async function axe(page: Page): Promise<string[]> {
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+  return violations.flatMap((violation) => violation.nodes.map((node) => `${violation.id} ${node.target.join(" ")}: ${node.failureSummary}`));
+}
 
 describe("axe and layout", () => {
   for (const [name, tokens] of Object.entries(presets)) {
     for (const colorScheme of ["light", "dark"] as const) {
       test(`${name}, ${colorScheme}: no WCAG 2.2 AA violations and no overflow at 360 px`, async () => {
         const page = await visit("/privacy", { tokens, colorScheme, viewport: { width: 360, height: 740 } });
-        // The banner has its own axe tests; here the page is checked with the embed alone.
-        await banner(page).getByRole("button", { name: "Accept all" }).click();
+        // Asking and after the choice.
+        expect(await axe(page)).toEqual([]);
+        await embed(page).getByRole("button", { name: "Accept all" }).click();
         await embed(page).locator("time").waitFor();
 
-        const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
-        expect(violations.flatMap((violation) => violation.nodes.map((node) => `${violation.id} ${node.target.join(" ")}: ${node.failureSummary}`))).toEqual([]);
+        expect(await axe(page)).toEqual([]);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         expect(await embed(page).evaluate((element) => [...(element.shadowRoot?.querySelectorAll("table") ?? [])].every((table) => table.scrollWidth <= table.clientWidth + 1))).toBe(true);
       });

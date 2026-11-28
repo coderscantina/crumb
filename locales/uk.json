@@ -22,7 +22,9 @@
     "cookieProvider": "Постачальник",
     "consentId": "Ваш ID згоди",
     "consentDate": "Дата вибору",
-    "consentNone": "Ви ще не зробили вибір."
+    "consentNone": "Ви ще не зробили вибір.",
+    "consentAllowed": "Дозволені категорії",
+    "consentChange": "Змінити вибір файлів cookie"
   },
   "categories": {
     "necessary": {
@@ -394,6 +396,14 @@
     "services.outbrain.description": {
       "state": "ai-draft",
       "revision": "94638bc6bf79"
+    },
+    "banner.consentAllowed": {
+      "state": "ai-draft",
+      "revision": "4a65093e1459"
+    },
+    "banner.consentChange": {
+      "state": "ai-draft",
+      "revision": "adbf0877f10a"
     }
   }
 }

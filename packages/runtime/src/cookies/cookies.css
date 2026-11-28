@@ -70,7 +70,52 @@ dd {
   font-variant-numeric: tabular-nums;
 }
 
-button {
+.ask {
+  flex: 1 0 100%;
+}
+
+.title {
+  font-weight: 600;
+  color: var(--crumb-text);
+}
+
+.text {
+  margin-top: 4px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: var(--crumb-spacing);
+}
+
+/* Reject all and Accept all split their row evenly, with the same size, weight and colours, and Settings takes the
+   next row, as on the banner's first layer. */
+.actions > .button {
+  flex: 1 1 0;
+  align-self: stretch;
+  min-width: 0;
+  max-width: 12rem;
+  padding-inline: 8px;
+}
+
+.link {
+  flex: 1 0 100%;
+  min-height: 44px;
+  padding: 10px 0;
+  text-align: start;
+  font: inherit;
+  color: var(--crumb-secondary);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.button {
   min-height: 44px;
   padding: 10px 18px;
   font: 600 15px/1.2 var(--crumb-font);
@@ -81,16 +126,16 @@ button {
   cursor: pointer;
 }
 
-button:hover {
+.button:hover {
   background: color-mix(in srgb, var(--crumb-primary) 86%, var(--crumb-background));
 }
 
-:host([data-buttons="outline"]) button {
+:host([data-buttons="outline"]) .button {
   color: var(--crumb-primary);
   background: var(--crumb-background);
 }
 
-:host([data-buttons="outline"]) button:hover {
+:host([data-buttons="outline"]) .button:hover {
   background: color-mix(in srgb, var(--crumb-primary) 8%, var(--crumb-background));
 }
 
@@ -136,7 +181,7 @@ tbody th {
 }
 
 @media (forced-colors: active) {
-  button {
+  .button {
     border-color: ButtonText;
   }
 }

@@ -22,7 +22,9 @@
     "cookieProvider": "Anbieter",
     "consentId": "Ihre Einwilligungs-ID",
     "consentDate": "Gewählt am",
-    "consentNone": "Sie haben noch keine Auswahl getroffen."
+    "consentNone": "Sie haben noch keine Auswahl getroffen.",
+    "consentAllowed": "Erlaubte Kategorien",
+    "consentChange": "Cookie-Auswahl ändern"
   },
   "categories": {
     "necessary": {

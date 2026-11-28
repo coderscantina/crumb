@@ -74,6 +74,8 @@ final readonly class CompileProject
                 'position' => $project->theme['position'],
                 'tokens' => (object) collect(Theme::tokens($project->theme))->sortKeys()->all(),
                 'css' => $project->theme['css'],
+                // Optional in the schema: without it there is no settings button.
+                ...(isset($project->theme['settingsButton']) ? ['settingsButton' => $project->theme['settingsButton']] : []),
             ],
             'tcf' => $tcf?->config,
         ];
@@ -82,6 +84,15 @@ final readonly class CompileProject
         $scripts = $this->scripts($project);
         if ($scripts !== []) {
             $config['scripts'] = $scripts;
+        }
+
+        // Optional too (0021). The TC string is stored per origin, so a
+        // subdomain could keep an older TCF choice than the shared cookie.
+        if ($project->cookie_domain !== null) {
+            $config['cookieDomain'] = $project->cookie_domain;
+            if ($tcf !== null) {
+                $problems[] = 'projects.problems.sharedTcf';
+            }
         }
 
         $locales = [];

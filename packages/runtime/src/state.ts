@@ -26,15 +26,31 @@ export function parse(value: string | null | undefined): Stored | null {
   return { id, scope: Number(scope), version: Number(version), at: Number(at), accepted: accepted ? accepted.split("+") : [] };
 }
 
-/** Reads the cookie, then the localStorage mirror for browsers that dropped the cookie. */
-export function read(): Stored | null {
-  return parse(document.cookie.match(/(?:^|; )crumb=([^;]*)/)?.[1]) ?? parse(attempt(() => localStorage.getItem(NAME)));
+/**
+ * Reads the newest choice from the cookies and, unless consent is shared across subdomains (`domain`), from the
+ * localStorage mirror for browsers that dropped the cookie. A host's own cookie can sit beside the shared one from
+ * before sharing was turned on or after it was turned off, so the newest wins.
+ */
+export function read(domain?: string): Stored | null {
+  const values = document.cookie.split("; ").map((cookie) => (cookie.startsWith(`${NAME}=`) ? cookie.slice(6) : ""));
+  if (!domain) values.push(attempt(() => localStorage.getItem(NAME)) ?? "");
+  return values.map(parse).reduce<Stored | null>((newest, stored) => (stored && stored.at >= (newest?.at ?? 0) ? stored : newest), null);
 }
 
-export function write(stored: Stored): void {
+/**
+ * Writes the cookie for every subdomain of `domain` when given. A browser drops that cookie on a page outside the
+ * domain or for a public suffix; then, as without a domain, the page's host keeps its own cookie and its localStorage
+ * mirror.
+ */
+export function write(stored: Stored, domain?: string): void {
   const value = serialize(stored);
-  document.cookie = `${NAME}=${value}; path=/; max-age=${MAX_AGE}; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
-  attempt(() => localStorage.setItem(NAME, value));
+  const set = (scope: string): unknown =>
+    (document.cookie = `${NAME}=${value}; path=/; max-age=${MAX_AGE}; samesite=lax${scope}${location.protocol === "https:" ? "; secure" : ""}`);
+  if (domain) set(`; domain=${domain}`);
+  if (!domain || !document.cookie.includes(value)) {
+    set("");
+    attempt(() => localStorage.setItem(NAME, value));
+  }
 }
 
 /**

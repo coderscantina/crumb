@@ -46,6 +46,8 @@ try {
   await requests(browser, "http://blog-tcf.localhost/", "http://blog-tcf.localhost/post");
   console.log("\nRequests, managed.localhost (opt-in, managed scripts), returning to the privacy policy with the cookie information");
   await requests(browser, "http://managed.localhost/", "http://managed.localhost/privacy");
+  console.log("\nRequests, www.shared.localhost (opt-in, consent shared with shop.shared.localhost, settings button)");
+  await requests(browser, "http://www.shared.localhost/", "http://shop.shared.localhost/product");
 
   console.log(`\nMain thread with 4x CPU throttling and fast 4G: tasks over ${LONG_TASK_MS} ms, and CLS, first visit with banner`);
   for (const [name, layout, position] of layouts) {
@@ -60,7 +62,7 @@ try {
   try {
     report("bar and click-to-load placeholder, blog post", await mainThread(browser, server.url("http://blog.localhost/post")));
     report("TCF layers, blog-tcf", await mainThread(browser, server.url("http://blog-tcf.localhost/")));
-    report("banner and cookie information, privacy policy", await mainThread(browser, server.url("http://managed.localhost/privacy")));
+    report("cookie information asking, privacy policy", await mainThread(browser, server.url("http://managed.localhost/privacy"), "[data-crumb-cookies] .ask"));
   } finally {
     await server.stop();
   }
@@ -129,7 +131,8 @@ async function requests(browser: Browser, first: string, second: string): Promis
   }
 }
 
-async function mainThread(browser: Browser, url: string): Promise<{ longest: number; longTasks: number; cls: number }> {
+/** One first visit, measured until `ready` shows: the banner, or on a privacy policy page the cookie information asking. */
+async function mainThread(browser: Browser, url: string, ready = "[data-crumb-banner] .layer"): Promise<{ longest: number; longTasks: number; cls: number }> {
   const context = await browser.newContext({ viewport: { width: 360, height: 740 } });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
@@ -148,7 +151,7 @@ async function mainThread(browser: Browser, url: string): Promise<{ longest: num
   await cdp.send("Tracing.start", { traceConfig: { includedCategories: ["devtools.timeline", "disabled-by-default-devtools.timeline"] }, transferMode: "ReturnAsStream" });
   try {
     await page.goto(url, { waitUntil: "load" });
-    await page.locator("[data-crumb-banner] .layer").first().waitFor();
+    await page.locator(ready).first().waitFor();
     await page.waitForTimeout(1000);
     const report = await page.evaluate(() => (window as unknown as { __perf: { tasks: number[]; cls: number } }).__perf);
     const longest = await longestTask(cdp);

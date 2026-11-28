@@ -226,3 +226,87 @@ describe("public API", () => {
     expect((await change).choices).toEqual({ functional: false, analytics: false, marketing: true });
   });
 });
+
+describe("shared consent across subdomains (0021)", () => {
+  const crumbCookies = async (page: Page) => (await page.context().cookies()).filter((cookie) => cookie.name === "crumb").map(({ domain }) => domain);
+
+  test("a choice on one subdomain holds on the other, in one cookie for the shared domain", async () => {
+    const { server, page } = await visit("http://www.shared.localhost/");
+    await banner(page).getByRole("button", { name: "Accept all" }).click();
+    const { consentId } = await state(page);
+
+    expect(await crumbCookies(page)).toEqual([".shared.localhost"]);
+    expect(await page.evaluate(() => localStorage.getItem("crumb"))).toBeNull();
+    await page.goto(server.url("http://shop.shared.localhost/product"), { waitUntil: "load" });
+    await firstPartyCookie(page, "_ga");
+    await settle(page);
+    expect(await banner(page).count()).toBe(0);
+    expect(await state(page)).toMatchObject({ consentId, choices: { functional: true, analytics: true, marketing: true } });
+    expect(server.beacons).toHaveLength(1);
+  });
+
+  test("the newest choice wins over a host's own cookie from before sharing", async () => {
+    const server = await serve();
+    servers.push(server);
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    pages.push(page);
+    const old = "3f2b8c1e-7a4d-4e9b-9c2a-5d6e7f8a9b0c.1.1.1700000000.functional+analytics+marketing";
+    await context.addCookies([{ name: "crumb", value: old, url: server.url("http://www.shared.localhost/") }]);
+    await page.goto(server.url("http://www.shared.localhost/"), { waitUntil: "load" });
+    expect((await state(page)).choices).toEqual({ functional: true, analytics: true, marketing: true });
+
+    // The old choice ran the tags, so revoking them reloads the page.
+    await Promise.all([page.waitForEvent("load"), page.evaluate(() => (window as unknown as { crumb: { rejectAll(): void } }).crumb.rejectAll())]);
+    expect((await state(page)).choices).toEqual({ functional: false, analytics: false, marketing: false });
+    await page.goto(server.url("http://shop.shared.localhost/"), { waitUntil: "load" });
+    expect((await state(page)).choices).toEqual({ functional: false, analytics: false, marketing: false });
+  });
+
+  test("a page outside the shared domain keeps a cookie of its own", async () => {
+    const { page } = await visit("http://shop.localhost/", { edit: (config) => ({ ...config, cookieDomain: "shared.localhost" }) });
+    await banner(page).getByRole("button", { name: "Reject all" }).click();
+
+    expect(await crumbCookies(page)).toEqual(["shop.localhost"]);
+    expect(await page.evaluate(() => localStorage.getItem("crumb"))).not.toBeNull();
+  });
+});
+
+describe("settings button", () => {
+  const button = (page: Page) => page.locator("[data-crumb-button]").getByRole("button", { name: "Change cookie choices" });
+
+  test("shows after a choice, in its corner, and opens the settings layer", async () => {
+    const { server, page } = await visit("http://www.shared.localhost/");
+    await settle(page);
+    expect(await page.locator("[data-crumb-button]").count()).toBe(0);
+
+    await banner(page).getByRole("button", { name: "Reject all" }).click();
+    const box = await button(page).boundingBox();
+    expect(box && box.x < 40 && box.y > 600 && box.width >= 44 && box.height >= 44).toBe(true);
+    await button(page).click();
+    await page.getByRole("dialog").getByRole("switch", { name: "Analytics" }).check();
+    await page.getByRole("dialog").getByRole("button", { name: "Save choices" }).click();
+    expect((await state(page)).choices).toEqual({ functional: false, analytics: true, marketing: false });
+    expect(await button(page).isVisible()).toBe(true);
+
+    await page.goto(server.url("http://shop.shared.localhost/product"), { waitUntil: "load" });
+    await button(page).waitFor();
+  });
+
+  test("is not shown on a page with the cookie information, nor without the theme option", async () => {
+    const { server, page } = await visit("http://managed.localhost/", {
+      edit: (config) => (config.project === "fxmanaged" ? { ...config, theme: { ...config.theme, settingsButton: "bottom-right" } } : config),
+    });
+    await banner(page).getByRole("button", { name: "Accept all" }).click();
+    await button(page).waitFor();
+    await page.goto(server.url("http://managed.localhost/privacy"), { waitUntil: "load" });
+    await page.locator("[data-crumb-cookies] time").waitFor();
+    await settle(page);
+    expect(await page.locator("[data-crumb-button]").count()).toBe(0);
+
+    await page.goto(server.url("http://shop.localhost/"), { waitUntil: "load" });
+    await banner(page).getByRole("button", { name: "Accept all" }).click();
+    await settle(page);
+    expect(await page.locator("[data-crumb-button]").count()).toBe(0);
+  });
+});

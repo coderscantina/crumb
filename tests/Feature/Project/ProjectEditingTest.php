@@ -103,6 +103,25 @@ final class ProjectEditingTest extends TestCase
     }
 
     #[Test]
+    public function consent_is_shared_only_across_a_domain_every_project_domain_is_under(): void
+    {
+        $project = $this->projectFor(ClientRights::ReadOnly);
+        $args = fn (array $settings): array => [
+            'id' => $project->id, 'version' => $project->fresh()?->version, 'name' => 'Shop', 'defaultLocale' => 'en', 'locales' => ['en'],
+            'domains' => ['example.com', 'shop.example.com'], ...$settings,
+        ];
+
+        $this->mutate('projects.update', $args(['cookieDomain' => 'https://example.com']))->assertJsonValidationErrors('cookieDomain');
+        $this->mutate('projects.update', $args(['cookieDomain' => 'shop.example.com']))
+            ->assertJsonValidationErrors(['cookieDomain' => 'example.com is not under this domain. Every domain of the project has to be.']);
+        $this->mutate('projects.update', $args(['domains' => ['shop.example.com', 'example.de'], 'cookieDomain' => 'example.com']))->assertJsonValidationErrors('cookieDomain');
+
+        $this->mutate('projects.update', $args(['cookieDomain' => 'example.com']))->assertOk()->assertJsonPath('result.cookieDomain', 'example.com');
+        $this->assertSame('example.com', $project->fresh()?->cookie_domain);
+        $this->mutate('projects.update', $args(['cookieDomain' => null]))->assertOk()->assertJsonPath('result.cookieDomain', null);
+    }
+
+    #[Test]
     public function the_eea_uk_and_switzerland_stay_opt_in(): void
     {
         $project = $this->projectFor(ClientRights::ReadOnly);
@@ -140,6 +159,21 @@ final class ProjectEditingTest extends TestCase
             ->assertJsonPath('result.tokens.primary', '#0f6b5c');
 
         $this->assertEquals(['layout' => 'bar', 'position' => 'top', 'tokens' => ['primary' => '#0f6b5c', 'radius' => '2px'], 'css' => '.title { font-weight: 600 }'], $project->fresh()?->theme);
+    }
+
+    #[Test]
+    public function the_settings_button_sits_in_a_bottom_corner_or_nowhere(): void
+    {
+        $project = $this->projectFor(ClientRights::ReadOnly);
+        $theme = fn (?string $corner): array => ['id' => $project->id, 'version' => $project->fresh()?->version, 'layout' => 'box', 'position' => 'bottom-right', 'settingsButton' => $corner];
+
+        $this->mutate('projects.updateTheme', $theme('top-left'))->assertJsonValidationErrors('settingsButton');
+        $this->mutate('projects.updateTheme', $theme('bottom-left'))->assertOk()->assertJsonPath('result.settingsButton', 'bottom-left');
+        // assertEquals: MySQL's JSON type keeps no key order.
+        $this->assertEquals(['layout' => 'box', 'position' => 'bottom-right', 'tokens' => [], 'css' => '', 'settingsButton' => 'bottom-left'], $project->fresh()?->theme);
+
+        $this->mutate('projects.updateTheme', $theme(null))->assertOk()->assertJsonPath('result.settingsButton', null);
+        $this->assertEquals(['layout' => 'box', 'position' => 'bottom-right', 'tokens' => [], 'css' => ''], $project->fresh()?->theme);
     }
 
     #[Test]

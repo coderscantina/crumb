@@ -299,7 +299,7 @@ try {
   )
 
   // Revoking through the embed's button: the page reloads and the tag is gone.
-  await embed.getByRole('button', { name: 'Settings' }).click()
+  await embed.getByRole('button', { name: 'Change cookie choices' }).click()
   const settings = page.getByRole('dialog')
   await settings.getByRole('switch', { name: 'Analytics' }).uncheck()
   await Promise.all([

@@ -55,6 +55,8 @@ const COOKIES = [
   'consentId',
   'consentDate',
   'consentNone',
+  'consentAllowed',
+  'consentChange',
 ] as const
 const LONG = new Set(['description', 'placeholder'])
 const NONE = 'none'

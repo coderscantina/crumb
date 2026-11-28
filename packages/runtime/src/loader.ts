@@ -23,7 +23,7 @@ function start(config: Config): void {
 
   let region = readRegion(globals.crumbRegion);
   let mode = modeFor(config.policy, region);
-  let stored = read();
+  let stored = read(config.cookieDomain);
   let asking = asks(stored, config, now());
   let accepted = (!asking && stored?.accepted) || [];
 
@@ -60,11 +60,20 @@ function start(config: Config): void {
     document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", ready) : ready(null),
   );
   // The cookie information for a privacy policy page: its chunk and the texts load only when the page has the element.
+  const embeds = (): Element | null => document.querySelector("[data-crumb-cookies]");
   parsed.then(() => {
-    if (document.querySelector("[data-crumb-cookies]")) {
-      Promise.all([texts(), script(__COOKIES_FILE__)]).then(([texts]) => globals.__crumbCookies?.({ config, texts, chosen: () => stored }), console.error);
-    }
+    if (embeds()) {
+      Promise.all([texts(), script(__COOKIES_FILE__)]).then(
+        ([texts]) => globals.__crumbCookies?.({ config, texts, asking: () => asking, chosen: () => stored }),
+        console.error,
+      );
+    } else button();
   });
+
+  /** The settings button, once the visitor chose, on pages without the cookie information. Only projects that want it load the UI chunk for it. */
+  function button(): void {
+    if (config.theme.settingsButton && !asking) withUi((ui) => ui.button());
+  }
 
   let ui: Ui | undefined;
   let waiting: ((ui: Ui) => void)[] | undefined;
@@ -83,7 +92,7 @@ function start(config: Config): void {
     accepted = optional.filter(({ key }) => categories.includes(key)).map(({ key }) => key);
     stored = { id: stored?.id ?? uuid(), scope: config.scopeVersion, version: config.version, at: now(), accepted };
     asking = false;
-    write(stored);
+    write(stored, config.cookieDomain);
     ui?.close();
     const beacon = { project: config.project, version: config.version, consentId: stored.id, choices: choices(), mode, region, gpc };
     const send = (tcString: string | null): unknown => navigator.sendBeacon(config.endpoint, JSON.stringify({ ...beacon, tcString }));
@@ -95,6 +104,7 @@ function start(config: Config): void {
     // Scripts that already ran keep running until the page goes away.
     if (revoked.some((service) => blocker.ran.has(service.key))) return location.reload();
     changed();
+    parsed.then(() => embeds() || button());
   }
 
   /** Picks the mode once the region is known, then rejects for GPC or shows the banner. */
@@ -104,7 +114,9 @@ function start(config: Config): void {
     if (mode === "opt-out" && gpc) return accept([]);
     accepted = mode === "opt-out" ? optional.filter((category) => category.preselected).map(({ key }) => key) : [];
     if (accepted.length) changed();
-    withUi((ui) => ui.show(false));
+    // A page with the cookie information asks inside it, above the declaration, instead of covering it. TCF projects
+    // keep the first layer, whose TCF disclosure the embed does not carry.
+    withUi((ui) => (embeds() && !tcf) || ui.show(false));
   }
 
   globals.crumb = {

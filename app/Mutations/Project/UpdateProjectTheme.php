@@ -15,8 +15,8 @@ use Kit\Reactive\Mutation;
 use Spatie\LaravelData\Data;
 
 /**
- * Sets a project's banner theme: layout, position, tokens and custom CSS,
- * within the guardrails of docs/design.md. A theme change never asks
+ * Sets a project's banner theme: layout, position, tokens, custom CSS and
+ * the settings button, within the guardrails of docs/design.md. A theme change never asks
  * visitors again.
  *
  * @extends Mutation<UpdateProjectThemeArgs>
