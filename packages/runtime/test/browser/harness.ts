@@ -6,18 +6,19 @@ import { type Build, build, projectFile } from "../../scripts/build.ts";
 let built: Promise<Build> | undefined;
 
 /**
- * The fixture server, publishing the real runtime: the built loader with the config inlined, and the UI chunk beside it.
+ * The fixture server, publishing the real runtime: the built loader with the config inlined (and the TCF stub on TCF
+ * configs), and the UI and TCF chunks beside it.
  * `edit` changes a fixture config before it is published, for layouts and settings no fixture uses.
  */
 export async function serve(
   options: Omit<FixtureServerOptions, "publish" | "assets"> & { edit?: (config: Config) => Config } = {},
 ): Promise<FixtureServer> {
-  const { loader, ui } = await (built ??= build());
+  const runtime = await (built ??= build());
   const { edit = (config) => config, ...serverOptions } = options;
   return startFixtureServer({
     ...serverOptions,
-    publish: (config) => projectFile(edit(config), loader),
-    assets: { [`/${ui.file}`]: ui.code },
+    publish: (config) => projectFile(edit(config), runtime),
+    assets: { [`/${runtime.ui.file}`]: runtime.ui.code, [`/${runtime.tcf.file}`]: runtime.tcf.code },
   });
 }
 

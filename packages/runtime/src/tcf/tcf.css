@@ -1,0 +1,53 @@
+/* The TCF layer inside the banner's shadow root. Lists, switches and details reuse the banner's own classes. */
+.tcf .text {
+  margin-top: 8px;
+}
+
+.tcf .link {
+  width: auto;
+  min-height: 44px;
+  padding-inline: 0;
+}
+
+.tcf h3 {
+  margin: calc(var(--crumb-spacing) * 1.25) 0 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.tcf .categories {
+  margin-top: 6px;
+}
+
+.tcf details {
+  margin: 0;
+}
+
+.tcf summary {
+  color: var(--crumb-text);
+  font-weight: 600;
+}
+
+.tcf details p,
+.tcf details ul {
+  margin: 6px 0 0;
+  color: var(--crumb-muted);
+}
+
+.tcf details ul {
+  padding-left: 18px;
+}
+
+.tcf .category label {
+  margin-top: 8px;
+  font-weight: 500;
+}
+
+/* The TCF text makes the layers long: the choices stay in view while it scrolls. */
+.layer:has(.tcf) > .actions {
+  position: sticky;
+  bottom: calc(var(--crumb-spacing) * -1.25);
+  margin-bottom: calc(var(--crumb-spacing) * -1.25);
+  padding-block: 12px calc(var(--crumb-spacing) * 1.25);
+  background: var(--crumb-background);
+}
