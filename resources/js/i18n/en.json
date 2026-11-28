@@ -1819,7 +1819,8 @@
     "nothing": "No projects yet.",
     "noMatch": "Nothing matches \"{term}\".",
     "failed": "Clients and projects could not be loaded.",
-    "noTeam": "No team"
+    "noTeam": "No team",
+    "more": "{count} more client. Type to find it. | {count} more clients. Type to find one."
   },
   "team": {
     "title": "Team details",

@@ -1819,7 +1819,8 @@
     "nothing": "Noch keine Projekte.",
     "noMatch": "Nichts passt zu „{term}“.",
     "failed": "Kunden und Projekte konnten nicht geladen werden.",
-    "noTeam": "Kein Team"
+    "noTeam": "Kein Team",
+    "more": "{count} weiterer Kunde. Tippe, um ihn zu finden. | {count} weitere Kunden. Tippe, um einen zu finden."
   },
   "team": {
     "title": "Teamdetails",

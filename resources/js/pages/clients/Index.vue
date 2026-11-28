@@ -127,6 +127,7 @@ const people = (client: App.Data.ClientData) =>
           v-model:search="table.search.value"
           :fields="[]"
           :placeholder="t('clients.search')"
+          instant
         />
       </TableToolbar>
 

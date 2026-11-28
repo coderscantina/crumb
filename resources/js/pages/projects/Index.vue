@@ -293,6 +293,7 @@ const empty = computed(() => {
           v-model:search="table.search.value"
           :fields="filterFields"
           :placeholder="t('projects.list.search')"
+          instant
         />
 
         <template #actions>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CommandPaletteProjects from '~/components/CommandPaletteProjects.vue'
 import Icon from '~/components/Icon.vue'
 import {
   CommandDialog,
@@ -38,8 +39,8 @@ const shortcutHelp = useShortcutHelp()
 
 // The same filters the sidebar uses, so the palette never offers a page the
 // user would only be bounced off. Unlike the sidebar it lists every place at
-// once: the open project's sections, every project, the team's pages and
-// the settings.
+// once: the open project's sections, the projects (the recent ones, then
+// what the term finds), the team's pages and the settings.
 const context = computed(() => ({ me: auth.me.value }))
 const items = computed(() => filterNavigationItems(navigationItems, context.value))
 const settingsItems = computed(() =>
@@ -52,10 +53,6 @@ const sectionItems = computed(() =>
       )
     : []
 )
-const otherProjects = computed(() =>
-  scope.projects.value.filter((project) => project.id !== scope.projectId.value)
-)
-
 const open = (item: NavigationItem) => router.push({ name: item.routeName, params: item.params })
 
 interface Command {
@@ -162,23 +159,7 @@ const run = (action: () => void) => {
           {{ t(item.labelKey) }}
         </CommandItem>
       </CommandGroup>
-      <CommandGroup
-        v-if="otherProjects.length > 0"
-        :heading="t('commandPalette.projects')"
-      >
-        <CommandItem
-          v-for="project in otherProjects"
-          :key="project.id"
-          :value="`project ${project.id}`"
-          @select="run(() => scope.selectProject(project.id))"
-        >
-          <Icon name="lucide:panel-bottom" />
-          <span class="min-w-0 truncate">{{ project.name }}</span>
-          <span class="ml-auto min-w-0 shrink truncate pl-3 text-sm text-muted">
-            {{ [project.clientName, project.domains[0]].filter(Boolean).join(' · ') }}
-          </span>
-        </CommandItem>
-      </CommandGroup>
+      <CommandPaletteProjects @select="(id) => run(() => scope.selectProject(id))" />
       <CommandGroup :heading="t('commandPalette.navigation')">
         <CommandItem
           v-for="item in items"
