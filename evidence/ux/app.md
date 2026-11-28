@@ -1,6 +1,6 @@
 # App polish evidence
 
-Run on 2026-11-28 on branch `ux-polish-app`, from `d1959d8`, which was the head of `integration` when the work started. The checks below ran on `98c7378`; the commit that holds this report adds documentation only. `integration` has moved since (see [Not verified](#not-verified)).
+Run on 2026-11-28 on branch `ux-polish-app`, from `d1959d8`, which was the head of `integration` when the work started. The end to end scripts ran on `98c7378`; the commits after it add documentation only, and `bin/gate` ran again on the tree of `455b313`. `integration` has moved since (see [Not verified](#not-verified)).
 
 Machine: Apple M1 Pro (arm64), macOS 27.2.1. Versions: PHP 8.5.13, bun 1.4.5, Playwright 1.65.1 with Chromium headless shell. The app ran in shared-host mode on SQLite with PHP's built-in server.
 
@@ -78,7 +78,7 @@ With 400 clients and 1,200 projects in the dev team, one run each in Chromium on
 
 ## Not verified
 
-- **On top of today's `integration`.** That branch moved while this ran: the project workspace polish is merged there. A trial merge (`git merge-tree`) reports conflicts in `resources/js/i18n/en.json` and `de.json`, which both runs edited; `generated.d.ts`, `tests/e2e/installer.ts` and `release.ts` merge textually. Nothing was run on the merged result. After merging: resolve the two message files as a union of keys, rerun `php artisan types:generate`, then the gate and the e2e scripts. Uses on `integration` of what this branch removed (the side-bar alert variant, `InviteClientDialog`, the settings description prop, a few message keys) are all in files this branch rewrote; the other run added none.
+- **On top of today's `integration`.** That branch moved while this ran: the project workspace polish is merged there. A trial merge (`git merge-tree`) reports conflicts in `resources/js/i18n/en.json` and `de.json`, which both runs edited; `generated.d.ts`, `tests/e2e/installer.ts` and `release.ts` merge textually. Nothing was run on the merged result. After merging: resolve the two message files as a union of keys, rerun `php artisan types:generate`, then the gate and the e2e scripts. A key by key comparison of the base, this branch and `integration` finds, in both locales, no key that the two sides set differently and none that one removed and the other changed, so the union is the whole resolution. None of the 16 keys this branch removed is named on `integration` outside files this branch rewrote (a literal search; a key built from a template string would not show in it). Uses on `integration` of what this branch removed (the side-bar alert variant, `InviteClientDialog`, the settings description prop, a few message keys) are all in files this branch rewrote; the other run added none.
 - How the project workspace's pages look with the changes to shared components (the one-row title, the toolbar's wrapping, the filter field, toasts, alerts). Only the pages listed above were looked at.
 - `tests/Reactive` (MySQL and Redis), the suite on MySQL, `bin/smoke-shared-host`, `release.ts` in full mode, `locales.ts`, and the fixtures, runtime and scanner package checks. None of their inputs changed here.
 - Safari and Firefox, a screen reader, 1440 px (the widest width shot is 1280), accent presets other than blue.
