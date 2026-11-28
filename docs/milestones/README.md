@@ -14,7 +14,7 @@ Mark a milestone complete only after its acceptance criteria pass and an evidenc
 | 06 | [Cookie scanner with two drivers](06-scanner.md) | 01, 03, 04 | Scanner | Complete on branch, [evidence](../../evidence/m06-scanner.md) |
 | 07 | [IAB TCF 2.3 module](07-tcf.md) | 01, 03, 04 | Compliance | Complete on branch, [evidence](../../evidence/m07-tcf.md) |
 | 08 | [24 locales and the translation pipeline](08-locales-and-ai.md) | 04 | Compliance | Complete on branch, [evidence](../../evidence/m08-locales-and-ai.md) |
-| 09 | [Hosted crumb on AWS](09-hosted-deploy.md) | 04, 05, 06 | Platform | Not started |
+| 09 | [Hosted crumb on AWS](09-hosted-deploy.md) | 04, 05, 06 | Platform | Repo side done, not deployed: waits for Mike's yes on AWS, IAM and GitHub, [evidence](../../evidence/m09-hosted-deploy.md) |
 | 10 | [Integrated release gate](10-release-gate.md) | 02 to 09 | Platform | Not started |
 
 ## Waves
@@ -67,7 +67,10 @@ Waiting for Mike.
 - 05: the load test ran on a laptop (nginx, PHP-FPM, MySQL): p95 6.7 ms at 50 beacons/s, 13.8 ms with a million records. Not on all-inkl, not on MariaDB or Apache. The region lookup has no rate limit.
 - 05: exports stop at 25,000 records for CSV and 1,000 for PDF; bigger ones need a queued job. 365-day stats take 2.2 s on a million records. The PDF test needs `pdftotext` (poppler) in CI.
 - 06: the Cloudflare driver never ran against Cloudflare (no keys); whether its `/script` runner allows `newContext()`, `route()` and CDP is unknown, and it cannot reach `*.localhost`. The AI suggestion and explanation ran only against fakes. The worker's Docker image was not built and the GitHub Action template never ran. Sitemaps were tested with faked responses.
-- 06: milestone 09 must restrict the hosted worker's network: a team's domain could resolve to an internal address the worker's browser would load.
+- 06: milestone 09 must restrict the hosted worker's network: a team's domain could resolve to an internal address the worker's browser would load. Done on the repo side (security group plus `--public-only` in the worker), not verified on AWS.
+- 09: none of the acceptance criteria can pass before the AWS deploy. The templates pass cfn-lint, the deploy workflow passes actionlint, the edge code has unit tests, S3 publishing runs against an in-process S3 stand-in; no Docker image was built. The apply checklist is in the evidence report.
+- 09: the hosted scanner reaches only port 443 (security group rule limit), so `http://`-only sites can't be scanned on hosted. Hosted has no Reverb; the admin polls. A team at its record limit gets no warning before beacons stop being recorded. The DPA is a placeholder.
+- 09: `bun tests/e2e/publish.ts` failed once in five runs on `integration` after the 09 merge, right after a fresh build and migration; the error was not captured.
 - 06: no UI for scanner tokens, so a shared host without a shell cannot run `scanner:install`. `scans.suggest` calls the model inside the mutation's transaction. The inbox notification links to the project list, not the project.
 - 07: IAB's CMP Validator was not run (a Chrome extension against a live, registered CMP). CMP ID 2 is a test ID and must not reach production. The Consent Mode v2 mapping from TCF purposes is from memory, not from a pinned source: check it against Google's documentation before a client uses TCF. No real ad tag read the TC string; the live GVL was never fetched.
 - 07: the TCF banner texts in `locales/tcf/` exist in DE and EN only and `locales:check` does not cover them; the other 22 locales fall back. The fixture's German purpose texts are the TCF 2.0 translation and lack purpose 11. The loader carries about 140 B of TCF hook code on non-TCF projects.

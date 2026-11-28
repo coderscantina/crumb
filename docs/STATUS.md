@@ -7,7 +7,7 @@ Updated 2026-11-28. Read by agents at the start of a thread; rewrite it before h
 - `main` holds the kickoff.
 - `integration` is the stacked branch for unmerged milestone work: milestones 01 to 08, each complete with evidence. Green on it: `bin/gate`, `bin/smoke-shared-host`, `bun run check` in `packages/fixtures`, `packages/runtime` and `packages/scanner`, and `bun tests/e2e/{publish,consent,locales,scan}.ts`. Waiting for Mike to merge it into `main`.
 - `m01-contracts-and-fixtures` is fully contained in `integration`. Drop it once `integration` is merged.
-- Task branches from `integration` while their children run: `m09-local` (the repo side of hosted crumb) and `m10-local` (security pass, target measurements, install guides). Each is merged into `integration` when it reports back.
+- `integration` also holds the repo side of milestone 09 (infra code, deploy workflow, hosted signup), not deployed. `m10-local` (security pass, target measurements, install guides) is still running in its own worktree and merges into `integration` when it reports back.
 
 ## Uncommitted work
 
@@ -27,5 +27,5 @@ None. Child agents work in their own worktrees.
 
 ## Next
 
-1. Merge `m09-local` and `m10-local` into `integration` when they report back.
+1. Merge `m10-local` into `integration` when it reports back.
 2. Milestone 09 on AWS once Mike says yes; then milestone 10's release steps (`bin/release`, npm publish, GitHub release), which also need Mike.
