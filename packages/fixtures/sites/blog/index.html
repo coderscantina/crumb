@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fixture blog</title>
+    <script src="http://crumb.localhost/p_{{project}}.js"></script>
+    <script type="text/plain" data-crumb="ga4" src="http://tags.localhost/gtag.js"></script>
+    <script type="text/plain" data-crumb="ads" src="http://ads.localhost/ads.js"></script>
+    <script>
+      // A chat widget injected after load that no config lists, so it runs before consent: a violation.
+      addEventListener("load", () => setTimeout(() => {
+        const script = document.createElement("script");
+        script.src = "http://widget.localhost/chat.js";
+        document.head.appendChild(script);
+      }, 500));
+    </script>
+  </head>
+  <body>
+    <h1>Fixture blog</h1>
+    <iframe data-crumb="youtube" data-src="http://video.localhost/embed/fixture" width="560" height="315" title="Fixture video"></iframe>
+    <a href="/post">Post</a>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "job": "01JDQ2X3Y4Z5A6B7C8D9E0F1G4",
+  "project": "fxblogtcf",
+  "configUrl": "http://crumb.localhost/p_fxblogtcf.js",
+  "pages": ["http://blog-tcf.localhost/", "http://blog-tcf.localhost/post"],
+  "maxPages": 50,
+  "passes": ["no-consent", "accept-all"]
+}

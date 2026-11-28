@@ -1,0 +1,25 @@
+{
+  "name": "@crumb-consent/fixtures",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check": "bun run typecheck && bun run validate && bun run check:sites",
+    "typecheck": "tsc --noEmit",
+    "validate": "bun scripts/validate.ts",
+    "types": "bun scripts/types.ts",
+    "serve": "bun scripts/serve.ts",
+    "check:sites": "bun scripts/check-sites.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "json-schema-to-typescript": "16.0.0",
+    "playwright": "1.65.1",
+    "typescript": "7.0.2"
+  }
+}

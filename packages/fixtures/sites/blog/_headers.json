@@ -1,0 +1,5 @@
+{
+  "/": { "set-cookie": "sid=fixture; Path=/; HttpOnly; SameSite=Lax" },
+  "/product": { "set-cookie": "sid=fixture; Path=/; HttpOnly; SameSite=Lax" },
+  "/post": { "set-cookie": "sid=fixture; Path=/; HttpOnly; SameSite=Lax" }
+}

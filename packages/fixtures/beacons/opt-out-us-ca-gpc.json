@@ -1,0 +1,14 @@
+{
+  "project": "fxblog",
+  "version": 2,
+  "consentId": "0d9c8b7a-6f5e-4d3c-a2b1-0f9e8d7c6b5a",
+  "choices": {
+    "functional": false,
+    "analytics": false,
+    "marketing": false
+  },
+  "mode": "opt-out",
+  "region": "US-CA",
+  "gpc": true,
+  "tcString": null
+}

@@ -1,0 +1,8 @@
+{
+  "/embed/fixture": {
+    "set-cookie": [
+      "YSC=fixture; Path=/; Secure; HttpOnly; SameSite=None",
+      "VISITOR_INFO1_LIVE=fixture; Path=/; Max-Age=15552000; Secure; HttpOnly; SameSite=None"
+    ]
+  }
+}

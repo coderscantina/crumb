@@ -1,0 +1,14 @@
+{
+  "project": "fxblogtcf",
+  "version": 5,
+  "consentId": "5e4d3c2b-1a0f-4e9d-b8c7-a6b5c4d3e2f1",
+  "choices": {
+    "functional": true,
+    "analytics": true,
+    "marketing": true
+  },
+  "mode": "opt-in",
+  "region": "DE",
+  "gpc": false,
+  "tcString": "CQFixtureAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.IAAA"
+}

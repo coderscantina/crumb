@@ -1,0 +1,8 @@
+{
+  "job": "01JDQ2X3Y4Z5A6B7C8D9E0F1G3",
+  "project": "fxblog",
+  "configUrl": "http://crumb.localhost/p_fxblog.js",
+  "pages": ["http://blog.localhost/", "http://blog.localhost/post"],
+  "maxPages": 50,
+  "passes": ["no-consent", "accept-all"]
+}

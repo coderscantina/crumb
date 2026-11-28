@@ -1,0 +1,207 @@
+{
+  "job": "01JDQ2X3Y4Z5A6B7C8D9E0F1G3",
+  "driver": "playwright-worker",
+  "startedAt": "2026-11-28T12:00:00Z",
+  "finishedAt": "2026-11-28T12:00:10Z",
+  "pages": [
+    {
+      "url": "http://blog.localhost/",
+      "pass": "no-consent",
+      "cookies": [
+        {
+          "name": "sid",
+          "domain": "blog.localhost",
+          "path": "/",
+          "lifetime": null,
+          "httpOnly": true,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "chat_uid",
+          "domain": "blog.localhost",
+          "path": "/",
+          "lifetime": 31536000,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        }
+      ],
+      "storage": [
+        {
+          "type": "local",
+          "key": "chat:visitor"
+        },
+        {
+          "type": "session",
+          "key": "chat:open"
+        }
+      ],
+      "requests": [
+        {
+          "host": "crumb.localhost",
+          "initiator": null
+        },
+        {
+          "host": "widget.localhost",
+          "initiator": null
+        }
+      ]
+    },
+    {
+      "url": "http://blog.localhost/post",
+      "pass": "no-consent",
+      "cookies": [
+        {
+          "name": "sid",
+          "domain": "blog.localhost",
+          "path": "/",
+          "lifetime": null,
+          "httpOnly": true,
+          "secure": false,
+          "sameSite": "Lax"
+        }
+      ],
+      "storage": [],
+      "requests": [
+        {
+          "host": "crumb.localhost",
+          "initiator": null
+        }
+      ]
+    },
+    {
+      "url": "http://blog.localhost/",
+      "pass": "accept-all",
+      "cookies": [
+        {
+          "name": "sid",
+          "domain": "blog.localhost",
+          "path": "/",
+          "lifetime": null,
+          "httpOnly": true,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "chat_uid",
+          "domain": "blog.localhost",
+          "path": "/",
+          "lifetime": 31536000,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "_ga",
+          "domain": "blog.localhost",
+          "path": "/",
+          "lifetime": 34560000,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "_ga_FIXTURE",
+          "domain": "blog.localhost",
+          "path": "/",
+          "lifetime": 34560000,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "YSC",
+          "domain": "video.localhost",
+          "path": "/",
+          "lifetime": null,
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "None"
+        },
+        {
+          "name": "VISITOR_INFO1_LIVE",
+          "domain": "video.localhost",
+          "path": "/",
+          "lifetime": 15552000,
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "None"
+        }
+      ],
+      "storage": [
+        {
+          "type": "local",
+          "key": "chat:visitor"
+        },
+        {
+          "type": "session",
+          "key": "chat:open"
+        }
+      ],
+      "requests": [
+        {
+          "host": "crumb.localhost",
+          "initiator": null
+        },
+        {
+          "host": "widget.localhost",
+          "initiator": null
+        },
+        {
+          "host": "tags.localhost",
+          "initiator": null
+        },
+        {
+          "host": "video.localhost",
+          "initiator": null
+        }
+      ]
+    },
+    {
+      "url": "http://blog.localhost/post",
+      "pass": "accept-all",
+      "cookies": [
+        {
+          "name": "sid",
+          "domain": "blog.localhost",
+          "path": "/",
+          "lifetime": null,
+          "httpOnly": true,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "YSC",
+          "domain": "video.localhost",
+          "path": "/",
+          "lifetime": null,
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "None"
+        },
+        {
+          "name": "VISITOR_INFO1_LIVE",
+          "domain": "video.localhost",
+          "path": "/",
+          "lifetime": 15552000,
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "None"
+        }
+      ],
+      "storage": [],
+      "requests": [
+        {
+          "host": "crumb.localhost",
+          "initiator": null
+        },
+        {
+          "host": "video.localhost",
+          "initiator": null
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

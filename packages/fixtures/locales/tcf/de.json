@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "locale": "de",
+  "reviewed": false,
+  "banner": {
+    "title": "Datenschutz-Einstellungen",
+    "description": "Fixture-Text, kein geprüfter Rechtstext. Mehr in der {privacyPolicy}.",
+    "acceptAll": "Alle akzeptieren",
+    "rejectAll": "Alle ablehnen",
+    "settings": "Einstellungen",
+    "save": "Auswahl speichern",
+    "close": "Schließen",
+    "placeholder": "{service} lädt Inhalte eines Drittanbieters.",
+    "placeholderLoad": "Inhalt laden"
+  },
+  "links": {
+    "privacyPolicy": "http://crumb.localhost/fixture/privacy"
+  },
+  "categories": {
+    "necessary": {
+      "name": "Notwendig",
+      "description": "Für den Betrieb der Website nötig."
+    },
+    "functional": {
+      "name": "Funktional",
+      "description": "Komfortfunktionen."
+    },
+    "analytics": {
+      "name": "Statistik",
+      "description": "Anonyme Nutzungsstatistik."
+    },
+    "marketing": {
+      "name": "Marketing",
+      "description": "Werbung und eingebettete Inhalte."
+    }
+  },
+  "services": {
+    "session": {
+      "name": "Session",
+      "vendor": "Fixture site",
+      "description": "Fixture-Dienst.",
+      "privacyPolicyUrl": "http://crumb.localhost/fixture/privacy"
+    },
+    "ga4": {
+      "name": "Google Analytics 4",
+      "vendor": "Google Ireland Limited",
+      "description": "Fixture-Dienst.",
+      "privacyPolicyUrl": "http://crumb.localhost/fixture/privacy"
+    },
+    "youtube": {
+      "name": "YouTube",
+      "vendor": "Google Ireland Limited",
+      "description": "Fixture-Dienst.",
+      "privacyPolicyUrl": "http://crumb.localhost/fixture/privacy"
+    },
+    "ads": {
+      "name": "Google Ad Manager",
+      "vendor": "Google Ireland Limited",
+      "description": "Fixture-Dienst.",
+      "privacyPolicyUrl": "http://crumb.localhost/fixture/privacy"
+    }
+  }
+}
