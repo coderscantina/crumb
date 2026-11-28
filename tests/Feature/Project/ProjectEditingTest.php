@@ -28,6 +28,7 @@ use App\Queries\Project\PreviewProject;
 use App\Queries\Project\ShowProject;
 use App\Queries\Service\ListCatalog;
 use App\Support\Theme;
+use App\Support\Translations;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Kit\Reactive\Facades\Reactive;
 use Kit\Reactive\Testing\InteractsWithReactive;
@@ -76,7 +77,7 @@ final class ProjectEditingTest extends TestCase
 
         $result = $this->mutate('projects.create', ['clientId' => $client->id, 'name' => 'Shop', 'domains' => ['shop.example.com'], 'defaultLocale' => 'de'])
             ->assertOk()
-            ->assertJsonPath('result.locales', ['de', 'en'])
+            ->assertJsonPath('result.locales', Translations::LOCALES)
             ->assertJsonPath('result.policyDefault', 'opt-in')
             ->assertJsonPath('result.liveVersion', null)
             ->json('result');
@@ -243,7 +244,8 @@ final class ProjectEditingTest extends TestCase
     {
         $this->postJson('/rq/subscribe', ['query' => 'projects.textSources'])
             ->assertOk()
-            ->assertJsonPath('result.0.locale', 'de')
-            ->assertJsonPath('result.1.reviewed', false);
+            ->assertJsonCount(count(Translations::LOCALES), 'result')
+            ->assertJsonPath('result.3.locale', 'de')
+            ->assertJsonPath('result.3.reviewed', false);
     }
 }
