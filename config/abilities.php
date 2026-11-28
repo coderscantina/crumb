@@ -34,6 +34,9 @@ return [
         'projects.view',
         'projects.manage',
         'projects.publish',
+        // The shipped translations are the platform's, not a team's, so no
+        // role grants this: only is_root holds it.
+        'locales.manage',
         // kit:abilities
     ],
 

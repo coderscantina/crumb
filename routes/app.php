@@ -16,6 +16,7 @@ use App\Http\Controllers\Account\SecurityActivityController;
 use App\Http\Controllers\Account\SessionController;
 use App\Http\Controllers\Account\UserController;
 use App\Http\Controllers\Ai\AiStreamController;
+use App\Http\Controllers\Locales\TranslationController;
 use App\Http\Controllers\Projects\CheckInstallProjectController;
 use App\Http\Controllers\Projects\RuntimeAssetController;
 use App\Http\Controllers\Records\AttachmentController;
@@ -113,6 +114,12 @@ Route::prefix('api')->name('api.')->middleware('web')->group(function (): void {
         Route::post('teams/switch', SwitchTeamController::class)->name('teams.switch');
         Route::post('projects/{project}/install-check', CheckInstallProjectController::class)->middleware('throttle:sensitive')->name('projects.install-check');
         Route::get('runtime/{file}', RuntimeAssetController::class)->where('file', '[A-Za-z0-9.-]+\.js')->name('runtime.asset');
+        // The shipped translations (locales/README.md). Drafting calls the
+        // model, so it counts against the AI limiter.
+        Route::get('translations', [TranslationController::class, 'index'])->name('translations.index');
+        Route::get('translations/{locale}', [TranslationController::class, 'show'])->where('locale', '[a-z]{2}')->name('translations.show');
+        Route::put('translations/{locale}', [TranslationController::class, 'update'])->where('locale', '[a-z]{2}')->name('translations.update');
+        Route::post('translations/{locale}/draft', [TranslationController::class, 'draft'])->where('locale', '[a-z]{2}')->middleware('throttle:ai')->name('translations.draft');
         // kit:api
     });
 

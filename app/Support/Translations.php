@@ -36,6 +36,12 @@ final readonly class Translations
         return $this->sources->has($locale) && ! in_array($locale, self::SOURCES, true);
     }
 
+    /** Whether a lawyer reviewed the locale's texts. */
+    public function reviewed(string $locale): bool
+    {
+        return $this->sources->get($locale)['reviewed'];
+    }
+
     /**
      * Every path a locale carries, in file order. The English source defines them.
      *
