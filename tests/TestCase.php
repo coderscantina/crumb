@@ -15,6 +15,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Sleep;
 use Kit\Reactive\Invalidation\ChangeBuffer;
 
 abstract class TestCase extends BaseTestCase
@@ -42,6 +43,9 @@ abstract class TestCase extends BaseTestCase
         ]);
 
         $this->clearSetupMarkers();
+
+        // Nothing in a test waits for the wall clock; Sleep moves Carbon instead.
+        Sleep::fake(syncWithCarbon: true);
 
         // RefreshDatabase holds one transaction open for the whole test, so
         // without this every write looks like it is inside a transaction that

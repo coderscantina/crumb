@@ -15,6 +15,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Sleep;
 use Kit\Reactive\Invalidation\Invalidate;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -63,6 +64,17 @@ final class RollupTest extends TestCase
             'total ' => [4, 2, 1, 2],
         ], $this->stats('2026-11-28'));
         Queue::assertPushed(Invalidate::class, 1);
+    }
+
+    #[Test]
+    public function lag_zero_counts_a_record_written_in_the_current_second(): void
+    {
+        $this->travelTo('2026-11-28 12:00:00.400');
+        $this->record(at: '2026-11-28 12:00:00');
+
+        $this->artisan('consent:rollup --lag=0')->expectsOutputToContain('Counted 1 consent record(s)')->assertSuccessful();
+        Sleep::assertSleptTimes(1);
+        $this->assertSame('2026-11-28 12:00:01', RollUpConsentRecords::countedUntil()?->toDateTimeString());
     }
 
     #[Test]

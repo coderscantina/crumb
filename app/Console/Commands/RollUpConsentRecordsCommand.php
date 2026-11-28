@@ -6,6 +6,7 @@ namespace App\Console\Commands;
 
 use App\Actions\Consent\RollUpConsentRecords;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Sleep;
 use Illuminate\Console\Command;
 
 /**
@@ -16,7 +17,7 @@ use Illuminate\Console\Command;
 class RollUpConsentRecordsCommand extends Command
 {
     protected $signature = 'consent:rollup
-        {--lag=60 : Seconds to stay behind the clock, so a beacon still being written is not skipped}
+        {--lag=60 : Seconds to stay behind the clock, so a beacon still being written is not skipped. 0 counts the current second too, after waiting for it to end}
         {--rebuild : Empty the statistics and count every record again}';
 
     protected $description = 'Count new consent records into the daily statistics';
@@ -27,7 +28,17 @@ class RollUpConsentRecordsCommand extends Command
             $rollup->reset();
         }
 
-        $counted = $rollup->execute(CarbonImmutable::now()->startOfSecond()->subSeconds(max(0, (int) $this->option('lag'))));
+        $lag = max(0, (int) $this->option('lag'));
+        $until = CarbonImmutable::now()->startOfSecond()->subSeconds($lag);
+
+        // Scripts and tests read statistics right after their last beacon,
+        // often within the same second: wait for that second to end and count it.
+        if ($lag === 0) {
+            $until = $until->addSecond();
+            Sleep::until($until);
+        }
+
+        $counted = $rollup->execute($until);
 
         $this->components->info("Counted {$counted} consent record(s) into the daily statistics.");
 

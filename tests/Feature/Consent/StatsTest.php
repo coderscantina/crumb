@@ -48,7 +48,7 @@ final class StatsTest extends TestCase
         $this->stats(['projectId' => $project->id, 'days' => 7])
             ->assertOk()
             ->assertJsonPath('result.from', '2026-11-22')
-            ->assertJsonPath('result.countedUntil', '2026-11-28T12:00:00+00:00')
+            ->assertJsonPath('result.countedUntil', '2026-11-28T12:00:01+00:00')
             ->assertJsonPath('result.current.records', [0, 0, 0, 0, 0, 2, 1])
             ->assertJsonPath('result.current.accepted', [0, 0, 0, 0, 0, 1, 0])
             ->assertJsonPath('result.current.rejected', [0, 0, 0, 0, 0, 0, 0])
