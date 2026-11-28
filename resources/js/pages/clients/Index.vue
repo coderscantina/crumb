@@ -118,16 +118,7 @@ const people = (client: App.Data.ClientData) =>
       icon="lucide:building-2"
       :title="t('clients.empty')"
       :description="t('clients.emptyHint')"
-    >
-      <Button
-        v-if="scope.canCreateClient.value"
-        variant="accent"
-        @click="scope.creating.value = 'client'"
-      >
-        <Icon name="lucide:plus" />
-        {{ t('clients.create') }}
-      </Button>
-    </EmptyState>
+    />
 
     <template v-else>
       <TableToolbar>

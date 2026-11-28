@@ -80,11 +80,16 @@
   "auth": {
     "logout": "Sign out",
     "marketing": {
-      "headline": "Everything your team needs, on one screen.",
-      "pointOne": "Live data: what changes on the server changes in the browser.",
-      "pointTwo": "Roles and abilities from the first commit.",
-      "pointThree": "Keyboard-first, light and dark, on every screen size.",
-      "footer": "By signing in you agree to the terms of service."
+      "headline": "Cookie consent for every client, from one place.",
+      "pointOne": "Banners, cookie scans and consent records for many clients and sites.",
+      "pointTwo": "Opt-in by default, and rejecting is as easy as accepting.",
+      "pointThree": "Open source. Runs on your own hosting or on the free hosted instance.",
+      "banner": {
+        "title": "Cookies on this site",
+        "text": "We use cookies for statistics and embedded media. You decide which, and you can change it at any time.",
+        "reject": "Reject all",
+        "accept": "Accept all"
+      }
     },
     "fields": {
       "name": "Name",
@@ -561,14 +566,16 @@
         "error": "That did not work: {error}"
       },
       "update": {
-        "error": "That did not work: {error}"
+        "error": "That did not work: {error}",
+        "success": "Client saved."
       },
       "delete": {
-        "error": "That did not work: {error}"
+        "error": "That did not work: {error}",
+        "success": "Client removed."
       },
       "invite": {
         "error": "That did not work: {error}",
-        "success": "Invite sent"
+        "success": "Invite sent."
       }
     },
     "projects": {
@@ -632,7 +639,7 @@
     "consentSettings": {
       "update": {
         "error": "Something went wrong.",
-        "success": "Retention saved"
+        "success": "Retention saved."
       }
     },
     "tcfSettings": {
@@ -1089,7 +1096,7 @@
     "attempts": "{count} attempt | {count} attempts",
     "payload": "Payload",
     "response": "Response",
-    "emptyHint": "An endpoint gets a signed POST whenever a client, a project or a person changes."
+    "emptyHint": "An endpoint gets a signed POST whenever a client, a project or a person changes. New endpoint adds one."
   },
   "unsaved": {
     "title": "Discard changes?",
@@ -1124,13 +1131,11 @@
       "approve": "Nothing of theirs goes live until one of them approves it.",
       "edit": "They change and publish their projects themselves."
     },
-    "emptyHint": "A client is who a banner is for. Its people can be invited to see, approve or edit their own projects.",
+    "emptyHint": "A client is who a banner is for. Add one, then invite its people to see, approve or edit their own projects.",
     "listError": "The clients could not be loaded.",
     "search": "Search clients and their people…",
     "noMatch": "No client matches this search.",
     "open": "Open {client}",
-    "saved": "Client saved.",
-    "removed": "Client removed.",
     "details": "Name and rights",
     "invited": "{count} invited",
     "nobody": "Nobody yet",
@@ -1545,9 +1550,8 @@
       "scanSelected": "Scan now",
       "clearSelection": "Clear",
       "scanQueued": "Scan started for {count} project. | Scans started for {count} projects.",
-      "scanFailed": "Some scans could not be started: {error}",
       "empty": {
-        "hint": "A project is one banner for one client, on one or more domains.",
+        "hint": "A project is one banner for one client, on one or more domains. New project starts one.",
         "filtered": "No project matches",
         "filteredHint": "Nothing fits this search and these filters.",
         "reset": "Show all projects"
@@ -1782,7 +1786,7 @@
     "issuedTitle": "{name} is connected",
     "issuedDescription": "Set these three values where the worker runs. The token and the secret are not shown again; to replace them, revoke this worker and connect a new one.",
     "issuedHint": "For GitHub Actions: copy packages/scanner/deploy/github-action.yml from the crumb repository into .github/workflows/ of any repository, set CRUMB_URL as a variable and the token and secret as secrets.",
-    "empty": "No worker is connected",
+    "empty": "No worker is connected yet",
     "lastSeen": "Last seen {when}",
     "neverSeen": "Not seen yet",
     "created": "connected {when}",

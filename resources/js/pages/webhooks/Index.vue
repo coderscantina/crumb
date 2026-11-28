@@ -86,15 +86,7 @@ const statusDot = (status: string) =>
       icon="lucide:webhook"
       :title="t('webhooks.empty')"
       :description="t('webhooks.emptyHint')"
-    >
-      <Button
-        variant="accent"
-        @click="openDialog(null)"
-      >
-        <Icon name="lucide:plus" />
-        {{ t('webhooks.create') }}
-      </Button>
-    </EmptyState>
+    />
 
     <ul
       v-else

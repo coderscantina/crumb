@@ -20,6 +20,8 @@ declare module 'vue-router' {
     area?: 'project' | 'settings'
     /** A settings page that is a form, not a table: it reads at column width. */
     narrow?: boolean
+    /** A signed-out page that holds a text to read, not a short form. */
+    wide?: boolean
   }
 }
 
@@ -115,7 +117,7 @@ const routes: RouteRecordRaw[] = [
     path: '/dpa',
     name: 'dpa',
     component: () => import('~/pages/hosted/Dpa.vue'),
-    meta: { layout: 'unauthenticated' },
+    meta: { layout: 'unauthenticated', wide: true },
   },
   {
     // New code on a zip install: an owner runs the migrations (decision 0014).

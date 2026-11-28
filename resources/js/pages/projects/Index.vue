@@ -31,7 +31,6 @@ import {
   type ScanHealth,
 } from '~/lib/project-list'
 import { useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
-import { toastError } from '~/lib/toast-error'
 import { useI18n } from '~/plugins/i18n'
 
 /**
@@ -214,26 +213,24 @@ watch(all, (list) => {
 const requestScan = useReactiveMutation('scans.request')
 const scanning = ref(false)
 
-/** One request per project, one after the other: each takes a lock on its project. */
+/**
+ * One request per project, one after the other: each takes a lock on its
+ * project. A request that fails is said by the reactive layer's own toast.
+ */
 const scanSelected = async () => {
   scanning.value = true
   const ids = [...selected.value]
-  let failed = 0
-  let lastError: unknown
+  let queued = 0
   for (const projectId of ids) {
-    try {
-      await requestScan.mutateAsync({ projectId })
-    } catch (error) {
-      failed++
-      lastError = error
-    }
+    await requestScan.mutateAsync({ projectId }).then(
+      () => queued++,
+      () => undefined
+    )
   }
   scanning.value = false
   selected.value = new Set()
 
-  const queued = ids.length - failed
   if (queued > 0) toast.success(t('projects.list.scanQueued', { count: queued }))
-  if (failed > 0) toastError(t, 'projects.list.scanFailed', lastError)
 }
 
 const loading = computed(() => projects.isPending.value)
@@ -328,14 +325,6 @@ const empty = computed(() => {
               @click="table.reset()"
             >
               {{ t('projects.list.empty.reset') }}
-            </Button>
-            <Button
-              v-else-if="scope.canCreateProject.value"
-              variant="accent"
-              @click="scope.creating.value = 'project'"
-            >
-              <Icon name="lucide:plus" />
-              {{ t('projects.create') }}
             </Button>
           </template>
         </ProjectListTable>

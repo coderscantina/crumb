@@ -81,11 +81,9 @@ const dirty = computed(
     (name.value.trim() !== shown.value.name || rights.value !== shown.value.rights)
 )
 
+// Success and failure are said by the reactive layer's own toasts (`mutations.clients.*`).
 const update = useReactiveMutation('clients.update', {
-  onSuccess: (client) => {
-    fill(client)
-    toast.success(t('clients.saved'))
-  },
+  onSuccess: fill,
   onConflict: (error: ConflictError<App.Data.ClientData>) => fill(error.current),
 })
 const nameError = computed(() =>
@@ -104,9 +102,8 @@ const save = () => {
 
 const email = ref('')
 const invite = useReactiveMutation('clients.invite', {
-  onSuccess: (sent) => {
+  onSuccess: () => {
     email.value = ''
-    toast.success(t('users.invites.sent', { email: sent.email }))
   },
 })
 const inviteError = computed(() =>
@@ -171,7 +168,6 @@ const removePerson = async (person: App.Data.ClientPersonData) => {
 const remove = useReactiveMutation('clients.delete', {
   onSuccess: () => {
     open.value = false
-    toast.success(t('clients.removed'))
   },
 })
 

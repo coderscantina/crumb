@@ -80,11 +80,16 @@
   "auth": {
     "logout": "Abmelden",
     "marketing": {
-      "headline": "Alles, was dein Team braucht, auf einem Bildschirm.",
-      "pointOne": "Live-Daten: Was sich am Server ändert, ändert sich im Browser.",
-      "pointTwo": "Rollen und Rechte ab dem ersten Commit.",
-      "pointThree": "Tastatur zuerst, hell und dunkel, auf jeder Bildschirmgröße.",
-      "footer": "Mit der Anmeldung stimmst du den Nutzungsbedingungen zu."
+      "headline": "Cookie-Einwilligung für jeden Kunden, an einem Ort.",
+      "pointOne": "Banner, Cookie-Scans und Einwilligungsnachweise für viele Kunden und Sites.",
+      "pointTwo": "Standardmäßig Opt-in, und Ablehnen ist so einfach wie Zustimmen.",
+      "pointThree": "Open Source. Läuft auf deinem eigenen Hosting oder auf der kostenlosen gehosteten Instanz.",
+      "banner": {
+        "title": "Cookies auf dieser Site",
+        "text": "Wir nutzen Cookies für Statistik und eingebettete Medien. Du entscheidest, welche, und kannst das jederzeit ändern.",
+        "reject": "Alle ablehnen",
+        "accept": "Alle akzeptieren"
+      }
     },
     "fields": {
       "name": "Name",
@@ -561,14 +566,16 @@
         "error": "Das hat nicht geklappt: {error}"
       },
       "update": {
-        "error": "Das hat nicht geklappt: {error}"
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Kunde gespeichert."
       },
       "delete": {
-        "error": "Das hat nicht geklappt: {error}"
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Kunde entfernt."
       },
       "invite": {
         "error": "Das hat nicht geklappt: {error}",
-        "success": "Einladung gesendet"
+        "success": "Einladung gesendet."
       }
     },
     "projects": {
@@ -632,7 +639,7 @@
     "consentSettings": {
       "update": {
         "error": "Etwas ist schiefgelaufen.",
-        "success": "Aufbewahrung gespeichert"
+        "success": "Aufbewahrung gespeichert."
       }
     },
     "tcfSettings": {
@@ -1089,7 +1096,7 @@
     "attempts": "{count} Versuch | {count} Versuche",
     "payload": "Inhalt",
     "response": "Antwort",
-    "emptyHint": "Ein Endpunkt bekommt einen signierten POST, sobald sich ein Kunde, ein Projekt oder eine Person ändert."
+    "emptyHint": "Ein Endpunkt bekommt einen signierten POST, sobald sich ein Kunde, ein Projekt oder eine Person ändert. Mit Neuer Endpunkt fügst du einen hinzu."
   },
   "unsaved": {
     "title": "Änderungen verwerfen?",
@@ -1124,13 +1131,11 @@
       "approve": "Nichts von ihnen geht live, bevor jemand von ihnen es freigibt.",
       "edit": "Sie ändern und veröffentlichen ihre Projekte selbst."
     },
-    "emptyHint": "Ein Kunde ist, für wen ein Banner gedacht ist. Seine Leute können eingeladen werden, um die eigenen Projekte zu sehen, freizugeben oder zu bearbeiten.",
+    "emptyHint": "Ein Kunde ist, für wen ein Banner gedacht ist. Lege einen an und lade dann seine Leute ein, um die eigenen Projekte zu sehen, freizugeben oder zu bearbeiten.",
     "listError": "Die Kunden konnten nicht geladen werden.",
     "search": "Kunden und ihre Leute durchsuchen…",
     "noMatch": "Kein Kunde passt zu dieser Suche.",
     "open": "{client} öffnen",
-    "saved": "Kunde gespeichert.",
-    "removed": "Kunde entfernt.",
     "details": "Name und Rechte",
     "invited": "{count} eingeladen",
     "nobody": "Noch niemand",
@@ -1545,9 +1550,8 @@
       "scanSelected": "Jetzt scannen",
       "clearSelection": "Aufheben",
       "scanQueued": "Scan für {count} Projekt gestartet. | Scans für {count} Projekte gestartet.",
-      "scanFailed": "Einige Scans konnten nicht gestartet werden: {error}",
       "empty": {
-        "hint": "Ein Projekt ist ein Banner für einen Kunden, auf einer oder mehreren Domains.",
+        "hint": "Ein Projekt ist ein Banner für einen Kunden, auf einer oder mehreren Domains. Mit Neues Projekt legst du eines an.",
         "filtered": "Kein Projekt passt",
         "filteredHint": "Nichts passt zu dieser Suche und diesen Filtern.",
         "reset": "Alle Projekte zeigen"
@@ -1782,7 +1786,7 @@
     "issuedTitle": "{name} ist verbunden",
     "issuedDescription": "Trage diese drei Werte dort ein, wo der Worker läuft. Token und Secret werden nicht noch einmal gezeigt; um sie zu ersetzen, widerrufe diesen Worker und verbinde einen neuen.",
     "issuedHint": "Für GitHub Actions: kopiere packages/scanner/deploy/github-action.yml aus dem crumb-Repository nach .github/workflows/ eines beliebigen Repositorys, lege CRUMB_URL als Variable und Token und Secret als Secrets an.",
-    "empty": "Kein Worker verbunden",
+    "empty": "Noch kein Worker verbunden",
     "lastSeen": "Zuletzt gesehen {when}",
     "neverSeen": "Noch nicht gesehen",
     "created": "verbunden {when}",

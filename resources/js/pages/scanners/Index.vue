@@ -64,15 +64,7 @@ const confirmRevoke = async (installation: App.Data.ScannerInstallationData) => 
       icon="lucide:scan-search"
       :title="t('scanners.empty')"
       :description="t('scanners.emptyHint')"
-    >
-      <Button
-        variant="accent"
-        @click="connecting = true"
-      >
-        <Icon name="lucide:plus" />
-        {{ t('scanners.create') }}
-      </Button>
-    </EmptyState>
+    />
 
     <ul
       v-else
