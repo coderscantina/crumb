@@ -114,6 +114,21 @@ describe("axe", () => {
     }
   });
 
+  for (const scheme of ["light", "dark"] as const) {
+    test(`settings button, ${scheme}`, async () => {
+      const server = await serve({ edit: (config) => ({ ...config, theme: { ...config.theme, settingsButton: "bottom-right" } }) });
+      servers.push(server);
+      const page = await open(browser, server.url("http://shop.localhost/"), { colorScheme: scheme });
+      pages.push(page);
+      await banner(page).getByRole("button", { name: "Accept all" }).click();
+      await page.locator("[data-crumb-button] button").waitFor();
+      expect(await violations(page)).toEqual([]);
+      await tabTo(page, "Change cookie choices");
+      await page.keyboard.press("Enter");
+      await page.locator("dialog.settings").waitFor();
+    });
+  }
+
   test("the fixture themes, a fixed dark palette and a custom primary colour", async () => {
     for (const host of ["blog-tcf", "blog"]) {
       const server = await serve();
@@ -273,6 +288,75 @@ describe("guardrails", () => {
     pages.push(page);
     expect(await banner(page).evaluate((layer) => getComputedStyle(layer).animationName)).toBe("none");
   });
+});
+
+describe("one layer at a time", () => {
+  for (const [layout, position] of [
+    ["box", "bottom-right"],
+    ["modal", "center"],
+  ] as const) {
+    test(`${layout}: the first layer is hidden while the settings layer is open`, async () => {
+      const page = await visit("http://shop.localhost/", layout, position);
+      const first = page.locator("[data-crumb-banner] .layer:not(.settings)");
+      await first.getByRole("button", { name: "Settings" }).click();
+      await page.locator("dialog.settings").waitFor();
+      expect(await first.isVisible()).toBe(false);
+      await page.keyboard.press("Escape");
+      expect(await first.isVisible()).toBe(true);
+    });
+  }
+});
+
+/** WCAG relative luminance contrast of two CSS colours, resolved by the page through a canvas. */
+async function contrast(page: Page, a: string, b: string): Promise<number> {
+  const [x, y] = await page.evaluate(
+    (colors) =>
+      colors.map((color) => {
+        const context = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d");
+        if (!context) throw new Error("no canvas");
+        context.fillStyle = color;
+        context.fillRect(0, 0, 1, 1);
+        const [r = 0, g = 0, b = 0] = Array.from(context.getImageData(0, 0, 1, 1).data, (value) => value / 255).map((value) =>
+          value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4,
+        );
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      }),
+    [a, b],
+  );
+  return (Math.max(x ?? 0, y ?? 0) + 0.05) / (Math.min(x ?? 0, y ?? 0) + 0.05);
+}
+
+describe("switches", () => {
+  for (const [preset, tokens] of Object.entries({ ink: {}, ...presets })) {
+    for (const scheme of ["light", "dark"] as const) {
+      test(`${preset}, ${scheme}: off, on and the always-on Necessary differ in shape and keep 3:1`, async () => {
+        const page = await visit("http://shop.localhost/", "box", "bottom-right", scheme, tokens);
+        await banner(page).getByRole("button", { name: "Settings" }).click();
+        const settings = page.locator("dialog.settings");
+        await settings.getByRole("switch", { name: "Analytics" }).check();
+        const look = (name: string) =>
+          settings.getByRole("switch", { name }).evaluate((input) => {
+            const style = getComputedStyle(input);
+            const thumb = getComputedStyle(input, "::after");
+            return {
+              fill: style.backgroundColor,
+              ring: style.boxShadow.replace(/\).*$/, ")"),
+              thumb: thumb.width,
+              background: getComputedStyle(input.closest(".layer") ?? input).backgroundColor,
+            };
+          });
+        const off = await look("Marketing");
+        const on = await look("Analytics");
+        const necessary = await look("Necessary");
+
+        expect(off.fill).toBe("rgba(0, 0, 0, 0)");
+        expect([off.thumb, on.thumb, necessary.thumb]).toEqual(["12px", "20px", "20px"]);
+        expect(necessary.fill).toBe(on.fill);
+        expect(await contrast(page, off.ring, off.background)).toBeGreaterThanOrEqual(3);
+        expect(await contrast(page, on.fill, on.background)).toBeGreaterThanOrEqual(3);
+      });
+    }
+  }
 });
 
 describe("keyboard only", () => {

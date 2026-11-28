@@ -43,6 +43,8 @@ export interface Ui {
   show(settings: boolean): void;
   close(): void;
   placeholder(frame: HTMLIFrameElement): void;
+  /** Shows the settings button in the theme's corner, once. */
+  button(): void;
 }
 
 export type UiFactory = (host: UiHost) => Ui;
@@ -77,8 +79,10 @@ export type TcfFactory = (host: TcfHost) => Tcf;
 export interface CookiesHost {
   config: Config;
   texts: LocaleFile;
-  /** The visitor's stored choice: the consent ID and when it was made, in Unix seconds. Null before a choice. */
-  chosen(): { id: string; at: number } | null;
+  /** Whether the visitor still has to choose: the embed then asks itself, in place of the first layer. */
+  asking(): boolean;
+  /** The visitor's stored choice: the consent ID, when it was made in Unix seconds, and the accepted categories. Null before a choice. */
+  chosen(): { id: string; at: number; accepted: string[] } | null;
 }
 
 export type CookiesFactory = (host: CookiesHost) => void;

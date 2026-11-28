@@ -1,5 +1,5 @@
-/** What the UI chunk and the cookie information chunk share: element building and theme tokens as CSS. */
-import type { ThemeColors, ThemeTokens } from "../contract.ts";
+/** What the UI chunk and the cookie information chunk share: element building, the banner text and theme tokens as CSS. */
+import type { LocaleFile, ThemeColors, ThemeTokens } from "../contract.ts";
 
 export function h<Tag extends keyof HTMLElementTagNameMap>(
   tag: Tag,
@@ -10,6 +10,20 @@ export function h<Tag extends keyof HTMLElementTagNameMap>(
   for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
   element.append(...children);
   return element;
+}
+
+/** The banner text, with {privacyPolicy} and {imprint} as links. */
+export function description(texts: LocaleFile): HTMLElement {
+  const text = h("p", { class: "text" });
+  for (const part of texts.banner.description.split(/\{(privacyPolicy|imprint)\}/)) {
+    if (part !== "privacyPolicy" && part !== "imprint") {
+      text.append(part);
+      continue;
+    }
+    const link = texts.links?.[part];
+    if (link) text.append(h("a", { href: link }, texts.banner[part] ?? new URL(link).host));
+  }
+  return text;
 }
 
 /** The colour tokens: setting any of them without dark colours fixes the palette (tokens.css). */

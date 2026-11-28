@@ -3,7 +3,9 @@
  * in light and dark, at 360 and 1280 px wide, into evidence/m03/. With `--tcf`, the TCF layers on the TCF
  * fixture instead, into evidence/m07/. With `--presets`, the theme editor's three looks in every layout, into
  * evidence/release/presets/. With `--embed`, the cookie information of a privacy policy page in the three looks, into
- * evidence/ux/embed/.
+ * evidence/ux/embed/. With `--council`, what the council review's first round changed, into evidence/council/runtime/:
+ * the settings layer's switches over the hidden first layer in the three looks, the settings button, and the privacy
+ * policy page asking above the declaration and showing the choice afterwards.
  */
 import { mkdir } from "node:fs/promises";
 import { chromium, type Page } from "playwright";
@@ -13,7 +15,9 @@ import { serve } from "../test/browser/harness.ts";
 const tcf = process.argv.includes("--tcf");
 const presets = process.argv.includes("--presets");
 const embed = process.argv.includes("--embed");
-const out = new URL(`../../../evidence/${tcf ? "m07" : presets ? "release/presets" : embed ? "ux/embed" : "m03"}/`, import.meta.url).pathname;
+const council = process.argv.includes("--council");
+const folder = tcf ? "m07" : presets ? "release/presets" : embed ? "ux/embed" : council ? "council/runtime" : "m03";
+const out = new URL(`../../../evidence/${folder}/`, import.meta.url).pathname;
 const widths = { 360: 740, 1280: 800 } as const;
 type Theme = Config["theme"];
 
@@ -79,7 +83,36 @@ const embedShots: Shot[] = Object.entries(looks).map(([look, tokens]) => ({
     await page.locator("[data-crumb-cookies] time").waitFor();
   },
 }));
-const shots = tcf ? tcfShots : presets ? presetShots : embed ? embedShots : bannerShots;
+const councilShots: Shot[] = [
+  ...Object.entries(looks).map(([look, tokens]) => ({
+    name: `settings-${look}`,
+    url: "http://shop.localhost/",
+    theme: { layout: "box" as const, position: "bottom-right" as const, tokens },
+    act: async (page: Page) => {
+      await page.locator("[data-crumb-banner] .layer .link").click();
+      await page.locator("dialog.settings").getByRole("switch", { name: "Analytics" }).check();
+    },
+  })),
+  {
+    name: "settings-button",
+    url: "http://shop.localhost/",
+    theme: { settingsButton: "bottom-right" },
+    act: async (page) => {
+      await page.locator("[data-crumb-banner] .layer").getByRole("button", { name: "Reject all" }).click();
+      await page.locator("[data-crumb-button] button").focus();
+    },
+  },
+  { name: "privacy-asking", url: "http://managed.localhost/privacy", act: (page) => page.locator("[data-crumb-cookies] .ask").waitFor() },
+  {
+    name: "privacy-chosen",
+    url: "http://managed.localhost/privacy",
+    act: async (page) => {
+      await page.locator("[data-crumb-cookies] .ask").getByRole("button", { name: "Reject all" }).click();
+      await page.locator("[data-crumb-cookies] time").waitFor();
+    },
+  },
+];
+const shots = tcf ? tcfShots : presets ? presetShots : embed ? embedShots : council ? councilShots : bannerShots;
 
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch();
@@ -95,7 +128,7 @@ try {
           const context = await browser.newContext({ viewport: { width: Number(width), height }, colorScheme, reducedMotion: "reduce" });
           const page = await context.newPage();
           await page.goto(server.url(shot.url), { waitUntil: "load" });
-          await page.locator("[data-crumb-banner] .layer, iframe[srcdoc]").first().waitFor();
+          await page.locator("[data-crumb-banner] .layer, iframe[srcdoc], [data-crumb-cookies] .consent").first().waitFor();
           await shot.act?.(page);
           await page.waitForTimeout(300);
           const file = `${out}${shot.name}-${width}-${colorScheme}.png`;

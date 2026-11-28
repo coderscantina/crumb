@@ -205,6 +205,9 @@ button {
   font-size: 14px;
 }
 
+/* Off is an outlined track with a small thumb, on a filled track with a large one, so the two differ in shape as well
+   as colour. The always-on Necessary switch is drawn on, not faded, so it never reads as off. Track and primary keep
+   3:1 against the background (WCAG 1.4.11) wherever the editor's text contrast holds. */
 [role="switch"] {
   appearance: none;
   flex: none;
@@ -213,32 +216,37 @@ button {
   height: 26px;
   margin: 0;
   border-radius: calc(var(--crumb-radius) * 0.75);
-  background: var(--crumb-track);
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--crumb-track);
   cursor: pointer;
 }
 
 [role="switch"]::after {
   content: "";
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 20px;
-  height: 20px;
-  border-radius: calc(var(--crumb-radius) * 0.5);
-  background: var(--crumb-background);
+  top: 7px;
+  left: 7px;
+  width: 12px;
+  height: 12px;
+  border-radius: calc(var(--crumb-radius) * 0.35);
+  background: var(--crumb-track);
 }
 
 [role="switch"]:checked {
   background: var(--crumb-primary);
+  box-shadow: none;
 }
 
 [role="switch"]:checked::after {
+  top: 3px;
   left: 21px;
+  width: 20px;
+  height: 20px;
+  border-radius: calc(var(--crumb-radius) * 0.5);
   background: var(--crumb-on-primary);
 }
 
 [role="switch"]:disabled {
-  opacity: 0.55;
   cursor: default;
 }
 
@@ -272,6 +280,21 @@ summary {
 
 .services p {
   margin: 0;
+}
+
+/* The settings button, below the banner's layers. data-position puts it left or right like a box. */
+.reopen {
+  position: fixed;
+  z-index: 2147483645;
+  bottom: calc(var(--crumb-spacing) * 0.75);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  color: var(--crumb-primary);
+  background: var(--crumb-background);
+  border: 1px solid var(--crumb-border);
+  box-shadow: var(--crumb-shadow);
 }
 
 @media (forced-colors: active) {

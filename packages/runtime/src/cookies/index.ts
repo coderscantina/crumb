@@ -1,12 +1,13 @@
 /**
  * The cookie information for a privacy policy page. Loaded by the loader only on pages with a `data-crumb-cookies`
  * element: it renders the project's categories, services, vendors, cookies and storage keys into that element, in the
- * visitor's language and the project's theme, with the visitor's consent ID and a button for the settings layer.
+ * visitor's language and the project's theme. Above them it asks with the first layer's choices while the visitor has
+ * to choose, so the banner does not cover the declaration, and afterwards shows the choice with a button to change it.
  */
 import type { CookiesFactory, CrumbGlobals } from "../types.ts";
-import { h, important, tokenStyle } from "../ui/theme.ts";
+import { description, h, important, tokenStyle } from "../ui/theme.ts";
 
-const createCookies: CookiesFactory = ({ config, texts, chosen }) => {
+const createCookies: CookiesFactory = ({ config, texts, asking, chosen }) => {
   const { dark, buttons, ...tokens } = config.theme.tokens;
   const labels = texts.banner;
   const style =
@@ -21,19 +22,54 @@ const createCookies: CookiesFactory = ({ config, texts, chosen }) => {
   const row = (name: string, type: string, kept: string): HTMLElement =>
     h("tr", {}, h("th", { scope: "row" }, name), h("td", {}, type), h("td", {}, kept));
 
-  /** The consent ID and the date of the choice, redrawn after every change. */
-  const consent = (): HTMLElement => {
+  const action = (label: string, className: string, act: () => void): HTMLButtonElement => {
+    const element = h("button", { type: "button", class: className }, label);
+    element.onclick = act;
+    return element;
+  };
+
+  /**
+   * Before a choice the first layer's choices in its order: Reject all, then Accept all or, in opt-out, Close, which
+   * keeps what runs, then Settings. After it the consent ID, the date and the allowed categories, and a button to
+   * change them. Redrawn after every change.
+   */
+  const consent = (): Node[] => {
+    const crumb = (self as CrumbGlobals).crumb;
     const choice = chosen();
-    if (!choice) return h("p", {}, labels.consentNone ?? "You have not made a choice yet.");
+    if (asking() || !choice) {
+      const state = crumb?.state();
+      const keep = (): void => crumb?.accept(Object.keys(state?.choices ?? {}).filter((key) => state?.choices[key]));
+      return [
+        h(
+          "div",
+          { class: "ask" },
+          h("p", { class: "title" }, labels.consentNone ?? "You have not made a choice yet."),
+          description(texts),
+          h(
+            "div",
+            { class: "actions" },
+            action(labels.rejectAll, "button", () => crumb?.rejectAll()),
+            state?.mode === "opt-out" ? action(labels.close, "button", keep) : action(labels.acceptAll, "button", () => crumb?.acceptAll()),
+            action(labels.settings, "link", () => crumb?.open()),
+          ),
+        ),
+      ];
+    }
     const at = new Date(choice.at * 1000);
-    return h(
-      "dl",
-      {},
-      h("dt", {}, labels.consentId ?? "Your consent ID"),
-      h("dd", {}, choice.id),
-      h("dt", {}, labels.consentDate ?? "Chosen on"),
-      h("dd", {}, h("time", { datetime: at.toISOString() }, at.toLocaleString(texts.locale, { dateStyle: "long", timeStyle: "short" }))),
-    );
+    const allowed = config.categories.filter(({ key }) => key === "necessary" || choice.accepted.includes(key));
+    return [
+      h(
+        "dl",
+        {},
+        h("dt", {}, labels.consentId ?? "Your consent ID"),
+        h("dd", {}, choice.id),
+        h("dt", {}, labels.consentDate ?? "Chosen on"),
+        h("dd", {}, h("time", { datetime: at.toISOString() }, at.toLocaleString(texts.locale, { dateStyle: "long", timeStyle: "short" }))),
+        h("dt", {}, labels.consentAllowed ?? "Allowed categories"),
+        h("dd", {}, allowed.map(({ key }) => texts.categories[key]?.name ?? key).join(", ")),
+      ),
+      action(labels.consentChange ?? "Change cookie choices", "button", () => crumb?.open()),
+    ];
   };
 
   const render = (target: Element, index: number): void => {
@@ -44,10 +80,8 @@ const createCookies: CookiesFactory = ({ config, texts, chosen }) => {
     }
     if (buttons) target.setAttribute("data-buttons", buttons);
 
-    const settings = h("button", { type: "button" }, labels.settings);
-    settings.onclick = () => (self as CrumbGlobals).crumb?.open();
-    const status = h("div", { class: "consent" }, consent(), settings);
-    addEventListener("crumb:change", () => status.firstChild?.replaceWith(consent()));
+    const status = h("div", { class: "consent" }, ...consent());
+    addEventListener("crumb:change", () => status.replaceChildren(...consent()));
 
     const root = h("div", { class: "cookies", lang: texts.locale }, status);
     for (const { key } of config.categories) {

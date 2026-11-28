@@ -1,9 +1,9 @@
 /**
  * The banner UI chunk. Loaded by the loader only when there is something to show: the banner for a visitor
- * without a valid choice, the settings layer, or click-to-load placeholders for blocked iframes.
+ * without a valid choice, the settings layer, click-to-load placeholders for blocked iframes, or the settings button.
  */
 import type { CrumbGlobals, Ui, UiFactory } from "../types.ts";
-import { h, important, tokenStyle } from "./theme.ts";
+import { description, h, important, tokenStyle } from "./theme.ts";
 
 /** Opens a modal dialog with focus on the dialog itself, so no link or choice starts out focused. */
 function open(dialog: HTMLDialogElement): void {
@@ -31,8 +31,10 @@ const createUi: UiFactory = (host) => {
   const root = h("div", { "data-crumb-banner": "", ...attributes });
   const shadow = root.attachShadow({ mode: "open" });
   // The project's tokens go in a layer before the default tokens and the guardrail, so custom CSS cannot change them either.
-  shadow.append(h("style", {}, `@layer{:host{${important(declarations)}}${darkRule(":host")}}${__BANNER_CSS__}${css}`));
+  const style = `@layer{:host{${important(declarations)}}${darkRule(":host")}}${__BANNER_CSS__}${css}`;
+  shadow.append(h("style", {}, style));
   let first: HTMLElement | undefined;
+  let reopen: HTMLElement | undefined;
 
   const mount = (): void => {
     if (!root.isConnected) document.body.prepend(root);
@@ -59,20 +61,6 @@ const createUi: UiFactory = (host) => {
   const keep = (): void => {
     const selected = host.choices();
     host.accept(optional.filter(({ key }) => selected[key]).map(({ key }) => key));
-  };
-
-  /** The banner text, with {privacyPolicy} and {imprint} as links. */
-  const description = (): HTMLElement => {
-    const text = h("p", { class: "text" });
-    for (const part of texts.banner.description.split(/\{(privacyPolicy|imprint)\}/)) {
-      if (part !== "privacyPolicy" && part !== "imprint") {
-        text.append(part);
-        continue;
-      }
-      const link = texts.links?.[part];
-      if (link) text.append(h("a", { href: link }, texts.banner[part] ?? new URL(link).host));
-    }
-    return text;
   };
 
   const categories = (prefix: string): HTMLElement => {
@@ -136,7 +124,7 @@ const createUi: UiFactory = (host) => {
     if (!list) actions.append(button(texts.banner.settings, "link", () => showSettings()));
     panel.append(
       h("h2", { class: "title", id: "crumb-title" }, texts.banner.title),
-      description(),
+      description(texts),
       ...(host.tcf ? [host.tcf.first(texts, () => showSettings())] : []),
       ...(list ? [list] : []),
       actions,
@@ -195,10 +183,27 @@ const createUi: UiFactory = (host) => {
     );
   };
 
+  /** The settings button: a root of its own beside the banner's, so closing the banner keeps it. */
+  const showButton = (): void => {
+    const corner = config.theme.settingsButton;
+    if (reopen || !corner) return;
+    const label = texts.banner.consentChange ?? "Change cookie choices";
+    const control = h("button", { type: "button", class: "reopen", "data-position": corner, "aria-label": label, title: label });
+    control.onclick = () => showSettings();
+    // A cookie with a bite out of it.
+    control.innerHTML =
+      '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
+      '<path d="M19.8 7.5A9 9 0 1 1 16.5 4.2a3 3 0 0 0 3.3 3.3ZM8 10h0m4 5h0m4-1h0m-5-5h0"/></svg>';
+    reopen = h("div", { "data-crumb-button": "", ...attributes });
+    reopen.attachShadow({ mode: "open" }).append(h("style", {}, style), control);
+    document.body.append(reopen);
+  };
+
   return {
     show: (settings) => (settings ? showSettings() : showFirst()),
     close,
     placeholder,
+    button: showButton,
   } satisfies Ui;
 };
 

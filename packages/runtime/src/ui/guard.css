@@ -39,7 +39,9 @@
   content-visibility: visible;
 }
 
-dialog.layer:not([open]) {
+/* While the settings layer is open, the first layer under it is hidden, so one layer shows at a time. */
+dialog.layer:not([open]),
+.layer:has(~ .settings[open]) {
   display: none;
 }
 
