@@ -154,6 +154,28 @@ declare namespace App {
       locale: string,
       paths: string[],
     };
+    export type FindingData = {
+      id: string,
+      type: App.Enums.FindingType,
+      name: string,
+      scope: string | null,
+      beforeConsent: boolean,
+      afterConsent: boolean,
+      violation: boolean,
+      pages: string[],
+      lifetime: number | null,
+      httpOnly: boolean | null,
+      secure: boolean | null,
+      sameSite: string | null,
+      initiators: string[],
+      source: App.Enums.MatchSource | null,
+      serviceKey: string | null,
+      serviceName: string | null,
+      category: string | null,
+      vendor: string | null,
+      description: string | null,
+      privacyPolicyUrl: string | null,
+    };
     export type IdArgs = {
       id: string,
     };
@@ -391,6 +413,37 @@ declare namespace App {
       isDefault: boolean,
       createdAt: string,
     };
+    export type ScanArgs = {
+      scanId: string,
+    };
+    export type ScanData = {
+      id: string,
+      status: App.Enums.ScanStatus,
+      driver: App.Enums.ScanDriver,
+      trigger: string,
+      pages: number,
+      violations: number,
+      errors: {
+        url: string | null,
+        pass: string | null,
+        message: string,
+      }[],
+      requestedBy: string | null,
+      finishedAt: string | null,
+      createdAt: string,
+    };
+    export type ScanFindingsData = {
+      scan: App.Data.ScanData,
+      projectId: string,
+      findings: App.Data.FindingData[],
+    };
+    export type ScanOverviewData = {
+      driver: App.Enums.ScanDriver,
+      weekly: boolean,
+      startUrls: string[],
+      defaultStartUrls: string[],
+      scans: App.Data.ScanData[],
+    };
     export type SecurityEventData = {
       id: string,
       event: string,
@@ -539,6 +592,11 @@ declare namespace App {
       tokens: App.Data.ThemeTokensData | null,
       css: string | null,
     };
+    export type UpdateScanSettingsArgs = {
+      projectId: string,
+      startUrls: string[],
+      weekly: boolean,
+    };
     export type UpdateServiceArgs = {
       id: string,
       version: number,
@@ -610,9 +668,13 @@ declare namespace App {
     export type BeaconResult = 204 | 404 | 422 | 429;
     export type ClientRights = 'read-only' | 'approve' | 'edit';
     export type ConsentMode = 'opt-in' | 'opt-out';
+    export type FindingType = 'cookie' | 'storage' | 'request';
+    export type MatchSource = 'service' | 'ocd' | 'ai';
     export type NotificationChannel = 'mail' | 'sms';
     export type NotificationStatus = 'unseen' | 'seen' | 'archived';
     export type PublicationStatus = 'pending' | 'published' | 'rejected' | 'superseded';
+    export type ScanDriver = 'playwright-worker' | 'cloudflare';
+    export type ScanStatus = 'queued' | 'running' | 'done' | 'failed';
     export type TranslationState = 'ai-draft' | 'checked';
   }
   namespace Services {
@@ -843,6 +905,26 @@ declare namespace Kit {
       args: App.Data.UpdateProjectThemeArgs
       result: App.Data.ProjectData
     }
+    'scans.findings': {
+      args: App.Data.ScanArgs
+      result: App.Data.ScanFindingsData
+    }
+    'scans.overview': {
+      args: App.Data.ProjectArgs
+      result: App.Data.ScanOverviewData
+    }
+    'scans.request': {
+      args: App.Data.ProjectArgs
+      result: App.Data.ScanData
+    }
+    'scans.suggest': {
+      args: App.Data.ScanArgs
+      result: App.Data.ScanData
+    }
+    'scans.updateSettings': {
+      args: App.Data.UpdateScanSettingsArgs
+      result: App.Data.ScanOverviewData
+    }
     'services.catalog': {
       args: Record<string, never>
       result: Array<App.Data.CatalogEntryData>
@@ -910,6 +992,12 @@ declare namespace Kit {
   export type AiMap = {
     'assistant.ask': {
       args: App.Ai.Data.AskAssistantArgs
+    }
+    'scans.classify': {
+      args: App.Data.ScanArgs
+    }
+    'scans.explain': {
+      args: App.Data.ScanArgs
     }
     'translations.draft': {
       args: App.Data.DraftTranslationArgs

@@ -453,10 +453,93 @@ return new class extends Migration
             $table->unsignedInteger('version')->default(1);
             $table->timestamps();
         });
+
+        // ---------------------------------------------------------------
+        // Milestone 06, the cookie scanner (docs/contracts/scanner-protocol.md).
+        // ---------------------------------------------------------------
+
+        // A worker allowed to pull scan jobs and post results for this
+        // install: the hosted ECS task, a self-host's container or a
+        // scheduled GitHub Action. Not a team's: one worker serves every team
+        // of the install. Only the SHA-256 of the token is stored; the secret
+        // signs results and is stored encrypted, because it is read back to
+        // verify each signature.
+        Schema::create('scanner_installations', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->string('name', 64)->unique();
+            $table->char('token_hash', 64)->unique();
+            $table->text('secret');
+            $table->timestamp('last_seen_at')->nullable();
+            $table->timestamps();
+        });
+
+        // How a project is scanned. A missing row means the defaults: weekly,
+        // starting from https://<domain>/ for each of its domains.
+        Schema::create('scan_settings', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->unique()->constrained('projects')->cascadeOnDelete();
+            $table->json('start_urls');
+            $table->boolean('weekly')->default(true);
+            $table->timestamps();
+        });
+
+        // One scan of a project; its id is the job id in the protocol.
+        // `pages` is filled when a driver claims it. `result` is the
+        // verified result as posted, kept so findings can be traced to the
+        // page loads behind them.
+        Schema::create('scans', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->string('driver', 24);
+            $table->string('trigger', 16);
+            $table->string('status', 16);
+            $table->json('pages');
+            $table->foreignUlid('requested_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUlid('installation_id')->nullable()->constrained('scanner_installations')->nullOnDelete();
+            $table->timestamp('claimed_at')->nullable();
+            $table->timestamp('finished_at')->nullable();
+            $table->json('result')->nullable();
+            $table->json('errors');
+            $table->unsignedInteger('violations')->default(0);
+            $table->timestamps();
+
+            $table->index(['status', 'driver', 'id']);
+            $table->index(['project_id', 'id']);
+        });
+
+        // What a scan found, one row per cookie (name and domain), storage
+        // key or third-party host across every page and pass. Matching to
+        // the project's services happens when it is read, so adding a
+        // service updates the findings at once; the Open Cookie Database
+        // entry and an AI suggestion are stored with the source they came
+        // from.
+        Schema::create('scan_findings', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('scan_id')->constrained('scans')->cascadeOnDelete();
+            $table->string('type', 8);
+            $table->string('name', 255);
+            $table->string('scope', 255)->nullable();
+            $table->boolean('before_consent');
+            $table->boolean('after_consent');
+            $table->json('pages');
+            $table->json('details');
+            $table->json('ocd')->nullable();
+            $table->json('ai')->nullable();
+            $table->timestamps();
+
+            $table->index(['scan_id', 'type']);
+        });
     }
 
     public function down(): void
     {
+        Schema::dropIfExists('scan_findings');
+        Schema::dropIfExists('scans');
+        Schema::dropIfExists('scan_settings');
+        Schema::dropIfExists('scanner_installations');
         Schema::dropIfExists('tcf_settings');
         Schema::dropIfExists('tcf_vendor_lists');
         Schema::dropIfExists('consent_settings');

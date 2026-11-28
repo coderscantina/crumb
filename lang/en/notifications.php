@@ -32,6 +32,12 @@ return [
         'action' => 'See the team',
     ],
 
+    'scanViolations' => [
+        'title' => 'Set before consent on :project',
+        'body' => '{1} The latest scan of :project found :count cookie, storage key or request before consent that is not a necessary service.|[2,*] The latest scan of :project found :count cookies, storage keys or requests before consent that are not necessary services.',
+        'action' => 'See the findings',
+    ],
+
     'phone' => [
         'code' => ':code is your :app verification code.',
         'invalid' => 'Enter the number in international format, starting with a plus and the country code.',

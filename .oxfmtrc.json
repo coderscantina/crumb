@@ -24,6 +24,8 @@
     "evidence",
     "packages/fixtures",
     "packages/runtime",
+    "packages/scanner",
+    "resources/data",
     "sources",
     "README.md",
     "CONTRIBUTING.md",

@@ -16,12 +16,14 @@ import { useI18n } from '~/plugins/i18n'
 
 /**
  * Adds a service, from the catalogue or by hand, or edits one. The key is
- * what `data-crumb` names in the site markup, so it is set once.
+ * what `data-crumb` names in the site markup, so it is set once. `draft`
+ * prefills a new service, as a scan finding does.
  */
 const props = defineProps<{
   projectId: string
   categories: App.Data.CategoryData[]
   service: App.Data.ServiceData | null
+  draft?: App.Data.CatalogEntryData | null
 }>()
 const open = defineModel<boolean>('open', { default: false })
 
@@ -82,7 +84,7 @@ const fill = (
 watch(open, (value) => {
   if (!value) return
   picked.value = ''
-  fill(props.service)
+  fill(props.service ?? props.draft ?? null)
 })
 
 watch(picked, (key) => {

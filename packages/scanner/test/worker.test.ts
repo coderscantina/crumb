@@ -1,0 +1,123 @@
+/**
+ * The worker against the fixture sites, publishing the real runtime build the way the runtime's own browser tests
+ * do. A small fake app hands out the fixture scan jobs, checks each result's signature and keeps it; every result
+ * must equal the expected one, and no consent beacon may reach the fixture install.
+ */
+import { afterAll, beforeAll, expect, test } from "bun:test";
+import { type Browser, chromium } from "playwright";
+import type { ScanJob, ScanResult } from "../../runtime/src/contract.ts";
+import { compareScans, deployments, type FixtureServer, readFixture, schemaErrors } from "../../fixtures/src/index.ts";
+import { serve } from "../../runtime/test/browser/harness.ts";
+import { drain, type Installation, sign } from "../src/worker.ts";
+
+let browser: Browser;
+let site: FixtureServer;
+
+beforeAll(async () => {
+  browser = await chromium.launch();
+  site = await serve();
+});
+
+afterAll(async () => {
+  await browser.close();
+  await site.stop();
+});
+
+/** Plays the jobs and results endpoints of a crumb install. */
+function fakeApp(jobs: ScanJob[], token: string, secret: string) {
+  const results: ScanResult[] = [];
+  const rejected: string[] = [];
+  const server = Bun.serve({
+    hostname: "127.0.0.1",
+    port: 0,
+    async fetch(request) {
+      const url = new URL(request.url);
+      if (request.headers.get("authorization") !== `Bearer ${token}`) return new Response(null, { status: 401 });
+      if (request.method === "GET" && url.pathname === "/api/scanner/jobs") {
+        const job = jobs.shift();
+        return job ? Response.json(job) : new Response(null, { status: 204 });
+      }
+      if (request.method === "POST" && url.pathname === "/api/scanner/results") {
+        const body = await request.text();
+        if (request.headers.get("x-crumb-signature") !== sign(body, secret)) {
+          rejected.push(body);
+          return new Response(null, { status: 401 });
+        }
+        results.push(JSON.parse(body));
+        return new Response(null, { status: 204 });
+      }
+      return new Response(null, { status: 404 });
+    },
+  });
+  return { url: `http://127.0.0.1:${server.port}`, results, rejected, stop: () => server.stop(true) };
+}
+
+test("scans every fixture deployment exactly as expected, signed, without a consent beacon", async () => {
+  const jobs: ScanJob[] = [];
+  for (const { host } of deployments) {
+    const job = await readFixture("ScanJob", `scan-jobs/${host}.json`);
+    const [first, ...rest] = job.pages;
+    jobs.push({ ...job, configUrl: site.url(job.configUrl), pages: [site.url(first), ...rest.map((page) => site.url(page))] });
+  }
+  const app = fakeApp(jobs, "token-1", "secret-1");
+  const installation: Installation = { url: app.url, token: "token-1", secret: "secret-1" };
+
+  try {
+    expect(await drain(browser, installation)).toBe(deployments.length);
+  } finally {
+    await app.stop();
+  }
+
+  expect(app.rejected).toEqual([]);
+  for (const { host } of deployments) {
+    const expected = await readFixture("ScanResult", `expected/${host}.json`);
+    const actual = app.results.find((result) => result.job === expected.job);
+    if (!actual) throw new Error(`no result for ${host}`);
+    expect({ host, schema: schemaErrors("ScanResult", actual), differences: compareScans(actual, expected) }).toEqual({
+      host,
+      schema: [],
+      differences: [],
+    });
+  }
+  expect(site.beacons).toEqual([]);
+});
+
+test("the late-injected chat widget is caught before consent, with the script that loaded it", async () => {
+  const job = await readFixture("ScanJob", "scan-jobs/blog.localhost.json");
+  const app = fakeApp([{ ...job, pages: [site.url("http://blog.localhost/")], passes: ["no-consent"] }], "t", "s");
+  try {
+    await drain(browser, { url: app.url, token: "t", secret: "s" });
+  } finally {
+    await app.stop();
+  }
+  const [page] = app.results[0]?.pages ?? [];
+  expect(page?.cookies.map((cookie) => cookie.name)).toContain("chat_uid");
+  const widget = page?.requests.filter((request) => request.host === "widget.localhost") ?? [];
+  expect(widget.length).toBeGreaterThan(0);
+  expect(widget.some((request) => request.initiator !== null)).toBe(true);
+});
+
+test("a page that cannot be scanned is reported as an error, and the rest still runs", async () => {
+  const job = await readFixture("ScanJob", "scan-jobs/shop.localhost.json");
+  const missing = site.url("http://shop.localhost/no-such-page");
+  const app = fakeApp([{ ...job, pages: [site.url("http://shop.localhost/"), missing] }], "t", "s");
+  try {
+    await drain(browser, { url: app.url, token: "t", secret: "s" });
+  } finally {
+    await app.stop();
+  }
+  const result = app.results[0];
+  expect(result?.pages.map((page) => page.pass).sort()).toEqual(["accept-all", "no-consent"]);
+  expect(result?.errors.map((error) => [error.url, error.pass])).toEqual(
+    expect.arrayContaining([
+      [missing, "no-consent"],
+      [missing, "accept-all"],
+    ]),
+  );
+});
+
+test("the signature is HMAC-SHA256 over the exact body, so changing one byte changes it", () => {
+  const body = JSON.stringify({ job: "01JDQ2X3Y4Z5A6B7C8D9E0F1G2" });
+  expect(sign(body, "secret")).toBe(new Bun.CryptoHasher("sha256", "secret").update(body).digest("hex"));
+  expect(sign(`${body} `, "secret")).not.toBe(sign(body, "secret"));
+});

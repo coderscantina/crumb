@@ -9,6 +9,7 @@ import ServicesEditor from '~/components/projects/ServicesEditor.vue'
 import TcfEditor from '~/components/projects/TcfEditor.vue'
 import TextsEditor from '~/components/projects/TextsEditor.vue'
 import ThemeEditor from '~/components/projects/ThemeEditor.vue'
+import ScansPanel from '~/components/scans/ScansPanel.vue'
 import { Skeleton } from '~/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { useAuth } from '~/composables/useAuth'
@@ -29,6 +30,7 @@ const router = useRouter()
 const ALL_TABS = [
   'overview',
   'services',
+  'scans',
   'texts',
   'theme',
   'policy',
@@ -99,6 +101,10 @@ usePageMeta(() => ({
       </div>
       <ServicesEditor
         v-else-if="tab === 'services'"
+        :project="project.data.value"
+      />
+      <ScansPanel
+        v-else-if="tab === 'scans'"
         :project="project.data.value"
       />
       <TextsEditor

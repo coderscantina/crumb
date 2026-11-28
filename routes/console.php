@@ -20,6 +20,10 @@ Schedule::command('geo:download')->monthlyOn(4, '04:00')
 // copy has expired, and never while TCF is off (docs/tcf.md).
 Schedule::command('tcf:sync')->hourly();
 
+// Weekly cookie scans (milestone 06). Hourly, so a project is scanned within
+// an hour of its week running out.
+Schedule::command('scans:schedule')->hourly();
+
 // Shared-host mode has no Horizon: the cron line that runs `schedule:run`
 // every minute also drains the database queue, then exits before the next
 // minute starts. docs/shared-host.md.

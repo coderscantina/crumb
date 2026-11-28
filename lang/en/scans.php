@@ -1,0 +1,10 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+
+    'start_url' => 'A start URL must be on one of the domains of the project.',
+    'nothing_to_suggest' => 'Every finding of this scan already matches a service or the Open Cookie Database.',
+
+];

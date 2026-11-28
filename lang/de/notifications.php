@@ -32,6 +32,12 @@ return [
         'action' => 'Team ansehen',
     ],
 
+    'scanViolations' => [
+        'title' => 'Vor der Einwilligung gesetzt auf :project',
+        'body' => '{1} Der letzte Scan von :project hat :count Cookie, Speicherschlüssel oder Aufruf vor der Einwilligung gefunden, der kein notwendiger Dienst ist.|[2,*] Der letzte Scan von :project hat :count Cookies, Speicherschlüssel oder Aufrufe vor der Einwilligung gefunden, die keine notwendigen Dienste sind.',
+        'action' => 'Ergebnisse ansehen',
+    ],
+
     'phone' => [
         'code' => ':code ist dein Bestätigungscode für :app.',
         'invalid' => 'Gib die Nummer international an, mit Pluszeichen und Ländervorwahl.',

@@ -503,6 +503,17 @@
       "update": {
         "error": "Something went wrong."
       }
+    },
+    "scans": {
+      "request": {
+        "error": "Something went wrong."
+      },
+      "updateSettings": {
+        "error": "Something went wrong."
+      },
+      "suggest": {
+        "error": "Something went wrong."
+      }
     }
   },
   "ai": {
@@ -563,7 +574,8 @@
     "groups": {
       "security": "Security",
       "people": "People",
-      "general": "General"
+      "general": "General",
+      "scans": "Scans"
     },
     "actions": {
       "markAllSeen": "Mark all as seen",
@@ -607,6 +619,12 @@
         "hint": "Someone you invited has joined.",
         "title": "Invitation accepted",
         "body": "{name} ({email}) accepted your invitation."
+      },
+      "scans_violations": {
+        "label": "Scan violations",
+        "hint": "A scan found something set before consent.",
+        "title": "Set before consent on {project}",
+        "body": "{count} cookie, storage key or request is set before consent without being necessary. | {count} cookies, storage keys or requests are set before consent without being necessary."
       }
     }
   },
@@ -982,7 +1000,8 @@
       "policy": "Policy",
       "settings": "Settings",
       "consent": "Consent",
-      "tcf": "TCF"
+      "tcf": "TCF",
+      "scans": "Scans"
     },
     "locales": {
       "bg": "Bulgarian",
@@ -1332,5 +1351,86 @@
       "opt-in": "Opt-in",
       "opt-out": "Opt-out"
     }
+  },
+  "scans": {
+    "latest": "Latest scan",
+    "never": "Not scanned yet",
+    "scanNow": "Scan now",
+    "status": {
+      "queued": "Queued",
+      "running": "Scanning {pages} pages",
+      "done": "Scanned {pages} pages",
+      "failed": "The scan failed"
+    },
+    "waiting": {
+      "playwright-worker": "Waiting for a scanner worker to pick it up.",
+      "cloudflare": "Waiting for Cloudflare to start it."
+    },
+    "trigger": {
+      "schedule": "weekly",
+      "manual": "on request"
+    },
+    "empty": {
+      "title": "No findings yet",
+      "description": "A scan loads each page twice, once without consent and once after Accept all, and lists every cookie, storage key and third-party host it sees."
+    },
+    "weekly": "Scan every week",
+    "weeklyHint": "Once the project is published.",
+    "startUrls": "Start URLs",
+    "startUrlsDefault": "The home page of each domain, plus the pages its sitemap lists.",
+    "startUrlsDescription": "One URL per line, on the project's domains. Each sitemap they name adds pages, up to 50. Leave empty for the home page of each domain.",
+    "history": "Scans",
+    "clean": "Nothing set before consent",
+    "violationCount": "{count} before consent | {count} before consent",
+    "violations": {
+      "title": "{count} thing set before consent | {count} things set before consent",
+      "description": "Before a visitor chooses, only necessary services may set cookies, use storage or load from other hosts. Add what the site needs as a necessary service and let the rest wait for consent.",
+      "none": "Nothing set before consent"
+    },
+    "uncovered": {
+      "title": "Not in any service ({count})",
+      "description": "Add these to a service so the banner can ask for them.",
+      "suggest": "Suggest with AI"
+    },
+    "covered": {
+      "title": "Covered by a service ({count})"
+    },
+    "errors": {
+      "title": "Pages that could not be scanned ({count})"
+    },
+    "pass": {
+      "no-consent": "without consent",
+      "accept-all": "after Accept all"
+    },
+    "source": {
+      "service": "Service",
+      "ocd": "Open Cookie Database",
+      "ai": "AI suggestion"
+    },
+    "finding": {
+      "cookie": "Cookie on {domain}",
+      "storage": {
+        "local": "Local storage",
+        "session": "Session storage"
+      },
+      "request": "Third-party host",
+      "service": "Service {service}",
+      "unknown": "Not in any service or the Open Cookie Database.",
+      "unknownVendor": "Unknown vendor",
+      "notBlocked": "{service} runs before consent. Mark its tag with data-crumb or list this host in the service.",
+      "beforeConsent": "Before consent",
+      "afterConsent": "After Accept all",
+      "pages": "on {count} of {total} pages",
+      "loadedBy": "loaded by {hosts}",
+      "add": "Add as service"
+    },
+    "explain": {
+      "title": "In plain words",
+      "action": "Explain",
+      "again": "Explain again",
+      "check": "Written by AI. Read it before you pass it on.",
+      "badge": "AI"
+    },
+    "edit": "Edit"
   }
 }
