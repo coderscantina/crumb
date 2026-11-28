@@ -12,7 +12,7 @@ Run from this directory after `bun install` here and in `../fixtures`. Chromium 
 | `bun run typecheck` | `tsc` over sources, scripts and tests |
 | `bun run test` | Unit tests: modes and regions, the stored state, re-ask rules, TC strings against iabtcf-es |
 | `bun run test:browser` | Chromium against the fixture sites: the fixture scans, modes and geo, GPC, beacons, the API, axe and keyboard walkthroughs, `__tcfapi` and the TCF layers, managed scripts, the cookie information |
-| `bun run budget` | Sizes, request counts, CLS and the longest main-thread task. Fails on each target of decision 0015 it measures: loader under 4 KB gzipped, UI chunk and TCF module under 5 KB each, and in every measured first visit no task over 50 ms and CLS 0. The cookie information chunk is held to 5 KB too ([0019](../../docs/decisions/0019-managed-scripts-and-cookie-information.md)) |
+| `bun run budget` | Sizes, request counts, CLS and the longest main-thread task. Fails on each target of decision 0015 it measures: loader under 4 KB gzipped, UI chunk and TCF module under 5 KB each, and in every measured first visit no task over 50 ms and CLS 0. The cookie information chunk is held to 5 KB too ([0020](../../docs/decisions/0020-managed-scripts-and-cookie-information.md)) |
 | `bun run check` | All four above |
 | `bun run screenshots` | Every layout in light and dark at 360 and 1280 px into `evidence/m03/`; `bun run screenshots --tcf` writes the TCF layers into `evidence/m07/`, `--presets` the three looks into `evidence/release/presets/`, `--embed` the cookie information in the three looks into `evidence/ux/embed/` |
 

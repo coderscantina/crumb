@@ -6,8 +6,8 @@ namespace App\Console\Commands;
 
 use App\Actions\Consent\RollUpConsentRecords;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Sleep;
 use Illuminate\Console\Command;
+use Illuminate\Support\Sleep;
 
 /**
  * Counts new consent records into the daily statistics. Scheduled every five
