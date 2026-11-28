@@ -532,10 +532,45 @@ return new class extends Migration
 
             $table->index(['scan_id', 'type']);
         });
+        // ---- end of milestone 06 -------------------------------------------
+
+        // Milestone 09, hosted signup (decision 0013, docs/hosted.md). --------
+
+        // One row per address that asked to join or was invited: a waitlist
+        // entry until an operator invites it (`invited_at` and a token whose
+        // hash is kept), then a signup that creates a team once completed.
+        // Not below a team: the team does not exist yet.
+        Schema::create('signups', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->string('email')->unique();
+            $table->string('name')->nullable();
+            $table->string('agency')->nullable();
+            $table->text('note')->nullable();
+            $table->string('token_hash', 64)->nullable();
+            $table->timestamp('invited_at')->nullable();
+            $table->timestamp('expires_at')->nullable();
+            $table->timestamp('completed_at')->nullable();
+            $table->foreignUlid('team_id')->nullable()->constrained('teams')->nullOnDelete();
+            $table->timestamps();
+        });
+
+        // Which DPA version a team accepted, when, and who clicked. Kept
+        // when the person leaves; a new version adds a row.
+        Schema::create('dpa_acceptances', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('user_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('version', 32);
+            $table->timestamp('accepted_at');
+
+            $table->unique(['team_id', 'version']);
+        });
     }
 
     public function down(): void
     {
+        Schema::dropIfExists('dpa_acceptances');
+        Schema::dropIfExists('signups');
         Schema::dropIfExists('scan_findings');
         Schema::dropIfExists('scans');
         Schema::dropIfExists('scan_settings');

@@ -150,6 +150,14 @@ declare namespace App {
       storage: App.Data.ServiceStorageData[],
       consentMode: string[],
     };
+    export type DpaData = {
+      version: string,
+      text: string,
+      team: string,
+      accepted: boolean,
+      acceptedAt: string | null,
+      canAccept: boolean,
+    };
     export type DraftTranslationArgs = {
       locale: string,
       paths: string[],
@@ -227,6 +235,7 @@ declare namespace App {
       team: App.Data.TeamData | null,
       teams: App.Data.TeamData[],
       client: App.Data.ClientRefData | null,
+      dpaRequired: boolean,
     };
     export type NotificationChannelData = {
       key: string,
@@ -370,6 +379,14 @@ declare namespace App {
       email: string,
       role: string,
       invitedBy: string | null,
+      expiresAt: string,
+      accountExists: boolean,
+    };
+    export type PublicSignupData = {
+      id: string,
+      email: string,
+      name: string | null,
+      agency: string | null,
       expiresAt: string,
       accountExists: boolean,
     };
@@ -706,6 +723,7 @@ declare namespace App {
         registration: boolean,
         ai: boolean,
         sms: boolean,
+        hosted: boolean,
       },
       echo: App.Support.EchoConfigPayload | null,
       analytics: App.Support.AnalyticsPayload | null,

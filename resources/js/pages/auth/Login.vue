@@ -179,7 +179,19 @@ const submit = async () => {
     </form>
 
     <template
-      v-if="runtimeConfig.features.registration && !showTotp"
+      v-if="runtimeConfig.features.hosted && !showTotp"
+      #footer
+    >
+      {{ t('auth.login.noAccount') }}
+      <RouterLink
+        :to="{ name: 'waitlist' }"
+        class="font-medium text-primary hover:underline"
+      >
+        {{ t('hosted.waitlist.link') }}
+      </RouterLink>
+    </template>
+    <template
+      v-else-if="runtimeConfig.features.registration && !showTotp"
       #footer
     >
       {{ t('auth.login.noAccount') }}

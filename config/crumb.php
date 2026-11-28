@@ -58,6 +58,26 @@ return [
     'locales_editable' => (bool) env('CRUMB_LOCALES_EDITABLE', env('APP_ENV') === 'local'),
 
     /*
+    | Hosted crumb (decision 0013, docs/hosted.md). Off for self-hosters.
+    | On, signup is by invite or waitlist approval only, each new team
+    | accepts the DPA before it can work, and the fair-use limits apply.
+    */
+    'hosted' => [
+        'enabled' => (bool) env('CRUMB_HOSTED', false),
+        // Names resources/legal/dpa/<version>.md. A new version asks every
+        // team's owner to accept again.
+        'dpa_version' => (string) env('CRUMB_DPA_VERSION', 'placeholder'),
+        // How long a signup invite stays valid.
+        'signup_expiry_days' => (int) env('CRUMB_SIGNUP_EXPIRY_DAYS', 14),
+        'limits' => [
+            'projects' => (int) env('CRUMB_LIMIT_PROJECTS', 25),
+            // Retained consent records per team; past it, beacons answer
+            // 429 and are not recorded until the purge makes room.
+            'records' => (int) env('CRUMB_LIMIT_RECORDS', 1_000_000),
+        ],
+    ],
+
+    /*
     | IAB TCF 2.3 (decision 0007, docs/tcf.md). Every TC string names the
     | CMP that made it, so TCF stays off for every project until the
     | installation has its own IAB CMP ID. Self-hosters bring theirs.

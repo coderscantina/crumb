@@ -58,6 +58,26 @@ const routes: RouteRecordRaw[] = [
     meta: { layout: 'unauthenticated', public: true },
   },
   {
+    // Hosted crumb (docs/hosted.md): the waitlist, the signup an operator's
+    // invite links to, and the DPA step a team passes before the app opens.
+    path: '/waitlist',
+    name: 'waitlist',
+    component: () => import('~/pages/hosted/Waitlist.vue'),
+    meta: { layout: 'unauthenticated', guest: true },
+  },
+  {
+    path: '/signup/:id',
+    name: 'signup',
+    component: () => import('~/pages/hosted/Signup.vue'),
+    meta: { layout: 'unauthenticated', public: true },
+  },
+  {
+    path: '/dpa',
+    name: 'dpa',
+    component: () => import('~/pages/hosted/Dpa.vue'),
+    meta: { layout: 'unauthenticated' },
+  },
+  {
     path: '/access-denied',
     name: 'access-denied',
     component: () => import('~/pages/AccessDenied.vue'),
@@ -208,6 +228,11 @@ router.beforeEach(async (to) => {
   // Fail closed: a protected route needs a ready, authenticated session.
   if (!to.meta.guest && !to.meta.public && (!auth.ready.value || !auth.isAuthenticated.value)) {
     return { name: 'login', query: { return: to.fullPath } }
+  }
+
+  // Hosted crumb: nothing of the team opens before its DPA is accepted.
+  if (auth.me.value?.dpaRequired && !to.meta.public && routeName !== 'dpa') {
+    return { name: 'dpa' }
   }
 
   if (routeName === 'access-denied' || !routeName || !getRouteAccessRequirement(routeName)) {

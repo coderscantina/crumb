@@ -49,6 +49,7 @@ const root: App.Data.MeData = {
   team: { id: 'team', name: 'Team' },
   teams: [{ id: 'team', name: 'Team' }],
   client: null,
+  dpaRequired: false,
 }
 
 const mountShell = async () => {

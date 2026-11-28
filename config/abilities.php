@@ -39,6 +39,8 @@ return [
         'locales.manage',
         'consent.view',
         'consent.manage',
+        // Hosted crumb: accepting the DPA on the team's behalf.
+        'dpa.accept',
         // kit:abilities
     ],
 
@@ -62,6 +64,7 @@ return [
                 'projects.publish',
                 'consent.view',
                 'consent.manage',
+                'dpa.accept',
                 // kit:role:owner
             ],
         ],

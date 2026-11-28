@@ -18,6 +18,7 @@ export const runtimeConfig = {
     registration: appConfig?.features.registration ?? false,
     ai: appConfig?.features.ai ?? false,
     sms: appConfig?.features.sms ?? false,
+    hosted: appConfig?.features.hosted ?? false,
   },
   // An echo block without a key cannot connect; null keeps the client from
   // retry-looping against a socket that is not there.

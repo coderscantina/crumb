@@ -14,6 +14,7 @@ window.__APP_CONFIG__ = {
     realtime: false,
     registration: true,
     ai: true,
+    hosted: false,
     sms: false,
   },
   echo: null,

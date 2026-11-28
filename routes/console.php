@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Actions\Hosted\ReportQueueDepth;
+use App\Support\Hosted;
 use App\Support\HostingMode;
 use Illuminate\Support\Facades\Schedule;
 
@@ -34,4 +36,10 @@ if (HostingMode::current()->isShared()) {
     Schedule::command("queue:work --queue={$queues} --stop-when-empty --max-time=50 --tries=3")
         ->everyMinute()
         ->withoutOverlapping(5);
+}
+
+// Hosted crumb: queue depth for the CloudWatch alarm, one line per queue on
+// the scheduler's stdout in the embedded metric format (docs/hosted.md).
+if (Hosted::enabled() && ! HostingMode::current()->isShared()) {
+    Schedule::call(new ReportQueueDepth)->everyMinute()->name('queue-depth');
 }

@@ -9,6 +9,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Services\Auth\AuthorizationService;
 use App\Support\CurrentTeam;
+use App\Support\Hosted;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -30,6 +31,8 @@ class MeData extends Data
         public ?TeamData $team,
         public array $teams,
         public ?ClientRefData $client = null,
+        // Hosted crumb: the team must accept the current DPA before the app opens.
+        public bool $dpaRequired = false,
     ) {}
 
     public static function fromUser(User $user): self
@@ -47,6 +50,7 @@ class MeData extends Data
             teams: $teams->map(TeamData::fromModel(...))->values()->all(),
             // A client's person: which client, with which rights (decision 0003).
             client: ($client = Client::query()->find($user->clientIdIn($current))) instanceof Client ? ClientRefData::fromModel($client) : null,
+            dpaRequired: Hosted::dpaRequired($current),
         );
     }
 }

@@ -1432,5 +1432,38 @@
       "badge": "KI"
     },
     "edit": "Bearbeiten"
+  },
+  "hosted": {
+    "fields": {
+      "agency": "Agentur"
+    },
+    "waitlist": {
+      "title": "Auf die Warteliste",
+      "description": "Das gehostete crumb ist kostenlos und nur mit Einladung. Sag uns, wer du bist; wir schicken eine Einladung, sobald Platz ist.",
+      "note": "Wofür willst du crumb nutzen? (optional)",
+      "notePlaceholder": "Zum Beispiel: etwa 40 Kundenseiten, meist Shops.",
+      "submit": "Auf die Warteliste",
+      "joined": "Danke. Wir haben {email} notiert und schicken die Einladung dorthin.",
+      "link": "Auf die Warteliste"
+    },
+    "signup": {
+      "title": "Team anlegen",
+      "description": "Deine Einladung zum gehosteten crumb. Das Team, das du anlegst, gehört dir; deine Kolleginnen und Kollegen lädst du später ein.",
+      "agencyHint": "Der Name deines Teams, meist der der Agentur.",
+      "submit": "Team anlegen",
+      "next": "Danach nimmst du den Auftragsverarbeitungsvertrag für dein Team an.",
+      "invalid": "Dieser Anmeldelink ist nicht mehr gültig. Frag uns nach einem neuen.",
+      "signInFirst": "Für {email} gibt es schon ein Konto. Melde dich an und öffne den Link dann noch einmal."
+    },
+    "dpa": {
+      "title": "Auftragsverarbeitungsvertrag",
+      "description": "Bevor {team} das gehostete crumb nutzen kann, nimmt eine Inhaberin oder ein Inhaber den Vertrag an, unter dem wir die Einwilligungsnachweise deiner Kunden verarbeiten.",
+      "textLabel": "Auftragsverarbeitungsvertrag, Version {version}",
+      "version": "Version {version}",
+      "agree": "Ich habe den Vertrag gelesen und nehme ihn für {team} an.",
+      "submit": "Annehmen und weiter",
+      "ownerOnly": "Eine Inhaberin oder ein Inhaber von {team} muss den Vertrag annehmen, bevor das Team weitermachen kann.",
+      "unavailable": "Der Vertrag konnte nicht geladen werden. Versuch es gleich noch einmal."
+    }
   }
 }

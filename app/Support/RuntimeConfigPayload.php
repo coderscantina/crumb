@@ -16,7 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 class RuntimeConfigPayload extends Data
 {
     /**
-     * @param  array{realtime: bool, registration: bool, ai: bool, sms: bool}  $features
+     * @param  array{realtime: bool, registration: bool, ai: bool, sms: bool, hosted: bool}  $features
      */
     public function __construct(
         public string $version,

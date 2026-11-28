@@ -1432,5 +1432,38 @@
       "badge": "AI"
     },
     "edit": "Edit"
+  },
+  "hosted": {
+    "fields": {
+      "agency": "Agency"
+    },
+    "waitlist": {
+      "title": "Join the waitlist",
+      "description": "Hosted crumb is free and invite-only. Tell us who you are and we send an invite when there is room.",
+      "note": "What will you use crumb for? (optional)",
+      "notePlaceholder": "For example: about 40 client sites, mostly shops.",
+      "submit": "Join the waitlist",
+      "joined": "Thanks. We wrote down {email} and send the invite there.",
+      "link": "Join the waitlist"
+    },
+    "signup": {
+      "title": "Create your team",
+      "description": "Your invite to hosted crumb. The team you create is yours; you can invite your colleagues later.",
+      "agencyHint": "The name of your team, usually the agency's.",
+      "submit": "Create team",
+      "next": "Next you accept the data processing agreement for your team.",
+      "invalid": "This signup link is not valid any more. Ask us for a new one.",
+      "signInFirst": "There is an account for {email} already. Sign in, then open the link again."
+    },
+    "dpa": {
+      "title": "Data processing agreement",
+      "description": "Before {team} can use hosted crumb, an owner accepts the agreement under which we process your clients' consent records.",
+      "textLabel": "Data processing agreement, version {version}",
+      "version": "Version {version}",
+      "agree": "I have read the agreement and accept it on behalf of {team}.",
+      "submit": "Accept and continue",
+      "ownerOnly": "An owner of {team} has to accept the agreement before the team can continue.",
+      "unavailable": "The agreement could not be loaded. Try again in a moment."
+    }
   }
 }
