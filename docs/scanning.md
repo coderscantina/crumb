@@ -24,7 +24,7 @@ A **violation** is a finding from the no-consent pass that is not a necessary se
 
 `CRUMB_SCANNER_DRIVER=worker`. Scans wait until a worker pulls them, so the install needs no inbound connection to the worker.
 
-1. On the install: `php artisan scanner:install <name>` prints `CRUMB_URL`, `CRUMB_SCANNER_TOKEN` and `CRUMB_SCANNER_SECRET` once. Only the token's hash is stored. `php artisan scanner:revoke <name>` stops it.
+1. On the install, as root: **Scanners** in the admin, **Connect a worker**, and a name for what runs it, such as `github`. The page shows `CRUMB_URL`, `CRUMB_SCANNER_TOKEN` and `CRUMB_SCANNER_SECRET` once; only the token's hash is stored. It lists every worker with when it last polled, and **Revoke** stops one. A shared host without a shell does it there; with a shell, `php artisan scanner:install <name>` prints the same three values and `php artisan scanner:revoke <name>` stops it. A worker pulls the scans of every team, so the page needs `scanners.manage`, which no role grants and only root holds.
 2. Run the worker with those three variables, one of:
    - **Container** (Docker self-hosts, hosted ECS): `docker build -t crumb-scanner packages/scanner`, then `docker run --rm -e CRUMB_URL -e CRUMB_SCANNER_TOKEN -e CRUMB_SCANNER_SECRET crumb-scanner` keeps polling every minute; add `--once` for a scheduled task that drains the waiting jobs and exits.
    - **GitHub Actions** (shared hosts): copy `packages/scanner/deploy/github-action.yml` to `.github/workflows/` of any repository and set the variable and two secrets it names. It runs every 30 minutes and on demand.
@@ -46,6 +46,7 @@ Cloudflare's browsers load pages from the internet, so they cannot reach `*.loca
 
 ## Checks
 
+- `tests/Feature/ScannerInstallation` runs in `bin/gate`: root lists, connects and revokes workers; an owner without root can do neither; a revoked token is refused.
 - `tests/Feature/Scan` runs in `bin/gate`: claims, signatures, tampering and replays, matching, sitemaps, the Cloudflare driver against faked responses, scheduling with a moved clock, the AI actions with the fake model, and cross-team and cross-client cases for every query, mutation and AI action.
 - `bun run check` in `packages/scanner` runs the worker against every fixture deployment with the real runtime.
 - `bun tests/e2e/scan.ts` (after `bun run build`) runs both drivers through the app against the fixture sites.
