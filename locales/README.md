@@ -29,6 +29,10 @@ The source revision of a text is the first 12 hex digits of `sha256(<de text> + 
 
 A locale is offered to projects once its file exists.
 
+## TCF labels
+
+`tcf/<locale>.json` holds crumb's own labels around the TCF texts: the first layer intro, the group headings, the switch labels and the vendor facts (`$defs/TcfTexts.labels`). Purpose, special purpose, feature, special feature and data category names and descriptions are not here: they are the GVL's, in IAB Europe's translation (`purposes-<lang>.json`, fetched by `php artisan tcf:sync`) and English where IAB has none. `tcf/de.json` and `tcf/en.json` are the source; the other 22 carry the same `reviewed`, `status` and `review` keys as the banner translations, with paths like `labels.intro` and the revision hashed from the DE and EN label.
+
 ## Changing texts
 
 - A source text: edit `de.json` and `en.json` by hand, with Mike's approval. `php artisan locales:check` then lists the translations that went stale.
@@ -36,4 +40,4 @@ A locale is offered to projects once its file exists.
 
 ## Checks
 
-`php artisan locales:check` runs in `bin/gate` and as a PHPUnit test. It fails unless all 24 locales exist, every one has every text of `en.json` with the same placeholders, and every translated text has a review entry. Stale texts are listed but pass.
+`php artisan locales:check` runs in `bin/gate` and as a PHPUnit test. It checks the banner texts and the TCF labels the same way and fails unless all 24 locales exist in both, every one has every text of its `en.json` with the same placeholders, and every translated text has a review entry. Stale texts are listed but pass.

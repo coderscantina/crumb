@@ -1,0 +1,74 @@
+{
+  "locale": "ro",
+  "reviewed": false,
+  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them.",
+  "labels": {
+    "intro": "Noi și partenerii noștri ({vendors}) stocăm informații pe dispozitivul dumneavoastră sau le accesăm, de exemplu cookie-uri, și prelucrăm date cu caracter personal, de exemplu identificatori unici și date de navigare, în scopurile de mai jos. Unii parteneri se bazează pe interesul lor legitim în loc de consimțământul dumneavoastră; vă puteți opune acestui lucru în setări. Alegerile dumneavoastră se aplică doar acestui site și le puteți modifica oricând în setări.",
+    "purposes": "Scopuri",
+    "specialPurposes": "Scopuri speciale",
+    "features": "Funcționalități",
+    "specialFeatures": "Funcționalități speciale",
+    "vendors": "Parteneri",
+    "consent": "Consimțământ",
+    "legitimateInterest": "Interes legitim",
+    "retention": "{days} de zile",
+    "cookies": "Cookie-urile durează până la {days} de zile",
+    "otherStorage": "Folosește și alt spațiu de stocare de pe dispozitivul dumneavoastră",
+    "dataCategories": "Date utilizate",
+    "legIntClaim": "Declarație privind interesul legitim"
+  },
+  "review": {
+    "labels.intro": {
+      "state": "ai-draft",
+      "revision": "4e78b316e7a7"
+    },
+    "labels.purposes": {
+      "state": "ai-draft",
+      "revision": "7f3693540688"
+    },
+    "labels.specialPurposes": {
+      "state": "ai-draft",
+      "revision": "90cfdb000b8e"
+    },
+    "labels.features": {
+      "state": "ai-draft",
+      "revision": "470399dca3a4"
+    },
+    "labels.specialFeatures": {
+      "state": "ai-draft",
+      "revision": "cbd779611831"
+    },
+    "labels.vendors": {
+      "state": "ai-draft",
+      "revision": "f0527d858510"
+    },
+    "labels.consent": {
+      "state": "ai-draft",
+      "revision": "562a657641a0"
+    },
+    "labels.legitimateInterest": {
+      "state": "ai-draft",
+      "revision": "077d6a7bb6a5"
+    },
+    "labels.retention": {
+      "state": "ai-draft",
+      "revision": "8b2538de5949"
+    },
+    "labels.cookies": {
+      "state": "ai-draft",
+      "revision": "03d2fb24299f"
+    },
+    "labels.otherStorage": {
+      "state": "ai-draft",
+      "revision": "aa6f812dcbdb"
+    },
+    "labels.dataCategories": {
+      "state": "ai-draft",
+      "revision": "2de15d57652b"
+    },
+    "labels.legIntClaim": {
+      "state": "ai-draft",
+      "revision": "da36d52998d5"
+    }
+  }
+}

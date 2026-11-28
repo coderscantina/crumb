@@ -14,6 +14,14 @@
  * blog, which embeds a fixed 560 px frame. Last, the translation editor is
  * shot at 360 and 1280 px in light and dark.
  *
+ * With `--tcf`, the project turns TCF on instead, with the six vendors of
+ * the fixture Global Vendor List (packages/fixtures/tcf, synced through the
+ * real `tcf:sync` from the site server). For every locale the TCF first
+ * layer, the settings layer and the settings layer with the first purpose
+ * and the first vendor opened are shot into evidence/release/tcf-locales/
+ * and checked for overflow; no editor shots. The fixture has IAB's German
+ * purpose texts only, so the other locales show the GVL's English there.
+ *
  * Overflow is reported, not fixed here: the runtime is packages/runtime's.
  */
 import { type ChildProcess, spawn } from 'node:child_process'
@@ -28,7 +36,8 @@ import { paths } from '../../packages/fixtures/src/paths.ts'
 import { schemaErrors } from '../../packages/fixtures/src/schema.ts'
 
 const root = new URL('../../', import.meta.url).pathname
-const out = join(root, 'evidence/m08')
+const tcf = process.argv.includes('--tcf')
+const out = join(root, tcf ? 'evidence/release/tcf-locales' : 'evidence/m08')
 const APP_PORT = 8797
 const SITE_PORT = 8798
 const WIDTH = 360
@@ -84,6 +93,7 @@ const env = {
   // The editor is shot as a maintainer sees it; the script never saves.
   CRUMB_LOCALES_EDITABLE: 'true',
   PHP_CLI_SERVER_WORKERS: '1',
+  ...(tcf ? { CRUMB_TCF_CMP_ID: '2', CRUMB_TCF_GVL_URL: `http://127.0.0.1:${SITE_PORT}/gvl` } : {}),
 }
 
 const problems: string[] = []
@@ -93,14 +103,18 @@ const check = (ok: boolean, what: string) => {
   if (!ok) problems.push(what)
 }
 
+// The site first: if its port is taken, nothing is left running. It also serves the GVL to tcf:sync.
+let key = ''
+const site = serveSite()
 await Bun.write(env.DB_DATABASE, '')
 await run(['php', 'artisan', 'migrate:fresh', '--seed', '--force'])
-const key =
+if (tcf) await run(['php', 'artisan', 'tcf:sync'])
+key =
   (await run(['php', 'artisan', 'tinker', `--execute=${setup()}`])).trim().split('\n').pop() ?? ''
-check(/^[a-z0-9]{12}$/.test(key), `published one project with every locale (${key})`)
-
-// The site first: if its port is taken, nothing is left running.
-const site = serveSite()
+check(
+  /^[a-z0-9]{12}$/.test(key),
+  `published one ${tcf ? 'TCF ' : ''}project with every locale (${key})`
+)
 const server = spawn(
   'php',
   [
@@ -117,8 +131,8 @@ try {
   await waitFor(`${app}/up`)
   browser = await chromium.launch()
 
-  for (const locale of LOCALES) await bannerIn(browser, locale)
-  await editorShots(browser)
+  for (const locale of LOCALES) await (tcf ? tcfIn : bannerIn)(browser, locale)
+  if (!tcf) await editorShots(browser)
 } finally {
   await browser?.close()
   site.stop(true)
@@ -130,7 +144,7 @@ for (const finding of findings) console.log(`! ${finding}`)
 console.log(
   problems.length
     ? `\n✗ ${problems.length} problem(s)`
-    : `\n✓ the banner renders in all ${LOCALES.length} locales at ${WIDTH} px without overflow`
+    : `\n✓ the ${tcf ? 'TCF ' : ''}banner renders in all ${LOCALES.length} locales at ${WIDTH} px without overflow`
 )
 process.exit(problems.length ? 1 : 0)
 
@@ -155,6 +169,12 @@ function setup(): string {
           'key' => $key, 'catalog_key' => $from, 'name' => $entry['name'], 'vendor' => $entry['vendor'], 'description' => '',
           'privacy_policy_url' => $entry['privacyPolicyUrl'], 'hosts' => [$host], 'cookies' => $entry['cookies'],
           'storage' => $entry['storage'], 'consent_mode' => $entry['consentMode'],
+        ]);
+      }
+      if (${tcf}) {
+        App\\Models\\TcfSetting::query()->create([
+          'project_id' => $project->id, 'enabled' => true, 'publisher_country_code' => 'AT',
+          'vendors' => array_map(intval(...), array_keys(App\\Models\\TcfVendorList::latest()->activeVendors())),
         ]);
       }
       app(App\\Actions\\Publishing\\Publish::class)->request($project->fresh(), $owner);
@@ -206,6 +226,63 @@ async function bannerIn(browser: Browser, locale: string): Promise<void> {
       placeholder.text.includes('YouTube'),
     `${locale}: the placeholder names YouTube and fits its frame`
   )
+  await context.close()
+}
+
+/**
+ * The TCF first layer, then the settings layer as its vendor link opens it,
+ * then with the first purpose and the first vendor opened: each shot and
+ * checked for overflow, and the locale's own labels on screen.
+ */
+async function tcfIn(browser: Browser, locale: string): Promise<void> {
+  const texts = (await Bun.file(join(root, `locales/${locale}.json`)).json()) as {
+    banner: Record<string, string>
+  }
+  const { labels } = (await Bun.file(join(root, `locales/tcf/${locale}.json`)).json()) as {
+    labels: Record<string, string>
+  }
+  const context = await browser.newContext({ viewport: { width: WIDTH, height: 780 }, locale })
+  const page = await context.newPage()
+  await page.goto(`${blog}?lang=${locale}`)
+  const first = page.locator('[data-crumb-banner] .layer').first()
+  await first.locator('.tcf').waitFor()
+  await page.waitForTimeout(300)
+
+  const vendors = await first.locator('.tcf .link').textContent()
+  const intro = await first.locator('.tcf .text').first().textContent()
+  check(
+    vendors?.startsWith(labels.vendors ?? '') === true &&
+      intro === labels.intro?.replace('{vendors}', vendors.replace(/\D/g, '')),
+    `${locale}: the TCF first layer shows the ${locale} intro and vendor link`
+  )
+  await page.screenshot({ path: join(out, `tcf-first-${locale}-${WIDTH}.png`) })
+  await overflow(page, locale, 'TCF first layer')
+  await buttonSizes(first, locale, 'TCF first layer', texts.banner)
+
+  await first.locator('.tcf .link').click()
+  const settings = page.locator('[data-crumb-banner] dialog.settings')
+  await settings.waitFor()
+  await page.waitForTimeout(300)
+  const headings = await settings.locator('.tcf h3').allTextContents()
+  check(
+    headings.includes(labels.purposes ?? '') && headings.includes(labels.vendors ?? ''),
+    `${locale}: the TCF settings layer shows the ${locale} headings`
+  )
+  await page.screenshot({ path: join(out, `tcf-vendors-${locale}-${WIDTH}.png`) })
+  await overflow(page, locale, 'TCF settings layer')
+
+  for (const [name, selector] of [
+    ['purpose', '.tcf details'],
+    ['vendor', '#crumb-tcf-vendors + ul details'],
+  ] as const) {
+    const details = settings.locator(selector).first()
+    await details.evaluate((element) => ((element as HTMLDetailsElement).open = true))
+    await details.scrollIntoViewIfNeeded()
+    await page.waitForTimeout(200)
+    await page.screenshot({ path: join(out, `tcf-${name}-${locale}-${WIDTH}.png`) })
+    await overflow(page, locale, `TCF settings layer with a ${name} open`)
+  }
+  await buttonSizes(settings, locale, 'TCF settings layer', texts.banner)
   await context.close()
 }
 
@@ -316,6 +393,13 @@ function serveSite() {
     port: SITE_PORT,
     async fetch(request) {
       const url = new URL(request.url)
+      if (url.pathname.startsWith('/gvl/')) {
+        // tcf:sync's IAB: the fixture list and IAB's German purposes, 404 for every other language.
+        const file = Bun.file(join(paths.fixtures, 'tcf', url.pathname.slice(5)))
+        return (await file.exists()) && url.pathname.slice(5) !== 'vectors.json'
+          ? new Response(file, { headers: { 'content-type': 'application/json' } })
+          : new Response('not found', { status: 404 })
+      }
       if (url.hostname === 'crumb.localhost') {
         if (request.method === 'POST')
           return new Response(null, {
@@ -361,7 +445,8 @@ async function run(command: string[]): Promise<string> {
   let output = ''
   child.stdout?.on('data', (chunk: Buffer) => (output += chunk.toString()))
   const code = await new Promise<number | null>((resolve) => child.on('exit', resolve))
-  if (code !== 0) throw new Error(`${command.join(' ')} exited with ${code}`)
+  if (code !== 0)
+    throw new Error(`${command.join(' ')} exited with ${code}\n${output.slice(-2000)}`)
   return output
 }
 
