@@ -524,6 +524,17 @@
         "error": "Could not revoke the worker: {error}",
         "success": "Worker revoked."
       }
+    },
+    "managedScripts": {
+      "create": {
+        "error": "That did not work: {error}"
+      },
+      "update": {
+        "error": "That did not work: {error}"
+      },
+      "delete": {
+        "error": "That did not work: {error}"
+      }
     }
   },
   "ai": {
@@ -1011,7 +1022,8 @@
       "settings": "Settings",
       "consent": "Consent",
       "tcf": "TCF",
-      "scans": "Scans"
+      "scans": "Scans",
+      "scripts": "Scripts"
     },
     "locales": {
       "bg": "Bulgarian",
@@ -1069,6 +1081,10 @@
         "missing": "tag not found on the home page",
         "unreachable": "could not be reached"
       }
+    },
+    "cookieEmbed": {
+      "title": "Cookie information for the privacy policy",
+      "hint": "Put this element into the privacy policy page. The banner fills it with the categories, services and cookies in the visitor's language, the visitor's consent ID and a button for the settings. Its code loads only on pages that contain the element."
     },
     "history": {
       "title": "History",
@@ -1134,6 +1150,23 @@
       "hostCount": "{count} host | {count} hosts",
       "cookieCount": "{count} cookie | {count} cookies"
     },
+    "scripts": {
+      "intro": "Tags crumb loads on the site itself, once the visitor accepts the category of their service. The site then needs nothing but the crumb snippet.",
+      "add": "Add script",
+      "createTitle": "Add a managed script",
+      "editTitle": "Edit script",
+      "createDescription": "Pick a template and fill in the IDs from the vendor account.",
+      "template": "Template",
+      "pickTemplate": "Pick a service",
+      "example": "For example {example}",
+      "noParameters": "This template has nothing to fill in.",
+      "runsWith": "Runs with the service {service}, in {category} unless the project puts it elsewhere.",
+      "loadsWith": "Loads with {service} · {category}",
+      "source": "Vendor documentation",
+      "none": "No managed scripts yet.",
+      "deleteTitle": "Remove script",
+      "deleteConfirm": "Remove {script}? crumb stops loading it on the next publish. Its service stays."
+    },
     "texts": {
       "banner": "Banner",
       "bannerHint": "An empty field uses the shipped text shown in it. The description links {'{privacyPolicy}'} and {'{imprint}'}.",
@@ -1154,7 +1187,16 @@
         "placeholder": "Blocked content",
         "placeholderLoad": "Load content button",
         "privacyPolicy": "Privacy policy link",
-        "imprint": "Imprint link"
+        "imprint": "Imprint link",
+        "cookieName": "Cookie information: name column",
+        "cookieType": "Cookie information: type column",
+        "cookieRetention": "Cookie information: retention column",
+        "cookieSession": "Cookie information: session",
+        "cookiePersistent": "Cookie information: until deleted",
+        "cookieProvider": "Cookie information: provider",
+        "consentId": "Cookie information: consent ID",
+        "consentDate": "Cookie information: date of the choice",
+        "consentNone": "Cookie information: no choice yet"
       }
     },
     "theme": {

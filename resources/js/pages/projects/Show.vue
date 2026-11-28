@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import ProjectConsent from '~/components/consent/ProjectConsent.vue'
+import CookieEmbedSnippet from '~/components/projects/CookieEmbedSnippet.vue'
 import EmbedSnippet from '~/components/projects/EmbedSnippet.vue'
+import ManagedScriptsEditor from '~/components/projects/ManagedScriptsEditor.vue'
 import PolicyEditor from '~/components/projects/PolicyEditor.vue'
 import ProjectSettings from '~/components/projects/ProjectSettings.vue'
 import PublicationHistory from '~/components/projects/PublicationHistory.vue'
@@ -30,6 +32,7 @@ const router = useRouter()
 const ALL_TABS = [
   'overview',
   'services',
+  'scripts',
   'scans',
   'texts',
   'theme',
@@ -97,10 +100,17 @@ usePageMeta(() => ({
           <PublishPanel :project="project.data.value" />
           <PublicationHistory :project-id="project.data.value.id" />
         </div>
-        <EmbedSnippet :project="project.data.value" />
+        <div class="grid content-start gap-6">
+          <EmbedSnippet :project="project.data.value" />
+          <CookieEmbedSnippet />
+        </div>
       </div>
       <ServicesEditor
         v-else-if="tab === 'services'"
+        :project="project.data.value"
+      />
+      <ManagedScriptsEditor
+        v-else-if="tab === 'scripts'"
         :project="project.data.value"
       />
       <ScansPanel

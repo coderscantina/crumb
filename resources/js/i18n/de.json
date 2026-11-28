@@ -524,6 +524,17 @@
         "error": "Der Worker konnte nicht widerrufen werden: {error}",
         "success": "Worker widerrufen."
       }
+    },
+    "managedScripts": {
+      "create": {
+        "error": "Das hat nicht geklappt: {error}"
+      },
+      "update": {
+        "error": "Das hat nicht geklappt: {error}"
+      },
+      "delete": {
+        "error": "Das hat nicht geklappt: {error}"
+      }
     }
   },
   "ai": {
@@ -1011,7 +1022,8 @@
       "settings": "Einstellungen",
       "consent": "Einwilligungen",
       "tcf": "TCF",
-      "scans": "Scans"
+      "scans": "Scans",
+      "scripts": "Skripte"
     },
     "locales": {
       "bg": "Bulgarisch",
@@ -1069,6 +1081,10 @@
         "missing": "Tag auf der Startseite nicht gefunden",
         "unreachable": "nicht erreichbar"
       }
+    },
+    "cookieEmbed": {
+      "title": "Cookie-Informationen für die Datenschutzerklärung",
+      "hint": "Setze dieses Element in die Seite mit der Datenschutzerklärung. Das Banner füllt es mit den Kategorien, Diensten und Cookies in der Sprache des Besuchers, mit seiner Einwilligungs-ID und einem Button für die Einstellungen. Der Code dafür lädt nur auf Seiten, die das Element enthalten."
     },
     "history": {
       "title": "Verlauf",
@@ -1134,6 +1150,23 @@
       "hostCount": "{count} Host | {count} Hosts",
       "cookieCount": "{count} Cookie | {count} Cookies"
     },
+    "scripts": {
+      "intro": "Tags, die crumb selbst auf der Website lädt, sobald der Besucher die Kategorie ihres Dienstes akzeptiert. Die Website braucht dann nur noch das crumb-Snippet.",
+      "add": "Skript hinzufügen",
+      "createTitle": "Verwaltetes Skript hinzufügen",
+      "editTitle": "Skript bearbeiten",
+      "createDescription": "Wähle eine Vorlage und trage die IDs aus dem Konto beim Anbieter ein.",
+      "template": "Vorlage",
+      "pickTemplate": "Dienst wählen",
+      "example": "Zum Beispiel {example}",
+      "noParameters": "Bei dieser Vorlage gibt es nichts einzutragen.",
+      "runsWith": "Läuft mit dem Dienst {service}, in {category}, solange das Projekt ihn nicht woanders einordnet.",
+      "loadsWith": "Lädt mit {service} · {category}",
+      "source": "Dokumentation des Anbieters",
+      "none": "Noch keine verwalteten Skripte.",
+      "deleteTitle": "Skript entfernen",
+      "deleteConfirm": "{script} entfernen? crumb lädt es ab der nächsten Veröffentlichung nicht mehr. Der Dienst bleibt."
+    },
     "texts": {
       "banner": "Banner",
       "bannerHint": "Ein leeres Feld nutzt den mitgelieferten Text, der darin steht. Die Beschreibung verlinkt {'{privacyPolicy}'} und {'{imprint}'}.",
@@ -1154,7 +1187,16 @@
         "placeholder": "Blockierter Inhalt",
         "placeholderLoad": "Knopf Inhalt laden",
         "privacyPolicy": "Link Datenschutzerklärung",
-        "imprint": "Link Impressum"
+        "imprint": "Link Impressum",
+        "cookieName": "Cookie-Informationen: Spalte Name",
+        "cookieType": "Cookie-Informationen: Spalte Art",
+        "cookieRetention": "Cookie-Informationen: Spalte Speicherdauer",
+        "cookieSession": "Cookie-Informationen: Sitzung",
+        "cookiePersistent": "Cookie-Informationen: bis zur Löschung",
+        "cookieProvider": "Cookie-Informationen: Anbieter",
+        "consentId": "Cookie-Informationen: Einwilligungs-ID",
+        "consentDate": "Cookie-Informationen: Datum der Auswahl",
+        "consentNone": "Cookie-Informationen: noch keine Auswahl"
       }
     },
     "theme": {
