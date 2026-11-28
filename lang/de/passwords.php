@@ -15,10 +15,10 @@ return [
     |
     */
 
-    'reset' => 'Your password has been reset.',
-    'sent' => 'We have emailed your password reset link.',
-    'throttled' => 'Please wait before retrying.',
-    'token' => 'This password reset token is invalid.',
-    'user' => "We can't find a user with that email address.",
+    'reset' => 'Ihr Passwort wurde zurückgesetzt.',
+    'sent' => 'Wir haben Ihnen einen Link zum Zurücksetzen des Passworts geschickt.',
+    'throttled' => 'Bitte warten Sie, bevor Sie es erneut versuchen.',
+    'token' => 'Dieser Link zum Zurücksetzen des Passworts ist ungültig.',
+    'user' => 'Wir finden kein Konto mit dieser E-Mail-Adresse.',
 
 ];
