@@ -43,7 +43,7 @@ describe('usePageMeta', () => {
     const wrapper = mount(page('Reports'))
 
     expect(reader.meta.title.value).toBe('Reports')
-    expect(document.title).toBe('Reports · Kit')
+    expect(document.title).toBe('Reports · crumb')
 
     wrapper.unmount()
     reader.unmount()

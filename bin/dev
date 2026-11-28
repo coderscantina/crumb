@@ -231,8 +231,8 @@ start() {
     waited=$((waited + 1))
   done
 
-  echo "Kit is running on $url"
-  echo "  sign in: $url/dev/login/<role>  (owner, admin, member; or <role>@kit.test / password)"
+  echo "crumb is running on $url"
+  echo "  sign in: $url/dev/login/<role>  (owner, admin, member; or <role>@crumb.test / password)"
   for name in $NAMES; do echo "  $name: $LOGS/dev-$name.log"; done
   echo '  stop: bin/dev stop'
 }
@@ -286,7 +286,7 @@ case "$command" in
     # layer rebuild costs seconds while a stale image costs an afternoon.
     compose up -d --build --wait "$@"
     echo
-    echo "Kit is up on ${APP_URL:-http://localhost:8000}"
+    echo "crumb is up on ${APP_URL:-http://localhost:8000}"
     ;;
   down)
     if [ "${1:-}" = "--wipe" ]; then
@@ -297,7 +297,7 @@ case "$command" in
     ;;
   logs) compose logs -f "${1:-app}" ;;
   shell) compose exec app sh ;;
-  psql | db) compose exec db sh -c 'exec mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" kit' ;;
+  psql | db) compose exec db sh -c 'exec mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" crumb' ;;
   mail)
     compose --profile mail up -d mail
     echo 'Mailpit on http://localhost:8025'

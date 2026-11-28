@@ -42,9 +42,9 @@ export default defineConfig(({ mode }) => ({
       },
       manifest: {
         id: '/',
-        name: 'Kit',
-        short_name: 'Kit',
-        description: 'Kit',
+        name: 'crumb',
+        short_name: 'crumb',
+        description: 'Cookie consent for agencies',
         start_url: '/',
         scope: '/',
         display: 'standalone',

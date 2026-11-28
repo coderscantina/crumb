@@ -12,7 +12,7 @@ use Illuminate\Database\Seeder;
 
 /**
  * One verified account per role, for local development only:
- * `<role>@kit.test` with the password `password`, no two-factor. Re-running
+ * `<role>@crumb.test` with the password `password`, no two-factor. Re-running
  * puts the role, verification and 2FA back but keeps a changed password.
  * `GET /dev/login/{role}` signs in as these.
  */
@@ -22,7 +22,7 @@ class DevSeeder extends Seeder
 
     public static function email(string $role): string
     {
-        return "{$role}@kit.test";
+        return "{$role}@crumb.test";
     }
 
     public const string TEAM = 'Dev team';

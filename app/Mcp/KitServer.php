@@ -18,7 +18,7 @@ use Laravel\Mcp\Server\Attributes\Version;
  * and a model reads one list more reliably than it scans fifty tools.
  * Authentication is a personal access token; see routes/ai.php.
  */
-#[Name('Kit')]
+#[Name('crumb')]
 #[Version('1.0.0')]
 #[Instructions('Call list_operations first: it names every query (read) and mutation (write) with its arguments. Run them with run_query and run_mutation. You act as the owner of the access token, limited to the abilities the token was given; a refusal means the token lacks one, not that the operation is broken.')]
 class KitServer extends Server

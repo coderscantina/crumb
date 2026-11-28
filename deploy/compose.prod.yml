@@ -34,8 +34,8 @@ services:
       DB_CONNECTION: mysql
       DB_HOST: db
       DB_PORT: 3306
-      DB_DATABASE: ${DB_DATABASE:-kit}
-      DB_USERNAME: ${DB_USERNAME:-kit}
+      DB_DATABASE: ${DB_DATABASE:-crumb}
+      DB_USERNAME: ${DB_USERNAME:-crumb}
       DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD - refusing to boot with a default password}
       REDIS_CLIENT: predis
       REDIS_HOST: redis
@@ -68,8 +68,8 @@ services:
     image: mariadb:11.4
     restart: unless-stopped
     environment:
-      MARIADB_DATABASE: ${DB_DATABASE:-kit}
-      MARIADB_USER: ${DB_USERNAME:-kit}
+      MARIADB_DATABASE: ${DB_DATABASE:-crumb}
+      MARIADB_USER: ${DB_USERNAME:-crumb}
       MARIADB_PASSWORD: ${DB_PASSWORD:?}
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD - refusing to boot with a default password}
     volumes:

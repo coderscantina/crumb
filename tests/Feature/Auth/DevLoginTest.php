@@ -29,11 +29,11 @@ final class DevLoginTest extends TestCase
         $this->seed(DevSeeder::class);
         $this->registerRoutesAs('local', debug: true);
 
-        $this->assertSame(1, User::query()->where('email', 'admin@kit.test')->count());
+        $this->assertSame(1, User::query()->where('email', 'admin@crumb.test')->count());
 
         $this->get('/dev/login/admin')->assertRedirect('/');
 
-        $admin = User::query()->where('email', 'admin@kit.test')->firstOrFail();
+        $admin = User::query()->where('email', 'admin@crumb.test')->firstOrFail();
         $this->assertAuthenticatedAs($admin);
         $this->assertRole($admin, 'admin', Team::query()->where('name', DevSeeder::TEAM)->sole());
         $this->assertNotNull($admin->last_login_at);

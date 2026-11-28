@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "kit/app",
+    "name": "coderscantina/crumb",
     "type": "project",
-    "description": "Laravel + Vue starter kit with a reactive data layer.",
+    "description": "Open source cookie consent platform for agencies: banners, cookie scans and consent records.",
     "keywords": [
         "laravel",
         "framework"

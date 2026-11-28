@@ -1,5 +1,6 @@
 import type { Component } from 'vue'
 
+import CrumbMark from '~/components/app/CrumbMark.vue'
 import type { AccentColor } from '~/composables/useAccentColor'
 import type { ColorMode } from '~/composables/useColorMode'
 import type { AppRouteName } from '~/lib/access-control'
@@ -107,9 +108,10 @@ export const defineAppConfig = (config: AppConfig): AppConfig => config
 
 export const appConfig = defineAppConfig({
   brand: {
-    name: 'Kit',
-    shortName: 'K',
-    icon: 'lucide:box',
+    name: 'crumb',
+    shortName: 'c',
+    icon: 'lucide:cookie',
+    logo: CrumbMark,
     homeRouteName: 'dashboard',
   },
   sidebar: {
@@ -138,5 +140,5 @@ export const appConfig = defineAppConfig({
   density: 'comfortable',
   defaultColorMode: 'system',
   defaultAccent: 'blue',
-  titleTemplate: (title) => `${title} · Kit`,
+  titleTemplate: (title) => `${title} · crumb`,
 })
