@@ -34,6 +34,8 @@ return [
         'projects.view',
         'projects.manage',
         'projects.publish',
+        'consent.view',
+        'consent.manage',
         // kit:abilities
     ],
 
@@ -55,6 +57,8 @@ return [
                 'projects.view',
                 'projects.manage',
                 'projects.publish',
+                'consent.view',
+                'consent.manage',
                 // kit:role:owner
             ],
         ],
@@ -74,6 +78,8 @@ return [
                 'projects.view',
                 'projects.manage',
                 'projects.publish',
+                'consent.view',
+                'consent.manage',
                 // kit:role:admin
             ],
         ],
@@ -86,6 +92,7 @@ return [
                 'projects.view',
                 'projects.manage',
                 'projects.publish',
+                'consent.view',
                 // kit:role:member
             ],
         ],
@@ -101,6 +108,7 @@ return [
                 'projects.view',
                 'projects.manage',
                 'projects.publish',
+                'consent.view',
             ],
         ],
     ],

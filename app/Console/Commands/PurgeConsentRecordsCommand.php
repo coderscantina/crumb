@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Models\ConsentRecord;
-use App\Models\ConsentSettings;
+use App\Models\ConsentSetting;
 use App\Models\Team;
 use Illuminate\Console\Command;
 
@@ -28,7 +28,7 @@ class PurgeConsentRecordsCommand extends Command
         $total = 0;
 
         foreach (Team::query()->pluck('id') as $teamId) {
-            $cutoff = now()->subMonthsNoOverflow(ConsentSettings::retentionMonths($teamId));
+            $cutoff = now()->subMonthsNoOverflow(ConsentSetting::retentionMonths($teamId));
 
             do {
                 $deleted = ConsentRecord::query()

@@ -16,14 +16,12 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
  * @property int $retention_months
  */
 #[Fillable(['retention_months'])]
-class ConsentSettings extends Model
+class ConsentSetting extends Model
 {
     use BelongsToTeam;
 
     /** The longest retention a team may set: ten years. */
     public const int MAX_RETENTION_MONTHS = 120;
-
-    protected $table = 'consent_settings';
 
     /** How many months the team keeps consent records. */
     public static function retentionMonths(string $teamId): int

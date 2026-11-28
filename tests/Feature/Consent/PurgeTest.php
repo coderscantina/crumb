@@ -6,7 +6,7 @@ namespace Tests\Feature\Consent;
 
 use App\Console\Commands\PurgeConsentRecordsCommand;
 use App\Models\ConsentRecord;
-use App\Models\ConsentSettings;
+use App\Models\ConsentSetting;
 use App\Models\Project;
 use App\Models\Team;
 use Illuminate\Console\Scheduling\Event;
@@ -27,7 +27,7 @@ final class PurgeTest extends TestCase
         $this->travelTo('2030-06-15 02:59:00');
         $defaults = Project::factory()->create(['team_id' => Team::factory()->create()->id]);
         $short = Project::factory()->create(['team_id' => Team::factory()->create()->id]);
-        $settings = new ConsentSettings(['retention_months' => 12]);
+        $settings = new ConsentSetting(['retention_months' => 12]);
         $settings->team_id = $short->team_id;
         $settings->save();
 

@@ -63,6 +63,12 @@ declare namespace App {
       preselected: boolean,
       fixed: boolean,
     };
+    export type CategoryStatData = {
+      key: string,
+      name: string | null,
+      accepted: number,
+      rejected: number,
+    };
     export type ClientData = {
       id: string,
       name: string,
@@ -80,6 +86,38 @@ declare namespace App {
       id: string,
       name: string,
       rights: App.Enums.ClientRights,
+    };
+    export type ConsentRecordData = {
+      id: string,
+      consentId: string,
+      projectId: string,
+      projectName: string,
+      projectKey: string,
+      clientName: string,
+      configVersion: number,
+      accepted: string[],
+      rejected: string[],
+      mode: App.Enums.ConsentMode,
+      region: string | null,
+      gpc: boolean,
+      tcString: string | null,
+      ip: string | null,
+      browser: string,
+      recordedAt: string,
+    };
+    export type ConsentSettingData = {
+      retentionMonths: number,
+      defaultMonths: number,
+      maxMonths: number,
+    };
+    export type ConsentStatsArgs = {
+      projectId: string,
+      days: 7 | 30 | 90 | 365,
+    };
+    export type ConsentStatsData = {
+      total: number,
+      since: string,
+      categories: App.Data.CategoryStatData[],
     };
     export type CreateCategoryArgs = {
       projectId: string,
@@ -152,6 +190,10 @@ declare namespace App {
       banner: Record<string, string>,
       categories: Record<string, { name: string, description: string }>,
       services: Record<string, { description: string }>,
+    };
+    export type LookupConsentRecordArgs = {
+      consentId: string,
+      clientId: string | null,
     };
     export type MeData = {
       user: App.Data.UserData,
@@ -411,6 +453,9 @@ declare namespace App {
       name: string,
       rights: App.Enums.ClientRights,
     };
+    export type UpdateConsentSettingArgs = {
+      retentionMonths: number,
+    };
     export type UpdateProjectArgs = {
       id: string,
       version: number,
@@ -502,6 +547,7 @@ declare namespace App {
     };
   }
   namespace Enums {
+    export type BeaconResult = 204 | 404 | 422 | 429;
     export type ClientRights = 'read-only' | 'approve' | 'edit';
     export type ConsentMode = 'opt-in' | 'opt-out';
     export type NotificationChannel = 'mail' | 'sms';
@@ -635,6 +681,22 @@ declare namespace Kit {
     'clients.update': {
       args: App.Data.UpdateClientArgs
       result: App.Data.ClientData
+    }
+    'consentRecords.lookup': {
+      args: App.Data.LookupConsentRecordArgs
+      result: Array<App.Data.ConsentRecordData>
+    }
+    'consentRecords.stats': {
+      args: App.Data.ConsentStatsArgs
+      result: App.Data.ConsentStatsData
+    }
+    'consentSettings.show': {
+      args: Record<string, never>
+      result: App.Data.ConsentSettingData
+    }
+    'consentSettings.update': {
+      args: App.Data.UpdateConsentSettingArgs
+      result: App.Data.ConsentSettingData
     }
     'notifications.archive': {
       args: App.Data.NotificationScopeArgs
