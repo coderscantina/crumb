@@ -56,16 +56,17 @@ location ~ ^/crumb/l/.+\.json$ {
 
 ## S3 and CloudFront (hosted)
 
-Point `CRUMB_PUBLISH_DISK` at an S3 disk in `config/filesystems.php` and `CRUMB_PUBLISH_URL` at the CloudFront domain. Every object is written with `ContentType` and `CacheControl` metadata, so S3 serves the cache headers itself. The S3 driver needs `league/flysystem-aws-s3-v3`, which milestone 09 adds with the hosted deploy.
+Set `CRUMB_PUBLISH_DISK=crumb-s3`, `CRUMB_S3_BUCKET` to the bucket and `CRUMB_PUBLISH_URL` to the CloudFront domain. Every object is written with `ContentType` and `CacheControl` metadata, so S3 serves the cache headers itself, and with the `private` canned ACL: the bucket stays private and CloudFront reads it through origin access control. Credentials come from the AWS SDK's default chain (the ECS task role on hosted, `AWS_ACCESS_KEY_ID` elsewhere). `CRUMB_S3_REGION` (default `AWS_DEFAULT_REGION`, then `eu-west-1`), `CRUMB_S3_ENDPOINT` and `CRUMB_S3_PATH_STYLE` point the disk at another S3-compatible store.
 
 S3 object metadata cannot carry `Access-Control-Allow-Origin`. Either:
 
 - attach a CloudFront response headers policy to the distribution with `Access-Control-Allow-Origin: *` for the path pattern `l/*` (the managed policy `SimpleCORS` does this), or
 - give the bucket a CORS configuration allowing `GET` from `*` and forward the `Origin` header to S3 for `l/*`.
 
-The first is simpler and keeps the cache key free of `Origin`.
+The first is simpler and keeps the cache key free of `Origin`; hosted crumb does that ([hosted](hosted.md), `deploy/aws/edge.yaml`). There the pointer is answered by the edge with the region prefix, as described above.
 
 ## Checks
 
 - `tests/Feature/Publishing/PublishTest.php` validates every written config and locale file against `docs/contracts/schema.v1.json` (opis/json-schema) and pins the version rules and the approval flow. It runs in `bin/gate`.
+- `tests/Feature/Publishing/S3PublishTest.php` publishes through the real S3 driver and AWS SDK against an in-process stand-in for S3 and checks every PUT's `Content-Type`, `Cache-Control` and ACL.
 - `bun tests/e2e/publish.ts` (after `bun run build`) creates and publishes a project in the admin, serves the files the way `.htaccess` does next to the fixture shop, and checks blocking, unblocking and re-asking in Chromium. `--screenshots` also writes the admin screenshots to `evidence/m04/`.
