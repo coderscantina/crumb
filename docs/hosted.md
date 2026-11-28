@@ -40,7 +40,7 @@ The task environment is in `deploy/aws/app.yaml`, the same for web, Horizon, sch
 | Variable | Hosted | Is |
 | --- | --- | --- |
 | `CRUMB_HOSTED` | `true` | Invite and waitlist signup, the DPA step, the fair-use limits. Off for self-hosters |
-| `CRUMB_DPA_VERSION` | `placeholder` | Names `resources/legal/dpa/<version>.md` |
+| `CRUMB_DPA_VERSION` | `2026-11-draft` | Names `resources/legal/dpa/<version>.md` |
 | `CRUMB_LIMIT_PROJECTS` | `25` | Projects per team |
 | `CRUMB_LIMIT_RECORDS` | `1000000` | Retained consent records per team |
 | `CRUMB_SIGNUP_EXPIRY_DAYS` | `14` | How long a signup link works |
@@ -60,7 +60,9 @@ On hosted, open registration is closed for good and every team comes from a sign
 
 People an existing team invites join that team as before; their team's acceptance covers them.
 
-The DPA text in `resources/legal/dpa/placeholder.md` is a placeholder and says so in its first line. The real text comes from the lawyer ([0009](decisions/0009-locales-and-review.md)); ship it as a new file, set `CRUMB_DPA_VERSION` to its name, and every team accepts it on its next visit.
+The DPA text is `resources/legal/dpa/2026-11-draft.md`, English followed by German, shown as plain paragraphs (a blank line between them). It is Claude's unreviewed draft of an Art. 28 GDPR agreement and says so in its first paragraph; every `[MIKE: ...]` in it is a fact still to fill in. It is Mike's own text, not lawyer reviewed ([0013](decisions/0013-hosted-signup-and-dpa.md#amendment-2026-11-28)).
+
+**No agency is invited until Mike has approved the DPA and bumped the version.** To release it: edit the text, drop the draft notice, save it as a new file such as `resources/legal/dpa/2026-12.md`, set `CRUMB_DPA_VERSION` to its name, and deploy. Only then run `hosted:invite`. A later change ships the same way, and every team accepts the new version on its next visit.
 
 Fair use: a team with 25 projects cannot add another (the create dialog says why). A team holding 1 million consent records records no more beacons (they answer 429, as over the rate limit) until the daily purge removes records past retention; the count is cached for ten minutes. Both numbers are config, and both are open in [0013](decisions/0013-hosted-signup-and-dpa.md).
 
