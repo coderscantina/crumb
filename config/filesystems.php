@@ -54,7 +54,7 @@ return [
         // installs point CRUMB_PUBLISH_DISK at an S3 disk instead.
         'crumb' => [
             'driver' => 'local',
-            'root' => public_path('crumb'),
+            'root' => env('CRUMB_PUBLISH_ROOT', public_path('crumb')),
             'visibility' => 'public',
             'throw' => true,
             'report' => false,
