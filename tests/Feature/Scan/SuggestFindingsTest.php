@@ -38,7 +38,8 @@ final class SuggestFindingsTest extends TestCase
 
         $this->mutate('scans.suggest', ['scanId' => $scan->id])->assertOk();
 
-        $this->assertSame(['category' => 'functional', 'vendor' => 'Chat Co', 'description' => 'Remembers who opened the chat.'], $chat->fresh()?->ai);
+        // assertEquals: MySQL keeps JSON object keys in its own order.
+        $this->assertEquals(['category' => 'functional', 'vendor' => 'Chat Co', 'description' => 'Remembers who opened the chat.'], $chat->fresh()?->ai);
         $this->assertSame(0, $project->services()->count());
     }
 
