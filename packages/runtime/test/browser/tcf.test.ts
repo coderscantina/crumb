@@ -276,6 +276,26 @@ describe("frames and Consent Mode", () => {
     expect((await consent()).at(-1)).toEqual(["update", { ad_storage: "granted", ad_user_data: "granted", ad_personalization: "granted" }]);
   });
 
+  // Google's table: purpose 1 for ad_storage, 1 and 7 for ad_user_data, 3 and 4 for ad_personalization; 7 may rest on
+  // legitimate interest (developers.google.com/tag-platform/security/guides/implement-TCF-strings).
+  test("each ad signal follows its own TCF purposes, and purpose 7 may rest on legitimate interest", async () => {
+    const { page } = await visit("http://blog-tcf.localhost/");
+    await banner(page).getByRole("button", { name: /^Partners \(3\)$/ }).click();
+    const settings = page.getByRole("dialog", { name: "Privacy settings" });
+    for (const name of ["Functional", "Analytics", "Marketing"]) await settings.getByRole("switch", { name, exact: true }).check();
+    const off = ["p3", "p7"];
+    expect(await settings.locator('[data-tcf="l7"]').count()).toBe(1);
+    for (const toggle of await settings.locator("[data-tcf]").all()) {
+      const key = await toggle.getAttribute("data-tcf");
+      await (off.includes(key ?? "") ? toggle.uncheck() : toggle.check());
+    }
+    await settings.getByRole("button", { name: "Save choices" }).click();
+    await until(page, "useractioncomplete");
+    const last = await page.evaluate(() => Array.from((window as unknown as { dataLayer: IArguments[] }).dataLayer.at(-1) ?? []));
+
+    expect(last).toEqual(["consent", "update", { ad_storage: "granted", ad_user_data: "granted", ad_personalization: "denied" }]);
+  });
+
   test("ad signals stay denied when Google has no consent", async () => {
     const { page } = await visit("http://blog-tcf.localhost/");
     await banner(page).getByRole("button", { name: /^Partners \(3\)$/ }).click();
