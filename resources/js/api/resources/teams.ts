@@ -8,5 +8,10 @@ export class TeamsResource extends BaseResource {
   switch(teamId: string): Promise<App.Data.TeamData> {
     return this.client.post(`${this.basePath}/switch`, { teamId })
   }
+
+  /** Renames the team the app is open in; refresh `me` afterwards. */
+  update(payload: Omit<App.Data.TeamData, 'id'>): Promise<App.Data.TeamData> {
+    return this.client.post(`${this.basePath}/update`, payload)
+  }
   // kit:methods
 }
