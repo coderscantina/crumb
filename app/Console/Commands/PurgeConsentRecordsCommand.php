@@ -14,6 +14,10 @@ use Illuminate\Console\Command;
  * consent records). Scheduled daily; on a shared host the cron line's
  * `schedule:run` runs it. Deletes in batches, so a first run over years of
  * records never holds one long lock on the table the beacon writes to.
+ *
+ * Records outlive their project and team (decision 0016), so the purge goes
+ * by the team ids the records carry, and a deleted team's settings row keeps
+ * its retention until its last record is gone.
  */
 class PurgeConsentRecordsCommand extends Command
 {
@@ -27,7 +31,7 @@ class PurgeConsentRecordsCommand extends Command
     {
         $total = 0;
 
-        foreach (Team::query()->pluck('id') as $teamId) {
+        foreach (ConsentRecord::query()->withoutTeamScope()->distinct()->pluck('team_id') as $teamId) {
             $cutoff = now()->subMonthsNoOverflow(ConsentSetting::retentionMonths($teamId));
 
             do {
@@ -39,6 +43,16 @@ class PurgeConsentRecordsCommand extends Command
                     ->delete();
                 $total += $deleted;
             } while ($deleted === self::BATCH);
+        }
+
+        $deletedTeams = ConsentSetting::query()->withoutTeamScope()
+            ->whereNotIn('team_id', Team::query()->select('id'))
+            ->pluck('team_id');
+
+        foreach ($deletedTeams as $teamId) {
+            if (! ConsentRecord::query()->withoutTeamScope()->where('team_id', $teamId)->exists()) {
+                ConsentSetting::query()->withoutTeamScope()->where('team_id', $teamId)->delete();
+            }
         }
 
         $this->components->info("Deleted {$total} consent record(s) past retention.");

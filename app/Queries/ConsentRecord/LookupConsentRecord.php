@@ -50,6 +50,8 @@ final class LookupConsentRecord extends Query
         return ConsentRecordData::collect(
             ConsentRecord::query()
                 ->where('consent_id', strtolower($args->consentId))
+                // Records of a deleted project stay for the operator's export.
+                ->whereHas('project')
                 ->when($args->clientId !== null, fn ($query) => $query->whereHas('project', fn ($project) => $project->where('client_id', $args->clientId)))
                 ->with('project.client')
                 ->orderBy('id')

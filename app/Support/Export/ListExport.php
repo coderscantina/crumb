@@ -60,12 +60,15 @@ final class ListExport
     }
 
     /**
+     * The CSV of a download, written to a stream or file instead: for
+     * console commands that hand an export to the operator.
+     *
      * @param  list<string>  $headings
      * @param  iterable<int, list<string|int|float|null>>  $rows
      */
-    private static function writeCsv(array $headings, iterable $rows): null
+    public static function writeCsv(array $headings, iterable $rows, string $target = 'php://output'): null
     {
-        $handle = fopen('php://output', 'wb');
+        $handle = fopen($target, 'wb');
 
         if ($handle === false) {
             return null;
