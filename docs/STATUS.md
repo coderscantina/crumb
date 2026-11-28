@@ -1,12 +1,15 @@
 # Status
 
-Updated 2026-11-28. Read by agents at the start of a thread; rewrite it before handing back.
+Updated 2026-11-29. Read by agents at the start of a thread; rewrite it before handing back.
 
 ## Branches
 
-- `main` (pushed to [coderscantina/crumb](https://github.com/coderscantina/crumb)) holds milestones 01 to 08, the repo side of 09 and the local part of 10. CI's Tests workflow is green on it, including MySQL 8.4, the shared-host smoke job and the image builds.
-- `integration` is `main` plus the release wave, not yet merged into `main` or pushed: the decision records from the open-topics session (0014 and 0015 adopted, 0016 to 0018 new, amendments to 0005, 0006, 0007, 0009, 0013), consent records outliving deletion with a per-network rate limit, fair-use limits removed, the runtime Reject/Accept guardrail and the 4/5/5 KB budgets, the single-host CloudFront edge at `consent.coderscantina.com` with a deploy workflow that skips until AWS is set up, TCF labels in all 24 locales, the hosted DPA draft, the shared-host zip with its web installer, the Scanners page, the banner look presets (Ink default, Outline and Accent), and the UX shell: scope selector, project sections as routes (`resources/js/lib/project-sections.ts`), the Settings area ([evidence/ux/shell.md](../evidence/ux/shell.md)), the dashboard with project statistics on a daily consent rollup ([evidence/ux/dashboard.md](../evidence/ux/dashboard.md)), managed scripts with 33 templates plus the cookie information embed ([docs/managed-scripts.md](managed-scripts.md)), and the polished project workspace with a publish review ([evidence/ux/project.md](../evidence/ux/project.md)). Green on it: `bin/gate`, `bin/smoke-shared-host`, the fixtures, runtime and scanner checks, `bun tests/e2e/{publish,consent,locales,scan,hosted,release,installer,shell,dashboard,managed,project}.ts`, `deploy/aws/check`. Waiting for Mike to merge it into `main` and push.
+- `main` (pushed to [coderscantina/crumb](https://github.com/coderscantina/crumb)) holds milestones 01 to 08, the repo side of 09 and the local part of 10. CI's Tests workflow is green on it.
+- `integration` is `main` plus everything since, not merged into `main` or pushed:
+  - the release wave: decisions 0014 to 0018 and amendments, consent records outliving deletion with a per-network rate limit, fair-use limits removed, the runtime Reject/Accept guardrail and the 4/5/5 KB budgets, the single-host edge at `consent.coderscantina.com`, TCF labels in 24 locales, the hosted DPA draft, the shared-host zip with its web installer, the Scanners page, the banner look presets;
+  - the UX overhaul: scope selector and project sections as routes ([shell](../evidence/ux/shell.md)), dashboard and statistics on a daily rollup ([dashboard](../evidence/ux/dashboard.md)), managed scripts with 33 templates and the cookie information embed ([managed scripts](managed-scripts.md)), the polished project workspace with a publish review ([project](../evidence/ux/project.md)), onboarding, lists, settings, sign-in and shell polish ([app](../evidence/ux/app.md)).
 
+  Green on it: `bin/gate`, `bin/smoke-shared-host`, the fixtures, runtime and scanner checks, and `bun tests/e2e/{onboarding,screens,shell,project,publish,managed,consent,dashboard,scan,hosted,release,locales}.ts`. Waiting for Mike to merge it into `main` and push.
 
 ## Uncommitted work
 
@@ -14,20 +17,18 @@ None.
 
 ## Running
 
-- Demo at https://consent.crumb.test (Mike's nginx, `40-crumb.conf`; MySQL `crumb_demo`; brew `php@8.5`), served from this worktree; `schedule:run` loop in `.demo/pids`.
-- Second UX wave on Fable: the project workspace is merged; `ux-polish-app` still runs in its own worktree (shell, shared components, dashboard page, lists, settings, auth, signup, DPA, installer, onboarding).
+- Demo at https://consent.crumb.test and https://site.crumb.test (Mike's nginx, `/opt/homebrew/etc/nginx/sites-enabled/40-crumb.conf`; MySQL `crumb_demo`; brew `php@8.5`), served from this worktree. A `schedule:run` loop plays cron, PID in `.demo/pids`. Stop: `kill` that PID, remove `40-crumb.conf`, `sudo nginx -s reload`.
 
 ## Waiting on Mike
 
 - Merging `integration` into `main` and pushing. Recommended: yes.
-- Filling the 19 `[MIKE: ...]` blanks in `resources/legal/dpa/2026-11-draft.md` and approving it before the first hosted invite.
-- Decisions raised by the release wave, in the [milestone index](milestones/README.md#open-decisions).
-- Two proposed records from the UX wave: [0019](decisions/0019-consent-statistics-rollup.md) (statistics rollup; a deleted project's statistics go with it) and [0020](decisions/0020-managed-scripts-and-cookie-information.md) (managed scripts and the cookie information embed: a 5 KB chunk target, new DE and EN source texts, default categories of the new catalogue services). Recommended: adopt both as built.
-- The AWS apply of milestone 09, step by step with the barkeep skill, Mike's yes before every IAM step and every change to a shared resource ([evidence/m09-hosted-deploy.md](../evidence/m09-hosted-deploy.md)).
-- A person checking the 22 AI-drafted banner and TCF locales (unreviewed is fine for the release, per 0009).
+- Proposed records [0019](decisions/0019-consent-statistics-rollup.md) (statistics rollup) and [0020](decisions/0020-managed-scripts-and-cookie-information.md) (managed scripts and cookie information). Recommended: adopt both.
+- The design rules the UX wave wrote into [design.md](design.md) as proposed, and the other open decisions in the [milestone index](milestones/README.md#open-decisions), among them notifications for pending approvals and the installer setup code.
+- Filling the 19 `[MIKE: ...]` blanks in `resources/legal/dpa/2026-11-draft.md` before the first hosted invite.
+- The AWS apply of milestone 09, step by step, Mike's yes before every IAM step and every change to a shared resource ([evidence/m09-hosted-deploy.md](../evidence/m09-hosted-deploy.md)).
 
 ## Next
 
-1. After the merge into `main`: the release, `bin/release` and the draft GitHub release with the shared-host zip.
+1. After the merge into `main`: the first release (`bin/release`, draft GitHub release with the shared-host zip).
 2. The AWS apply, in its own session.
 3. Follow-ups in the milestone index's known gaps.
