@@ -1,16 +1,16 @@
 {
   "locale": "en",
   "reviewed": false,
-  "status": "Unreviewed draft written for milestone 04 so publishing has a source. Not legal copy. Milestone 08 replaces it with the reviewed text, which needs Mike's approval.",
+  "status": "Source text, drafted in milestone 08 on 2026-11-28. Not reviewed by a lawyer yet. Changes only with Mike's approval; a changed text marks its translations stale.",
   "banner": {
-    "title": "Your privacy choices",
-    "description": "We use cookies and similar technologies. Some are needed to run this website. Others help us understand how it is used, show embedded content or measure advertising, and we only use them if you agree. You can change your choice at any time. More in our {privacyPolicy}.",
+    "title": "Privacy settings",
+    "description": "We use cookies and similar technologies. Some are necessary for this website to work. With your consent, we and third-party providers also use them for embedded content, to analyse how the website is used and for advertising. Your consent is voluntary: you can reject as easily as accept, and change or withdraw your choice at any time. More in our {privacyPolicy}.",
     "acceptAll": "Accept all",
     "rejectAll": "Reject all",
     "settings": "Settings",
     "save": "Save choices",
     "close": "Close",
-    "placeholder": "This content from {service} is blocked until you agree to it.",
+    "placeholder": "This content from {service} is blocked. Loading it connects you to the provider, which can set cookies and receive data such as your IP address.",
     "placeholderLoad": "Load content",
     "privacyPolicy": "privacy policy",
     "imprint": "imprint"
@@ -18,19 +18,19 @@
   "categories": {
     "necessary": {
       "name": "Necessary",
-      "description": "Needed for the website to work, for example to keep you signed in or to remember this choice. They cannot be switched off."
+      "description": "Needed for the website to work, for example for security, to keep you signed in or to remember this choice. They need no consent and cannot be switched off."
     },
     "functional": {
       "name": "Functional",
-      "description": "Extra features such as embedded maps, videos or chat."
+      "description": "Extra features such as embedded videos, maps or chat. Their providers can receive data such as your IP address."
     },
     "analytics": {
       "name": "Analytics",
-      "description": "Statistics on how the website is used, so we can improve it."
+      "description": "Statistics on how the website is used, such as pages viewed and time spent, so we can improve it."
     },
     "marketing": {
       "name": "Marketing",
-      "description": "Measuring and personalising advertising, also on other websites."
+      "description": "Measuring and personalising advertising, also on other websites. Providers can build a profile of your interests."
     }
   },
   "services": {
@@ -42,11 +42,13 @@
       "description": "Measures the effect of ads on Facebook and Instagram and builds audiences for them."
     },
     "youtube": {
-      "description": "Plays embedded videos. YouTube may set cookies and track viewing."
+      "description": "Plays embedded videos. YouTube can set cookies and track what you watch."
     },
     "vimeo": { "description": "Plays embedded videos." },
     "google-maps": { "description": "Shows embedded maps." },
-    "matomo": { "description": "Measures how visitors use the website. Run by the site operator." },
+    "matomo": {
+      "description": "Measures how visitors use the website. Run by the website operator."
+    },
     "hotjar": {
       "description": "Records how visitors use pages, such as clicks and scrolling, to improve them."
     },
