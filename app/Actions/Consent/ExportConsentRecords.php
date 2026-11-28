@@ -9,9 +9,12 @@ use App\Models\ConsentRecord;
 use App\Models\Project;
 use App\Support\Export\ExportFormat;
 use App\Support\Export\ListExport;
+use Dompdf\Dompdf;
+use Dompdf\Options;
 use Generator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -23,6 +26,12 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 final class ExportConsentRecords
 {
+    /**
+     * The most records a PDF carries: about 60 MB of dompdf memory, inside a
+     * shared host's 128 MB. A CSV carries ListExport::MAX_ROWS.
+     */
+    public const int PDF_ROWS = 1_000;
+
     public function execute(Project|Client $scope, ExportFormat $format, ?Carbon $from = null, ?Carbon $to = null): StreamedResponse
     {
         $projects = $scope instanceof Project
@@ -34,19 +43,45 @@ final class ExportConsentRecords
             ->when($from, fn (Builder $query, Carbon $from) => $query->where('created_at', '>=', $from->copy()->startOfDay()))
             ->when($to, fn (Builder $query, Carbon $to) => $query->where('created_at', '<', $to->copy()->addDay()->startOfDay()));
 
-        $total = (clone $query)->count();
+        $limit = $format === ExportFormat::Pdf ? self::PDF_ROWS : $format->rowLimit();
+        // One record past the cap says the file stops early; counting all of
+        // a large project's records would take seconds.
+        $truncated = (clone $query)->orderBy('id')->skip($limit)->take(1)->value('id') !== null;
         $client = $scope instanceof Project ? $scope->client : $scope;
         $title = __('exports.consent.title', ['name' => $scope instanceof Project ? "{$client->name}, {$scope->name}" : $client->name])
             .($from || $to ? ' ('.($from?->toDateString() ?? '…').' – '.($to?->toDateString() ?? '…').')' : '');
 
-        return ListExport::stream(
-            format: $format,
-            basename: 'consent-records-'.($scope instanceof Project ? $scope->key : Str::slug($client->name)),
-            title: $title,
-            headings: array_values(array_map(strval(...), (array) __('exports.consent.columns'))),
-            rows: $this->rows($query->orderBy('id')->limit($format->rowLimit()), $projects->keyBy('id')->all()),
-            headers: $total > $format->rowLimit() ? ['X-Export-Truncated' => '1'] : [],
-        );
+        $basename = 'consent-records-'.($scope instanceof Project ? $scope->key : Str::slug($client->name));
+        /** @var array<string, string> $columns */
+        $columns = (array) __('exports.consent.columns');
+        $rows = $this->rows($query->orderBy('id')->limit($limit), $projects->keyBy('id')->all());
+        $headers = $truncated ? ['X-Export-Truncated' => '1'] : [];
+
+        if ($format === ExportFormat::Csv) {
+            return ListExport::stream($format, $basename, $title, array_values($columns), $rows, $headers);
+        }
+
+        return response()->streamDownload(function () use ($title, $columns, $rows): void {
+            $options = new Options;
+            $options->setIsRemoteEnabled(false);
+            $options->setDefaultFont('DejaVu Sans');
+
+            $dompdf = new Dompdf($options);
+            $dompdf->setPaper('a4');
+            $dompdf->loadHtml(View::make('exports.consent', [
+                'title' => $title,
+                'columns' => $columns,
+                'rows' => iterator_to_array($rows, false),
+                'printedAt' => now()->toDayDateTimeString(),
+            ])->render());
+            $dompdf->render();
+
+            echo $dompdf->output();
+        }, $basename.'-'.now()->format('Y-m-d').'.pdf', [
+            'Content-Type' => $format->contentType(),
+            'X-Export-Row-Limit' => (string) $limit,
+            ...$headers,
+        ]);
     }
 
     /**

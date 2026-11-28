@@ -119,6 +119,17 @@ final class ExportTest extends TestCase
     }
 
     #[Test]
+    public function a_pdf_stops_at_its_cap_and_says_so(): void
+    {
+        [$shop] = $this->records();
+        ConsentRecord::factory()->count(ExportConsentRecords::PDF_ROWS - 1)->create(['project_id' => $shop->id, 'team_id' => $shop->team_id, 'created_at' => '2026-10-01 00:00:00']);
+
+        $this->get("/api/consent-records/export?format=pdf&projectId={$shop->id}&from=2026-10-01&to=2026-10-31")->assertOk()->assertHeaderMissing('X-Export-Truncated');
+        $this->get("/api/consent-records/export?format=pdf&projectId={$shop->id}")->assertOk()->assertHeader('X-Export-Truncated', '1');
+        $this->get("/api/consent-records/export?format=csv&projectId={$shop->id}")->assertOk()->assertHeaderMissing('X-Export-Truncated');
+    }
+
+    #[Test]
     public function it_takes_one_project_or_one_client_and_a_known_format(): void
     {
         [$shop] = $this->records();
