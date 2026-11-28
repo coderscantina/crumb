@@ -165,7 +165,7 @@ const scanNow = () => {
           </section>
 
           <p
-            v-if="nothingToConsent && !blocked"
+            v-if="first && nothingToConsent && !blocked"
             class="flex flex-wrap items-start gap-x-2.5 gap-y-1 rounded-control border border-warning/30 bg-warning/8 px-3 py-2.5 text-primary"
             data-review-no-services
           >
