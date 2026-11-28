@@ -34,10 +34,13 @@ const props = withDefaults(
     download: (format: ExportFormat) => Promise<DownloadedFile>
     formats?: readonly ExportFormat[]
     disabled?: boolean
+    /** Shows "Export" next to the icon, for a page where the file is the point rather than a toolbar extra. */
+    labelled?: boolean
   }>(),
   {
     formats: () => EXPORT_FORMATS,
     disabled: false,
+    labelled: false,
   }
 )
 
@@ -68,13 +71,14 @@ const run = async (format: ExportFormat) => {
     <DropdownMenuTrigger as-child>
       <SimpleTooltip
         :tooltip="t('exports.trigger')"
+        :disabled="labelled"
         as-child
       >
         <Button
-          size="icon"
-          class="max-sm:size-10"
+          :size="labelled ? 'default' : 'icon'"
+          :class="labelled ? undefined : 'max-sm:size-10'"
           :disabled="disabled || busy"
-          :aria-label="busy ? t('exports.busy') : t('exports.trigger')"
+          :aria-label="labelled ? undefined : busy ? t('exports.busy') : t('exports.trigger')"
           :aria-busy="busy"
         >
           <Spinner
@@ -86,6 +90,7 @@ const run = async (format: ExportFormat) => {
             name="lucide:download"
             aria-hidden="true"
           />
+          <template v-if="labelled">{{ t('exports.trigger') }}</template>
         </Button>
       </SimpleTooltip>
     </DropdownMenuTrigger>

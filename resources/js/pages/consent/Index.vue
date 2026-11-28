@@ -18,9 +18,12 @@ import { useI18n } from '~/plugins/i18n'
 const { t } = useI18n()
 const auth = useAuth()
 
-usePageMeta(() => ({ title: t('consent.title'), description: t('consent.description') }))
-
 const ownClient = computed(() => auth.me.value?.client ?? null)
+
+usePageMeta(() => ({
+  title: t('consent.title'),
+  description: t(ownClient.value ? 'consent.descriptionClient' : 'consent.description'),
+}))
 const seesClients = computed(() => hasAbilityRequirement(auth.me.value, 'clients.view'))
 const clients = useReactiveQuery('clients.list', undefined, {
   list: true,

@@ -1965,7 +1965,8 @@
       "rate": "{rate} % angenommen",
       "counts": "{accepted} angenommen · {rejected} abgelehnt",
       "none": "Keine Entscheidungen in diesem Zeitraum"
-    }
+    },
+    "descriptionClient": "Was Besucher gewählt haben, als Nachweis für dich"
   },
   "scans": {
     "latest": "Letzter Scan",

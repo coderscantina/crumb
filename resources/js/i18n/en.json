@@ -1965,7 +1965,8 @@
       "rate": "{rate}% accepted",
       "counts": "{accepted} accepted · {rejected} rejected",
       "none": "No choices in this period"
-    }
+    },
+    "descriptionClient": "What visitors chose, as proof for you"
   },
   "scans": {
     "latest": "Latest scan",

@@ -42,6 +42,7 @@ const download = (format: ExportFormat) => {
     <TableExport
       :download="download"
       :disabled="scope === null"
+      labelled
     />
   </div>
 </template>
