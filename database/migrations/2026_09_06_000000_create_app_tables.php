@@ -1,0 +1,265 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * Everything the app adds on top of the framework's own tables. One file
+ * rather than one per surface: none of it has shipped to a database that is
+ * not disposable, so there is nothing for an incremental migration to
+ * protect, and a reader gets the whole schema in one read.
+ */
+return new class extends Migration
+{
+    public function up(): void
+    {
+        // One row per browser holding a session. The primary key is the
+        // SHA-256 of the session id, never the id itself: a dump of this table
+        // cannot be replayed as a cookie. Revocation is a flag the owning
+        // browser trips on its next request, which is how the framework's own
+        // AuthenticateSession invalidation already behaves.
+        Schema::create('user_sessions', function (Blueprint $table) {
+            $table->char('id', 64)->primary();
+            $table->foreignUlid('user_id')->constrained('users')->cascadeOnDelete();
+            $table->string('ip_address', 45)->nullable();
+            $table->text('user_agent')->nullable();
+            $table->timestamp('last_active_at');
+            $table->timestamp('revoked_at')->nullable();
+            $table->timestamp('created_at');
+
+            $table->index(['user_id', 'last_active_at']);
+        });
+
+        // A requested address change, pending until the link mailed to the new
+        // address is opened. Only the token hash is stored, as with invites.
+        Schema::create('email_changes', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('user_id')->unique()->constrained('users')->cascadeOnDelete();
+            $table->string('new_email');
+            $table->char('token_hash', 64);
+            $table->timestamp('expires_at');
+            $table->timestamps();
+        });
+
+        // Append-only trail of the things a user would want to notice: sign
+        // ins, credential changes, session revocations.
+        Schema::create('security_events', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('user_id')->constrained('users')->cascadeOnDelete();
+            $table->string('event', 64);
+            $table->string('ip_address', 45)->nullable();
+            $table->text('user_agent')->nullable();
+            $table->json('context')->nullable();
+            $table->timestamp('created_at');
+
+            $table->index(['user_id', 'id']);
+        });
+
+        // One row per (provider, account at that provider). The unique index
+        // on provider + external_id is the whole security model of the
+        // callback: a second account can never claim an identity that is
+        // already linked.
+        Schema::create('user_social_links', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('user_id')->constrained('users')->cascadeOnDelete();
+            $table->string('provider', 32);
+            $table->string('external_id');
+            $table->string('nickname')->nullable();
+            $table->string('email')->nullable();
+            $table->timestamp('last_used_at')->nullable();
+            $table->timestamps();
+
+            $table->unique(['provider', 'external_id']);
+            $table->unique(['user_id', 'provider']);
+        });
+
+        // A named list state: the search term, the filter chips, the sort and
+        // the page size of one table, kept so the user can come back to it.
+        // `scope` is the table's own key ("people"), so two lists never see
+        // each other's views.
+        Schema::create('saved_views', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('user_id')->constrained('users')->cascadeOnDelete();
+            $table->string('scope', 64);
+            $table->string('name', 80);
+            $table->json('params');
+            $table->boolean('is_default')->default(false);
+            $table->timestamps();
+
+            $table->unique(['user_id', 'scope', 'name']);
+            $table->index(['user_id', 'scope']);
+        });
+
+        // The webpush package ships this table with `morphs()`, whose id column
+        // is an auto-incrementing integer; every model here has a ULID. Written
+        // out rather than published so the owner column matches. The row's own
+        // key stays an integer, because the package's model owns it.
+        Schema::create('push_subscriptions', function (Blueprint $table) {
+            $table->id();
+            $table->ulidMorphs('subscribable', 'push_subscriptions_subscribable_idx');
+            // The endpoint is the browser's own push URL and is what identifies
+            // a device; unique, so a re-subscribe replaces rather than doubles.
+            $table->string('endpoint', 500)->unique();
+            $table->string('public_key')->nullable();
+            $table->string('auth_token')->nullable();
+            $table->string('content_encoding')->nullable();
+            $table->timestamps();
+        });
+
+        // The inbox. Laravel's own notifications table with the escalation
+        // plan added: `channels` is the ladder the notification was sent
+        // with, `deliveries` is a channel-to-timestamp map of what actually
+        // went out, and `archived_at` is the third state on top of the
+        // framework's read/unread. `read_at` is what the app calls "seen",
+        // and is the signal that stops the ladder.
+        Schema::create('notifications', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->string('type');
+            $table->ulidMorphs('notifiable');
+            $table->json('data');
+            $table->json('channels');
+            $table->json('deliveries');
+            $table->timestamp('read_at')->nullable();
+            $table->timestamp('archived_at')->nullable();
+            $table->timestamps();
+
+            // The inbox query in one index: this person's rows, unarchived
+            // first, newest first.
+            $table->index(['notifiable_type', 'notifiable_id', 'archived_at', 'created_at'], 'notifications_inbox_idx');
+        });
+
+        // One row per (user, notification type). A missing row is "has not
+        // chosen" and takes the type's declared defaults; an empty channel
+        // list is a deliberate "inbox only". The two must stay distinct,
+        // which is why the preferences endpoint writes a row per type rather
+        // than only for the ones switched on.
+        Schema::create('notification_preferences', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('user_id')->constrained('users')->cascadeOnDelete();
+            $table->string('type', 96);
+            $table->json('channels');
+            $table->timestamps();
+
+            $table->unique(['user_id', 'type']);
+        });
+
+        // A number waiting on the code texted to it. Same shape as
+        // email_changes: one pending row per user, only the code's hash
+        // stored, an expiry, and an attempt counter, because six digits are
+        // guessable and a phone number is a second factor for some people.
+        Schema::create('phone_verifications', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('user_id')->unique()->constrained('users')->cascadeOnDelete();
+            $table->string('phone', 24);
+            $table->string('code_hash');
+            $table->unsignedTinyInteger('attempts')->default(0);
+            $table->timestamp('expires_at');
+            $table->timestamps();
+        });
+
+        // Sanctum's table, written out for the same reason as push
+        // subscriptions: its stub uses integer morphs. A token opens the MCP
+        // endpoint and nothing else; only the SHA-256 of the token is stored.
+        Schema::create('personal_access_tokens', function (Blueprint $table) {
+            $table->id();
+            $table->ulidMorphs('tokenable');
+            $table->text('name');
+            $table->string('token', 64)->unique();
+            $table->text('abilities')->nullable();
+            $table->timestamp('last_used_at')->nullable();
+            $table->timestamp('expires_at')->nullable()->index();
+            $table->timestamps();
+        });
+
+        // What changed on an Auditable row, by whom, written in the same
+        // transaction as the change so a rolled-back write leaves no entry.
+        // `changes` maps a field to its before and after; a hidden or
+        // encrypted field is listed as redacted, never with its values.
+        Schema::create('audit_entries', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->ulidMorphs('subject');
+            $table->string('event', 16);
+            // Not foreign keys: the trail outlives the people in it, and the
+            // entry for someone deleting their own account names an actor
+            // whose row is already gone. A missing actor reads as the system.
+            $table->ulid('actor_id')->nullable()->index();
+            $table->ulid('impersonator_id')->nullable();
+            $table->json('changes');
+            $table->timestamp('created_at')->index();
+
+            // The history query: one record's entries, newest first.
+            $table->index(['subject_type', 'subject_id', 'id']);
+        });
+
+        // A file on a record. The path is ours (a ULID and an extension read
+        // from the bytes), never the client's filename, which is kept in
+        // `name` for display and the download header only.
+        Schema::create('attachments', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->ulidMorphs('attachable');
+            $table->foreignUlid('uploaded_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('disk', 32);
+            $table->string('path');
+            $table->string('name');
+            $table->string('mime_type', 127);
+            $table->unsignedBigInteger('size');
+            $table->unsignedInteger('width')->nullable();
+            $table->unsignedInteger('height')->nullable();
+            $table->string('thumbnail_path')->nullable();
+            $table->timestamps();
+        });
+
+        // Where record changes are posted. `events` holds patterns such as
+        // `posts.updated`, `posts.*` or `*`. The secret signs every delivery
+        // and is stored encrypted, because it has to be read back to sign.
+        Schema::create('webhook_endpoints', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->string('url', 2048);
+            $table->string('description')->nullable();
+            $table->text('secret');
+            $table->json('events');
+            $table->boolean('active')->default(true);
+            $table->timestamps();
+        });
+
+        // One event on its way to one endpoint. The row id is the
+        // `webhook-id` header, stable across retries, so a receiver can drop
+        // a duplicate.
+        Schema::create('webhook_deliveries', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('webhook_endpoint_id')->constrained('webhook_endpoints')->cascadeOnDelete();
+            $table->string('event', 96);
+            $table->json('payload');
+            $table->string('status', 16);
+            $table->unsignedTinyInteger('attempts')->default(0);
+            $table->unsignedSmallInteger('response_status')->nullable();
+            $table->text('response_body')->nullable();
+            $table->timestamp('delivered_at')->nullable();
+            $table->timestamps();
+
+            $table->index(['webhook_endpoint_id', 'id']);
+            $table->index('created_at');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('webhook_deliveries');
+        Schema::dropIfExists('webhook_endpoints');
+        Schema::dropIfExists('attachments');
+        Schema::dropIfExists('audit_entries');
+        Schema::dropIfExists('personal_access_tokens');
+        Schema::dropIfExists('phone_verifications');
+        Schema::dropIfExists('notification_preferences');
+        Schema::dropIfExists('notifications');
+        Schema::dropIfExists('push_subscriptions');
+        Schema::dropIfExists('saved_views');
+        Schema::dropIfExists('user_social_links');
+        Schema::dropIfExists('security_events');
+        Schema::dropIfExists('email_changes');
+        Schema::dropIfExists('user_sessions');
+    }
+};

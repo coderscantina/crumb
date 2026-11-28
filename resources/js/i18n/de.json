@@ -1,0 +1,880 @@
+{
+  "app": {
+    "loading": "Lädt…",
+    "newVersion": "Eine neue Version ist verfügbar.",
+    "reload": "Neu laden"
+  },
+  "actions": {
+    "cancel": "Abbrechen",
+    "confirm": "Bestätigen",
+    "save": "Speichern",
+    "remove": "Entfernen",
+    "revoke": "Zurückziehen",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "clear": "Leeren",
+    "close": "Schließen",
+    "moreOptions": "Weitere Optionen",
+    "dragToReorder": "Zum Sortieren ziehen",
+    "copy": "Kopieren"
+  },
+  "nav": {
+    "label": "Hauptnavigation",
+    "dashboard": "Übersicht",
+    "users": "Benutzer",
+    "profile": "Profil",
+    "security": "Sicherheit",
+    "assistant": "Assistent",
+    "sections": {
+      "manage": "Verwalten",
+      "account": "Konto"
+    },
+    "data": "Deine Daten",
+    "notifications": "Benachrichtigungen",
+    "webhooks": "Webhooks",
+    "api": "API-Zugang"
+  },
+  "shell": {
+    "skipToContent": "Zum Inhalt springen",
+    "openNavigation": "Navigation öffnen",
+    "toggleSidebar": "Seitenleiste ein-/ausklappen",
+    "resizeSidebar": "Breite der Seitenleiste ändern",
+    "userMenu": "Kontomenü",
+    "language": "Sprache",
+    "menu": "Menü",
+    "mobileNavigation": "Schnellnavigation"
+  },
+  "colorMode": {
+    "label": "Erscheinungsbild",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "System"
+  },
+  "commandPalette": {
+    "jump": "Zu allem springen",
+    "placeholder": "Seiten und Befehle durchsuchen…",
+    "empty": "Nichts gefunden.",
+    "navigation": "Navigation",
+    "open": "Befehlspalette öffnen",
+    "actions": {
+      "heading": "Befehle",
+      "light": "Zum hellen Design wechseln",
+      "dark": "Zum dunklen Design wechseln"
+    }
+  },
+  "auth": {
+    "logout": "Abmelden",
+    "impersonation": {
+      "active": "Du bist als {name} angemeldet.",
+      "stop": "Zurück zum eigenen Konto",
+      "stopped": "Wieder im eigenen Konto.",
+      "error": "Impersonation konnte nicht beendet werden: {error}"
+    },
+    "marketing": {
+      "headline": "Alles, was dein Team braucht, auf einem Bildschirm.",
+      "pointOne": "Live-Daten: Was sich am Server ändert, ändert sich im Browser.",
+      "pointTwo": "Rollen und Rechte ab dem ersten Commit.",
+      "pointThree": "Tastatur zuerst, hell und dunkel, auf jeder Bildschirmgröße.",
+      "footer": "Mit der Anmeldung stimmst du den Nutzungsbedingungen zu."
+    },
+    "fields": {
+      "name": "Name",
+      "email": "E-Mail",
+      "password": "Passwort",
+      "passwordHint": "Mindestens 8 Zeichen.",
+      "passwordConfirmation": "Passwort bestätigen",
+      "passwordMismatch": "Die beiden Passwörter stimmen nicht überein.",
+      "showPassword": "Passwort anzeigen",
+      "hidePassword": "Passwort verbergen",
+      "totp": "Authenticator-Code"
+    },
+    "login": {
+      "title": "Anmelden",
+      "description": "Willkommen zurück. Melde dich mit E-Mail und Passwort an.",
+      "submit": "Anmelden",
+      "remember": "Angemeldet bleiben",
+      "forgot": "Passwort vergessen?",
+      "noAccount": "Noch kein Konto?",
+      "register": "Jetzt erstellen",
+      "totpTitle": "Zwei-Faktor-Code",
+      "totpDescription": "Gib den sechsstelligen Code aus deiner Authenticator-App ein.",
+      "totpBack": "Anderes Konto verwenden",
+      "verified": "Deine E-Mail-Adresse ist bestätigt. Du kannst dich jetzt anmelden."
+    },
+    "register": {
+      "title": "Konto erstellen",
+      "description": "Dauert eine Minute. Alles lässt sich später ändern.",
+      "submit": "Konto erstellen",
+      "haveAccount": "Du hast schon ein Konto?",
+      "login": "Zurück zur Anmeldung"
+    },
+    "forgot": {
+      "title": "Passwort zurücksetzen",
+      "description": "Gib deine E-Mail-Adresse ein, wir schicken dir einen Link.",
+      "submit": "Link senden",
+      "sent": "Falls die Adresse existiert, ist ein Link unterwegs."
+    },
+    "reset": {
+      "title": "Neues Passwort wählen",
+      "description": "Nimm eines, das du hier noch nicht verwendet hast.",
+      "submit": "Passwort zurücksetzen",
+      "done": "Dein Passwort wurde zurückgesetzt. Melde dich mit dem neuen an.",
+      "missingToken": "Dieser Link ist unvollständig. Vermutlich hat ihn dein E-Mail-Programm abgeschnitten.",
+      "requestNew": "Neuen Link anfordern"
+    },
+    "verify": {
+      "title": "E-Mail bestätigen",
+      "description": "Wir haben dir einen Bestätigungslink geschickt. Öffne ihn, um die Registrierung abzuschließen.",
+      "yourAddress": "deine E-Mail-Adresse",
+      "resend": "Link erneut senden",
+      "retryIn": "Erneut senden in {seconds}s",
+      "sent": "Ein neuer Link wurde gesendet.",
+      "error": "Der Link konnte nicht gesendet werden: {error}"
+    },
+    "confirmPassword": {
+      "title": "Passwort bestätigen",
+      "description": "Für diese Aktion brauchen wir dein Passwort noch einmal."
+    },
+    "social": {
+      "continueWith": "Weiter mit {provider}",
+      "or": "oder",
+      "failed": "Die Anmeldung hat nicht geklappt. Bitte erneut versuchen oder das Passwort nutzen."
+    }
+  },
+  "invites": {
+    "accept": {
+      "title": "Du wurdest eingeladen",
+      "description": "{by} hat {email} als {role} eingeladen.",
+      "submit": "Einladung annehmen",
+      "decline": "Ablehnen",
+      "declined": "Die Einladung wurde abgelehnt.",
+      "invalid": "Diese Einladung ist nicht mehr gültig."
+    }
+  },
+  "dashboard": {
+    "title": "Hallo, {name}.",
+    "subtitle": "Diese Seite darfst du ersetzen. Hier ist der Anfang.",
+    "empty": "Hier ist noch nichts. Starte mit `php artisan make:feature` dein erstes Feature.",
+    "connection": "Echtzeit-Verbindung: {state}",
+    "steps": {
+      "feature": {
+        "title": "Feature anlegen",
+        "body": "php artisan make:feature Post erzeugt den Ordner, eine List-Query und eine Seite mit echten Zeilen.",
+        "action": "Befehl kopieren",
+        "copied": "Kopiert"
+      },
+      "docs": {
+        "title": "Verträge lesen",
+        "body": "docs/architecture erklärt die reaktive Datenschicht, docs/app-shell diese Shell."
+      },
+      "palette": {
+        "title": "Überallhin springen",
+        "body": "Die Befehlspalette erreicht jede Seite, die du öffnen darfst, und das Erscheinungsbild."
+      }
+    }
+  },
+  "accessDenied": {
+    "global": {
+      "title": "Zugriff eingeschränkt",
+      "description": "Deine Rolle erlaubt es nicht, diese Seite zu öffnen."
+    },
+    "back": "Zur ersten Seite, die du öffnen kannst"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "description": "Unter dieser Adresse liegt nichts.",
+    "home": "Zur ersten Seite, die du öffnen kannst",
+    "back": "Zurück"
+  },
+  "errorBoundary": {
+    "title": "Diese Seite funktioniert nicht mehr",
+    "description": "Ein Teil der Seite konnte nicht dargestellt werden. Versuch es noch einmal oder lade die App neu, wenn es bleibt.",
+    "retry": "Noch einmal versuchen",
+    "reload": "App neu laden"
+  },
+  "account": {
+    "actions": {
+      "continue": "Weiter",
+      "back": "Zurück",
+      "done": "Fertig",
+      "copy": "Kopieren",
+      "download": "Herunterladen",
+      "loadMore": "Mehr laden"
+    },
+    "profile": {
+      "title": "Profil",
+      "details": "Deine Angaben",
+      "detailsDescription": "Der Name, den andere sehen, und die Sprache, in der die App mit dir spricht.",
+      "language": "Sprache",
+      "saved": "Profil gespeichert.",
+      "avatar": "Avatar",
+      "avatarDescription": "Zieh ein Bild hierher oder wähle eines aus. Es wird vor dem Hochladen quadratisch zugeschnitten und verkleinert.",
+      "avatarChange": "Bild hochladen",
+      "avatarHint": "PNG, JPEG oder WebP. Das mittlere Quadrat bleibt erhalten.",
+      "avatarSaved": "Avatar aktualisiert.",
+      "avatarFailed": "Dieses Bild ließ sich nicht verwenden. Versuch ein anderes.",
+      "emailDescription": "Die Adresse, mit der du dich anmeldest und an die ein neues Passwort geht.",
+      "newEmail": "Neue Adresse",
+      "newEmailHint": "Wir schicken einen Bestätigungslink dorthin. Die Änderung greift, sobald du ihn öffnest.",
+      "changeEmail": "Adresse ändern",
+      "emailPending": "Warten auf die Bestätigung durch {email}.",
+      "emailPendingToast": "Prüfe die neue Adresse auf den Bestätigungslink.",
+      "verified": "Bestätigt",
+      "unverified": "Diese Adresse ist noch nicht bestätigt.",
+      "resendVerification": "Link erneut senden",
+      "verificationSent": "Ein neuer Bestätigungslink ist unterwegs.",
+      "description": "Wie andere dich sehen und wie die App mit dir spricht."
+    },
+    "security": {
+      "title": "Sicherheit",
+      "changePassword": "Passwort ändern",
+      "changePasswordDescription": "Eine Änderung meldet alle anderen Geräte ab.",
+      "currentPassword": "Aktuelles Passwort",
+      "newPassword": "Neues Passwort",
+      "passwordHint": "Mindestens 8 Zeichen.",
+      "passwordMismatch": "Die beiden Passwörter stimmen nicht überein.",
+      "passwordChanged": "Passwort geändert. Andere Geräte wurden abgemeldet.",
+      "twoFactor": "Zwei-Faktor-Authentifizierung",
+      "twoFactorDescription": "Zusätzlich zum Passwort ein Code aus deiner Authenticator-App.",
+      "twoFactorOn": "Die Zwei-Faktor-Authentifizierung ist aktiv.",
+      "twoFactorOff": "Dein Konto ist nur durch ein Passwort geschützt.",
+      "twoFactorEnabled": "Die Zwei-Faktor-Authentifizierung ist aktiv.",
+      "twoFactorDisabled": "Die Zwei-Faktor-Authentifizierung ist aus.",
+      "enable": "Aktivieren",
+      "disable": "Abschalten",
+      "disableConfirm": "Zwei-Faktor-Authentifizierung abschalten? Dann schützt nur noch dein Passwort das Konto.",
+      "regenerateCodes": "Neue Backup-Codes",
+      "regenerateConfirm": "Neue Codes ersetzen die alten. Jeder zuvor gespeicherte Code wird ungültig.",
+      "regeneratedDescription": "Speichere diese Codes. Die vorherigen funktionieren nicht mehr.",
+      "backupCodes": "Bewahre diese Backup-Codes sicher auf. Jeder Code funktioniert einmal.",
+      "codesSaved": "Ich habe meine Backup-Codes gespeichert",
+      "codesCopied": "Backup-Codes kopiert.",
+      "setup": {
+        "introDescription": "Sichere die Anmeldung mit einem zweiten Schritt ab.",
+        "scanDescription": "Scanne den Code und tippe ein, was deine App anzeigt.",
+        "codesDescription": "Die Zwei-Faktor-Authentifizierung ist aktiv. Diese Codes bringen dich wieder hinein.",
+        "what": "Eine Authenticator-App erzeugt alle 30 Sekunden einen neuen sechsstelligen Code. Bei der Anmeldung wird er zusätzlich zum Passwort abgefragt.",
+        "step1": "Installiere eine Authenticator-App, falls du noch keine hast.",
+        "step2": "Scanne den QR-Code damit.",
+        "step3": "Tippe den angezeigten Code ein, um abzuschließen.",
+        "manualEntry": "Oder gib diesen Schlüssel von Hand ein"
+      },
+      "deleteAccount": "Konto schließen",
+      "deleteDescription": "Löscht dein Konto und alles, was daran hängt.",
+      "deleteWarning": "Das lässt sich nicht rückgängig machen. Exportiere vorher deine Daten, wenn du sie behalten willst.",
+      "deleteTypeEmail": "Tippe {email} zur Bestätigung",
+      "deleteConfirmAction": "Mein Konto schließen",
+      "description": "Was dieses Konto schützt, was darin angemeldet ist und was damit passiert ist.",
+      "overview": {
+        "on": "Aktiv",
+        "off": "Aus",
+        "authenticator": "Authenticator-App",
+        "devices": "{count} angemeldetes Gerät | {count} angemeldete Geräte"
+      }
+    },
+    "export": {
+      "title": "Daten exportieren",
+      "description": "Alles, was diese Installation über dich gespeichert hat, als eine JSON-Datei.",
+      "action": "Export herunterladen",
+      "done": "Dein Export wurde heruntergeladen."
+    },
+    "confirmEmail": {
+      "title": "Adresse bestätigen",
+      "done": "Deine Adresse wurde geändert. Melde dich ab jetzt damit an.",
+      "failed": "Dieser Link ist nicht mehr gültig. Fordere die Änderung erneut an.",
+      "missingToken": "Dieser Link ist unvollständig. Öffne den Link aus der Mail.",
+      "continue": "Zum Profil",
+      "backToSignIn": "Zurück zur Anmeldung"
+    },
+    "title": "Konto",
+    "nav": {
+      "label": "Kontoeinstellungen"
+    },
+    "appearance": {
+      "title": "Darstellung",
+      "description": "Dem System folgen oder eine Seite wählen. Wird in diesem Browser gespeichert.",
+      "accent": "Akzentfarbe"
+    },
+    "data": {
+      "title": "Deine Daten",
+      "description": "Nimm eine Kopie dessen mit, was diese Installation über dich gespeichert hat, oder schließe das Konto."
+    },
+    "connected": {
+      "title": "Verbundene Konten",
+      "description": "Mit einem Anbieter anmelden, statt ein Passwort einzugeben.",
+      "connect": "Verbinden",
+      "disconnect": "Trennen",
+      "disconnectTitle": "Diesen Anbieter trennen?",
+      "disconnectConfirm": "Die Anmeldung mit {provider} ist danach nicht mehr möglich. Dein Passwort funktioniert weiterhin.",
+      "disconnected": "{provider} getrennt.",
+      "connected": "{provider} verbunden.",
+      "conflict": "Dieses {provider}-Konto gehört hier bereits jemand anderem.",
+      "linked": "Verbunden",
+      "notLinked": "Nicht verbunden",
+      "lastUsed": "zuletzt genutzt {when}",
+      "error": "Das hat nicht geklappt. Bitte erneut versuchen."
+    },
+    "notifications": {
+      "title": "Push-Benachrichtigungen",
+      "description": "Auf diesem Gerät benachrichtigt werden, auch wenn die App geschlossen ist.",
+      "thisDevice": "Dieses Gerät",
+      "on": "Für Benachrichtigungen angemeldet.",
+      "off": "Auf diesem Gerät nicht angemeldet.",
+      "enabled": "Benachrichtigungen sind für dieses Gerät aktiv.",
+      "disabled": "Benachrichtigungen sind für dieses Gerät aus.",
+      "blocked": "Dein Browser blockiert Benachrichtigungen für diese Seite. Erlaube sie in den Seiteneinstellungen und komm zurück.",
+      "blockedToast": "Dein Browser hat die Anfrage blockiert.",
+      "unsupported": "Dieser Browser kann keine Push-Benachrichtigungen empfangen.",
+      "test": "Test senden",
+      "testSent": "Gesendet. Sie sollte gleich ankommen.",
+      "error": "Das hat nicht geklappt. Bitte erneut versuchen."
+    },
+    "notificationsPage": {
+      "title": "Benachrichtigungen",
+      "description": "Was dich erreicht und wo. Dein Posteingang bekommt immer alles; diese Schalter entscheiden, was zusätzlich passiert."
+    },
+    "notificationPrefs": {
+      "title": "Was du bekommst",
+      "description": "Eine Zeile je Benachrichtigung, eine Spalte je Kanal.",
+      "ladder": "Kanäle werden der Reihe nach versucht, im Abstand von {minutes} Minuten, und stoppen, sobald du die Benachrichtigung gesehen hast.",
+      "required": "Lässt sich hier nicht abschalten.",
+      "notOffered": "Für diese Benachrichtigung nicht verfügbar",
+      "unreachable": {
+        "push": "Push für dieses Gerät unten einschalten.",
+        "mail": "Keine E-Mail-Adresse hinterlegt.",
+        "sms": "Unten eine Telefonnummer bestätigen."
+      },
+      "error": "Der Schalter wurde nicht gespeichert. Versuch es noch einmal."
+    },
+    "phone": {
+      "title": "Telefonnummer",
+      "description": "Wohin SMS-Benachrichtigungen gehen. Eine Nummer wird erst genutzt, wenn sie ihren Code beantwortet hat.",
+      "number": "Telefonnummer",
+      "numberHint": "International, mit Pluszeichen und Ländervorwahl.",
+      "send": "Code senden",
+      "resend": "Neuen Code senden",
+      "resendIn": "Neuer Code in {seconds}s",
+      "code": "Bestätigungscode",
+      "codeSent": "Code gesendet.",
+      "codeSentTo": "Wir haben einen Code an {phone} geschickt. Gib ihn unten ein.",
+      "verify": "Bestätigen",
+      "verified": "Deine Telefonnummer ist bestätigt.",
+      "verifiedBadge": "Bestätigt",
+      "remove": "Nummer entfernen",
+      "removed": "Nummer entfernt.",
+      "removeConfirm": {
+        "title": "Telefonnummer entfernen?",
+        "message": "SMS-Benachrichtigungen hören sofort auf. Deine Kanalauswahl bleibt erhalten, falls du wieder eine Nummer hinterlegst."
+      }
+    },
+    "api": {
+      "title": "API-Zugang",
+      "description": "Tokens, mit denen ein Skript oder ein Modell als du handelt, und wo sie sich verbinden."
+    }
+  },
+  "users": {
+    "title": "Personen",
+    "person": "Person",
+    "role": "Rolle",
+    "status": "Status",
+    "joined": "Dabei seit",
+    "allRoles": "Alle Rollen",
+    "changeRole": "Rolle ändern",
+    "roleChanged": "Rolle aktualisiert.",
+    "removed": "Konto entfernt.",
+    "removeConfirm": "{name} entfernen?",
+    "removeTitle": "Konto entfernen",
+    "twoFactorOn": "Zwei-Faktor-Authentifizierung ist aktiv",
+    "invitedPerson": "Eingeladen, noch nicht registriert",
+    "expires": "Läuft ab {when}",
+    "searchPlaceholder": "Nach Name oder E-Mail suchen…",
+    "error": "Etwas ist schiefgelaufen: {error}",
+    "segments": {
+      "all": "Alle",
+      "active": "Mitglieder",
+      "pending": "Eingeladen"
+    },
+    "states": {
+      "active": "Aktiv",
+      "pending": "Ausstehend",
+      "expired": "Abgelaufen"
+    },
+    "empty": {
+      "all": "Noch niemand hier. Lade jemanden ein, um loszulegen.",
+      "pending": "Es warten keine Einladungen auf eine Antwort.",
+      "filtered": "Niemand passt zu diesen Filtern."
+    },
+    "invites": {
+      "title": "Jemanden einladen",
+      "description": "Die Person bekommt eine Mail mit einem Link, der sie mit der gewählten Rolle registriert.",
+      "send": "Einladen",
+      "sent": "Einladung an {email} verschickt.",
+      "resend": "Erneut senden",
+      "resent": "Einladung erneut an {email} verschickt.",
+      "revoked": "Einladung zurückgezogen.",
+      "revokeTitle": "Einladung zurückziehen",
+      "revokeConfirm": "Die Einladung für {email} zurückziehen? Der Link wird ungültig.",
+      "error": "Die Einladung ließ sich nicht ändern: {error}",
+      "status": {
+        "pending": "ausstehend",
+        "accepted": "angenommen",
+        "declined": "abgelehnt",
+        "expired": "abgelaufen"
+      }
+    },
+    "rowActions": "Aktionen"
+  },
+  "mutations": {
+    "notifications": {
+      "markSeen": {
+        "error": "Konnte nicht als gesehen markiert werden."
+      },
+      "archive": {
+        "error": "Konnte nicht archiviert werden."
+      },
+      "restore": {
+        "error": "Konnte nicht zurückgelegt werden."
+      }
+    },
+    "webhooks": {
+      "create": {
+        "error": "Der Endpunkt konnte nicht angelegt werden: {error}"
+      },
+      "update": {
+        "success": "Endpunkt gespeichert.",
+        "error": "Der Endpunkt konnte nicht gespeichert werden: {error}"
+      },
+      "delete": {
+        "success": "Endpunkt entfernt.",
+        "error": "Der Endpunkt konnte nicht entfernt werden: {error}"
+      },
+      "rotateSecret": {
+        "error": "Das Geheimnis konnte nicht ersetzt werden: {error}"
+      },
+      "test": {
+        "success": "Testereignis eingereiht.",
+        "error": "Das Testereignis konnte nicht gesendet werden: {error}"
+      }
+    }
+  },
+  "ai": {
+    "title": "Assistent",
+    "label": "Frage",
+    "placeholder": "Frag etwas",
+    "ask": "Fragen",
+    "stop": "Stoppen",
+    "empty": "Die Antwort erscheint hier, während sie geschrieben wird."
+  },
+  "common": {
+    "select": "Auswählen…",
+    "search": "Suchen…",
+    "loading": "Lädt…",
+    "no_results": "Keine Ergebnisse"
+  },
+  "validation": {
+    "minItems": "Mindestens {min} erforderlich, bisher {current}.",
+    "maxItems": "Höchstens {max} erlaubt."
+  },
+  "shortcuts": {
+    "title": "Tastenkürzel",
+    "description": "Alle aktuell belegten Kürzel, gruppiert nach Gültigkeitsbereich.",
+    "empty": "Zurzeit ist kein Kürzel belegt.",
+    "help": "Tastenkürzel anzeigen",
+    "search": "Diese Seite durchsuchen",
+    "toggleSidebar": "Seitenleiste ein-/ausklappen",
+    "scopes": {
+      "global": "Global"
+    },
+    "dialog": {
+      "submit": "Absenden"
+    }
+  },
+  "notifications": {
+    "inputField": {
+      "copied": "In die Zwischenablage kopiert"
+    },
+    "title": "Benachrichtigungen",
+    "bell": {
+      "label": "Benachrichtigungen, {count} ungelesen",
+      "viewAll": "Alle Benachrichtigungen ansehen"
+    },
+    "tabs": {
+      "inbox": "Posteingang",
+      "unseen": "Ungesehen",
+      "archived": "Archiviert"
+    },
+    "status": {
+      "unseen": "Ungesehen",
+      "seen": "Gesehen",
+      "archived": "Archiviert"
+    },
+    "channels": {
+      "push": "Push",
+      "mail": "E-Mail",
+      "sms": "SMS"
+    },
+    "groups": {
+      "security": "Sicherheit",
+      "people": "Team",
+      "general": "Allgemein"
+    },
+    "actions": {
+      "markAllSeen": "Alle als gesehen markieren",
+      "archive": "Archivieren",
+      "archiveAll": "Gesehene archivieren",
+      "restore": "Zurücklegen"
+    },
+    "confirm": {
+      "archiveAll": {
+        "title": "Alles Gesehene archivieren?",
+        "message": "Ungesehenes bleibt im Posteingang. Gelöscht wird nichts; Archiviertes wird eine Weile aufbewahrt und dann aufgeräumt."
+      }
+    },
+    "empty": {
+      "inbox": {
+        "title": "Nichts offen",
+        "description": "Neue Benachrichtigungen landen hier und auf den Kanälen, die du gewählt hast."
+      },
+      "unseen": {
+        "title": "Alles gesehen",
+        "description": "Du hast dir alles im Posteingang angesehen."
+      },
+      "archived": {
+        "title": "Nichts archiviert",
+        "description": "Weggelegte Benachrichtigungen erscheinen hier."
+      }
+    },
+    "error": {
+      "title": "Benachrichtigungen konnten nicht geladen werden",
+      "description": "Die Verbindung ist abgerissen. Es wird automatisch erneut versucht."
+    },
+    "types": {
+      "security_alert": {
+        "label": "Sicherheitshinweise",
+        "hint": "Passwortänderungen, Zwei-Faktor-Änderungen, verbundene Anmeldedienste.",
+        "title": "Sicherheitshinweis",
+        "body": "{event} Von {device}."
+      },
+      "people_invite_accepted": {
+        "label": "Einladung angenommen",
+        "hint": "Jemand, den du eingeladen hast, ist dabei.",
+        "title": "Einladung angenommen",
+        "body": "{name} ({email}) hat deine Einladung angenommen."
+      }
+    }
+  },
+  "components": {
+    "fileDropZone": {
+      "selectFileAction": "Datei auswählen",
+      "dropFileAction": "Datei hier ablegen",
+      "orDragDrop": "oder per Drag & Drop",
+      "unsupportedFileError": "Dieser Dateityp wird nicht unterstützt."
+    },
+    "questionnaire": {
+      "progress": "Frage {current} von {total}",
+      "progressLabel": "Fortschritt des Fragebogens",
+      "skip": "Überspringen",
+      "submit": "Absenden",
+      "requiredError": "Wähle eine Antwort, um fortzufahren.",
+      "optionalError": "Wähle eine Antwort oder überspringe die Frage."
+    },
+    "messageScroller": {
+      "region": "Nachrichten",
+      "start": "Zur ersten Nachricht springen",
+      "end": "Zur neuesten Nachricht springen"
+    }
+  },
+  "labels": {
+    "moreInfo": "Mehr Infos",
+    "noResults": "Keine Ergebnisse",
+    "nothingToShow": "Nichts anzuzeigen",
+    "segment": "Anzeigen",
+    "showingEntries": "Zeige {from}–{to} von {total}",
+    "datasets": {
+      "perPage": "Pro Seite"
+    },
+    "icons": {
+      "iconPickerPlaceholder": "Icons suchen…"
+    },
+    "emojis": {
+      "pick": "Emoji auswählen",
+      "groups": {
+        "smileys_people": "Smileys & Menschen",
+        "animals_nature": "Tiere & Natur",
+        "food_drink": "Essen & Trinken",
+        "activities": "Aktivitäten",
+        "travel_places": "Reisen & Orte",
+        "objects": "Objekte",
+        "symbols": "Symbole",
+        "flags": "Flaggen"
+      },
+      "skinTones": {
+        "neutral": "Standard",
+        "1f3fb": "Hell",
+        "1f3fc": "Mittelhell",
+        "1f3fd": "Mittel",
+        "1f3fe": "Mitteldunkel",
+        "1f3ff": "Dunkel"
+      }
+    },
+    "dateRange": {
+      "label": "Zeitraum",
+      "placeholder": "Zeitraum wählen",
+      "clear": "Zeitraum leeren",
+      "apply": "Übernehmen",
+      "cancel": "Abbrechen",
+      "from": "Von",
+      "to": "Bis",
+      "fromDate": "Startdatum",
+      "fromTime": "Startzeit",
+      "toDate": "Enddatum",
+      "toTime": "Endzeit",
+      "presets": {
+        "last15m": "Letzte 15 Minuten",
+        "last1h": "Letzte Stunde",
+        "last3h": "Letzte 3 Stunden",
+        "last24h": "Letzte 24 Stunden",
+        "last3d": "Letzte 3 Tage",
+        "last7d": "Letzte 7 Tage",
+        "last30d": "Letzte 30 Tage"
+      }
+    }
+  },
+  "security": {
+    "activityTitle": "Letzte Aktivität",
+    "activityDescription": "Anmeldungen und Änderungen am Schutz dieses Kontos.",
+    "activityEmpty": "Auf diesem Konto ist noch nichts passiert.",
+    "events": {
+      "signedIn": "Angemeldet",
+      "signedOut": "Abgemeldet",
+      "passwordChanged": "Passwort geändert",
+      "emailChangeRequested": "Adressänderung angefordert",
+      "emailChanged": "Adresse geändert",
+      "twoFactorEnabled": "Zwei-Faktor-Authentifizierung aktiviert",
+      "twoFactorDisabled": "Zwei-Faktor-Authentifizierung abgeschaltet",
+      "backupCodesRegenerated": "Backup-Codes ersetzt",
+      "sessionRevoked": "Gerät abgemeldet",
+      "dataExported": "Daten exportiert",
+      "tokenCreated": "Zugangstoken erstellt",
+      "tokenRevoked": "Zugangstoken widerrufen"
+    }
+  },
+  "sessions": {
+    "title": "Angemeldete Geräte",
+    "description": "Wo dieses Konto geöffnet ist. Ein abgemeldetes Gerät fliegt bei seiner nächsten Aktion raus.",
+    "current": "Dieses Gerät",
+    "revoke": "Abmelden",
+    "revokeTitle": "Gerät abmelden",
+    "revokeConfirm": "{device} abmelden?",
+    "revoked": "Das Gerät wurde abgemeldet.",
+    "revokeOthers": "Alle anderen Geräte abmelden",
+    "revokeOthersConfirm": "Alle Geräte außer diesem abmelden?",
+    "revokedCount": "{count} Gerät(e) abgemeldet."
+  },
+  "pwa": {
+    "install": "App installieren",
+    "installTitle": "{name} installieren",
+    "installDescription": "Öffnet sich vom Startbildschirm aus im Vollbild, mit eigenem Symbol und ohne Browserleisten.",
+    "installAction": "Installieren",
+    "ios": {
+      "share": "Tippe in Safari auf „Teilen“.",
+      "add": "Wähle „Zum Home-Bildschirm“.",
+      "confirm": "Tippe auf „Hinzufügen“."
+    }
+  },
+  "filters": {
+    "placeholder": "Suchen oder ein Feld zum Filtern wählen",
+    "pickOperator": "Wie soll {field} verglichen werden?",
+    "pickValue": "Welches {field}?",
+    "enterValue": "Wert für {field}",
+    "typeValue": "Wert eingeben und Enter drücken",
+    "noMatch": "Keine Treffer",
+    "clearAll": "Suche und Filter zurücksetzen",
+    "remove": "Filter {field} entfernen",
+    "edit": "Filter {field} bearbeiten",
+    "applied": "Filter {field} gesetzt",
+    "removed": "Filter {field} entfernt",
+    "fieldPicked": "{field} gewählt",
+    "editing": "Filter {field} wird bearbeitet",
+    "cleared": "Suche und Filter zurückgesetzt",
+    "wentBack": "Einen Schritt zurück",
+    "stages": {
+      "field": "Felder",
+      "operator": "Vergleiche",
+      "value": "Werte"
+    },
+    "operators": {
+      "eq": "ist",
+      "neq": "ist nicht",
+      "like": "enthält",
+      "!like": "enthält nicht",
+      "^like": "beginnt mit",
+      "like$": "endet auf",
+      "lt": "ist vor",
+      "lte": "ist am oder vor",
+      "gt": "ist nach",
+      "gte": "ist am oder nach",
+      "in": "ist eines von",
+      "!in": "ist keines von",
+      "null": "ist nicht gesetzt",
+      "!null": "ist gesetzt",
+      "empty": "ist leer",
+      "!empty": "ist nicht leer"
+    },
+    "chipCount": "{count} Filter aktiv. Zum Bearbeiten öffnen."
+  },
+  "sort": {
+    "column": "Sortieren nach",
+    "toAscending": "Aufsteigend sortieren",
+    "toDescending": "Absteigend sortieren"
+  },
+  "views": {
+    "title": "Gespeicherte Ansichten",
+    "trigger": "Gespeicherte Ansichten",
+    "empty": "Noch nichts gespeichert. Liste eingrenzen und hier sichern.",
+    "save": "Diese Ansicht speichern",
+    "saved": "„{name}“ gespeichert.",
+    "namePlaceholder": "Name der Ansicht",
+    "delete": "„{name}“ löschen",
+    "deleteTitle": "Diese Ansicht löschen?",
+    "deleteConfirm": "„{name}“ ist danach weg. Die Liste selbst bleibt unverändert.",
+    "deleted": "„{name}“ gelöscht.",
+    "makeDefault": "„{name}“ standardmäßig öffnen",
+    "error": "Diese Ansicht konnte nicht gespeichert werden.",
+    "triggerActive": "Gespeicherte Ansicht: {name}"
+  },
+  "accent": {
+    "blue": "Blau",
+    "violet": "Violett",
+    "emerald": "Smaragd",
+    "amber": "Bernstein",
+    "rose": "Rosé",
+    "cyan": "Cyan"
+  },
+  "exports": {
+    "title": "Diese Liste herunterladen",
+    "trigger": "Export",
+    "busy": "Download wird vorbereitet…",
+    "truncated": "Die Liste ist länger, als ein Export fasst. Die Datei endet vorzeitig.",
+    "error": "Dieser Export konnte nicht erstellt werden: {error}",
+    "formats": {
+      "csv": "CSV",
+      "xlsx": "Excel-Mappe",
+      "pdf": "PDF"
+    }
+  },
+  "presence": {
+    "status": {
+      "online": "{name} ist online",
+      "offline": "{name} ist offline",
+      "unavailable": "{name} ist nicht verfügbar"
+    },
+    "field": {
+      "editing": "{name} ist in diesem Feld",
+      "changing": "{name} hat hier ungespeicherte Änderungen",
+      "typing": "{name} tippt hier gerade"
+    }
+  },
+  "records": {
+    "history": {
+      "title": "Verlauf",
+      "empty": "Hier hat sich noch nichts geändert.",
+      "system": "Das System",
+      "impersonated": "{name} (durch {impersonator})",
+      "redacted": "geändert, Wert verborgen",
+      "events": {
+        "created": "hat das angelegt",
+        "updated": "hat geändert",
+        "deleted": "hat das gelöscht",
+        "restored": "hat das wiederhergestellt"
+      }
+    },
+    "attachments": {
+      "title": "Dateien",
+      "hint": "Bilder, PDFs, Office-Dokumente, Text- und Zip-Dateien.",
+      "empty": "Noch keine Dateien.",
+      "uploading": "{name} wird hochgeladen",
+      "open": "{name} öffnen",
+      "remove": "{name} entfernen",
+      "removeTitle": "Datei entfernen",
+      "removeConfirm": "{name} entfernen? Niemand kann sie danach noch öffnen.",
+      "removed": "Datei entfernt.",
+      "error": "Die Datei konnte nicht entfernt werden: {error}"
+    }
+  },
+  "tokens": {
+    "title": "Zugangstokens",
+    "description": "Ein Token öffnet den MCP-Endpunkt als du, beschränkt auf die Rechte, die du ihm gibst. Anderswo funktioniert es nicht.",
+    "empty": "Noch keine Tokens.",
+    "create": "Neues Token",
+    "createTitle": "Neues Zugangstoken",
+    "createDescription": "Gib ihm einen Namen, den du wiedererkennst, und nur die Rechte, die es braucht.",
+    "createdTitle": "Kopiere dein Token jetzt",
+    "createdDescription": "Es wird nur dieses eine Mal angezeigt. Leg es dort ab, wo dein Client es liest.",
+    "name": "Name",
+    "nameHint": "Was es benutzt, z. B. „Claude auf meinem Laptop“.",
+    "abilities": "Was es darf",
+    "expires": "Läuft ab",
+    "lifetimes": {
+      "30": "In 30 Tagen",
+      "90": "In 90 Tagen",
+      "365": "In einem Jahr",
+      "never": "Nie"
+    },
+    "lastUsed": "Zuletzt benutzt {when}",
+    "neverUsed": "Nie benutzt",
+    "expiresOn": "läuft ab am {date}",
+    "noExpiry": "läuft nicht ab",
+    "revokeTitle": "Token widerrufen",
+    "revokeConfirm": "{name} widerrufen? Alles, was es benutzt, hört sofort auf zu funktionieren.",
+    "revokeNamed": "{name} widerrufen",
+    "revoked": "Token widerrufen.",
+    "error": "Das Token konnte nicht widerrufen werden: {error}"
+  },
+  "mcp": {
+    "title": "Ein Modell verbinden",
+    "description": "Die App spricht MCP über HTTP. Ein Modell bekommt dieselben Abfragen und Änderungen wie die Oberfläche, als du, im Rahmen der Rechte des Tokens.",
+    "endpoint": "Endpunkt",
+    "config": "Client-Konfiguration",
+    "configHint": "Ersetze <token> durch ein Token von oben."
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "description": "Sende Änderungen an Datensätzen an ein anderes System. Jede Zustellung ist nach Standard Webhooks signiert und wird etwa drei Stunden lang wiederholt.",
+    "create": "Neuer Endpunkt",
+    "createTitle": "Neuer Endpunkt",
+    "editTitle": "Endpunkt bearbeiten",
+    "formDescription": "Wohin gesendet wird und welche Änderungen.",
+    "url": "URL",
+    "urlHint": "Eine öffentliche http- oder https-Adresse.",
+    "descriptionLabel": "Beschreibung",
+    "events": "Ereignisse",
+    "everything": "Alles",
+    "active": "Aktiv",
+    "activeHint": "Ein pausierter Endpunkt bekommt nichts.",
+    "rotateSecret": "Neues Geheimnis",
+    "secretTitle": "Kopiere das Signaturgeheimnis",
+    "secretDescription": "Der Empfänger prüft damit jede Zustellung. Es wird jetzt und nach einem Austausch angezeigt, sonst nie.",
+    "empty": "Noch keine Endpunkte.",
+    "paused": "Pausiert",
+    "deliveries": "Zustellungen",
+    "sendTest": "Testereignis senden",
+    "deleteTitle": "Endpunkt entfernen",
+    "deleteConfirm": "{url} und sein Zustellprotokoll entfernen?",
+    "noDeliveries": "Noch nichts gesendet.",
+    "statuses": {
+      "pending": "Ausstehend",
+      "succeeded": "Zugestellt",
+      "failed": "Fehlgeschlagen"
+    },
+    "attempts": "{count} Versuch | {count} Versuche",
+    "payload": "Inhalt",
+    "response": "Antwort"
+  },
+  "unsaved": {
+    "title": "Änderungen verwerfen?",
+    "message": "Was du hier geändert hast, ist noch nicht gespeichert.",
+    "discard": "Verwerfen",
+    "keepEditing": "Weiter bearbeiten"
+  }
+}

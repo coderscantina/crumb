@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Policies;
+
+/**
+ * `{{ resource }}.view` for viewAny/view, `{{ resource }}.manage` for create/update/delete.
+ * Found by name: App\Models\{{ feature }} resolves to this class with no
+ * registration.
+ *
+ * Stop extending ResourcePolicy the moment a rule depends on the model
+ * (ownership, state): write every method out instead, because an inherited
+ * create() or update() would turn a denial into an allow.
+ */
+class {{ feature }}Policy extends ResourcePolicy
+{
+    protected string $resource = '{{ resource }}';
+}

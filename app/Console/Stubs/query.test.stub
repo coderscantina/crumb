@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\{{ feature }};
+
+use App\Models\{{ feature }};
+use App\Queries\{{ feature }}\{{ class }};
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Kit\Reactive\Facades\Reactive;
+use Kit\Reactive\Testing\InteractsWithReactive;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+#[CoversClass({{ class }}::class)]
+final class {{ class }}Test extends TestCase
+{
+    use InteractsWithReactive;
+    use RefreshDatabase;
+
+    #[Test]
+    public function a_row_change_pushes_the_new_result(): void
+    {
+        $user = $this->createAndActAs(role: 'admin');
+        Reactive::fake();
+
+        $this->actingAsSubscriber($user, '{{ name }}');
+
+        {{ feature }}::factory()->create({{ factory_state }});
+
+        Reactive::assertPushed('{{ name }}', fn (mixed $result) => {{ pushed }});
+    }
+
+    #[Test]
+    public function subscribing_without_the_ability_is_forbidden(): void
+    {
+        $this->createAndActAs(role: 'member');
+
+        $this->postJson('/rq/subscribe', ['query' => '{{ name }}'])->assertForbidden();
+    }
+}
