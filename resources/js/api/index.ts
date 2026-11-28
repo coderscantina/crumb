@@ -10,6 +10,7 @@ import { PeopleResource } from '~/api/resources/people'
 import { ProjectsResource } from '~/api/resources/projects'
 import { TeamsResource } from '~/api/resources/teams'
 import { TranslationsResource } from '~/api/resources/translations'
+import { UpgradeResource } from '~/api/resources/upgrade'
 import { UsersResource } from '~/api/resources/users'
 import { ViewsResource } from '~/api/resources/views'
 import { runtimeConfig } from '~/lib/runtime-config'
@@ -32,5 +33,6 @@ export const api = {
   translations: new TranslationsResource(client),
   consentRecords: new ConsentRecordsResource(client),
   hosted: new HostedResource(client),
+  upgrade: new UpgradeResource(client),
   // kit:resources
 }

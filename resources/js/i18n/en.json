@@ -36,7 +36,8 @@
     "clients": "Clients",
     "projects": "Projects",
     "translations": "Translations",
-    "consent": "Consent records"
+    "consent": "Consent records",
+    "scanners": "Scanners"
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -513,6 +514,15 @@
       },
       "suggest": {
         "error": "Something went wrong."
+      }
+    },
+    "scannerInstallations": {
+      "create": {
+        "error": "Could not connect the worker: {error}"
+      },
+      "revoke": {
+        "error": "Could not revoke the worker: {error}",
+        "success": "Worker revoked."
       }
     }
   },
@@ -1465,5 +1475,35 @@
       "ownerOnly": "An owner of {team} has to accept the agreement before the team can continue.",
       "unavailable": "The agreement could not be loaded. Try again in a moment."
     }
+  },
+  "scanners": {
+    "title": "Scanners",
+    "description": "The workers that run this install's cookie scans: a GitHub Action, a container or bun.",
+    "create": "Connect a worker",
+    "formDescription": "Name what will run it. The next step shows the three values the worker needs, once.",
+    "name": "Name",
+    "nameHint": "Such as github or office-server. Letters, numbers and dashes read best.",
+    "connect": "Connect",
+    "issuedTitle": "{name} is connected",
+    "issuedDescription": "Set these three values where the worker runs. The token and the secret are not shown again; to replace them, revoke this worker and connect a new one.",
+    "issuedHint": "For GitHub Actions: copy packages/scanner/deploy/github-action.yml from the crumb repository into .github/workflows/ of any repository, set CRUMB_URL as a variable and the token and secret as secrets.",
+    "empty": "No worker is connected yet, so scans wait. Connect one to run them.",
+    "lastSeen": "Last seen {when}",
+    "neverSeen": "Not seen yet",
+    "created": "connected {when}",
+    "revokeTitle": "Revoke the worker?",
+    "revokeConfirm": "{name} stops pulling scans at once. A scan it is running now is handed out again once its claim times out.",
+    "revokeNamed": "Revoke {name}"
+  },
+  "upgrade": {
+    "title": "Update crumb",
+    "description": "Version {to} is uploaded. The database is still on {from}.",
+    "explain": "The update makes the database changes the new version needs. Back up the database first: an update cannot be undone, only restored from the backup.",
+    "run": "Update the database",
+    "confirmTitle": "Update the database now?",
+    "confirmMessage": "crumb runs the changes for {to}. Everyone waits on this page until it is done, which usually takes a few seconds.",
+    "done": "crumb is updated to {to}.",
+    "ownerOnly": "An owner has to run the update. Ask one of them to sign in.",
+    "nothing": "The database is up to date."
   }
 }

@@ -44,7 +44,13 @@ diverged from `origin/main`, and refuses on a dirty tree. Then it:
    the newest by `creatordate`. Re-running an old release must never regress
    production, which is why the checkout uses `fetch-depth: 0`.
 5. Attests the build provenance.
-6. Creates a GitHub deployment and POSTs the signed webhook:
+6. Attaches the shared-host zip to a draft GitHub release whose notes are the
+   tag's changelog block. The zip is built right after the assets with
+   `bin/package-shared-host <tag>` and installed end to end through its web
+   installer (`tests/e2e/installer.ts`) before the image builds, so a broken
+   zip stops the whole release. A re-run leaves an attached zip alone.
+   Publishing the draft is a person's step.
+7. Creates a GitHub deployment and POSTs the signed webhook:
 
    ```json
    {
@@ -60,7 +66,7 @@ diverged from `origin/main`, and refuses on a dirty tree. Then it:
 
    signed as `X-Kit-Signature: sha256=HMAC(body, DEPLOY_WEBHOOK_SECRET)`.
 
-7. Waits up to 10 minutes for the receiver to post a deployment status. Without
+8. Waits up to 10 minutes for the receiver to post a deployment status. Without
    that wait the workflow goes green the moment the POST returns, whatever the
    host actually did.
 

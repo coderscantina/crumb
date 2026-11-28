@@ -19,11 +19,17 @@ The mode only sets defaults. Setting one of the variables in brackets overrides 
 
 ## Install
 
-[Install on shared PHP hosting](install-shared-host.md) walks through it: build with `composer install --no-dev` and `bun run build`, upload, set `CRUMB_MODE=shared` in `.env`, `php artisan kit:setup` and `php artisan optimize`, and one cron line:
+[Install on shared PHP hosting](install-shared-host.md) walks through it: upload the release zip, which `bin/package-shared-host` builds with the production `vendor/`, the built admin, the banner runtime and the web installer; open the domain, and the installer checks the host, writes `.env` with `CRUMB_MODE=shared`, migrates and creates the first account. Then one cron line:
 
 ```
 * * * * * cd /path/to/crumb && php artisan schedule:run >> /dev/null 2>&1
 ```
+
+## The installer and upgrades
+
+`public/index.php` hands every request to `installer/` while the app folder has no `.env` and no key comes from the environment. The installer is plain PHP until the settings are valid, so it can tell a host on an older PHP which version to pick; then Laravel boots on the typed settings in memory and `App\Actions\Install\CompleteInstall` migrates, creates the first account (root and owner, address confirmed), writes `.env` and records the install state. Once either `.env` or the install state exists the installer refuses, and over a database that already holds accounts it refuses too. Forms carry a token tied to a SameSite=Strict cookie, a foreign `Origin` is refused, one install runs at a time under a file lock, and no input names a path.
+
+The zip carries its version in `VERSION`, which `config('app.version')` reads when `APP_VERSION` is unset. After new code is uploaded, the recorded install state is older than the code: `/auth/me` carries `upgrade`, the admin shows the update step to everyone, and an owner or root runs `POST /api/upgrade`, which is `kit:setup`.
 
 ## What cron does
 

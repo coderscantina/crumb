@@ -46,6 +46,7 @@ export const navigationIcons: Record<string, string> = {
   building: 'lucide:building-2',
   languages: 'lucide:languages',
   consent: 'lucide:file-check-2',
+  scan: 'lucide:scan-search',
 }
 
 /**
@@ -61,6 +62,7 @@ export const navigationItems: NavigationItem[] = [
   { labelKey: 'nav.assistant', icon: 'sparkles', routeName: 'assistant' },
   { labelKey: 'nav.webhooks', icon: 'webhook', routeName: 'webhooks' },
   { labelKey: 'nav.translations', icon: 'languages', routeName: 'translations' },
+  { labelKey: 'nav.scanners', icon: 'scan', routeName: 'scanners' },
   // kit:nav
 ]
 
@@ -101,6 +103,8 @@ export const routeAccessRequirements: Record<AppRouteName, RouteAccessRequiremen
   translations: { abilities: 'locales.manage' },
   translation: { abilities: 'locales.manage' },
   consent: { abilities: 'consent.view' },
+  // A scanner worker serves every team: only is_root holds this.
+  scanners: { abilities: 'scanners.manage' },
   // kit:access
 }
 

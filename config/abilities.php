@@ -37,6 +37,8 @@ return [
         // The shipped translations are the platform's, not a team's, so no
         // role grants this: only is_root holds it.
         'locales.manage',
+        // Scanner installations serve every team of the install: root only too.
+        'scanners.manage',
         'consent.view',
         'consent.manage',
         // Hosted crumb: accepting the DPA on the team's behalf.

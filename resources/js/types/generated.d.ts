@@ -136,6 +136,9 @@ declare namespace App {
       domains: string[],
       defaultLocale: string,
     };
+    export type CreateScannerInstallationArgs = {
+      name: string,
+    };
     export type CreateServiceArgs = {
       projectId: string,
       categoryId: string,
@@ -236,6 +239,7 @@ declare namespace App {
       teams: App.Data.TeamData[],
       client: App.Data.ClientRefData | null,
       dpaRequired: boolean,
+      upgrade: App.Data.UpgradeData | null,
     };
     export type NotificationChannelData = {
       key: string,
@@ -461,6 +465,18 @@ declare namespace App {
       defaultStartUrls: string[],
       scans: App.Data.ScanData[],
     };
+    export type ScannerInstallationData = {
+      id: string,
+      name: string,
+      createdAt: string,
+      lastSeenAt: string | null,
+    };
+    export type ScannerSecretData = {
+      installation: App.Data.ScannerInstallationData,
+      url: string,
+      token: string,
+      secret: string,
+    };
     export type SecurityEventData = {
       id: string,
       event: string,
@@ -634,6 +650,11 @@ declare namespace App {
       vendors: number[],
       publisherCountryCode: string | null,
       services: App.Data.TcfServiceVendorArgs[],
+    };
+    export type UpgradeData = {
+      from: string,
+      to: string,
+      canRun: boolean,
     };
     export type UserData = {
       id: string,
@@ -922,6 +943,18 @@ declare namespace Kit {
     'projects.updateTheme': {
       args: App.Data.UpdateProjectThemeArgs
       result: App.Data.ProjectData
+    }
+    'scannerInstallations.create': {
+      args: App.Data.CreateScannerInstallationArgs
+      result: App.Data.ScannerSecretData
+    }
+    'scannerInstallations.list': {
+      args: Record<string, never>
+      result: Array<App.Data.ScannerInstallationData>
+    }
+    'scannerInstallations.revoke': {
+      args: App.Data.IdArgs
+      result: unknown
     }
     'scans.findings': {
       args: App.Data.ScanArgs

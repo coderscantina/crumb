@@ -49,6 +49,19 @@ class InstallState
         return is_string($version) && $version !== '' ? $version : null;
     }
 
+    /**
+     * The version recorded before the code was replaced, while the new
+     * version's migrations wait for an owner to run them (decision 0014).
+     * Null on an install that never ran setup, and once setup records the
+     * running version.
+     */
+    public function pendingUpgradeFrom(): ?string
+    {
+        $recorded = $this->recordedVersion();
+
+        return $recorded !== null && $recorded !== (string) config('app.version') ? $recorded : null;
+    }
+
     public function write(string $version): void
     {
         $state = $this->read() ?? ['installed_at' => now()->toIso8601String()];

@@ -8,8 +8,12 @@ parameters:
         - app
         - config
         - database
+        - installer/Installer.php
+        - installer/page.php
         - packages/reactive/src
         - routes
         - tests
+    # installer/index.php is the guard for hosts on PHP older than 8.1; analysed
+    # as PHP 8.5, its one condition is always false.
     tmpDir: storage/framework/cache/phpstan
     reportUnmatchedIgnoredErrors: false

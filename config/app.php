@@ -22,14 +22,16 @@ return [
     | Application Version
     |--------------------------------------------------------------------------
     |
-    | Baked into the image as a build arg. VersionHeader sends it on every
+    | Baked into the image as a build arg, and into the shared-host zip as its
+    | VERSION file (bin/package-shared-host). VersionHeader sends it on every
     | response and the SPA compares it against its own build to offer a reload;
     | kit:setup compares it against the recorded install state to decide whether
-    | an upgrade migration is due.
+    | an upgrade migration is due, and the admin asks an owner to run it on a
+    | zip install (decision 0014).
     |
     */
 
-    'version' => env('APP_VERSION', 'dev'),
+    'version' => env('APP_VERSION') ?: (is_file(base_path('VERSION')) ? trim((string) file_get_contents(base_path('VERSION'))) : 'dev'),
 
     /*
     |--------------------------------------------------------------------------
