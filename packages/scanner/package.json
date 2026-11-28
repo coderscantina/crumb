@@ -1,0 +1,24 @@
+{
+  "name": "@crumb-consent/scanner",
+  "version": "0.0.0",
+  "description": "The crumb cookie scanner worker: pulls scan jobs from a crumb install, runs them in headless Chromium, posts signed results.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "crumb-scanner": "src/cli.ts"
+  },
+  "scripts": {
+    "start": "bun src/cli.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test --timeout 120000 test",
+    "check": "bun run typecheck && bun run test && bun run lint:action",
+    "lint:action": "if command -v actionlint >/dev/null; then actionlint deploy/github-action.yml; else echo 'actionlint is not installed, the action template was not linted'; fi"
+  },
+  "dependencies": {
+    "playwright": "1.65.1"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "typescript": "7.0.2"
+  }
+}
