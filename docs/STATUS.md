@@ -4,10 +4,8 @@ Updated 2026-11-28. Read by agents at the start of a thread; rewrite it before h
 
 ## Branches
 
-- `main` holds the kickoff.
-- `integration` holds every milestone built so far: 01 to 08 complete with evidence, the repo side of 09 (infra code, deploy workflow, hosted signup, not deployed), and the local part of 10 (end-to-end run, targets, security pass, audits, install guides). Green on it: `bin/gate` (PHPUnit on SQLite), `bin/smoke-shared-host`, `bun run check` in `packages/fixtures`, `packages/runtime` and `packages/scanner`, `bun tests/e2e/{publish,consent,locales,scan,hosted,release}.ts`, `deploy/aws/check`. Waiting for Mike to merge it into `main`.
-- `m01-contracts-and-fixtures` is fully contained in `integration`. Drop it once `integration` is merged.
-- `rw-shared-host` (from `integration` at `ada21ce`): decision 0014 built. `bin/package-shared-host` and the release zip (25.7 MB, TypeScript transformer moved to `require-dev`), the web installer in `installer/`, owner-confirmed upgrades, the root-only Scanners page, the release workflow step and the guides. Green: `bin/gate`, `bin/smoke-shared-host`, `bun tests/e2e/{installer,publish,consent,locales,scan,hosted,release}.ts`; the installer e2e also on MySQL and on Apache with PHP-FPM. Evidence in [evidence/release/](../evidence/release/README.md). Waiting for review, then merge into `integration`.
+- `main` (pushed to [coderscantina/crumb](https://github.com/coderscantina/crumb)) holds milestones 01 to 08, the repo side of 09 and the local part of 10. CI's Tests workflow is green on it, including MySQL 8.4, the shared-host smoke job and the image builds.
+- `integration` is `main` plus the release wave, not yet merged into `main` or pushed: the decision records from the open-topics session (0014 and 0015 adopted, 0016 to 0018 new, amendments to 0005, 0006, 0007, 0009, 0013), consent records outliving deletion with a per-network rate limit, fair-use limits removed, the runtime Reject/Accept guardrail and the 4/5/5 KB budgets, the single-host CloudFront edge at `consent.coderscantina.com` with a deploy workflow that skips until AWS is set up, TCF labels in all 24 locales, the hosted DPA draft, the shared-host zip with its web installer, and the Scanners page. Green on it: `bin/gate`, `bin/smoke-shared-host`, the fixtures, runtime and scanner checks, `bun tests/e2e/{publish,consent,locales,scan,hosted,release,installer}.ts`, `deploy/aws/check`. Waiting for Mike to merge it into `main` and push.
 
 ## Uncommitted work
 
@@ -19,16 +17,15 @@ None.
 
 ## Waiting on Mike
 
-- Merging `integration` into `main`. Recommended: merge.
-- Creating the GitHub repo `coderscantina/crumb`, pushing, and the repo variable `AWS_DEPLOY_ROLE_ARN`.
-- A yes on the AWS and IAM changes of milestone 09, in the order of the apply checklist in [evidence/m09-hosted-deploy.md](../evidence/m09-hosted-deploy.md). Nothing on AWS is touched until then.
-- The release steps of milestone 10: `bin/release`, npm publish of `@crumb-consent/runtime`, GitHub release notes, image push.
-- Legal review of the DE and EN texts, the TCF labels and the DPA (who, budget), and a person checking the 22 translations.
-- On `rw-shared-host`: the installer makes the first account root (needed for the Scanners page on a host without a shell), and anyone who opens a fresh upload first can install it; a setup code read over FTP would close that. Recommended: keep root, decide on the setup code before the first release.
-- Product decisions in the [milestone index](milestones/README.md#open-decisions), including five privacy questions from 05 and four TCF semantics from 07.
+- Merging `integration` into `main` and pushing. Recommended: yes.
+- Rating the banner variants on the [variants page](https://claude.ai/artifact/8NfLASyBFniH5M5vdHZfAd); the first release waits for it.
+- Filling the 19 `[MIKE: ...]` blanks in `resources/legal/dpa/2026-11-draft.md` and approving it before the first hosted invite.
+- Decisions raised by the release wave, in the [milestone index](milestones/README.md#open-decisions).
+- The AWS apply of milestone 09, step by step with the barkeep skill, Mike's yes before every IAM step and every change to a shared resource ([evidence/m09-hosted-deploy.md](../evidence/m09-hosted-deploy.md)).
+- A person checking the 22 AI-drafted banner and TCF locales (unreviewed is fine for the release, per 0009).
 
 ## Next
 
-1. After the merge and the GitHub repo: the first CI run, which also runs the MySQL and shared-host jobs for real.
-2. Milestone 09 on AWS once Mike says yes, then its acceptance criteria; then milestone 10's release steps.
-3. Follow-ups in the milestone index's known gaps, for example the per-network rate limit if Mike adopts it and the Reject guardrail on the server side.
+1. After the merge: the release, `bin/release` and the draft GitHub release with the shared-host zip, once the banner look is rated.
+2. The AWS apply, in its own session.
+3. Follow-ups in the milestone index's known gaps.
