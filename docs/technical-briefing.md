@@ -25,10 +25,10 @@ Nothing described here is built or measured yet.
 - IAB TCF 2.3 as a lazy per-project module ([0007](decisions/0007-tcf-in-v1.md)).
 - Consent modes opt-in and opt-out with per-region overrides, geo from a CDN header or a lookup endpoint, GPC honoured in opt-out regions ([0006](decisions/0006-consent-modes-and-geo.md)).
 - Asking again when the config version changes the consent scope, and a re-ask wait after a reject (policy setting, default 6 months).
-- 24 EU locales. DE and EN legally reviewed, the other 22 AI drafted, human checked and labelled unreviewed ([0009](decisions/0009-locales-and-review.md)).
+- 27 locales: the 24 EU languages, Norwegian, Turkish and Ukrainian. DE and EN legally reviewed, the other 25 AI drafted, human checked and labelled unreviewed ([0009](decisions/0009-locales-and-review.md)).
 - Consent records with exports per client ([consent model](contracts/consent-model.md#consent-records)).
 - Cookie scanning: sitemap pages, up to 50 per project, weekly and on demand, a no-consent pass and an accept-all pass, matched against the Open Cookie Database ([scanner protocol](contracts/scanner-protocol.md)).
-- AI through kit's OpenRouter layer for three jobs: drafting the 22 translations, classifying unknown cookies, explaining scan findings to clients ([0012](decisions/0012-ai-usage.md)).
+- AI through kit's OpenRouter layer for three jobs: drafting the 25 translations, classifying unknown cookies, explaining scan findings to clients ([0012](decisions/0012-ai-usage.md)).
 - Two deployment modes: shared host (PHP-FPM, MySQL or MariaDB, cron) and full kit mode (Docker, Redis, Horizon, Reverb).
 - The free hosted instance on AWS, invite only ([0010](decisions/0010-hosted-on-aws-ecs.md), [0013](decisions/0013-hosted-signup-and-dpa.md)).
 

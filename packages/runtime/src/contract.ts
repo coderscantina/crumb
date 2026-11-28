@@ -15,7 +15,7 @@ export type ConsentModeSignal =
   | "personalization_storage"
   | "security_storage";
 /**
- * One of the 24 official EU languages.
+ * One of the 24 official EU languages, or Norwegian, Turkish or Ukrainian.
  */
 export type Locale =
   | "bg"
@@ -36,12 +36,15 @@ export type Locale =
   | "lv"
   | "mt"
   | "nl"
+  | "no"
   | "pl"
   | "pt"
   | "ro"
   | "sk"
   | "sl"
-  | "sv";
+  | "sv"
+  | "tr"
+  | "uk";
 export type Theme = {
   layout: "bar" | "box" | "modal" | "inline";
   /**

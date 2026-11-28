@@ -41,7 +41,7 @@ crumb takes the opposite position on each of these:
 - Accessibility: axe finds no WCAG 2.2 AA violation in any layout, light or dark, and the banner works by keyboard alone, with focus kept inside the modal and reduced motion respected.
 
 **Languages**
-- All 24 official EU languages. The German and English texts are drafts waiting for legal review; the other 22 are AI-drafted translations of them, labelled unreviewed until a person checks them. A translation editor marks texts that went stale when the source changed.
+- All 24 official EU languages, plus Norwegian, Turkish and Ukrainian. The German and English texts are drafts waiting for legal review; the other 25 are AI-drafted translations of them, labelled unreviewed until a person checks them. A translation editor marks texts that went stale when the source changed.
 - The banner follows the page language and falls back to the project's default.
 
 **Consent modes**

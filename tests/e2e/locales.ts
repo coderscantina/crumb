@@ -5,7 +5,7 @@
  *   bun run build && bun tests/e2e/locales.ts
  *
  * Boots the app in shared-host mode on SQLite with the dev seed, makes the
- * seeded owner root, and publishes one project with all 24 locales, GA4,
+ * seeded owner root, and publishes one project with all 27 locales, GA4,
  * the ads tag and YouTube through the real publish pipeline. The fixture
  * blog then loads it in Chromium at 360 px once per locale (the page's
  * `lang` set to the locale): the first layer, the settings layer and the
@@ -64,12 +64,15 @@ const LOCALES = [
   'lv',
   'mt',
   'nl',
+  'no',
   'pl',
   'pt',
   'ro',
   'sk',
   'sl',
   'sv',
+  'tr',
+  'uk',
 ]
 
 const work = await mkdtemp(join(tmpdir(), 'crumb-e2e-locales-'))

@@ -1223,12 +1223,15 @@
       "lv": "Latvian",
       "mt": "Maltese",
       "nl": "Dutch",
+      "no": "Norwegian",
       "pl": "Polish",
       "pt": "Portuguese",
       "ro": "Romanian",
       "sk": "Slovak",
       "sl": "Slovenian",
-      "sv": "Swedish"
+      "sv": "Swedish",
+      "tr": "Turkish",
+      "uk": "Ukrainian"
     },
     "problems": {
       "privacyPolicy": "Add the privacy policy link in the settings: the banner links to it.",
@@ -1874,7 +1877,7 @@
   },
   "translations": {
     "title": "Translations",
-    "description": "The shipped banner texts in all 24 EU languages. German and English are the source, the other 22 are translations of it.",
+    "description": "The shipped banner texts in the 24 EU languages, Norwegian, Turkish and Ukrainian. German and English are the source, the other 25 are translations of it.",
     "language": "Language",
     "state": "State",
     "review": "Legal review",

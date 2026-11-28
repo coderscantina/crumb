@@ -12,7 +12,7 @@ use Illuminate\Console\Command;
 
 /**
  * Checks the shipped locale sources, the banner texts in locales/ and the
- * TCF labels in locales/tcf/: all 24 EU languages exist, every one carries
+ * TCF labels in locales/tcf/: all 27 locales exist, every one carries
  * every text of the source with the same placeholders, and every translated
  * text has a review state and the source revision it was made from. Stale
  * translations are listed but pass: a source change makes them stale on
@@ -71,7 +71,7 @@ final class LocalesCheckCommand extends Command
         $extra = array_diff($locales, Translations::LOCALES);
 
         if ($missing !== [] || $extra !== []) {
-            $this->problems[] = "{$set}locales: missing ".(implode(', ', $missing) ?: 'none').', not an EU language '.(implode(', ', $extra) ?: 'none');
+            $this->problems[] = "{$set}locales: missing ".(implode(', ', $missing) ?: 'none').', not a crumb locale '.(implode(', ', $extra) ?: 'none');
         }
 
         if (! isset($files['de'], $files['en'])) {

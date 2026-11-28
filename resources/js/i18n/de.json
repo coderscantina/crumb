@@ -1223,12 +1223,15 @@
       "lv": "Lettisch",
       "mt": "Maltesisch",
       "nl": "Niederländisch",
+      "no": "Norwegisch",
       "pl": "Polnisch",
       "pt": "Portugiesisch",
       "ro": "Rumänisch",
       "sk": "Slowakisch",
       "sl": "Slowenisch",
-      "sv": "Schwedisch"
+      "sv": "Schwedisch",
+      "tr": "Türkisch",
+      "uk": "Ukrainisch"
     },
     "problems": {
       "privacyPolicy": "Trage in den Einstellungen den Link zur Datenschutzerklärung ein: Das Banner verlinkt sie.",
@@ -1874,7 +1877,7 @@
   },
   "translations": {
     "title": "Übersetzungen",
-    "description": "Die mitgelieferten Bannertexte in allen 24 EU-Sprachen. Deutsch und Englisch sind der Quelltext, die anderen 22 sind Übersetzungen davon.",
+    "description": "Die mitgelieferten Bannertexte in den 24 EU-Sprachen, Norwegisch, Türkisch und Ukrainisch. Deutsch und Englisch sind der Quelltext, die anderen 25 sind Übersetzungen davon.",
     "language": "Sprache",
     "state": "Stand",
     "review": "Rechtliche Prüfung",
