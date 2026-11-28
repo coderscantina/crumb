@@ -1,0 +1,20 @@
+{
+  "key": "google-recaptcha",
+  "name": "Google reCAPTCHA v3",
+  "service": "google-recaptcha",
+  "source": "https://developers.google.com/recaptcha/docs/v3",
+  "note": "Forms can only call grecaptcha once the service's category is accepted.",
+  "parameters": [
+    {
+      "key": "siteKey",
+      "label": "Site key",
+      "pattern": "^[A-Za-z0-9_-]{40}$",
+      "example": "6LXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+    }
+  ],
+  "scripts": [
+    {
+      "src": "https://www.google.com/recaptcha/api.js?render={{siteKey}}"
+    }
+  ]
+}

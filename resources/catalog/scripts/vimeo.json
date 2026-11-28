@@ -1,0 +1,13 @@
+{
+  "key": "vimeo",
+  "name": "Vimeo Player SDK",
+  "service": "vimeo",
+  "source": "https://github.com/vimeo/player.js",
+  "note": "Loads the player SDK. Embedded iframes still need data-crumb=\"vimeo\" and data-src in the page.",
+  "parameters": [],
+  "scripts": [
+    {
+      "src": "https://player.vimeo.com/api/player.js"
+    }
+  ]
+}

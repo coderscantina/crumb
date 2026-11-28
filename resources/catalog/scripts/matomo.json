@@ -1,0 +1,26 @@
+{
+  "key": "matomo",
+  "name": "Matomo",
+  "service": "matomo",
+  "source": "https://developer.matomo.org/guides/tracking-javascript-guide",
+  "note": "The Matomo URL is where matomo.js and matomo.php live, with the trailing slash. Add its host to the service's hosts.",
+  "parameters": [
+    {
+      "key": "url",
+      "label": "Matomo URL",
+      "pattern": "^https://[a-z0-9.-]+(/[A-Za-z0-9._~/-]*)?/$",
+      "example": "https://matomo.example.com/"
+    },
+    {
+      "key": "siteId",
+      "label": "Site ID",
+      "pattern": "^[0-9]{1,6}$",
+      "example": "1"
+    }
+  ],
+  "scripts": [
+    {
+      "inline": "var _paq=window._paq=window._paq||[];_paq.push(['trackPageView']);_paq.push(['enableLinkTracking']);(function(){var u=\"{{url}}\";_paq.push(['setTrackerUrl',u+'matomo.php']);_paq.push(['setSiteId',{{siteId}}]);var d=document,g=d.createElement('script'),s=d.getElementsByTagName('script')[0];g.type='text/javascript';g.async=true;g.src=u+'matomo.js';s.parentNode.insertBefore(g,s);})();"
+    }
+  ]
+}

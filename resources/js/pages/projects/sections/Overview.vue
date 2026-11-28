@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CookieEmbedSnippet from '~/components/projects/CookieEmbedSnippet.vue'
 import EmbedSnippet from '~/components/projects/EmbedSnippet.vue'
 import PublicationHistory from '~/components/projects/PublicationHistory.vue'
 import PublishPanel from '~/components/projects/PublishPanel.vue'
@@ -14,5 +15,6 @@ defineProps<{ project: App.Data.ProjectData }>()
       <PublicationHistory :project-id="project.id" />
     </div>
     <EmbedSnippet :project="project" />
+    <CookieEmbedSnippet />
   </div>
 </template>

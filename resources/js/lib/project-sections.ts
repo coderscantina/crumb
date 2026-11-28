@@ -42,6 +42,12 @@ export const projectSections: ProjectSection[] = [
     component: () => import('~/components/projects/ServicesEditor.vue'),
   },
   {
+    name: 'scripts',
+    icon: 'lucide:file-code-2',
+    group: 'banner',
+    component: () => import('~/components/projects/ManagedScriptsEditor.vue'),
+  },
+  {
     name: 'texts',
     icon: 'lucide:type',
     group: 'banner',

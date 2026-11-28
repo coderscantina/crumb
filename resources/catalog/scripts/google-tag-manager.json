@@ -1,0 +1,23 @@
+{
+  "key": "google-tag-manager",
+  "name": "Google Tag Manager",
+  "service": "google-tag-manager",
+  "source": "https://support.google.com/tagmanager/answer/14847097",
+  "note": "The container loads once its category is accepted. Tags inside it read crumb's Consent Mode signals. Put the service in the category of the first tag that must fire. The service lists no host, because Google Analytics shares it.",
+  "parameters": [
+    {
+      "key": "containerId",
+      "label": "Container ID",
+      "pattern": "^GTM-[A-Z0-9]{4,12}$",
+      "example": "GTM-XXXXXXX"
+    }
+  ],
+  "scripts": [
+    {
+      "inline": "window.dataLayer=window.dataLayer||[];window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});"
+    },
+    {
+      "src": "https://www.googletagmanager.com/gtm.js?id={{containerId}}"
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+/* The cookie information on a privacy policy page. It sits in the page's flow as one block in the project's theme. */
+:host {
+  display: block;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.cookies {
+  padding: calc(var(--crumb-spacing) * 1.25);
+  font: 15px/1.5 var(--crumb-font);
+  color: var(--crumb-text);
+  background: var(--crumb-background);
+  border: 1px solid var(--crumb-border);
+  border-radius: calc(var(--crumb-radius) * 1.5);
+  overflow-wrap: anywhere;
+}
+
+h3,
+h4,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+h3 {
+  margin-top: calc(var(--crumb-spacing) * 1.5);
+  padding-top: calc(var(--crumb-spacing) * 1.25);
+  font-size: 17px;
+  border-top: 1px solid var(--crumb-border);
+}
+
+h4 {
+  margin-top: var(--crumb-spacing);
+  font-size: 15px;
+}
+
+p,
+dd,
+td {
+  color: var(--crumb-muted);
+}
+
+a {
+  color: var(--crumb-text);
+  text-underline-offset: 2px;
+}
+
+.consent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--crumb-spacing);
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd + dt {
+  margin-top: 8px;
+}
+
+dd {
+  font-variant-numeric: tabular-nums;
+}
+
+button {
+  min-height: 44px;
+  padding: 10px 18px;
+  font: 600 15px/1.2 var(--crumb-font);
+  color: var(--crumb-on-primary);
+  background: var(--crumb-primary);
+  border: 2px solid var(--crumb-primary);
+  border-radius: var(--crumb-radius);
+  cursor: pointer;
+}
+
+button:hover {
+  background: color-mix(in srgb, var(--crumb-primary) 86%, var(--crumb-background));
+}
+
+:host([data-buttons="outline"]) button {
+  color: var(--crumb-primary);
+  background: var(--crumb-background);
+}
+
+:host([data-buttons="outline"]) button:hover {
+  background: color-mix(in srgb, var(--crumb-primary) 8%, var(--crumb-background));
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--crumb-primary);
+  outline-offset: 2px;
+}
+
+table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th,
+td {
+  padding: 6px 12px 6px 0;
+  text-align: start;
+  vertical-align: top;
+  border-top: 1px solid var(--crumb-border);
+}
+
+thead th {
+  font-size: 13px;
+  border-top: 0;
+}
+
+tbody th {
+  font-weight: 500;
+}
+
+/* With room to spare, every table gets the same columns, so they line up from service to service. */
+@media (min-width: 640px) {
+  table {
+    table-layout: fixed;
+  }
+
+  thead th:first-child {
+    width: 40%;
+  }
+}
+
+@media (forced-colors: active) {
+  button {
+    border-color: ButtonText;
+  }
+}

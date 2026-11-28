@@ -69,6 +69,25 @@ Texts are not inlined. Each locale is its own static file at `<locales.base><loc
 
 Every service lists the `hosts` its scripts and iframes come from, so the runtime can block tags injected after load without markup. `necessary` is always among the categories. `preselected` only has an effect in opt-out regions.
 
+### Managed scripts
+
+`scripts` lists the tags crumb hosts for the project (`$defs/ManagedScript`), so a site needs nothing but the crumb snippet:
+
+```json
+"scripts": [
+  { "service": "ga4", "src": "https://www.googletagmanager.com/gtag/js?id=G-XXXX" },
+  { "service": "ga4", "inline": "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XXXX');" }
+]
+```
+
+Each entry is one script element with either `src` or `inline`, plus optional `attributes` a vendor's script reads from its own element (`id`, `crossorigin`, `data-*`). `service` names a service of the config. The runtime adds an entry to `<head>` once that service is allowed and never before: for a returning visitor when the loader starts, otherwise right after the choice, in config order and after the Consent Mode update. Before that the tag is not in the page in any form. Revoking the service reloads the page, as for any script that ran.
+
+The control plane renders the entries from script templates (`resources/catalog/scripts`, [managed scripts](../managed-scripts.md)) and the project's parameters, which it checks against each template's pattern. `scripts` was added in schema 1 as an optional field, so the major stays 1; a config without it injects nothing. A managed script does not change the consent scope by itself. Adding its service does.
+
+### Cookie information labels
+
+`banner` in a locale file also carries the labels of the cookie information ([site markup](#site-markup)): `cookieName`, `cookieType`, `cookieRetention`, `cookieSession`, `cookiePersistent`, `cookieProvider`, `consentId`, `consentDate` and `consentNone`. They were added in schema 1 as optional fields. The runtime falls back to English where a locale file lacks one.
+
 ## Site markup
 
 How a site marks what crumb controls. The runtime owns the behaviour, this page owns the attributes.
@@ -82,9 +101,14 @@ How a site marks what crumb controls. The runtime owns the behaviour, this page 
 
 <!-- an iframe that waits for consent, with a click-to-load placeholder meanwhile -->
 <iframe data-crumb="youtube" data-src="https://www.youtube.com/embed/xyz"></iframe>
+
+<!-- in the privacy policy: the project's cookie information -->
+<div data-crumb-cookies></div>
 ```
 
-`data-crumb` names a service key. A service key the config doesn't list never runs. Scripts and iframes added later without markup are matched against the services' `hosts`.
+`data-crumb` names a service key. A service key the config doesn't list never runs. Scripts and iframes added later without markup are matched against the services' `hosts`. A tag the project has as a [managed script](#managed-scripts) needs no markup at all: crumb adds it itself.
+
+`data-crumb-cookies` marks an empty element, usually in the privacy policy page. The runtime fills it with the project's categories and their descriptions, every service with its vendor, description and privacy policy link, and a table of the service's cookies and storage keys with their type and retention, in the visitor's language. Above them it shows the visitor's consent ID and the date of the current choice, or that no choice was made yet, and a button that opens the settings layer. It renders in a shadow root with the project's theme tokens and button style, its headings are levels 3 and 4, so it belongs under a level 2 heading, and it takes its place in the page's flow once it has loaded: give the element a `min-height` where content follows it. The element is looked for once, when the page has been parsed; its code and the texts load only on pages that have it.
 
 The runtime exposes `window.crumb`: `acceptAll()`, `rejectAll()`, `accept(categories)`, `open()` for the settings layer, and `state()`. It fires `crumb:change` on `window` after every change. The scanner's accept-all pass calls `acceptAll()`. [packages/runtime](../../packages/runtime/README.md) documents the API, the published files and the stored state.
 

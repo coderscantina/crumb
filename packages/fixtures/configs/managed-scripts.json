@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "project": "fxmanaged",
+  "version": 2,
+  "scopeVersion": 1,
+  "endpoint": "http://crumb.localhost/api/consent",
+  "locales": {
+    "default": "de",
+    "available": [
+      "de",
+      "en"
+    ],
+    "base": "http://crumb.localhost/l/fxmanaged.v2/"
+  },
+  "policy": {
+    "default": "opt-in",
+    "regions": {},
+    "reaskAfterRejectDays": 182
+  },
+  "categories": [
+    {
+      "key": "necessary",
+      "preselected": true
+    },
+    {
+      "key": "functional",
+      "preselected": false
+    },
+    {
+      "key": "analytics",
+      "preselected": false
+    },
+    {
+      "key": "marketing",
+      "preselected": false
+    }
+  ],
+  "services": [
+    {
+      "key": "session",
+      "category": "necessary",
+      "hosts": [],
+      "cookies": [
+        {
+          "name": "sid",
+          "retentionDays": null
+        }
+      ],
+      "storage": [
+        {
+          "type": "session",
+          "key": "cart"
+        },
+        {
+          "type": "local",
+          "key": "theme"
+        }
+      ],
+      "consentMode": [],
+      "tcfVendor": null
+    },
+    {
+      "key": "ga4",
+      "category": "analytics",
+      "hosts": [
+        "tags.localhost"
+      ],
+      "cookies": [
+        {
+          "name": "_ga",
+          "retentionDays": 730
+        },
+        {
+          "name": "_ga_*",
+          "retentionDays": 730
+        }
+      ],
+      "storage": [],
+      "consentMode": [
+        "analytics_storage"
+      ],
+      "tcfVendor": null
+    },
+    {
+      "key": "meta-pixel",
+      "category": "marketing",
+      "hosts": [
+        "pixel.localhost"
+      ],
+      "cookies": [
+        {
+          "name": "_fbp",
+          "retentionDays": 90
+        }
+      ],
+      "storage": [],
+      "consentMode": [
+        "ad_storage",
+        "ad_user_data",
+        "ad_personalization"
+      ],
+      "tcfVendor": null
+    }
+  ],
+  "theme": {
+    "layout": "box",
+    "position": "bottom-right",
+    "tokens": {},
+    "css": ""
+  },
+  "tcf": null,
+  "scripts": [
+    {
+      "service": "ga4",
+      "src": "http://tags.localhost/gtag.js",
+      "attributes": {
+        "id": "fixture-gtag"
+      }
+    },
+    {
+      "service": "ga4",
+      "inline": "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-FIXTURE');"
+    },
+    {
+      "service": "meta-pixel",
+      "inline": "!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','http://pixel.localhost/fbevents.js');fbq('init','1234567890');fbq('track','PageView');"
+    }
+  ]
+}

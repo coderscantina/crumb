@@ -1,0 +1,22 @@
+{
+  "key": "zendesk",
+  "name": "Zendesk Web Widget",
+  "service": "zendesk",
+  "source": "https://developer.zendesk.com/documentation/zendesk-web-widget-sdks/sdks/web/messaging-web-widget-qs/",
+  "parameters": [
+    {
+      "key": "key",
+      "label": "Widget key",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "example": "18d3ed2d-b8d1-4abc-988f-8c109efc88bf"
+    }
+  ],
+  "scripts": [
+    {
+      "src": "https://static.zdassets.com/ekr/snippet.js?key={{key}}",
+      "attributes": {
+        "id": "ze-snippet"
+      }
+    }
+  ]
+}

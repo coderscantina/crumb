@@ -7,28 +7,32 @@ namespace App\Actions\Publishing;
 use App\Actions\Tcf\CompiledTcf;
 use App\Actions\Tcf\CompileTcf;
 use App\Models\Category;
+use App\Models\ManagedScript;
 use App\Models\Project;
 use App\Models\Service;
 use App\Support\LocaleSources;
+use App\Support\ScriptTemplates;
 use App\Support\Theme;
 
 /**
  * Turns a project's rows into the published config and one locale file per
  * locale (docs/contracts/schema.v1.json, `$defs/Config` and
  * `$defs/LocaleFile`). Texts are the shipped sources with the project's
- * overrides on top. The same compile feeds the admin preview and a publish,
- * so what the preview shows is what gets published.
+ * overrides on top. Managed scripts are rendered from their templates into
+ * the config's `scripts`. The same compile feeds the admin preview and a
+ * publish, so what the preview shows is what gets published.
  */
 final readonly class CompileProject
 {
     public function __construct(
         private LocaleSources $sources,
         private CompileTcf $compileTcf,
+        private ScriptTemplates $templates,
     ) {}
 
     public function execute(Project $project): Compiled
     {
-        $project->loadMissing(['categories', 'services.category', 'tcfSetting']);
+        $project->loadMissing(['categories', 'services.category', 'managedScripts.service', 'tcfSetting']);
         $categories = $project->categories;
         $services = $project->services;
         $tcf = $this->compileTcf->execute($project);
@@ -74,6 +78,12 @@ final readonly class CompileProject
             'tcf' => $tcf?->config,
         ];
 
+        // Optional in the schema: a project without managed scripts publishes the config it always did.
+        $scripts = $this->scripts($project);
+        if ($scripts !== []) {
+            $config['scripts'] = $scripts;
+        }
+
         $locales = [];
 
         if ($project->privacy_policy_url === null) {
@@ -101,6 +111,25 @@ final readonly class CompileProject
             ],
             problems: array_values(array_unique($problems)),
         );
+    }
+
+    /**
+     * The project's managed scripts as `$defs/ManagedScript` entries, in the
+     * order they were added. A script whose template is no longer shipped,
+     * or whose stored parameters no longer fit it, is left out rather than
+     * published half filled.
+     *
+     * @return array<int, array{service: string, src?: string, inline?: string, attributes?: array<string, string>}>
+     */
+    private function scripts(Project $project): array
+    {
+        return $project->managedScripts->flatMap(function (ManagedScript $script): array {
+            $template = $this->templates->find($script->template);
+
+            return $template === null || $this->templates->invalid($template, $script->parameters) !== []
+                ? []
+                : $this->templates->render($template, $script->parameters, $script->service->key);
+        })->values()->all();
     }
 
     /**

@@ -28,7 +28,8 @@
     "sections": {
       "account": "Konto",
       "team": "Team",
-      "installation": "Installation"
+      "installation": "Installation",
+      "manage": "Verwalten"
     },
     "data": "Deine Daten",
     "notifications": "Benachrichtigungen",
@@ -52,7 +53,8 @@
     "language": "Sprache",
     "menu": "Menü",
     "mobileNavigation": "Schnellnavigation",
-    "teamSwitchError": "Team konnte nicht gewechselt werden: {error}"
+    "teamSwitchError": "Team konnte nicht gewechselt werden: {error}",
+    "team": "Team"
   },
   "colorMode": {
     "label": "Erscheinungsbild",
@@ -192,15 +194,35 @@
       "optIn": "Opt-in",
       "reject": "Alles abgelehnt",
       "none": "Kein Projekt hat Entscheidungen in diesem Zeitraum."
+    },
+    "title": "Hallo, {name}.",
+    "subtitle": "Diese Seite darfst du ersetzen. Hier ist der Anfang.",
+    "empty": "Hier ist noch nichts. Starte mit `php artisan make:feature` dein erstes Feature.",
+    "connection": "Echtzeit-Verbindung: {state}",
+    "steps": {
+      "feature": {
+        "title": "Feature anlegen",
+        "body": "php artisan make:feature Post erzeugt den Ordner, eine List-Query und eine Seite mit echten Zeilen.",
+        "action": "Befehl kopieren",
+        "copied": "Kopiert"
+      },
+      "docs": {
+        "title": "Verträge lesen",
+        "body": "docs/architecture erklärt die reaktive Datenschicht, docs/app-shell diese Shell."
+      },
+      "palette": {
+        "title": "Überallhin springen",
+        "body": "Die Befehlspalette erreicht jede Seite, die du öffnen darfst, und das Erscheinungsbild."
+      }
     }
   },
   "stats": {
     "period": {
-      "label": "Zeitraum",
       "7": "7 Tage",
       "30": "30 Tage",
       "90": "90 Tage",
-      "365": "12 Monate"
+      "365": "12 Monate",
+      "label": "Zeitraum"
     },
     "before": {
       "7": "gegenüber den 7 Tagen davor",
@@ -637,6 +659,17 @@
       "revoke": {
         "error": "Der Worker konnte nicht widerrufen werden: {error}",
         "success": "Worker widerrufen."
+      }
+    },
+    "managedScripts": {
+      "create": {
+        "error": "Das hat nicht geklappt: {error}"
+      },
+      "update": {
+        "error": "Das hat nicht geklappt: {error}"
+      },
+      "delete": {
+        "error": "Das hat nicht geklappt: {error}"
       }
     }
   },
@@ -1257,7 +1290,16 @@
         "placeholder": "Blockierter Inhalt",
         "placeholderLoad": "Knopf Inhalt laden",
         "privacyPolicy": "Link Datenschutzerklärung",
-        "imprint": "Link Impressum"
+        "imprint": "Link Impressum",
+        "cookieName": "Cookie-Informationen: Spalte Name",
+        "cookieType": "Cookie-Informationen: Spalte Art",
+        "cookieRetention": "Cookie-Informationen: Spalte Speicherdauer",
+        "cookieSession": "Cookie-Informationen: Sitzung",
+        "cookiePersistent": "Cookie-Informationen: bis zur Löschung",
+        "cookieProvider": "Cookie-Informationen: Anbieter",
+        "consentId": "Cookie-Informationen: Einwilligungs-ID",
+        "consentDate": "Cookie-Informationen: Datum der Auswahl",
+        "consentNone": "Cookie-Informationen: noch keine Auswahl"
       }
     },
     "theme": {
@@ -1381,6 +1423,7 @@
     "sections": {
       "overview": "Übersicht",
       "services": "Dienste",
+      "scripts": "Skripte",
       "texts": "Texte",
       "theme": "Gestaltung",
       "policy": "Richtlinie",
@@ -1404,7 +1447,40 @@
       "title": "Das Projekt konnte nicht geladen werden",
       "description": "Der Server hat nicht geantwortet. Deine Änderungen an anderer Stelle sind nicht betroffen."
     },
-    "listError": "Die Projekte konnten nicht geladen werden."
+    "listError": "Die Projekte konnten nicht geladen werden.",
+    "tabs": {
+      "overview": "Übersicht",
+      "services": "Dienste",
+      "texts": "Texte",
+      "theme": "Gestaltung",
+      "policy": "Richtlinie",
+      "settings": "Einstellungen",
+      "consent": "Einwilligungen",
+      "tcf": "TCF",
+      "scans": "Scans",
+      "scripts": "Skripte"
+    },
+    "cookieEmbed": {
+      "title": "Cookie-Informationen für die Datenschutzerklärung",
+      "hint": "Setze dieses Element in die Seite mit der Datenschutzerklärung. Das Banner füllt es mit den Kategorien, Diensten und Cookies in der Sprache des Besuchers, mit seiner Einwilligungs-ID und einem Button für die Einstellungen. Der Code dafür lädt nur auf Seiten, die das Element enthalten."
+    },
+    "scripts": {
+      "intro": "Tags, die crumb selbst auf der Website lädt, sobald der Besucher die Kategorie ihres Dienstes akzeptiert. Die Website braucht dann nur noch das crumb-Snippet.",
+      "add": "Skript hinzufügen",
+      "createTitle": "Verwaltetes Skript hinzufügen",
+      "editTitle": "Skript bearbeiten",
+      "createDescription": "Wähle eine Vorlage und trage die IDs aus dem Konto beim Anbieter ein.",
+      "template": "Vorlage",
+      "pickTemplate": "Dienst wählen",
+      "example": "Zum Beispiel {example}",
+      "noParameters": "Bei dieser Vorlage gibt es nichts einzutragen.",
+      "runsWith": "Läuft mit dem Dienst {service}, in {category}, solange das Projekt ihn nicht woanders einordnet.",
+      "loadsWith": "Lädt mit {service} · {category}",
+      "source": "Dokumentation des Anbieters",
+      "none": "Noch keine verwalteten Skripte.",
+      "deleteTitle": "Skript entfernen",
+      "deleteConfirm": "{script} entfernen? crumb lädt es ab der nächsten Veröffentlichung nicht mehr. Der Dienst bleibt."
+    }
   },
   "translations": {
     "title": "Übersetzungen",
@@ -1490,6 +1566,15 @@
     "modes": {
       "opt-in": "Opt-in",
       "opt-out": "Opt-out"
+    },
+    "stats": {
+      "title": "Entscheidungen",
+      "days": "{days} Tage",
+      "total": "Entscheidungen seit {since}",
+      "totalLoading": "Entscheidungen",
+      "rate": "{rate} % angenommen",
+      "counts": "{accepted} angenommen · {rejected} abgelehnt",
+      "none": "Keine Entscheidungen in diesem Zeitraum"
     }
   },
   "scans": {

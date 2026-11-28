@@ -50,6 +50,9 @@ for (const [name, config] of configs) {
       problems.push(`configs/${name}: ${service.key} has TCF vendor ${service.tcfVendor} outside tcf.vendors`);
     }
   }
+  for (const script of config.scripts ?? []) {
+    if (!services.includes(script.service)) problems.push(`configs/${name}: a managed script names the unknown service ${script.service}`);
+  }
   if (!config.locales.available.includes(config.locales.default)) problems.push(`configs/${name}: default locale not available`);
   for (const locale of config.locales.available) {
     const file = Bun.file(`${paths.fixtures}/locales/${name}/${locale}.json`);

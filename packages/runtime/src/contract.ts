@@ -107,6 +107,10 @@ export interface Config {
    * Null on projects without TCF. The runtime then loads no TCF code.
    */
   tcf: TcfConfig | null;
+  /**
+   * Managed scripts, in the order they are injected. Optional, added in schema 1: a config without it injects nothing.
+   */
+  scripts?: ManagedScript[];
 }
 export interface Policy {
   default: Mode;
@@ -241,6 +245,29 @@ export interface TcfConfig {
   vendors: number[];
   publisherCountryCode: string;
 }
+/**
+ * One script element the runtime adds to <head> once its service is allowed, and never before. The control plane renders it from a script template and the project's parameters. It has either src or inline.
+ */
+export interface ManagedScript {
+  /**
+   * Key of a service in this config. The script runs when that service's category is accepted.
+   */
+  service: string;
+  /**
+   * URL of an external script. Loaded async, as every script added by a script is.
+   */
+  src?: string;
+  /**
+   * Code of an inline script.
+   */
+  inline?: string;
+  /**
+   * Attributes a vendor's script reads from its own element, such as id or data-site.
+   */
+  attributes?: {
+    [k: string]: string;
+  };
+}
 export interface ThemeColors1 {
   background?: Color;
   text?: Color;
@@ -316,6 +343,42 @@ export interface LocaleFile {
      * Text of the {imprint} link. Without it the link shows the URL's host.
      */
     imprint?: string;
+    /**
+     * Cookie information: heading of the column with cookie and storage key names.
+     */
+    cookieName?: string;
+    /**
+     * Cookie information: heading of the column that says cookie, localStorage or sessionStorage.
+     */
+    cookieType?: string;
+    /**
+     * Cookie information: heading of the column with how long an entry is kept.
+     */
+    cookieRetention?: string;
+    /**
+     * Cookie information: retention of an entry that ends with the browser session.
+     */
+    cookieSession?: string;
+    /**
+     * Cookie information: retention of a localStorage entry, kept until it is deleted.
+     */
+    cookiePersistent?: string;
+    /**
+     * Cookie information: label of a service's vendor.
+     */
+    cookieProvider?: string;
+    /**
+     * Cookie information: label of the visitor's consent ID.
+     */
+    consentId?: string;
+    /**
+     * Cookie information: label of the date of the visitor's current choice.
+     */
+    consentDate?: string;
+    /**
+     * Cookie information: shown instead of the consent ID before the visitor chose.
+     */
+    consentNone?: string;
   };
   links?: {
     privacyPolicy?: string;

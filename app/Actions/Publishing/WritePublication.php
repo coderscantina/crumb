@@ -19,6 +19,8 @@ use stdClass;
  *   l/<key>.v<N>/<locale>.json   texts, CORS-readable, cached forever
  *   crumb-ui.<hash>.js           the runtime's UI chunk, cached forever
  *   crumb-tcf.<hash>.js          the TCF module, on TCF projects, cached forever
+ *   crumb-cookies.<hash>.js      the cookie information a privacy policy page
+ *                                embeds, cached forever
  *   p_<key>.v<N>.js              the config inlined before the loader (and on
  *                                TCF projects the __tcfapi stub between them),
  *                                cached forever
@@ -58,6 +60,12 @@ final readonly class WritePublication
         $ui = $this->runtime->uiFile();
         if (! $disk->exists($ui)) {
             $this->put($disk, $ui, $this->runtime->ui(), 'text/javascript; charset=utf-8', self::IMMUTABLE);
+        }
+
+        // Every project's loader names it, and any page of the site may embed the cookie information.
+        $cookies = $this->runtime->cookiesFile();
+        if (! $disk->exists($cookies)) {
+            $this->put($disk, $cookies, $this->runtime->cookies(), 'text/javascript; charset=utf-8', self::IMMUTABLE);
         }
 
         $tcf = isset($config->tcf);

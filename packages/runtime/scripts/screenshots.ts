@@ -2,7 +2,8 @@
  * Screenshots every banner layout, the settings layer, the opt-out notice and a click-to-load placeholder,
  * in light and dark, at 360 and 1280 px wide, into evidence/m03/. With `--tcf`, the TCF layers on the TCF
  * fixture instead, into evidence/m07/. With `--presets`, the theme editor's three looks in every layout, into
- * evidence/release/presets/.
+ * evidence/release/presets/. With `--embed`, the cookie information of a privacy policy page in the three looks, into
+ * evidence/ux/embed/.
  */
 import { mkdir } from "node:fs/promises";
 import { chromium, type Page } from "playwright";
@@ -11,11 +12,12 @@ import { serve } from "../test/browser/harness.ts";
 
 const tcf = process.argv.includes("--tcf");
 const presets = process.argv.includes("--presets");
-const out = new URL(`../../../evidence/${tcf ? "m07" : presets ? "release/presets" : "m03"}/`, import.meta.url).pathname;
+const embed = process.argv.includes("--embed");
+const out = new URL(`../../../evidence/${tcf ? "m07" : presets ? "release/presets" : embed ? "ux/embed" : "m03"}/`, import.meta.url).pathname;
 const widths = { 360: 740, 1280: 800 } as const;
 type Theme = Config["theme"];
 
-type Shot = { name: string; url: string; theme?: Partial<Theme>; region?: string; act?: (page: Page) => Promise<unknown> };
+type Shot = { name: string; url: string; theme?: Partial<Theme>; region?: string; act?: (page: Page) => Promise<unknown>; fullPage?: boolean };
 
 /** Opens the settings layer through the first layer's vendor link, and the first `details` under `selector`. */
 const tcfSettings = (selector: string) => async (page: Page) => {
@@ -66,7 +68,18 @@ const presetShots: Shot[] = Object.entries(looks).flatMap(([look, tokens]) =>
     ] as const
   ).map(([layout, position]) => ({ name: `${look}-${layout}`, url: "http://shop.localhost/", theme: { layout, position, tokens } })),
 );
-const shots = tcf ? tcfShots : presets ? presetShots : bannerShots;
+/** The whole privacy policy page after a choice, so the consent ID and its date show. */
+const embedShots: Shot[] = Object.entries(looks).map(([look, tokens]) => ({
+  name: look,
+  url: "http://managed.localhost/privacy",
+  theme: { tokens },
+  fullPage: true,
+  act: async (page) => {
+    await page.evaluate(() => (window as unknown as { crumb: { acceptAll(): void } }).crumb.acceptAll());
+    await page.locator("[data-crumb-cookies] time").waitFor();
+  },
+}));
+const shots = tcf ? tcfShots : presets ? presetShots : embed ? embedShots : bannerShots;
 
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch();
@@ -86,7 +99,7 @@ try {
           await shot.act?.(page);
           await page.waitForTimeout(300);
           const file = `${out}${shot.name}-${width}-${colorScheme}.png`;
-          await page.screenshot({ path: file });
+          await page.screenshot({ path: file, fullPage: shot.fullPage });
           console.log(file.slice(out.length));
           await context.close();
         }

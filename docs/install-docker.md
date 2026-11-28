@@ -102,7 +102,7 @@ crumb.example.com {
 
 	handle /crumb/* {
 		root * /srv/storage/app
-		@versioned path_regexp ^/crumb/(p_[a-z0-9]+\.v[0-9]+|crumb-(ui|tcf)\.[0-9a-f]+)\.js$
+		@versioned path_regexp ^/crumb/(p_[a-z0-9]+\.v[0-9]+|crumb-(ui|tcf|cookies)\.[0-9a-f]+)\.js$
 		header @versioned Cache-Control "public, max-age=31536000, immutable"
 		@pointer path_regexp ^/crumb/p_[a-z0-9]+\.js$
 		header @pointer Cache-Control "public, max-age=300"

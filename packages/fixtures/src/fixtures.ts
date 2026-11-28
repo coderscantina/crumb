@@ -18,6 +18,7 @@ export const deployments = [
   { host: "shop.localhost", site: "shop", config: "opt-in-eu" },
   { host: "blog.localhost", site: "blog", config: "opt-out-us-ca" },
   { host: "blog-tcf.localhost", site: "blog", config: "tcf" },
+  { host: "managed.localhost", site: "managed", config: "managed-scripts" },
 ] as const satisfies Deployment[];
 
 /** Which document type each fixture directory holds. invalid/<Name>/ holds documents that must fail. */

@@ -1,7 +1,7 @@
 {
   "locale": "lv",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it.",
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2).",
   "banner": {
     "title": "Privātuma iestatījumi",
     "description": "Mēs izmantojam sīkdatnes un līdzīgas tehnoloģijas. Dažas no tām ir nepieciešamas šīs vietnes darbībai. Ar jūsu piekrišanu mēs un trešo pušu pakalpojumu sniedzēji tās izmantojam arī iegultajam saturam, vietnes lietojuma analīzei un reklāmai. Jūsu piekrišana ir brīvprātīga: jūs varat atteikties tikpat viegli kā piekrist un jebkurā laikā mainīt vai atsaukt savu izvēli. Vairāk informācijas: {privacyPolicy}.",
@@ -13,7 +13,16 @@
     "placeholder": "Šis {service} saturs ir bloķēts. Ja to ielādēsiet, jūs izveidosiet savienojumu ar pakalpojuma sniedzēju, kas var iestatīt sīkdatnes un saņemt datus, piemēram, jūsu IP adresi.",
     "placeholderLoad": "Ielādēt saturu",
     "privacyPolicy": "privātuma politika",
-    "imprint": "juridiskā informācija"
+    "imprint": "juridiskā informācija",
+    "cookieName": "Nosaukums",
+    "cookieType": "Veids",
+    "cookieRetention": "Glabāšanas ilgums",
+    "cookieSession": "Sesija",
+    "cookiePersistent": "Līdz dzēšanai",
+    "cookieProvider": "Pakalpojuma sniedzējs",
+    "consentId": "Jūsu piekrišanas ID",
+    "consentDate": "Izvēlēts",
+    "consentNone": "Jūs vēl neesat izdarījis izvēli."
   },
   "categories": {
     "necessary": {
@@ -81,6 +90,60 @@
     },
     "stripe": {
       "description": "Apstrādā maksājumus un novērš krāpšanu."
+    },
+    "google-tag-manager": {
+      "description": "Ielādē tagus, ko iestatījis vietnes īpašnieks. Tie ievēro izvēles, ko veicat šeit."
+    },
+    "plausible": {
+      "description": "Mēra, kā apmeklētāji izmanto vietni, bez sīkdatnēm."
+    },
+    "fathom": {
+      "description": "Mēra, kā apmeklētāji izmanto vietni, bez sīkdatnēm."
+    },
+    "mouseflow": {
+      "description": "Ieraksta, kā apmeklētāji izmanto lapas, piemēram, klikšķus un ritināšanu, lai tās uzlabotu."
+    },
+    "adobe-analytics": {
+      "description": "Mēra, kā apmeklētāji izmanto vietni: skatītās lapas, pavadīto laiku un no kurienes viņi ieradās."
+    },
+    "crisp": {
+      "description": "Nodrošina tērzēšanas logu un atceras jūsu sarunu."
+    },
+    "zendesk": {
+      "description": "Nodrošina tērzēšanas logu un atceras jūsu sarunu."
+    },
+    "tawk": {
+      "description": "Nodrošina tērzēšanas logu un atceras jūsu sarunu."
+    },
+    "google-recaptcha": {
+      "description": "Aizsargā veidlapas pret surogātpastu un ļaunprātīgu izmantošanu, atšķirot cilvēkus no robotiem."
+    },
+    "cloudflare-turnstile": {
+      "description": "Aizsargā veidlapas pret surogātpastu un ļaunprātīgu izmantošanu, atšķirot cilvēkus no robotiem."
+    },
+    "calendly": {
+      "description": "Rāda vietnē iegulto tikšanās pieteikšanu."
+    },
+    "typeform": {
+      "description": "Rāda vietnē iegultas veidlapas un aptaujas."
+    },
+    "snap-pixel": {
+      "description": "Mēra reklāmu ietekmi Snapchat un veido tām mērķauditorijas."
+    },
+    "x-pixel": {
+      "description": "Mēra reklāmu ietekmi X un veido tām mērķauditorijas."
+    },
+    "reddit-pixel": {
+      "description": "Mēra reklāmu ietekmi Reddit un veido tām mērķauditorijas."
+    },
+    "criteo": {
+      "description": "Mēra reklāmu ietekmi un citās vietnēs rāda jums reklāmas, kas atbilst jūsu interesēm."
+    },
+    "taboola": {
+      "description": "Mēra reklāmu ietekmi un citās vietnēs rāda jums reklāmas, kas atbilst jūsu interesēm."
+    },
+    "outbrain": {
+      "description": "Mēra reklāmu ietekmi un citās vietnēs rāda jums reklāmas, kas atbilst jūsu interesēm."
     }
   },
   "review": {
@@ -127,6 +190,42 @@
     "banner.imprint": {
       "state": "ai-draft",
       "revision": "7d70c87ea9ec"
+    },
+    "banner.cookieName": {
+      "state": "ai-draft",
+      "revision": "395fbd90ee6e"
+    },
+    "banner.cookieType": {
+      "state": "ai-draft",
+      "revision": "6ef5ae12d745"
+    },
+    "banner.cookieRetention": {
+      "state": "ai-draft",
+      "revision": "3144fa3fe83d"
+    },
+    "banner.cookieSession": {
+      "state": "ai-draft",
+      "revision": "dde6b6f916e6"
+    },
+    "banner.cookiePersistent": {
+      "state": "ai-draft",
+      "revision": "2964673c314d"
+    },
+    "banner.cookieProvider": {
+      "state": "ai-draft",
+      "revision": "9c94d66fe1a3"
+    },
+    "banner.consentId": {
+      "state": "ai-draft",
+      "revision": "979d1b2ad843"
+    },
+    "banner.consentDate": {
+      "state": "ai-draft",
+      "revision": "b5eda5294a5f"
+    },
+    "banner.consentNone": {
+      "state": "ai-draft",
+      "revision": "e59cc44fe10f"
     },
     "categories.necessary.name": {
       "state": "ai-draft",
@@ -223,6 +322,78 @@
     "services.stripe.description": {
       "state": "ai-draft",
       "revision": "1fa74b5684b5"
+    },
+    "services.google-tag-manager.description": {
+      "state": "ai-draft",
+      "revision": "cdabb80cda79"
+    },
+    "services.plausible.description": {
+      "state": "ai-draft",
+      "revision": "942396b0e54a"
+    },
+    "services.fathom.description": {
+      "state": "ai-draft",
+      "revision": "942396b0e54a"
+    },
+    "services.mouseflow.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.adobe-analytics.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.crisp.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.zendesk.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.tawk.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.google-recaptcha.description": {
+      "state": "ai-draft",
+      "revision": "047ccadc1852"
+    },
+    "services.cloudflare-turnstile.description": {
+      "state": "ai-draft",
+      "revision": "047ccadc1852"
+    },
+    "services.calendly.description": {
+      "state": "ai-draft",
+      "revision": "dbffadeddcb3"
+    },
+    "services.typeform.description": {
+      "state": "ai-draft",
+      "revision": "4b225171e466"
+    },
+    "services.snap-pixel.description": {
+      "state": "ai-draft",
+      "revision": "8e8bd0adfedd"
+    },
+    "services.x-pixel.description": {
+      "state": "ai-draft",
+      "revision": "0c7127b2ce4b"
+    },
+    "services.reddit-pixel.description": {
+      "state": "ai-draft",
+      "revision": "32eb0a8f90bc"
+    },
+    "services.criteo.description": {
+      "state": "ai-draft",
+      "revision": "94638bc6bf79"
+    },
+    "services.taboola.description": {
+      "state": "ai-draft",
+      "revision": "94638bc6bf79"
+    },
+    "services.outbrain.description": {
+      "state": "ai-draft",
+      "revision": "94638bc6bf79"
     }
   }
 }

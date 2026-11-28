@@ -1,0 +1,23 @@
+{
+  "key": "criteo",
+  "name": "Criteo OneTag",
+  "service": "criteo",
+  "source": "https://help.criteo.com/kb/guide/en/capture-online-store-intent-with-criteo-onetag-qRtjqWgKzF/Steps/775618",
+  "note": "Loads the OneTag and sets the account. Page events such as viewHome, viewItem and trackTransaction stay in the site: push them to window.criteo_q.",
+  "parameters": [
+    {
+      "key": "partnerId",
+      "label": "Partner ID",
+      "pattern": "^[0-9]{3,8}$",
+      "example": "12345"
+    }
+  ],
+  "scripts": [
+    {
+      "src": "https://dynamic.criteo.com/js/ld/ld.js?a={{partnerId}}"
+    },
+    {
+      "inline": "window.criteo_q=window.criteo_q||[];window.criteo_q.push({event:\"setAccount\",account:{{partnerId}}});"
+    }
+  ]
+}

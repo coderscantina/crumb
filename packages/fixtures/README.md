@@ -19,13 +19,13 @@ Run from this directory after `bun install`. The site check needs Chromium once:
 
 | Path | Holds | Schema entry |
 | --- | --- | --- |
-| `configs/` | `opt-in-eu`, `opt-out-us-ca`, `tcf` | `Config` |
+| `configs/` | `opt-in-eu`, `opt-out-us-ca`, `tcf`, `managed-scripts` | `Config` |
 | `locales/<config>/<locale>.json` | Texts per config and locale. Fixture text, not legal copy | `LocaleFile` |
 | `beacons/` | One beacon per config, including a GPC reject and a TCF accept | `Beacon` |
 | `tcf/` | `vendor-list.json`: GVL 172 from iabtcf-es, trimmed to six vendors. `purposes-de.json`: German purpose texts in the GVL translation format, taken from the TCF 2.0 translation iabtcf-es ships, so they predate TCF 2.2's wording and lack purpose 11. `vectors.json`: TC strings from iabtcf-es's tests | |
 | `scan-jobs/<host>.json` | One job per deployment | `ScanJob` |
 | `expected/<host>.json` | What a scan of that job must find | `ScanResult` |
-| `invalid/<Name>/` | Documents the schema must reject: a raw IP in a beacon, a cookie value in a result, CSS in a token | `<Name>` |
+| `invalid/<Name>/` | Documents the schema must reject: a raw IP in a beacon, a cookie value in a result, CSS in a token, a managed script with both `src` and `inline` | `<Name>` |
 | `sites/<site>/` | The fake sites. `_headers.json` sets response headers per path | |
 | `vendors/<host>/` | Fake third parties: `tags` (GA4), `video` (YouTube), `pixel` (Meta), `ads` (Ad Manager), `widget` (an unlisted chat widget) | |
 
@@ -40,8 +40,9 @@ A deployment is a site under a host with one config. URLs in fixtures carry no p
 | `shop.localhost` | shop | `opt-in-eu` | GA4 in markup, the Meta pixel injected 500 ms after load without markup |
 | `blog.localhost` | blog | `opt-out-us-ca` | GA4, a YouTube iframe, an ads tag the config doesn't list, an unlisted chat widget injected after load |
 | `blog-tcf.localhost` | blog | `tcf` | The same page, with the ads tag as a TCF vendor |
+| `managed.localhost` | managed | `managed-scripts` | Pages with nothing but the crumb snippet: GA4 and the Meta pixel are managed scripts of the config. `/privacy` embeds the cookie information |
 
-Both sites set a necessary `sid` cookie from the server. The chat widget is on no config, so it fires before consent on the blog: the violation milestone 06 must flag. With no geo signal the runtime falls back to opt-in, so every expected result is an opt-in result.
+All sites set a necessary `sid` cookie from the server. The managed site also writes the storage keys `cart` and `theme` its necessary service lists. The chat widget is on no config, so it fires before consent on the blog: the violation milestone 06 must flag. With no geo signal the runtime falls back to opt-in, so every expected result is an opt-in result.
 
 `crumb.localhost` plays the crumb install: `p_<project>.js` redirects to `p_<project>.v<version>.js`, locale files are under `/l/<project>.v<version>/`, and `POST /api/consent` validates and records beacons.
 
@@ -56,7 +57,7 @@ await page.goto(server.url("http://shop.localhost/"));
 server.beacons; // what the runtime sent
 ```
 
-Without `publish`, the server inlines `src/runtime-stub.js`: a stand-in for the runtime that blocks by markup and by host and offers `window.crumb.acceptAll()`. It exists so the expected results can be checked before milestone 03; the runtime replaces it by passing `publish`.
+Without `publish`, the server inlines `src/runtime-stub.js`: a stand-in for the runtime that blocks by markup and by host, adds managed scripts once their service is accepted and offers `window.crumb.acceptAll()`. It exists so the expected results can be checked before milestone 03; the runtime replaces it by passing `publish`.
 
 `referenceScan` runs a job the way the [scanner protocol](../../docs/contracts/scanner-protocol.md) describes. It is the check for these fixtures, not the scanner.
 

@@ -1,0 +1,22 @@
+{
+  "key": "fathom",
+  "name": "Fathom Analytics",
+  "service": "fathom",
+  "source": "https://usefathom.com/docs/script/embed",
+  "parameters": [
+    {
+      "key": "siteId",
+      "label": "Site ID",
+      "pattern": "^[A-Z]{6,12}$",
+      "example": "ABCDEFG"
+    }
+  ],
+  "scripts": [
+    {
+      "src": "https://cdn.usefathom.com/script.js",
+      "attributes": {
+        "data-site": "{{siteId}}"
+      }
+    }
+  ]
+}

@@ -28,7 +28,8 @@
     "sections": {
       "account": "Account",
       "team": "Team",
-      "installation": "Installation"
+      "installation": "Installation",
+      "manage": "Manage"
     },
     "data": "Your data",
     "notifications": "Notifications",
@@ -52,7 +53,8 @@
     "language": "Language",
     "menu": "Menu",
     "mobileNavigation": "Quick navigation",
-    "teamSwitchError": "Could not switch teams: {error}"
+    "teamSwitchError": "Could not switch teams: {error}",
+    "team": "Team"
   },
   "colorMode": {
     "label": "Theme",
@@ -192,15 +194,35 @@
       "optIn": "Opt-in",
       "reject": "Rejected all",
       "none": "No project has choices in this period."
+    },
+    "title": "Hello, {name}.",
+    "subtitle": "This page is yours to replace. Here is where to start.",
+    "empty": "Nothing here yet. Run `php artisan make:feature` to add your first feature.",
+    "connection": "Realtime connection: {state}",
+    "steps": {
+      "feature": {
+        "title": "Add a feature",
+        "body": "php artisan make:feature Post scaffolds the folder, a list query and a page that renders real rows.",
+        "action": "Copy command",
+        "copied": "Copied"
+      },
+      "docs": {
+        "title": "Read the contract",
+        "body": "docs/architecture explains the reactive data layer, docs/app-shell explains this shell."
+      },
+      "palette": {
+        "title": "Go anywhere",
+        "body": "The command palette reaches every page you may open, and the theme switch."
+      }
     }
   },
   "stats": {
     "period": {
-      "label": "Period",
       "7": "7 days",
       "30": "30 days",
       "90": "90 days",
-      "365": "12 months"
+      "365": "12 months",
+      "label": "Period"
     },
     "before": {
       "7": "against the 7 days before",
@@ -637,6 +659,17 @@
       "revoke": {
         "error": "Could not revoke the worker: {error}",
         "success": "Worker revoked."
+      }
+    },
+    "managedScripts": {
+      "create": {
+        "error": "That did not work: {error}"
+      },
+      "update": {
+        "error": "That did not work: {error}"
+      },
+      "delete": {
+        "error": "That did not work: {error}"
       }
     }
   },
@@ -1257,7 +1290,16 @@
         "placeholder": "Blocked content",
         "placeholderLoad": "Load content button",
         "privacyPolicy": "Privacy policy link",
-        "imprint": "Imprint link"
+        "imprint": "Imprint link",
+        "cookieName": "Cookie information: name column",
+        "cookieType": "Cookie information: type column",
+        "cookieRetention": "Cookie information: retention column",
+        "cookieSession": "Cookie information: session",
+        "cookiePersistent": "Cookie information: until deleted",
+        "cookieProvider": "Cookie information: provider",
+        "consentId": "Cookie information: consent ID",
+        "consentDate": "Cookie information: date of the choice",
+        "consentNone": "Cookie information: no choice yet"
       }
     },
     "theme": {
@@ -1381,6 +1423,7 @@
     "sections": {
       "overview": "Overview",
       "services": "Services",
+      "scripts": "Scripts",
       "texts": "Texts",
       "theme": "Theme",
       "policy": "Policy",
@@ -1404,7 +1447,40 @@
       "title": "The project could not be loaded",
       "description": "The server did not answer. Your changes elsewhere are not affected."
     },
-    "listError": "The projects could not be loaded."
+    "listError": "The projects could not be loaded.",
+    "tabs": {
+      "overview": "Overview",
+      "services": "Services",
+      "texts": "Texts",
+      "theme": "Theme",
+      "policy": "Policy",
+      "settings": "Settings",
+      "consent": "Consent",
+      "tcf": "TCF",
+      "scans": "Scans",
+      "scripts": "Scripts"
+    },
+    "cookieEmbed": {
+      "title": "Cookie information for the privacy policy",
+      "hint": "Put this element into the privacy policy page. The banner fills it with the categories, services and cookies in the visitor's language, the visitor's consent ID and a button for the settings. Its code loads only on pages that contain the element."
+    },
+    "scripts": {
+      "intro": "Tags crumb loads on the site itself, once the visitor accepts the category of their service. The site then needs nothing but the crumb snippet.",
+      "add": "Add script",
+      "createTitle": "Add a managed script",
+      "editTitle": "Edit script",
+      "createDescription": "Pick a template and fill in the IDs from the vendor account.",
+      "template": "Template",
+      "pickTemplate": "Pick a service",
+      "example": "For example {example}",
+      "noParameters": "This template has nothing to fill in.",
+      "runsWith": "Runs with the service {service}, in {category} unless the project puts it elsewhere.",
+      "loadsWith": "Loads with {service} · {category}",
+      "source": "Vendor documentation",
+      "none": "No managed scripts yet.",
+      "deleteTitle": "Remove script",
+      "deleteConfirm": "Remove {script}? crumb stops loading it on the next publish. Its service stays."
+    }
   },
   "translations": {
     "title": "Translations",
@@ -1490,6 +1566,15 @@
     "modes": {
       "opt-in": "Opt-in",
       "opt-out": "Opt-out"
+    },
+    "stats": {
+      "title": "Choices",
+      "days": "{days} days",
+      "total": "choices since {since}",
+      "totalLoading": "choices",
+      "rate": "{rate}% accepted",
+      "counts": "{accepted} accepted · {rejected} rejected",
+      "none": "No choices in this period"
     }
   },
   "scans": {

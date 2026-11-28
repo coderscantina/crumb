@@ -66,6 +66,7 @@ final class S3PublishTest extends TestCase
         $javascript = 'text/javascript; charset=utf-8';
         $json = 'application/json; charset=utf-8';
         $expected = [
+            'crumb/crumb-cookies.0123456789.js' => [$javascript, $immutable],
             'crumb/crumb-ui.0123456789.js' => [$javascript, $immutable],
             "crumb/l/{$key}.v1/de.json" => [$json, $immutable],
             "crumb/l/{$key}.v1/en.json" => [$json, $immutable],

@@ -1,0 +1,13 @@
+{
+  "key": "cloudflare-turnstile",
+  "name": "Cloudflare Turnstile",
+  "service": "cloudflare-turnstile",
+  "source": "https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/",
+  "note": "Implicit rendering: the script renders every .cf-turnstile element in the page, which carries the site key.",
+  "parameters": [],
+  "scripts": [
+    {
+      "src": "https://challenges.cloudflare.com/turnstile/v0/api.js"
+    }
+  ]
+}

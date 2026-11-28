@@ -1,0 +1,19 @@
+{
+  "key": "taboola",
+  "name": "Taboola Pixel",
+  "service": "taboola",
+  "source": "https://developers.taboola.com/pixel/docs/add-the-base-pixel-manually",
+  "parameters": [
+    {
+      "key": "accountId",
+      "label": "Account ID",
+      "pattern": "^[0-9]{5,10}$",
+      "example": "1234567"
+    }
+  ],
+  "scripts": [
+    {
+      "inline": "window._tfa=window._tfa||[];window._tfa.push({notify:'event',name:'page_view',id:{{accountId}}});!function(t,f,a,x){if(!document.getElementById(x)){t.async=1;t.src=a;t.id=x;f.parentNode.insertBefore(t,f);}}(document.createElement('script'),document.getElementsByTagName('script')[0],'https://cdn.taboola.com/libtrc/unip/{{accountId}}/tfa.js','tb_tfa_script');"
+    }
+  ]
+}

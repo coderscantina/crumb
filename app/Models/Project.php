@@ -152,6 +152,14 @@ class Project extends Model
     }
 
     /**
+     * @return HasMany<ManagedScript, $this>
+     */
+    public function managedScripts(): HasMany
+    {
+        return $this->hasMany(ManagedScript::class)->orderBy('id');
+    }
+
+    /**
      * @return HasMany<Publication, $this>
      */
     public function publications(): HasMany

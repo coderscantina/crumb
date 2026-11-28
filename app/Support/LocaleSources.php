@@ -26,10 +26,15 @@ use RuntimeException;
 #[Singleton]
 final class LocaleSources
 {
-    /** The banner texts every locale file carries, in LocaleFile order. */
+    /**
+     * The banner texts every locale file carries, in LocaleFile order. The
+     * last nine label the cookie information a privacy policy page embeds.
+     */
     public const array BANNER_KEYS = [
         'title', 'description', 'acceptAll', 'rejectAll', 'settings', 'save', 'close',
         'placeholder', 'placeholderLoad', 'privacyPolicy', 'imprint',
+        'cookieName', 'cookieType', 'cookieRetention', 'cookieSession', 'cookiePersistent', 'cookieProvider',
+        'consentId', 'consentDate', 'consentNone',
     ];
 
     /** @var array<string, Source>|null */

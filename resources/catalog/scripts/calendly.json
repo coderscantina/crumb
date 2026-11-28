@@ -1,0 +1,13 @@
+{
+  "key": "calendly",
+  "name": "Calendly",
+  "service": "calendly",
+  "source": "https://calendly.com/help/advanced-calendly-embed-for-developers",
+  "note": "Loads the widget script for inline embeds (.calendly-inline-widget or Calendly.initInlineWidget).",
+  "parameters": [],
+  "scripts": [
+    {
+      "src": "https://assets.calendly.com/assets/external/widget.js"
+    }
+  ]
+}
