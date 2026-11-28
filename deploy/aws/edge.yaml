@@ -121,7 +121,7 @@ Resources:
           // Never the viewer's own value: it ends up in a script.
           delete headers["x-crumb-region"];
           if (/^[A-Z]{2}$/.test(country)) {
-            headers["x-crumb-region"] = { value: country === "US" && /^[A-Z0-9]{1,3}$/.test(state) ? "US-" + state : country };
+            headers["x-crumb-region"] = { value: country === "US" && /^[A-Z]{2}$/.test(state) ? "US-" + state : country };
           }
           return event.request;
         }
@@ -174,7 +174,8 @@ Resources:
 
           const s3 = new S3Client({});
           const pointer = /^\/p_[a-z0-9]+\.js$/;
-          const region = /^[A-Z]{2}(-[A-Z0-9]{1,3})?$/;
+          // The shapes a consent beacon accepts (App\Actions\Consent\RecordConsent::isBeacon).
+          const region = /^([A-Z]{2}|US-[A-Z]{2})$/;
           const missing = { statusCode: 404, headers: { "cache-control": "public, max-age=60" }, body: "" };
 
           exports.handler = async (event) => {
