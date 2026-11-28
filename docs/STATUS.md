@@ -18,7 +18,6 @@ None.
 ## Waiting on Mike
 
 - Merging `integration` into `main` and pushing. Recommended: yes.
-- Rating the banner variants on the [variants page](https://claude.ai/artifact/8NfLASyBFniH5M5vdHZfAd); the first release waits for it.
 - Filling the 19 `[MIKE: ...]` blanks in `resources/legal/dpa/2026-11-draft.md` and approving it before the first hosted invite.
 - Decisions raised by the release wave, in the [milestone index](milestones/README.md#open-decisions).
 - The AWS apply of milestone 09, step by step with the barkeep skill, Mike's yes before every IAM step and every change to a shared resource ([evidence/m09-hosted-deploy.md](../evidence/m09-hosted-deploy.md)).
@@ -26,6 +25,6 @@ None.
 
 ## Next
 
-1. After the merge: the release, `bin/release` and the draft GitHub release with the shared-host zip, once the banner look is rated.
+1. Merge `rw-look-presets` (Ink default plus Outline and Accent presets) when it reports back. Then, after the merge into `main`: the release, `bin/release` and the draft GitHub release with the shared-host zip.
 2. The AWS apply, in its own session.
 3. Follow-ups in the milestone index's known gaps.
