@@ -47,7 +47,12 @@ describe('useNavigation', () => {
     expect(labels).toEqual([null, 'nav.sections.manage'])
 
     const first = result.sections.value[0]
-    expect(first?.items.map((item) => item.routeName)).toEqual(['dashboard', 'projects', 'clients'])
+    expect(first?.items.map((item) => item.routeName)).toEqual([
+      'dashboard',
+      'projects',
+      'clients',
+      'consent',
+    ])
 
     unmount()
   })
