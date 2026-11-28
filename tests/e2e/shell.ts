@@ -172,19 +172,22 @@ try {
   check(true, 'links from before the move (?tab=, /account, /users) still land')
 
   // The projects list: search, sort and the segments live in the URL.
+  // The project's own link is the one in a row's first cell; a row may link
+  // to its scans and its texts too, once those answers have arrived.
+  const projectNames = () => page.locator('tbody tr td:first-child a').allTextContents()
   await page.goto(`${app}/projects`)
   await page.getByRole('link', { name: 'Filialfinder' }).waitFor()
   await page.getByPlaceholder('Search projects, domains and clients…').fill('sonnleitner')
   await page.waitForURL(/\/projects\?q=sonnleitner$/)
   await page.getByRole('link', { name: 'Buchungsportal' }).waitFor({ state: 'detached' })
-  const found = await page.locator('tbody').getByRole('link').allTextContents()
+  const found = await projectNames()
   check(
     found.join() === 'Filialfinder,Onlineshop',
     `searching the list finds projects by their client, and the URL holds the term (${found.join()})`
   )
   await page.goto(`${app}/projects?sort=-name&status=draft`)
   await page.getByRole('link', { name: 'Onlineshop' }).waitFor()
-  const sorted = await page.locator('tbody').getByRole('link').allTextContents()
+  const sorted = await projectNames()
   check(
     sorted.length === 6 &&
       sorted[0] === 'Onlineshop' &&
