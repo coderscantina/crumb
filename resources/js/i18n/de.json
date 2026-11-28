@@ -1494,5 +1494,16 @@
     "revokeTitle": "Worker widerrufen?",
     "revokeConfirm": "{name} holt ab sofort keine Scans mehr. Ein Scan, den er gerade ausführt, wird neu vergeben, sobald seine Reservierung abläuft.",
     "revokeNamed": "{name} widerrufen"
+  },
+  "upgrade": {
+    "title": "crumb aktualisieren",
+    "description": "Version {to} ist hochgeladen. Die Datenbank ist noch auf {from}.",
+    "explain": "Das Update nimmt die Änderungen an der Datenbank vor, die die neue Version braucht. Sichere die Datenbank vorher: Ein Update lässt sich nicht rückgängig machen, nur aus der Sicherung wiederherstellen.",
+    "run": "Datenbank aktualisieren",
+    "confirmTitle": "Datenbank jetzt aktualisieren?",
+    "confirmMessage": "crumb führt die Änderungen für {to} aus. Bis es fertig ist, warten alle auf dieser Seite; meist dauert es wenige Sekunden.",
+    "done": "crumb ist auf {to} aktualisiert.",
+    "ownerOnly": "Eine Inhaberin oder ein Inhaber muss das Update ausführen. Bitte eine von ihnen, sich anzumelden.",
+    "nothing": "Die Datenbank ist aktuell."
   }
 }

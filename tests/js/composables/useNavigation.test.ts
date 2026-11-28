@@ -26,6 +26,7 @@ const root: App.Data.MeData = {
   teams: [{ id: 'team', name: 'Team' }],
   client: null,
   dpaRequired: false,
+  upgrade: null,
 }
 
 const signIn = (me: App.Data.MeData | null) => {

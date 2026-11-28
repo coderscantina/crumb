@@ -78,6 +78,13 @@ const routes: RouteRecordRaw[] = [
     meta: { layout: 'unauthenticated' },
   },
   {
+    // New code on a zip install: an owner runs the migrations (decision 0014).
+    path: '/upgrade',
+    name: 'upgrade',
+    component: () => import('~/pages/install/Upgrade.vue'),
+    meta: { layout: 'unauthenticated' },
+  },
+  {
     path: '/access-denied',
     name: 'access-denied',
     component: () => import('~/pages/AccessDenied.vue'),
@@ -239,6 +246,11 @@ router.beforeEach(async (to) => {
   // Hosted crumb: nothing of the team opens before its DPA is accepted.
   if (auth.me.value?.dpaRequired && !to.meta.public && routeName !== 'dpa') {
     return { name: 'dpa' }
+  }
+
+  // The database waits for the new code's migrations: nothing else opens.
+  if (auth.me.value?.upgrade && !to.meta.public && routeName !== 'upgrade') {
+    return { name: 'upgrade' }
   }
 
   if (routeName === 'access-denied' || !routeName || !getRouteAccessRequirement(routeName)) {

@@ -239,6 +239,7 @@ declare namespace App {
       teams: App.Data.TeamData[],
       client: App.Data.ClientRefData | null,
       dpaRequired: boolean,
+      upgrade: App.Data.UpgradeData | null,
     };
     export type NotificationChannelData = {
       key: string,
@@ -649,6 +650,11 @@ declare namespace App {
       vendors: number[],
       publisherCountryCode: string | null,
       services: App.Data.TcfServiceVendorArgs[],
+    };
+    export type UpgradeData = {
+      from: string,
+      to: string,
+      canRun: boolean,
     };
     export type UserData = {
       id: string,

@@ -33,6 +33,8 @@ class MeData extends Data
         public ?ClientRefData $client = null,
         // Hosted crumb: the team must accept the current DPA before the app opens.
         public bool $dpaRequired = false,
+        // A zip install with new code and old migrations (decision 0014).
+        public ?UpgradeData $upgrade = null,
     ) {}
 
     public static function fromUser(User $user): self
@@ -51,6 +53,7 @@ class MeData extends Data
             // A client's person: which client, with which rights (decision 0003).
             client: ($client = Client::query()->find($user->clientIdIn($current))) instanceof Client ? ClientRefData::fromModel($client) : null,
             dpaRequired: Hosted::dpaRequired($current),
+            upgrade: UpgradeData::pendingFor($user),
         );
     }
 }

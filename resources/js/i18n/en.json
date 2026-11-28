@@ -1494,5 +1494,16 @@
     "revokeTitle": "Revoke the worker?",
     "revokeConfirm": "{name} stops pulling scans at once. A scan it is running now is handed out again once its claim times out.",
     "revokeNamed": "Revoke {name}"
+  },
+  "upgrade": {
+    "title": "Update crumb",
+    "description": "Version {to} is uploaded. The database is still on {from}.",
+    "explain": "The update makes the database changes the new version needs. Back up the database first: an update cannot be undone, only restored from the backup.",
+    "run": "Update the database",
+    "confirmTitle": "Update the database now?",
+    "confirmMessage": "crumb runs the changes for {to}. Everyone waits on this page until it is done, which usually takes a few seconds.",
+    "done": "crumb is updated to {to}.",
+    "ownerOnly": "An owner has to run the update. Ask one of them to sign in.",
+    "nothing": "The database is up to date."
   }
 }
