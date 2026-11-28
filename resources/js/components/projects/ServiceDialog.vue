@@ -8,22 +8,31 @@ import { Checkbox } from '~/components/ui/checkbox'
 import { Dialog, DialogContent, DialogHeaderCombined } from '~/components/ui/dialog'
 import { SelectField } from '~/components/ui/form'
 import { Input } from '~/components/ui/input'
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from '~/components/ui/input-group'
 import { Label } from '~/components/ui/label'
 import { Textarea } from '~/components/ui/textarea'
 import { lines } from '~/lib/lines'
-import { useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
+import { useReactiveMutation } from '~/lib/reactive'
 import { useI18n } from '~/plugins/i18n'
 
 /**
- * Adds a service, from the catalogue or by hand, or edits one. The key is
- * what `data-crumb` names in the site markup, so it is set once. `draft`
- * prefills a new service, as a scan finding does.
+ * Describes a service by hand, or edits one. Services from the catalogue
+ * are added through AddServiceDialog. The key is what `data-crumb` names in
+ * the site markup, so it is set once. `draft` prefills a new service, as a
+ * scan finding does.
  */
 const props = defineProps<{
   projectId: string
   categories: App.Data.CategoryData[]
   service: App.Data.ServiceData | null
   draft?: App.Data.CatalogEntryData | null
+  /** Set when the draft is a catalogue entry: the service keeps its shipped descriptions. */
+  draftCatalogKey?: string | null
 }>()
 const open = defineModel<boolean>('open', { default: false })
 
@@ -39,8 +48,7 @@ const SIGNALS = [
   'security_storage',
 ] as const
 
-const catalog = useReactiveQuery('services.catalog', undefined, { enabled: open })
-const picked = ref<string>('')
+const conflict = ref(false)
 
 const form = reactive({
   key: '',
@@ -60,14 +68,11 @@ const form = reactive({
 const categoryFor = (key: string) =>
   props.categories.find((category) => category.key === key)?.id ?? ''
 
-const fill = (
-  service: App.Data.ServiceData | App.Data.CatalogEntryData | null,
-  catalogKey: string | null = null
-) => {
+const fill = (service: App.Data.ServiceData | App.Data.CatalogEntryData | null) => {
   const entry = service && 'category' in service ? service : null
   const row = service && 'categoryId' in service ? service : null
   form.key = row?.key ?? entry?.key ?? ''
-  form.catalogKey = row?.catalogKey ?? catalogKey
+  form.catalogKey = row?.catalogKey ?? (entry ? (props.draftCatalogKey ?? null) : null)
   form.categoryId =
     row?.categoryId ?? (entry ? categoryFor(entry.category) : categoryFor('functional'))
   form.name = service?.name ?? ''
@@ -83,13 +88,10 @@ const fill = (
 
 watch(open, (value) => {
   if (!value) return
-  picked.value = ''
+  conflict.value = false
+  create.reset()
+  update.reset()
   fill(props.service ?? props.draft ?? null)
-})
-
-watch(picked, (key) => {
-  const entry = catalog.data.value?.find((candidate) => candidate.key === key)
-  if (entry) fill(entry, entry.key)
 })
 
 const close = () => {
@@ -99,7 +101,11 @@ const close = () => {
 const create = useReactiveMutation('services.create', { onSuccess: close })
 const update = useReactiveMutation('services.update', {
   onSuccess: close,
-  onConflict: (error: ConflictError<App.Data.ServiceData>) => fill(error.current),
+  // Someone else saved first: show what is stored now, and let the person decide again.
+  onConflict: (error: ConflictError<App.Data.ServiceData>) => {
+    fill(error.current)
+    conflict.value = true
+  },
 })
 
 const errors = computed(() => {
@@ -143,27 +149,20 @@ const save = () => {
   <Dialog v-model:open="open">
     <DialogContent class="max-h-[90vh] max-w-2xl overflow-y-auto">
       <DialogHeaderCombined
-        :title="service ? t('projects.services.editTitle') : t('projects.services.createTitle')"
-        :description="service ? undefined : t('projects.services.createDescription')"
+        :title="service ? t('projects.services.editTitle') : t('projects.services.customTitle')"
+        :description="service ? undefined : t('projects.services.customDescription')"
       />
       <form
         class="grid gap-4"
         @submit.prevent="save"
       >
-        <SelectField
-          v-if="!service"
-          id="service-catalog"
-          v-model="picked"
-          name="catalog"
-          :label="t('projects.services.catalog')"
-          :placeholder="t('projects.services.custom')"
-          :options="
-            (catalog.data.value ?? []).map((entry) => ({
-              value: entry.key,
-              label: `${entry.name} · ${entry.vendor}`,
-            }))
-          "
-        />
+        <p
+          v-if="conflict"
+          class="rounded-control border border-warning/30 bg-warning/8 px-3 py-2.5 text-sm text-primary"
+          role="alert"
+        >
+          {{ t('projects.conflict.reloaded') }}
+        </p>
 
         <div class="grid gap-4 sm:grid-cols-2">
           <FormField
@@ -267,23 +266,23 @@ const save = () => {
               :aria-label="t('projects.services.cookieName')"
               placeholder="_ga"
             />
-            <div class="relative">
-              <Input
+            <InputGroup>
+              <InputGroupInput
                 :model-value="cookie.retentionDays ?? ''"
                 type="number"
                 min="0"
-                class="pr-11 tabular-nums"
+                class="tabular-nums"
                 :aria-label="t('projects.services.retention')"
                 :placeholder="t('projects.services.session')"
                 @update:model-value="
-                  (value) => (cookie.retentionDays = value === '' ? null : Number(value))
+                  (value: string | number) =>
+                    (cookie.retentionDays = value === '' ? null : Number(value))
                 "
               />
-              <span
-                class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted"
-                >{{ t('projects.services.days') }}</span
-              >
-            </div>
+              <InputGroupAddon align="inline-end">
+                <InputGroupText>{{ t('projects.services.days') }}</InputGroupText>
+              </InputGroupAddon>
+            </InputGroup>
             <Button
               type="button"
               variant="ghost"

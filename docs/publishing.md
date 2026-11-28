@@ -23,6 +23,10 @@ The version `N` rises on every publish. A version whose project file already exi
 
 For a client with the `approve` right, an agency publish compiles the project into a pending row and writes nothing; one of the client's people approves it (the files are then written as compiled at request time) or declines it. A newer request supersedes a pending one.
 
+## What a publish changes
+
+Before anything is written, the admin shows what the publish changes for visitors. `projects.preview` compiles the project the way a publish does and compares it with the live publication (`App\Actions\Publishing\DescribeChanges`): services added, removed, moved or changed, tags crumb starts or stops loading, categories, texts per language as a count, languages, the two links, layout and look, the policy, and TCF. Each change says whether it asks visitors again, by the same rule as the scope version. `unchanged` is true when the project compiles to exactly what is live, or to what already waits for the client, so the admin offers no publish then. A request waiting for the client is described against the live version in the same way (`pendingChanges`), which is what the client's person reads before approving.
+
 ## Configuration
 
 | Variable | Default | Is |
@@ -71,4 +75,6 @@ The first is simpler and keeps the cache key free of `Origin`; hosted crumb does
 - `tests/Feature/Publishing/PublishTest.php` validates every written config and locale file against `docs/contracts/schema.v1.json` (opis/json-schema) and pins the version rules and the approval flow. It runs in `bin/gate`.
 - `tests/Feature/Publishing/S3PublishTest.php` publishes through the real S3 driver and AWS SDK against an in-process stand-in for S3 and checks every PUT's `Content-Type`, `Cache-Control` and ACL.
 - `bun tests/e2e/managed.ts` (after `bun run build`) adds a managed Google Analytics 4 script in the admin, publishes, and checks on the fixture site `managed` that the tag loads only after consent and that the privacy policy page renders the cookie information. `--screenshots` writes the two admin sections to `evidence/ux/admin/`.
+- `tests/Feature/Publishing/PublishChangesTest.php` pins the change list, `unchanged` and the description of a waiting request.
+- `bun tests/e2e/project.ts` (after `bun run build`) reviews and publishes in the admin, as the agency and as a client's person, and checks the change list in words.
 - `bun tests/e2e/publish.ts` (after `bun run build`) creates and publishes a project in the admin, serves the files the way `.htaccess` does next to the fixture shop, and checks blocking, unblocking and re-asking in Chromium. `--screenshots` also writes the admin screenshots to `evidence/m04/`.

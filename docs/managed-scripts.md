@@ -4,7 +4,7 @@ A managed script is a tag crumb hosts for a project. The agency picks a template
 
 ## How it runs
 
-- In the admin, the Scripts tab of a project lists its managed scripts. Adding one adds the template's catalogue service to the project when it is not there yet, with its hosts, cookies and Consent Mode signals, in the catalogue's category. The service is edited like any other, so the agency can move it to another category.
+- In the admin, a managed script is added from the catalogue dialog that the Services and the Scripts section of a project share: pick the service, leave "Let crumb load the tag" on and fill the ID, which is checked against the template's pattern while it is typed. Adding one adds the template's catalogue service to the project when it is not there yet, with its hosts, cookies and Consent Mode signals, in the catalogue's category or the one picked in the dialog. The Services section shows for every service whether crumb loads its tag or the site marks it with `data-crumb`; the Scripts section lists the managed tags alone. The service is edited like any other, so the agency can move it to another category.
 - Publishing renders every managed script from its template and parameters into the config. A script whose template is gone, or whose stored parameters no longer fit it, is left out.
 - The runtime adds a script to the page when its service is allowed and never before ([runtime](../packages/runtime/README.md#behaviour)). Google tags run in basic Consent Mode: crumb pushes the denied default when the page starts and the update before it adds the tag.
 - Deleting a managed script keeps its service. Deleting the service deletes its managed scripts.

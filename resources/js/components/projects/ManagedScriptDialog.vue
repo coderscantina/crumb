@@ -1,20 +1,17 @@
 <script setup lang="ts">
 import { type ConflictError, ValidationError } from '@kit/reactive-vue'
 
-import FormField from '~/components/FormField.vue'
+import ScriptParameters from '~/components/projects/ScriptParameters.vue'
 import { Button } from '~/components/ui/button'
 import { Dialog, DialogContent, DialogHeaderCombined } from '~/components/ui/dialog'
-import { SelectField } from '~/components/ui/form'
 import { useReactiveMutation } from '~/lib/reactive'
 import { useI18n } from '~/plugins/i18n'
 
 /**
- * Adds a managed script from a template, or changes the parameters of one.
- * The template decides which values there are to fill; the server checks
- * each against the template's pattern.
+ * Changes the values of a managed script, such as its measurement ID. Adding
+ * one goes through AddServiceDialog, which brings the service along.
  */
 const props = defineProps<{
-  projectId: string
   templates: App.Data.ScriptTemplateData[]
   script: App.Data.ManagedScriptData | null
 }>()
@@ -22,12 +19,13 @@ const open = defineModel<boolean>('open', { default: false })
 
 const { t } = useI18n()
 
-const picked = ref('')
 const values = ref<Record<string, string>>({})
 const version = ref(1)
+const conflict = ref(false)
+const parameters = ref<InstanceType<typeof ScriptParameters> | null>(null)
 
 const template = computed(() =>
-  props.templates.find((candidate) => candidate.key === (props.script?.template ?? picked.value))
+  props.templates.find((candidate) => candidate.key === props.script?.template)
 )
 
 const fill = (row: App.Data.ManagedScriptData | null) => {
@@ -37,114 +35,69 @@ const fill = (row: App.Data.ManagedScriptData | null) => {
 
 watch(open, (value) => {
   if (!value) return
-  picked.value = ''
+  conflict.value = false
+  update.reset()
   fill(props.script)
 })
 
-watch(template, (next) => {
-  if (props.script || !next) return
-  values.value = Object.fromEntries(
-    next.parameters.map((parameter) => [parameter.key, parameter.default ?? ''])
-  )
-})
-
-const close = () => {
-  open.value = false
-}
-
-const create = useReactiveMutation('managedScripts.create', { onSuccess: close })
 const update = useReactiveMutation('managedScripts.update', {
-  onSuccess: close,
-  onConflict: (error: ConflictError<App.Data.ManagedScriptData>) => fill(error.current),
+  onSuccess: () => {
+    open.value = false
+  },
+  // Someone else saved first: show what is stored now, and let the person decide again.
+  onConflict: (error: ConflictError<App.Data.ManagedScriptData>) => {
+    fill(error.current)
+    conflict.value = true
+  },
 })
 
-const fieldError = (field: string): string | undefined => {
-  const error = create.error.value ?? update.error.value
-  return error instanceof ValidationError ? error.first(field) : undefined
-}
+const fieldError = (key: string): string | undefined =>
+  update.error.value instanceof ValidationError
+    ? update.error.value.first(`parameters.${key}`)
+    : undefined
 
 const save = () => {
-  if (props.script) {
-    update.mutate({ id: props.script.id, version: version.value, parameters: values.value })
-  } else {
-    create.mutate({ projectId: props.projectId, template: picked.value, parameters: values.value })
-  }
+  if (!props.script || !parameters.value?.validate()) return
+  update.mutate({ id: props.script.id, version: version.value, parameters: values.value })
 }
 </script>
 
 <template>
   <Dialog v-model:open="open">
-    <DialogContent class="max-h-[90vh] max-w-lg overflow-y-auto">
+    <DialogContent class="max-w-lg">
       <DialogHeaderCombined
-        :title="script ? t('projects.scripts.editTitle') : t('projects.scripts.createTitle')"
-        :description="script ? undefined : t('projects.scripts.createDescription')"
+        :title="template?.name ?? t('projects.scripts.editTitle')"
+        :description="t('projects.scripts.editDescription')"
       />
       <form
         class="grid gap-4"
         @submit.prevent="save"
       >
-        <SelectField
-          v-if="!script"
-          id="script-template"
-          v-model="picked"
-          name="template"
-          :label="t('projects.scripts.template')"
-          :placeholder="t('projects.scripts.pickTemplate')"
-          :error="fieldError('template')"
-          :options="templates.map((entry) => ({ value: entry.key, label: entry.name }))"
+        <p
+          v-if="conflict"
+          class="rounded-control border border-warning/30 bg-warning/8 px-3 py-2.5 text-sm text-primary"
+          role="alert"
+        >
+          {{ t('projects.conflict.reloaded') }}
+        </p>
+        <ScriptParameters
+          v-if="template"
+          ref="parameters"
+          v-model="values"
+          :template="template"
+          :errors="fieldError"
         />
-
-        <template v-if="template">
-          <p
-            v-if="script"
-            class="text-sm font-medium text-primary"
-          >
-            {{ template.name }}
-          </p>
-          <FormField
-            v-for="parameter in template.parameters"
-            :id="`script-${parameter.key}`"
-            :key="parameter.key"
-            v-model="values[parameter.key]"
-            :label="parameter.label"
-            :description="t('projects.scripts.example', { example: parameter.example })"
-            :error="fieldError(`parameters.${parameter.key}`)"
-            required
-          />
-          <p
-            v-if="template.parameters.length === 0"
-            class="text-sm text-muted"
-          >
-            {{ t('projects.scripts.noParameters') }}
-          </p>
-          <p
-            v-if="template.note"
-            class="text-sm text-muted"
-          >
-            {{ template.note }}
-          </p>
-          <p class="text-sm text-muted">
-            {{
-              t('projects.scripts.runsWith', {
-                service: template.serviceName,
-                category: t(`projects.categories.${template.category}`),
-              })
-            }}
-            <a
-              :href="template.source"
-              target="_blank"
-              rel="noreferrer"
-              class="underline underline-offset-2"
-              >{{ t('projects.scripts.source') }}</a
-            >
-          </p>
-        </template>
-
+        <p
+          v-if="template?.note"
+          class="text-sm text-pretty text-muted"
+        >
+          {{ template.note }}
+        </p>
         <div class="flex justify-end gap-2">
           <Button
             type="button"
             variant="ghost"
-            @click="close"
+            @click="open = false"
           >
             {{ t('actions.cancel') }}
           </Button>
@@ -152,9 +105,9 @@ const save = () => {
             variant="primary"
             type="submit"
             :disabled="!template"
-            :loading="create.isPending.value || update.isPending.value"
+            :loading="update.isPending.value"
           >
-            {{ script ? t('actions.save') : t('projects.scripts.add') }}
+            {{ t('actions.save') }}
           </Button>
         </div>
       </form>

@@ -1,0 +1,144 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Publishing;
+
+use App\Actions\Publishing\DescribeChanges;
+use App\Enums\ClientRights;
+use App\Models\Category;
+use App\Models\Project;
+use App\Models\Service;
+use App\Models\User;
+use App\Queries\Project\PreviewProject;
+use App\Support\CurrentTeam;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Kit\Reactive\Testing\InteractsWithReactive;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\PublishesProjects;
+use Tests\TestCase;
+
+#[CoversClass(DescribeChanges::class)]
+#[CoversClass(PreviewProject::class)]
+final class PublishChangesTest extends TestCase
+{
+    use InteractsWithReactive;
+    use PublishesProjects;
+    use RefreshDatabase;
+
+    private User $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->fakePublishing();
+        $this->admin = $this->createAndActAs(role: 'admin');
+    }
+
+    #[Test]
+    public function a_project_has_nothing_to_publish_right_after_a_publish(): void
+    {
+        $project = $this->projectFor(ClientRights::ReadOnly);
+        Service::factory()->create(['project_id' => $project->id, 'key' => 'ga4']);
+
+        $draft = $this->preview($project);
+        $this->assertSame([], $draft['changes'], 'a first publish has no version to compare with');
+        $this->assertFalse($draft['unchanged']);
+
+        $this->mutate('projects.publish', ['id' => $project->id])->assertOk();
+
+        $live = $this->preview($project);
+        $this->assertSame([], $live['changes']);
+        $this->assertTrue($live['unchanged']);
+        $this->assertNull($live['pendingChanges']);
+    }
+
+    #[Test]
+    public function the_preview_lists_what_the_next_publish_changes_for_visitors(): void
+    {
+        $project = $this->projectFor(ClientRights::ReadOnly);
+        $moved = Service::factory()->create(['project_id' => $project->id, 'key' => 'ga4', 'name' => 'Analytics tool']);
+        $changed = Service::factory()->create(['project_id' => $project->id, 'key' => 'maps', 'name' => 'Maps']);
+        $removed = Service::factory()->create(['project_id' => $project->id, 'key' => 'chat', 'name' => 'Chat']);
+        $this->mutate('projects.publish', ['id' => $project->id])->assertOk();
+
+        $moved->update(['category_id' => $project->categories()->where('key', 'marketing')->value('id')]);
+        $changed->update(['cookies' => [['name' => '_maps', 'retentionDays' => 30]]]);
+        $removed->delete();
+        Category::factory()->create(['project_id' => $project->id, 'key' => 'social', 'name' => 'Social media']);
+        $project->categories()->where('key', 'analytics')->firstOrFail()->update(['preselected' => true]);
+        $this->mutate('managedScripts.create', ['projectId' => $project->id, 'template' => 'fathom', 'parameters' => ['siteId' => 'ABCDEFG']])->assertOk();
+        $project->refresh()->update([
+            'locales' => ['de', 'en', 'fr'],
+            'imprint_url' => 'https://example.com/imprint',
+            'policy_default' => 'opt-out',
+            'policy_regions' => ['EEA' => 'opt-in', 'UK' => 'opt-in', 'CH' => 'opt-in'],
+            'reask_after_reject_days' => 90,
+            'theme' => ['layout' => 'bar', 'position' => 'bottom', 'tokens' => ['buttons' => 'outline'], 'css' => ''],
+            'texts' => ['en' => ['banner.title' => 'Cookies, briefly', 'services.maps.description' => 'Shows where we are.']],
+        ]);
+
+        $preview = $this->preview($project);
+        $changes = [];
+        foreach ($preview['changes'] as $change) {
+            $changes[$change['type'].':'.($change['key'] ?? '')] = $change;
+        }
+
+        $this->assertFalse($preview['unchanged']);
+        $this->assertTrue($preview['asksAgain']);
+        $this->assertEqualsCanonicalizing([
+            'service-moved:ga4', 'service-changed:maps', 'service-removed:chat', 'service-added:fathom', 'script-added:fathom',
+            'category-added:social', 'category-preselected:analytics', 'texts:en', 'locale-added:fr', 'links:',
+            'layout:', 'look:', 'policy-default:', 'policy-regions:', 'policy-reask:',
+        ], array_keys($changes));
+
+        $this->assertSame(['analytics', 'marketing', true], [$changes['service-moved:ga4']['from'], $changes['service-moved:ga4']['to'], $changes['service-moved:ga4']['asksAgain']]);
+        $this->assertSame('Analytics tool', $changes['service-moved:ga4']['name']);
+        $this->assertSame('Chat', $changes['service-removed:chat']['name'], 'a removed service keeps the name visitors knew');
+        $this->assertFalse($changes['service-removed:chat']['asksAgain']);
+        $this->assertTrue($changes['service-added:fathom']['asksAgain']);
+        $this->assertTrue($changes['category-added:social']['asksAgain']);
+        $this->assertSame('on', $changes['category-preselected:analytics']['to']);
+        $this->assertSame(2, $changes['texts:en']['count'], 'the title and one description, not the texts of services that came or went');
+        $this->assertSame(['box', 'bar'], [$changes['layout:']['from'], $changes['layout:']['to']]);
+        $this->assertSame(['opt-in', 'opt-out'], [$changes['policy-default:']['from'], $changes['policy-default:']['to']]);
+        $this->assertSame(3, $changes['policy-regions:']['count']);
+        $this->assertSame(['182', '90'], [$changes['policy-reask:']['from'], $changes['policy-reask:']['to']]);
+    }
+
+    #[Test]
+    public function a_request_waiting_for_the_client_is_described_against_the_live_version(): void
+    {
+        $project = $this->projectFor(ClientRights::Approve);
+        $first = $this->mutate('projects.publish', ['id' => $project->id])->assertJsonPath('result.status', 'pending')->json('result.id');
+
+        $waiting = $this->preview($project);
+        $this->assertSame([], $waiting['pendingChanges']);
+        $this->assertTrue($waiting['pendingAsksAgain'], 'a first publish asks everyone');
+        $this->assertTrue($waiting['unchanged'], 'the request already holds the project as it is');
+
+        $this->actingAs($this->clientPerson($project->client));
+        $this->mutate('projects.approve', ['id' => $first])->assertOk();
+        $this->actingAs($this->admin);
+        app(CurrentTeam::class)->forget();
+
+        $project->update(['texts' => ['de' => ['banner.title' => 'Datenschutz']]]);
+        $this->assertFalse($this->preview($project)['unchanged']);
+        $this->mutate('projects.publish', ['id' => $project->id])->assertJsonPath('result.status', 'pending');
+        Service::factory()->create(['project_id' => $project->id, 'key' => 'ga4']);
+
+        $preview = $this->preview($project);
+        $this->assertSame(['texts'], array_column($preview['pendingChanges'], 'type'));
+        $this->assertFalse($preview['pendingAsksAgain']);
+        $this->assertEqualsCanonicalizing(['texts', 'service-added'], array_column($preview['changes'], 'type'));
+        $this->assertFalse($preview['unchanged'], 'the project moved on from the request');
+    }
+
+    /** The preview as the client gets it. */
+    private function preview(Project $project): mixed
+    {
+        return $this->postJson('/rq/subscribe', ['query' => 'projects.preview', 'args' => ['projectId' => $project->id]])->assertOk()->json('result');
+    }
+}

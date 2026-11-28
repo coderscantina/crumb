@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import Icon from '~/components/Icon.vue'
+import SectionError from '~/components/projects/SectionError.vue'
 import ScanFindings from '~/components/scans/ScanFindings.vue'
 import ScanSettingsDialog from '~/components/scans/ScanSettingsDialog.vue'
+import StatPanel from '~/components/stats/StatPanel.vue'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { EmptyState } from '~/components/ui/empty-state'
@@ -27,7 +29,14 @@ const access = useProjectAccess(() => props.project)
 
 const overview = useReactiveQuery('scans.overview', () => ({ projectId: props.project.id }))
 const request = useReactiveMutation('scans.request')
-const settings = useReactiveMutation('scans.updateSettings')
+// The switch moves at once; the server's answer confirms or puts it back.
+const settings = useReactiveMutation('scans.updateSettings', {
+  optimistic: (cache, args) =>
+    cache.patch(['scans.overview', { projectId: args.projectId }], (current) => ({
+      ...current,
+      weekly: args.weekly,
+    })),
+})
 const settingsOpen = ref(false)
 
 const scans = computed(() => overview.data.value?.scans ?? [])
@@ -57,56 +66,19 @@ const setWeekly = (weekly: boolean) =>
 </script>
 
 <template>
-  <div
-    class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_auto_1fr] lg:items-start"
-  >
-    <section
-      class="grid gap-4 rounded-panel border border-panel-border bg-panel p-5 lg:col-start-2"
-    >
-      <div class="grid gap-1">
-        <p class="text-sm text-muted">{{ t('scans.latest') }}</p>
-        <Skeleton
-          v-if="overview.isPending.value"
-          class="h-7 w-48"
-        />
-        <template v-else-if="latest">
-          <p class="text-lg font-semibold text-primary">
-            {{ t(`scans.status.${latest.status}`, { pages: latest.pages }) }}
-          </p>
-          <p class="text-sm text-muted">
-            <template v-if="latest.status === 'queued'">{{
-              t(`scans.waiting.${latest.driver}`)
-            }}</template>
-            <template v-else>{{ dateTime(latest.finishedAt ?? latest.createdAt) }}</template>
-          </p>
-          <p
-            v-if="latest.status === 'failed' && latest.errors[0]"
-            class="text-sm text-destructive-foreground"
-          >
-            {{ latest.errors[0].message }}
-          </p>
-        </template>
-        <p
-          v-else
-          class="text-lg font-semibold text-primary"
-        >
-          {{ t('scans.never') }}
-        </p>
-      </div>
-      <Button
-        v-if="access.canEdit.value"
-        variant="accent"
-        class="justify-self-start"
-        :loading="request.isPending.value"
-        :disabled="busy"
-        @click="request.mutate({ projectId: project.id })"
-      >
-        <Icon name="lucide:scan-search" />
-        {{ t('scans.scanNow') }}
-      </Button>
-    </section>
+  <SectionError
+    v-if="overview.isError.value && !overview.data.value"
+    :title="t('scans.loadError')"
+    @retry="overview.refetch()"
+  />
 
-    <div class="grid content-start gap-6 lg:col-start-1 lg:row-span-3 lg:row-start-1">
+  <div
+    v-else
+    class="grid gap-3 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:items-start"
+  >
+    <div
+      class="grid min-w-0 content-start gap-3 max-lg:order-2 lg:col-start-1 lg:row-span-2 lg:row-start-1"
+    >
       <ScanFindings
         v-if="selectedId"
         :scan-id="selectedId"
@@ -118,105 +90,164 @@ const setWeekly = (weekly: boolean) =>
       />
       <EmptyState
         v-else
-        icon="lucide:cookie"
-        :title="t('scans.empty.title')"
+        icon="lucide:scan-search"
+        :title="busy ? t('scans.empty.running') : t('scans.empty.title')"
         :description="t('scans.empty.description')"
       />
     </div>
 
-    <section
-      class="grid gap-4 rounded-panel border border-panel-border bg-panel p-5 lg:col-start-2"
+    <StatPanel
+      :title="t('scans.latest')"
+      class="max-lg:order-1 lg:col-start-2 lg:row-start-1"
     >
-      <div class="flex items-center justify-between gap-3">
-        <label
-          for="scan-weekly"
-          class="grid gap-0.5 text-sm font-medium text-primary"
+      <div class="grid gap-4">
+        <div
+          class="grid min-h-13 content-start gap-0.5"
+          :data-scan-status="latest?.status ?? 'none'"
         >
-          {{ t('scans.weekly') }}
-          <span class="font-normal text-muted">{{ t('scans.weeklyHint') }}</span>
-        </label>
-        <Switch
-          id="scan-weekly"
-          :model-value="overview.data.value?.weekly ?? true"
-          :disabled="!access.canEdit.value || !overview.data.value"
-          @update:model-value="setWeekly"
-        />
-      </div>
-      <div class="grid gap-1.5">
-        <div class="flex items-center justify-between gap-3">
-          <p class="text-sm font-medium text-primary">{{ t('scans.startUrls') }}</p>
-          <Button
-            v-if="access.canEdit.value && overview.data.value"
-            variant="ghost"
-            size="sm"
-            @click="settingsOpen = true"
-          >
-            {{ t('scans.edit') }}
-          </Button>
-        </div>
-        <ul class="grid gap-1 text-sm">
-          <li
-            v-for="url in startUrls"
-            :key="url"
-            class="truncate text-primary select-text"
-          >
-            {{ url }}
-          </li>
-        </ul>
-        <p
-          v-if="overview.data.value && overview.data.value.startUrls.length === 0"
-          class="text-sm text-muted"
-        >
-          {{ t('scans.startUrlsDefault') }}
-        </p>
-      </div>
-    </section>
-
-    <section
-      v-if="scans.length > 0"
-      class="grid content-start gap-2 lg:col-start-2"
-    >
-      <h3 class="text-sm font-medium text-primary">{{ t('scans.history') }}</h3>
-      <ol class="divide-y divide-border/60 rounded-panel border border-panel-border bg-panel">
-        <li
-          v-for="scan in scans"
-          :key="scan.id"
-        >
-          <button
-            type="button"
-            class="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm transition-colors duration-100 hover:bg-secondary/60 disabled:cursor-default"
-            :class="scan.id === selectedId ? 'bg-secondary/70' : ''"
-            :aria-current="scan.id === selectedId ? 'true' : undefined"
-            :disabled="scan.status !== 'done'"
-            @click="selectedId = scan.id"
-          >
-            <span class="grid gap-0.5">
-              <span class="font-medium text-primary tabular-nums">{{
-                dateTime(scan.finishedAt ?? scan.createdAt)
-              }}</span>
-              <span class="text-muted">
-                {{ t(`scans.status.${scan.status}`, { pages: scan.pages }) }}
-                · {{ t(`scans.trigger.${scan.trigger}`) }}
-              </span>
-            </span>
-            <Badge
-              v-if="scan.violations > 0"
-              variant="destructive"
-              size="sm"
-              class="shrink-0 whitespace-nowrap tabular-nums"
+          <Skeleton
+            v-if="overview.isPending.value"
+            class="h-7 w-48"
+          />
+          <template v-else-if="latest">
+            <p class="flex items-center gap-2 text-lg font-semibold text-primary">
+              <Icon
+                v-if="busy"
+                name="lucide:loader-circle"
+                class="text-muted motion-safe:animate-spin"
+                aria-hidden="true"
+              />
+              {{ t(`scans.status.${latest.status}`, { pages: latest.pages, count: latest.pages }) }}
+            </p>
+            <p class="text-sm text-muted tabular-nums">
+              <template v-if="latest.status === 'queued'">{{
+                t(`scans.waiting.${latest.driver}`)
+              }}</template>
+              <template v-else>{{ dateTime(latest.finishedAt ?? latest.createdAt) }}</template>
+            </p>
+            <p
+              v-if="latest.status === 'failed' && latest.errors[0]"
+              class="text-sm text-destructive select-text"
             >
-              {{ t('scans.violationCount', { count: scan.violations }) }}
-            </Badge>
-            <Icon
-              v-else-if="scan.status === 'done'"
-              name="lucide:check"
-              class="text-success"
-              :aria-label="t('scans.clean')"
+              {{ latest.errors[0].message }}
+            </p>
+          </template>
+          <p
+            v-else
+            class="text-lg font-semibold text-primary"
+          >
+            {{ t('scans.never') }}
+          </p>
+        </div>
+        <Button
+          v-if="access.canEdit.value"
+          variant="accent"
+          class="justify-self-start"
+          :loading="request.isPending.value"
+          :disabled="busy || !overview.data.value"
+          data-scan-now
+          @click="request.mutate({ projectId: project.id })"
+        >
+          <Icon name="lucide:scan-search" />
+          {{ t('scans.scanNow') }}
+        </Button>
+      </div>
+    </StatPanel>
+
+    <div class="grid min-w-0 content-start gap-3 max-lg:order-3 lg:col-start-2 lg:row-start-2">
+      <StatPanel :title="t('scans.schedule')">
+        <div class="grid gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <label
+              for="scan-weekly"
+              class="grid gap-0.5 font-medium text-primary"
+            >
+              {{ t('scans.weekly') }}
+              <span class="text-sm font-normal text-muted">{{ t('scans.weeklyHint') }}</span>
+            </label>
+            <Switch
+              id="scan-weekly"
+              class="mt-1"
+              :model-value="overview.data.value?.weekly ?? true"
+              :disabled="!access.canEdit.value || !overview.data.value"
+              @update:model-value="setWeekly"
             />
-          </button>
-        </li>
-      </ol>
-    </section>
+          </div>
+          <div class="grid gap-1.5 border-t border-border pt-4">
+            <div class="flex min-h-8 items-center justify-between gap-3">
+              <p class="text-sm font-medium text-muted select-none">{{ t('scans.startUrls') }}</p>
+              <Button
+                v-if="access.canEdit.value && overview.data.value"
+                variant="default"
+                size="sm"
+                @click="settingsOpen = true"
+              >
+                {{ t('scans.edit') }}
+              </Button>
+            </div>
+            <ul class="grid gap-1">
+              <li
+                v-for="url in startUrls"
+                :key="url"
+                class="truncate text-primary select-text"
+              >
+                {{ url }}
+              </li>
+            </ul>
+            <p
+              v-if="overview.data.value && overview.data.value.startUrls.length === 0"
+              class="text-sm text-pretty text-muted"
+            >
+              {{ t('scans.startUrlsDefault') }}
+            </p>
+          </div>
+        </div>
+      </StatPanel>
+
+      <StatPanel
+        v-if="scans.length > 0"
+        :title="t('scans.history')"
+      >
+        <ol class="-mx-2 -my-1 grid gap-0.5">
+          <li
+            v-for="scan in scans"
+            :key="scan.id"
+          >
+            <button
+              type="button"
+              class="flex w-full cursor-pointer items-center justify-between gap-3 rounded-control px-2 py-2 text-left transition-colors duration-100 hover:bg-fill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default disabled:hover:bg-transparent aria-[current=true]:bg-fill"
+              :aria-current="scan.id === selectedId ? 'true' : undefined"
+              :disabled="scan.status !== 'done'"
+              @click="selectedId = scan.id"
+            >
+              <span class="grid gap-0.5">
+                <span class="font-medium text-primary tabular-nums">{{
+                  dateTime(scan.finishedAt ?? scan.createdAt)
+                }}</span>
+                <span class="text-sm text-muted">
+                  {{ t(`scans.status.${scan.status}`, { pages: scan.pages, count: scan.pages }) }}
+                  · {{ t(`scans.trigger.${scan.trigger}`) }}
+                </span>
+              </span>
+              <Badge
+                v-if="scan.violations > 0"
+                variant="destructive"
+                size="sm"
+                class="shrink-0 whitespace-nowrap tabular-nums"
+              >
+                {{ t('scans.violationCount', { count: scan.violations }) }}
+              </Badge>
+              <Icon
+                v-else-if="scan.status === 'done'"
+                name="lucide:check"
+                class="shrink-0 text-success"
+                :aria-label="t('scans.clean')"
+              />
+            </button>
+          </li>
+        </ol>
+      </StatPanel>
+    </div>
 
     <ScanSettingsDialog
       v-if="overview.data.value"

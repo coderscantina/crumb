@@ -211,14 +211,16 @@ async function addFromCatalogue(
   await page.goto(`${projectUrl}/services`)
   await page.getByRole('button', { name: 'Add service' }).first().click()
   const dialog = page.getByRole('dialog')
-  await dialog.getByLabel('From the catalogue').click()
-  await page.getByRole('option', { name: new RegExp(`^${name} ·`) }).click()
+  // Picked from the catalogue, then its details changed: the fixture site marks its tags with its own key.
+  await dialog.getByRole('combobox', { name: /Search by name/ }).fill(name)
+  await dialog.getByRole('option', { name: new RegExp(`^${name}`) }).click()
+  await dialog.getByRole('button', { name: 'Change details' }).click()
   await dialog.getByLabel('Key').fill(key)
   // The fake vendors live on *.localhost hosts instead of the real ones.
   await dialog.getByLabel('Hosts').fill(host)
   await dialog.getByRole('button', { name: 'Add service' }).click()
   await dialog.waitFor({ state: 'detached' })
-  await page.getByText(key, { exact: true }).waitFor()
+  await page.locator(`[data-service="${key}"]`).waitFor()
 }
 
 async function publishWithApproval(
@@ -228,13 +230,24 @@ async function publishWithApproval(
   version: number
 ): Promise<void> {
   await agency.goto(projectUrl)
-  await agency.getByRole('button', { name: 'Ask the client to approve' }).click()
-  await agency.getByText('It goes live once the client approves').waitFor()
+  await agency.getByRole('button', { name: 'Review and publish' }).click()
+  await agency
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Ask the client to approve' })
+    .click()
+  await agency
+    .locator('[data-publish-result]')
+    .getByText('It goes live once one of their people approves it')
+    .waitFor()
 
   const page = await client.newPage()
   await page.goto(projectUrl)
   await page.getByRole('button', { name: 'Approve and publish' }).click()
-  await page.getByText(`Version ${version}`).first().waitFor()
+  // The approval headline names the version too: wait for the request to be gone.
+  await page
+    .locator('[data-publish-state]:not([data-publish-state="pending"])')
+    .getByText(`Version ${version}`)
+    .waitFor()
   await page.close()
 }
 

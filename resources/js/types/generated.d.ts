@@ -365,6 +365,10 @@ declare namespace App {
       problems: string[],
       asksAgain: boolean,
       nextVersion: number,
+      changes: App.Data.PublishChangeData[],
+      unchanged: boolean,
+      pendingChanges: App.Data.PublishChangeData[] | null,
+      pendingAsksAgain: boolean,
     };
     export type ProjectActivityData = {
       id: string,
@@ -471,6 +475,15 @@ declare namespace App {
       decidedAt: string | null,
       publishedAt: string | null,
       createdAt: string,
+    };
+    export type PublishChangeData = {
+      type: App.Enums.PublishChangeType,
+      key: string | null,
+      name: string | null,
+      from: string | null,
+      to: string | null,
+      count: number | null,
+      asksAgain: boolean,
     };
     export type RecordArgs = {
       type: string,
@@ -810,6 +823,7 @@ declare namespace App {
     export type NotificationChannel = 'mail' | 'sms';
     export type NotificationStatus = 'unseen' | 'seen' | 'archived';
     export type PublicationStatus = 'pending' | 'published' | 'rejected' | 'superseded';
+    export type PublishChangeType = 'service-added' | 'service-removed' | 'service-moved' | 'service-changed' | 'category-added' | 'category-removed' | 'category-preselected' | 'script-added' | 'script-removed' | 'script-changed' | 'texts' | 'locale-added' | 'locale-removed' | 'default-locale' | 'links' | 'layout' | 'position' | 'look' | 'policy-default' | 'policy-regions' | 'policy-reask' | 'tcf-on' | 'tcf-off' | 'tcf-vendors';
     export type ScanDriver = 'playwright-worker' | 'cloudflare';
     export type ScanStatus = 'queued' | 'running' | 'done' | 'failed';
     export type TranslationState = 'ai-draft' | 'checked';

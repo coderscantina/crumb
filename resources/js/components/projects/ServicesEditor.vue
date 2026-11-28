@@ -1,9 +1,14 @@
 <script setup lang="ts">
+import PageActions from '~/components/app/PageActions.vue'
 import Icon from '~/components/Icon.vue'
+import AddServiceDialog from '~/components/projects/AddServiceDialog.vue'
 import CategoryDialog from '~/components/projects/CategoryDialog.vue'
+import ManagedScriptDialog from '~/components/projects/ManagedScriptDialog.vue'
+import SectionError from '~/components/projects/SectionError.vue'
 import ServiceDialog from '~/components/projects/ServiceDialog.vue'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
+import { EmptyState } from '~/components/ui/empty-state'
 import { Skeleton } from '~/components/ui/skeleton'
 import { SimpleTooltip } from '~/components/ui/tooltip'
 import { useConfirm } from '~/composables/useConfirm'
@@ -12,9 +17,11 @@ import { useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
 import { useI18n } from '~/plugins/i18n'
 
 /**
- * The project's categories in banner order, each with its services. Adding
- * a service or a category asks visitors again on the next publish; the
- * publish panel says so.
+ * The project's categories in banner order, each with its services, and
+ * for every service how its tag gets onto the site: crumb loads it as a
+ * managed script, or the site keeps it in its own code, marked with the
+ * service's key. Adding a service or a category asks visitors again on the
+ * next publish; the publish review says so.
  */
 const props = defineProps<{ project: App.Data.ProjectData }>()
 
@@ -23,38 +30,77 @@ const { confirm } = useConfirm()
 const access = useProjectAccess(() => props.project)
 
 const data = useReactiveQuery('projects.services', () => ({ projectId: props.project.id }))
+const scripts = useReactiveQuery('managedScripts.list', () => ({ projectId: props.project.id }))
+const templates = useReactiveQuery('managedScripts.templates')
+
 const categories = computed(() => data.data.value?.categories ?? [])
+const total = computed(() => data.data.value?.services.length ?? 0)
+
 const groups = computed(() =>
   categories.value.map((category) => ({
     category,
-    services: (data.data.value?.services ?? []).filter(
-      (service) => service.categoryId === category.id
-    ),
+    services: (data.data.value?.services ?? [])
+      .filter((service) => service.categoryId === category.id)
+      .map((service) => {
+        const script = scripts.data.value?.find((row) => row.serviceId === service.id)
+        const template = templates.data.value?.find(
+          (entry) => entry.key === (script?.template ?? service.catalogKey)
+        )
+        return {
+          service,
+          script,
+          template,
+          // The IDs the agency filled in, as the line under the service shows them.
+          ids: (template?.parameters ?? [])
+            .map((parameter) => script?.parameters[parameter.key])
+            .filter((value) => value !== undefined && value !== ''),
+        }
+      }),
   }))
 )
 
+const adding = ref(false)
+const preselect = ref<string | null>(null)
 const service = ref<App.Data.ServiceData | null>(null)
+const draft = ref<App.Data.CatalogEntryData | null>(null)
 const serviceOpen = ref(false)
 const category = ref<App.Data.CategoryData | null>(null)
 const categoryOpen = ref(false)
+const script = ref<App.Data.ManagedScriptData | null>(null)
+const scriptOpen = ref(false)
 
 const removeService = useReactiveMutation('services.delete')
 const removeCategory = useReactiveMutation('categories.delete')
 
-const editService = (row: App.Data.ServiceData | null) => {
+const add = (catalogKey: string | null = null) => {
+  preselect.value = catalogKey
+  adding.value = true
+}
+const editService = (
+  row: App.Data.ServiceData | null,
+  from: App.Data.CatalogEntryData | null = null
+) => {
   service.value = row
+  draft.value = from
   serviceOpen.value = true
 }
 const editCategory = (row: App.Data.CategoryData | null) => {
   category.value = row
   categoryOpen.value = true
 }
+const editScript = (row: App.Data.ManagedScriptData) => {
+  script.value = row
+  scriptOpen.value = true
+}
 
-const destroyService = async (row: App.Data.ServiceData) => {
+const destroyService = async (row: App.Data.ServiceData, managed: boolean) => {
   if (
     await confirm({
       title: t('projects.services.deleteTitle'),
-      message: t('projects.services.deleteConfirm', { service: row.name }),
+      message: t(
+        managed ? 'projects.services.deleteManagedConfirm' : 'projects.services.deleteConfirm',
+        { service: row.name }
+      ),
       confirmLabel: t('actions.remove'),
       variant: 'destructive',
     })
@@ -67,154 +113,241 @@ const categoryName = (row: App.Data.CategoryData) => row.name ?? t(`projects.cat
 </script>
 
 <template>
-  <div class="grid gap-5">
-    <div
-      v-if="access.canEdit.value"
-      class="flex flex-wrap justify-end gap-2"
-    >
+  <div class="grid gap-3">
+    <PageActions v-if="access.canEdit.value">
       <Button
         variant="default"
         @click="editCategory(null)"
       >
         <Icon name="lucide:folder-plus" />
-        {{ t('projects.categories.add') }}
+        <span class="max-sm:sr-only">{{ t('projects.categories.add') }}</span>
       </Button>
       <Button
-        variant="accent"
-        @click="editService(null)"
+        variant="primary"
+        data-add-service
+        @click="add()"
       >
         <Icon name="lucide:plus" />
         {{ t('projects.services.add') }}
       </Button>
-    </div>
+    </PageActions>
 
     <div
       v-if="data.isPending.value"
       class="grid gap-3"
+      aria-busy="true"
     >
-      <Skeleton class="h-24 rounded-panel" />
-      <Skeleton class="h-24 rounded-panel" />
+      <Skeleton
+        v-for="row in 4"
+        :key="row"
+        class="h-13 rounded-panel"
+      />
     </div>
 
-    <section
-      v-for="{ category: group, services } in groups"
-      v-else
-      :key="group.id"
-      class="overflow-hidden rounded-panel border border-panel-border bg-panel"
-    >
-      <header
-        class="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2.5"
-      >
-        <div class="flex min-w-0 items-center gap-2">
-          <h3 class="text-sm font-semibold text-primary">{{ categoryName(group) }}</h3>
-          <code class="font-mono text-xs text-muted">{{ group.key }}</code>
-          <Badge
-            v-if="group.preselected && group.key !== 'necessary'"
-            size="sm"
-          >
-            {{ t('projects.categories.preselected') }}
-          </Badge>
-        </div>
-        <div
-          v-if="access.canEdit.value"
-          class="flex gap-1"
-        >
-          <SimpleTooltip
-            v-if="group.key !== 'necessary'"
-            :tooltip="t('projects.categories.editTitle')"
-          >
-            <Button
-              variant="ghost"
-              size="toolbar"
-              :aria-label="t('projects.categories.editTitle')"
-              @click="editCategory(group)"
-            >
-              <Icon name="lucide:pencil" />
-            </Button>
-          </SimpleTooltip>
-          <SimpleTooltip
-            v-if="group.key !== 'necessary'"
-            :tooltip="t('actions.remove')"
-          >
-            <Button
-              variant="ghost"
-              size="toolbar"
-              :aria-label="t('actions.remove')"
-              :disabled="services.length > 0"
-              @click="removeCategory.mutate({ id: group.id })"
-            >
-              <Icon name="lucide:trash-2" />
-            </Button>
-          </SimpleTooltip>
-        </div>
-      </header>
+    <SectionError
+      v-else-if="data.isError.value && !data.data.value"
+      :title="t('projects.services.loadError')"
+      @retry="data.refetch()"
+    />
 
-      <p
-        v-if="services.length === 0"
-        class="px-4 py-3 text-sm text-muted"
+    <template v-else>
+      <EmptyState
+        v-if="total === 0"
+        icon="lucide:blocks"
+        :title="t('projects.services.empty.title')"
+        :description="t('projects.services.empty.description')"
       >
-        {{ t('projects.services.none') }}
-      </p>
-      <ul
-        v-else
-        class="divide-y divide-border/60"
-      >
-        <li
-          v-for="row in services"
-          :key="row.id"
-          class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5"
+        <Button
+          v-if="access.canEdit.value"
+          variant="accent"
+          @click="add()"
         >
-          <div class="grid min-w-0 gap-0.5">
-            <p class="flex min-w-0 items-center gap-2">
-              <span class="truncate font-medium text-primary">{{ row.name }}</span>
-              <code class="font-mono text-xs text-muted">{{ row.key }}</code>
-            </p>
-            <p class="truncate text-sm text-muted">
-              {{ row.vendor }} ·
-              {{ t('projects.services.hostCount', { count: row.hosts.length }) }},
-              {{ t('projects.services.cookieCount', { count: row.cookies.length }) }}
-            </p>
+          <Icon name="lucide:plus" />
+          {{ t('projects.services.add') }}
+        </Button>
+      </EmptyState>
+
+      <section
+        v-for="{ category: group, services } in groups"
+        :key="group.id"
+        class="overflow-hidden rounded-panel border border-panel-border bg-panel"
+        :data-category="group.key"
+      >
+        <header class="flex min-h-13 flex-wrap items-center justify-between gap-2 py-2 pr-3 pl-4.5">
+          <div class="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 select-none">
+            <h2 class="text-base font-semibold text-primary">{{ categoryName(group) }}</h2>
+            <span class="text-sm text-muted tabular-nums">
+              {{
+                group.key === 'necessary'
+                  ? t('projects.services.alwaysOn')
+                  : t('projects.services.count', { count: services.length })
+              }}
+            </span>
+            <Badge
+              v-if="group.preselected && group.key !== 'necessary'"
+              variant="surface"
+              size="sm"
+            >
+              {{ t('projects.categories.preselected') }}
+            </Badge>
           </div>
           <div
-            v-if="access.canEdit.value"
+            v-if="access.canEdit.value && group.key !== 'necessary'"
             class="flex gap-1"
           >
-            <SimpleTooltip :tooltip="t('projects.services.editTitle')">
+            <SimpleTooltip :tooltip="t('projects.categories.editTitle')">
               <Button
                 variant="ghost"
                 size="toolbar"
-                :aria-label="t('projects.services.editTitle')"
-                @click="editService(row)"
+                :aria-label="`${t('projects.categories.editTitle')}: ${categoryName(group)}`"
+                @click="editCategory(group)"
               >
                 <Icon name="lucide:pencil" />
               </Button>
             </SimpleTooltip>
-            <SimpleTooltip :tooltip="t('actions.remove')">
+            <SimpleTooltip
+              v-if="!group.fixed"
+              :tooltip="
+                services.length > 0 ? t('projects.categories.removeFirst') : t('actions.remove')
+              "
+            >
               <Button
                 variant="ghost"
                 size="toolbar"
-                class="text-destructive-foreground"
-                :aria-label="t('actions.remove')"
-                @click="destroyService(row)"
+                :aria-label="`${t('actions.remove')}: ${categoryName(group)}`"
+                :disabled="services.length > 0"
+                @click="removeCategory.mutate({ id: group.id })"
               >
                 <Icon name="lucide:trash-2" />
               </Button>
             </SimpleTooltip>
           </div>
-        </li>
-      </ul>
-    </section>
+        </header>
 
+        <ul
+          v-if="services.length > 0"
+          class="divide-y divide-border/60 border-t border-border"
+        >
+          <li
+            v-for="row in services"
+            :key="row.service.id"
+            class="flex items-start justify-between gap-x-4 gap-y-1 py-3 pr-3 pl-4.5"
+            :data-service="row.service.key"
+          >
+            <div class="grid min-w-0 gap-1">
+              <p class="truncate font-medium text-primary">{{ row.service.name }}</p>
+              <p class="text-sm text-muted">
+                {{ row.service.vendor }} ·
+                {{ t('projects.services.cookieCount', { count: row.service.cookies.length }) }},
+                {{ t('projects.services.hostCount', { count: row.service.hosts.length }) }}
+              </p>
+              <p
+                v-if="row.script"
+                class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-primary"
+                data-loading="managed"
+              >
+                <span class="inline-flex items-center gap-2">
+                  <Icon
+                    name="lucide:file-code-2"
+                    class="text-muted"
+                    aria-hidden="true"
+                  />
+                  {{ t('projects.services.loadedByCrumb') }}
+                </span>
+                <code
+                  v-for="value in row.ids"
+                  :key="value"
+                  class="font-mono text-sm break-all text-muted select-text"
+                  >{{ value }}</code
+                >
+                <button
+                  v-if="access.canEdit.value && row.ids.length > 0"
+                  type="button"
+                  class="cursor-pointer rounded-sm text-muted underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  @click="editScript(row.script)"
+                >
+                  {{ t('projects.services.changeId') }}
+                </button>
+              </p>
+              <p
+                v-else-if="group.key !== 'necessary'"
+                class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted"
+                data-loading="site"
+              >
+                <span class="inline-flex items-center gap-2">
+                  <Icon
+                    name="lucide:code-xml"
+                    aria-hidden="true"
+                  />
+                  {{ t('projects.services.loadedBySite') }}
+                </span>
+                <code class="font-mono text-sm break-all select-text"
+                  >data-crumb="{{ row.service.key }}"</code
+                >
+                <button
+                  v-if="access.canEdit.value && row.template && row.service.catalogKey"
+                  type="button"
+                  class="cursor-pointer rounded-sm underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  @click="add(row.service.catalogKey)"
+                >
+                  {{ t('projects.services.letCrumbLoad') }}
+                </button>
+              </p>
+            </div>
+            <div
+              v-if="access.canEdit.value"
+              class="flex shrink-0 gap-1"
+            >
+              <SimpleTooltip :tooltip="t('projects.services.editTitle')">
+                <Button
+                  variant="ghost"
+                  size="toolbar"
+                  :aria-label="`${t('projects.services.editTitle')}: ${row.service.name}`"
+                  @click="editService(row.service)"
+                >
+                  <Icon name="lucide:pencil" />
+                </Button>
+              </SimpleTooltip>
+              <SimpleTooltip :tooltip="t('actions.remove')">
+                <Button
+                  variant="ghost"
+                  size="toolbar"
+                  :aria-label="`${t('actions.remove')}: ${row.service.name}`"
+                  @click="destroyService(row.service, row.script !== undefined)"
+                >
+                  <Icon name="lucide:trash-2" />
+                </Button>
+              </SimpleTooltip>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </template>
+
+    <AddServiceDialog
+      v-model:open="adding"
+      :project="project"
+      :preselect="preselect"
+      @custom="editService(null)"
+      @customize="(entry) => editService(null, entry)"
+    />
     <ServiceDialog
       v-model:open="serviceOpen"
       :project-id="project.id"
       :categories="categories"
       :service="service"
+      :draft="draft"
+      :draft-catalog-key="draft?.key"
     />
     <CategoryDialog
       v-model:open="categoryOpen"
       :project-id="project.id"
       :category="category"
+    />
+    <ManagedScriptDialog
+      v-model:open="scriptOpen"
+      :templates="templates.data.value ?? []"
+      :script="script"
     />
   </div>
 </template>

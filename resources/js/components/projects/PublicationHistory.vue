@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import StatPanel from '~/components/stats/StatPanel.vue'
 import { Badge } from '~/components/ui/badge'
+import { Skeleton } from '~/components/ui/skeleton'
+import { SimpleTooltip } from '~/components/ui/tooltip'
 import { useFormat } from '~/composables/useFormat'
 import { useReactiveQuery } from '~/lib/reactive'
 import { useI18n } from '~/plugins/i18n'
@@ -8,7 +11,7 @@ import { useI18n } from '~/plugins/i18n'
 const props = defineProps<{ projectId: string }>()
 
 const { t } = useI18n()
-const { dateTime } = useFormat()
+const { dateTime, relative } = useFormat()
 const history = useReactiveQuery('projects.publications', () => ({ projectId: props.projectId }), {
   list: true,
 })
@@ -28,52 +31,71 @@ const rows = computed(() => {
 </script>
 
 <template>
-  <section class="grid content-start gap-2">
-    <h3 class="text-sm font-medium text-primary">{{ t('projects.history.title') }}</h3>
+  <StatPanel :title="t('projects.history.title')">
+    <div
+      v-if="history.isPending.value"
+      class="grid gap-3"
+      aria-busy="true"
+    >
+      <Skeleton class="h-10" />
+      <Skeleton class="h-10" />
+    </div>
     <p
-      v-if="!history.isPending.value && rows.length === 0"
-      class="text-sm text-muted"
+      v-else-if="history.isError.value"
+      class="text-muted"
+    >
+      {{ t('projects.history.error') }}
+    </p>
+    <p
+      v-else-if="rows.length === 0"
+      class="text-muted"
     >
       {{ t('projects.history.empty') }}
     </p>
     <ol
       v-else
-      class="divide-y divide-border/60 rounded-panel border border-panel-border bg-panel"
+      class="-my-2.5 max-h-80 divide-y divide-border/60 overflow-y-auto"
     >
       <li
         v-for="{ publication, asked } in rows"
         :key="publication.id"
-        class="grid gap-0.5 px-4 py-2.5 text-sm"
+        class="grid gap-0.5 py-2.5"
       >
-        <span class="flex items-center gap-2">
-          <span
-            v-if="publication.configVersion !== null"
-            class="font-medium text-primary tabular-nums"
-          >
-            {{ t('projects.state.live', { version: publication.configVersion }) }}
+        <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span class="font-medium text-primary tabular-nums">
+            {{
+              publication.configVersion !== null
+                ? t('projects.state.live', { version: publication.configVersion })
+                : t('projects.history.request')
+            }}
           </span>
           <Badge
             v-if="publication.status !== 'published'"
-            :variant="publication.status === 'pending' ? 'warning' : 'default'"
+            :variant="publication.status === 'pending' ? 'warning' : 'surface'"
             size="sm"
           >
             {{ t(`projects.history.status.${publication.status}`) }}
           </Badge>
           <span
             v-if="asked"
-            class="text-muted"
+            class="text-sm text-muted"
           >
             {{ t('projects.history.askedAgain') }}
           </span>
         </span>
-        <span class="text-muted">
-          {{ publication.requestedBy ?? '–' }}
+        <span class="text-sm text-muted">
+          {{ publication.requestedBy ?? t('projects.publish.someone') }}
           <template v-if="publication.decidedBy"
             >· {{ t('projects.history.decidedBy', { name: publication.decidedBy }) }}</template
           >
-          · {{ dateTime(publication.publishedAt ?? publication.createdAt) }}
+          ·
+          <SimpleTooltip :tooltip="dateTime(publication.publishedAt ?? publication.createdAt)">
+            <span class="tabular-nums">{{
+              relative(publication.publishedAt ?? publication.createdAt)
+            }}</span>
+          </SimpleTooltip>
         </span>
       </li>
     </ol>
-  </section>
+  </StatPanel>
 </template>

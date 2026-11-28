@@ -19,6 +19,8 @@ const props = defineProps<{
   texts: LocaleFile
   layer: 'banner' | 'settings'
   width: 'full' | 'phone'
+  /** The colour scheme the stand-in page reports to the banner. Default: the admin's own. */
+  scheme?: 'light' | 'dark'
 }>()
 
 const emit = defineEmits<{ guardrails: [problems: string[]] }>()
@@ -26,7 +28,16 @@ const emit = defineEmits<{ guardrails: [problems: string[]] }>()
 const { t } = useI18n()
 // Written in two parts, or the SFC parser takes it for the end of this block.
 const END = '<' + '/script>'
-const frame = ref<HTMLIFrameElement | null>(null)
+
+/**
+ * Two frames, one in front. A change loads the banner into the one behind,
+ * and the two swap once it has drawn, so the preview never flashes empty.
+ */
+const frames = ref<HTMLIFrameElement[]>([])
+const sources = ref(['', ''])
+const front = ref(0)
+const drawn = ref(false)
+let run = 0
 
 const html = (payload: { config: Config; texts: LocaleFile; settings: boolean }) => {
   // `<` escaped so nothing in a text can end the script element early.
@@ -47,7 +58,6 @@ if(p.settings)addEventListener('DOMContentLoaded',function(){var n=0,w=setInterv
 <script src="${loader}">${END}</head><body><main aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></main></body></html>`
 }
 
-const srcdoc = ref('')
 let timer: ReturnType<typeof setTimeout> | undefined
 
 watch(
@@ -57,13 +67,13 @@ watch(
     // Typing in a colour field should not restart the banner on every key.
     timer = setTimeout(
       () => {
-        srcdoc.value = html({
+        sources.value[1 - front.value] = html({
           config: props.config,
           texts: props.texts,
           settings: props.layer === 'settings',
         })
       },
-      srcdoc.value ? 250 : 0
+      drawn.value ? 250 : 0
     )
   },
   { immediate: true, deep: true }
@@ -113,13 +123,22 @@ const measure = (doc: Document): string[] | null => {
   return problems
 }
 
-const onLoad = () => {
+const onLoad = (index: number) => {
+  // The front frame only reloads when it is emptied; the one behind carries the change.
+  if (index === front.value || sources.value[index] === '') return
+  const current = ++run
   let tries = 0
   const poll = () => {
-    const doc = frame.value?.contentDocument
+    if (current !== run) return
+    const doc = frames.value[index]?.contentDocument
     const problems = doc ? measure(doc) : null
+    if (problems === null && ++tries < 40) {
+      setTimeout(poll, 100)
+      return
+    }
     if (problems) emit('guardrails', problems)
-    else if (++tries < 40) setTimeout(poll, 100)
+    front.value = index
+    drawn.value = true
   }
   // The banner fades in; measure once it settled.
   setTimeout(poll, 350)
@@ -128,13 +147,24 @@ const onLoad = () => {
 
 <template>
   <div class="grid justify-items-center rounded-panel border border-panel-border bg-sidebar p-3">
-    <iframe
-      ref="frame"
-      :srcdoc="srcdoc"
-      :title="t('projects.theme.previewTitle')"
-      class="h-[34rem] rounded-control border border-border bg-surface transition-[width] duration-300 motion-reduce:transition-none"
+    <div
+      class="relative h-[min(34rem,70dvh)] overflow-hidden rounded-control border border-border bg-surface transition-[width] duration-300 motion-reduce:transition-none"
       :class="width === 'phone' ? 'w-[360px] max-w-full' : 'w-full'"
-      @load="onLoad"
-    />
+      :aria-busy="!drawn"
+    >
+      <iframe
+        v-for="index in [0, 1]"
+        :key="index"
+        ref="frames"
+        :srcdoc="sources[index]"
+        :title="t('projects.theme.previewTitle')"
+        class="absolute inset-0 size-full"
+        :class="index === front ? '' : 'invisible'"
+        :style="scheme ? { colorScheme: scheme } : undefined"
+        :aria-hidden="index !== front"
+        :tabindex="index === front ? undefined : -1"
+        @load="onLoad(index)"
+      />
+    </div>
   </div>
 </template>

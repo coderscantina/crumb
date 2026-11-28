@@ -115,24 +115,50 @@ try {
 
   // The managed script: a template, its parameter, and a wrong value first.
   await admin.goto(`${projectUrl}?tab=scripts`)
-  await admin.getByRole('button', { name: 'Add script' }).click()
+  await admin.getByRole('button', { name: 'Add script' }).first().click()
   const dialog = admin.getByRole('dialog')
-  await dialog.getByLabel('Template').click()
-  await admin.getByRole('option', { name: 'Google Analytics 4', exact: true }).click()
+  await dialog.getByRole('combobox', { name: /Search by name/ }).fill('analytics 4')
+  await dialog.getByRole('option', { name: /^Google Analytics 4/ }).waitFor()
+  await admin.keyboard.press('Enter')
   await dialog.getByLabel('Measurement ID').fill("G-1');alert(1);//")
-  await dialog.getByRole('button', { name: 'Add script' }).click()
-  await dialog.getByText('This does not look right').waitFor()
-  check(true, 'a measurement ID that does not fit the template is refused')
+  await dialog.getByRole('button', { name: 'Add service' }).click()
+  await dialog.getByText('That is not a Measurement ID').waitFor()
+  // The form stops it before the server is asked; the server refuses the same value on its own.
+  const refused = await admin.evaluate(
+    async ({ projectId, value }) => {
+      const token = decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '')
+      const response = await fetch('/rq/mutate', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          accept: 'application/json',
+          'x-xsrf-token': token,
+        },
+        body: JSON.stringify({
+          mutation: 'managedScripts.create',
+          args: { projectId, template: 'google-analytics', parameters: { measurementId: value } },
+        }),
+      })
+      return response.status
+    },
+    { projectId: projectUrl.split('/').at(-1) ?? '', value: "G-1');alert(1);//" }
+  )
+  check(
+    refused === 422 && (await admin.locator('[data-script]').count()) === 0,
+    `a measurement ID that does not fit the template is refused by the form and by the server (${refused})`
+  )
   await dialog.getByLabel('Measurement ID').fill(MEASUREMENT_ID)
-  await dialog.getByRole('button', { name: 'Add script' }).click()
+  await admin.keyboard.press('Enter')
+  await dialog.getByText('Google Analytics 4 is added').waitFor()
+  await admin.keyboard.press('Escape')
   await dialog.waitFor({ state: 'detached' })
   await admin.getByText(MEASUREMENT_ID).waitFor()
   check(
-    (await admin.getByText('Loads with Google Analytics 4 · Analytics').count()) === 1,
-    'the script is listed with the service and category it loads with'
+    (await admin.getByText('Loads once a visitor accepts Analytics').count()) === 1,
+    'the script is listed with the category it loads with'
   )
   await admin.goto(`${projectUrl}?tab=services`)
-  await admin.getByText('google-analytics', { exact: true }).waitFor()
+  await admin.locator('[data-service="google-analytics"] [data-loading="managed"]').waitFor()
   check(true, 'its catalogue service came along, with its cookies and Consent Mode signal')
 
   await admin.goto(`${projectUrl}?tab=settings`)
@@ -141,12 +167,20 @@ try {
   await admin.getByText('Settings saved').waitFor()
 
   await admin.goto(projectUrl)
-  await admin.getByRole('button', { name: 'Ask the client to approve' }).click()
-  await admin.getByText('It goes live once the client approves').waitFor()
+  await admin.getByRole('button', { name: 'Review and publish' }).click()
+  await admin.getByRole('dialog').getByRole('button', { name: 'Ask the client to approve' }).click()
+  await admin
+    .locator('[data-publish-result]')
+    .getByText('It goes live once one of their people approves it')
+    .waitFor()
   const approval = await client.newPage()
   await approval.goto(projectUrl)
   await approval.getByRole('button', { name: 'Approve and publish' }).click()
-  await approval.getByText('Version 1').first().waitFor()
+  // The approval headline names the version too: wait for the request to be gone.
+  await approval
+    .locator('[data-publish-state]:not([data-publish-state="pending"])')
+    .getByText('Version 1')
+    .waitFor()
   await approval.close()
 
   const files = (await readdir(publishRoot)).map(String)
@@ -354,9 +388,13 @@ async function screenshots(browser: Browser, projectUrl: string): Promise<void> 
       }
       if (width === 1280 && scheme === 'light') {
         await page.goto(`${projectUrl}?tab=scripts`)
-        await page.getByRole('button', { name: 'Add script' }).click()
-        await page.getByRole('dialog').getByLabel('Template').click()
-        await page.getByRole('option', { name: 'Meta Pixel', exact: true }).click()
+        await page.getByRole('button', { name: 'Add script' }).first().click()
+        await page
+          .getByRole('dialog')
+          .getByRole('combobox', { name: /Search by name/ })
+          .fill('meta')
+        await page.keyboard.press('Enter')
+        await page.locator('[data-service-configure]').waitFor()
         await page.waitForTimeout(300)
         await page.screenshot({ path: await evidence('script-dialog-1280-light.png') })
       }

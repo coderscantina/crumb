@@ -107,8 +107,10 @@ try {
   await admin.goto(`${projectUrl}/services`)
   await admin.getByRole('button', { name: 'Add service' }).first().click()
   const dialog = admin.getByRole('dialog')
-  await dialog.getByLabel('From the catalogue').click()
-  await admin.getByRole('option', { name: /^Google Analytics 4 ·/ }).click()
+  // Picked from the catalogue, then its details changed: the fixture site marks its tags with its own key.
+  await dialog.getByRole('combobox', { name: /Search by name/ }).fill('Google Analytics 4')
+  await dialog.getByRole('option', { name: /^Google Analytics 4/ }).click()
+  await dialog.getByRole('button', { name: 'Change details' }).click()
   await dialog.getByLabel('Key').fill('ga4')
   await dialog.getByLabel('Hosts').fill('tags.localhost')
   await dialog.getByRole('button', { name: 'Add service' }).click()
@@ -120,12 +122,20 @@ try {
   await admin.getByText('Settings saved').waitFor()
 
   await admin.goto(projectUrl)
-  await admin.getByRole('button', { name: 'Ask the client to approve' }).click()
-  await admin.getByText('It goes live once the client approves').waitFor()
+  await admin.getByRole('button', { name: 'Review and publish' }).click()
+  await admin.getByRole('dialog').getByRole('button', { name: 'Ask the client to approve' }).click()
+  await admin
+    .locator('[data-publish-result]')
+    .getByText('It goes live once one of their people approves it')
+    .waitFor()
   const approving = await client.newPage()
   await approving.goto(projectUrl)
   await approving.getByRole('button', { name: 'Approve and publish' }).click()
-  await approving.getByText('Version 1').first().waitFor()
+  // The approval headline names the version too: wait for the request to be gone.
+  await approving
+    .locator('[data-publish-state]:not([data-publish-state="pending"])')
+    .getByText('Version 1')
+    .waitFor()
   await approving.close()
 
   // Acceptance 1: a choice on the fixture shop becomes a record.

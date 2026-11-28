@@ -12,6 +12,7 @@ import { useProjectAccess } from '~/composables/useProjectAccess'
 import { hasAbilityRequirement } from '~/lib/access-control'
 import { useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
 import { runtimeConfig } from '~/lib/runtime-config'
+import { catalogEntryFor } from '~/lib/service-catalog'
 import { useI18n } from '~/plugins/i18n'
 
 /**
@@ -30,7 +31,37 @@ const data = useReactiveQuery('scans.findings', () => ({ scanId: props.scanId })
 const services = useReactiveQuery('projects.services', () => ({ projectId: props.project.id }), {
   enabled: access.canEdit,
 })
+const catalog = useReactiveQuery('services.catalog', undefined, { enabled: access.canEdit })
 const suggest = useReactiveMutation('scans.suggest')
+const create = useReactiveMutation('services.create')
+
+/**
+ * The catalogue service a finding belongs to, when the project does not
+ * have it yet. Adding it covers every finding of that service at once.
+ */
+const known = (finding: App.Data.FindingData): App.Data.CatalogEntryData | null => {
+  if (finding.serviceKey !== null || !services.data.value) return null
+  const entry = catalogEntryFor(finding, catalog.data.value ?? [])
+  const taken = services.data.value.services.some(
+    (service) => service.key === entry?.key || service.catalogKey === entry?.key
+  )
+  return entry && !taken ? entry : null
+}
+
+/** The catalogue key being added, so only its buttons show the spinner. */
+const adding = ref<string | null>(null)
+
+const addKnown = (entry: App.Data.CatalogEntryData) => {
+  const category = services.data.value?.categories.find(
+    (candidate) => candidate.key === entry.category
+  )
+  if (!category || adding.value) return
+  adding.value = entry.key
+  create.mutate(
+    { ...entry, projectId: props.project.id, categoryId: category.id, catalogKey: entry.key },
+    { onSettled: () => (adding.value = null) }
+  )
+}
 
 const findings = computed(() => data.data.value?.findings ?? [])
 const pages = computed(() => data.data.value?.scan.pages ?? 0)
@@ -146,13 +177,16 @@ const add = (finding: App.Data.FindingData) => {
           :finding="finding"
           :pages="pages"
           :can-add="access.canEdit.value"
+          :known="known(finding)"
+          :adding="adding"
           @add="add"
+          @add-known="addKnown"
         />
       </ul>
     </section>
     <p
       v-else
-      class="flex items-center gap-2 text-base font-medium text-primary"
+      class="flex items-center gap-2.5 rounded-panel border border-panel-border bg-panel px-4.5 py-3.5 font-medium text-primary"
     >
       <Icon
         name="lucide:check"
@@ -198,7 +232,10 @@ const add = (finding: App.Data.FindingData) => {
           :finding="finding"
           :pages="pages"
           :can-add="access.canEdit.value"
+          :known="known(finding)"
+          :adding="adding"
           @add="add"
+          @add-known="addKnown"
         />
       </ul>
     </section>

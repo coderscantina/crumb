@@ -1,22 +1,31 @@
 <script setup lang="ts">
 import type { ConflictError } from '@kit/reactive-vue'
 
-import SettingsSection from '~/components/account/SettingsSection.vue'
+import Icon from '~/components/Icon.vue'
+import EditorBar from '~/components/projects/EditorBar.vue'
+import SectionError from '~/components/projects/SectionError.vue'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
+import { SelectField } from '~/components/ui/form'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
+import { Skeleton } from '~/components/ui/skeleton'
+import { Switch } from '~/components/ui/switch'
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { Textarea } from '~/components/ui/textarea'
 import { useProjectAccess } from '~/composables/useProjectAccess'
 import { useUnsavedChanges } from '~/composables/useUnsavedChanges'
-import { useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
+import { useReactiveForm, useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
+import { sameJson } from '~/lib/same-json'
 import { useI18n } from '~/plugins/i18n'
 
 /**
- * The banner texts per locale. Every field shows the shipped text it falls
- * back to; what is typed overrides it for this project. Text changes never
- * ask visitors again.
+ * The banner texts per language. A field left empty uses the shipped text,
+ * shown in it; what is typed overrides it for this project, and the shipped
+ * text stays visible under the field. A second language can sit beside the
+ * one being edited, as visitors read it. Edits in several languages are
+ * kept while switching and saved together. Text changes never ask visitors
+ * again.
  */
 const props = defineProps<{ project: App.Data.ProjectData }>()
 
@@ -35,6 +44,8 @@ const BANNER = [
   'placeholderLoad',
   'privacyPolicy',
   'imprint',
+] as const
+const COOKIES = [
   'cookieName',
   'cookieType',
   'cookieRetention',
@@ -46,68 +57,88 @@ const BANNER = [
   'consentNone',
 ] as const
 const LONG = new Set(['description', 'placeholder'])
+const NONE = 'none'
 
 const sources = useReactiveQuery('projects.textSources')
 const services = useReactiveQuery('projects.services', () => ({ projectId: props.project.id }))
 
+const form = useReactiveForm(() => props.project, { fields: ['texts'], equals: sameJson })
+
 const locale = ref(props.project.defaultLocale)
-const values = ref<Record<string, string>>({})
-const dirty = ref(false)
+const compare = ref(NONE)
+const term = ref('')
+const changedOnly = ref(false)
 
-const source = computed(() =>
-  sources.data.value?.find((candidate) => candidate.locale === locale.value)
-)
-
-const load = (texts: Record<string, Record<string, string>>) => {
-  values.value = { ...texts[locale.value] }
-  dirty.value = false
-}
-
-watch(locale, () => load(props.project.texts))
+// A language removed in the project settings takes its tab along.
 watch(
-  () => props.project.texts,
-  (texts) => {
-    if (!dirty.value) load(texts)
-  },
-  { immediate: true, deep: true }
+  () => props.project.locales,
+  (locales) => {
+    if (!locales.includes(locale.value)) locale.value = props.project.defaultLocale
+    if (!locales.includes(compare.value)) compare.value = NONE
+  }
 )
+watch(locale, (code) => {
+  if (compare.value === code) compare.value = NONE
+})
+
+const sourceOf = (code: string) =>
+  sources.data.value?.find((candidate) => candidate.locale === code)
+
+const overrides = (code: string): Record<string, string> => form.fields.texts[code] ?? {}
 
 const update = (path: string, value: string | number) => {
-  values.value = { ...values.value, [path]: String(value) }
-  dirty.value = true
+  const texts = { ...overrides(locale.value) }
+  if (String(value) === '') delete texts[path]
+  else texts[path] = String(value)
+
+  const all = { ...form.fields.texts, [locale.value]: texts }
+  // The server drops a language without overrides; hold the same shape.
+  if (Object.keys(texts).length === 0) delete all[locale.value]
+  form.fields.texts = all
 }
 
+/** Every text of the project: where it is stored and what each language ships for it. */
 const groups = computed(() => {
-  const shipped = source.value
   const data = services.data.value
+  const shipped = (
+    code: string,
+    read: (source: App.Data.LocaleSourceData) => string | undefined
+  ) => {
+    const source = sourceOf(code)
+    return (source && read(source)) ?? ''
+  }
+
+  const banner = (keys: readonly string[]) =>
+    keys.map((key) => ({
+      path: `banner.${key}`,
+      label: t(`projects.texts.keys.${key}`),
+      shipped: (code: string) => shipped(code, (source) => source.banner[key]),
+      long: LONG.has(key),
+    }))
+
   return [
-    {
-      id: 'banner',
-      title: t('projects.texts.banner'),
-      fields: BANNER.map((key) => ({
-        path: `banner.${key}`,
-        label: t(`projects.texts.keys.${key}`),
-        fallback: shipped?.banner[key] ?? '',
-        long: LONG.has(key),
-      })),
-    },
+    { id: 'banner', title: t('projects.texts.banner'), fields: banner(BANNER) },
+    { id: 'cookies', title: t('projects.texts.cookies'), fields: banner(COOKIES) },
     {
       id: 'categories',
       title: t('projects.texts.categories'),
       fields: (data?.categories ?? []).flatMap((category) => {
-        const own = shipped?.categories[category.key]
         const name = category.name ?? t(`projects.categories.${category.key}`)
         return [
           {
             path: `categories.${category.key}.name`,
             label: t('projects.texts.name', { of: name }),
-            fallback: own?.name ?? category.name ?? '',
+            shipped: (code: string) =>
+              shipped(code, (source) => source.categories[category.key]?.name) ||
+              (category.name ?? ''),
             long: false,
           },
           {
             path: `categories.${category.key}.description`,
             label: t('projects.texts.description', { of: name }),
-            fallback: own?.description ?? category.description ?? '',
+            shipped: (code: string) =>
+              shipped(code, (source) => source.categories[category.key]?.description) ||
+              (category.description ?? ''),
             long: true,
           },
         ]
@@ -119,57 +150,127 @@ const groups = computed(() => {
       fields: (data?.services ?? []).map((service) => ({
         path: `services.${service.key}.description`,
         label: service.name,
-        fallback:
-          (service.catalogKey ? shipped?.services[service.catalogKey]?.description : undefined) ??
-          service.description,
+        shipped: (code: string) =>
+          (service.catalogKey
+            ? shipped(code, (source) => source.services[service.catalogKey ?? '']?.description)
+            : '') || service.description,
         long: true,
       })),
     },
   ]
 })
 
-const save = useReactiveMutation('projects.updateTexts', {
-  onSuccess: () => {
-    dirty.value = false
-  },
-  onConflict: (error: ConflictError<App.Data.ProjectData>) => {
-    if (!dirty.value) load(error.current.texts)
-  },
+const shown = computed(() => {
+  const needle = term.value.trim().toLowerCase()
+  const own = overrides(locale.value)
+
+  return groups.value
+    .map((group) => ({
+      ...group,
+      fields: group.fields
+        .map((field) => ({
+          ...field,
+          value: own[field.path] ?? '',
+          fallback: field.shipped(locale.value),
+          other:
+            compare.value === NONE
+              ? null
+              : overrides(compare.value)[field.path] || field.shipped(compare.value),
+        }))
+        .filter((field) => !changedOnly.value || field.value !== '')
+        .filter(
+          (field) =>
+            needle === '' ||
+            [field.label, field.value, field.fallback].some((text) =>
+              text.toLowerCase().includes(needle)
+            )
+        ),
+    }))
+    .filter((group) => group.fields.length > 0)
 })
 
-useUnsavedChanges(() => dirty.value)
+const total = computed(() => groups.value.reduce((sum, group) => sum + group.fields.length, 0))
+const changed = (code: string) => Object.keys(overrides(code)).length
 
-const submit = () =>
-  save.mutate({
-    id: props.project.id,
-    version: props.project.version,
-    locale: locale.value,
-    texts: values.value,
-  })
+/** The languages whose overrides differ from what is stored. */
+const dirtyLocales = computed(() => {
+  const stored = form.base.value?.texts ?? {}
+  return props.project.locales.filter((code) => !sameJson(overrides(code), stored[code] ?? {}))
+})
+
+const save = useReactiveMutation('projects.updateTexts', {
+  onConflict: (error: ConflictError<App.Data.ProjectData>) => form.apply(error.current),
+})
+const saving = ref(false)
+
+useUnsavedChanges(() => form.isDirty.value)
+
+/** One mutation per language, each on the version the one before returned. */
+const submit = async () => {
+  if (!form.base.value || saving.value) return
+  saving.value = true
+  let saved: App.Data.ProjectData | null = null
+
+  try {
+    for (const code of dirtyLocales.value) {
+      const { result } = await save.mutateAsync({
+        id: props.project.id,
+        version: (saved ?? form.base.value).version,
+        locale: code,
+        texts: overrides(code),
+      })
+      saved = result
+    }
+  } catch {
+    // A conflict went to the form through onConflict; anything else was shown as a toast.
+  } finally {
+    // Whatever was saved is the new base, under the edits that are still open.
+    if (saved) {
+      const mine = form.fields.texts
+      form.reset()
+      form.apply(saved)
+      form.fields.texts = mine
+    }
+    saving.value = false
+  }
+}
+
+const localeOptions = computed(() => [
+  { value: NONE, label: t('projects.texts.noCompare') },
+  ...props.project.locales
+    .filter((code) => code !== locale.value)
+    .map((code) => ({ value: code, label: t(`projects.locales.${code}`) })),
+])
 </script>
 
 <template>
   <form
-    class="grid grid-cols-1 gap-6"
+    class="grid grid-cols-1 gap-3"
     @submit.prevent="submit"
   >
-    <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
       <Tabs
         v-model="locale"
         class="max-w-full min-w-0"
       >
-        <TabsList>
+        <TabsList :aria-label="t('projects.texts.language')">
           <TabsTrigger
             v-for="code in project.locales"
             :key="code"
             :value="code"
           >
             {{ t(`projects.locales.${code}`) }}
+            <span
+              v-if="changed(code) > 0"
+              class="text-xs text-muted tabular-nums"
+              :title="t('projects.texts.changedCount', { count: changed(code) })"
+              >{{ changed(code) }}</span
+            >
           </TabsTrigger>
         </TabsList>
       </Tabs>
       <Badge
-        v-if="source && !source.reviewed"
+        v-if="sourceOf(locale) && !sourceOf(locale)?.reviewed"
         variant="warning"
         size="sm"
       >
@@ -177,58 +278,177 @@ const submit = () =>
       </Badge>
     </div>
 
-    <div class="divide-y divide-border">
-      <SettingsSection
-        v-for="group in groups"
-        :key="group.id"
-        :title="group.title"
-        :description="group.id === 'banner' ? t('projects.texts.bannerHint') : undefined"
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div
+        class="flex h-9 min-w-48 flex-1 items-center gap-2 rounded-control bg-input px-3 focus-within:shadow-[inset_0_0_0_1px_var(--color-ring)] sm:max-w-80"
       >
-        <p
-          v-if="group.fields.length === 0"
-          class="text-sm text-muted"
+        <Icon
+          name="lucide:search"
+          class="shrink-0 text-muted"
+          aria-hidden="true"
+        />
+        <input
+          v-model="term"
+          type="search"
+          data-shortcut-search
+          class="h-full min-w-0 flex-1 bg-transparent text-primary outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
+          :aria-label="t('projects.texts.search')"
+          :placeholder="t('projects.texts.search')"
+        />
+      </div>
+      <label class="flex items-center gap-2 text-sm text-primary select-none">
+        <Switch v-model="changedOnly" />
+        {{ t('projects.texts.changedOnly') }}
+      </label>
+      <div
+        v-if="project.locales.length > 1"
+        class="w-48 sm:ml-auto"
+      >
+        <label
+          for="texts-compare"
+          class="sr-only"
+          >{{ t('projects.texts.compare') }}</label
         >
-          {{ t('projects.services.none') }}
-        </p>
-        <div
-          v-for="field in group.fields"
-          :key="field.path"
-          class="grid gap-1.5"
-        >
-          <Label :for="`text-${field.path}`">{{ field.label }}</Label>
-          <Textarea
-            v-if="field.long"
-            :id="`text-${field.path}`"
-            :model-value="values[field.path] ?? ''"
-            :placeholder="field.fallback"
-            :rows="field.path === 'banner.description' ? 5 : 3"
-            :readonly="!access.canEdit.value"
-            @update:model-value="(value) => update(field.path, value)"
-          />
-          <Input
-            v-else
-            :id="`text-${field.path}`"
-            :model-value="values[field.path] ?? ''"
-            :placeholder="field.fallback"
-            :readonly="!access.canEdit.value"
-            @update:model-value="(value) => update(field.path, value)"
-          />
-        </div>
-      </SettingsSection>
+        <SelectField
+          id="texts-compare"
+          v-model="compare"
+          name="compare"
+          :options="localeOptions"
+        />
+      </div>
     </div>
 
     <div
-      v-if="access.canEdit.value"
-      class="flex justify-end"
+      v-if="sources.isPending.value || services.isPending.value"
+      class="grid gap-3"
+      aria-busy="true"
     >
-      <Button
-        variant="primary"
-        type="submit"
-        :loading="save.isPending.value"
-        :disabled="!dirty"
-      >
-        {{ t('projects.texts.save') }}
-      </Button>
+      <Skeleton class="h-96 rounded-panel" />
+      <Skeleton class="h-64 rounded-panel" />
     </div>
+
+    <SectionError
+      v-else-if="sources.isError.value && !sources.data.value"
+      :title="t('projects.texts.loadError')"
+      @retry="sources.refetch()"
+    />
+
+    <template v-else>
+      <p
+        v-if="shown.length === 0"
+        class="rounded-panel border border-dashed border-border px-6 py-12 text-center text-muted"
+      >
+        {{
+          term.trim() !== ''
+            ? t('projects.texts.noMatches', { term })
+            : t('projects.texts.noneChanged', { total })
+        }}
+      </p>
+
+      <section
+        v-for="group in shown"
+        :key="group.id"
+        class="rounded-panel border border-panel-border bg-panel"
+        :data-texts="group.id"
+      >
+        <header class="flex min-h-13 flex-wrap items-center gap-x-2.5 py-2 pr-3 pl-4.5 select-none">
+          <h2 class="text-base font-semibold text-primary">{{ group.title }}</h2>
+          <span
+            v-if="group.id === 'banner'"
+            class="text-sm text-muted"
+            >{{ t('projects.texts.bannerHint') }}</span
+          >
+        </header>
+        <div class="grid gap-5 px-4.5 pb-4.5">
+          <div
+            v-for="field in group.fields"
+            :key="`${locale}:${field.path}`"
+            class="grid gap-x-5 gap-y-1.5"
+            :class="field.other !== null ? 'lg:grid-cols-2' : ''"
+            :data-text="field.path"
+          >
+            <div class="grid content-start gap-1.5">
+              <div class="flex min-h-6 items-center gap-2">
+                <Label :for="`text-${field.path}`">{{ field.label }}</Label>
+                <template v-if="field.value !== ''">
+                  <Badge
+                    variant="surface"
+                    size="sm"
+                  >
+                    {{ t('projects.texts.changed') }}
+                  </Badge>
+                  <Button
+                    v-if="access.canEdit.value"
+                    type="button"
+                    variant="ghost"
+                    size="xs"
+                    class="ml-auto"
+                    @click="update(field.path, '')"
+                  >
+                    <Icon name="lucide:undo-2" />
+                    {{ t('projects.texts.useShipped') }}
+                  </Button>
+                </template>
+              </div>
+              <Textarea
+                v-if="field.long"
+                :id="`text-${field.path}`"
+                :model-value="field.value"
+                :placeholder="field.fallback"
+                :rows="field.path === 'banner.description' ? 5 : 3"
+                class="field-sizing-content"
+                :lang="locale"
+                :readonly="!access.canEdit.value"
+                @update:model-value="(value) => update(field.path, value)"
+              />
+              <Input
+                v-else
+                :id="`text-${field.path}`"
+                :model-value="field.value"
+                :placeholder="field.fallback"
+                :lang="locale"
+                :readonly="!access.canEdit.value"
+                @update:model-value="(value) => update(field.path, value)"
+              />
+              <p
+                v-if="field.value !== '' && field.fallback !== ''"
+                class="text-sm text-pretty text-muted"
+                :lang="locale"
+              >
+                <span class="select-none">{{ t('projects.texts.shipped') }}</span>
+                {{ field.fallback }}
+              </p>
+            </div>
+            <div
+              v-if="field.other !== null"
+              class="grid content-start gap-1.5"
+            >
+              <p class="flex min-h-6 items-center text-sm text-muted select-none max-lg:hidden">
+                {{ t(`projects.locales.${compare}`) }}
+              </p>
+              <p
+                class="min-h-9 rounded-control bg-fill/60 px-3 py-1.5 text-pretty whitespace-pre-line text-muted select-text"
+                :lang="compare"
+              >
+                <span class="mr-1 font-medium text-muted uppercase select-none lg:hidden">{{
+                  compare
+                }}</span
+                >{{ field.other }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </template>
+
+    <EditorBar
+      v-if="access.canEdit.value"
+      :dirty="form.isDirty.value"
+      :saving="saving"
+      :conflicts="form.conflicts.value.length"
+      :label="t('projects.texts.save')"
+      @save="submit"
+      @reset="form.reset()"
+    />
   </form>
 </template>
