@@ -5,6 +5,13 @@
 import type { ThemeTokens } from "../contract.ts";
 import type { CrumbGlobals, Ui, UiFactory } from "../types.ts";
 
+/** Opens a modal dialog with focus on the dialog itself, so no link or choice starts out focused. */
+function open(dialog: HTMLDialogElement): void {
+  dialog.tabIndex = -1;
+  dialog.showModal();
+  dialog.focus();
+}
+
 const createUi: UiFactory = (host) => {
   const { config, texts } = host;
   const { layout, position, tokens, css } = config.theme;
@@ -124,9 +131,8 @@ const createUi: UiFactory = (host) => {
     if (panel instanceof HTMLDialogElement) {
       // The first layer of a modal layout closes only with a choice.
       panel.setAttribute("closedby", "none");
-      panel.autofocus = true;
       panel.oncancel = (event) => event.preventDefault();
-      panel.showModal();
+      open(panel);
     }
   };
 
@@ -153,10 +159,9 @@ const createUi: UiFactory = (host) => {
       ),
     );
     dialog.querySelector(".close")?.setAttribute("aria-label", texts.banner.close);
-    dialog.autofocus = true;
     dialog.onclose = () => (first ? dialog.remove() : close());
     shadow.append(dialog);
-    dialog.showModal();
+    open(dialog);
   };
 
   const placeholder = (frame: HTMLIFrameElement): void => {
