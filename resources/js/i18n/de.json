@@ -1302,7 +1302,8 @@
       "changeId": "Ändern",
       "loadedBySite": "Tag im Code der Website, markiert mit",
       "letCrumbLoad": "Von crumb laden lassen",
-      "deleteManagedConfirm": "{service} entfernen? crumb lädt das Tag ab der nächsten Veröffentlichung nicht mehr, und das verwaltete Skript wird mit entfernt."
+      "deleteManagedConfirm": "{service} entfernen? crumb lädt das Tag ab der nächsten Veröffentlichung nicht mehr, und das verwaltete Skript wird mit entfernt.",
+      "changeDetails": "Angaben ändern"
     },
     "texts": {
       "banner": "Banner",

@@ -31,6 +31,8 @@ const props = defineProps<{
   categories: App.Data.CategoryData[]
   service: App.Data.ServiceData | null
   draft?: App.Data.CatalogEntryData | null
+  /** Set when the draft is a catalogue entry: the service keeps its shipped descriptions. */
+  draftCatalogKey?: string | null
 }>()
 const open = defineModel<boolean>('open', { default: false })
 
@@ -70,7 +72,7 @@ const fill = (service: App.Data.ServiceData | App.Data.CatalogEntryData | null) 
   const entry = service && 'category' in service ? service : null
   const row = service && 'categoryId' in service ? service : null
   form.key = row?.key ?? entry?.key ?? ''
-  form.catalogKey = row?.catalogKey ?? null
+  form.catalogKey = row?.catalogKey ?? (entry ? (props.draftCatalogKey ?? null) : null)
   form.categoryId =
     row?.categoryId ?? (entry ? categoryFor(entry.category) : categoryFor('functional'))
   form.name = service?.name ?? ''

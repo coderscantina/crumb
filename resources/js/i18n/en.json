@@ -1302,7 +1302,8 @@
       "changeId": "Change",
       "loadedBySite": "Tag in the site's code, marked with",
       "letCrumbLoad": "Let crumb load it",
-      "deleteManagedConfirm": "Remove {service}? crumb stops loading its tag on the next publish, and the managed script goes with it."
+      "deleteManagedConfirm": "Remove {service}? crumb stops loading its tag on the next publish, and the managed script goes with it.",
+      "changeDetails": "Change details"
     },
     "texts": {
       "banner": "Banner",

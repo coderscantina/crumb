@@ -288,8 +288,12 @@ try {
   await admin.getByText('Settings saved').waitFor()
 
   await admin.goto(projectUrl)
-  await admin.getByRole('button', { name: 'Ask the client to approve' }).click()
-  await admin.getByText('It goes live once the client approves').waitFor()
+  await admin.getByRole('button', { name: 'Review and publish' }).click()
+  await admin.getByRole('dialog').getByRole('button', { name: 'Ask the client to approve' }).click()
+  await admin
+    .locator('[data-publish-result]')
+    .getByText('It goes live once one of their people approves it')
+    .waitFor()
   check(
     (await readdir(publishRoot)).length === 0,
     'nothing is published before the client approves'
@@ -337,8 +341,12 @@ try {
   // The agency adds the pixel, the client approves version 2.
   await addFromCatalogue(admin, projectUrl, 'Meta Pixel', 'meta-pixel', 'pixel.localhost')
   await admin.goto(projectUrl)
-  await admin.getByRole('button', { name: 'Ask the client to approve' }).click()
-  await admin.getByText('It goes live once the client approves').waitFor()
+  await admin.getByRole('button', { name: 'Review and publish' }).click()
+  await admin.getByRole('dialog').getByRole('button', { name: 'Ask the client to approve' }).click()
+  await admin
+    .locator('[data-publish-result]')
+    .getByText('It goes live once one of their people approves it')
+    .waitFor()
   await approve(client, projectUrl, 2)
   check(await published(key, 2), 'version 2 with the pixel is published and valid')
 
@@ -426,7 +434,11 @@ async function approve(client: BrowserContext, projectUrl: string, version: numb
   const page = await client.newPage()
   await page.goto(projectUrl)
   await page.getByRole('button', { name: 'Approve and publish' }).click()
-  await page.getByText(`Version ${version}`).first().waitFor()
+  // The approval headline names the version too: wait for the request to be gone.
+  await page
+    .locator('[data-publish-state]:not([data-publish-state="pending"])')
+    .getByText(`Version ${version}`)
+    .waitFor()
   await page.close()
 }
 
@@ -512,14 +524,16 @@ async function addFromCatalogue(
   await page.goto(`${projectUrl}/services`)
   await page.getByRole('button', { name: 'Add service' }).first().click()
   const dialog = page.getByRole('dialog')
-  await dialog.getByLabel('From the catalogue').click()
-  await page.getByRole('option', { name: new RegExp(`^${name} ·`) }).click()
+  // Picked from the catalogue, then its details changed: the fixture site marks its tags with its own key.
+  await dialog.getByRole('combobox', { name: /Search by name/ }).fill(name)
+  await dialog.getByRole('option', { name: new RegExp(`^${name}`) }).click()
+  await dialog.getByRole('button', { name: 'Change details' }).click()
   await dialog.getByLabel('Key').fill(key)
   // The fake vendors live on *.localhost hosts instead of the real ones.
   await dialog.getByLabel('Hosts').fill(host)
   await dialog.getByRole('button', { name: 'Add service' }).click()
   await dialog.waitFor({ state: 'detached' })
-  await page.getByText(key, { exact: true }).waitFor()
+  await page.locator(`[data-service="${key}"]`).waitFor()
 }
 
 async function exported(page: Page, format: 'CSV' | 'PDF'): Promise<Download> {

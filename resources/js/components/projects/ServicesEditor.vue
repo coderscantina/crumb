@@ -62,6 +62,7 @@ const groups = computed(() =>
 const adding = ref(false)
 const preselect = ref<string | null>(null)
 const service = ref<App.Data.ServiceData | null>(null)
+const draft = ref<App.Data.CatalogEntryData | null>(null)
 const serviceOpen = ref(false)
 const category = ref<App.Data.CategoryData | null>(null)
 const categoryOpen = ref(false)
@@ -75,8 +76,12 @@ const add = (catalogKey: string | null = null) => {
   preselect.value = catalogKey
   adding.value = true
 }
-const editService = (row: App.Data.ServiceData | null) => {
+const editService = (
+  row: App.Data.ServiceData | null,
+  from: App.Data.CatalogEntryData | null = null
+) => {
   service.value = row
+  draft.value = from
   serviceOpen.value = true
 }
 const editCategory = (row: App.Data.CategoryData | null) => {
@@ -320,12 +325,15 @@ const categoryName = (row: App.Data.CategoryData) => row.name ?? t(`projects.cat
       :project="project"
       :preselect="preselect"
       @custom="editService(null)"
+      @customize="(entry) => editService(null, entry)"
     />
     <ServiceDialog
       v-model:open="serviceOpen"
       :project-id="project.id"
       :categories="categories"
       :service="service"
+      :draft="draft"
+      :draft-catalog-key="draft?.key"
     />
     <CategoryDialog
       v-model:open="categoryOpen"

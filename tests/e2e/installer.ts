@@ -188,7 +188,9 @@ try {
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   await page.getByText('Settings saved').waitFor()
   await page.goto(projectUrl)
-  await page.getByRole('button', { name: 'Publish version 1' }).click()
+  await page.getByRole('button', { name: 'Review and publish' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Publish version 1' }).click()
+  await page.locator('[data-publish-result]').getByText('Version 1 is live').waitFor()
   const served = await until(
     () =>
       fetch(`${app}/crumb/p_${key}.js`)

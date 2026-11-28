@@ -31,7 +31,7 @@ const props = defineProps<{
   preselect?: string | null
 }>()
 const open = defineModel<boolean>('open', { default: false })
-const emit = defineEmits<{ custom: [] }>()
+const emit = defineEmits<{ custom: []; customize: [entry: App.Data.CatalogEntryData] }>()
 
 const { t } = useI18n()
 // Written in two parts, or the SFC parser takes it for the end of this block.
@@ -230,6 +230,13 @@ const retention = (days: number | null) => {
 const custom = () => {
   open.value = false
   emit('custom')
+}
+
+/** The full form, prefilled from the catalogue: for a site whose markup uses another key or host. */
+const customize = () => {
+  if (!picked.value) return
+  open.value = false
+  emit('customize', picked.value)
 }
 </script>
 
@@ -575,6 +582,15 @@ const custom = () => {
         </div>
 
         <div class="flex flex-wrap justify-end gap-2">
+          <Button
+            v-if="!existing && !managedOnly"
+            type="button"
+            variant="outline"
+            class="mr-auto"
+            @click="customize"
+          >
+            {{ t('projects.services.changeDetails') }}
+          </Button>
           <Button
             type="button"
             variant="ghost"
