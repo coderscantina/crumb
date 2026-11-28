@@ -2,7 +2,7 @@
  * The banner UI chunk. Loaded by the loader only when there is something to show: the banner for a visitor
  * without a valid choice, the settings layer, or click-to-load placeholders for blocked iframes.
  */
-import type { ThemeTokens } from "../contract.ts";
+import type { ThemeColors, ThemeTokens } from "../contract.ts";
 import type { CrumbGlobals, Ui, UiFactory } from "../types.ts";
 
 /** Opens a modal dialog with focus on the dialog itself, so no link or choice starts out focused. */
@@ -14,16 +14,24 @@ function open(dialog: HTMLDialogElement): void {
 
 const createUi: UiFactory = (host) => {
   const { config, texts } = host;
-  const { layout, position, tokens, css } = config.theme;
+  const {
+    layout,
+    position,
+    tokens: { dark, buttons, ...tokens },
+    css,
+  } = config.theme;
   const optional = config.categories.filter((category) => category.key !== "necessary");
-  const fixed = (["background", "text", "primary", "secondary", "border"] as const).some((name) => tokens[name]);
+  // Dark colours keep the dark defaults on; without them, any colour fixes the palette.
+  const fixed = !dark && (["background", "text", "primary", "secondary", "border"] as const).some((name) => tokens[name]);
   const declarations = tokenStyle(tokens);
-  const variables = declarations.join(";");
+  /** The project's dark colours over its light ones, for the given root selector. */
+  const darkRule = (root: string): string => (dark ? `@media(prefers-color-scheme:dark){${root}{${important(tokenStyle(dark))}}}` : "");
+  const attributes = { ...(fixed && { "data-palette": "fixed" }), ...(buttons && { "data-buttons": buttons }) };
 
-  const root = h("div", { "data-crumb-banner": "", ...(fixed && { "data-palette": "fixed" }) });
+  const root = h("div", { "data-crumb-banner": "", ...attributes });
   const shadow = root.attachShadow({ mode: "open" });
   // The project's tokens go in a layer before the default tokens and the guardrail, so custom CSS cannot change them either.
-  shadow.append(h("style", {}, `@layer{:host{${declarations.map((declaration) => `${declaration}!important`).join(";")}}}${__BANNER_CSS__}${css}`));
+  shadow.append(h("style", {}, `@layer{:host{${important(declarations)}}${darkRule(":host")}}${__BANNER_CSS__}${css}`));
   let first: HTMLElement | undefined;
 
   const mount = (): void => {
@@ -176,8 +184,9 @@ const createUi: UiFactory = (host) => {
   const placeholder = (frame: HTMLIFrameElement): void => {
     const name = texts.services[frame.dataset.crumb ?? ""]?.name ?? frame.dataset.crumb ?? "";
     frame.srcdoc =
-      `<!doctype html><html lang="${texts.locale}" style="${escape(variables)}"${fixed ? ' data-palette="fixed"' : ""}>` +
-      `<meta charset="utf-8"><style>${__PLACEHOLDER_CSS__}</style>` +
+      `<!doctype html><html lang="${texts.locale}" style="${escape(declarations.join(";"))}"` +
+      Object.entries(attributes).map(([name, value]) => ` ${name}="${value}"`).join("") +
+      `><meta charset="utf-8"><style>${darkRule(":root")}${__PLACEHOLDER_CSS__}</style>` +
       `<p>${escape(texts.banner.placeholder.replace("{service}", name))}</p><button type="button">${escape(texts.banner.placeholderLoad)}</button>`;
     frame.addEventListener(
       "load",
@@ -207,7 +216,7 @@ function h<Tag extends keyof HTMLElementTagNameMap>(
 }
 
 /** Project tokens as custom property declarations, plus a readable text colour on the primary colour. */
-function tokenStyle(tokens: ThemeTokens): string[] {
+function tokenStyle(tokens: Omit<ThemeTokens, "dark" | "buttons"> | ThemeColors): string[] {
   const style = Object.entries(tokens).map(([name, value]) => `--crumb-${name}:${value}`);
   if (tokens.primary) style.push(`--crumb-on-primary:${luminance(tokens.primary) > 0.18 ? "#0b0b0d" : "#ffffff"}`);
   return style;
@@ -221,6 +230,10 @@ function luminance(color: string): number {
     return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function important(declarations: string[]): string {
+  return declarations.map((declaration) => `${declaration}!important`).join(";");
 }
 
 function escape(text: string): string {

@@ -31,7 +31,7 @@ final class UpdateProjectThemeArgs extends Data
     ) {}
 
     /**
-     * @return array{layout: string, position: string, tokens: array<string, string>, css: string}
+     * @return array{layout: string, position: string, tokens: array<string, string|array<string, string>>, css: string}
      */
     public function theme(): array
     {

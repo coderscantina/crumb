@@ -545,6 +545,13 @@ declare namespace App {
       id: string,
       name: string,
     };
+    export type ThemeColorsData = {
+      background: string | null,
+      text: string | null,
+      primary: string | null,
+      secondary: string | null,
+      border: string | null,
+    };
     export type ThemeTokensData = {
       background: string | null,
       text: string | null,
@@ -555,6 +562,8 @@ declare namespace App {
       radius: string | null,
       spacing: string | null,
       shadow: string | null,
+      buttons: 'filled' | 'outline' | null,
+      dark: App.Data.ThemeColorsData | null,
     };
     export type TranslationData = {
       locale: string,

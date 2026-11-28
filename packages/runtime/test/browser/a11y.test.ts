@@ -13,6 +13,11 @@ const layouts: [Config["theme"]["layout"], Config["theme"]["position"]][] = [
   ["modal", "center"],
   ["inline", "center"],
 ];
+/** The theme editor's presets besides Ink, the default. */
+const presets: Record<string, Config["theme"]["tokens"]> = {
+  outline: { buttons: "outline" },
+  accent: { primary: "#0f6b5c", dark: { primary: "#63c7b2" } },
+};
 
 let browser: Browser;
 const servers: FixtureServer[] = [];
@@ -29,8 +34,14 @@ afterEach(async () => {
 
 afterAll(() => browser.close());
 
-async function visit(url: string, layout: Config["theme"]["layout"], position: Config["theme"]["position"], colorScheme: "light" | "dark" = "light") {
-  const server = await serve({ edit: (config) => ({ ...config, theme: { ...config.theme, layout, position } }) });
+async function visit(
+  url: string,
+  layout: Config["theme"]["layout"],
+  position: Config["theme"]["position"],
+  colorScheme: "light" | "dark" = "light",
+  tokens?: Config["theme"]["tokens"],
+) {
+  const server = await serve({ edit: (config) => ({ ...config, theme: { ...config.theme, layout, position, ...(tokens && { tokens }) } }) });
   servers.push(server);
   const page = await open(browser, server.url(url), { colorScheme });
   pages.push(page);
@@ -78,6 +89,30 @@ describe("axe", () => {
       });
     }
   }
+
+  for (const [preset, tokens] of Object.entries(presets)) {
+    for (const scheme of ["light", "dark"] as const) {
+      test(`${preset} preset, ${scheme}, first layer and its placeholder`, async () => {
+        const page = await visit("http://blog.localhost/post", "box", "bottom-right", scheme, tokens);
+        expect(await violations(page)).toEqual([]);
+      });
+    }
+  }
+
+  test("accent keeps dark mode: its dark primary in dark, its light primary in light", async () => {
+    for (const [scheme, primary] of [
+      ["light", "rgb(15, 107, 92)"],
+      ["dark", "rgb(99, 199, 178)"],
+    ] as const) {
+      const page = await visit("http://blog.localhost/post", "box", "bottom-right", scheme, presets.accent);
+      const colours = (button: Locator) => button.evaluate((element) => [getComputedStyle(element).backgroundColor, getComputedStyle(element).color]);
+      const [background] = await colours(banner(page).getByRole("button", { name: "Accept all" }));
+      expect(background).toBe(primary);
+      expect((await colours(page.frameLocator("iframe").getByRole("button", { name: "Load content" })))[0]).toBe(primary);
+      // The banner background follows the scheme too: white in light, the dark default in dark.
+      expect(await banner(page).evaluate((layer) => getComputedStyle(layer).backgroundColor)).toBe(scheme === "light" ? "rgb(255, 255, 255)" : "rgb(27, 27, 31)");
+    }
+  });
 
   test("the fixture themes, a fixed dark palette and a custom primary colour", async () => {
     for (const host of ["blog-tcf", "blog"]) {
@@ -155,78 +190,80 @@ describe("guardrails", () => {
     "all at once": ".actions .button:first-child{all:unset!important;display:none!important}",
   };
   for (const [layout, position] of layouts) {
-    test(`${layout}: custom CSS cannot hide, shrink or cover Reject all`, async () => {
-      const css = Object.values(attacks).join("");
-      const server = await serve({ edit: (config) => ({ ...config, theme: { ...config.theme, layout, position, css } }) });
-      servers.push(server);
-      const page = await open(browser, server.url("http://shop.localhost/"), { viewport: { width: 1280, height: 740 }, reducedMotion: "reduce" });
-      pages.push(page);
-      await banner(page).waitFor();
-      /**
-       * Reject all and Accept all of a layer: size, font and colours, whether each is in view and the topmost element at
-       * its centre with nothing faded on the way up, and whether Reject comes first. Custom CSS may still move the banner.
-       */
-      const pair = (layer: string) =>
-        page.evaluate((layer) => {
-          const shadow = document.querySelector("[data-crumb-banner]")?.shadowRoot;
-          const buttons = ["Reject all", "Accept all"].map((label) => {
-            const button = [...(shadow?.querySelectorAll(`${layer} button`) ?? [])].find((element) => element.textContent === label);
-            if (!button) throw new Error(`${label} missing`);
-            return button;
-          });
-          const [reject, accept] = buttons.map((button) => button.getBoundingClientRect());
-          return {
-            rejectFirst: !!reject && !!accept && reject.x + reject.y <= accept.x + accept.y,
-            buttons: buttons.map((button) => {
-              const style = getComputedStyle(button);
-              const box = button.getBoundingClientRect();
-              let faded = false;
-              for (let element: Element | null = button; element; element = element.parentElement ?? ((element.getRootNode() as ShadowRoot).host || null)) {
-                const { opacity, filter, clipPath, transform } = getComputedStyle(element);
-                faded ||= opacity !== "1" || filter !== "none" || clipPath !== "none" || transform !== "none";
-              }
-              const top = shadow?.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === button;
-              const inView = box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight;
-              return {
-                size: [box.width, box.height].map(Math.round),
-                look: [style.fontSize, style.fontWeight, style.letterSpacing, style.color, style.backgroundColor, style.webkitTextFillColor],
-                visible: button.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && top && inView && !faded,
-              };
-            }),
-          };
-        }, layer);
-      const attacked = await pair(".layer");
-      // The banner's stylesheet ends with the custom CSS. Without it, the same banner is the reference.
-      const base = await page.evaluate((length) => {
-        const text = document.querySelector("[data-crumb-banner]")?.shadowRoot?.querySelector("style")?.textContent ?? "";
-        return text.slice(0, text.length - length);
-      }, css.length);
-      const setCss = (custom: string) =>
-        page.evaluate(
-          ([base, custom]) => {
-            const style = document.querySelector("[data-crumb-banner]")?.shadowRoot?.querySelector("style");
-            if (style) style.textContent = base + custom;
-          },
-          [base, custom] as const,
-        );
-      for (const layer of [".layer", ".settings"]) {
-        await setCss("");
-        if (layer === ".settings") {
-          await page.evaluate(() => (window as unknown as { crumb: { open(): void } }).crumb.open());
-          await page.locator("[data-crumb-banner] .settings").waitFor();
+    for (const buttons of ["filled", "outline"] as const) {
+      test(`${layout}, ${buttons}: custom CSS cannot hide, shrink or cover Reject all`, async () => {
+        const css = Object.values(attacks).join("");
+        const server = await serve({ edit: (config) => ({ ...config, theme: { ...config.theme, layout, position, tokens: { ...config.theme.tokens, buttons }, css } }) });
+        servers.push(server);
+        const page = await open(browser, server.url("http://shop.localhost/"), { viewport: { width: 1280, height: 740 }, reducedMotion: "reduce" });
+        pages.push(page);
+        await banner(page).waitFor();
+        /**
+         * Reject all and Accept all of a layer: size, font and colours, whether each is in view and the topmost element at
+         * its centre with nothing faded on the way up, and whether Reject comes first. Custom CSS may still move the banner.
+         */
+        const pair = (layer: string) =>
+          page.evaluate((layer) => {
+            const shadow = document.querySelector("[data-crumb-banner]")?.shadowRoot;
+            const buttons = ["Reject all", "Accept all"].map((label) => {
+              const button = [...(shadow?.querySelectorAll(`${layer} button`) ?? [])].find((element) => element.textContent === label);
+              if (!button) throw new Error(`${label} missing`);
+              return button;
+            });
+            const [reject, accept] = buttons.map((button) => button.getBoundingClientRect());
+            return {
+              rejectFirst: !!reject && !!accept && reject.x + reject.y <= accept.x + accept.y,
+              buttons: buttons.map((button) => {
+                const style = getComputedStyle(button);
+                const box = button.getBoundingClientRect();
+                let faded = false;
+                for (let element: Element | null = button; element; element = element.parentElement ?? ((element.getRootNode() as ShadowRoot).host || null)) {
+                  const { opacity, filter, clipPath, transform } = getComputedStyle(element);
+                  faded ||= opacity !== "1" || filter !== "none" || clipPath !== "none" || transform !== "none";
+                }
+                const top = shadow?.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === button;
+                const inView = box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight;
+                return {
+                  size: [box.width, box.height].map(Math.round),
+                  look: [style.fontSize, style.fontWeight, style.letterSpacing, style.color, style.backgroundColor, style.webkitTextFillColor],
+                  visible: button.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && top && inView && !faded,
+                };
+              }),
+            };
+          }, layer);
+        const attacked = await pair(".layer");
+        // The banner's stylesheet ends with the custom CSS. Without it, the same banner is the reference.
+        const base = await page.evaluate((length) => {
+          const text = document.querySelector("[data-crumb-banner]")?.shadowRoot?.querySelector("style")?.textContent ?? "";
+          return text.slice(0, text.length - length);
+        }, css.length);
+        const setCss = (custom: string) =>
+          page.evaluate(
+            ([base, custom]) => {
+              const style = document.querySelector("[data-crumb-banner]")?.shadowRoot?.querySelector("style");
+              if (style) style.textContent = base + custom;
+            },
+            [base, custom] as const,
+          );
+        for (const layer of [".layer", ".settings"]) {
+          await setCss("");
+          if (layer === ".settings") {
+            await page.evaluate(() => (window as unknown as { crumb: { open(): void } }).crumb.open());
+            await page.locator("[data-crumb-banner] .settings").waitFor();
+          }
+          const reference = await pair(layer);
+          const [reject, accept] = reference.buttons;
+          expect(reference.rejectFirst).toBe(true);
+          expect([reject?.visible, accept?.visible]).toEqual([true, true]);
+          expect([reject?.size, reject?.look]).toEqual([accept?.size, accept?.look]);
+          if (layer === ".layer") expect(attacked).toEqual(reference);
+          for (const [name, custom] of Object.entries(attacks)) {
+            await setCss(custom);
+            expect({ layer, name, pair: await pair(layer) }).toEqual({ layer, name, pair: reference });
+          }
         }
-        const reference = await pair(layer);
-        const [reject, accept] = reference.buttons;
-        expect(reference.rejectFirst).toBe(true);
-        expect([reject?.visible, accept?.visible]).toEqual([true, true]);
-        expect([reject?.size, reject?.look]).toEqual([accept?.size, accept?.look]);
-        if (layer === ".layer") expect(attacked).toEqual(reference);
-        for (const [name, custom] of Object.entries(attacks)) {
-          await setCss(custom);
-          expect({ layer, name, pair: await pair(layer) }).toEqual({ layer, name, pair: reference });
-        }
-      }
-    });
+      });
+    }
   }
 
   test("no animation with prefers-reduced-motion", async () => {

@@ -105,6 +105,17 @@ dialog.layer:not([open]) {
   background: color-mix(in srgb, var(--crumb-primary) 86%, var(--crumb-background));
 }
 
+/* Outline: the label and border in the primary colour on the background, so the label keeps the contrast the editor
+   checked for primary on background. */
+:host([data-buttons="outline"]) .actions > .button {
+  color: var(--crumb-primary);
+  background: var(--crumb-background);
+}
+
+:host([data-buttons="outline"]) .actions > .button:hover {
+  background: color-mix(in srgb, var(--crumb-primary) 8%, var(--crumb-background));
+}
+
 .actions > .button:focus-visible {
   outline: 2px solid var(--crumb-primary);
   outline-offset: 2px;

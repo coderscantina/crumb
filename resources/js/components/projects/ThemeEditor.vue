@@ -15,10 +15,11 @@ import { sameJson } from '~/lib/same-json'
 import { useI18n } from '~/plugins/i18n'
 
 /**
- * Layout, position, tokens and custom CSS, with the real banner beside
- * them. The server enforces contrast and what custom CSS may do; the
- * preview checks that custom CSS keeps Reject all and Accept all equal, and
- * saving waits until it does. A theme change never asks visitors again.
+ * Layout, position, a look preset, tokens and custom CSS, with the real
+ * banner beside them. The server enforces contrast and what custom CSS may
+ * do; the preview checks that custom CSS keeps Reject all and Accept all
+ * equal, and saving waits until it does. A theme change never asks visitors
+ * again.
  */
 const props = defineProps<{ project: App.Data.ProjectData }>()
 
@@ -35,7 +36,41 @@ const COLORS = ['background', 'text', 'primary', 'secondary', 'border'] as const
 const OTHER = ['font', 'radius', 'spacing', 'shadow'] as const
 
 type Tokens = App.Data.ThemeTokensData
+type Colors = App.Data.ThemeColorsData
 type Theme = { layout: string; position: string; tokens: Tokens; css: string }
+
+/**
+ * The three looks Mike rated equally (docs/design.md). A preset sets the
+ * button style and the primary colour in light and dark; every other token
+ * stays as it is.
+ */
+const PRESETS = {
+  ink: { buttons: null, primary: null, dark: null },
+  outline: { buttons: 'outline', primary: null, dark: null },
+  accent: { buttons: null, primary: '#0f6b5c', dark: '#63c7b2' },
+} as const satisfies Record<
+  string,
+  { buttons: Tokens['buttons']; primary: string | null; dark: string | null }
+>
+type Preset = keyof typeof PRESETS
+const SWATCHES: Record<Preset, string> = {
+  ink: 'bg-current',
+  outline: 'border-2 border-current',
+  accent: 'bg-[#0f6b5c] dark:bg-[#63c7b2]',
+}
+
+const EMPTY_COLORS: Colors = {
+  background: null,
+  text: null,
+  primary: null,
+  secondary: null,
+  border: null,
+}
+
+const withPreset = (tokens: Tokens, preset: Preset): Tokens => {
+  const { buttons, primary, dark } = PRESETS[preset]
+  return { ...tokens, buttons, primary, dark: { ...EMPTY_COLORS, ...tokens.dark, primary: dark } }
+}
 
 const fromProject = (project: App.Data.ProjectData): Theme => ({
   layout: project.layout,
@@ -73,12 +108,26 @@ const guardrails = ref<string[]>([])
 // stops a save.
 const blocking = computed(() => guardrails.value.length > 0 && theme.value.css.trim() !== '')
 
-const set = (tokens: Tokens): Record<string, string> =>
+const filled = (values: Partial<Colors> | Omit<Tokens, 'dark'>): Record<string, string> =>
   Object.fromEntries(
-    Object.entries(tokens).filter(
+    Object.entries(values).filter(
       (entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1] !== ''
     )
   )
+
+/** The tokens that are set, as the published config carries them. */
+const set = ({ dark, ...tokens }: Tokens) => {
+  const colors = filled(dark ?? {})
+  return { ...filled(tokens), ...(Object.keys(colors).length > 0 && { dark: colors }) }
+}
+
+const activePreset = computed(() =>
+  (Object.keys(PRESETS) as Preset[]).find((preset) =>
+    sameJson(set(withPreset(theme.value.tokens, preset)), set(theme.value.tokens))
+  )
+)
+// The preset under the pointer or focus, shown in the preview before it is picked.
+const previewing = ref<Preset | null>(null)
 
 const previewConfig = computed(() => {
   const config = preview.data.value?.config
@@ -88,7 +137,9 @@ const previewConfig = computed(() => {
     theme: {
       layout: theme.value.layout,
       position: theme.value.position,
-      tokens: set(theme.value.tokens),
+      tokens: set(
+        previewing.value ? withPreset(theme.value.tokens, previewing.value) : theme.value.tokens
+      ),
       css: theme.value.css,
     },
   } as typeof config
@@ -106,9 +157,24 @@ const fieldError = (field: string): string | undefined =>
 
 useUnsavedChanges(() => dirty.value)
 
-const setToken = (name: keyof Tokens, value: string | number) => {
+const clean = (value: string | number): string | null => {
   const text = String(value).trim().toLowerCase()
-  theme.value.tokens = { ...theme.value.tokens, [name]: text === '' ? null : text }
+  return text === '' ? null : text
+}
+
+const setToken = (name: Exclude<keyof Tokens, 'dark' | 'buttons'>, value: string | number) => {
+  theme.value.tokens = { ...theme.value.tokens, [name]: clean(value) }
+}
+
+const setDark = (name: keyof Colors, value: string | number) => {
+  theme.value.tokens = {
+    ...theme.value.tokens,
+    dark: { ...EMPTY_COLORS, ...theme.value.tokens.dark, [name]: clean(value) },
+  }
+}
+
+const pickPreset = (preset: Preset) => {
+  theme.value.tokens = withPreset(theme.value.tokens, preset)
 }
 
 const submit = () =>
@@ -158,6 +224,41 @@ const submit = () =>
         />
       </div>
 
+      <fieldset class="grid gap-2">
+        <legend class="mb-1 text-sm font-medium text-primary">
+          {{ t('projects.theme.presets') }}
+        </legend>
+        <div class="grid grid-cols-3 gap-2">
+          <button
+            v-for="(_, preset) in PRESETS"
+            :key="preset"
+            type="button"
+            class="grid justify-items-start gap-2 rounded-control border border-border px-3 py-2.5 text-left text-primary transition-colors duration-100 hover:bg-fill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default aria-pressed:border-border-strong aria-pressed:bg-fill"
+            :aria-pressed="activePreset === preset"
+            :disabled="!access.canEdit.value"
+            @click="pickPreset(preset)"
+            @mouseenter="previewing = preset"
+            @mouseleave="previewing = null"
+            @focus="previewing = preset"
+            @blur="previewing = null"
+          >
+            <span
+              class="flex w-full gap-1"
+              aria-hidden="true"
+            >
+              <span
+                v-for="side in 2"
+                :key="side"
+                class="h-3 flex-1 rounded-[3px]"
+                :class="SWATCHES[preset]"
+              />
+            </span>
+            <span class="text-sm font-medium">{{ t(`projects.theme.presetNames.${preset}`) }}</span>
+          </button>
+        </div>
+        <p class="text-sm text-muted">{{ t('projects.theme.presetsHint') }}</p>
+      </fieldset>
+
       <fieldset class="grid gap-3">
         <legend class="mb-1 text-sm font-medium text-primary">
           {{ t('projects.theme.colors') }}
@@ -194,6 +295,48 @@ const submit = () =>
             class="text-xs text-destructive"
           >
             {{ fieldError(`tokens.${name}`) }}
+          </p>
+        </div>
+      </fieldset>
+
+      <fieldset class="grid gap-3">
+        <legend class="mb-1 text-sm font-medium text-primary">
+          {{ t('projects.theme.darkColors') }}
+        </legend>
+        <p class="text-sm text-muted">{{ t('projects.theme.darkColorsHint') }}</p>
+        <div
+          v-for="name in COLORS"
+          :key="name"
+          class="grid gap-1"
+        >
+          <div class="grid grid-cols-[6.5rem_2.25rem_minmax(0,1fr)] items-center gap-2">
+            <Label :for="`token-dark-${name}`">{{ t(`projects.theme.tokens.${name}`) }}</Label>
+            <input
+              type="color"
+              class="size-9 cursor-pointer rounded-control border border-input-border bg-input p-1 disabled:cursor-default"
+              :value="
+                /^#[0-9a-f]{6}$/.test(theme.tokens.dark?.[name] ?? '')
+                  ? theme.tokens.dark?.[name]
+                  : '#1b1b1f'
+              "
+              :aria-label="t(`projects.theme.tokens.${name}`)"
+              :disabled="!access.canEdit.value"
+              @input="(event) => setDark(name, (event.target as HTMLInputElement).value)"
+            />
+            <Input
+              :id="`token-dark-${name}`"
+              :model-value="theme.tokens.dark?.[name] ?? ''"
+              class="font-mono text-sm"
+              :placeholder="theme.tokens[name] ?? t('projects.theme.default')"
+              :readonly="!access.canEdit.value"
+              @update:model-value="(value) => setDark(name, value)"
+            />
+          </div>
+          <p
+            v-if="fieldError(`tokens.dark.${name}`)"
+            class="text-xs text-destructive"
+          >
+            {{ fieldError(`tokens.dark.${name}`) }}
           </p>
         </div>
       </fieldset>

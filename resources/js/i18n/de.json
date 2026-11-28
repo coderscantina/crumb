@@ -1160,8 +1160,17 @@
     "theme": {
       "layout": "Layout",
       "position": "Position",
+      "presets": "Look",
+      "presetsHint": "Setzt Stil und Farbe der Knöpfe, hell und dunkel. Jedes Token lässt sich danach noch ändern.",
+      "presetNames": {
+        "ink": "Tinte",
+        "outline": "Kontur",
+        "accent": "Akzent"
+      },
       "colors": "Farben",
-      "colorsHint": "Leere Farben folgen dem hellen oder dunklen Modus des Besuchers. Sobald eine Farbe gesetzt ist, steht die Palette fest.",
+      "colorsHint": "Leere Farben folgen dem hellen oder dunklen Modus des Besuchers. Sobald eine Farbe gesetzt ist, steht die Palette fest, außer es sind auch Farben für den dunklen Modus gesetzt.",
+      "darkColors": "Farben im dunklen Modus",
+      "darkColorsHint": "Für Besucher im dunklen Modus, über den Farben oben. Leere behalten die Farbe oben oder den dunklen Standard.",
       "shape": "Schrift und Form",
       "default": "Standard",
       "css": "Eigenes CSS",

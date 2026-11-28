@@ -65,6 +65,8 @@ One file per project and version, `p_<projectKey>.v<version>.js`, which is the r
 
 Texts are not inlined. Each locale is its own static file at `<locales.base><locale>.json` (`$defs/LocaleFile`), served with `Access-Control-Allow-Origin: *` and loaded with the banner UI only when there is no stored consent or a blocked iframe needs a placeholder. It holds the banner texts, a name and description per category, and name, vendor, description and privacy policy URL per service. The config keeps only what the loader needs to act: each service's category, hosts, cookie and storage names, Consent Mode signals and TCF vendor.
 
+`theme.tokens` overrides the default look; every token is optional. `buttons` draws Reject all and Accept all `filled` in the primary colour (the default) or as an `outline` in it on the background, always both alike. `dark` holds colours for visitors in dark mode, applied over the light ones and the dark defaults. Without `dark`, a project that sets any colour gets exactly that palette in light and dark mode; with it, the banner follows the visitor's scheme. Both fields were added in schema 1 as optional fields, so the major stays 1. The theme editor's presets are token values: Ink sets nothing, Outline `{"buttons": "outline"}`, Accent `{"primary": "#0f6b5c", "dark": {"primary": "#63c7b2"}}`.
+
 Every service lists the `hosts` its scripts and iframes come from, so the runtime can block tags injected after load without markup. `necessary` is always among the categories. `preselected` only has an effect in opt-out regions.
 
 ## Site markup

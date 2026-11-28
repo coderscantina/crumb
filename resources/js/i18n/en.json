@@ -1160,8 +1160,17 @@
     "theme": {
       "layout": "Layout",
       "position": "Position",
+      "presets": "Look",
+      "presetsHint": "Sets the button style and colour, light and dark. Every token can still be changed afterwards.",
+      "presetNames": {
+        "ink": "Ink",
+        "outline": "Outline",
+        "accent": "Accent"
+      },
       "colors": "Colours",
-      "colorsHint": "Empty colours follow the visitor's light or dark mode. Setting any colour fixes the palette.",
+      "colorsHint": "Empty colours follow the visitor's light or dark mode. Setting a colour fixes the palette, unless dark mode colours are set too.",
+      "darkColors": "Dark mode colours",
+      "darkColorsHint": "For visitors in dark mode, over the colours above. Empty ones keep the colour above or the dark default.",
       "shape": "Type and shape",
       "default": "Default",
       "css": "Custom CSS",
