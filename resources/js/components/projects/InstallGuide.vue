@@ -3,15 +3,17 @@ import { useLocalStorage } from '@vueuse/core'
 
 import CodeSnippet from '~/components/projects/CodeSnippet.vue'
 import StatPanel from '~/components/stats/StatPanel.vue'
+import { Button } from '~/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { useI18n } from '~/plugins/i18n'
 
 /**
  * How the banner gets onto a site: the tag with where to paste it on the
  * common platforms, the element for the privacy policy page, and the markup
- * for tags the site keeps loading itself.
+ * for tags the site keeps loading itself. `collapsed` starts it closed, for
+ * people who mostly come for something else; the #install link opens it.
  */
-const props = defineProps<{ project: App.Data.ProjectData }>()
+const props = defineProps<{ project: App.Data.ProjectData; collapsed?: boolean }>()
 
 const { t } = useI18n()
 // Written in two parts, or the SFC parser takes it for the end of this block.
@@ -30,14 +32,47 @@ const platform = computed<Platform>({
   set: (name) => (stored.value = name),
 })
 
+const route = useRoute()
+const open = ref(!props.collapsed || route.hash === '#install')
+watch(
+  () => route.hash,
+  (hash) => {
+    if (hash === '#install') open.value = true
+  }
+)
+const bodyId = useId()
+
 const tag = computed(() => `<script src="${props.project.pointerUrl}">${END}`)
 const embed = '<div data-crumb-cookies></div>'
 const marked = `<script type="text/plain" data-crumb="google-analytics" src="https://www.googletagmanager.com/gtag/js?id=G-XXXX">${END}\n<iframe data-crumb="youtube" data-src="https://www.youtube-nocookie.com/embed/VIDEO"></iframe>`
 </script>
 
 <template>
-  <StatPanel :title="t('projects.install.title')">
-    <div class="grid gap-6">
+  <StatPanel
+    :title="t('projects.install.title')"
+    :meta="open ? undefined : t('projects.install.collapsed')"
+    :class="{ 'pb-0 [&>div]:pb-0': !open }"
+  >
+    <template
+      v-if="collapsed"
+      #actions
+    >
+      <Button
+        variant="default"
+        size="sm"
+        :aria-expanded="open"
+        :aria-controls="bodyId"
+        data-install-toggle
+        @click="open = !open"
+      >
+        {{ open ? t('projects.install.hide') : t('projects.install.show') }}
+      </Button>
+    </template>
+    <div
+      v-if="open"
+      :id="bodyId"
+      class="grid gap-6"
+    >
       <div class="grid gap-3">
         <div class="grid gap-1">
           <h3 class="font-medium text-primary">{{ t('projects.install.tag') }}</h3>

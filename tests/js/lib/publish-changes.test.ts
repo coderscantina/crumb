@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { describeChange } from '~/lib/publish-changes'
+import { describeChange, describeDiff } from '~/lib/publish-changes'
 import { useI18n } from '~/plugins/i18n'
 
 const { t } = useI18n()
@@ -16,6 +16,7 @@ const change = (
   to: null,
   count: null,
   asksAgain: false,
+  diffs: [],
   ...rest,
 })
 
@@ -52,5 +53,14 @@ describe('publish changes', () => {
         t
       ).text
     ).toBe('Analytics is switched on before a choice where opt-out applies')
+  })
+
+  it('labels a before and after pair by the link, the banner field or whose text it is', () => {
+    const label = (key: string, name: string | null = null) =>
+      describeDiff({ key, from: null, to: 'x', name }, t)
+
+    expect(label('imprint')).toBe('Imprint')
+    expect(label('banner.title')).toBe('Title')
+    expect(label('services.maps.description', 'Maps')).toBe('Maps: description')
   })
 })

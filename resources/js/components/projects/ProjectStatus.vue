@@ -85,7 +85,10 @@ const head = computed(() => {
   }
 })
 
-/** What the list under the head shows: the request with the client, or the unpublished changes. */
+/**
+ * What the list under the head shows: the request with the client, or the
+ * unpublished changes. The person who approves sees all of it.
+ */
 const listed = computed(() =>
   state.value === 'pending' ? (preview.value?.pendingChanges ?? []) : changes.value
 )
@@ -188,7 +191,7 @@ const decline = async () => {
         <ChangeList
           v-if="listed.length > 0"
           :changes="listed"
-          :limit="6"
+          :limit="state === 'pending' && access.canApprove.value ? undefined : 6"
         />
         <p
           v-else

@@ -98,3 +98,19 @@ export function describeChange(change: Change, t: Translate) {
 
   return { text: t(key, values[change.type]), icon, section }
 }
+
+/**
+ * What a before-and-after pair is about: a link by its name, a banner text
+ * by its field, a category's or service's text by whose it is.
+ */
+export function describeDiff(diff: App.Data.PublishDiffData, t: Translate): string {
+  if (diff.key === 'privacyPolicy' || diff.key === 'imprint')
+    return t(`projects.changes.linkNames.${diff.key}`)
+
+  const [group, , field] = diff.key.split('.')
+  if (group === 'banner') return t(`projects.texts.keys.${diff.key.slice('banner.'.length)}`)
+
+  return t(field === 'name' ? 'projects.texts.name' : 'projects.texts.description', {
+    of: diff.name ?? '',
+  })
+}

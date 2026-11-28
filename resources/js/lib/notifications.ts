@@ -18,6 +18,10 @@ export interface NotificationPresentation {
   to?: RouteLocationRaw | ((data: Record<string, unknown>) => RouteLocationRaw)
 }
 
+/** A publishing notification leads to the project's overview, where the review is. */
+const toProjectOverview = (data: Record<string, unknown>): RouteLocationRaw =>
+  typeof data.projectId === 'string' ? projectRoute(data.projectId) : { name: 'projects' }
+
 export const notificationPresentation: Record<string, NotificationPresentation> = {
   'security.alert': {
     icon: 'lucide:shield-alert',
@@ -32,6 +36,26 @@ export const notificationPresentation: Record<string, NotificationPresentation> 
       typeof data.projectId === 'string'
         ? projectRoute(data.projectId, 'scans')
         : { name: 'projects' },
+  },
+  'publishing.approval_requested': {
+    icon: 'lucide:stamp',
+    tone: 'alert',
+    to: toProjectOverview,
+  },
+  'publishing.approved': {
+    icon: 'lucide:check',
+    tone: 'default',
+    to: toProjectOverview,
+  },
+  'publishing.declined': {
+    icon: 'lucide:circle-x',
+    tone: 'alert',
+    to: toProjectOverview,
+  },
+  'publishing.published_without_approval': {
+    icon: 'lucide:upload',
+    tone: 'default',
+    to: toProjectOverview,
   },
   'people.invite_accepted': {
     icon: 'lucide:user-round-check',
