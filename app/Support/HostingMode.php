@@ -53,9 +53,13 @@ enum HostingMode: string
         return $this->isShared() ? 'database' : 'redis';
     }
 
-    public function broadcaster(): string
+    /**
+     * Reverb in full mode once it has a key; without one the broadcaster
+     * cannot even be built, and the client polls as on a shared host.
+     */
+    public function broadcaster(bool $reverbConfigured): string
     {
-        return $this->isShared() ? 'null' : 'reverb';
+        return ! $this->isShared() && $reverbConfigured ? 'reverb' : 'null';
     }
 
     public function registry(): string

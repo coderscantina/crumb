@@ -19,8 +19,9 @@ return [
     |
     */
 
-    // Reverb in full mode. On a shared host nothing listens, so the client polls.
-    'default' => env('BROADCAST_CONNECTION', HostingMode::fromEnv(env('CRUMB_MODE'))->broadcaster()),
+    // Reverb in full mode once REVERB_APP_KEY is set. On a shared host nothing
+    // listens, so the client polls.
+    'default' => env('BROADCAST_CONNECTION', HostingMode::fromEnv(env('CRUMB_MODE'))->broadcaster(filled(env('REVERB_APP_KEY')))),
 
     /*
     |--------------------------------------------------------------------------
