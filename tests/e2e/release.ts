@@ -409,6 +409,8 @@ try {
   if (mode === 'full') spawnSync('php', ['artisan', 'horizon:terminate'], { cwd: root, env })
   await Bun.sleep(mode === 'full' ? 4000 : 0)
   for (const child of processes.reverse()) if (child.pid) process.kill(-child.pid)
+  // optimize writes the reactive name cache into the app's bootstrap/cache.
+  spawnSync('php', ['artisan', 'optimize:clear'], { cwd: root, env })
   await rm(work, { recursive: true, force: true })
 }
 
