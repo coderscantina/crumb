@@ -10,7 +10,10 @@ Parameters:
     Description: Tag of the crumb and crumb-scanner images in ECR, sha-<commit>. The deploy workflow sets it.
   AppDomain:
     Type: String
-    Description: Where the admin and the consent endpoint answer, such as app.crumb.example, served by the shared load balancer.
+    Default: consent.coderscantina.com
+    Description: >-
+      The one host for the admin, the consent endpoint and the banner files (decision 0018). The crumb-edge
+      distribution answers it and passes everything outside /crumb/ to the shared load balancer with this Host.
   ClusterName:
     Type: String
     Default: nb-clients01
@@ -18,8 +21,15 @@ Parameters:
     Type: AWS::EC2::VPC::Id
   VpcCidr:
     Type: String
-    Description: The VPC's CIDR. The load balancer sits in it, so it is TRUSTED_PROXIES.
+    Description: The VPC's CIDR. The load balancer sits in it, so it is in TRUSTED_PROXIES.
     AllowedPattern: '^[0-9.]+/[0-9]+$'
+  CloudFrontRanges:
+    Type: String
+    Description: >-
+      CloudFront's origin-facing IPv4 ranges, comma separated, from ip-ranges.json (service
+      CLOUDFRONT_ORIGIN_FACING). In TRUSTED_PROXIES next to the VPC, so the app reads the visitor's address from
+      the X-Forwarded-For entry CloudFront appended. The apply checklist has the command.
+    AllowedPattern: '^[0-9.]+/[0-9]+(,[0-9.]+/[0-9]+)*$'
   Subnets:
     Type: List<AWS::EC2::Subnet::Id>
     Description: Subnets for the tasks. They need a route to the internet (NAT) unless AssignPublicIp is ENABLED.
@@ -29,7 +39,9 @@ Parameters:
     AllowedValues: [DISABLED, ENABLED]
   ListenerArn:
     Type: String
-    Description: The HTTPS listener of the shared load balancer in front of nb-clients01. Its certificate must cover AppDomain.
+    Description: >-
+      The HTTPS listener of the shared load balancer in front of nb-clients01. Its certificate must cover AppDomain:
+      CloudFront connects with AppDomain as SNI and checks it.
   LoadBalancerSecurityGroup:
     Type: AWS::EC2::SecurityGroup::Id
   ConsentRulePriority:
@@ -403,7 +415,7 @@ Resources:
             - { Name: KIT_AUTO_SETUP, Value: 'false' }
             - { Name: LOG_CHANNEL, Value: stderr }
             - { Name: LOG_LEVEL, Value: info }
-            - { Name: TRUSTED_PROXIES, Value: !Ref VpcCidr }
+            - { Name: TRUSTED_PROXIES, Value: !Sub '${VpcCidr},${CloudFrontRanges}' }
             - { Name: OCTANE_HTTPS, Value: 'true' }
             - { Name: SESSION_SECURE_COOKIE, Value: 'true' }
             - { Name: DB_CONNECTION, Value: mysql }
@@ -429,6 +441,7 @@ Resources:
             - { Name: AWS_DEFAULT_REGION, Value: !Ref AWS::Region }
             - { Name: CRUMB_PUBLISH_DISK, Value: crumb-s3 }
             - { Name: CRUMB_S3_BUCKET, Value: { 'Fn::ImportValue': !Sub '${EdgeStack}-bucket' } }
+            - { Name: CRUMB_S3_ROOT, Value: crumb }
             - {
                 Name: CRUMB_PUBLISH_URL,
                 Value: { 'Fn::ImportValue': !Sub '${EdgeStack}-publish-url' },
@@ -502,7 +515,7 @@ Resources:
             - { Name: KIT_AUTO_SETUP, Value: 'false' }
             - { Name: LOG_CHANNEL, Value: stderr }
             - { Name: LOG_LEVEL, Value: info }
-            - { Name: TRUSTED_PROXIES, Value: !Ref VpcCidr }
+            - { Name: TRUSTED_PROXIES, Value: !Sub '${VpcCidr},${CloudFrontRanges}' }
             - { Name: OCTANE_HTTPS, Value: 'true' }
             - { Name: SESSION_SECURE_COOKIE, Value: 'true' }
             - { Name: DB_CONNECTION, Value: mysql }
@@ -528,6 +541,7 @@ Resources:
             - { Name: AWS_DEFAULT_REGION, Value: !Ref AWS::Region }
             - { Name: CRUMB_PUBLISH_DISK, Value: crumb-s3 }
             - { Name: CRUMB_S3_BUCKET, Value: { 'Fn::ImportValue': !Sub '${EdgeStack}-bucket' } }
+            - { Name: CRUMB_S3_ROOT, Value: crumb }
             - {
                 Name: CRUMB_PUBLISH_URL,
                 Value: { 'Fn::ImportValue': !Sub '${EdgeStack}-publish-url' },
@@ -600,7 +614,7 @@ Resources:
             - { Name: KIT_AUTO_SETUP, Value: 'false' }
             - { Name: LOG_CHANNEL, Value: stderr }
             - { Name: LOG_LEVEL, Value: info }
-            - { Name: TRUSTED_PROXIES, Value: !Ref VpcCidr }
+            - { Name: TRUSTED_PROXIES, Value: !Sub '${VpcCidr},${CloudFrontRanges}' }
             - { Name: OCTANE_HTTPS, Value: 'true' }
             - { Name: SESSION_SECURE_COOKIE, Value: 'true' }
             - { Name: DB_CONNECTION, Value: mysql }
@@ -626,6 +640,7 @@ Resources:
             - { Name: AWS_DEFAULT_REGION, Value: !Ref AWS::Region }
             - { Name: CRUMB_PUBLISH_DISK, Value: crumb-s3 }
             - { Name: CRUMB_S3_BUCKET, Value: { 'Fn::ImportValue': !Sub '${EdgeStack}-bucket' } }
+            - { Name: CRUMB_S3_ROOT, Value: crumb }
             - {
                 Name: CRUMB_PUBLISH_URL,
                 Value: { 'Fn::ImportValue': !Sub '${EdgeStack}-publish-url' },
@@ -699,7 +714,7 @@ Resources:
             - { Name: KIT_AUTO_SETUP, Value: 'false' }
             - { Name: LOG_CHANNEL, Value: stderr }
             - { Name: LOG_LEVEL, Value: info }
-            - { Name: TRUSTED_PROXIES, Value: !Ref VpcCidr }
+            - { Name: TRUSTED_PROXIES, Value: !Sub '${VpcCidr},${CloudFrontRanges}' }
             - { Name: OCTANE_HTTPS, Value: 'true' }
             - { Name: SESSION_SECURE_COOKIE, Value: 'true' }
             - { Name: DB_CONNECTION, Value: mysql }
@@ -725,6 +740,7 @@ Resources:
             - { Name: AWS_DEFAULT_REGION, Value: !Ref AWS::Region }
             - { Name: CRUMB_PUBLISH_DISK, Value: crumb-s3 }
             - { Name: CRUMB_S3_BUCKET, Value: { 'Fn::ImportValue': !Sub '${EdgeStack}-bucket' } }
+            - { Name: CRUMB_S3_ROOT, Value: crumb }
             - {
                 Name: CRUMB_PUBLISH_URL,
                 Value: { 'Fn::ImportValue': !Sub '${EdgeStack}-publish-url' },

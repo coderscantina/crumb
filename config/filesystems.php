@@ -71,6 +71,9 @@ return [
             'driver' => 's3',
             'region' => env('CRUMB_S3_REGION', env('AWS_DEFAULT_REGION', 'eu-west-1')),
             'bucket' => env('CRUMB_S3_BUCKET'),
+            // A key prefix, so one host can serve the bucket under a path:
+            // hosted crumb sets crumb, and CloudFront sends /crumb/* here.
+            'root' => env('CRUMB_S3_ROOT', ''),
             // An S3-compatible store instead of AWS, such as R2 or MinIO.
             'endpoint' => env('CRUMB_S3_ENDPOINT'),
             'use_path_style_endpoint' => (bool) env('CRUMB_S3_PATH_STYLE', false),

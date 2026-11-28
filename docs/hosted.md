@@ -1,19 +1,20 @@
 # Hosted crumb
 
-How the free hosted instance runs on the coderscantina AWS account ([0010](decisions/0010-hosted-on-aws-ecs.md)), how it deploys ([0011](decisions/0011-repo-and-ci.md)), how teams get in ([0013](decisions/0013-hosted-signup-and-dpa.md)) and what to do when an alarm fires. The infrastructure is CloudFormation in `deploy/aws/`; nothing in it is applied until Mike says yes. The apply order is in [evidence/m09-hosted-deploy.md](../evidence/m09-hosted-deploy.md#apply-checklist).
+How the free hosted instance runs at `consent.coderscantina.com` on the coderscantina AWS account ([0010](decisions/0010-hosted-on-aws-ecs.md), [0018](decisions/0018-hosted-domain.md)), how it deploys ([0011](decisions/0011-repo-and-ci.md)), how teams get in ([0013](decisions/0013-hosted-signup-and-dpa.md)) and what to do when an alarm fires. The infrastructure is CloudFormation in `deploy/aws/`; nothing in it is applied until Mike says yes. The apply order is in [evidence/m09-hosted-deploy.md](../evidence/m09-hosted-deploy.md#apply-checklist).
 
 ## What runs where
 
 | Piece | Where | Defined in |
 | --- | --- | --- |
-| Admin, API, consent endpoint | ECS service `crumb-web` on `nb-clients01`, Octane on FrankenPHP, behind the cluster's shared load balancer | `deploy/aws/app.yaml` |
+| One host | CloudFront distribution from `crumb-edge` for `consent.coderscantina.com`: `/crumb/*` from the banner bucket, the rest from the shared load balancer | `deploy/aws/edge.yaml` |
+| Admin, API, consent endpoint | ECS service `crumb-web` on `nb-clients01`, Octane on FrankenPHP, behind CloudFront and the cluster's shared load balancer | `deploy/aws/app.yaml` |
 | Queue worker | ECS service `crumb-horizon`, Horizon on Valkey `b10cks` | `deploy/aws/app.yaml` |
 | Scheduler | ECS service `crumb-scheduler`, `schedule:work`, exactly one task | `deploy/aws/app.yaml` |
 | Migrations | ECS task `crumb-setup` (`kit:setup --force`), run by the deploy workflow before the services move | `deploy/aws/app.yaml`, `.github/workflows/deploy.yml` |
 | Scanner | ECS task `crumb-scanner` (`packages/scanner --once --public-only`), started by EventBridge Scheduler every 30 minutes | `deploy/aws/app.yaml` |
 | Database | Aurora MySQL `nb`, database and user `crumb` | created by hand, see the checklist |
 | Cache, sessions, queues | Valkey `b10cks`, databases 6 and 7 (b10cks is shared) | `deploy/aws/app.yaml` parameters |
-| Banner files | S3 bucket from `crumb-edge`, private, read by CloudFront through origin access control | `deploy/aws/edge.yaml` |
+| Banner files | S3 bucket from `crumb-edge`, keys under `crumb/`, private, read by CloudFront through origin access control | `deploy/aws/edge.yaml` |
 | Pointer with region | CloudFront Function `pointer-region` and Lambda `PointerFunction` behind a function URL | `deploy/aws/edge.yaml` |
 | Avatars, attachments | S3 bucket `FilesBucket`, private | `deploy/aws/app.yaml` |
 | Images | ECR `crumb` and `crumb-scanner` | `deploy/aws/ci.yaml` |
@@ -21,15 +22,23 @@ How the free hosted instance runs on the coderscantina AWS account ([0010](decis
 
 Reverb is not run: the admin polls every 30 seconds, as in shared-host mode. Presence is off.
 
-## Banner delivery and regions
+## One host
 
-Published files go to the bucket through the `crumb-s3` disk ([publishing](publishing.md#s3-and-cloudfront-hosted)). CloudFront serves them with three path rules, first match wins:
+App and banner files share `consent.coderscantina.com` ([0018](decisions/0018-hosted-domain.md)). One CloudFront distribution answers it with an ACM certificate from us-east-1. Its path rules, first match wins:
 
-1. `p_*.v*.js`: the versioned project files, from the bucket, cached for a year.
-2. `p_*.js`: the pointer sites embed. A CloudFront Function on viewer request reads `CloudFront-Viewer-Country` (and `CloudFront-Viewer-Country-Region` in the US), drops any `x-crumb-region` the visitor sent, and sets `x-crumb-region` to the ISO country or `US-<state>`. That header is the pointer's cache key, so the pointer is cached once per region. On a miss the Lambda reads `p_<key>.js` from the bucket and answers it with `self.crumbRegion="<region>";` in front, with the object's own `Cache-Control` (`CRUMB_POINTER_MAX_AGE`, 300 seconds). The runtime then knows the region without calling the lookup endpoint.
-3. `l/*`: locale files, from the bucket, with the managed `SimpleCORS` response headers policy (`Access-Control-Allow-Origin: *`).
+1. `crumb/p_*.v*.js`: the versioned project files, from the bucket, cached for a year.
+2. `crumb/p_*.js`: the pointer sites embed. A CloudFront Function on viewer request reads `CloudFront-Viewer-Country` (and `CloudFront-Viewer-Country-Region` in the US), drops any `x-crumb-region` the visitor sent, and sets `x-crumb-region` to the ISO country or `US-<state>`. That header is the pointer's cache key, so the pointer is cached once per region. On a miss the Lambda reads `crumb/p_<key>.js` from the bucket and answers it with `self.crumbRegion="<region>";` in front, with the object's own `Cache-Control` (`CRUMB_POINTER_MAX_AGE`, 300 seconds). The runtime then knows the region without calling the lookup endpoint.
+3. `crumb/l/*`: locale files, from the bucket, with the managed `SimpleCORS` response headers policy (`Access-Control-Allow-Origin: *`).
+4. `crumb/*`: the rest of the banner files (`crumb-ui.<hash>.js`, `crumb-tcf.<hash>.js`), from the bucket with their own `Cache-Control`.
+5. Everything else goes to the app on the shared load balancer: the managed `CachingDisabled` policy and `AllViewer` origin request policy, so nothing is cached and every method, header, cookie and query string reaches the app. `Host` stays `consent.coderscantina.com`, which the listener rules match and Laravel builds its URLs from. CloudFront connects to the load balancer over HTTPS with that host as SNI, so the listener needs a certificate for it in eu-west-1.
 
-Everything else (`crumb-ui.<hash>.js`, `crumb-tcf.<hash>.js`) comes from the bucket with its own `Cache-Control`. Without a custom domain the files are on the distribution's `cloudfront.net` domain; `CRUMB_PUBLISH_URL` is that URL either way (the `PublishUrl` output of `crumb-edge`).
+The app publishes to the bucket under the key prefix `crumb/` (`CRUMB_S3_ROOT`), so a key is the URL path without its leading slash, and `CRUMB_PUBLISH_URL` is `https://consent.coderscantina.com/crumb` (the `PublishUrl` output of `crumb-edge`). The consent endpoint is the default, `APP_URL/api/consent`.
+
+### The visitor's address
+
+Consent records store the visitor's network, and the region lookup answers for the visitor's address ([consent records](consent-records.md#the-beacon-route)). A request reaches the app as visitor, CloudFront edge, load balancer, task. CloudFront appends the visitor's address to `X-Forwarded-For` and the load balancer appends the edge's, so `TRUSTED_PROXIES` holds the VPC CIDR and CloudFront's origin-facing ranges (`CLOUDFRONT_ORIGIN_FACING` in AWS's `ip-ranges.json`, the template parameter `CloudFrontRanges`). Laravel walks the header from the right past trusted hops and takes the first address it does not trust: the visitor. A forged entry the visitor sent sits left of that and is ignored. A request sent to the load balancer directly, past CloudFront, gets the sender's own address, because it is not a CloudFront range. `CloudFront-Viewer-Address` is not used: the shared load balancer is reachable without CloudFront, so the app could not tell whether CloudFront set it.
+
+When AWS changes the origin-facing ranges, an address from a new range is recorded as the edge's network instead of the visitor's until `CloudFrontRanges` is refreshed (runbook).
 
 The DB-IP lookup file is not installed on the tasks: on hosted the pointer always carries the region, and a lookup without the file answers `null`, which the runtime treats as opt-in.
 
@@ -39,17 +48,16 @@ The task environment is in `deploy/aws/app.yaml`, the same for web, Horizon, sch
 
 | Variable | Hosted | Is |
 | --- | --- | --- |
-| `CRUMB_HOSTED` | `true` | Invite and waitlist signup, the DPA step, the fair-use limits. Off for self-hosters |
+| `CRUMB_HOSTED` | `true` | Invite and waitlist signup and the DPA step. Off for self-hosters |
 | `CRUMB_DPA_VERSION` | `placeholder` | Names `resources/legal/dpa/<version>.md` |
-| `CRUMB_LIMIT_PROJECTS` | `25` | Projects per team |
-| `CRUMB_LIMIT_RECORDS` | `1000000` | Retained consent records per team |
 | `CRUMB_SIGNUP_EXPIRY_DAYS` | `14` | How long a signup link works |
-| `TRUSTED_PROXIES` | the VPC CIDR | The load balancer's network ([consent records](consent-records.md#the-beacon-route)) |
-| `CRUMB_PUBLISH_DISK`, `CRUMB_S3_BUCKET`, `CRUMB_PUBLISH_URL` | `crumb-s3`, from `crumb-edge` | [Publishing](publishing.md#s3-and-cloudfront-hosted) |
+| `APP_URL` | `https://consent.coderscantina.com` | The one host ([0018](decisions/0018-hosted-domain.md)) |
+| `TRUSTED_PROXIES` | the VPC CIDR and CloudFront's origin-facing ranges | The load balancer and the edges ([the visitor's address](#the-visitors-address)) |
+| `CRUMB_PUBLISH_DISK`, `CRUMB_S3_BUCKET`, `CRUMB_S3_ROOT`, `CRUMB_PUBLISH_URL` | `crumb-s3`, from `crumb-edge`, `crumb`, `https://consent.coderscantina.com/crumb` | [Publishing](publishing.md#s3-and-cloudfront-hosted) |
 
 Secrets are SSM SecureString parameters under `/crumb/`, named in the task definitions and read by the execution role: `APP_KEY`, `DB_PASSWORD`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `CRUMB_SCANNER_TOKEN`, `CRUMB_SCANNER_SECRET`, and `REDIS_PASSWORD` when b10cks wants an AUTH token. No value is in the repository or the templates.
 
-## Signup, the DPA and fair use
+## Signup and the DPA
 
 On hosted, open registration is closed for good and every team comes from a signup:
 
@@ -62,7 +70,7 @@ People an existing team invites join that team as before; their team's acceptanc
 
 The DPA text in `resources/legal/dpa/placeholder.md` is a placeholder and says so in its first line. The real text comes from the lawyer ([0009](decisions/0009-locales-and-review.md)); ship it as a new file, set `CRUMB_DPA_VERSION` to its name, and every team accepts it on its next visit.
 
-Fair use: a team with 25 projects cannot add another (the create dialog says why). A team holding 1 million consent records records no more beacons (they answer 429, as over the rate limit) until the daily purge removes records past retention; the count is cached for ten minutes. Both numbers are config, and both are open in [0013](decisions/0013-hosted-signup-and-dpa.md).
+There are no per-team limits on projects or records: the invite gate is the control (the [0013](decisions/0013-hosted-signup-and-dpa.md) amendment).
 
 ## Deploys
 
@@ -73,7 +81,7 @@ A push to `main` runs the tests, then `.github/workflows/deploy.yml`:
 3. Registers a `crumb-setup` revision with the new image, runs it once (`kit:setup --force`: migrations and roles) and stops the deploy if it fails. The old version keeps serving.
 4. Updates the `crumb-app` stack with its previous template and only `ImageTag` changed. CloudFormation moves web, Horizon, the scheduler and the scanner schedule to the new image, waits until the services are stable and rolls back if they are not. Template changes are never applied by CI; they stay a manual apply.
 
-Until the repository variable `AWS_DEPLOY_ROLE_ARN` is set, the deploy job is skipped.
+Until the repository variable `AWS_DEPLOY_ROLE_ARN` is set, both jobs are skipped and the run is green; `tests.yml` still tests the push.
 
 ## Runbook
 
@@ -94,6 +102,7 @@ The output is in the log group `/ecs/crumb`, stream prefix `setup`.
 | Approve or invite | `hosted:invite <email> [--agency=<name>]` |
 | Queue backlog and health | `kit:doctor` |
 | New scanner credentials | `scanner:install ecs --json`, then put the token and secret into `/crumb/CRUMB_SCANNER_TOKEN` and `/crumb/CRUMB_SCANNER_SECRET`, delete the task's log stream (it holds both), and revoke the old installation with `scanner:revoke` |
+| Refresh CloudFront's ranges | `curl -s https://ip-ranges.amazonaws.com/ip-ranges.json \| jq -r '[.prefixes[] \| select(.service == "CLOUDFRONT_ORIGIN_FACING") \| .ip_prefix] \| join(",")'`, then update `crumb-app` with that as `CloudFrontRanges` and every other parameter kept. Not an artisan command; it needs Mike's yes like any stack update. AWS announces changes on the SNS topic `AmazonIpSpaceChanged` |
 | Roll back a deploy | Re-run the deploy workflow of the last good commit (Actions, "Re-run all jobs"), or update `crumb-app` with that commit's `ImageTag`. Migrations are not rolled back; while crumb keeps one migration file, a schema change needs a forward fix |
 
 ## Alarms
@@ -112,17 +121,18 @@ A page a team's domain points into the VPC shows up as a scan error ("… is not
 
 ## Barkeep inventory entry (proposed)
 
-For Mike to add to the barkeep inventory once the stacks are applied. Account facts are from [0010](decisions/0010-hosted-on-aws-ecs.md); the domain is still open.
+For Mike to add to the barkeep inventory once the stacks are applied. Account facts are from [0010](decisions/0010-hosted-on-aws-ecs.md), the domain from [0018](decisions/0018-hosted-domain.md).
 
 ```yaml
 crumb:
   description: Hosted crumb, the free invite-only cookie consent instance (github.com/coderscantina/crumb)
+  url: https://consent.coderscantina.com
   account: coderscantina
   region: eu-west-1
   deploy: GitHub Actions on main (.github/workflows/deploy.yml), OIDC role crumb-deploy, no static keys
   stacks:
     crumb-ci: ECR crumb and crumb-scanner, IAM role crumb-deploy (and the GitHub OIDC provider if it was created there)
-    crumb-edge: S3 banner bucket, CloudFront distribution, CloudFront Function pointer-region, Lambda pointer origin
+    crumb-edge: CloudFront distribution for consent.coderscantina.com (app and /crumb/*), S3 banner bucket, CloudFront Function pointer-region, Lambda pointer origin
     crumb-app: ECS services crumb-web, crumb-horizon, crumb-scheduler; task crumb-setup; scheduled task crumb-scanner; S3 files bucket; alarms; SNS crumb-alerts
   ecs:
     cluster: nb-clients01
@@ -131,8 +141,9 @@ crumb:
     one-off: crumb-setup (migrations, artisan commands)
   database: Aurora MySQL nb, database crumb, user crumb
   cache: Valkey b10cks, databases 6 and 7, prefix crumb-database-
-  load-balancer: shared nb-clients01 listener, host <AppDomain>, rules for /api/consent* and the rest
-  cdn: CloudFront distribution from crumb-edge, <CdnDomain or cloudfront.net domain>
+  load-balancer: shared nb-clients01 listener, host consent.coderscantina.com (reached through CloudFront), rules for /api/consent* and the rest
+  cdn: CloudFront distribution from crumb-edge, alias consent.coderscantina.com, ACM certificate in us-east-1
+  dns: consent.coderscantina.com CNAME to the distribution
   secrets: SSM /crumb/* (APP_KEY, DB_PASSWORD, MAIL_USERNAME, MAIL_PASSWORD, CRUMB_SCANNER_TOKEN, CRUMB_SCANNER_SECRET, REDIS_PASSWORD if AUTH)
   logs: CloudWatch /ecs/crumb (web, horizon, scheduler, setup, scanner), /aws/lambda/<pointer function>
   alarms: crumb-5xx-rate, crumb-consent-latency, crumb-queue-depth, crumb-scanner-not-started, scanner task failure rule

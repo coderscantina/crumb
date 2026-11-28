@@ -29,7 +29,7 @@ const regionHandler = new Function(
 function region(headers: Record<string, string>): string | undefined {
   const event = {
     request: {
-      uri: '/p_abc123def456.js',
+      uri: '/crumb/p_abc123def456.js',
       headers: Object.fromEntries(Object.entries(headers).map(([k, v]) => [k, { value: v }])),
     },
   }
@@ -112,11 +112,11 @@ test('a region the viewer sends, or a malformed country, never reaches the cache
 })
 
 test("the pointer comes back with the region in front and the project file's own headers", async () => {
-  const origin = pointerOrigin({ 'p_abc123def456.js': project })
+  const origin = pointerOrigin({ 'crumb/p_abc123def456.js': project })
 
-  const answer = await origin.invoke('/p_abc123def456.js', { 'x-crumb-region': 'US-CA' })
+  const answer = await origin.invoke('/crumb/p_abc123def456.js', { 'x-crumb-region': 'US-CA' })
 
-  expect(origin.requested).toEqual([{ Bucket: 'crumb-banners', Key: 'p_abc123def456.js' }])
+  expect(origin.requested).toEqual([{ Bucket: 'crumb-banners', Key: 'crumb/p_abc123def456.js' }])
   expect(answer).toEqual({
     statusCode: 200,
     headers: {
@@ -128,10 +128,10 @@ test("the pointer comes back with the region in front and the project file's own
 })
 
 test("the function's output is the Lambda's input: a visitor in Austria gets AT", async () => {
-  const origin = pointerOrigin({ 'p_abc123def456.js': project })
+  const origin = pointerOrigin({ 'crumb/p_abc123def456.js': project })
   const viewer = regionHandler({
     request: {
-      uri: '/p_abc123def456.js',
+      uri: '/crumb/p_abc123def456.js',
       headers: { 'cloudfront-viewer-country': { value: 'AT' } },
     },
   })
@@ -139,44 +139,60 @@ test("the function's output is the Lambda's input: a visitor in Austria gets AT"
     Object.entries(viewer.headers).map(([name, header]) => [name, header.value])
   )
 
-  expect((await origin.invoke('/p_abc123def456.js', forwarded)).body).toStartWith(
+  expect((await origin.invoke('/crumb/p_abc123def456.js', forwarded)).body).toStartWith(
     'self.crumbRegion="AT";self.crumbConfig='
   )
 })
 
 test('without a region, or with one that is not a region, the pointer is the project file unchanged', async () => {
-  const origin = pointerOrigin({ 'p_abc123def456.js': project })
+  const origin = pointerOrigin({ 'crumb/p_abc123def456.js': project })
 
-  expect((await origin.invoke('/p_abc123def456.js')).body).toBe(project.body)
+  expect((await origin.invoke('/crumb/p_abc123def456.js')).body).toBe(project.body)
   expect(
-    (await origin.invoke('/p_abc123def456.js', { 'x-crumb-region': 'AT";alert(1);//' })).body
+    (await origin.invoke('/crumb/p_abc123def456.js', { 'x-crumb-region': 'AT";alert(1);//' })).body
   ).toBe(project.body)
-  expect((await origin.invoke('/p_abc123def456.js', { 'x-crumb-region': 'DE-BY' })).body).toBe(
-    project.body
-  )
+  expect(
+    (await origin.invoke('/crumb/p_abc123def456.js', { 'x-crumb-region': 'DE-BY' })).body
+  ).toBe(project.body)
 })
 
 test('only pointers are read; a missing one is a short-lived 404 and other failures surface', async () => {
-  const origin = pointerOrigin({ 'p_abc123def456.js': project, 'secret.txt': { body: 'no' } })
+  const origin = pointerOrigin({
+    'crumb/p_abc123def456.js': project,
+    'crumb/secret.txt': { body: 'no' },
+  })
 
-  for (const path of ['/secret.txt', '/p_abc123def456.v3.js', '/l/abc.v1/en.json', '/p_../x.js']) {
+  for (const path of [
+    '/crumb/secret.txt',
+    '/p_abc123def456.js',
+    '/crumb/p_abc123def456.v3.js',
+    '/crumb/l/abc.v1/en.json',
+    '/crumb/p_../x.js',
+  ]) {
     expect({ path, status: (await origin.invoke(path)).statusCode }).toEqual({ path, status: 404 })
   }
-  expect(await origin.invoke('/p_zzzzzzzzzzzz.js')).toEqual({
+  expect(await origin.invoke('/crumb/p_zzzzzzzzzzzz.js')).toEqual({
     statusCode: 404,
     headers: { 'cache-control': 'public, max-age=60' },
     body: '',
   })
-  expect(origin.requested.map((request) => request.Key)).toEqual(['p_zzzzzzzzzzzz.js'])
+  expect(origin.requested.map((request) => request.Key)).toEqual(['crumb/p_zzzzzzzzzzzz.js'])
   await expect(
     pointerOrigin({}, Object.assign(new Error('denied'), { name: 'AccessDenied' })).invoke(
-      '/p_abc123def456.js'
+      '/crumb/p_abc123def456.js'
     )
   ).rejects.toThrow('denied')
 })
 
-test('the distribution sends versioned files to the bucket before pointers reach the region path', () => {
+const patterns = ['crumb/p_*.v*.js', 'crumb/p_*.js', 'crumb/l/*', 'crumb/*']
+
+test('the distribution sends banner files to the bucket and the pointer, and the rest to the app uncached', () => {
   const config = resource('Distribution').DistributionConfig as {
+    DefaultCacheBehavior: {
+      TargetOriginId: string
+      CachePolicyId: string
+      OriginRequestPolicyId: string
+    }
     CacheBehaviors: Array<{
       PathPattern: string
       TargetOriginId: string
@@ -194,10 +210,17 @@ test('the distribution sends versioned files to the bucket before pointers reach
   )
 
   expect(behaviors).toEqual([
-    { PathPattern: 'p_*.v*.js', TargetOriginId: 'bucket', cors: false, regionFunction: false },
-    { PathPattern: 'p_*.js', TargetOriginId: 'pointer', cors: false, regionFunction: true },
-    { PathPattern: 'l/*', TargetOriginId: 'bucket', cors: true, regionFunction: false },
+    { PathPattern: patterns[0], TargetOriginId: 'bucket', cors: false, regionFunction: false },
+    { PathPattern: patterns[1], TargetOriginId: 'pointer', cors: false, regionFunction: true },
+    { PathPattern: patterns[2], TargetOriginId: 'bucket', cors: true, regionFunction: false },
+    { PathPattern: patterns[3], TargetOriginId: 'bucket', cors: false, regionFunction: false },
   ])
+  // Managed-CachingDisabled and Managed-AllViewer: every header (Host too), cookie and query string.
+  expect(config.DefaultCacheBehavior).toMatchObject({
+    TargetOriginId: 'app',
+    CachePolicyId: '4135ea2d-6df8-44a3-9df3-4b5a84be39ad',
+    OriginRequestPolicyId: '216adef6-5c7f-47e4-b989-5492eafa07d3',
+  })
   const pointerKey = (
     resource('PointerCachePolicy').CachePolicyConfig as {
       ParametersInCacheKeyAndForwardedToOrigin: { HeadersConfig: { Headers: string[] } }
@@ -212,17 +235,18 @@ test('the distribution sends versioned files to the bucket before pointers reach
   })
 })
 
-test('CloudFront path patterns match the way the bucket names files', () => {
+test('CloudFront path patterns match the URLs a publish writes, and only those', () => {
   // CloudFront patterns: * is any run of characters, matched against the path without its leading slash.
   const matches = (pattern: string, path: string) =>
     new RegExp(`^${pattern.replace(/[.]/g, '\\.').replace(/\*/g, '.*')}$`).test(path)
-  const route = (path: string) =>
-    ['p_*.v*.js', 'p_*.js', 'l/*'].find((pattern) => matches(pattern, path)) ?? 'default'
+  const route = (path: string) => patterns.find((pattern) => matches(pattern, path)) ?? 'app'
 
-  expect(route('p_abc123def456.v12.js')).toBe('p_*.v*.js')
-  expect(route('p_vvvvvvvvvvvv.js')).toBe('p_*.js')
-  expect(route('p_abc123def456.js')).toBe('p_*.js')
-  expect(route('l/abc123def456.v12/de.json')).toBe('l/*')
-  expect(route('crumb-ui.0123456789.js')).toBe('default')
-  expect(route('crumb-tcf.0123456789.js')).toBe('default')
+  expect(route('crumb/p_abc123def456.v12.js')).toBe('crumb/p_*.v*.js')
+  expect(route('crumb/p_vvvvvvvvvvvv.js')).toBe('crumb/p_*.js')
+  expect(route('crumb/p_abc123def456.js')).toBe('crumb/p_*.js')
+  expect(route('crumb/l/abc123def456.v12/de.json')).toBe('crumb/l/*')
+  expect(route('crumb/crumb-ui.0123456789.js')).toBe('crumb/*')
+  expect(route('crumb/crumb-tcf.0123456789.js')).toBe('crumb/*')
+  expect(route('api/consent')).toBe('app')
+  expect(route('projects/1')).toBe('app')
 })
