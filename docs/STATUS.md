@@ -4,11 +4,11 @@ Updated 2026-11-28. Read by agents at the start of a thread; rewrite it before h
 
 ## Branches
 
-`main` only, with no commits yet. No other branches.
+`main` holds the kickoff (initial commits on 2026-11-28). No other branches yet; wave 1 works on `m01-contracts-and-fixtures`.
 
 ## Uncommitted work
 
-The kickoff doc set, README, community files and `brand/` assets, all written on 2026-11-28 and waiting for Mike's review and first commit.
+None.
 
 ## Running
 
@@ -16,7 +16,7 @@ None.
 
 ## Waiting on Mike
 
-- First commit and creating the public repo `coderscantina/crumb` on GitHub. Recommended: commit the kickoff as is, then create the repo and push.
+- Creating the public repo `coderscantina/crumb` on GitHub and pushing `main`. Recommended: do it before wave 2, so CI exists when 02 adds workflows.
 - Five product decisions in the [milestone index](milestones/README.md#open-decisions).
 
 ## Next
