@@ -156,6 +156,12 @@ const routes: RouteRecordRaw[] = [
     component: () => import('~/pages/projects/Show.vue'),
     meta: { layout: 'app' },
   },
+  {
+    path: '/consent',
+    name: 'consent',
+    component: () => import('~/pages/consent/Index.vue'),
+    meta: { layout: 'app' },
+  },
   // kit:routes
   // A real page, not a redirect to `/`: silently landing on the dashboard
   // hides typos and broken links instead of reporting them. Still behind the

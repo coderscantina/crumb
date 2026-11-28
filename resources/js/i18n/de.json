@@ -34,7 +34,8 @@
     "webhooks": "Webhooks",
     "api": "API-Zugang",
     "clients": "Kunden",
-    "projects": "Projekte"
+    "projects": "Projekte",
+    "consent": "Einwilligungen"
   },
   "shell": {
     "skipToContent": "Zum Inhalt springen",
@@ -489,6 +490,12 @@
       },
       "delete": {
         "error": "Das hat nicht geklappt: {error}"
+      }
+    },
+    "consentSettings": {
+      "update": {
+        "error": "Etwas ist schiefgelaufen.",
+        "success": "Aufbewahrung gespeichert"
       }
     }
   },
@@ -967,7 +974,8 @@
       "texts": "Texte",
       "theme": "Gestaltung",
       "policy": "Richtlinie",
-      "settings": "Einstellungen"
+      "settings": "Einstellungen",
+      "consent": "Einwilligungen"
     },
     "locales": {
       "de": "Deutsch",
@@ -1173,6 +1181,58 @@
       "deleteHint": "Veröffentlichte Dateien bleiben online, bis das Tag von der Site entfernt ist.",
       "delete": "Projekt löschen",
       "deleteConfirm": "{project} mit seinen Diensten und dem Verlauf löschen?"
+    }
+  },
+  "consent": {
+    "title": "Einwilligungen",
+    "description": "Was Besucher gewählt haben, als Nachweis für deine Kunden",
+    "lookup": {
+      "title": "Einwilligungs-ID suchen",
+      "description": "Besucher finden ihre Einwilligungs-ID in den Banner-Einstellungen. Jede Wahl unter dieser ID wird gelistet, die älteste zuerst.",
+      "field": "Einwilligungs-ID",
+      "submit": "Suchen",
+      "invalid": "Eine Einwilligungs-ID sieht so aus: 3f2b8c1e-7a4d-4e9b-9c2a-5d6e7f8a9b0c.",
+      "results": "Nachweise zu dieser Einwilligungs-ID",
+      "empty": "Kein Nachweis hat diese Einwilligungs-ID.",
+      "version": "Version {version}"
+    },
+    "export": {
+      "title": "Kunden exportieren",
+      "description": "Alle Nachweise der Projekte eines Kunden als CSV oder PDF. Tage in UTC; leer lassen für alle Nachweise.",
+      "client": "Kunde",
+      "noClients": "Noch keine Kunden",
+      "from": "Von",
+      "to": "Bis",
+      "noScope": "Wähle zuerst einen Kunden.",
+      "projectTitle": "Export",
+      "projectDescription": "Die Nachweise dieses Projekts als CSV oder PDF. Tage in UTC; leer lassen für alle Nachweise."
+    },
+    "retention": {
+      "title": "Aufbewahrung",
+      "description": "Ältere Nachweise werden jede Nacht gelöscht. Drei Jahre, wenn du nichts anderes wählst.",
+      "field": "Nachweise aufbewahren",
+      "unit": "Monate"
+    },
+    "stats": {
+      "title": "Entscheidungen",
+      "days": "{days} Tage",
+      "total": "Entscheidungen seit {since}",
+      "totalLoading": "Entscheidungen",
+      "rate": "{rate} % angenommen",
+      "counts": "{accepted} angenommen · {rejected} abgelehnt",
+      "none": "Keine Entscheidungen in diesem Zeitraum"
+    },
+    "fields": {
+      "recordedAt": "Erfasst",
+      "project": "Projekt",
+      "accepted": "Angenommen",
+      "rejected": "Abgelehnt",
+      "mode": "Modus",
+      "network": "Netzwerk"
+    },
+    "modes": {
+      "opt-in": "Opt-in",
+      "opt-out": "Opt-out"
     }
   }
 }

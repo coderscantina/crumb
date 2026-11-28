@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ProjectConsent from '~/components/consent/ProjectConsent.vue'
 import EmbedSnippet from '~/components/projects/EmbedSnippet.vue'
 import PolicyEditor from '~/components/projects/PolicyEditor.vue'
 import ProjectSettings from '~/components/projects/ProjectSettings.vue'
@@ -9,7 +10,9 @@ import TextsEditor from '~/components/projects/TextsEditor.vue'
 import ThemeEditor from '~/components/projects/ThemeEditor.vue'
 import { Skeleton } from '~/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
+import { useAuth } from '~/composables/useAuth'
 import { usePageMeta } from '~/composables/usePageMeta'
+import { hasAbilityRequirement } from '~/lib/access-control'
 import { useReactiveQuery } from '~/lib/reactive'
 import { useI18n } from '~/plugins/i18n'
 
@@ -22,14 +25,29 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
-const TABS = ['overview', 'services', 'texts', 'theme', 'policy', 'settings'] as const
-type Tab = (typeof TABS)[number]
+const ALL_TABS = [
+  'overview',
+  'services',
+  'texts',
+  'theme',
+  'policy',
+  'consent',
+  'settings',
+] as const
+type Tab = (typeof ALL_TABS)[number]
+
+const auth = useAuth()
+const TABS = computed(() =>
+  ALL_TABS.filter(
+    (name) => name !== 'consent' || hasAbilityRequirement(auth.me.value, 'consent.view')
+  )
+)
 
 const id = computed(() => String(route.params.id))
 const project = useReactiveQuery('projects.show', () => ({ projectId: id.value }))
 
 const tab = computed<Tab>({
-  get: () => TABS.find((candidate) => candidate === route.query.tab) ?? 'overview',
+  get: () => TABS.value.find((candidate) => candidate === route.query.tab) ?? 'overview',
   set: (value) =>
     router.replace({ query: { ...route.query, tab: value === 'overview' ? undefined : value } }),
 })
@@ -91,6 +109,10 @@ usePageMeta(() => ({
       />
       <PolicyEditor
         v-else-if="tab === 'policy'"
+        :project="project.data.value"
+      />
+      <ProjectConsent
+        v-else-if="tab === 'consent'"
         :project="project.data.value"
       />
       <ProjectSettings

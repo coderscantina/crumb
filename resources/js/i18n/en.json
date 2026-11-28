@@ -34,7 +34,8 @@
     "webhooks": "Webhooks",
     "api": "API access",
     "clients": "Clients",
-    "projects": "Projects"
+    "projects": "Projects",
+    "consent": "Consent records"
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -489,6 +490,12 @@
       },
       "delete": {
         "error": "That did not work: {error}"
+      }
+    },
+    "consentSettings": {
+      "update": {
+        "error": "Something went wrong.",
+        "success": "Retention saved"
       }
     }
   },
@@ -967,7 +974,8 @@
       "texts": "Texts",
       "theme": "Theme",
       "policy": "Policy",
-      "settings": "Settings"
+      "settings": "Settings",
+      "consent": "Consent"
     },
     "locales": {
       "de": "German",
@@ -1173,6 +1181,58 @@
       "deleteHint": "Published files stay online until the tag is removed from the site.",
       "delete": "Delete project",
       "deleteConfirm": "Delete {project} with its services and history?"
+    }
+  },
+  "consent": {
+    "title": "Consent records",
+    "description": "What visitors chose, as proof for your clients",
+    "lookup": {
+      "title": "Find a consent ID",
+      "description": "Visitors find their consent ID in the banner settings. Every choice made under it is listed, oldest first.",
+      "field": "Consent ID",
+      "submit": "Look up",
+      "invalid": "A consent ID looks like 3f2b8c1e-7a4d-4e9b-9c2a-5d6e7f8a9b0c.",
+      "results": "Records of this consent ID",
+      "empty": "No record has this consent ID.",
+      "version": "version {version}"
+    },
+    "export": {
+      "title": "Export a client",
+      "description": "All records of the client's projects as CSV or PDF. Days are in UTC; leave them empty for every record.",
+      "client": "Client",
+      "noClients": "No clients yet",
+      "from": "From",
+      "to": "To",
+      "noScope": "Pick a client first.",
+      "projectTitle": "Export",
+      "projectDescription": "This project's records as CSV or PDF. Days are in UTC; leave them empty for every record."
+    },
+    "retention": {
+      "title": "Retention",
+      "description": "Records older than this are deleted every night. Three years unless you choose otherwise.",
+      "field": "Keep records for",
+      "unit": "months"
+    },
+    "stats": {
+      "title": "Choices",
+      "days": "{days} days",
+      "total": "choices since {since}",
+      "totalLoading": "choices",
+      "rate": "{rate}% accepted",
+      "counts": "{accepted} accepted · {rejected} rejected",
+      "none": "No choices in this period"
+    },
+    "fields": {
+      "recordedAt": "Recorded",
+      "project": "Project",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "mode": "Mode",
+      "network": "Network"
+    },
+    "modes": {
+      "opt-in": "Opt-in",
+      "opt-out": "Opt-out"
     }
   }
 }
