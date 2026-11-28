@@ -22,7 +22,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * A client's or a project's consent records as a CSV or PDF file, oldest
  * first, optionally for a range of days (UTC): the proof a client hands
  * over. One row per stored record with exactly what was stored; the
- * project's name and key stand in for its id.
+ * project's name and key stand in for its id, as long as the project exists.
  */
 final class ExportConsentRecords
 {
@@ -38,10 +38,7 @@ final class ExportConsentRecords
             ? collect([$scope])
             : Project::query()->where('client_id', $scope->id)->get(['id', 'name', 'key']);
 
-        $query = ConsentRecord::query()
-            ->whereIn('project_id', $projects->pluck('id'))
-            ->when($from, fn (Builder $query, Carbon $from) => $query->where('created_at', '>=', $from->copy()->startOfDay()))
-            ->when($to, fn (Builder $query, Carbon $to) => $query->where('created_at', '<', $to->copy()->addDay()->startOfDay()));
+        $query = $this->between(ConsentRecord::query()->whereIn('project_id', $projects->pluck('id')), $from, $to);
 
         $limit = $format === ExportFormat::Pdf ? self::PDF_ROWS : $format->rowLimit();
         // One record past the cap says the file stops early; counting all of
@@ -52,8 +49,7 @@ final class ExportConsentRecords
             .($from || $to ? ' ('.($from?->toDateString() ?? '…').' – '.($to?->toDateString() ?? '…').')' : '');
 
         $basename = 'consent-records-'.($scope instanceof Project ? $scope->key : Str::slug($client->name));
-        /** @var array<string, string> $columns */
-        $columns = (array) __('exports.consent.columns');
+        $columns = $this->columns();
         $rows = $this->rows($query->orderBy('id')->limit($limit), $projects->keyBy('id')->all());
         $headers = $truncated ? ['X-Export-Truncated' => '1'] : [];
 
@@ -85,6 +81,40 @@ final class ExportConsentRecords
     }
 
     /**
+     * Every record of a team as the admin's CSV, with no row limit: the
+     * operator's export (`consent:export`). It covers records of deleted
+     * projects and of a deleted team, which no admin page reaches; their
+     * project column holds the project id.
+     */
+    public function writeTeamCsv(string $teamId, string $target, ?Carbon $from = null, ?Carbon $to = null): void
+    {
+        $query = $this->between(ConsentRecord::query()->withoutTeamScope()->where('team_id', $teamId), $from, $to);
+        $projects = Project::query()->withoutTeamScope()->where('team_id', $teamId)->get(['id', 'name', 'key'])->keyBy('id')->all();
+
+        ListExport::writeCsv(array_values($this->columns()), $this->rows($query->orderBy('id'), $projects), $target);
+    }
+
+    /**
+     * @param  Builder<ConsentRecord>  $query
+     * @return Builder<ConsentRecord>
+     */
+    private function between(Builder $query, ?Carbon $from, ?Carbon $to): Builder
+    {
+        return $query
+            ->when($from, fn (Builder $query, Carbon $from) => $query->where('created_at', '>=', $from->copy()->startOfDay()))
+            ->when($to, fn (Builder $query, Carbon $to) => $query->where('created_at', '<', $to->copy()->addDay()->startOfDay()));
+    }
+
+    /** @return array<string, string> */
+    private function columns(): array
+    {
+        /** @var array<string, string> $columns */
+        $columns = (array) __('exports.consent.columns');
+
+        return $columns;
+    }
+
+    /**
      * One record per row, in the column order `exports.consent.columns` names.
      *
      * @param  Builder<ConsentRecord>  $query
@@ -97,12 +127,12 @@ final class ExportConsentRecords
         $no = (string) __('exports.consent.no');
 
         foreach ($query->cursor() as $record) {
-            $project = $projects[$record->project_id];
+            $project = $projects[$record->project_id] ?? null;
 
             yield [
                 $record->created_at->utc()->format('Y-m-d H:i:s'),
                 $record->consent_id,
-                "{$project->name} ({$project->key})",
+                $project === null ? $record->project_id : "{$project->name} ({$project->key})",
                 $record->config_version,
                 $record->mode->value,
                 $record->region ?? '',

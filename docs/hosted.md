@@ -72,7 +72,8 @@ The DPA text is `resources/legal/dpa/2026-11-draft.md`, English followed by Germ
 
 **No agency is invited until Mike has approved the DPA and bumped the version.** To release it: edit the text, drop the draft notice, save it as a new file such as `resources/legal/dpa/2026-12.md`, set `CRUMB_DPA_VERSION` to its name, and deploy. Only then run `hosted:invite`. A later change ships the same way, and every team accepts the new version on its next visit.
 
-There are no per-team limits on projects or records: the invite gate is the control (the [0013](decisions/0013-hosted-signup-and-dpa.md) amendment).
+
+There are no fair-use limits on projects or records: the invite-only gate is the control ([0013](decisions/0013-hosted-signup-and-dpa.md) amendment). The consent endpoint's rate limits per network and per project apply as on any install ([consent records](consent-records.md#the-beacon-route)).
 
 ## Deploys
 
@@ -102,6 +103,7 @@ The output is in the log group `/ecs/crumb`, stream prefix `setup`.
 | --- | --- |
 | Who waits | `hosted:waitlist` (`--all` with invited and completed) |
 | Approve or invite | `hosted:invite <email> [--agency=<name>]` |
+| Consent records of a deleted team | `consent:export` lists them; `consent:export <team-id>` writes the CSV to the task's output, which lands in the log group; delete that log stream once the CSV is handed over ([consent records](consent-records.md#retention-and-purge)) |
 | Queue backlog and health | `kit:doctor` |
 | New scanner credentials | `scanner:install ecs --json`, then put the token and secret into `/crumb/CRUMB_SCANNER_TOKEN` and `/crumb/CRUMB_SCANNER_SECRET`, delete the task's log stream (it holds both), and revoke the old installation with `scanner:revoke` |
 | Refresh CloudFront's ranges | `curl -s https://ip-ranges.amazonaws.com/ip-ranges.json \| jq -r '[.prefixes[] \| select(.service == "CLOUDFRONT_ORIGIN_FACING") \| .ip_prefix] \| join(",")'`, then update `crumb-app` with that as `CloudFrontRanges` and every other parameter kept. Not an artisan command; it needs Mike's yes like any stack update. AWS announces changes on the SNS topic `AmazonIpSpaceChanged` |
@@ -114,7 +116,7 @@ All alarms and the scanner failure events go to the SNS topic `crumb-alerts`, wh
 | Alarm | Fires when | First look |
 | --- | --- | --- |
 | `crumb-5xx-rate` | More than 5 % of requests to crumb (both target groups, target and load balancer 5xx) answer 5xx for 10 minutes, with at least 20 requests | `/ecs/crumb` stream `web`; the `crumb-web` service events (a failed deploy, tasks failing health checks); Aurora and Valkey reachability |
-| `crumb-consent-latency` | p95 of the consent endpoint's target group above 100 ms for 15 minutes (the target in [0015](decisions/0015-performance-targets.md)) | Aurora load and the `consent_records` table size; the web tasks' CPU; whether a team floods the endpoint (each project is held to 1,200 beacons a minute) |
+| `crumb-consent-latency` | p95 of the consent endpoint's target group above 100 ms for 15 minutes (the target in [0015](decisions/0015-performance-targets.md)) | Aurora load and the `consent_records` table size; the web tasks' CPU; whether a team floods the endpoint (each project is held to 1,200 beacons a minute, each visitor network to 60 per project) |
 | `crumb-queue-depth` | More than 500 jobs wait on the `default` or `reactive` queue for 15 minutes, or no measurement arrives (the scheduler writes `Crumb/QueueDepth` every minute) | `crumb-horizon` running and its log; `crumb-scheduler` running; Valkey reachability; `kit:doctor` |
 | `crumb-scanner-not-started` | EventBridge Scheduler could not start the scanner task | Scheduler target errors: capacity, a missing image, the scheduler role |
 | Scanner task failed (event) | A scanner task stopped with a non-zero exit or failed to start | `/ecs/crumb` stream `scanner`: an app that cannot be reached, a refused result (token or secret rotated), Chromium crashing on memory |

@@ -391,11 +391,12 @@ return new class extends Migration
         // (project_id, config_version) joins `publications` for what they
         // were asked. `consent_id` comes from the browser and repeats on
         // every later choice of the same visitor. `consent:purge` deletes
-        // rows past their team's retention.
+        // rows past their team's retention. No foreign keys: a record is
+        // proof and outlives its project and team (decision 0016).
         Schema::create('consent_records', function (Blueprint $table) {
             $table->ulid('id')->primary();
-            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
-            $table->foreignUlid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->ulid('team_id');
+            $table->ulid('project_id');
             $table->uuid('consent_id');
             $table->unsignedInteger('config_version');
             $table->json('choices');
@@ -413,10 +414,12 @@ return new class extends Migration
         });
 
         // A team's consent settings. No row means the defaults: records are
-        // kept 36 months (config crumb.consent.retention_months).
+        // kept 36 months (config crumb.consent.retention_months). No foreign
+        // key: the row stays after its team is deleted, so the purge still
+        // knows the retention of the records left behind.
         Schema::create('consent_settings', function (Blueprint $table) {
             $table->ulid('id')->primary();
-            $table->foreignUlid('team_id')->unique()->constrained('teams')->cascadeOnDelete();
+            $table->ulid('team_id')->unique();
             $table->unsignedSmallInteger('retention_months');
             $table->timestamps();
         });

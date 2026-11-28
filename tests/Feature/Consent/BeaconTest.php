@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Consent;
 
 use App\Actions\Consent\RecordConsent;
+use App\Console\Commands\PruneDatabaseCacheCommand;
 use App\Enums\PublicationStatus;
 use App\Http\Controllers\Consent\BeaconController;
 use App\Models\ConsentRecord;
@@ -12,6 +13,7 @@ use App\Models\Publication;
 use App\Models\Team;
 use App\Support\IpNetwork;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -21,6 +23,7 @@ use Tests\TestCase;
 #[CoversClass(BeaconController::class)]
 #[CoversClass(RecordConsent::class)]
 #[CoversClass(IpNetwork::class)]
+#[CoversClass(PruneDatabaseCacheCommand::class)]
 final class BeaconTest extends TestCase
 {
     use RecordsConsent;
@@ -168,6 +171,59 @@ final class BeaconTest extends TestCase
         $this->sendBeacon($this->beaconFor($busy))->assertNoContent();
 
         $this->assertSame(3, ConsentRecord::query()->withoutTeamScope()->where('project_id', $busy->id)->count());
+    }
+
+    #[Test]
+    public function the_network_limit_counts_per_network_project_and_minute(): void
+    {
+        config(['crumb.consent.network_rate_limit' => 2]);
+        $this->travelTo('2026-11-28 10:00:00');
+        $project = $this->publishedProject();
+        $other = $this->publishedProject();
+
+        $this->sendBeacon($this->beaconFor($project), '203.0.113.7')->assertNoContent();
+        $this->travelTo('2026-11-28 10:00:59');
+        $this->sendBeacon($this->beaconFor($project), '203.0.113.200')->assertNoContent();
+        $this->sendBeacon($this->beaconFor($project), '203.0.113.9')->assertTooManyRequests();
+        $this->sendBeacon($this->beaconFor($project), '198.51.100.1')->assertNoContent();
+        $this->sendBeacon($this->beaconFor($other), '203.0.113.7')->assertNoContent();
+
+        $this->sendBeacon($this->beaconFor($project), '2001:db8:abcd:1::1')->assertNoContent();
+        $this->sendBeacon($this->beaconFor($project), '2001:db8:abcd:2::1')->assertNoContent();
+        $this->sendBeacon($this->beaconFor($project), '2001:db8:abcd:3::1')->assertTooManyRequests();
+
+        $this->travelTo('2026-11-28 10:01:00');
+        $this->sendBeacon($this->beaconFor($project), '203.0.113.7')->assertNoContent();
+
+        $this->assertSame(6, ConsentRecord::query()->withoutTeamScope()->where('project_id', $project->id)->count());
+    }
+
+    #[Test]
+    public function the_network_limit_works_on_the_shared_hosts_database_cache(): void
+    {
+        config(['cache.default' => 'database', 'crumb.consent.network_rate_limit' => 1]);
+        $this->travelTo('2026-11-28 10:00:30');
+        $project = $this->publishedProject();
+
+        $this->sendBeacon($this->beaconFor($project))->assertNoContent();
+        $this->sendBeacon($this->beaconFor($project))->assertTooManyRequests();
+        $this->sendBeacon($this->beaconFor($project), '198.51.100.1')->assertNoContent();
+        $this->assertSame(2, DB::table('cache')->count());
+
+        // A returning network takes over its expired row.
+        $this->travelTo('2026-11-28 10:01:30');
+        $this->sendBeacon($this->beaconFor($project))->assertNoContent();
+        $this->assertSame(2, DB::table('cache')->count());
+
+        // The hourly prune deletes the row of the network that never came back.
+        $this->artisan('cache:prune-database')->expectsOutputToContain('Deleted 1 expired cache row(s)')->assertSuccessful();
+        $this->assertSame(1, DB::table('cache')->count());
+    }
+
+    #[Test]
+    public function the_network_limit_defaults_to_sixty_a_minute(): void
+    {
+        $this->assertSame(60, config('crumb.consent.network_rate_limit'));
     }
 
     #[Test]

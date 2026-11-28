@@ -35,6 +35,9 @@ return [
         // Beacons a project may send per minute; more answer 429 and are
         // not recorded.
         'rate_limit' => (int) env('CRUMB_CONSENT_RATE_LIMIT', 1200),
+        // Beacons one visitor network (IPv4 /24, IPv6 /48) may send to one
+        // project per minute; more answer 429 and are not recorded.
+        'network_rate_limit' => (int) env('CRUMB_CONSENT_NETWORK_RATE_LIMIT', 60),
         // How long a team keeps records unless it sets its own retention.
         'retention_months' => 36,
     ],
@@ -60,7 +63,7 @@ return [
     /*
     | Hosted crumb (decision 0013, docs/hosted.md). Off for self-hosters.
     | On, signup is by invite or waitlist approval only, each new team
-    | accepts the DPA before it can work, and the fair-use limits apply.
+    | accepts the DPA before it can work.
     */
     'hosted' => [
         'enabled' => (bool) env('CRUMB_HOSTED', false),
@@ -69,12 +72,6 @@ return [
         'dpa_version' => (string) env('CRUMB_DPA_VERSION', '2026-11-draft'),
         // How long a signup invite stays valid.
         'signup_expiry_days' => (int) env('CRUMB_SIGNUP_EXPIRY_DAYS', 14),
-        'limits' => [
-            'projects' => (int) env('CRUMB_LIMIT_PROJECTS', 25),
-            // Retained consent records per team; past it, beacons answer
-            // 429 and are not recorded until the purge makes room.
-            'records' => (int) env('CRUMB_LIMIT_RECORDS', 1_000_000),
-        ],
     ],
 
     /*

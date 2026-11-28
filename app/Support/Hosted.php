@@ -6,12 +6,11 @@ namespace App\Support;
 
 use App\Models\DpaAcceptance;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 
 /**
  * The one reader of config `crumb.hosted`: whether this install is hosted
- * crumb, the DPA its teams accept and the fair-use limits (decision 0013).
- * Everything here answers "no limit, nothing to accept" when hosted is off.
+ * crumb and the DPA its teams accept (decision 0013). Everything here
+ * answers "nothing to accept" when hosted is off.
  */
 final class Hosted
 {
@@ -62,30 +61,5 @@ final class Hosted
         }
 
         return ! $accepted;
-    }
-
-    public static function projectLimit(): ?int
-    {
-        return self::enabled() ? (int) config('crumb.hosted.limits.projects') : null;
-    }
-
-    /**
-     * Whether a team holds as many consent records as it may keep. Asked on
-     * every beacon, so the count is cached for ten minutes: a team can
-     * overshoot by that much traffic, which fair use allows.
-     */
-    public static function recordLimitReached(string $teamId): bool
-    {
-        if (! self::enabled()) {
-            return false;
-        }
-
-        $count = Cache::remember(
-            'crumb:records:'.$teamId,
-            600,
-            fn (): int => DB::table('consent_records')->where('team_id', $teamId)->count(),
-        );
-
-        return $count >= (int) config('crumb.hosted.limits.records');
     }
 }

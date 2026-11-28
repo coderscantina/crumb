@@ -17,7 +17,7 @@ use LogicException;
  * One visitor choice as the consent endpoint received it: the proof a client
  * shows when asked what a visitor agreed to. Written by RecordConsent, never
  * changed, deleted only by `consent:purge` once its team's retention has
- * passed. `ip` is the network, never the address; `browser` the family,
+ * passed, even when its project or team is gone. `ip` is the network, never the address; `browser` the family,
  * never the user agent.
  *
  * @property string $id

@@ -17,6 +17,10 @@ Schedule::command('model:prune')->daily();
 Schedule::command('consent:purge')->dailyAt('03:00')->withoutOverlapping(60);
 Schedule::command('geo:download')->monthlyOn(4, '04:00')
     ->when(fn (): bool => is_file((string) config('crumb.geo.database')));
+// The database cache keeps expired rows, among them the consent endpoint's
+// per-network counters, until something deletes them.
+Schedule::command('cache:prune-database')->hourly()
+    ->when(fn (): bool => config('cache.stores.'.config('cache.default').'.driver') === 'database');
 
 // The IAB Global Vendor List; the command asks IAB only once the cached
 // copy has expired, and never while TCF is off (docs/tcf.md).

@@ -8,10 +8,8 @@ use App\Data\CreateProjectArgs;
 use App\Data\ProjectData;
 use App\Models\Client;
 use App\Models\Project;
-use App\Support\Hosted;
 use App\Support\LocaleSources;
 use Illuminate\Contracts\Auth\Authenticatable;
-use Illuminate\Validation\ValidationException;
 use Kit\Reactive\Attributes\ReactiveMutation;
 use Kit\Reactive\Mutation;
 use Spatie\LaravelData\Data;
@@ -42,12 +40,6 @@ final class CreateProject extends Mutation
 
     public function handle(Data $args): ProjectData
     {
-        // Hosted fair use (decision 0013). Counted in the team's scope.
-        $limit = Hosted::projectLimit();
-        if ($limit !== null && Project::query()->count() >= $limit) {
-            throw ValidationException::withMessages(['name' => __('hosted.limits.projects', ['limit' => $limit])]);
-        }
-
         $project = Project::query()->create([
             'client_id' => $args->clientId,
             'name' => $args->name,
