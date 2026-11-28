@@ -5,7 +5,7 @@ Updated 2026-11-28. Read by agents at the start of a thread; rewrite it before h
 ## Branches
 
 - `main` (pushed to [coderscantina/crumb](https://github.com/coderscantina/crumb)) holds milestones 01 to 08, the repo side of 09 and the local part of 10. CI's Tests workflow is green on it, including MySQL 8.4, the shared-host smoke job and the image builds.
-- `integration` is `main` plus the release wave, not yet merged into `main` or pushed: the decision records from the open-topics session (0014 and 0015 adopted, 0016 to 0018 new, amendments to 0005, 0006, 0007, 0009, 0013), consent records outliving deletion with a per-network rate limit, fair-use limits removed, the runtime Reject/Accept guardrail and the 4/5/5 KB budgets, the single-host CloudFront edge at `consent.coderscantina.com` with a deploy workflow that skips until AWS is set up, TCF labels in all 24 locales, the hosted DPA draft, the shared-host zip with its web installer, and the Scanners page. Green on it: `bin/gate`, `bin/smoke-shared-host`, the fixtures, runtime and scanner checks, `bun tests/e2e/{publish,consent,locales,scan,hosted,release,installer}.ts`, `deploy/aws/check`. Waiting for Mike to merge it into `main` and push.
+- `integration` is `main` plus the release wave, not yet merged into `main` or pushed: the decision records from the open-topics session (0014 and 0015 adopted, 0016 to 0018 new, amendments to 0005, 0006, 0007, 0009, 0013), consent records outliving deletion with a per-network rate limit, fair-use limits removed, the runtime Reject/Accept guardrail and the 4/5/5 KB budgets, the single-host CloudFront edge at `consent.coderscantina.com` with a deploy workflow that skips until AWS is set up, TCF labels in all 24 locales, the hosted DPA draft, the shared-host zip with its web installer, the Scanners page, and the banner look presets (Ink default, Outline and Accent). Green on it: `bin/gate`, `bin/smoke-shared-host`, the fixtures, runtime and scanner checks, `bun tests/e2e/{publish,consent,locales,scan,hosted,release,installer}.ts`, `deploy/aws/check`. Waiting for Mike to merge it into `main` and push.
 
 ## Uncommitted work
 
@@ -25,6 +25,6 @@ None.
 
 ## Next
 
-1. Merge `rw-look-presets` (Ink default plus Outline and Accent presets) when it reports back. Then, after the merge into `main`: the release, `bin/release` and the draft GitHub release with the shared-host zip.
+1. After the merge into `main`: the release, `bin/release` and the draft GitHub release with the shared-host zip.
 2. The AWS apply, in its own session.
 3. Follow-ups in the milestone index's known gaps.
