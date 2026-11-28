@@ -30,9 +30,11 @@ The formats are defined in [schema.v1.json](schema.v1.json) as `$defs/Config`, `
 
 Region keys are ISO 3166-1 alpha-2 country codes plus groups `EEA`, `UK`, `CH` and `US-<state>`. Geo comes from, in this order:
 
-1. A country the CDN injected into the config request (`CloudFront-Viewer-Country`, Bunny's or Cloudflare's header), passed to the runtime by the edge function or loader variant milestone 03 defines.
-2. The lookup endpoint in the control plane, using DB-IP Lite. Only called when the project has region overrides.
+1. A country the CDN injected into the config request (`CloudFront-Viewer-Country`, Bunny's or Cloudflare's header). An edge function answers the pointer `p_<projectKey>.js` with `self.crumbRegion="<region>";` followed by the project file, instead of redirecting; US states as `US-<state>`. The runtime reads `self.crumbRegion` when it starts, so a site whose server knows the country can also set it in an inline script before the crumb tag.
+2. The lookup endpoint in the control plane, using DB-IP Lite: `GET <endpoint>/region`, answering `{"region": "<region>"}` or `{"region": null}` with `Access-Control-Allow-Origin: *`. Only called when the project has region overrides and the banner must ask; the runtime waits 1.5 s at most.
 3. No signal: `opt-in`.
+
+A region's mode is its own override, then its country's, then its group's (`EEA`, `UK` for `GB`), then the default.
 
 ## Asking again
 
@@ -61,7 +63,7 @@ One file per project and version, `p_<projectKey>.v<version>.js`, which is the r
 }
 ```
 
-Texts are not inlined. Each locale is its own static file at `<locales.base><locale>.json` (`$defs/LocaleFile`), loaded with the banner UI only when there is no stored consent. It holds the banner texts, a name and description per category, and name, vendor, description and privacy policy URL per service. The config keeps only what the loader needs to act: each service's category, hosts, cookie and storage names, Consent Mode signals and TCF vendor.
+Texts are not inlined. Each locale is its own static file at `<locales.base><locale>.json` (`$defs/LocaleFile`), served with `Access-Control-Allow-Origin: *` and loaded with the banner UI only when there is no stored consent or a blocked iframe needs a placeholder. It holds the banner texts, a name and description per category, and name, vendor, description and privacy policy URL per service. The config keeps only what the loader needs to act: each service's category, hosts, cookie and storage names, Consent Mode signals and TCF vendor.
 
 Every service lists the `hosts` its scripts and iframes come from, so the runtime can block tags injected after load without markup. `necessary` is always among the categories. `preselected` only has an effect in opt-out regions.
 
@@ -82,11 +84,11 @@ How a site marks what crumb controls. The runtime owns the behaviour, this page 
 
 `data-crumb` names a service key. A service key the config doesn't list never runs. Scripts and iframes added later without markup are matched against the services' `hosts`.
 
-The runtime exposes `window.crumb.acceptAll()`. The scanner's accept-all pass calls it; milestone 03 defines the rest of the public API.
+The runtime exposes `window.crumb`: `acceptAll()`, `rejectAll()`, `accept(categories)`, `open()` for the settings layer, and `state()`. It fires `crumb:change` on `window` after every change. The scanner's accept-all pass calls `acceptAll()`. [packages/runtime](../../packages/runtime/README.md) documents the API, the published files and the stored state.
 
 ## Consent beacon
 
-Sent with `navigator.sendBeacon` after each choice to the config's `endpoint`. No cookies, no auth. `choices` has one entry per non-necessary category. `region` is null without a region signal.
+Sent with `navigator.sendBeacon` after each choice to the config's `endpoint`, as a JSON string, so the request is `text/plain` and needs no CORS preflight. No cookies, no auth. `choices` has one entry per non-necessary category. `region` is null without a region signal.
 
 ```json
 { "project": "abc123", "version": 42, "consentId": "<random v4 uuid>", "choices": { "analytics": true, "marketing": false }, "mode": "opt-in", "region": "AT", "gpc": false, "tcString": null }

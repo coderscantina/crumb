@@ -11,7 +11,8 @@
     "save": "Save choices",
     "close": "Close",
     "placeholder": "{service} loads content from a third party.",
-    "placeholderLoad": "Load content"
+    "placeholderLoad": "Load content",
+    "privacyPolicy": "privacy policy"
   },
   "links": {
     "privacyPolicy": "http://crumb.localhost/fixture/privacy"

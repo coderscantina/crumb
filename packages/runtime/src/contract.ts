@@ -282,6 +282,14 @@ export interface LocaleFile {
      * Button of a click-to-load placeholder.
      */
     placeholderLoad: string;
+    /**
+     * Text of the {privacyPolicy} link and of each service's privacy policy link. Without it the link shows the URL's host.
+     */
+    privacyPolicy?: string;
+    /**
+     * Text of the {imprint} link. Without it the link shows the URL's host.
+     */
+    imprint?: string;
   };
   links?: {
     privacyPolicy?: string;
