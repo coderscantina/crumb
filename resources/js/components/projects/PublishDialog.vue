@@ -20,9 +20,16 @@ const props = defineProps<{ project: App.Data.ProjectData }>()
 const open = defineModel<boolean>('open', { default: false })
 
 const { t } = useI18n()
-const { access, preview, problems, changes, needsApproval, isLoading } = useProjectPublish(
-  () => props.project
-)
+const {
+  access,
+  preview,
+  problems,
+  changes,
+  needsApproval,
+  skipsApproval,
+  nothingToConsent,
+  isLoading,
+} = useProjectPublish(() => props.project)
 
 const result = ref<App.Data.PublicationData | null>(null)
 const publish = useReactiveMutation('projects.publish', {
@@ -156,6 +163,39 @@ const scanNow = () => {
               {{ t('projects.changes.none') }}
             </p>
           </section>
+
+          <p
+            v-if="first && nothingToConsent && !blocked"
+            class="flex flex-wrap items-start gap-x-2.5 gap-y-1 rounded-control border border-warning/30 bg-warning/8 px-3 py-2.5 text-primary"
+            data-review-no-services
+          >
+            <Icon
+              name="lucide:triangle-alert"
+              class="mt-1 shrink-0 text-warning"
+              aria-hidden="true"
+            />
+            <span class="min-w-0 flex-1 basis-60">{{ t('projects.review.noServices') }}</span>
+            <RouterLink
+              :to="projectRoute(project.id, 'services')"
+              class="shrink-0 font-medium underline underline-offset-4"
+              @click="open = false"
+            >
+              {{ t('projects.review.addServices') }}
+            </RouterLink>
+          </p>
+
+          <p
+            v-if="skipsApproval"
+            class="flex items-start gap-2.5 text-muted"
+            data-review-skips-approval
+          >
+            <Icon
+              name="lucide:info"
+              class="mt-1 shrink-0"
+              aria-hidden="true"
+            />
+            {{ t('projects.review.noApproval', { client: project.clientName }) }}
+          </p>
 
           <ul
             v-if="blocked"

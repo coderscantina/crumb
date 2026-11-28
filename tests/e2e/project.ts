@@ -405,6 +405,11 @@ try {
 
   const client = await signedIn(browser, 'client')
   const approving = await client.newPage()
+  await drainQueue()
+  await approving.goto(`${app}/notifications`)
+  await approving.getByText('Approve version 2 of Alpenrad Magazin').first().click()
+  await approving.waitForURL(magazine)
+  check(true, 'the client’s person is asked in their inbox, which leads to the overview')
   await approving.goto(`${magazine}/services`)
   await approving.getByRole('link', { name: 'Review the request' }).click()
   const request = approving.locator('[data-publish-state="pending"]')
@@ -414,9 +419,65 @@ try {
       (await approving.locator('[data-add-service]').count()) === 0,
     'the client’s person is led to the request and reads what it changes'
   )
+  await request
+    .locator('li', { hasText: 'The privacy policy or imprint link changes' })
+    .getByText('Show before and after')
+    .click()
+  check(
+    await request.getByText('https://magazin.alpenrad.example/kontakt').isVisible(),
+    'a changed link opens to its old and new destination'
+  )
+  const install = approving.locator('section', { has: approving.locator('[data-install-toggle]') })
+  const below =
+    ((await install.boundingBox())?.y ?? 0) >
+    ((await approving.locator('[data-publish-state]').boundingBox())?.y ?? Infinity)
+  check(
+    below &&
+      (await approving.locator('[data-install-toggle]').getAttribute('aria-expanded')) ===
+        'false' &&
+      (await approving.locator('pre code').count()) === 0,
+    'for the client’s person the install guide sits below the review, closed'
+  )
+  await approving.locator('[data-install-toggle]').click()
+  check(
+    (await approving.locator('pre code').first().textContent())?.includes('/crumb/p_') === true,
+    'the install guide opens on request'
+  )
   await request.getByRole('button', { name: 'Approve and publish' }).click()
   await approving.locator('[data-publish-state="live"]').getByText('Version 2').waitFor()
   check(true, 'their approval puts version 2 live')
+
+  await drainQueue()
+  const asker = await owner.newPage()
+  await asker.goto(`${app}/notifications`)
+  check(
+    await shown(asker.getByText('Version 2 of Alpenrad Magazin is live').first()),
+    'the agency hears that the client approved'
+  )
+
+  // An install that moved its consent endpoint: new files, nothing a visitor notices.
+  await run([
+    'php',
+    'artisan',
+    'tinker',
+    `--execute=$p = App\\Models\\Publication::query()->withoutTeamScope()->where('project_id', '${projects['Alpenrad Magazin']}')->where('config_version', 2)->sole(); $c = $p->config; $c->endpoint = 'https://old.crumb.example/api/consent'; $p->config = $c; $p->save();`,
+  ])
+  await asker.goto(magazine)
+  await asker.locator('[data-publish-state="changed"]').waitFor()
+  await asker.getByRole('button', { name: 'Review and publish' }).click()
+  const quiet = asker.getByRole('dialog')
+  await quiet.locator('[data-review-skips-approval]').waitFor()
+  await quiet.getByRole('button', { name: 'Publish version 3' }).click()
+  await quiet.locator('[data-publish-result]').getByText('Version 3 is live').waitFor()
+  check(true, 'a publish no visitor would notice goes live without the client’s approval')
+  await asker.close()
+
+  await drainQueue()
+  await approving.goto(`${app}/notifications`)
+  check(
+    await shown(approving.getByText('Version 3 of Alpenrad Magazin is live')),
+    'and the client’s person reads about it in their inbox'
+  )
   await client.close()
 
   // German, and a phone.
@@ -631,6 +692,19 @@ async function screenshots(
     }
   }
   console.log(`✓ screenshots in ${out}`)
+}
+
+/** Whether a locator shows up within a few seconds, for checks on a page still loading. */
+async function shown(locator: ReturnType<Page['locator']>): Promise<boolean> {
+  return locator
+    .waitFor({ timeout: 10_000 })
+    .then(() => true)
+    .catch(() => false)
+}
+
+/** What `schedule:run` does every minute on a shared host: deliver what is queued. */
+async function drainQueue(): Promise<void> {
+  await run(['php', 'artisan', 'queue:work', '--queue=reactive,default', '--stop-when-empty'])
 }
 
 async function run(command: string[]): Promise<void> {

@@ -759,7 +759,8 @@
       "security": "Sicherheit",
       "people": "Team",
       "general": "Allgemein",
-      "scans": "Scans"
+      "scans": "Scans",
+      "publishing": "Veröffentlichen"
     },
     "actions": {
       "markAllSeen": "Alle als gesehen markieren",
@@ -809,6 +810,30 @@
         "hint": "Ein Scan hat etwas vor der Einwilligung gefunden.",
         "title": "Vor der Einwilligung gesetzt auf {project}",
         "body": "{count} Cookie, Speicherschlüssel oder Aufruf wird ohne Notwendigkeit vor der Einwilligung gesetzt. | {count} Cookies, Speicherschlüssel oder Aufrufe werden ohne Notwendigkeit vor der Einwilligung gesetzt."
+      },
+      "publishing_approval_requested": {
+        "label": "Freigabeanfragen",
+        "hint": "Die Agentur bittet dich, eine neue Version eines Banners freizugeben.",
+        "title": "Version {version} von {project} freigeben",
+        "body": "{name} bittet dich um Freigabe. Auf der Website ändert sich nichts, bis du freigibst."
+      },
+      "publishing_approved": {
+        "label": "Version freigegeben",
+        "hint": "Ein Kunde hat eine Version freigegeben, die du geschickt hast.",
+        "title": "Version {version} von {project} ist live",
+        "body": "{name} hat sie freigegeben."
+      },
+      "publishing_declined": {
+        "label": "Version abgelehnt",
+        "hint": "Ein Kunde hat eine Version abgelehnt, die du geschickt hast.",
+        "title": "{name} hat Version {version} von {project} abgelehnt",
+        "body": "Auf der Website hat sich nichts geändert. Ändere das Projekt und frag erneut an."
+      },
+      "publishing_published_without_approval": {
+        "label": "Ohne Freigabe veröffentlicht",
+        "hint": "Eine Version ging live, die nichts ändert, das Besucher bemerken würden.",
+        "title": "Version {version} von {project} ist live",
+        "body": "Sie ändert nichts, das Besucher bemerken würden, deshalb hat sie nicht auf deine Freigabe gewartet."
       }
     }
   },
@@ -1256,9 +1281,9 @@
       "checkFailed": "Die Prüfung lief nicht: {error}",
       "checked": "Geprüft {when}",
       "status": {
-        "found": "lädt das Banner",
+        "found": "Tag in der Seite gefunden",
         "missing": "Tag auf der Startseite nicht gefunden",
-        "unreachable": "nicht erreichbar"
+        "unreachable": "Nicht erreichbar"
       },
       "title": "Einbinden",
       "checkTitle": "Installation prüfen",
@@ -1677,7 +1702,15 @@
       "policy-reask": "Nach einer Ablehnung fragt das Banner nach {to} Tagen erneut, nicht nach {from}",
       "tcf-on": "IAB TCF wird eingeschaltet",
       "tcf-off": "IAB TCF wird ausgeschaltet",
-      "tcf-vendors": "{count} TCF-Anbieter kommt dazu oder entfällt | {count} TCF-Anbieter kommen dazu oder entfallen"
+      "tcf-vendors": "{count} TCF-Anbieter kommt dazu oder entfällt | {count} TCF-Anbieter kommen dazu oder entfallen",
+      "details": "Vorher und nachher zeigen",
+      "before": "Vorher",
+      "after": "Nachher",
+      "unset": "Nicht gesetzt",
+      "linkNames": {
+        "privacyPolicy": "Datenschutzerklärung",
+        "imprint": "Impressum"
+      }
     },
     "status": {
       "liveSince": "Version {version}, veröffentlicht am {when}",
@@ -1731,7 +1764,10 @@
       "sent": {
         "title": "An {client} gesendet",
         "description": "Live geht es, sobald jemand dort freigibt. Die Anfrage steht in der Übersicht des Projekts."
-      }
+      },
+      "noServices": "Noch kein Dienst fragt nach Einwilligung, das Banner würde Besucher also nach nichts fragen. Füge zuerst die Dienste der Website hinzu, oder veröffentliche und scanne die Website, um sie zu finden.",
+      "addServices": "Dienste hinzufügen",
+      "noApproval": "Geht ohne Freigabe von {client} live, weil sich für Besucher nichts ändert. Ihre Leute erfahren es in ihrem Posteingang."
     },
     "install": {
       "title": "Auf der Website einbauen",
@@ -1768,7 +1804,9 @@
           "step1": "Füge das Tag in die Seite selbst ein, über dem Snippet von Google Tag Manager. Lade crumb nicht über ein Tag im Container: Es würde nach den Tags starten, die es zurückhält.",
           "step2": "crumb setzt den Google Consent Mode, bevor der Container startet. Tags mit Einwilligungsprüfung warten dann auf die Wahl des Besuchers."
         }
-      }
+      },
+      "collapsed": "Für alle, die das Banner auf die Website bringen.",
+      "hide": "Ausblenden"
     },
     "health": {
       "title": "Zustand",
@@ -1780,7 +1818,8 @@
       "openScans": "Scans öffnen",
       "scanning": "Ein Scan läuft",
       "scanError": "Die Scans konnten nicht geladen werden.",
-      "stale": "{when}, ein neuer Scan ist fällig"
+      "stale": "{when}, ein neuer Scan ist fällig",
+      "installHint": "Die Prüfung sucht das Tag im HTML. Ob das Banner läuft, zeigt ein Scan: Er meldet jede Seite, auf der crumb nicht startet."
     },
     "steps": {
       "title": "Nächste Schritte",

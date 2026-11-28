@@ -241,7 +241,16 @@ async function publishWithApproval(
     .waitFor()
 
   const page = await client.newPage()
-  await page.goto(projectUrl)
+  if (version === 1) {
+    // The client's people are asked in their inbox, which leads to the review.
+    await drainQueue()
+    await page.goto(`${app}/notifications`)
+    await page.getByText('Approve version 1 of Fixture shop').click()
+    await page.waitForURL(projectUrl)
+    check(true, "the client's person is asked in their inbox and led to the review")
+  } else {
+    await page.goto(projectUrl)
+  }
   await page.getByRole('button', { name: 'Approve and publish' }).click()
   // The approval headline names the version too: wait for the request to be gone.
   await page
@@ -249,6 +258,18 @@ async function publishWithApproval(
     .getByText(`Version ${version}`)
     .waitFor()
   await page.close()
+
+  if (version === 1) {
+    await drainQueue()
+    await agency.goto(`${app}/notifications`)
+    await agency.getByText('Version 1 of Fixture shop is live').waitFor()
+    check(true, 'the person who asked hears that the client approved')
+  }
+}
+
+/** What `schedule:run` does every minute on a shared host: deliver what is queued. */
+async function drainQueue(): Promise<void> {
+  await run(['php', 'artisan', 'queue:work', '--queue=reactive,default', '--stop-when-empty'])
 }
 
 async function pointerConfig(): Promise<{ version: number; scopeVersion: number }> {

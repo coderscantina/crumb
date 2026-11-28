@@ -147,6 +147,13 @@ const check = async () => {
         >
           {{ t('projects.embed.checked', { when: relative(project.installCheck.checkedAt) }) }}
         </p>
+        <p
+          v-if="domains.some((row) => row.tone === 'good')"
+          class="text-sm text-pretty text-muted"
+          data-install-hint
+        >
+          {{ t('projects.health.installHint') }}
+        </p>
       </div>
 
       <div class="grid gap-2.5 border-t border-border pt-4">

@@ -35,8 +35,28 @@ export function useProjectPublish(project: MaybeRefOrGetter<App.Data.ProjectData
   })
 
   /** The agency publishes for a client that approves first. */
-  const needsApproval = computed(
+  const clientApproves = computed(
     () => toValue(project).clientRights === 'approve' && access.isAgency.value
+  )
+
+  /**
+   * Nothing a visitor would notice: the publish goes live without the
+   * client's approval (decision 0003, amendment of 2026-11-29).
+   */
+  const unnoticed = computed(
+    () =>
+      toValue(project).liveVersion !== null &&
+      preview.value !== undefined &&
+      preview.value.changes.length === 0
+  )
+
+  const needsApproval = computed(() => clientApproves.value && !unnoticed.value)
+
+  /** No service asks for consent: the banner would ask visitors about nothing. */
+  const nothingToConsent = computed(
+    () =>
+      preview.value !== undefined &&
+      preview.value.config.services.every((service) => service.category === 'necessary')
   )
 
   return {
@@ -44,6 +64,9 @@ export function useProjectPublish(project: MaybeRefOrGetter<App.Data.ProjectData
     preview,
     state,
     needsApproval,
+    /** The client approves first, but this publish skips it. */
+    skipsApproval: computed(() => clientApproves.value && unnoticed.value),
+    nothingToConsent,
     isLoading: computed(() => preview.value === undefined && !query.isError.value),
     isError: query.isError,
     refetch: query.refetch,

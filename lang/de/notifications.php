@@ -38,6 +38,30 @@ return [
         'action' => 'Ergebnisse ansehen',
     ],
 
+    'approvalRequested' => [
+        'title' => 'Version :version von :project freigeben',
+        'body' => ':name bittet dich, Version :version des Banners von :project freizugeben. Auf der Website ändert sich nichts, bis du freigibst.',
+        'action' => 'Änderungen ansehen',
+    ],
+
+    'approvalDecided' => [
+        'approved' => [
+            'title' => 'Version :version von :project ist live',
+            'body' => ':name hat Version :version von :project freigegeben. Die Websites übernehmen sie innerhalb weniger Minuten.',
+        ],
+        'declined' => [
+            'title' => 'Version :version von :project wurde abgelehnt',
+            'body' => ':name hat Version :version von :project abgelehnt. Auf der Website hat sich nichts geändert.',
+        ],
+        'action' => 'Projekt öffnen',
+    ],
+
+    'publishedWithoutApproval' => [
+        'title' => 'Version :version von :project ist live',
+        'body' => 'Version :version von :project ging ohne deine Freigabe live, weil sie nichts enthält, das Besucher bemerken würden. Die veröffentlichten Dateien wurden auf den neuesten Stand gebracht.',
+        'action' => 'Projekt öffnen',
+    ],
+
     'phone' => [
         'code' => ':code ist dein Bestätigungscode für :app.',
         'invalid' => 'Gib die Nummer international an, mit Pluszeichen und Ländervorwahl.',

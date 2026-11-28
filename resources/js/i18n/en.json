@@ -759,7 +759,8 @@
       "security": "Security",
       "people": "People",
       "general": "General",
-      "scans": "Scans"
+      "scans": "Scans",
+      "publishing": "Publishing"
     },
     "actions": {
       "markAllSeen": "Mark all as seen",
@@ -809,6 +810,30 @@
         "hint": "A scan found something set before consent.",
         "title": "Set before consent on {project}",
         "body": "{count} cookie, storage key or request is set before consent without being necessary. | {count} cookies, storage keys or requests are set before consent without being necessary."
+      },
+      "publishing_approval_requested": {
+        "label": "Approval requests",
+        "hint": "The agency asks you to approve a new version of a banner.",
+        "title": "Approve version {version} of {project}",
+        "body": "{name} asks you to approve it. Nothing changes on the site until you do."
+      },
+      "publishing_approved": {
+        "label": "Version approved",
+        "hint": "A client approved a version you sent them.",
+        "title": "Version {version} of {project} is live",
+        "body": "{name} approved it."
+      },
+      "publishing_declined": {
+        "label": "Version declined",
+        "hint": "A client declined a version you sent them.",
+        "title": "{name} declined version {version} of {project}",
+        "body": "Nothing changed on the site. Change the project and ask again."
+      },
+      "publishing_published_without_approval": {
+        "label": "Published without approval",
+        "hint": "A version went live that changes nothing a visitor would notice.",
+        "title": "Version {version} of {project} is live",
+        "body": "It changes nothing a visitor would notice, so it did not wait for your approval."
       }
     }
   },
@@ -1256,9 +1281,9 @@
       "checkFailed": "The check did not run: {error}",
       "checked": "Checked {when}",
       "status": {
-        "found": "loads the banner",
-        "missing": "tag not found on the home page",
-        "unreachable": "could not be reached"
+        "found": "Tag found in the page",
+        "missing": "Tag not found on the home page",
+        "unreachable": "Could not be reached"
       },
       "title": "Embed",
       "checkTitle": "Install check",
@@ -1677,7 +1702,15 @@
       "policy-reask": "After a reject the banner asks again after {to} days, not {from}",
       "tcf-on": "IAB TCF is switched on",
       "tcf-off": "IAB TCF is switched off",
-      "tcf-vendors": "{count} TCF vendor is added or removed | {count} TCF vendors are added or removed"
+      "tcf-vendors": "{count} TCF vendor is added or removed | {count} TCF vendors are added or removed",
+      "details": "Show before and after",
+      "before": "Before",
+      "after": "After",
+      "unset": "Not set",
+      "linkNames": {
+        "privacyPolicy": "Privacy policy",
+        "imprint": "Imprint"
+      }
     },
     "status": {
       "liveSince": "Version {version}, published {when}",
@@ -1731,7 +1764,10 @@
       "sent": {
         "title": "Sent to {client}",
         "description": "It goes live once one of their people approves it. They find the request on the project's overview."
-      }
+      },
+      "noServices": "No service asks for consent yet, so the banner would ask visitors about nothing. Add the services the site uses first, or publish and scan the site to find them.",
+      "addServices": "Add services",
+      "noApproval": "Goes live without {client}'s approval, because nothing changes for visitors. Their people are told in their inbox."
     },
     "install": {
       "title": "Install on the site",
@@ -1768,7 +1804,9 @@
           "step1": "Paste the tag into the page itself, above the Google Tag Manager snippet. Do not load crumb from a tag inside the container: it would start after the tags it holds back.",
           "step2": "crumb sets Google Consent Mode before the container starts. Tags with consent checks then wait for the visitor's choice."
         }
-      }
+      },
+      "collapsed": "For whoever puts the banner on the site.",
+      "hide": "Hide"
     },
     "health": {
       "title": "Health",
@@ -1780,7 +1818,8 @@
       "openScans": "Open scans",
       "scanning": "A scan is running",
       "scanError": "The scans could not be loaded.",
-      "stale": "{when}, due for a new scan"
+      "stale": "{when}, due for a new scan",
+      "installHint": "The check looks for the tag in the HTML. A scan shows whether the banner runs: it reports every page where crumb does not start."
     },
     "steps": {
       "title": "Next steps",

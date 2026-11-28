@@ -181,6 +181,8 @@ class DemoSeeder extends Seeder
             $this->scan($project, now()->subHours(20), 0);
         } elseif ($state === 'approval') {
             $this->scan($project, now()->subDays(3), 0);
+            // A request with nothing a visitor would notice goes live at once (0003).
+            $project->update(['texts' => [$project->default_locale => ['banner.title' => "Cookies bei {$project->name}"]]]);
             $this->backdate($publish->request($project, $owner), now()->subHours(26));
         } elseif ($state === 'violations') {
             $this->scan($project, now()->subDays(2), 2);

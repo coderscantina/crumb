@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\Publishing;
 
 use App\Data\PublishChangeData;
+use App\Data\PublishDiffData;
 use App\Enums\PublishChangeType as Type;
 use stdClass;
 
@@ -178,8 +179,8 @@ final readonly class DescribeChanges
     }
 
     /**
-     * Languages offered, the default one, the two links, and per language
-     * kept how many texts read differently.
+     * Languages offered, the default one, the two links with their old and
+     * new destination, and per language kept which texts read differently.
      *
      * @param  Document  $before
      * @param  Document  $after
@@ -194,10 +195,16 @@ final readonly class DescribeChanges
         $changes = [];
 
         foreach (array_intersect($new, $old) as $locale) {
-            $count = count(array_diff_assoc($this->texts($now[$locale] ?? [], $was[$locale] ?? []), $this->texts($was[$locale] ?? [], $now[$locale] ?? [])));
+            $wasTexts = $this->texts($was[$locale] ?? [], $now[$locale] ?? []);
+            $nowTexts = $this->texts($now[$locale] ?? [], $was[$locale] ?? []);
+            $diffs = [];
 
-            if ($count > 0) {
-                $changes[] = new PublishChangeData(Type::Texts, $locale, count: $count);
+            foreach (array_keys(array_diff_assoc($nowTexts, $wasTexts)) as $path) {
+                $diffs[] = new PublishDiffData($path, $wasTexts[$path] ?? null, $nowTexts[$path], $this->owner($now[$locale] ?? [], $path));
+            }
+
+            if ($diffs !== []) {
+                $changes[] = new PublishChangeData(Type::Texts, $locale, count: count($diffs), diffs: $diffs);
             }
         }
 
@@ -213,9 +220,16 @@ final readonly class DescribeChanges
             $changes[] = new PublishChangeData(Type::DefaultLocale, from: $before['locales']['default'], to: $after['locales']['default']);
         }
 
-        $links = fn (array $locales, array $config): string => self::canonical($locales[$config['locales']['default']]['links'] ?? []);
-        if ($links($was, $before) !== $links($now, $after)) {
-            $changes[] = new PublishChangeData(Type::Links);
+        $oldLinks = $was[$before['locales']['default']]['links'] ?? [];
+        $newLinks = $now[$after['locales']['default']]['links'] ?? [];
+        $diffs = [];
+        foreach (['privacyPolicy', 'imprint'] as $link) {
+            if (($oldLinks[$link] ?? null) !== ($newLinks[$link] ?? null)) {
+                $diffs[] = new PublishDiffData($link, $oldLinks[$link] ?? null, $newLinks[$link] ?? null);
+            }
+        }
+        if ($diffs !== []) {
+            $changes[] = new PublishChangeData(Type::Links, diffs: $diffs);
         }
 
         return $changes;
@@ -248,6 +262,19 @@ final readonly class DescribeChanges
         }
 
         return $texts;
+    }
+
+    /**
+     * The category or service a text path belongs to, by the name the same
+     * locale file gives it; null for the banner's own texts.
+     *
+     * @param  Document  $file
+     */
+    private function owner(array $file, string $path): ?string
+    {
+        [$group, $key] = explode('.', $path) + [1 => ''];
+
+        return in_array($group, ['categories', 'services'], true) ? ($file[$group][$key]['name'] ?? $key) : null;
     }
 
     /**

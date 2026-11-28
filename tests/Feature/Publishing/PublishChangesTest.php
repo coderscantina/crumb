@@ -102,6 +102,11 @@ final class PublishChangesTest extends TestCase
         $this->assertTrue($changes['category-added:social']['asksAgain']);
         $this->assertSame('on', $changes['category-preselected:analytics']['to']);
         $this->assertSame(2, $changes['texts:en']['count'], 'the title and one description, not the texts of services that came or went');
+        $diffs = array_column($changes['texts:en']['diffs'], null, 'key');
+        $this->assertSame(['Cookies, briefly', null], [$diffs['banner.title']['to'], $diffs['banner.title']['name']]);
+        $this->assertNotSame('Cookies, briefly', $diffs['banner.title']['from']);
+        $this->assertSame(['Shows where we are.', 'Maps'], [$diffs['services.maps.description']['to'], $diffs['services.maps.description']['name']]);
+        $this->assertEquals([['key' => 'imprint', 'from' => null, 'to' => 'https://example.com/imprint', 'name' => null]], $changes['links:']['diffs'], 'only the link that changed, with both destinations');
         $this->assertSame(['box', 'bar'], [$changes['layout:']['from'], $changes['layout:']['to']]);
         $this->assertSame(['opt-in', 'opt-out'], [$changes['policy-default:']['from'], $changes['policy-default:']['to']]);
         $this->assertSame(3, $changes['policy-regions:']['count']);

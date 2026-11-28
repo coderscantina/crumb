@@ -38,6 +38,30 @@ return [
         'action' => 'See the findings',
     ],
 
+    'approvalRequested' => [
+        'title' => 'Approve version :version of :project',
+        'body' => ':name asks you to approve version :version of the :project banner. Nothing changes on the site until you approve.',
+        'action' => 'Review the changes',
+    ],
+
+    'approvalDecided' => [
+        'approved' => [
+            'title' => 'Version :version of :project is live',
+            'body' => ':name approved version :version of :project. Sites pick it up within a few minutes.',
+        ],
+        'declined' => [
+            'title' => 'Version :version of :project was declined',
+            'body' => ':name declined version :version of :project. Nothing changed on the site.',
+        ],
+        'action' => 'Open the project',
+    ],
+
+    'publishedWithoutApproval' => [
+        'title' => 'Version :version of :project is live',
+        'body' => 'Version :version of :project went live without your approval, because nothing in it is something a visitor would notice. The published files were brought up to date.',
+        'action' => 'Open the project',
+    ],
+
     'phone' => [
         'code' => ':code is your :app verification code.',
         'invalid' => 'Enter the number in international format, starting with a plus and the country code.',
