@@ -589,6 +589,16 @@
               "type": "string",
               "minLength": 1,
               "description": "Button of a click-to-load placeholder."
+            },
+            "privacyPolicy": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Text of the {privacyPolicy} link and of each service's privacy policy link. Without it the link shows the URL's host."
+            },
+            "imprint": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Text of the {imprint} link. Without it the link shows the URL's host."
             }
           }
         },
