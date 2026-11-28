@@ -26,8 +26,24 @@ return [
         'pointer_max_age' => (int) env('CRUMB_POINTER_MAX_AGE', 300),
     ],
 
-    // Where the runtime sends consent beacons (milestone 05 answers it).
+    // Where the runtime sends consent beacons. routes/consent.php answers it
+    // at APP_URL/api/consent; point it elsewhere only at a proxy for that.
     'endpoint' => rtrim((string) env('CRUMB_CONSENT_ENDPOINT', rtrim((string) env('APP_URL', 'http://localhost'), '/').'/api/consent'), '/'),
+
+    // Consent records (docs/consent-records.md).
+    'consent' => [
+        // Beacons a project may send per minute; more answer 429 and are
+        // not recorded.
+        'rate_limit' => (int) env('CRUMB_CONSENT_RATE_LIMIT', 1200),
+        // How long a team keeps records unless it sets its own retention.
+        'retention_months' => 36,
+    ],
+
+    // The DB-IP Lite city database the region lookup reads, written by
+    // `php artisan geo:download`. Without the file every lookup answers null.
+    'geo' => [
+        'database' => env('CRUMB_GEO_DATABASE', storage_path('app/geo/dbip-city-lite.mmdb')),
+    ],
 
     // The runtime build: loader.js, crumb-ui.<hash>.js and manifest.json,
     // written by `bun run build` in packages/runtime.

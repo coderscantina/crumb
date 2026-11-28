@@ -26,7 +26,7 @@ For a client with the `approve` right, an agency publish compiles the project in
 | `CRUMB_PUBLISH_DISK` | `crumb` | The filesystem disk files are written to |
 | `CRUMB_PUBLISH_ROOT` | `public/crumb` | Root of the `crumb` disk (local driver) |
 | `CRUMB_PUBLISH_URL` | `APP_URL/crumb` | Public URL of the disk root, baked into every config (`locales.base`) and the embed snippet |
-| `CRUMB_CONSENT_ENDPOINT` | `APP_URL/api/consent` | Where the runtime sends beacons (milestone 05) |
+| `CRUMB_CONSENT_ENDPOINT` | `APP_URL/api/consent` | Where the runtime sends beacons; [consent records](consent-records.md) has the route |
 | `CRUMB_POINTER_MAX_AGE` | `300` | Seconds the pointer is cached: how long a publish takes to reach every visitor |
 | `CRUMB_RUNTIME_PATH` | `packages/runtime/dist` | The runtime build; `bun run build` at the root writes it |
 

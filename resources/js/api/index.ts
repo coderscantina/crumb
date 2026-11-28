@@ -2,6 +2,7 @@ import { ApiClient } from '~/api/client'
 import { AccountResource } from '~/api/resources/account'
 import { AttachmentsResource } from '~/api/resources/attachments'
 import { AuthResource } from '~/api/resources/auth'
+import { ConsentRecordsResource } from '~/api/resources/consent-records'
 import { InvitesResource } from '~/api/resources/invites'
 import { NotificationsResource } from '~/api/resources/notifications'
 import { PeopleResource } from '~/api/resources/people'
@@ -28,5 +29,6 @@ export const api = {
   teams: new TeamsResource(client),
   projects: new ProjectsResource(client),
   translations: new TranslationsResource(client),
+  consentRecords: new ConsentRecordsResource(client),
   // kit:resources
 }

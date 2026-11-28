@@ -31,7 +31,7 @@ The formats are defined in [schema.v1.json](schema.v1.json) as `$defs/Config`, `
 Region keys are ISO 3166-1 alpha-2 country codes plus groups `EEA`, `UK`, `CH` and `US-<state>`. Geo comes from, in this order:
 
 1. A country the CDN injected into the config request (`CloudFront-Viewer-Country`, Bunny's or Cloudflare's header). An edge function answers the pointer `p_<projectKey>.js` with `self.crumbRegion="<region>";` followed by the project file, instead of redirecting; US states as `US-<state>`. The runtime reads `self.crumbRegion` when it starts, so a site whose server knows the country can also set it in an inline script before the crumb tag.
-2. The lookup endpoint in the control plane, using DB-IP Lite: `GET <endpoint>/region`, answering `{"region": "<region>"}` or `{"region": null}` with `Access-Control-Allow-Origin: *`. Only called when the project has region overrides and the banner must ask; the runtime waits 1.5 s at most.
+2. The lookup endpoint in the control plane, using DB-IP Lite: `GET <endpoint>/region`, answering `{"region": "<region>"}` or `{"region": null}` with `Access-Control-Allow-Origin: *`. A US address the database names no state for answers `US`. Only called when the project has region overrides and the banner must ask; the runtime waits 1.5 s at most.
 3. No signal: `opt-in`.
 
 A region's mode is its own override, then its country's, then its group's (`EEA`, `UK` for `GB`), then the default.
@@ -94,7 +94,7 @@ Sent with `navigator.sendBeacon` after each choice to the config's `endpoint`, a
 { "project": "abc123", "version": 42, "consentId": "<random v4 uuid>", "choices": { "analytics": true, "marketing": false }, "mode": "opt-in", "region": "AT", "gpc": false, "tcString": null }
 ```
 
-The server adds the timestamp, the truncated IP and the browser family. The consent ID is generated in the browser and stored in the consent state, so a visitor can quote it in a data request.
+The server records a beacon only for a published config version of the project, with choices for that version's categories, and answers `204`; the runtime ignores the answer. It adds the timestamp, the truncated IP and the browser family. The consent ID is generated in the browser and stored in the consent state, so a visitor can quote it in a data request.
 
 ## Consent records
 

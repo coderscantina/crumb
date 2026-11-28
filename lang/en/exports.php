@@ -27,4 +27,25 @@ return [
         ],
     ],
 
+    'consent' => [
+        'title' => 'Consent records: :name',
+        // Order is the column order in the file.
+        'columns' => [
+            'recorded' => 'Recorded at (UTC)',
+            'consentId' => 'Consent ID',
+            'project' => 'Project',
+            'version' => 'Config version',
+            'mode' => 'Mode',
+            'region' => 'Region',
+            'gpc' => 'GPC',
+            'accepted' => 'Accepted',
+            'rejected' => 'Rejected',
+            'tcString' => 'TC string',
+            'network' => 'Network',
+            'browser' => 'Browser',
+        ],
+        'yes' => 'yes',
+        'no' => 'no',
+    ],
+
 ];

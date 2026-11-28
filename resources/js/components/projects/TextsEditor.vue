@@ -141,11 +141,14 @@ const submit = () =>
 
 <template>
   <form
-    class="grid gap-6"
+    class="grid grid-cols-1 gap-6"
     @submit.prevent="submit"
   >
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <Tabs v-model="locale">
+      <Tabs
+        v-model="locale"
+        class="max-w-full min-w-0"
+      >
         <TabsList>
           <TabsTrigger
             v-for="code in project.locales"

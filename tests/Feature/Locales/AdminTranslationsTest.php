@@ -19,6 +19,9 @@ final class AdminTranslationsTest extends TestCase
     private const array SAME = [
         'exports.people.columns.name',
         'exports.people.columns.status',
+        'exports.consent.columns.region',
+        'exports.consent.columns.gpc',
+        'exports.consent.columns.browser',
         'notifications.channels.sms',
         'validation.custom.attribute-name.rule-name',
     ];

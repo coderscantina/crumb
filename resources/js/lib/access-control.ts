@@ -45,6 +45,7 @@ export const navigationIcons: Record<string, string> = {
   banner: 'lucide:panel-bottom',
   building: 'lucide:building-2',
   languages: 'lucide:languages',
+  consent: 'lucide:file-check-2',
 }
 
 /**
@@ -55,6 +56,7 @@ export const navigationItems: NavigationItem[] = [
   { labelKey: 'nav.dashboard', icon: 'home', routeName: 'dashboard' },
   { labelKey: 'nav.projects', icon: 'banner', routeName: 'projects' },
   { labelKey: 'nav.clients', icon: 'building', routeName: 'clients' },
+  { labelKey: 'nav.consent', icon: 'consent', routeName: 'consent' },
   { labelKey: 'nav.users', icon: 'users', routeName: 'users' },
   { labelKey: 'nav.assistant', icon: 'sparkles', routeName: 'assistant' },
   { labelKey: 'nav.webhooks', icon: 'webhook', routeName: 'webhooks' },
@@ -98,6 +100,7 @@ export const routeAccessRequirements: Record<AppRouteName, RouteAccessRequiremen
   // The shipped texts are the platform's: only is_root holds this.
   translations: { abilities: 'locales.manage' },
   translation: { abilities: 'locales.manage' },
+  consent: { abilities: 'consent.view' },
   // kit:access
 }
 

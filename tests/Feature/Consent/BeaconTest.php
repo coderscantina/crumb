@@ -1,0 +1,182 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Consent;
+
+use App\Actions\Consent\RecordConsent;
+use App\Enums\PublicationStatus;
+use App\Http\Controllers\Consent\BeaconController;
+use App\Models\ConsentRecord;
+use App\Models\Publication;
+use App\Models\Team;
+use App\Support\IpNetwork;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\RecordsConsent;
+use Tests\TestCase;
+
+#[CoversClass(BeaconController::class)]
+#[CoversClass(RecordConsent::class)]
+#[CoversClass(IpNetwork::class)]
+final class BeaconTest extends TestCase
+{
+    use RecordsConsent;
+    use RefreshDatabase;
+
+    #[Test]
+    public function a_beacon_becomes_a_record_with_the_network_and_browser_family_and_no_cookie(): void
+    {
+        $this->travelTo('2026-11-28 10:15:00');
+        $project = $this->publishedProject();
+
+        // The admin's session cookie rides along when a visitor is also signed
+        // in; the endpoint must neither read nor refresh it.
+        $response = $this->sendBeacon($this->beaconFor($project, ['tcString' => null]), server: ['HTTP_COOKIE' => 'crumb_session=abc; XSRF-TOKEN=def'])
+            ->assertNoContent();
+
+        $this->assertSame([], $response->headers->getCookies());
+        $this->assertFalse($response->headers->has('Set-Cookie'));
+
+        $record = ConsentRecord::query()->withoutTeamScope()->sole();
+        $this->assertSame([
+            'team_id' => $project->team_id,
+            'project_id' => $project->id,
+            'consent_id' => '3f2b8c1e-7a4d-4e9b-9c2a-5d6e7f8a9b0c',
+            'config_version' => 1,
+            'choices' => ['analytics' => true, 'functional' => false, 'marketing' => false],
+            'mode' => 'opt-in',
+            'region' => 'AT',
+            'gpc' => false,
+            'tc_string' => null,
+            'ip' => '203.0.113.0',
+            'browser' => 'Chrome',
+            'created_at' => '2026-11-28 10:15:00',
+        ], [
+            ...$record->only(['team_id', 'project_id', 'consent_id', 'config_version', 'choices']),
+            'mode' => $record->mode->value,
+            ...$record->only(['region', 'gpc', 'tc_string', 'ip', 'browser']),
+            'created_at' => $record->created_at->toDateTimeString(),
+        ]);
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function addresses(): array
+    {
+        return [
+            'IPv4 to /24' => ['198.51.100.234', '198.51.100.0'],
+            'IPv6 to /48' => ['2001:db8:abcd:12:3456:789a:bcde:f012', '2001:db8:abcd::'],
+            'IPv4-mapped IPv6 as IPv4' => ['::ffff:198.51.100.234', '198.51.100.0'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('addresses')]
+    public function the_address_is_cut_to_its_network_before_it_is_stored(string $address, string $network): void
+    {
+        $this->sendBeacon($this->beaconFor($this->publishedProject()), $address)->assertNoContent();
+
+        $this->assertSame($network, ConsentRecord::query()->withoutTeamScope()->sole()->ip);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function invalidBodies(): array
+    {
+        return [
+            'not JSON' => ['project=abc'],
+            'a JSON list' => ['[]'],
+            'a raw IP field' => ['{"ip":"203.0.113.7"}'],
+            'too large' => [str_repeat(' ', RecordConsent::MAX_BYTES + 1).'{}'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('invalidBodies')]
+    public function a_body_that_is_not_a_beacon_is_refused(string $body): void
+    {
+        $this->publishedProject();
+
+        $this->sendBeacon($body)->assertStatus(422);
+
+        $this->assertSame(0, ConsentRecord::query()->withoutTeamScope()->count());
+    }
+
+    #[Test]
+    public function every_invalid_fixture_beacon_is_refused(): void
+    {
+        $project = $this->publishedProject();
+
+        foreach (glob(base_path('packages/fixtures/invalid/Beacon/*.json')) ?: [] as $file) {
+            $beacon = [...json_decode((string) file_get_contents($file), true, 8, JSON_THROW_ON_ERROR), 'project' => $project->key, 'version' => 1];
+            $this->sendBeacon($beacon)->assertStatus(422);
+        }
+
+        $this->assertSame(0, ConsentRecord::query()->withoutTeamScope()->count());
+    }
+
+    #[Test]
+    public function a_beacon_for_an_unknown_project_or_an_unpublished_version_is_refused(): void
+    {
+        $project = $this->publishedProject();
+        $pending = new Publication(['project_id' => $project->id, 'status' => PublicationStatus::Pending, 'config' => (object) [], 'locales' => (object) [], 'scope' => ['categories' => ['necessary', 'analytics']]]);
+        $pending->team_id = $project->team_id;
+        $pending->config_version = 2;
+        $pending->save();
+
+        $this->sendBeacon($this->beaconFor($project, ['project' => 'nosuchproject']))->assertNotFound();
+        $this->sendBeacon($this->beaconFor($project, ['version' => 2]))->assertNotFound();
+        $this->sendBeacon($this->beaconFor($project, ['version' => 9]))->assertNotFound();
+
+        $this->assertSame(0, ConsentRecord::query()->withoutTeamScope()->count());
+    }
+
+    #[Test]
+    public function choices_for_a_category_the_version_did_not_ask_about_are_refused(): void
+    {
+        $project = $this->publishedProject();
+
+        $this->sendBeacon($this->beaconFor($project, ['choices' => ['analytics' => true, 'necessary' => true]]))->assertStatus(422);
+        $this->sendBeacon($this->beaconFor($project, ['choices' => ['statistics' => true]]))->assertStatus(422);
+        $this->sendBeacon($this->beaconFor($project, ['choices' => []]))->assertStatus(422);
+        $this->sendBeacon(str_replace('"choices":[]', '"choices":{}', (string) json_encode($this->beaconFor($project, ['choices' => []]))))->assertNoContent();
+
+        $this->assertSame(1, ConsentRecord::query()->withoutTeamScope()->count());
+    }
+
+    #[Test]
+    public function the_rate_limit_counts_per_project_and_per_minute(): void
+    {
+        config(['crumb.consent.rate_limit' => 2]);
+        $this->travelTo('2026-11-28 10:00:00');
+        $team = Team::factory()->create();
+        $busy = $this->publishedProject($team);
+        $quiet = $this->publishedProject($team);
+
+        $this->sendBeacon($this->beaconFor($busy))->assertNoContent();
+        $this->sendBeacon($this->beaconFor($busy))->assertNoContent();
+        $this->sendBeacon($this->beaconFor($busy))->assertTooManyRequests();
+        $this->sendBeacon($this->beaconFor($quiet))->assertNoContent();
+
+        $this->travel(61)->seconds();
+        $this->sendBeacon($this->beaconFor($busy))->assertNoContent();
+
+        $this->assertSame(3, ConsentRecord::query()->withoutTeamScope()->where('project_id', $busy->id)->count());
+    }
+
+    #[Test]
+    public function a_record_is_never_changed_or_deleted_through_the_model(): void
+    {
+        $this->sendBeacon($this->beaconFor($this->publishedProject()))->assertNoContent();
+        $record = ConsentRecord::query()->withoutTeamScope()->sole();
+
+        $this->expectExceptionMessage('append-only');
+        $record->region = 'DE';
+        $record->save();
+    }
+}

@@ -16,6 +16,7 @@ use App\Http\Controllers\Account\SecurityActivityController;
 use App\Http\Controllers\Account\SessionController;
 use App\Http\Controllers\Account\UserController;
 use App\Http\Controllers\Ai\AiStreamController;
+use App\Http\Controllers\ConsentRecords\ExportConsentRecordController;
 use App\Http\Controllers\Locales\TranslationController;
 use App\Http\Controllers\Projects\CheckInstallProjectController;
 use App\Http\Controllers\Projects\RuntimeAssetController;
@@ -120,6 +121,7 @@ Route::prefix('api')->name('api.')->middleware('web')->group(function (): void {
         Route::get('translations/{locale}', [TranslationController::class, 'show'])->where('locale', '[a-z]{2}')->name('translations.show');
         Route::put('translations/{locale}', [TranslationController::class, 'update'])->where('locale', '[a-z]{2}')->name('translations.update');
         Route::post('translations/{locale}/draft', [TranslationController::class, 'draft'])->where('locale', '[a-z]{2}')->middleware('throttle:ai')->name('translations.draft');
+        Route::get('consent-records/export', ExportConsentRecordController::class)->middleware('throttle:sensitive')->name('consent-records.export');
         // kit:api
     });
 
