@@ -111,6 +111,12 @@ declare namespace App {
       browser: string,
       recordedAt: string,
     };
+    export type ConsentRecordPageData = {
+      data: App.Data.ConsentRecordData[],
+      page: number,
+      perPage: number,
+      hasMore: boolean,
+    };
     export type ConsentSegmentData = {
       segment: string,
       name: string | null,
@@ -243,6 +249,14 @@ declare namespace App {
       expiresAt: string,
       status: string,
       createdAt: string,
+    };
+    export type ListConsentRecordArgs = {
+      projectId: string,
+      from: string | null,
+      to: string | null,
+      outcome: App.Enums.ConsentOutcome | null,
+      region: string | null,
+      page: number,
     };
     export type ListNotificationsArgs = {
       userId: string,
@@ -835,6 +849,7 @@ declare namespace App {
     export type BeaconResult = 204 | 404 | 422 | 429;
     export type ClientRights = 'read-only' | 'approve' | 'edit';
     export type ConsentMode = 'opt-in' | 'opt-out';
+    export type ConsentOutcome = 'accepted' | 'rejected' | 'partial';
     export type FindingType = 'cookie' | 'storage' | 'request';
     export type MatchSource = 'service' | 'ocd' | 'ai';
     export type NotificationChannel = 'mail' | 'sms';
@@ -973,6 +988,10 @@ declare namespace Kit {
     'clients.update': {
       args: App.Data.UpdateClientArgs
       result: App.Data.ClientData
+    }
+    'consentRecords.list': {
+      args: App.Data.ListConsentRecordArgs
+      result: App.Data.ConsentRecordPageData
     }
     'consentRecords.lookup': {
       args: App.Data.LookupConsentRecordArgs

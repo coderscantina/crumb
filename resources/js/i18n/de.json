@@ -1951,7 +1951,10 @@
       "accepted": "Angenommen",
       "rejected": "Abgelehnt",
       "mode": "Modus",
-      "network": "Netzwerk"
+      "network": "Netzwerk",
+      "consentId": "Einwilligungs-ID",
+      "version": "Version",
+      "tcString": "TC-String"
     },
     "modes": {
       "opt-in": "Opt-in",
@@ -1966,7 +1969,31 @@
       "counts": "{accepted} angenommen · {rejected} abgelehnt",
       "none": "Keine Entscheidungen in diesem Zeitraum"
     },
-    "descriptionClient": "Was Besucher gewählt haben, als Nachweis für dich"
+    "descriptionClient": "Was Besucher gewählt haben, als Nachweis für dich",
+    "records": {
+      "title": "Neueste Einträge",
+      "description": "Jede Wahl so, wie sie gespeichert wurde, die neueste zuerst. Tage in UTC.",
+      "outcome": "Wahl",
+      "allOutcomes": "Jede Wahl",
+      "outcomes": {
+        "accepted": "Alles akzeptiert",
+        "rejected": "Alles abgelehnt",
+        "partial": "Pro Kategorie gewählt"
+      },
+      "region": "Region",
+      "allRegions": "Jede Region",
+      "noRegion": "Ohne Region",
+      "noProjects": "Noch keine Projekte",
+      "noProject": "Wähle zuerst ein Projekt.",
+      "empty": "Für dieses Projekt gibt es noch keine Einträge",
+      "emptyFiltered": "Kein Eintrag passt zu diesen Filtern",
+      "showAll": "Alle anzeigen",
+      "pages": "Seiten der Einträge",
+      "range": "Einträge {from} bis {to}",
+      "newer": "Neuere",
+      "older": "Ältere",
+      "all": "Alle"
+    }
   },
   "scans": {
     "latest": "Letzter Scan",

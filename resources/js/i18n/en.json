@@ -1951,7 +1951,10 @@
       "accepted": "Accepted",
       "rejected": "Rejected",
       "mode": "Mode",
-      "network": "Network"
+      "network": "Network",
+      "consentId": "Consent ID",
+      "version": "Version",
+      "tcString": "TC string"
     },
     "modes": {
       "opt-in": "Opt-in",
@@ -1966,7 +1969,31 @@
       "counts": "{accepted} accepted · {rejected} rejected",
       "none": "No choices in this period"
     },
-    "descriptionClient": "What visitors chose, as proof for you"
+    "descriptionClient": "What visitors chose, as proof for you",
+    "records": {
+      "title": "Latest records",
+      "description": "Each choice as it was stored, newest first. Days are in UTC.",
+      "outcome": "Choice",
+      "allOutcomes": "Every choice",
+      "outcomes": {
+        "accepted": "Accepted all",
+        "rejected": "Rejected all",
+        "partial": "Chose per category"
+      },
+      "region": "Region",
+      "allRegions": "Every region",
+      "noRegion": "No region",
+      "noProjects": "No projects yet",
+      "noProject": "Pick a project first.",
+      "empty": "No records for this project yet",
+      "emptyFiltered": "No record matches these filters",
+      "showAll": "Show all",
+      "pages": "Pages of records",
+      "range": "Records {from} to {to}",
+      "newer": "Newer",
+      "older": "Older",
+      "all": "All"
+    }
   },
   "scans": {
     "latest": "Latest scan",

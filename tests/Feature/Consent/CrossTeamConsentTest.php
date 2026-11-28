@@ -40,7 +40,7 @@ final class CrossTeamConsentTest extends TestCase
             fn (string $name): bool => array_any(self::FEATURES, fn (string $prefix): bool => str_starts_with($name, $prefix)),
         ));
 
-        $this->assertEqualsCanonicalizing(['consentRecords.lookup', 'consentRecords.stats', 'consentSettings.show', 'consentSettings.update'], $ours);
+        $this->assertEqualsCanonicalizing(['consentRecords.list', 'consentRecords.lookup', 'consentRecords.stats', 'consentSettings.show', 'consentSettings.update'], $ours);
     }
 
     #[Test]
@@ -60,6 +60,7 @@ final class CrossTeamConsentTest extends TestCase
         $this->postJson('/rq/subscribe', ['query' => 'consentRecords.lookup', 'args' => ['consentId' => self::ID, 'clientId' => $project->client_id]])->assertOk()->assertJsonCount(0, 'result');
         $this->postJson('/rq/subscribe', ['query' => 'consentRecords.stats', 'args' => ['projectId' => $project->id, 'days' => 30]])->assertNotFound();
         $this->postJson('/rq/subscribe', ['query' => 'consentRecords.stats', 'args' => ['clientId' => $project->client_id, 'days' => 30]])->assertNotFound();
+        $this->postJson('/rq/subscribe', ['query' => 'consentRecords.list', 'args' => ['projectId' => $project->id]])->assertNotFound();
         // The whole team is team A, which has no records.
         $this->postJson('/rq/subscribe', ['query' => 'consentRecords.stats', 'args' => ['days' => 30]])->assertOk()->assertJsonPath('result.current.records.29', 0);
         $this->postJson('/rq/subscribe', ['query' => 'consentSettings.show'])->assertOk()->assertJsonPath('result.retentionMonths', 36);
@@ -86,6 +87,8 @@ final class CrossTeamConsentTest extends TestCase
         $this->postJson('/rq/subscribe', ['query' => 'consentRecords.lookup', 'args' => ['consentId' => self::ID, 'clientId' => $theirs->client_id]])->assertForbidden();
         $this->postJson('/rq/subscribe', ['query' => 'consentRecords.stats', 'args' => ['projectId' => $theirs->id, 'days' => 30]])->assertForbidden();
         $this->postJson('/rq/subscribe', ['query' => 'consentRecords.stats', 'args' => ['projectId' => $ours->id, 'days' => 30]])->assertOk();
+        $this->postJson('/rq/subscribe', ['query' => 'consentRecords.list', 'args' => ['projectId' => $theirs->id]])->assertForbidden();
+        $this->postJson('/rq/subscribe', ['query' => 'consentRecords.list', 'args' => ['projectId' => $ours->id]])->assertOk()->assertJsonCount(0, 'result.data');
         // One client's statistics, or the whole team's: only their own client's.
         $this->postJson('/rq/subscribe', ['query' => 'consentRecords.stats', 'args' => ['clientId' => $ours->client_id, 'days' => 30]])->assertOk()->assertJsonPath('result.current.records.29', 0);
         $this->postJson('/rq/subscribe', ['query' => 'consentRecords.stats', 'args' => ['clientId' => $theirs->client_id, 'days' => 30]])->assertForbidden();

@@ -89,6 +89,21 @@ final class ExportTest extends TestCase
     }
 
     #[Test]
+    public function a_csv_honours_the_outcome_and_the_region_like_the_list(): void
+    {
+        [$shop, , $records] = $this->records();
+        $url = "/api/consent-records/export?format=csv&clientId={$shop->client_id}";
+
+        $this->assertSame([$this->stored($records[2])], array_slice($this->csv("{$url}&outcome=accepted"), 1));
+        $this->assertSame([$this->stored($records[1])], array_slice($this->csv("{$url}&outcome=rejected"), 1));
+        $this->assertSame([$this->stored($records[0])], array_slice($this->csv("{$url}&outcome=partial"), 1));
+        $this->assertSame([$this->stored($records[1])], array_slice($this->csv("{$url}&region=US-CA"), 1));
+        $this->assertSame([$this->stored($records[2])], array_slice($this->csv("{$url}&region=none"), 1));
+        $this->getJson("{$url}&region=de")->assertUnprocessable();
+        $this->getJson("{$url}&outcome=maybe")->assertUnprocessable();
+    }
+
+    #[Test]
     public function the_pdf_opens_and_shows_the_stored_records(): void
     {
         [$shop, , $records] = $this->records();

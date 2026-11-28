@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\ConsentMode;
+use App\Enums\ConsentOutcome;
 use App\Models\Concerns\BelongsToTeam;
+use Carbon\CarbonInterface;
 use Database\Factories\ConsentRecordFactory;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -42,6 +46,9 @@ class ConsentRecord extends Model
     use HasFactory;
 
     public const null UPDATED_AT = null;
+
+    /** A region filter: a country, a US state (`US-CA`), or `none` for records without a region. */
+    public const string REGION_FILTER = '/^([A-Z]{2}(-[A-Z0-9]{1,3})?|none)$/';
 
     protected static function booted(): void
     {
@@ -81,6 +88,31 @@ class ConsentRecord extends Model
             },
             set: fn (array $choices): string => json_encode((object) $choices, JSON_THROW_ON_ERROR),
         );
+    }
+
+    /**
+     * Narrows to a range of UTC days, the visitor's outcome and the region,
+     * each left out when null: the one place the records list and the exports
+     * read their filters from. The outcome is read off the stored JSON text;
+     * category keys are slugs, so `:false` and `: false` (MySQL's spelling)
+     * only ever match a value.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function narrowed(Builder $query, ?CarbonInterface $from = null, ?CarbonInterface $to = null, ?ConsentOutcome $outcome = null, ?string $region = null): void
+    {
+        $refused = fn (Builder $query) => $query->where('choices', 'like', '%:false%')->orWhere('choices', 'like', '%: false%');
+        $granted = fn (Builder $query) => $query->where('choices', 'like', '%:true%')->orWhere('choices', 'like', '%: true%');
+
+        $query
+            ->when($from, fn (Builder $query, CarbonInterface $from) => $query->where('created_at', '>=', $from->copy()->startOfDay()))
+            ->when($to, fn (Builder $query, CarbonInterface $to) => $query->where('created_at', '<', $to->copy()->addDay()->startOfDay()))
+            ->when($outcome === ConsentOutcome::Accepted, fn (Builder $query) => $query->whereNot($refused))
+            ->when($outcome === ConsentOutcome::Rejected, fn (Builder $query) => $query->where($refused)->whereNot($granted))
+            ->when($outcome === ConsentOutcome::Partial, fn (Builder $query) => $query->where($refused)->where($granted))
+            ->when($region === 'none', fn (Builder $query) => $query->whereNull('region'))
+            ->when($region !== null && $region !== 'none', fn (Builder $query) => $query->where('region', $region));
     }
 
     /**
