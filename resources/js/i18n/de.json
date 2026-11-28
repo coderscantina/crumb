@@ -34,7 +34,8 @@
     "webhooks": "Webhooks",
     "api": "API-Zugang",
     "clients": "Kunden",
-    "projects": "Projekte"
+    "projects": "Projekte",
+    "translations": "Übersetzungen"
   },
   "shell": {
     "skipToContent": "Zum Inhalt springen",
@@ -970,8 +971,30 @@
       "settings": "Einstellungen"
     },
     "locales": {
+      "bg": "Bulgarisch",
+      "cs": "Tschechisch",
+      "da": "Dänisch",
       "de": "Deutsch",
-      "en": "Englisch"
+      "el": "Griechisch",
+      "en": "Englisch",
+      "es": "Spanisch",
+      "et": "Estnisch",
+      "fi": "Finnisch",
+      "fr": "Französisch",
+      "ga": "Irisch",
+      "hr": "Kroatisch",
+      "hu": "Ungarisch",
+      "it": "Italienisch",
+      "lt": "Litauisch",
+      "lv": "Lettisch",
+      "mt": "Maltesisch",
+      "nl": "Niederländisch",
+      "pl": "Polnisch",
+      "pt": "Portugiesisch",
+      "ro": "Rumänisch",
+      "sk": "Slowakisch",
+      "sl": "Slowenisch",
+      "sv": "Schwedisch"
     },
     "problems": {
       "privacyPolicy": "Trage in den Einstellungen den Link zur Datenschutzerklärung ein: Das Banner verlinkt sie.",
@@ -1174,5 +1197,48 @@
       "delete": "Projekt löschen",
       "deleteConfirm": "{project} mit seinen Diensten und dem Verlauf löschen?"
     }
+  },
+  "translations": {
+    "title": "Übersetzungen",
+    "description": "Die mitgelieferten Bannertexte in allen 24 EU-Sprachen. Deutsch und Englisch sind der Quelltext, die anderen 22 sind Übersetzungen davon.",
+    "language": "Sprache",
+    "state": "Stand",
+    "review": "Rechtliche Prüfung",
+    "source": "Quelltext",
+    "notReviewed": "Nicht anwaltlich geprüft",
+    "drafts": "{count} KI-Entwurf | {count} KI-Entwürfe",
+    "checkedCount": "{count} geprüft | {count} geprüft",
+    "staleCount": "{count} veraltet | {count} veraltet",
+    "allChecked": "Alle geprüft",
+    "states": {
+      "ai-draft": "KI-Entwurf",
+      "checked": "Geprüft",
+      "stale": "Veraltet"
+    },
+    "filters": {
+      "open": "Zu prüfen",
+      "all": "Alle Texte"
+    },
+    "openEmpty": "Jeder Text ist gegen den aktuellen Quelltext geprüft.",
+    "readOnly": "Diese Installation schreibt ihre Sprachdateien nicht. Prüfen Sie Übersetzungen auf einer lokalen Installation und committen Sie die Dateien.",
+    "draft": "Veraltete Texte entwerfen",
+    "drafted": "{count} Text entworfen. Prüfen Sie ihn vor dem Speichern. | {count} Texte entworfen. Prüfen Sie sie vor dem Speichern.",
+    "draftError": "Die veralteten Texte konnten nicht entworfen werden.",
+    "markChecked": "Geprüft",
+    "save": "Geprüfte Texte speichern",
+    "saved": "Geprüfte Texte gespeichert",
+    "saveError": "Die geprüften Texte konnten nicht gespeichert werden.",
+    "sourceDe": "Deutscher Quelltext",
+    "sourceEn": "Englischer Quelltext",
+    "text": "Übersetzung",
+    "groups": {
+      "banner": "Banner",
+      "categories": "Kategorien",
+      "services": "Dienste"
+    },
+    "name": "{of}: Name",
+    "about": "{of}: Beschreibung",
+    "staleHint": "Der Quelltext hat sich seit diesem Text geändert. Entwerfen Sie ihn neu oder korrigieren Sie ihn und markieren Sie ihn als geprüft.",
+    "reviewed": "Anwaltlich geprüft"
   }
 }

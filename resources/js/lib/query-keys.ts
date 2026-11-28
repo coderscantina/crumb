@@ -12,4 +12,6 @@ export const queryKeys = {
   publicInvite: (id: string, token: string) => ['invites', 'public', id, token] as const,
   savedViews: (scope: string) => ['account', 'views', scope] as const,
   notificationSettings: () => ['account', 'notification-settings'] as const,
+  translations: () => ['translations'] as const,
+  translation: (locale: string) => ['translations', locale] as const,
 }

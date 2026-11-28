@@ -156,6 +156,18 @@ const routes: RouteRecordRaw[] = [
     component: () => import('~/pages/projects/Show.vue'),
     meta: { layout: 'app' },
   },
+  {
+    path: '/translations',
+    name: 'translations',
+    component: () => import('~/pages/translations/Index.vue'),
+    meta: { layout: 'app' },
+  },
+  {
+    path: '/translations/:locale',
+    name: 'translation',
+    component: () => import('~/pages/translations/Show.vue'),
+    meta: { layout: 'app' },
+  },
   // kit:routes
   // A real page, not a redirect to `/`: silently landing on the dashboard
   // hides typos and broken links instead of reporting them. Still behind the

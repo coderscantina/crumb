@@ -34,7 +34,8 @@
     "webhooks": "Webhooks",
     "api": "API access",
     "clients": "Clients",
-    "projects": "Projects"
+    "projects": "Projects",
+    "translations": "Translations"
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -970,8 +971,30 @@
       "settings": "Settings"
     },
     "locales": {
+      "bg": "Bulgarian",
+      "cs": "Czech",
+      "da": "Danish",
       "de": "German",
-      "en": "English"
+      "el": "Greek",
+      "en": "English",
+      "es": "Spanish",
+      "et": "Estonian",
+      "fi": "Finnish",
+      "fr": "French",
+      "ga": "Irish",
+      "hr": "Croatian",
+      "hu": "Hungarian",
+      "it": "Italian",
+      "lt": "Lithuanian",
+      "lv": "Latvian",
+      "mt": "Maltese",
+      "nl": "Dutch",
+      "pl": "Polish",
+      "pt": "Portuguese",
+      "ro": "Romanian",
+      "sk": "Slovak",
+      "sl": "Slovenian",
+      "sv": "Swedish"
     },
     "problems": {
       "privacyPolicy": "Add the privacy policy link in the settings: the banner links to it.",
@@ -1174,5 +1197,48 @@
       "delete": "Delete project",
       "deleteConfirm": "Delete {project} with its services and history?"
     }
+  },
+  "translations": {
+    "title": "Translations",
+    "description": "The shipped banner texts in all 24 EU languages. German and English are the source, the other 22 are translations of it.",
+    "language": "Language",
+    "state": "State",
+    "review": "Legal review",
+    "source": "Source",
+    "notReviewed": "Not reviewed by a lawyer",
+    "drafts": "{count} AI draft | {count} AI drafts",
+    "checkedCount": "{count} checked | {count} checked",
+    "staleCount": "{count} stale | {count} stale",
+    "allChecked": "All checked",
+    "states": {
+      "ai-draft": "AI draft",
+      "checked": "Checked",
+      "stale": "Stale"
+    },
+    "filters": {
+      "open": "To check",
+      "all": "All texts"
+    },
+    "openEmpty": "Every text is checked against the current source.",
+    "readOnly": "This installation does not write its locale files. Check translations on a local install and commit the files.",
+    "draft": "Draft stale texts",
+    "drafted": "{count} text drafted. Check it before you save. | {count} texts drafted. Check them before you save.",
+    "draftError": "Could not draft the stale texts.",
+    "markChecked": "Checked",
+    "save": "Save checked texts",
+    "saved": "Checked texts saved",
+    "saveError": "Could not save the checked texts.",
+    "sourceDe": "German source",
+    "sourceEn": "English source",
+    "text": "Translation",
+    "groups": {
+      "banner": "Banner",
+      "categories": "Categories",
+      "services": "Services"
+    },
+    "name": "{of}: name",
+    "about": "{of}: description",
+    "staleHint": "The source changed since this text was made. Draft it again or fix it and mark it checked.",
+    "reviewed": "Reviewed"
   }
 }
