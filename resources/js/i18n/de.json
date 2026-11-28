@@ -36,7 +36,8 @@
     "clients": "Kunden",
     "projects": "Projekte",
     "translations": "Übersetzungen",
-    "consent": "Einwilligungen"
+    "consent": "Einwilligungen",
+    "scanners": "Scanner"
   },
   "shell": {
     "skipToContent": "Zum Inhalt springen",
@@ -513,6 +514,15 @@
       },
       "suggest": {
         "error": "Etwas ist schiefgelaufen."
+      }
+    },
+    "scannerInstallations": {
+      "create": {
+        "error": "Der Worker konnte nicht verbunden werden: {error}"
+      },
+      "revoke": {
+        "error": "Der Worker konnte nicht widerrufen werden: {error}",
+        "success": "Worker widerrufen."
       }
     }
   },
@@ -1465,5 +1475,24 @@
       "ownerOnly": "Eine Inhaberin oder ein Inhaber von {team} muss den Vertrag annehmen, bevor das Team weitermachen kann.",
       "unavailable": "Der Vertrag konnte nicht geladen werden. Versuch es gleich noch einmal."
     }
+  },
+  "scanners": {
+    "title": "Scanner",
+    "description": "Die Worker, die die Cookie-Scans dieser Installation ausführen: eine GitHub Action, ein Container oder bun.",
+    "create": "Worker verbinden",
+    "formDescription": "Benenne, was ihn ausführt. Der nächste Schritt zeigt die drei Werte, die der Worker braucht, ein einziges Mal.",
+    "name": "Name",
+    "nameHint": "Zum Beispiel github oder buero-server. Buchstaben, Ziffern und Bindestriche lesen sich am besten.",
+    "connect": "Verbinden",
+    "issuedTitle": "{name} ist verbunden",
+    "issuedDescription": "Trage diese drei Werte dort ein, wo der Worker läuft. Token und Secret werden nicht noch einmal gezeigt; um sie zu ersetzen, widerrufe diesen Worker und verbinde einen neuen.",
+    "issuedHint": "Für GitHub Actions: kopiere packages/scanner/deploy/github-action.yml aus dem crumb-Repository nach .github/workflows/ eines beliebigen Repositorys, lege CRUMB_URL als Variable und Token und Secret als Secrets an.",
+    "empty": "Noch ist kein Worker verbunden, deshalb warten die Scans. Verbinde einen, um sie auszuführen.",
+    "lastSeen": "Zuletzt gesehen {when}",
+    "neverSeen": "Noch nicht gesehen",
+    "created": "verbunden {when}",
+    "revokeTitle": "Worker widerrufen?",
+    "revokeConfirm": "{name} holt ab sofort keine Scans mehr. Ein Scan, den er gerade ausführt, wird neu vergeben, sobald seine Reservierung abläuft.",
+    "revokeNamed": "{name} widerrufen"
   }
 }
