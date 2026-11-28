@@ -85,6 +85,19 @@ final class InviteTest extends TestCase
     }
 
     #[Test]
+    public function an_admin_cannot_invite_an_owner(): void
+    {
+        $admin = User::factory()->create();
+        $this->assignRole($admin, 'admin');
+
+        $this->actingAs($admin)->postJson('/api/invites', ['email' => 'boss@example.test', 'role' => 'owner'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('role');
+        $this->actingAs($admin)->postJson('/api/invites', ['email' => 'peer@example.test', 'role' => 'admin'])
+            ->assertCreated();
+    }
+
+    #[Test]
     public function the_public_page_is_gated_by_the_token(): void
     {
         [$invite, $token] = $this->invite();
