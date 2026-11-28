@@ -24,7 +24,8 @@ Once milestone 02 scaffolds the app and milestone 03 the runtime package, run th
 - App on MySQL: `DB_CONNECTION=mysql DB_HOST=… DB_PORT=… DB_DATABASE=… DB_USERNAME=… DB_PASSWORD=… php artisan test` runs the same suite against MySQL or MariaDB; the shell environment wins over `phpunit.xml`. CI does this on MySQL 8.4.
 - Shared-host mode: `bin/smoke-shared-host` after `bun run build` boots the app with `CRUMB_MODE=shared`, no Redis and plain PHP, and drains the queue with `schedule:run`. `SMOKE_DB_*` points it at MySQL. See [docs/shared-host.md](docs/shared-host.md).
 - Contracts and fixtures: `bun run check` in `packages/fixtures` (typecheck, schema validation of every fixture, the fixture site scan). `bun sources/checkout.ts` checks out and verifies the pinned sources in `.sources/`.
-- Runtime and scanner: the bun scripts the packages add (typecheck, lint, test, size budget). Named here once they exist.
+- Runtime: `bun run check` in `packages/runtime` (typecheck, unit and browser tests, fixture scans with the real runtime, axe, size budget). `bun run budget` alone prints sizes, requests, long tasks and CLS.
+- Scanner: the bun scripts the package adds. Named here once it exists.
 
 Documentation names a command only after the code adds it.
 
