@@ -18,7 +18,10 @@ use stdClass;
  *
  *   l/<key>.v<N>/<locale>.json   texts, CORS-readable, cached forever
  *   crumb-ui.<hash>.js           the runtime's UI chunk, cached forever
- *   p_<key>.v<N>.js              the config inlined before the loader, cached forever
+ *   crumb-tcf.<hash>.js          the TCF module, on TCF projects, cached forever
+ *   p_<key>.v<N>.js              the config inlined before the loader (and on
+ *                                TCF projects the __tcfapi stub between them),
+ *                                cached forever
  *   p_<key>.js                   the pointer sites embed, short-lived
  *
  * The version is always raised; the scope version only when visitors must be
@@ -57,7 +60,12 @@ final readonly class WritePublication
             $this->put($disk, $ui, $this->runtime->ui(), 'text/javascript; charset=utf-8', self::IMMUTABLE);
         }
 
-        $source = self::projectSource($config, $this->runtime->loader());
+        $tcf = isset($config->tcf);
+        if ($tcf && ! $disk->exists($this->runtime->tcfFile())) {
+            $this->put($disk, $this->runtime->tcfFile(), $this->runtime->tcf(), 'text/javascript; charset=utf-8', self::IMMUTABLE);
+        }
+
+        $source = self::projectSource($config, ($tcf ? $this->runtime->tcfStub()."\n" : '').$this->runtime->loader());
         $this->put($disk, $this->projectFile($project, $version), $source, 'text/javascript; charset=utf-8', self::IMMUTABLE);
         // The pointer is the project file itself, not a redirect: a static
         // host or a bucket cannot redirect, and the tag that loads it must

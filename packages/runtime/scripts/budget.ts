@@ -15,12 +15,15 @@ const UI_TARGET = 10 * 1024;
 const LONG_TASK_MS = 50;
 const gzip = (code: string) => Bun.gzipSync(code, { level: 9 }).length;
 
-const { loader, ui } = await build();
+const runtime = await build();
+const { loader, ui, tcf, stub } = runtime;
 const sizes = { loader: gzip(loader), ui: gzip(ui.code) };
 console.log("Sizes, gzipped (level 9)");
 console.log(`  loader          ${sizes.loader} B of ${LOADER_BUDGET} B budget (agreed)  ${sizes.loader <= LOADER_BUDGET ? "ok" : "OVER"}`);
 console.log(`  UI chunk        ${sizes.ui} B of ${UI_TARGET} B target (proposed)  ${sizes.ui <= UI_TARGET ? "ok" : "over"}`);
-for (const [name, config] of await readConfigs()) console.log(`  project file    ${gzip(projectFile(config, loader))} B with configs/${name}.json`);
+console.log(`  TCF module      ${gzip(tcf.code)} B, TCF projects only`);
+console.log(`  TCF stub        ${gzip(stub)} B, inlined into TCF project files only`);
+for (const [name, config] of await readConfigs()) console.log(`  project file    ${gzip(projectFile(config, runtime))} B with configs/${name}.json`);
 
 const layouts: [string, Config["theme"]["layout"], Config["theme"]["position"]][] = [
   ["box", "box", "bottom-right"],
@@ -32,7 +35,9 @@ const layouts: [string, Config["theme"]["layout"], Config["theme"]["position"]][
 const browser = await chromium.launch();
 try {
   console.log("\nRequests, shop.localhost (opt-in), Chromium cache on");
-  await requests(browser);
+  await requests(browser, "http://shop.localhost/", "http://shop.localhost/product");
+  console.log("\nRequests, blog-tcf.localhost (opt-in, TCF), Chromium cache on");
+  await requests(browser, "http://blog-tcf.localhost/", "http://blog-tcf.localhost/post");
 
   console.log(`\nMain thread with 4x CPU throttling: tasks over ${LONG_TASK_MS} ms, and CLS, first visit with banner`);
   for (const [name, layout, position] of layouts) {
@@ -58,7 +63,7 @@ try {
 process.exit(sizes.loader <= LOADER_BUDGET ? 0 : 1);
 
 /** Counts what each visit fetches from the network, and what it takes from the browser cache. */
-async function requests(browser: Browser): Promise<void> {
+async function requests(browser: Browser, first: string, second: string): Promise<void> {
   const server = await serve();
   const context = await browser.newContext();
   const page = await context.newPage();
@@ -95,10 +100,10 @@ async function requests(browser: Browser): Promise<void> {
     for (const entry of crumb) console.log(`    ${entry.cached ? "cache  " : "network"} ${entry.bytes.toString().padStart(6)} B  ${new URL(entry.url).pathname}`);
   };
   try {
-    await visit("first visit", (page) => page.goto(server.url("http://shop.localhost/"), { waitUntil: "load" }));
+    await visit("first visit", (page) => page.goto(server.url(first), { waitUntil: "load" }));
     await page.evaluate(() => (window as unknown as { crumb: { rejectAll(): void } }).crumb.rejectAll());
     await page.waitForTimeout(500);
-    await visit("returning visitor", (page) => page.goto(server.url("http://shop.localhost/product"), { waitUntil: "load" }));
+    await visit("returning visitor", (page) => page.goto(server.url(second), { waitUntil: "load" }));
   } finally {
     await context.close();
     await server.stop();

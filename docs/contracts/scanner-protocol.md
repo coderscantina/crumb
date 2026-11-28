@@ -34,7 +34,7 @@ A load means the `load` event, then 2 seconds to settle, so tags injected after 
 - localStorage and sessionStorage keys of the page origin. Never the value.
 - each host other than the page host that received a request, with the initiating script's URL where the browser reports it.
 
-crumb's own state is the cookie and the storage key `crumb`. It is never a finding.
+crumb's own state is the cookie and the storage key `crumb`, and on TCF projects the storage key `crumb-tcf`, which holds the TC string. It is never a finding.
 
 ## Comparing results
 

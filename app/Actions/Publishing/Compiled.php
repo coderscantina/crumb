@@ -16,7 +16,7 @@ final readonly class Compiled
     /**
      * @param  stdClass  $config  `$defs/Config` with version, scopeVersion and locales.base unset
      * @param  stdClass  $locales  locale => `$defs/LocaleFile`
-     * @param  array{categories: array<int, string>, services: array<string, string>}  $scope
+     * @param  array{categories: array<int, string>, services: array<string, string>, tcf?: array{vendors: array<int, int>, policyVersion: int}|null}  $scope
      * @param  array<int, string>  $problems  translation keys of what blocks a publish
      */
     public function __construct(
@@ -28,10 +28,11 @@ final readonly class Compiled
 
     /**
      * Whether visitors who answered `$before` must be asked again: a category
-     * was added, or a service was added or moved to another category. A
+     * was added, a service was added or moved to another category, or on a
+     * TCF project a vendor was added or the TCF policy version changed. A
      * removal changes nothing for them (consent model, terms).
      *
-     * @param  array{categories?: array<int, string>, services?: array<string, string>}|null  $before
+     * @param  array{categories?: array<int, string>, services?: array<string, string>, tcf?: array{vendors: array<int, int>, policyVersion: int}|null}|null  $before
      */
     public function scopeChangedFrom(?array $before): bool
     {
@@ -49,7 +50,13 @@ final readonly class Compiled
             }
         }
 
-        return false;
+        $tcf = $this->scope['tcf'] ?? null;
+        if ($tcf === null) {
+            return false;
+        }
+        $previous = $before['tcf'] ?? null;
+
+        return $previous === null || $previous['policyVersion'] !== $tcf['policyVersion'] || array_diff($tcf['vendors'], $previous['vendors']) !== [];
     }
 
     /**

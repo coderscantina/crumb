@@ -57,4 +57,19 @@ return [
     // a deployed instance never rewrites its shipped texts.
     'locales_editable' => (bool) env('CRUMB_LOCALES_EDITABLE', env('APP_ENV') === 'local'),
 
+    /*
+    | IAB TCF 2.3 (decision 0007, docs/tcf.md). Every TC string names the
+    | CMP that made it, so TCF stays off for every project until the
+    | installation has its own IAB CMP ID. Self-hosters bring theirs.
+    */
+    'tcf' => [
+        'cmp_id' => is_numeric(env('CRUMB_TCF_CMP_ID')) ? (int) env('CRUMB_TCF_CMP_ID') : null,
+        // Raised by the operator whenever the CMP changes in a way vendors
+        // should be able to tell apart.
+        'cmp_version' => (int) env('CRUMB_TCF_CMP_VERSION', 1),
+        // Where tcf:sync reads vendor-list.json and purposes-<lang>.json.
+        // Only the server reads it; browsers never load the GVL from IAB.
+        'gvl_url' => rtrim((string) env('CRUMB_TCF_GVL_URL', 'https://vendor-list.consensu.org/v3'), '/'),
+    ],
+
 ];

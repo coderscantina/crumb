@@ -31,6 +31,7 @@ use Kit\Reactive\Concurrency\Versioned;
  * @property array<int, array{name: string, retentionDays: int|null}> $cookies
  * @property array<int, array{type: string, key: string}> $storage
  * @property array<int, string> $consent_mode
+ * @property int|null $tcf_vendor GVL vendor ID on TCF projects, set from the TCF settings
  * @property int $version
  */
 #[Fillable([
@@ -57,6 +58,7 @@ class Service extends Model
             'cookies' => 'array',
             'storage' => 'array',
             'consent_mode' => 'array',
+            'tcf_vendor' => 'integer',
         ];
     }
 

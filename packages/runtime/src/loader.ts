@@ -37,7 +37,23 @@ function start(config: Config): void {
 
   consentMode("default", config, allows);
   const blocker = createBlocker(config, allows, (frame) => withUi((ui) => ui.placeholder(frame)));
-  // Milestone 07: TCF projects (config.tcf) get the inline __tcfapi stub here and load the TCF module.
+
+  let loadedTexts: Promise<LocaleFile> | undefined;
+  const texts = (): Promise<LocaleFile> =>
+    (loadedTexts ??= fetch(`${config.locales.base}${locale(config)}.json`).then((response) => response.json() as Promise<LocaleFile>));
+  const script = (file: string): Promise<unknown> =>
+    new Promise((loaded, failed) => {
+      const element = document.createElement("script");
+      element.src = new URL(file, base).href;
+      element.onload = loaded;
+      element.onerror = failed;
+      document.head.append(element);
+    });
+  // TCF projects: the project file runs the __tcfapi stub before the loader, and the TCF module loads right away.
+  const tcfConfig = config.tcf;
+  const tcf = tcfConfig
+    ? script(__TCF_FILE__).then(() => globals.__crumbTcf?.({ config, tcf: tcfConfig, texts, asking: () => asking, choices }))
+    : undefined;
 
   let ui: Ui | undefined;
   let waiting: ((ui: Ui) => void)[] | undefined;
@@ -45,34 +61,27 @@ function start(config: Config): void {
     if (ui) return use(ui);
     if (waiting) return void waiting.push(use);
     waiting = [use];
-    const texts = fetch(`${config.locales.base}${locale(config)}.json`).then((response) => response.json() as Promise<LocaleFile>);
-    const chunk = new Promise((loaded, failed) => {
-      const script = document.createElement("script");
-      script.src = new URL(__UI_FILE__, base).href;
-      script.onload = loaded;
-      script.onerror = failed;
-      document.head.append(script);
-    });
     const parsed = new Promise((ready) =>
       document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", ready) : ready(null),
     );
-    Promise.all([texts, chunk, parsed]).then(([texts]) => {
-      ui = globals.__crumbUi?.({ config, texts, mode: () => mode, choices, accept, load: blocker.load });
+    Promise.all([texts(), script(__UI_FILE__), parsed, tcf]).then(([texts, , , tcf]) => {
+      ui = globals.__crumbUi?.({ config, texts, mode: () => mode, choices, accept, load: blocker.load, tcf });
       if (ui) for (const use of waiting ?? []) use(ui);
     }, console.error);
   }
 
-  function accept(categories: string[]): void {
+  function accept(categories: string[], saved = false): void {
     const before = config.services.filter(allows);
     accepted = optional.filter(({ key }) => categories.includes(key)).map(({ key }) => key);
     stored = { id: stored?.id ?? uuid(), scope: config.scopeVersion, version: config.version, at: now(), accepted };
     asking = false;
     write(stored);
     ui?.close();
-    navigator.sendBeacon(
-      config.endpoint,
-      JSON.stringify({ project: config.project, version: config.version, consentId: stored.id, choices: choices(), mode, region, gpc, tcString: null }),
-    );
+    const beacon = { project: config.project, version: config.version, consentId: stored.id, choices: choices(), mode, region, gpc };
+    const send = (tcString: string | null): unknown => navigator.sendBeacon(config.endpoint, JSON.stringify({ ...beacon, tcString }));
+    const chosen = accepted;
+    if (tcf) tcf.then((tcf) => tcf?.choose(chosen, saved) ?? null).then(send, console.error);
+    else send(null);
     const revoked = before.filter((service) => !allows(service));
     revoked.forEach(erase);
     // Scripts that already ran keep running until the page goes away.

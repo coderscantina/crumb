@@ -1,6 +1,6 @@
 # @crumb-consent/runtime
 
-The banner runtime: a loader that runs on every page view of a client site, and a UI chunk it loads only when there is something to show. Vanilla TypeScript, no dependencies, MIT. Owned by the Runtime role; `src/contract.ts` is generated from [docs/contracts/schema.v1.json](../../docs/contracts/schema.v1.json) and `src/tcf/` belongs to milestone 07.
+The banner runtime: a loader that runs on every page view of a client site, and a UI chunk it loads only when there is something to show. Vanilla TypeScript, no dependencies, MIT. Owned by the Runtime role; `src/contract.ts` is generated from [docs/contracts/schema.v1.json](../../docs/contracts/schema.v1.json) and `src/tcf/`, the TCF module, belongs to Compliance.
 
 ## Commands
 
@@ -8,22 +8,23 @@ Run from this directory after `bun install` here and in `../fixtures`. Chromium 
 
 | Command | Does |
 | --- | --- |
-| `bun run build` | Writes `dist/loader.js`, `dist/crumb-ui.<hash>.js` and `dist/manifest.json` |
+| `bun run build` | Writes `dist/loader.js`, `dist/crumb-ui.<hash>.js`, `dist/crumb-tcf.<hash>.js`, `dist/tcf-stub.js` and `dist/manifest.json` |
 | `bun run typecheck` | `tsc` over sources, scripts and tests |
-| `bun run test` | Unit tests: modes and regions, the stored state, re-ask rules |
-| `bun run test:browser` | Chromium against the fixture sites: the fixture scans, modes and geo, GPC, beacons, the API, axe and keyboard walkthroughs |
+| `bun run test` | Unit tests: modes and regions, the stored state, re-ask rules, TC strings against iabtcf-es |
+| `bun run test:browser` | Chromium against the fixture sites: the fixture scans, modes and geo, GPC, beacons, the API, axe and keyboard walkthroughs, `__tcfapi` and the TCF layers |
 | `bun run budget` | Sizes, request counts, CLS and the longest main-thread task. Fails only when the loader is over 6 KB gzipped |
 | `bun run check` | All four above |
-| `bun run screenshots` | Every layout in light and dark at 360 and 1280 px into `evidence/m03/` |
+| `bun run screenshots` | Every layout in light and dark at 360 and 1280 px into `evidence/m03/`; `bun run screenshots --tcf` writes the TCF layers into `evidence/m07/` |
 
 ## Publishing
 
 The control plane publishes two kinds of file next to each other, for example in `public/crumb/` or an S3 prefix:
 
-- `p_<project>.v<version>.js`: `self.crumbConfig=<config JSON>;` followed by `dist/loader.js`. Cached forever.
+- `p_<project>.v<version>.js`: `self.crumbConfig=<config JSON>;` followed by `dist/loader.js`. On TCF projects `dist/tcf-stub.js` goes between the two. Cached forever.
 - `crumb-ui.<hash>.js` from `dist/`, unchanged. The loader loads it from the directory its own script came from. Cached forever.
+- `crumb-tcf.<hash>.js` from `dist/`, unchanged, loaded the same way on TCF projects only. Cached forever.
 
-`manifest.json` names both. Locale files at `<locales.base><locale>.json` and the region lookup must send `Access-Control-Allow-Origin: *`, since the runtime fetches them from the client site's origin.
+`manifest.json` names them: `loader`, `ui`, `tcf` and `tcfStub`. Locale files at `<locales.base><locale>.json` and the region lookup must send `Access-Control-Allow-Origin: *`, since the runtime fetches them from the client site's origin.
 
 ## Geo
 
@@ -56,6 +57,16 @@ The types are `CrumbApi` and `ConsentState` in `src/types.ts`.
 - The banner asks again after a scope change, or after a reject (any category declined) once `reaskAfterRejectDays` have passed.
 - Revoking a category deletes the first-party cookies and storage keys its services list and, if one of their scripts already ran, reloads the page.
 - The beacon goes to `endpoint` with `navigator.sendBeacon` as a JSON string, so the request is `text/plain` and needs no CORS preflight.
+
+## TCF
+
+On projects whose config has `tcf` ([consent model](../../docs/contracts/consent-model.md#tcf)):
+
+- The stub answers `__tcfapi("ping")` with `cmpLoaded: false` before anything else runs, queues other calls, proxies `postMessage` calls from frames, and adds the hidden `__tcfapiLocator` frame.
+- The loader loads `crumb-tcf.<hash>.js` at once. It answers `ping`, `addEventListener` and `removeEventListener`, and refuses other commands and version 1. Listeners added before the first TC string wait for it: `tcloaded` for a visitor who chose before, `cmpuishown` when the banner shows, `useractioncomplete` after each choice.
+- The first layer adds the TCF notice: the number of vendors, the purposes, special purposes, features and special features by name, and a link to the vendor list. The settings layer adds consent and legitimate interest switches per purpose, special feature and vendor, with each vendor's declarations. The layers' buttons stay in view while the TCF text scrolls.
+- The TC string is kept in localStorage under `crumb-tcf` and sent as the beacon's `tcString`. The encoder and decoder are in `src/tcf/tcstring.ts`; the unit tests check them against iabtcf-es 1.5.22 (a dev dependency, not shipped).
+- The ad signals of Consent Mode stay denied in the loader and are granted by the TCF module from the TCF choices for Google.
 
 ## Theming
 

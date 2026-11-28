@@ -16,6 +16,10 @@ Schedule::command('consent:purge')->dailyAt('03:00')->withoutOverlapping(60);
 Schedule::command('geo:download')->monthlyOn(4, '04:00')
     ->when(fn (): bool => is_file((string) config('crumb.geo.database')));
 
+// The IAB Global Vendor List; the command asks IAB only once the cached
+// copy has expired, and never while TCF is off (docs/tcf.md).
+Schedule::command('tcf:sync')->hourly();
+
 // Shared-host mode has no Horizon: the cron line that runs `schedule:run`
 // every minute also drains the database queue, then exits before the next
 // minute starts. docs/shared-host.md.

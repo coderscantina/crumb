@@ -169,6 +169,16 @@ class Project extends Model
     }
 
     /**
+     * Saved TCF settings, if anyone saved them yet.
+     *
+     * @return HasOne<TcfSetting, $this>
+     */
+    public function tcfSetting(): HasOne
+    {
+        return $this->hasOne(TcfSetting::class);
+    }
+
+    /**
      * @return HasOne<InstallCheck, $this>
      */
     public function installCheck(): HasOne

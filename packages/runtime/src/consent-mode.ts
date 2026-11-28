@@ -13,7 +13,8 @@ const SIGNALS = [
 
 /**
  * Pushes Google Consent Mode v2 signals to the dataLayer: granted when an allowed service lists the signal.
- * `default` runs before any Google tag, `update` after each change.
+ * `default` runs before any Google tag, `update` after each change. On TCF projects the ad signals stay denied here;
+ * the TCF module grants them from the visitor's TCF choices.
  */
 export function consentMode(command: "default" | "update", config: Config, allows: (service: Service) => boolean): void {
   const granted = new Set(config.services.filter(allows).flatMap((service) => service.consentMode));
@@ -22,5 +23,5 @@ export function consentMode(command: "default" | "update", config: Config, allow
   function gtag(_command: "consent", _type: string, _signals: Record<string, string>): void {
     layer.push(arguments);
   }
-  gtag("consent", command, Object.fromEntries(SIGNALS.map((signal) => [signal, granted.has(signal) ? "granted" : "denied"])));
+  gtag("consent", command, Object.fromEntries(SIGNALS.map((signal) => [signal, granted.has(signal) && !(config.tcf && signal.startsWith("ad_")) ? "granted" : "denied"])));
 }

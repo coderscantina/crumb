@@ -6,6 +6,7 @@ import ProjectSettings from '~/components/projects/ProjectSettings.vue'
 import PublicationHistory from '~/components/projects/PublicationHistory.vue'
 import PublishPanel from '~/components/projects/PublishPanel.vue'
 import ServicesEditor from '~/components/projects/ServicesEditor.vue'
+import TcfEditor from '~/components/projects/TcfEditor.vue'
 import TextsEditor from '~/components/projects/TextsEditor.vue'
 import ThemeEditor from '~/components/projects/ThemeEditor.vue'
 import { Skeleton } from '~/components/ui/skeleton'
@@ -31,6 +32,7 @@ const ALL_TABS = [
   'texts',
   'theme',
   'policy',
+  'tcf',
   'consent',
   'settings',
 ] as const
@@ -109,6 +111,10 @@ usePageMeta(() => ({
       />
       <PolicyEditor
         v-else-if="tab === 'policy'"
+        :project="project.data.value"
+      />
+      <TcfEditor
+        v-else-if="tab === 'tcf'"
         :project="project.data.value"
       />
       <ProjectConsent

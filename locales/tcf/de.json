@@ -1,0 +1,20 @@
+{
+  "locale": "de",
+  "reviewed": false,
+  "status": "Ungeprüfter Entwurf aus Meilenstein 07, kein Rechtstext. Zwecke und Funktionen kommen aus der GVL, dies sind crumbs eigene Beschriftungen dazu.",
+  "labels": {
+    "intro": "Wir und unsere {vendors} Partner speichern Informationen auf Ihrem Gerät oder greifen darauf zu, etwa Cookies, und verarbeiten personenbezogene Daten wie eindeutige Kennungen und Browserdaten für die unten genannten Zwecke. Einige Partner stützen sich statt auf Ihre Einwilligung auf ihr berechtigtes Interesse; dem können Sie in den Einstellungen widersprechen. Ihre Auswahl gilt nur für diese Website, und Sie können sie jederzeit in den Einstellungen ändern.",
+    "purposes": "Zwecke",
+    "specialPurposes": "Besondere Zwecke",
+    "features": "Funktionen",
+    "specialFeatures": "Besondere Funktionen",
+    "vendors": "Partner",
+    "consent": "Einwilligung",
+    "legitimateInterest": "Berechtigtes Interesse",
+    "retention": "{days} Tage",
+    "cookies": "Cookies bis zu {days} Tage",
+    "otherStorage": "Nutzt auch anderen Speicher auf Ihrem Gerät",
+    "dataCategories": "Verwendete Daten",
+    "legIntClaim": "Erklärung zum berechtigten Interesse"
+  }
+}

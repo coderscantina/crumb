@@ -498,6 +498,11 @@
         "error": "Etwas ist schiefgelaufen.",
         "success": "Aufbewahrung gespeichert"
       }
+    },
+    "tcfSettings": {
+      "update": {
+        "error": "Etwas ist schiefgelaufen."
+      }
     }
   },
   "ai": {
@@ -976,7 +981,8 @@
       "theme": "Gestaltung",
       "policy": "Richtlinie",
       "settings": "Einstellungen",
-      "consent": "Einwilligungen"
+      "consent": "Einwilligungen",
+      "tcf": "TCF"
     },
     "locales": {
       "bg": "Bulgarisch",
@@ -1204,6 +1210,32 @@
       "deleteHint": "Veröffentlichte Dateien bleiben online, bis das Tag von der Site entfernt ist.",
       "delete": "Projekt löschen",
       "deleteConfirm": "{project} mit seinen Diensten und dem Verlauf löschen?"
+    },
+    "tcf": {
+      "title": "IAB TCF",
+      "description": "Für Websites, die programmatische Werbung verkaufen. Das Banner zeigt dann die Zwecke und Anbieter der IAB Global Vendor List und beantwortet __tcfapi mit einem TC-String.",
+      "off": "TCF ist für diese Installation aus. Es braucht eine IAB-CMP-ID in CRUMB_TCF_CMP_ID; bis dahin wird nichts von TCF veröffentlicht.",
+      "cmpId": "CMP-ID",
+      "gvl": "Global Vendor List",
+      "gvlVersion": "Version {version}, aktualisiert am {date}",
+      "noGvl": "Noch nicht synchronisiert. php artisan tcf:sync ausführen.",
+      "enabled": "TCF in diesem Projekt verwenden",
+      "enabledHint": "Besucher werden erneut gefragt, wenn TCF eingeschaltet oder ein Anbieter hinzugefügt wird.",
+      "country": "Land des Publishers",
+      "countryHint": "Das Land, dessen Recht für den Publisher gilt, meist der Sitz des Unternehmens.",
+      "countryLabel": "Ländercode",
+      "vendors": "Anbieter",
+      "vendorsHint": "Die Ad-Tech-Anbieter, mit denen der Publisher arbeitet. Nur diese werden Besuchern gezeigt und können eine Einwilligung erhalten.",
+      "noVendors": "Keine Anbieter gewählt.",
+      "removeVendor": "{vendor} entfernen",
+      "search": "Anbieter nach Name oder ID suchen",
+      "noMatches": "Kein Anbieter passt.",
+      "more": "{shown} von {total} angezeigt. Suche, um die Liste einzugrenzen.",
+      "services": "Dienste",
+      "servicesHint": "Der Anbieter, zu dem jeder Dienst gehört. Ein Dienst läuft weiterhin nur, wenn seine Kategorie akzeptiert ist; sein Anbieter liest dann die TCF-Auswahl.",
+      "noServices": "Dieses Projekt hat noch keine Dienste.",
+      "noVendor": "Kein TCF-Anbieter",
+      "save": "TCF-Einstellungen speichern"
     }
   },
   "translations": {

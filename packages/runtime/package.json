@@ -16,6 +16,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@iabtechlabtcf/core": "1.5.22",
     "@types/bun": "1.4.5",
     "playwright": "1.65.1",
     "typescript": "7.0.2"

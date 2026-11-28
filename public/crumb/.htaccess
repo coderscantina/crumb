@@ -1,8 +1,8 @@
 # Published banners (docs/publishing.md). Apache serves these files itself;
 # PHP never runs for a visitor. Needs mod_headers, which shared hosts have.
 <IfModule mod_headers.c>
-    # Versioned project files and the runtime's UI chunk never change.
-    <FilesMatch "^(p_[a-z0-9]+\.v[0-9]+|crumb-ui\.[0-9a-f]+)\.js$">
+    # Versioned project files and the runtime's UI and TCF chunks never change.
+    <FilesMatch "^(p_[a-z0-9]+\.v[0-9]+|crumb-(ui|tcf)\.[0-9a-f]+)\.js$">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </FilesMatch>
 

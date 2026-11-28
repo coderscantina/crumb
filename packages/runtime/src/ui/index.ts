@@ -44,7 +44,7 @@ const createUi: UiFactory = (host) => {
   const all = (): void => host.accept(optional.map(({ key }) => key));
   const none = (): void => host.accept([]);
   const checked = (container: Element) => (): void =>
-    host.accept(Array.from(container.querySelectorAll<HTMLInputElement>("input:checked"), (input) => input.name));
+    host.accept(Array.from(container.querySelectorAll<HTMLInputElement>("input:checked"), (input) => input.name), true);
 
   const keep = (): void => {
     const selected = host.choices();
@@ -124,7 +124,13 @@ const createUi: UiFactory = (host) => {
     else actions.append(optOut ? button(texts.banner.close, "button", keep) : button(texts.banner.acceptAll, "button", all));
     if (list && !optOut) actions.append(button(texts.banner.save, "quiet", checked(list)));
     if (!list) actions.append(button(texts.banner.settings, "link", () => showSettings()));
-    panel.append(h("h2", { class: "title", id: "crumb-title" }, texts.banner.title), description(), ...(list ? [list] : []), actions);
+    panel.append(
+      h("h2", { class: "title", id: "crumb-title" }, texts.banner.title),
+      description(),
+      ...(host.tcf ? [host.tcf.first(texts, () => showSettings())] : []),
+      ...(list ? [list] : []),
+      actions,
+    );
     mount();
     shadow.append(panel);
     first = panel;
@@ -150,6 +156,7 @@ const createUi: UiFactory = (host) => {
         button("×", "close", () => dialog.close()),
       ),
       list,
+      ...(host.tcf ? [host.tcf.settings(texts)] : []),
       h(
         "div",
         { class: "actions" },
