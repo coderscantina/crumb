@@ -50,6 +50,8 @@ COPY resources /app/resources/
 COPY config /app/config/
 COPY database /app/database/
 COPY routes /app/routes/
+COPY lang /app/lang/
+COPY locales /app/locales/
 COPY app /app/app/
 
 COPY docker/entrypoint.sh /usr/local/bin/kit-entrypoint
