@@ -10,6 +10,7 @@ use App\Actions\Publishing\WritePublication;
 use App\Enums\ClientRights;
 use App\Enums\PublicationStatus;
 use App\Models\Category;
+use App\Models\ManagedScript;
 use App\Models\Project;
 use App\Models\Publication;
 use App\Models\Service;
@@ -63,12 +64,14 @@ final class PublishTest extends TestCase
         $this->assertSame($versioned, $this->disk->get("p_{$key}.js"));
         $this->assertStringEndsWith(file_get_contents(base_path('tests/Fixtures/runtime/loader.js')), $versioned);
         $this->assertTrue($this->disk->exists('crumb-ui.0123456789.js'));
+        $this->assertTrue($this->disk->exists('crumb-cookies.0123456789.js'));
 
         $config = json_decode($this->configIn($versioned), true);
         $this->assertSame($key, $config['project']);
         $this->assertSame(self::PUBLISH_URL."/l/{$key}.v1/", $config['locales']['base']);
         $this->assertSame(['necessary', 'functional', 'analytics', 'marketing'], array_column($config['categories'], 'key'));
         $this->assertSame([['key' => 'ga4', 'category' => 'analytics']], array_map(fn (array $s): array => ['key' => $s['key'], 'category' => $s['category']], $config['services']));
+        $this->assertArrayNotHasKey('scripts', $config, 'a project without managed scripts publishes none');
 
         foreach (['de', 'en'] as $locale) {
             $texts = json_decode((string) $this->disk->get("l/{$key}.v1/{$locale}.json"), true);
@@ -76,6 +79,31 @@ final class PublishTest extends TestCase
             $this->assertFalse($texts['reviewed'], 'the shipped drafts are unreviewed');
             $this->assertSame(['ga4'], array_keys($texts['services']));
         }
+    }
+
+    #[Test]
+    public function managed_scripts_are_published_with_their_parameters_filled_in_the_order_they_were_added(): void
+    {
+        $project = $this->projectFor(ClientRights::ReadOnly);
+        $this->mutate('managedScripts.create', ['projectId' => $project->id, 'template' => 'google-analytics', 'parameters' => ['measurementId' => 'G-ABC1234567']])->assertOk();
+        $this->mutate('managedScripts.create', ['projectId' => $project->id, 'template' => 'fathom', 'parameters' => ['siteId' => 'ABCDEFG']])->assertOk();
+        // Stored before its template tightened: left out rather than published half filled.
+        ManagedScript::factory()->create(['team_id' => $project->team_id, 'service_id' => $project->services()->value('id'), 'parameters' => ['measurementId' => 'UA-1-1']]);
+
+        $this->mutate('projects.publish', ['id' => $project->id])->assertOk()->assertJsonPath('result.scopeVersion', 1);
+
+        $file = $this->configIn((string) $this->disk->get("p_{$project->key}.v1.js"));
+        $this->assertSame([], $this->schemaErrors('Config', $file));
+        $this->assertSame([
+            ['service' => 'google-analytics', 'src' => 'https://www.googletagmanager.com/gtag/js?id=G-ABC1234567'],
+            ['service' => 'google-analytics', 'inline' => "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-ABC1234567');"],
+            ['service' => 'fathom', 'src' => 'https://cdn.usefathom.com/script.js', 'attributes' => ['data-site' => 'ABCDEFG']],
+        ], json_decode($file, true)['scripts']);
+        $this->assertSame(['analytics_storage'], array_column(json_decode($file, true)['services'], 'consentMode', 'key')['google-analytics']);
+
+        // A managed script for a service visitors already agreed to asks nobody again.
+        $this->mutate('managedScripts.create', ['projectId' => $project->id, 'template' => 'google-analytics', 'parameters' => ['measurementId' => 'G-SECOND1234']])->assertOk();
+        $this->mutate('projects.publish', ['id' => $project->id])->assertOk()->assertJsonPath('result.scopeVersion', 1);
     }
 
     #[Test]

@@ -28,6 +28,12 @@ return [
         'taken' => 'This project already has a service with that key.',
         'category' => 'Pick a category of this project.',
     ],
+    'scripts' => [
+        'template' => 'Pick a script template.',
+        'parameter' => 'This does not look right. Example: :example',
+        'unknownParameter' => 'The template has no such parameter.',
+        'category' => 'This project has no :category category for the service. Add the service by hand first.',
+    ],
     'clients' => [
         'hasProjects' => 'Move or delete this client\'s projects first.',
     ],

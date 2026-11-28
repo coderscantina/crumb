@@ -8,12 +8,12 @@ use RuntimeException;
 
 /**
  * The banner runtime as `bun run build` in packages/runtime wrote it: the
- * loader every project file ends with, the UI chunk published beside the
- * project files, and for TCF projects the TCF chunk beside them and the
- * __tcfapi stub inlined before the loader (packages/runtime/README.md,
- * publishing).
+ * loader every project file ends with, the UI chunk and the cookie
+ * information chunk published beside the project files, and for TCF projects
+ * the TCF chunk beside them and the __tcfapi stub inlined before the loader
+ * (packages/runtime/README.md, publishing).
  *
- * @phpstan-type Manifest array{loader: string, ui: string, tcf: string, tcfStub: string}
+ * @phpstan-type Manifest array{loader: string, ui: string, tcf: string, cookies: string, tcfStub: string}
  */
 final class RuntimeBuild
 {
@@ -45,6 +45,17 @@ final class RuntimeBuild
     public function tcf(): string
     {
         return $this->read($this->tcfFile());
+    }
+
+    /** `crumb-cookies.<hash>.js`, the cookie information for privacy policy pages; the hash changes with its content. */
+    public function cookiesFile(): string
+    {
+        return $this->manifest()['cookies'];
+    }
+
+    public function cookies(): string
+    {
+        return $this->read($this->cookiesFile());
     }
 
     /** The __tcfapi stub a TCF project's file runs before the loader. */

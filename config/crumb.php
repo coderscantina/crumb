@@ -48,7 +48,7 @@ return [
         'database' => env('CRUMB_GEO_DATABASE', storage_path('app/geo/dbip-city-lite.mmdb')),
     ],
 
-    // The runtime build: loader.js, crumb-ui.<hash>.js and manifest.json,
+    // The runtime build: loader.js, the crumb-*.<hash>.js chunks and manifest.json,
     // written by `bun run build` in packages/runtime.
     'runtime_path' => env('CRUMB_RUNTIME_PATH', base_path('packages/runtime/dist')),
 

@@ -130,6 +130,11 @@ declare namespace App {
       name: string,
       rights: App.Enums.ClientRights,
     };
+    export type CreateManagedScriptArgs = {
+      projectId: string,
+      template: string,
+      parameters: Record<string, string>,
+    };
     export type CreateProjectArgs = {
       clientId: string,
       name: string,
@@ -231,6 +236,13 @@ declare namespace App {
     export type LookupConsentRecordArgs = {
       consentId: string,
       clientId: string | null,
+    };
+    export type ManagedScriptData = {
+      id: string,
+      serviceId: string,
+      template: string,
+      parameters: Record<string, string>,
+      version: number,
     };
     export type MeData = {
       user: App.Data.UserData,
@@ -477,6 +489,23 @@ declare namespace App {
       token: string,
       secret: string,
     };
+    export type ScriptParameterData = {
+      key: string,
+      label: string,
+      pattern: string,
+      example: string,
+      default: string | null,
+    };
+    export type ScriptTemplateData = {
+      key: string,
+      name: string,
+      service: string,
+      serviceName: string,
+      category: string,
+      source: string,
+      note: string | null,
+      parameters: App.Data.ScriptParameterData[],
+    };
     export type SecurityEventData = {
       id: string,
       event: string,
@@ -602,6 +631,11 @@ declare namespace App {
     };
     export type UpdateConsentSettingArgs = {
       retentionMonths: number,
+    };
+    export type UpdateManagedScriptArgs = {
+      id: string,
+      version: number,
+      parameters: Record<string, string>,
     };
     export type UpdateProjectArgs = {
       id: string,
@@ -868,6 +902,26 @@ declare namespace Kit {
     'consentSettings.update': {
       args: App.Data.UpdateConsentSettingArgs
       result: App.Data.ConsentSettingData
+    }
+    'managedScripts.create': {
+      args: App.Data.CreateManagedScriptArgs
+      result: App.Data.ManagedScriptData
+    }
+    'managedScripts.delete': {
+      args: App.Data.IdArgs
+      result: unknown
+    }
+    'managedScripts.list': {
+      args: App.Data.ProjectArgs
+      result: Array<App.Data.ManagedScriptData>
+    }
+    'managedScripts.templates': {
+      args: Record<string, never>
+      result: Array<App.Data.ScriptTemplateData>
+    }
+    'managedScripts.update': {
+      args: App.Data.UpdateManagedScriptArgs
+      result: App.Data.ManagedScriptData
     }
     'notifications.archive': {
       args: App.Data.NotificationScopeArgs

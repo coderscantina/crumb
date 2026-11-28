@@ -7,6 +7,7 @@ namespace Tests\Feature\Project;
 use App\Enums\ClientRights;
 use App\Models\Category;
 use App\Models\Client;
+use App\Models\ManagedScript;
 use App\Models\Project;
 use App\Models\Publication;
 use App\Models\Service;
@@ -21,7 +22,7 @@ use Tests\TestCase;
 
 /**
  * Decision 0003: an admin of team A gets nothing of team B through any
- * client, project, category, service or publishing operation, and changes
+ * client, project, category, service, managed script or publishing operation, and changes
  * nothing there. Every operation of those features is listed, and a new one
  * without a case here fails the test.
  */
@@ -31,10 +32,10 @@ final class CrossTeamProjectsTest extends TestCase
     use PublishesProjects;
     use RefreshDatabase;
 
-    private const array FEATURES = ['clients.', 'projects.', 'categories.', 'services.'];
+    private const array FEATURES = ['clients.', 'projects.', 'categories.', 'services.', 'managedScripts.'];
 
     /** Operations with no team data to leak: static, shipped content. */
-    private const array SHARED = ['services.catalog', 'projects.textSources', 'clients.create', 'projects.create', 'clients.list', 'projects.list'];
+    private const array SHARED = ['services.catalog', 'managedScripts.templates', 'projects.textSources', 'clients.create', 'projects.create', 'clients.list', 'projects.list'];
 
     #[Test]
     public function an_admin_of_another_team_reaches_nothing_and_changes_nothing(): void
@@ -45,6 +46,7 @@ final class CrossTeamProjectsTest extends TestCase
         $project = $this->projectFor(ClientRights::Approve, $teamB);
         $service = Service::factory()->create(['project_id' => $project->id]);
         $category = Category::factory()->create(['project_id' => $project->id]);
+        $script = ManagedScript::factory()->create(['service_id' => $service->id]);
         $publication = new Publication(['project_id' => $project->id, 'status' => 'pending', 'config' => (object) [], 'locales' => (object) [], 'scope' => []]);
         $publication->team_id = $teamB->id;
         $publication->save();
@@ -57,6 +59,7 @@ final class CrossTeamProjectsTest extends TestCase
             'projects.services' => ['projectId' => $project->id],
             'projects.publications' => ['projectId' => $project->id],
             'projects.preview' => ['projectId' => $project->id],
+            'managedScripts.list' => ['projectId' => $project->id],
         ];
         $mutations = [
             'clients.update' => ['id' => $client->id, 'version' => 1, 'name' => 'Taken', 'rights' => 'edit'],
@@ -76,6 +79,9 @@ final class CrossTeamProjectsTest extends TestCase
             'services.create' => ['projectId' => $project->id, 'categoryId' => $category->id, 'key' => 'taken', 'catalogKey' => null, 'name' => 'x', 'vendor' => 'x', 'description' => 'x', 'privacyPolicyUrl' => 'https://x.example', 'hosts' => [], 'cookies' => [], 'storage' => [], 'consentMode' => []],
             'services.update' => ['id' => $service->id, 'version' => 1, 'categoryId' => $category->id, 'name' => 'x', 'vendor' => 'x', 'description' => 'x', 'privacyPolicyUrl' => 'https://x.example', 'hosts' => [], 'cookies' => [], 'storage' => [], 'consentMode' => []],
             'services.delete' => ['id' => $service->id],
+            'managedScripts.create' => ['projectId' => $project->id, 'template' => 'google-analytics', 'parameters' => ['measurementId' => 'G-TAKEN12345']],
+            'managedScripts.update' => ['id' => $script->id, 'version' => 1, 'parameters' => ['measurementId' => 'G-TAKEN12345']],
+            'managedScripts.delete' => ['id' => $script->id],
         ];
 
         $catalog = app(Catalog::class);
@@ -107,6 +113,7 @@ final class CrossTeamProjectsTest extends TestCase
         $this->assertNotSame('Taken', $theirs->name);
         $this->assertNotSame('Taken', Client::query()->withoutTeamScope()->find($client->id)?->name);
         $this->assertNotNull(Service::query()->withoutTeamScope()->find($service->id));
+        $this->assertSame([['measurementId' => 'G-TEST123456']], ManagedScript::query()->withoutTeamScope()->pluck('parameters')->all());
         $this->assertNotNull(Category::query()->withoutTeamScope()->find($category->id));
         $this->assertSame('pending', Publication::query()->withoutTeamScope()->find($publication->id)?->status->value);
         $this->assertSame(1, Client::query()->withoutTeamScope()->where('team_id', $teamB->id)->count());

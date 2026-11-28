@@ -309,6 +309,20 @@ return new class extends Migration
             $table->unique(['project_id', 'key']);
         });
 
+        // A tag crumb hosts for a project: a script template from
+        // resources/catalog/scripts and the project's parameters for it.
+        // It runs with its service, so it goes when the service goes.
+        Schema::create('managed_scripts', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->foreignUlid('service_id')->constrained('services')->cascadeOnDelete();
+            $table->string('template', 64);
+            $table->json('parameters');
+            $table->unsignedInteger('version')->default(1);
+            $table->timestamps();
+        });
+
         // Every publish of a project, and every publish waiting for a
         // client's approval. `config` and `locales` are the compiled files
         // without the version stamps, which are set when the files are
@@ -589,6 +603,7 @@ return new class extends Migration
         Schema::dropIfExists('reactive_computations');
         Schema::dropIfExists('install_checks');
         Schema::dropIfExists('publications');
+        Schema::dropIfExists('managed_scripts');
         Schema::dropIfExists('services');
         Schema::dropIfExists('categories');
         Schema::dropIfExists('projects');

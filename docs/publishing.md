@@ -11,6 +11,7 @@ A project is identified everywhere by its public key, twelve lowercase letters a
 | `l/<key>.v<N>/<locale>.json` | One `$defs/LocaleFile` per locale of the project | `public, max-age=31536000, immutable`, plus `Access-Control-Allow-Origin: *` |
 | `crumb-ui.<hash>.js` | The runtime's UI chunk, copied from `packages/runtime/dist` when missing | `public, max-age=31536000, immutable` |
 | `crumb-tcf.<hash>.js` | The TCF module, copied the same way, once a TCF project is published | `public, max-age=31536000, immutable` |
+| `crumb-cookies.<hash>.js` | The cookie information a privacy policy page embeds, copied the same way with every publish | `public, max-age=31536000, immutable` |
 | `p_<key>.v<N>.js` | `self.crumbConfig=<config>;` followed by the runtime's loader; on TCF projects the `__tcfapi` stub goes between them | `public, max-age=31536000, immutable` |
 | `p_<key>.js` | The pointer sites embed: the same content as `p_<key>.v<N>.js` | `public, max-age=300` (`CRUMB_POINTER_MAX_AGE`) |
 
@@ -42,7 +43,7 @@ The files land in `public/crumb/`, which Apache serves without PHP. `public/crum
 ## nginx
 
 ```nginx
-location ~ ^/crumb/(p_[a-z0-9]+\.v[0-9]+|crumb-(ui|tcf)\.[0-9a-f]+)\.js$ {
+location ~ ^/crumb/(p_[a-z0-9]+\.v[0-9]+|crumb-(ui|tcf|cookies)\.[0-9a-f]+)\.js$ {
     add_header Cache-Control "public, max-age=31536000, immutable";
 }
 location ~ ^/crumb/p_[a-z0-9]+\.js$ {
@@ -69,4 +70,5 @@ The first is simpler and keeps the cache key free of `Origin`; hosted crumb does
 
 - `tests/Feature/Publishing/PublishTest.php` validates every written config and locale file against `docs/contracts/schema.v1.json` (opis/json-schema) and pins the version rules and the approval flow. It runs in `bin/gate`.
 - `tests/Feature/Publishing/S3PublishTest.php` publishes through the real S3 driver and AWS SDK against an in-process stand-in for S3 and checks every PUT's `Content-Type`, `Cache-Control` and ACL.
+- `bun tests/e2e/managed.ts` (after `bun run build`) adds a managed Google Analytics 4 script in the admin, publishes, and checks on the fixture site `managed` that the tag loads only after consent and that the privacy policy page renders the cookie information. `--screenshots` writes the two admin sections to `evidence/ux/admin/`.
 - `bun tests/e2e/publish.ts` (after `bun run build`) creates and publishes a project in the admin, serves the files the way `.htaccess` does next to the fixture shop, and checks blocking, unblocking and re-asking in Chromium. `--screenshots` also writes the admin screenshots to `evidence/m04/`.

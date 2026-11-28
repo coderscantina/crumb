@@ -28,6 +28,12 @@ return [
         'taken' => 'Dieses Projekt hat schon einen Dienst mit diesem Schlüssel.',
         'category' => 'Wähle eine Kategorie dieses Projekts.',
     ],
+    'scripts' => [
+        'template' => 'Wähle eine Skriptvorlage.',
+        'parameter' => 'Das sieht nicht richtig aus. Beispiel: :example',
+        'unknownParameter' => 'Die Vorlage kennt diesen Parameter nicht.',
+        'category' => 'Dieses Projekt hat keine Kategorie :category für den Dienst. Lege den Dienst zuerst von Hand an.',
+    ],
     'clients' => [
         'hasProjects' => 'Verschiebe oder lösche zuerst die Projekte dieses Kunden.',
     ],
