@@ -12,7 +12,7 @@ Mark a milestone complete only after its acceptance criteria pass and an evidenc
 | 04 | [Control plane and publishing](04-control-plane.md) | 02, 03 | Control plane | Complete on branch, [evidence](../../evidence/m04-control-plane.md) |
 | 05 | [Consent endpoint, records and exports](05-consent-records.md) | 04 | Control plane | Complete on branch, [evidence](../../evidence/m05-consent-records.md) |
 | 06 | [Cookie scanner with two drivers](06-scanner.md) | 01, 03, 04 | Scanner | Not started |
-| 07 | [IAB TCF 2.3 module](07-tcf.md) | 01, 03, 04 | Compliance | Not started |
+| 07 | [IAB TCF 2.3 module](07-tcf.md) | 01, 03, 04 | Compliance | Complete on branch, [evidence](../../evidence/m07-tcf.md) |
 | 08 | [24 locales and the translation pipeline](08-locales-and-ai.md) | 04 | Compliance | Complete on branch, [evidence](../../evidence/m08-locales-and-ai.md) |
 | 09 | [Hosted crumb on AWS](09-hosted-deploy.md) | 04, 05, 06 | Platform | Not started |
 | 10 | [Integrated release gate](10-release-gate.md) | 02 to 09 | Platform | Not started |
@@ -45,6 +45,7 @@ Waiting for Mike.
 - A per-network rate limit on the consent endpoint. The project key is public, so fake beacons can use up a project's 1,200 per minute and real choices in that minute are lost. A limit per /24 or /48 means holding that network in the cache for a minute. Recommended: add it.
 - The retention range. Milestone 05 allows 1 to 120 months, default 36. Recommended: keep it.
 - Who sees consent records. Every role can, including client people for their own client's projects; records hold the visitor's truncated network. Recommended: keep it, clients need the proof.
+- TCF consent semantics, built by milestone 07 as recommended: reject all also objects to every legitimate interest; GDPR applies to all traffic of a TCF project, opt-out regions included; choices without the TCF switches (the API, a GPC reject) give every TCF choice only when every category was accepted; categories still decide what runs, so no limited ads before a choice. Recommended: keep all four.
 - Domain for crumb. `crumb.dev` is parked for sale; `crumbconsent.eu` and `getcrumb.eu` need a proper availability check. Recommended: check and buy a `.eu` before milestone 09. No record.
 
 ## Known gaps
@@ -65,5 +66,7 @@ Waiting for Mike.
 - 05: `bootstrap/app.php` reads `TRUSTED_PROXIES` with `env()`, which stops working after `config:cache`. Behind a proxy or CDN, records then store the proxy's network and the region lookup answers for the proxy. Platform fixes this before 09.
 - 05: the load test ran on a laptop (nginx, PHP-FPM, MySQL): p95 6.7 ms at 50 beacons/s, 13.8 ms with a million records. Not on all-inkl, not on MariaDB or Apache. The region lookup has no rate limit.
 - 05: exports stop at 25,000 records for CSV and 1,000 for PDF; bigger ones need a queued job. 365-day stats take 2.2 s on a million records. The PDF test needs `pdftotext` (poppler) in CI.
+- 07: IAB's CMP Validator was not run (a Chrome extension against a live, registered CMP). CMP ID 2 is a test ID and must not reach production. The Consent Mode v2 mapping from TCF purposes is from memory, not from a pinned source: check it against Google's documentation before a client uses TCF. No real ad tag read the TC string; the live GVL was never fetched.
+- 07: the TCF banner texts in `locales/tcf/` exist in DE and EN only and `locales:check` does not cover them; the other 22 locales fall back. The fixture's German purpose texts are the TCF 2.0 translation and lack purpose 11. The loader carries about 140 B of TCF hook code on non-TCF projects.
 - 04/08: the admin pages were screenshotted with 2 locales; with 24 the project texts tabs overflowed (fixed at integration). Other pages listing locales were not re-checked at 24.
 - 04: Google Tag Manager is not in the service catalogue, because its host would shadow GA4's in the runtime's first-match host lookup.
