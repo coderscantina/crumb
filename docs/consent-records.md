@@ -8,6 +8,7 @@ How a visitor's choice becomes proof a client can hand over, how long it is kept
 
 - **Stateless.** The route file is loaded outside the `web` group: no session starts, no cookie is read or set, nothing authenticates. Only the global middleware runs.
 - **Checked.** The body must be a `$defs/Beacon` (checked by hand, kept in step with the schema by `BeaconShapeTest`), at most 16 KB, for a config version of the project that was published, with choices only for that version's non-necessary categories.
+- **Limited per network.** One visitor network (the `/24` or `/48` a record keeps) may send a project `CRUMB_CONSENT_NETWORK_RATE_LIMIT` beacons a minute (default 60). The count lives in the cache under the project key, the network and the current minute, and is checked before the database is touched: one cache write per beacon, on Redis or on a shared host's database cache. The network stays in the cache for one minute. Windows are clock minutes, so a network can land up to twice the limit across a minute boundary. Without this limit anyone could use up a project's limit, since the project key is public ([0016](decisions/0016-consent-record-lifecycle.md)).
 - **Limited per project.** A project may record `CRUMB_CONSENT_RATE_LIMIT` beacons a minute (default 1,200); the count is the project's own records of the last minute, so the limit costs one indexed query and no cache writes.
 - **Answers** `204` recorded, `404` unknown project or unpublished version, `422` not a valid beacon, `429` over the limit. The browser ignores the answer.
 
@@ -33,6 +34,17 @@ The command writes `storage/app/geo/dbip-city-lite.mmdb` (`CRUMB_GEO_DATABASE`, 
 ## Retention and purge
 
 Each team keeps records 36 months unless an owner or admin sets 1 to 120 months on the consent records page (`consent_settings`). `php artisan consent:purge` deletes records past their team's retention in batches of 5,000. The scheduler runs it daily at 03:00; on a shared host that is the cron line's `schedule:run`, nothing else to set up.
+
+Records outlive their project and team ([0016](decisions/0016-consent-record-lifecycle.md)). Neither `consent_records` nor `consent_settings` has a foreign key, so deleting a project, a client or a team leaves both in place. The purge goes by the team ids the records carry, and a deleted team's settings row keeps its retention: its records go when that retention runs out, as if the team still existed. Once a deleted team's last record is gone, the purge deletes its settings row too. The project's publications go with the project, so a record of a deleted project no longer joins the config its visitor was shown.
+
+The admin shows records of existing projects only. Records of a deleted project or team are reached through the operator's export:
+
+```sh
+php artisan consent:export                       # deleted teams with records left: id, count, first, last
+php artisan consent:export <team-id> --output=records.csv [--from=YYYY-MM-DD] [--to=YYYY-MM-DD]
+```
+
+The CSV has the admin export's columns, oldest first, with no row limit. Where the project is gone, its column holds the project id. Without `--output` the CSV goes to standard output.
 
 ## Admin
 

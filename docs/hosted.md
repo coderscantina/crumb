@@ -39,17 +39,15 @@ The task environment is in `deploy/aws/app.yaml`, the same for web, Horizon, sch
 
 | Variable | Hosted | Is |
 | --- | --- | --- |
-| `CRUMB_HOSTED` | `true` | Invite and waitlist signup, the DPA step, the fair-use limits. Off for self-hosters |
+| `CRUMB_HOSTED` | `true` | Invite and waitlist signup and the DPA step. Off for self-hosters |
 | `CRUMB_DPA_VERSION` | `placeholder` | Names `resources/legal/dpa/<version>.md` |
-| `CRUMB_LIMIT_PROJECTS` | `25` | Projects per team |
-| `CRUMB_LIMIT_RECORDS` | `1000000` | Retained consent records per team |
 | `CRUMB_SIGNUP_EXPIRY_DAYS` | `14` | How long a signup link works |
 | `TRUSTED_PROXIES` | the VPC CIDR | The load balancer's network ([consent records](consent-records.md#the-beacon-route)) |
 | `CRUMB_PUBLISH_DISK`, `CRUMB_S3_BUCKET`, `CRUMB_PUBLISH_URL` | `crumb-s3`, from `crumb-edge` | [Publishing](publishing.md#s3-and-cloudfront-hosted) |
 
 Secrets are SSM SecureString parameters under `/crumb/`, named in the task definitions and read by the execution role: `APP_KEY`, `DB_PASSWORD`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `CRUMB_SCANNER_TOKEN`, `CRUMB_SCANNER_SECRET`, and `REDIS_PASSWORD` when b10cks wants an AUTH token. No value is in the repository or the templates.
 
-## Signup, the DPA and fair use
+## Signup and the DPA
 
 On hosted, open registration is closed for good and every team comes from a signup:
 
@@ -62,7 +60,7 @@ People an existing team invites join that team as before; their team's acceptanc
 
 The DPA text in `resources/legal/dpa/placeholder.md` is a placeholder and says so in its first line. The real text comes from the lawyer ([0009](decisions/0009-locales-and-review.md)); ship it as a new file, set `CRUMB_DPA_VERSION` to its name, and every team accepts it on its next visit.
 
-Fair use: a team with 25 projects cannot add another (the create dialog says why). A team holding 1 million consent records records no more beacons (they answer 429, as over the rate limit) until the daily purge removes records past retention; the count is cached for ten minutes. Both numbers are config, and both are open in [0013](decisions/0013-hosted-signup-and-dpa.md).
+There are no fair-use limits on projects or records: the invite-only gate is the control ([0013](decisions/0013-hosted-signup-and-dpa.md) amendment). The consent endpoint's rate limits per network and per project apply as on any install ([consent records](consent-records.md#the-beacon-route)).
 
 ## Deploys
 
@@ -92,6 +90,7 @@ The output is in the log group `/ecs/crumb`, stream prefix `setup`.
 | --- | --- |
 | Who waits | `hosted:waitlist` (`--all` with invited and completed) |
 | Approve or invite | `hosted:invite <email> [--agency=<name>]` |
+| Consent records of a deleted team | `consent:export` lists them; `consent:export <team-id>` writes the CSV to the task's output, which lands in the log group; delete that log stream once the CSV is handed over ([consent records](consent-records.md#retention-and-purge)) |
 | Queue backlog and health | `kit:doctor` |
 | New scanner credentials | `scanner:install ecs --json`, then put the token and secret into `/crumb/CRUMB_SCANNER_TOKEN` and `/crumb/CRUMB_SCANNER_SECRET`, delete the task's log stream (it holds both), and revoke the old installation with `scanner:revoke` |
 | Roll back a deploy | Re-run the deploy workflow of the last good commit (Actions, "Re-run all jobs"), or update `crumb-app` with that commit's `ImageTag`. Migrations are not rolled back; while crumb keeps one migration file, a schema change needs a forward fix |
@@ -103,7 +102,7 @@ All alarms and the scanner failure events go to the SNS topic `crumb-alerts`, wh
 | Alarm | Fires when | First look |
 | --- | --- | --- |
 | `crumb-5xx-rate` | More than 5 % of requests to crumb (both target groups, target and load balancer 5xx) answer 5xx for 10 minutes, with at least 20 requests | `/ecs/crumb` stream `web`; the `crumb-web` service events (a failed deploy, tasks failing health checks); Aurora and Valkey reachability |
-| `crumb-consent-latency` | p95 of the consent endpoint's target group above 100 ms for 15 minutes (the target in [0015](decisions/0015-performance-targets.md)) | Aurora load and the `consent_records` table size; the web tasks' CPU; whether a team floods the endpoint (each project is held to 1,200 beacons a minute) |
+| `crumb-consent-latency` | p95 of the consent endpoint's target group above 100 ms for 15 minutes (the target in [0015](decisions/0015-performance-targets.md)) | Aurora load and the `consent_records` table size; the web tasks' CPU; whether a team floods the endpoint (each project is held to 1,200 beacons a minute, each visitor network to 60 per project) |
 | `crumb-queue-depth` | More than 500 jobs wait on the `default` or `reactive` queue for 15 minutes, or no measurement arrives (the scheduler writes `Crumb/QueueDepth` every minute) | `crumb-horizon` running and its log; `crumb-scheduler` running; Valkey reachability; `kit:doctor` |
 | `crumb-scanner-not-started` | EventBridge Scheduler could not start the scanner task | Scheduler target errors: capacity, a missing image, the scheduler role |
 | Scanner task failed (event) | A scanner task stopped with a non-zero exit or failed to start | `/ecs/crumb` stream `scanner`: an app that cannot be reached, a refused result (token or secret rotated), Chromium crashing on memory |

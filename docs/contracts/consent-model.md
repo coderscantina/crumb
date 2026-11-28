@@ -110,4 +110,4 @@ The server records a beacon only for a published config version of the project, 
 
 ## Consent records
 
-Append-only rows: consent ID, project, config version, choices, mode, region, GPC flag, TC string when present, timestamp, IP truncated to /24 or /48, browser family. Retention defaults to 3 years after the record, set per team. Exports per client as CSV and PDF.
+Append-only rows: consent ID, project, config version, choices, mode, region, GPC flag, TC string when present, timestamp, IP truncated to /24 or /48, browser family. Retention defaults to 3 years after the record, set per team from 1 to 120 months. Records outlive their project and team and are deleted only when the team's retention runs out ([0016](../decisions/0016-consent-record-lifecycle.md)). Exports per client as CSV and PDF; records of a deleted team are exported by the operator only, as CSV. The endpoint accepts 60 beacons a minute per visitor network (/24 or /48) and project, and 1,200 per project; both are configurable.
