@@ -1,0 +1,22 @@
+{
+  "key": "mouseflow",
+  "name": "Mouseflow",
+  "service": "mouseflow",
+  "source": "https://help.mouseflow.com/en/articles/4304790-install-mouseflow-on-your-prestashop",
+  "parameters": [
+    {
+      "key": "websiteId",
+      "label": "Website ID",
+      "pattern": "^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$",
+      "example": "0a1b2c3d-4e5f-6071-8293-a4b5c6d7e8f9"
+    }
+  ],
+  "scripts": [
+    {
+      "inline": "window._mfq=window._mfq||[];"
+    },
+    {
+      "src": "https://cdn.mouseflow.com/projects/{{websiteId}}.js"
+    }
+  ]
+}

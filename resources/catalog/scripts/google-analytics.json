@@ -1,0 +1,23 @@
+{
+  "key": "google-analytics",
+  "name": "Google Analytics 4",
+  "service": "google-analytics",
+  "source": "https://developers.google.com/tag-platform/security/guides/consent",
+  "note": "Basic Consent Mode: the tag loads once its category is accepted, after crumb's consent update.",
+  "parameters": [
+    {
+      "key": "measurementId",
+      "label": "Measurement ID",
+      "pattern": "^G-[A-Z0-9]{4,16}$",
+      "example": "G-XXXXXXXXXX"
+    }
+  ],
+  "scripts": [
+    {
+      "src": "https://www.googletagmanager.com/gtag/js?id={{measurementId}}"
+    },
+    {
+      "inline": "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{measurementId}}');"
+    }
+  ]
+}

@@ -218,6 +218,217 @@
       ],
       "storage": [],
       "consentMode": []
+    },
+    {
+      "key": "google-tag-manager",
+      "name": "Google Tag Manager",
+      "vendor": "Google Ireland Limited",
+      "category": "analytics",
+      "privacyPolicyUrl": "https://policies.google.com/privacy",
+      "hosts": [],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "plausible",
+      "name": "Plausible Analytics",
+      "vendor": "Plausible Insights OÜ",
+      "category": "analytics",
+      "privacyPolicyUrl": "https://plausible.io/privacy",
+      "hosts": ["plausible.io"],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "fathom",
+      "name": "Fathom Analytics",
+      "vendor": "Conva Ventures Inc.",
+      "category": "analytics",
+      "privacyPolicyUrl": "https://usefathom.com/legal/privacy",
+      "hosts": ["cdn.usefathom.com"],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "mouseflow",
+      "name": "Mouseflow",
+      "vendor": "Mouseflow ApS",
+      "category": "analytics",
+      "privacyPolicyUrl": "https://mouseflow.com/legal/privacy-policy/",
+      "hosts": ["cdn.mouseflow.com", "*.mouseflow.com"],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "adobe-analytics",
+      "name": "Adobe Analytics",
+      "vendor": "Adobe Systems Software Ireland Limited",
+      "category": "analytics",
+      "privacyPolicyUrl": "https://www.adobe.com/privacy/policy.html",
+      "hosts": ["assets.adobedtm.com"],
+      "cookies": [
+        { "name": "s_vi*", "retentionDays": 730 },
+        { "name": "s_fid", "retentionDays": 1825 },
+        { "name": "s_ecid", "retentionDays": 730 },
+        { "name": "s_cc", "retentionDays": null },
+        { "name": "s_sq", "retentionDays": null }
+      ],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "crisp",
+      "name": "Crisp",
+      "vendor": "Crisp IM SAS",
+      "category": "functional",
+      "privacyPolicyUrl": "https://crisp.chat/en/privacy/",
+      "hosts": ["client.crisp.chat"],
+      "cookies": [{ "name": "crisp-client/*", "retentionDays": 180 }],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "zendesk",
+      "name": "Zendesk",
+      "vendor": "Zendesk, Inc.",
+      "category": "functional",
+      "privacyPolicyUrl": "https://www.zendesk.com/company/agreements-and-terms/privacy-notice/",
+      "hosts": ["static.zdassets.com"],
+      "cookies": [{ "name": "__zlcmid", "retentionDays": 365 }],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "tawk",
+      "name": "Tawk.to",
+      "vendor": "tawk.to inc.",
+      "category": "functional",
+      "privacyPolicyUrl": "https://www.tawk.to/privacy-policy/",
+      "hosts": ["embed.tawk.to"],
+      "cookies": [
+        { "name": "__tawkuuid", "retentionDays": 3650 },
+        { "name": "TawkConnectionTime", "retentionDays": null }
+      ],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "google-recaptcha",
+      "name": "Google reCAPTCHA",
+      "vendor": "Google Ireland Limited",
+      "category": "functional",
+      "privacyPolicyUrl": "https://policies.google.com/privacy",
+      "hosts": [],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "cloudflare-turnstile",
+      "name": "Cloudflare Turnstile",
+      "vendor": "Cloudflare, Inc.",
+      "category": "functional",
+      "privacyPolicyUrl": "https://www.cloudflare.com/privacypolicy/",
+      "hosts": ["challenges.cloudflare.com"],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "calendly",
+      "name": "Calendly",
+      "vendor": "Calendly LLC",
+      "category": "functional",
+      "privacyPolicyUrl": "https://calendly.com/legal/privacy-notice",
+      "hosts": ["assets.calendly.com", "calendly.com"],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "typeform",
+      "name": "Typeform",
+      "vendor": "TYPEFORM SL",
+      "category": "functional",
+      "privacyPolicyUrl": "https://www.typeform.com/legal",
+      "hosts": ["embed.typeform.com", "form.typeform.com"],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "snap-pixel",
+      "name": "Snap Pixel",
+      "vendor": "Snap Inc.",
+      "category": "marketing",
+      "privacyPolicyUrl": "https://values.snap.com/privacy/privacy-policy",
+      "hosts": ["sc-static.net", "tr.snapchat.com"],
+      "cookies": [
+        { "name": "_scid", "retentionDays": 365 },
+        { "name": "_scid_r", "retentionDays": 395 },
+        { "name": "_schn", "retentionDays": 1 }
+      ],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "x-pixel",
+      "name": "X Pixel",
+      "vendor": "X Corp.",
+      "category": "marketing",
+      "privacyPolicyUrl": "https://x.com/en/privacy",
+      "hosts": ["static.ads-twitter.com", "analytics.twitter.com"],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "reddit-pixel",
+      "name": "Reddit Pixel",
+      "vendor": "Reddit, Inc.",
+      "category": "marketing",
+      "privacyPolicyUrl": "https://www.reddit.com/policies/privacy-policy",
+      "hosts": ["www.redditstatic.com", "alb.reddit.com"],
+      "cookies": [{ "name": "_rdt_uuid", "retentionDays": 90 }],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "criteo",
+      "name": "Criteo",
+      "vendor": "Criteo SA",
+      "category": "marketing",
+      "privacyPolicyUrl": "https://www.criteo.com/privacy/",
+      "hosts": ["dynamic.criteo.com", "*.criteo.com", "*.criteo.net"],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "taboola",
+      "name": "Taboola",
+      "vendor": "Taboola.com Ltd.",
+      "category": "marketing",
+      "privacyPolicyUrl": "https://policies.taboola.com/privacy-policy/",
+      "hosts": ["cdn.taboola.com", "trc.taboola.com"],
+      "cookies": [{ "name": "t_pt_gid", "retentionDays": 365 }],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "outbrain",
+      "name": "Outbrain",
+      "vendor": "Outbrain Inc.",
+      "category": "marketing",
+      "privacyPolicyUrl": "https://www.outbrain.com/privacy/",
+      "hosts": ["amplify.outbrain.com", "tr.outbrain.com"],
+      "cookies": [{ "name": "outbrain_dicbo_id", "retentionDays": 1 }],
+      "storage": [],
+      "consentMode": []
     }
   ]
 }

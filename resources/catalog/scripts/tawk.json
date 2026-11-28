@@ -1,0 +1,27 @@
+{
+  "key": "tawk",
+  "name": "Tawk.to",
+  "service": "tawk",
+  "source": "https://github.com/tawk/tawk-wordpress/blob/master/tawkto/templates/widget.php",
+  "note": "Tawk.to shows its widget code only in the dashboard, so this is the script of Tawk.to's own WordPress plugin. Both IDs are in the widget code's URL: embed.tawk.to/<property>/<widget>.",
+  "parameters": [
+    {
+      "key": "propertyId",
+      "label": "Property ID",
+      "pattern": "^[0-9a-f]{24}$",
+      "example": "5f0a1b2c3d4e5f6071829304"
+    },
+    {
+      "key": "widgetId",
+      "label": "Widget ID",
+      "pattern": "^[A-Za-z0-9]{1,24}$",
+      "example": "default",
+      "default": "default"
+    }
+  ],
+  "scripts": [
+    {
+      "inline": "var Tawk_API=Tawk_API||{};var Tawk_LoadStart=new Date();(function(){var s1=document.createElement('script'),s0=document.getElementsByTagName('script')[0];s1.async=true;s1.src='https://embed.tawk.to/{{propertyId}}/{{widgetId}}';s1.charset='UTF-8';s1.setAttribute('crossorigin','*');s0.parentNode.insertBefore(s1,s0);})();"
+    }
+  ]
+}

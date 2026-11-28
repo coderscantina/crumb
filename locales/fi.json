@@ -1,7 +1,7 @@
 {
   "locale": "fi",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it.",
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2).",
   "banner": {
     "title": "Tietosuoja-asetukset",
     "description": "Käytämme evästeitä ja vastaavia tekniikoita. Osa niistä on välttämättömiä sivuston toiminnalle. Suostumuksellasi käytämme niitä me ja kolmannen osapuolen palveluntarjoajat myös upotettuun sisältöön, sivuston käytön analysointiin ja mainontaan. Suostumus on vapaaehtoinen: voit kieltäytyä yhtä helposti kuin hyväksyä ja muuttaa tai perua valintasi milloin tahansa. Lisätietoja: {privacyPolicy}.",
@@ -13,7 +13,16 @@
     "placeholder": "Tämä sisältö palvelusta {service} on estetty. Jos lataat sen, muodostat yhteyden palveluntarjoajaan, joka voi asettaa evästeitä ja saada tietoja, kuten IP-osoitteesi.",
     "placeholderLoad": "Lataa sisältö",
     "privacyPolicy": "tietosuojaseloste",
-    "imprint": "oikeudelliset tiedot"
+    "imprint": "oikeudelliset tiedot",
+    "cookieName": "Nimi",
+    "cookieType": "Tyyppi",
+    "cookieRetention": "Säilytysaika",
+    "cookieSession": "Istunto",
+    "cookiePersistent": "Poistamiseen asti",
+    "cookieProvider": "Palveluntarjoaja",
+    "consentId": "Suostumustunnuksesi",
+    "consentDate": "Valittu",
+    "consentNone": "Et ole vielä tehnyt valintaa."
   },
   "categories": {
     "necessary": {
@@ -81,6 +90,60 @@
     },
     "stripe": {
       "description": "Käsittelee maksuja ja estää petoksia."
+    },
+    "google-tag-manager": {
+      "description": "Lataa tunnisteet, jotka sivuston ylläpitäjä on määrittänyt. Ne noudattavat täällä tekemiäsi valintoja."
+    },
+    "plausible": {
+      "description": "Mittaa, miten kävijät käyttävät sivustoa, ilman evästeitä."
+    },
+    "fathom": {
+      "description": "Mittaa, miten kävijät käyttävät sivustoa, ilman evästeitä."
+    },
+    "mouseflow": {
+      "description": "Tallentaa, miten kävijät käyttävät sivuja, kuten klikkaukset ja vierityksen, jotta niitä voidaan parantaa."
+    },
+    "adobe-analytics": {
+      "description": "Mittaa, miten kävijät käyttävät sivustoa: katsotut sivut, käyttöaika ja mistä he tulivat."
+    },
+    "crisp": {
+      "description": "Ylläpitää chat-ikkunaa ja muistaa keskustelusi."
+    },
+    "zendesk": {
+      "description": "Ylläpitää chat-ikkunaa ja muistaa keskustelusi."
+    },
+    "tawk": {
+      "description": "Ylläpitää chat-ikkunaa ja muistaa keskustelusi."
+    },
+    "google-recaptcha": {
+      "description": "Suojaa lomakkeita roskapostilta ja väärinkäytöltä erottamalla ihmiset boteista."
+    },
+    "cloudflare-turnstile": {
+      "description": "Suojaa lomakkeita roskapostilta ja väärinkäytöltä erottamalla ihmiset boteista."
+    },
+    "calendly": {
+      "description": "Näyttää sivustolle upotetun ajanvarauksen."
+    },
+    "typeform": {
+      "description": "Näyttää sivustolle upotettuja lomakkeita ja kyselyitä."
+    },
+    "snap-pixel": {
+      "description": "Mittaa mainosten vaikutusta Snapchatissa ja muodostaa niille kohdeyleisöjä."
+    },
+    "x-pixel": {
+      "description": "Mittaa mainosten vaikutusta X:ssä ja muodostaa niille kohdeyleisöjä."
+    },
+    "reddit-pixel": {
+      "description": "Mittaa mainosten vaikutusta Redditissä ja muodostaa niille kohdeyleisöjä."
+    },
+    "criteo": {
+      "description": "Mittaa mainosten vaikutusta ja näyttää sinulle muilla sivustoilla kiinnostuksen kohteitasi vastaavia mainoksia."
+    },
+    "taboola": {
+      "description": "Mittaa mainosten vaikutusta ja näyttää sinulle muilla sivustoilla kiinnostuksen kohteitasi vastaavia mainoksia."
+    },
+    "outbrain": {
+      "description": "Mittaa mainosten vaikutusta ja näyttää sinulle muilla sivustoilla kiinnostuksen kohteitasi vastaavia mainoksia."
     }
   },
   "review": {
@@ -127,6 +190,42 @@
     "banner.imprint": {
       "state": "ai-draft",
       "revision": "7d70c87ea9ec"
+    },
+    "banner.cookieName": {
+      "state": "ai-draft",
+      "revision": "395fbd90ee6e"
+    },
+    "banner.cookieType": {
+      "state": "ai-draft",
+      "revision": "6ef5ae12d745"
+    },
+    "banner.cookieRetention": {
+      "state": "ai-draft",
+      "revision": "3144fa3fe83d"
+    },
+    "banner.cookieSession": {
+      "state": "ai-draft",
+      "revision": "dde6b6f916e6"
+    },
+    "banner.cookiePersistent": {
+      "state": "ai-draft",
+      "revision": "2964673c314d"
+    },
+    "banner.cookieProvider": {
+      "state": "ai-draft",
+      "revision": "9c94d66fe1a3"
+    },
+    "banner.consentId": {
+      "state": "ai-draft",
+      "revision": "979d1b2ad843"
+    },
+    "banner.consentDate": {
+      "state": "ai-draft",
+      "revision": "b5eda5294a5f"
+    },
+    "banner.consentNone": {
+      "state": "ai-draft",
+      "revision": "e59cc44fe10f"
     },
     "categories.necessary.name": {
       "state": "ai-draft",
@@ -223,6 +322,78 @@
     "services.stripe.description": {
       "state": "ai-draft",
       "revision": "1fa74b5684b5"
+    },
+    "services.google-tag-manager.description": {
+      "state": "ai-draft",
+      "revision": "cdabb80cda79"
+    },
+    "services.plausible.description": {
+      "state": "ai-draft",
+      "revision": "942396b0e54a"
+    },
+    "services.fathom.description": {
+      "state": "ai-draft",
+      "revision": "942396b0e54a"
+    },
+    "services.mouseflow.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.adobe-analytics.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.crisp.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.zendesk.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.tawk.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.google-recaptcha.description": {
+      "state": "ai-draft",
+      "revision": "047ccadc1852"
+    },
+    "services.cloudflare-turnstile.description": {
+      "state": "ai-draft",
+      "revision": "047ccadc1852"
+    },
+    "services.calendly.description": {
+      "state": "ai-draft",
+      "revision": "dbffadeddcb3"
+    },
+    "services.typeform.description": {
+      "state": "ai-draft",
+      "revision": "4b225171e466"
+    },
+    "services.snap-pixel.description": {
+      "state": "ai-draft",
+      "revision": "8e8bd0adfedd"
+    },
+    "services.x-pixel.description": {
+      "state": "ai-draft",
+      "revision": "0c7127b2ce4b"
+    },
+    "services.reddit-pixel.description": {
+      "state": "ai-draft",
+      "revision": "32eb0a8f90bc"
+    },
+    "services.criteo.description": {
+      "state": "ai-draft",
+      "revision": "94638bc6bf79"
+    },
+    "services.taboola.description": {
+      "state": "ai-draft",
+      "revision": "94638bc6bf79"
+    },
+    "services.outbrain.description": {
+      "state": "ai-draft",
+      "revision": "94638bc6bf79"
     }
   }
 }

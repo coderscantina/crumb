@@ -1,0 +1,22 @@
+{
+  "key": "crisp",
+  "name": "Crisp",
+  "service": "crisp",
+  "source": "https://help.crisp.chat/en/article/how-to-install-a-chat-software-on-nuxtjs-apps-1nko1cm/",
+  "parameters": [
+    {
+      "key": "websiteId",
+      "label": "Website ID",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "example": "0a1b2c3d-4e5f-6071-8293-a4b5c6d7e8f9"
+    }
+  ],
+  "scripts": [
+    {
+      "inline": "window.$crisp=[];window.CRISP_WEBSITE_ID=\"{{websiteId}}\";"
+    },
+    {
+      "src": "https://client.crisp.chat/l.js"
+    }
+  ]
+}

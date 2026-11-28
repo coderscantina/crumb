@@ -1,0 +1,13 @@
+{
+  "key": "youtube",
+  "name": "YouTube IFrame Player API",
+  "service": "youtube",
+  "source": "https://developers.google.com/youtube/iframe_api_reference",
+  "note": "Loads the player API for pages that build players with YT.Player. Embedded iframes still need data-crumb=\"youtube\" and data-src in the page.",
+  "parameters": [],
+  "scripts": [
+    {
+      "src": "https://www.youtube.com/iframe_api"
+    }
+  ]
+}

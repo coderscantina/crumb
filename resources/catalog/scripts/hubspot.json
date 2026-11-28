@@ -1,0 +1,22 @@
+{
+  "key": "hubspot",
+  "name": "HubSpot",
+  "service": "hubspot",
+  "source": "https://developers.hubspot.com/docs/api/events/tracking-code",
+  "parameters": [
+    {
+      "key": "hubId",
+      "label": "Hub ID",
+      "pattern": "^[0-9]{5,12}$",
+      "example": "12345678"
+    }
+  ],
+  "scripts": [
+    {
+      "src": "https://js.hs-scripts.com/{{hubId}}.js",
+      "attributes": {
+        "id": "hs-script-loader"
+      }
+    }
+  ]
+}

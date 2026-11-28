@@ -1,0 +1,23 @@
+{
+  "key": "reddit-pixel",
+  "name": "Reddit Pixel",
+  "service": "reddit-pixel",
+  "source": "https://github.com/reddit/reddit-gtm-template/blob/master/template.tpl",
+  "note": "Reddit shows its base code only in Ads Manager, so this makes the calls of Reddit's own Google Tag Manager template: the rdt queue, init, a PageVisit event and pixel.js. Compare it with the base code of your account.",
+  "parameters": [
+    {
+      "key": "pixelId",
+      "label": "Pixel ID",
+      "pattern": "^(t2|a2)_[a-z0-9]{4,12}$",
+      "example": "t2_abc123"
+    }
+  ],
+  "scripts": [
+    {
+      "inline": "!function(w){if(!w.rdt){var p=w.rdt=function(){p.sendEvent?p.sendEvent.apply(p,arguments):p.callQueue.push(arguments)};p.callQueue=[]}}(window);rdt('init','{{pixelId}}');rdt('track','PageVisit');"
+    },
+    {
+      "src": "https://www.redditstatic.com/ads/pixel.js?pixel_id={{pixelId}}"
+    }
+  ]
+}
