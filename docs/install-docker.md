@@ -139,6 +139,8 @@ Create a client, then a project with the client site's domains, add its services
 <script src="https://crumb.example.com/crumb/p_<key>.js"></script>
 ```
 
+It goes first in the page's `<head>`. On sites with Google Tag Manager the crumb tag still goes first, above the container snippet. To let the container own Consent Mode, import crumb's tag template on the Consent Initialization trigger ([GTM template](../packages/gtm-template/README.md)).
+
 ## 5. Turn on cookie scans
 
 ```sh

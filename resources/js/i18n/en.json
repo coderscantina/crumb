@@ -1769,7 +1769,7 @@
         "gtm": {
           "name": "Tag Manager",
           "step1": "Paste the tag into the page itself, above the Google Tag Manager snippet. Do not load crumb from a tag inside the container: it would start after the tags it holds back.",
-          "step2": "crumb sets Google Consent Mode before the container starts. Tags with consent checks then wait for the visitor's choice."
+          "step2": "crumb sets Google Consent Mode before the container starts. Tags with consent checks then wait for the visitor's choice. To set Consent Mode in the container instead, import crumb's tag template from its repository and fire it on Consent Initialization."
         }
       }
     },

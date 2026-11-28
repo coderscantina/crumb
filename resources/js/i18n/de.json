@@ -1769,7 +1769,7 @@
         "gtm": {
           "name": "Tag Manager",
           "step1": "Füge das Tag in die Seite selbst ein, über dem Snippet von Google Tag Manager. Lade crumb nicht über ein Tag im Container: Es würde nach den Tags starten, die es zurückhält.",
-          "step2": "crumb setzt den Google Consent Mode, bevor der Container startet. Tags mit Einwilligungsprüfung warten dann auf die Wahl des Besuchers."
+          "step2": "crumb setzt den Google Consent Mode, bevor der Container startet. Tags mit Einwilligungsprüfung warten dann auf die Wahl des Besuchers. Um den Consent Mode stattdessen im Container zu setzen, importiere die Tag-Vorlage aus dem crumb-Repository und löse sie bei der Einwilligungsinitialisierung aus."
         }
       }
     },

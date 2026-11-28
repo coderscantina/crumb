@@ -54,6 +54,8 @@ Sign in at `https://crumb.example.com/login`. Create a client, then a project wi
 
 It goes first in the page's `<head>`, before the tags it controls. [Publishing](publishing.md) explains the files.
 
+On sites with Google Tag Manager the crumb tag still goes first, above the container snippet. To let the container own Consent Mode, import crumb's tag template on the Consent Initialization trigger ([GTM template](../packages/gtm-template/README.md)).
+
 The files in `public/crumb/` are served by the web server, not by PHP. On Apache, `public/crumb/.htaccess` sets their cache headers and needs `mod_headers`, which shared hosts have. On nginx, add the rules from [publishing](publishing.md#nginx) and point every other request at `public/index.php`, as for any Laravel app.
 
 Everyone else joins by invite, from People or from a client's page.
