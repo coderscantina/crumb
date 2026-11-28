@@ -69,12 +69,12 @@ export default defineConfig(({ mode }) => ({
         shortcuts: [
           {
             name: 'Users',
-            url: '/users',
+            url: '/settings/users',
             icons: [{ src: '/icons/shortcut-users.png', sizes: '96x96' }],
           },
           {
             name: 'Account',
-            url: '/account/profile',
+            url: '/settings/profile',
             icons: [{ src: '/icons/shortcut-account.png', sizes: '96x96' }],
           },
         ],

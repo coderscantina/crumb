@@ -65,11 +65,11 @@ describe('usePageMeta', () => {
     reader.unmount()
   })
 
-  it('falls back to a single crumb when the page declares none', async () => {
+  it('has no trail unless the page declares one', async () => {
     const reader = await readMeta()
     const wrapper = mount(page('Reports'))
 
-    expect(reader.meta.breadcrumbs.value).toEqual([{ label: 'Reports' }])
+    expect(reader.meta.breadcrumbs.value).toEqual([])
 
     wrapper.unmount()
     reader.unmount()

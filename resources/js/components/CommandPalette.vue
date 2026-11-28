@@ -12,13 +12,17 @@ import {
 import { useAuth } from '~/composables/useAuth'
 import { useColorMode } from '~/composables/useColorMode'
 import { useCommandPalette } from '~/composables/useCommandPalette'
-import { useNavigation } from '~/composables/useNavigation'
+import { useScope } from '~/composables/useScope'
 import { useShortcut, useShortcutHelp } from '~/composables/useShortcuts'
 import { useSidebar } from '~/composables/useSidebar'
 import {
-  accountNavigationItems,
+  filterNavigationGroups,
   filterNavigationItems,
-  navigationIcons,
+  navigationIcon,
+  navigationItems,
+  projectNavigation,
+  settingsNavigation,
+  type NavigationItem,
 } from '~/lib/access-control'
 import { appConfig } from '~/lib/app-config'
 import { useI18n } from '~/plugins/i18n'
@@ -28,15 +32,31 @@ const auth = useAuth()
 const router = useRouter()
 const palette = useCommandPalette()
 const sidebar = useSidebar()
+const scope = useScope()
 const { isDark, setMode } = useColorMode()
 const shortcutHelp = useShortcutHelp()
 
-// The same filter the sidebar uses, so the palette never offers a page the
-// user would only be bounced off.
-const { items } = useNavigation()
-const accountItems = computed(() =>
-  filterNavigationItems(accountNavigationItems, { me: auth.me.value })
+// The same filters the sidebar uses, so the palette never offers a page the
+// user would only be bounced off. Unlike the sidebar it lists every place at
+// once: the open project's sections, every project, the team's pages and
+// the settings.
+const context = computed(() => ({ me: auth.me.value }))
+const items = computed(() => filterNavigationItems(navigationItems, context.value))
+const settingsItems = computed(() =>
+  filterNavigationGroups(settingsNavigation, context.value).flatMap((group) => group.items)
 )
+const sectionItems = computed(() =>
+  scope.projectId.value
+    ? filterNavigationGroups(projectNavigation(scope.projectId.value), context.value).flatMap(
+        (group) => group.items
+      )
+    : []
+)
+const otherProjects = computed(() =>
+  scope.projects.value.filter((project) => project.id !== scope.projectId.value)
+)
+
+const open = (item: NavigationItem) => router.push({ name: item.routeName, params: item.params })
 
 interface Command {
   id: string
@@ -46,14 +66,32 @@ interface Command {
 }
 
 const commands = computed<Command[]>(() => {
-  const list: Command[] = [
-    {
-      id: 'theme',
-      label: isDark.value ? t('commandPalette.actions.light') : t('commandPalette.actions.dark'),
-      icon: isDark.value ? 'lucide:sun' : 'lucide:moon',
-      run: () => setMode(isDark.value ? 'light' : 'dark'),
-    },
-  ]
+  const list: Command[] = []
+
+  if (scope.canCreateProject.value && scope.clients.value.length > 0) {
+    list.push({
+      id: 'create-project',
+      label: t('projects.create'),
+      icon: 'lucide:plus',
+      run: () => (scope.creating.value = 'project'),
+    })
+  }
+
+  if (scope.canCreateClient.value) {
+    list.push({
+      id: 'create-client',
+      label: t('clients.create'),
+      icon: 'lucide:plus',
+      run: () => (scope.creating.value = 'client'),
+    })
+  }
+
+  list.push({
+    id: 'theme',
+    label: isDark.value ? t('commandPalette.actions.light') : t('commandPalette.actions.dark'),
+    icon: isDark.value ? 'lucide:sun' : 'lucide:moon',
+    run: () => setMode(isDark.value ? 'light' : 'dark'),
+  })
 
   if (sidebar.collapsible) {
     list.push({
@@ -110,25 +148,56 @@ const run = (action: () => void) => {
     <CommandInput :placeholder="t('commandPalette.placeholder')" />
     <CommandList>
       <CommandEmpty>{{ t('commandPalette.empty') }}</CommandEmpty>
+      <CommandGroup
+        v-if="sectionItems.length > 0"
+        :heading="scope.project.value?.name ?? t('commandPalette.project')"
+      >
+        <CommandItem
+          v-for="item in sectionItems"
+          :key="item.routeName"
+          :value="`${t(item.labelKey)} ${item.routeName}`"
+          @select="run(() => open(item))"
+        >
+          <Icon :name="navigationIcon(item.icon)" />
+          {{ t(item.labelKey) }}
+        </CommandItem>
+      </CommandGroup>
+      <CommandGroup
+        v-if="otherProjects.length > 0"
+        :heading="t('commandPalette.projects')"
+      >
+        <CommandItem
+          v-for="project in otherProjects"
+          :key="project.id"
+          :value="`project ${project.id}`"
+          @select="run(() => scope.selectProject(project.id))"
+        >
+          <Icon name="lucide:panel-bottom" />
+          <span class="min-w-0 truncate">{{ project.name }}</span>
+          <span class="ml-auto min-w-0 shrink truncate pl-3 text-sm text-muted">
+            {{ [project.clientName, project.domains[0]].filter(Boolean).join(' · ') }}
+          </span>
+        </CommandItem>
+      </CommandGroup>
       <CommandGroup :heading="t('commandPalette.navigation')">
         <CommandItem
           v-for="item in items"
           :key="item.routeName"
           :value="`${t(item.labelKey)} ${item.routeName}`"
-          @select="run(() => router.push({ name: item.routeName }))"
+          @select="run(() => open(item))"
         >
-          <Icon :name="navigationIcons[item.icon]" />
+          <Icon :name="navigationIcon(item.icon)" />
           {{ t(item.labelKey) }}
         </CommandItem>
       </CommandGroup>
-      <CommandGroup :heading="t('account.title')">
+      <CommandGroup :heading="t('commandPalette.settings')">
         <CommandItem
-          v-for="item in accountItems"
+          v-for="item in settingsItems"
           :key="item.routeName"
           :value="`${t(item.labelKey)} ${item.routeName}`"
-          @select="run(() => router.push({ name: item.routeName }))"
+          @select="run(() => open(item))"
         >
-          <Icon :name="navigationIcons[item.icon]" />
+          <Icon :name="navigationIcon(item.icon)" />
           {{ t(item.labelKey) }}
         </CommandItem>
       </CommandGroup>
