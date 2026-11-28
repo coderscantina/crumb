@@ -21,6 +21,7 @@ Read [docs/README.md](docs/README.md) and follow its reading order. The technica
 Once milestone 02 scaffolds the app and milestone 03 the runtime package, run the checks for the paths you changed:
 
 - App: `bin/gate --changed` while working, `bin/gate` before handing back (inherited from kit).
+- Contracts and fixtures: `bun run check` in `packages/fixtures` (typecheck, schema validation of every fixture, the fixture site scan). `bun sources/checkout.ts` checks out and verifies the pinned sources in `.sources/`.
 - Runtime and scanner: the bun scripts the packages add (typecheck, lint, test, size budget). Named here once they exist.
 
 Documentation names a command only after the code adds it.
@@ -31,7 +32,9 @@ Filled in once the app runs: build command, data source, ports, logins. The `dem
 
 ## Gotchas
 
-None yet.
+- `packages/runtime/src/contract.ts` is generated from `docs/contracts/schema.v1.json`. Change the schema, then run `bun run types` in `packages/fixtures`.
+- Fixture sites run on `*.localhost` hosts, which Chromium resolves to loopback by itself. Fixture URLs carry no port; the fixture server adds its own.
+- Chromium caps cookie lifetimes at 400 days. Expected scan results list what the browser stores, not what a tag asks for.
 
 ## Writing
 

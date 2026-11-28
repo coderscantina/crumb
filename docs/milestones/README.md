@@ -6,7 +6,7 @@ Mark a milestone complete only after its acceptance criteria pass and an evidenc
 
 | ID | Milestone | Dependencies | Owner | Status |
 | --- | --- | --- | --- | --- |
-| 01 | [Contracts, fixtures and pinned sources](01-contracts-and-fixtures.md) | None | Compliance | Not started |
+| 01 | [Contracts, fixtures and pinned sources](01-contracts-and-fixtures.md) | None | Compliance | Complete on branch, [evidence](../../evidence/m01-contracts-and-fixtures.md) |
 | 02 | [Kit foundation, shared-host mode and team tenancy](02-kit-foundation.md) | 01 | Platform | Not started |
 | 03 | [Banner runtime](03-runtime.md) | 01 | Runtime | Not started |
 | 04 | [Control plane and publishing](04-control-plane.md) | 02, 03 | Control plane | Not started |
@@ -42,4 +42,6 @@ Waiting for Mike.
 
 ## Known gaps
 
-None yet.
+- 01: the fixture scan runs in Chromium only, and the Cloudflare driver cannot reach `*.localhost`. Milestone 06 needs a tunnel or a public fixture host for that driver.
+- 01: `beacons/tcf-accept.json` carries a TC string with the right shape only. Milestone 07 replaces it with an encoded one.
+- 01: the fixture server sends no region signal, so fixture scans exercise opt-in only. Milestone 03 adds the geo path and opt-out tests.
