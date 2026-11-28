@@ -13,7 +13,7 @@ Mark a milestone complete only after its acceptance criteria pass and an evidenc
 | 05 | [Consent endpoint, records and exports](05-consent-records.md) | 04 | Control plane | Not started |
 | 06 | [Cookie scanner with two drivers](06-scanner.md) | 01, 03, 04 | Scanner | Not started |
 | 07 | [IAB TCF 2.3 module](07-tcf.md) | 01, 03, 04 | Compliance | Not started |
-| 08 | [24 locales and the translation pipeline](08-locales-and-ai.md) | 04 | Compliance | Not started |
+| 08 | [24 locales and the translation pipeline](08-locales-and-ai.md) | 04 | Compliance | Complete on branch, [evidence](../../evidence/m08-locales-and-ai.md) |
 | 09 | [Hosted crumb on AWS](09-hosted-deploy.md) | 04, 05, 06 | Platform | Not started |
 | 10 | [Integrated release gate](10-release-gate.md) | 02 to 09 | Platform | Not started |
 
@@ -56,4 +56,6 @@ Waiting for Mike.
 - 03: the scanner's accept-all pass sends real beacons. Milestone 06 must keep scanner visits out of consent records.
 - 04: no real S3, CloudFront or Apache was used; the S3 driver package is left for 09 and the CORS setup is documented only. The install check ran against faked responses.
 - 04: the pointer is a full copy of the project file, so a returning visitor downloads about 3.5 KB after the 5-minute cache, above the proposed "about 2 KB" in [0015](../decisions/0015-performance-targets.md).
+- 08: the DE and EN texts in `locales/` are unreviewed drafts, and no person has checked the 22 AI-drafted translations (Maltese and Irish are the weakest). The lawyer should also decide whether the banner mentions transfers outside the EU and the imprint. The AI translation action never ran against OpenRouter.
+- 08: `locales:check` runs in `bin/gate` and PHPUnit; adding it as its own CI step is for Platform.
 - 04: Google Tag Manager is not in the service catalogue, because its host would shadow GA4's in the runtime's first-match host lookup.
