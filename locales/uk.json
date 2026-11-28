@@ -1,0 +1,399 @@
+{
+  "locale": "uk",
+  "reviewed": false,
+  "status": "AI draft of the DE and EN source texts, written on 2026-11-29 by Claude (claude-opus-5-5) after the amendment to decision 0009. No person has checked it and no lawyer has reviewed it.",
+  "banner": {
+    "title": "Налаштування конфіденційності",
+    "description": "Ми використовуємо файли cookie та подібні технології. Деякі з них необхідні для роботи цього вебсайту. За вашою згодою ми та сторонні постачальники також використовуємо їх для вбудованого вмісту, аналізу використання вебсайту та реклами. Ваша згода добровільна: ви можете відмовитися так само легко, як і погодитися, а також будь-коли змінити або відкликати свій вибір. Докладніше: {privacyPolicy}.",
+    "acceptAll": "Прийняти всі",
+    "rejectAll": "Відхилити всі",
+    "settings": "Налаштування",
+    "save": "Зберегти вибір",
+    "close": "Закрити",
+    "placeholder": "Цей вміст від {service} заблоковано. Якщо ви його завантажите, ви з'єднаєтеся з постачальником, який може встановлювати файли cookie та отримувати дані, наприклад вашу IP-адресу.",
+    "placeholderLoad": "Завантажити вміст",
+    "privacyPolicy": "політика конфіденційності",
+    "imprint": "вихідні дані",
+    "cookieName": "Назва",
+    "cookieType": "Тип",
+    "cookieRetention": "Термін зберігання",
+    "cookieSession": "Сеанс",
+    "cookiePersistent": "До видалення",
+    "cookieProvider": "Постачальник",
+    "consentId": "Ваш ID згоди",
+    "consentDate": "Дата вибору",
+    "consentNone": "Ви ще не зробили вибір."
+  },
+  "categories": {
+    "necessary": {
+      "name": "Необхідні",
+      "description": "Потрібні для роботи вебсайту, наприклад для безпеки, щоб ви залишалися в системі або щоб запам'ятати цей вибір. Вони не потребують згоди й не можуть бути вимкнені."
+    },
+    "functional": {
+      "name": "Функціональні",
+      "description": "Додаткові функції, як-от вбудовані відео, карти чи чат. Їхні постачальники можуть отримувати дані, наприклад вашу IP-адресу."
+    },
+    "analytics": {
+      "name": "Статистика",
+      "description": "Статистика того, як використовується вебсайт, наприклад переглянуті сторінки й проведений час, щоб ми могли його покращити."
+    },
+    "marketing": {
+      "name": "Маркетинг",
+      "description": "Вимірювання та персоналізація реклами, зокрема на інших вебсайтах. Постачальники можуть створювати профіль ваших інтересів."
+    }
+  },
+  "services": {
+    "google-analytics": {
+      "description": "Вимірює, як відвідувачі користуються вебсайтом: переглянуті сторінки, проведений час і звідки вони прийшли."
+    },
+    "google-ads": {
+      "description": "Вимірює, які оголошення привели до покупки чи реєстрації."
+    },
+    "meta-pixel": {
+      "description": "Вимірює ефективність реклами у Facebook та Instagram і формує для неї аудиторії."
+    },
+    "youtube": {
+      "description": "Відтворює вбудовані відео. YouTube може встановлювати файли cookie та відстежувати, що ви дивитеся."
+    },
+    "vimeo": {
+      "description": "Відтворює вбудовані відео."
+    },
+    "google-maps": {
+      "description": "Показує вбудовані карти."
+    },
+    "matomo": {
+      "description": "Вимірює, як відвідувачі користуються вебсайтом. Працює під керуванням власника вебсайту."
+    },
+    "hotjar": {
+      "description": "Записує, як відвідувачі користуються сторінками, наприклад кліки та прокручування, щоб їх покращити."
+    },
+    "microsoft-clarity": {
+      "description": "Записує, як відвідувачі користуються сторінками, наприклад кліки та прокручування, щоб їх покращити."
+    },
+    "linkedin-insight": {
+      "description": "Вимірює ефективність реклами в LinkedIn і формує для неї аудиторії."
+    },
+    "tiktok-pixel": {
+      "description": "Вимірює ефективність реклами в TikTok і формує для неї аудиторії."
+    },
+    "pinterest-tag": {
+      "description": "Вимірює ефективність реклами в Pinterest."
+    },
+    "microsoft-ads": {
+      "description": "Вимірює, які оголошення в Bing привели до покупки чи реєстрації."
+    },
+    "hubspot": {
+      "description": "Відстежує відвідування та форми для маркетингу й подальшої роботи з продажами."
+    },
+    "intercom": {
+      "description": "Забезпечує роботу вікна чату й запам'ятовує вашу розмову."
+    },
+    "stripe": {
+      "description": "Обробляє платежі й запобігає шахрайству."
+    },
+    "google-tag-manager": {
+      "description": "Завантажує теги, налаштовані власником вебсайту. Вони дотримуються вибору, який ви робите тут."
+    },
+    "plausible": {
+      "description": "Вимірює, як відвідувачі користуються вебсайтом, без файлів cookie."
+    },
+    "fathom": {
+      "description": "Вимірює, як відвідувачі користуються вебсайтом, без файлів cookie."
+    },
+    "mouseflow": {
+      "description": "Записує, як відвідувачі користуються сторінками, наприклад кліки та прокручування, щоб їх покращити."
+    },
+    "adobe-analytics": {
+      "description": "Вимірює, як відвідувачі користуються вебсайтом: переглянуті сторінки, проведений час і звідки вони прийшли."
+    },
+    "crisp": {
+      "description": "Забезпечує роботу вікна чату й запам'ятовує вашу розмову."
+    },
+    "zendesk": {
+      "description": "Забезпечує роботу вікна чату й запам'ятовує вашу розмову."
+    },
+    "tawk": {
+      "description": "Забезпечує роботу вікна чату й запам'ятовує вашу розмову."
+    },
+    "google-recaptcha": {
+      "description": "Захищає форми від спаму та зловживань, відрізняючи людей від ботів."
+    },
+    "cloudflare-turnstile": {
+      "description": "Захищає форми від спаму та зловживань, відрізняючи людей від ботів."
+    },
+    "calendly": {
+      "description": "Показує вбудований на вебсайті запис на зустріч."
+    },
+    "typeform": {
+      "description": "Показує вбудовані на вебсайті форми та опитування."
+    },
+    "snap-pixel": {
+      "description": "Вимірює ефективність реклами в Snapchat і формує для неї аудиторії."
+    },
+    "x-pixel": {
+      "description": "Вимірює ефективність реклами в X і формує для неї аудиторії."
+    },
+    "reddit-pixel": {
+      "description": "Вимірює ефективність реклами в Reddit і формує для неї аудиторії."
+    },
+    "criteo": {
+      "description": "Вимірює ефективність реклами та показує вам на інших вебсайтах рекламу відповідно до ваших інтересів."
+    },
+    "taboola": {
+      "description": "Вимірює ефективність реклами та показує вам на інших вебсайтах рекламу відповідно до ваших інтересів."
+    },
+    "outbrain": {
+      "description": "Вимірює ефективність реклами та показує вам на інших вебсайтах рекламу відповідно до ваших інтересів."
+    }
+  },
+  "review": {
+    "banner.title": {
+      "state": "ai-draft",
+      "revision": "ef950b7f53ee"
+    },
+    "banner.description": {
+      "state": "ai-draft",
+      "revision": "b359a2ca3084"
+    },
+    "banner.acceptAll": {
+      "state": "ai-draft",
+      "revision": "0fc78815844f"
+    },
+    "banner.rejectAll": {
+      "state": "ai-draft",
+      "revision": "ecf394456dd5"
+    },
+    "banner.settings": {
+      "state": "ai-draft",
+      "revision": "53c7255f3b3e"
+    },
+    "banner.save": {
+      "state": "ai-draft",
+      "revision": "198945c2dfef"
+    },
+    "banner.close": {
+      "state": "ai-draft",
+      "revision": "eeee928672d1"
+    },
+    "banner.placeholder": {
+      "state": "ai-draft",
+      "revision": "324c200b8908"
+    },
+    "banner.placeholderLoad": {
+      "state": "ai-draft",
+      "revision": "6a24b51261f2"
+    },
+    "banner.privacyPolicy": {
+      "state": "ai-draft",
+      "revision": "33cb0fb73677"
+    },
+    "banner.imprint": {
+      "state": "ai-draft",
+      "revision": "7d70c87ea9ec"
+    },
+    "banner.cookieName": {
+      "state": "ai-draft",
+      "revision": "395fbd90ee6e"
+    },
+    "banner.cookieType": {
+      "state": "ai-draft",
+      "revision": "6ef5ae12d745"
+    },
+    "banner.cookieRetention": {
+      "state": "ai-draft",
+      "revision": "3144fa3fe83d"
+    },
+    "banner.cookieSession": {
+      "state": "ai-draft",
+      "revision": "dde6b6f916e6"
+    },
+    "banner.cookiePersistent": {
+      "state": "ai-draft",
+      "revision": "2964673c314d"
+    },
+    "banner.cookieProvider": {
+      "state": "ai-draft",
+      "revision": "9c94d66fe1a3"
+    },
+    "banner.consentId": {
+      "state": "ai-draft",
+      "revision": "979d1b2ad843"
+    },
+    "banner.consentDate": {
+      "state": "ai-draft",
+      "revision": "b5eda5294a5f"
+    },
+    "banner.consentNone": {
+      "state": "ai-draft",
+      "revision": "e59cc44fe10f"
+    },
+    "categories.necessary.name": {
+      "state": "ai-draft",
+      "revision": "b9db5e4ec53f"
+    },
+    "categories.necessary.description": {
+      "state": "ai-draft",
+      "revision": "9d0dbf9c76d0"
+    },
+    "categories.functional.name": {
+      "state": "ai-draft",
+      "revision": "e00e4735379f"
+    },
+    "categories.functional.description": {
+      "state": "ai-draft",
+      "revision": "425ecf38fd2a"
+    },
+    "categories.analytics.name": {
+      "state": "ai-draft",
+      "revision": "1785dfb8c56b"
+    },
+    "categories.analytics.description": {
+      "state": "ai-draft",
+      "revision": "e9fad499f20d"
+    },
+    "categories.marketing.name": {
+      "state": "ai-draft",
+      "revision": "084fb8d0ca03"
+    },
+    "categories.marketing.description": {
+      "state": "ai-draft",
+      "revision": "502b5354779d"
+    },
+    "services.google-analytics.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.google-ads.description": {
+      "state": "ai-draft",
+      "revision": "82242c5a9e4a"
+    },
+    "services.meta-pixel.description": {
+      "state": "ai-draft",
+      "revision": "e305b611a855"
+    },
+    "services.youtube.description": {
+      "state": "ai-draft",
+      "revision": "9ec0f00cc774"
+    },
+    "services.vimeo.description": {
+      "state": "ai-draft",
+      "revision": "57ede7bada42"
+    },
+    "services.google-maps.description": {
+      "state": "ai-draft",
+      "revision": "44d26de830cd"
+    },
+    "services.matomo.description": {
+      "state": "ai-draft",
+      "revision": "be18ab92552a"
+    },
+    "services.hotjar.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.microsoft-clarity.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.linkedin-insight.description": {
+      "state": "ai-draft",
+      "revision": "b93b54ab0ca1"
+    },
+    "services.tiktok-pixel.description": {
+      "state": "ai-draft",
+      "revision": "01e30c8e4af2"
+    },
+    "services.pinterest-tag.description": {
+      "state": "ai-draft",
+      "revision": "2fd6bb4ad1dd"
+    },
+    "services.microsoft-ads.description": {
+      "state": "ai-draft",
+      "revision": "04ec90fd803d"
+    },
+    "services.hubspot.description": {
+      "state": "ai-draft",
+      "revision": "9c73e3b49410"
+    },
+    "services.intercom.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.stripe.description": {
+      "state": "ai-draft",
+      "revision": "1fa74b5684b5"
+    },
+    "services.google-tag-manager.description": {
+      "state": "ai-draft",
+      "revision": "cdabb80cda79"
+    },
+    "services.plausible.description": {
+      "state": "ai-draft",
+      "revision": "942396b0e54a"
+    },
+    "services.fathom.description": {
+      "state": "ai-draft",
+      "revision": "942396b0e54a"
+    },
+    "services.mouseflow.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.adobe-analytics.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.crisp.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.zendesk.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.tawk.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.google-recaptcha.description": {
+      "state": "ai-draft",
+      "revision": "047ccadc1852"
+    },
+    "services.cloudflare-turnstile.description": {
+      "state": "ai-draft",
+      "revision": "047ccadc1852"
+    },
+    "services.calendly.description": {
+      "state": "ai-draft",
+      "revision": "dbffadeddcb3"
+    },
+    "services.typeform.description": {
+      "state": "ai-draft",
+      "revision": "4b225171e466"
+    },
+    "services.snap-pixel.description": {
+      "state": "ai-draft",
+      "revision": "8e8bd0adfedd"
+    },
+    "services.x-pixel.description": {
+      "state": "ai-draft",
+      "revision": "0c7127b2ce4b"
+    },
+    "services.reddit-pixel.description": {
+      "state": "ai-draft",
+      "revision": "32eb0a8f90bc"
+    },
+    "services.criteo.description": {
+      "state": "ai-draft",
+      "revision": "94638bc6bf79"
+    },
+    "services.taboola.description": {
+      "state": "ai-draft",
+      "revision": "94638bc6bf79"
+    },
+    "services.outbrain.description": {
+      "state": "ai-draft",
+      "revision": "94638bc6bf79"
+    }
+  }
+}

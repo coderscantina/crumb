@@ -54,6 +54,8 @@ Sign in at `https://crumb.example.com/login`. Create a client, then a project wi
 
 It goes first in the page's `<head>`, before the tags it controls. [Publishing](publishing.md) explains the files.
 
+On sites with Google Tag Manager the crumb tag still goes first, above the container snippet. To let the container own Consent Mode, import crumb's tag template on the Consent Initialization trigger ([GTM template](../packages/gtm-template/README.md)).
+
 The files in `public/crumb/` are served by the web server, not by PHP. On Apache, `public/crumb/.htaccess` sets their cache headers and needs `mod_headers`, which shared hosts have. On nginx, add the rules from [publishing](publishing.md#nginx) and point every other request at `public/index.php`, as for any Laravel app.
 
 Everyone else joins by invite, from People or from a client's page.
@@ -62,7 +64,7 @@ Everyone else joins by invite, from People or from a client's page.
 
 - <a id="cookie-scans"></a>**Cookie scans.** A shared host cannot run a browser. Scans run in a GitHub Action or on Cloudflare Browser Rendering and report back by signed webhook. As root, open **Scanners** in the admin, connect a worker and follow [scanning](scanning.md).
 - **Region lookup**, for projects with region overrides and no CDN country header: `php artisan geo:download` fetches the free DB-IP database (about 130 MB) and cron renews it monthly. The first download needs a shell, or a run of the command through the host's cron settings. See [consent records](consent-records.md).
-- **IAB TCF**, for sites that sell programmatic ads: needs your own IAB CMP ID in `CRUMB_TCF_CMP_ID`. See [TCF](tcf.md).
+- **IAB TCF**, for sites that sell programmatic ads: needs your own IAB CMP ID in `CRUMB_TCF_CMP_ID`. See [TCF](tcf.md). Publishers in the EEA who use Google AdSense, Ad Manager or AdMob need a Google-certified CMP, and crumb is not certified yet.
 - **AI** drafts translations and explains scan findings: set `OPENROUTER_API_KEY` in `.env`.
 
 ## Upgrade

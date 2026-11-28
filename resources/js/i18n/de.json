@@ -1248,12 +1248,15 @@
       "lv": "Lettisch",
       "mt": "Maltesisch",
       "nl": "Niederländisch",
+      "no": "Norwegisch",
       "pl": "Polnisch",
       "pt": "Portugiesisch",
       "ro": "Rumänisch",
       "sk": "Slowakisch",
       "sl": "Slowenisch",
-      "sv": "Schwedisch"
+      "sv": "Schwedisch",
+      "tr": "Türkisch",
+      "uk": "Ukrainisch"
     },
     "problems": {
       "privacyPolicy": "Trage in den Einstellungen den Link zur Datenschutzerklärung ein: Das Banner verlinkt sie.",
@@ -1802,7 +1805,7 @@
         "gtm": {
           "name": "Tag Manager",
           "step1": "Füge das Tag in die Seite selbst ein, über dem Snippet von Google Tag Manager. Lade crumb nicht über ein Tag im Container: Es würde nach den Tags starten, die es zurückhält.",
-          "step2": "crumb setzt den Google Consent Mode, bevor der Container startet. Tags mit Einwilligungsprüfung warten dann auf die Wahl des Besuchers."
+          "step2": "crumb setzt den Google Consent Mode, bevor der Container startet. Tags mit Einwilligungsprüfung warten dann auf die Wahl des Besuchers. Um den Consent Mode stattdessen im Container zu setzen, importiere die Tag-Vorlage aus dem crumb-Repository und löse sie bei der Einwilligungsinitialisierung aus."
         }
       },
       "collapsed": "Für alle, die das Banner auf die Website bringen.",
@@ -1913,7 +1916,7 @@
   },
   "translations": {
     "title": "Übersetzungen",
-    "description": "Die mitgelieferten Bannertexte in allen 24 EU-Sprachen. Deutsch und Englisch sind der Quelltext, die anderen 22 sind Übersetzungen davon.",
+    "description": "Die mitgelieferten Bannertexte in den 24 EU-Sprachen, Norwegisch, Türkisch und Ukrainisch. Deutsch und Englisch sind der Quelltext, die anderen 25 sind Übersetzungen davon.",
     "language": "Sprache",
     "state": "Stand",
     "review": "Rechtliche Prüfung",
