@@ -73,6 +73,16 @@ export interface Tcf {
 
 export type TcfFactory = (host: TcfHost) => Tcf;
 
+/** What the loader hands the cookie information chunk, on pages with a `data-crumb-cookies` element. */
+export interface CookiesHost {
+  config: Config;
+  texts: LocaleFile;
+  /** The visitor's stored choice: the consent ID and when it was made, in Unix seconds. Null before a choice. */
+  chosen(): { id: string; at: number } | null;
+}
+
+export type CookiesFactory = (host: CookiesHost) => void;
+
 /** Globals the published project file and the UI chunk use. */
 export interface CrumbGlobals {
   /** Inlined by the published project file before the loader. */
@@ -83,6 +93,8 @@ export interface CrumbGlobals {
   __crumbUi?: UiFactory;
   /** Set by the TCF chunk when it has loaded. */
   __crumbTcf?: TcfFactory;
+  /** Set by the cookie information chunk when it has loaded. */
+  __crumbCookies?: CookiesFactory;
   /** The CMP API, set by the stub and replaced by the TCF module. */
   __tcfapi?: TcfApi;
   crumb?: CrumbApi;

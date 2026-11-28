@@ -1,7 +1,8 @@
 /**
  * The loader: the part of the published project file that runs on every page view.
  * It reads the inlined config and the stored choice, sets Consent Mode v2 defaults before any Google tag,
- * blocks what may not run yet, and loads the UI chunk only when there is something to show.
+ * blocks what may not run yet, adds managed scripts once they may run, and loads the UI chunk only when there is
+ * something to show and the cookie information chunk only on pages that embed it.
  */
 import type { Choices, Config, Locale, LocaleFile, Service } from "./contract.ts";
 import { createBlocker } from "./blocking.ts";
@@ -55,15 +56,22 @@ function start(config: Config): void {
     ? script(__TCF_FILE__).then(() => globals.__crumbTcf?.({ config, tcf: tcfConfig, texts, asking: () => asking, choices }))
     : undefined;
 
+  const parsed = new Promise((ready) =>
+    document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", ready) : ready(null),
+  );
+  // The cookie information for a privacy policy page: its chunk and the texts load only when the page has the element.
+  parsed.then(() => {
+    if (document.querySelector("[data-crumb-cookies]")) {
+      Promise.all([texts(), script(__COOKIES_FILE__)]).then(([texts]) => globals.__crumbCookies?.({ config, texts, chosen: () => stored }), console.error);
+    }
+  });
+
   let ui: Ui | undefined;
   let waiting: ((ui: Ui) => void)[] | undefined;
   function withUi(use: (ui: Ui) => void): void {
     if (ui) return use(ui);
     if (waiting) return void waiting.push(use);
     waiting = [use];
-    const parsed = new Promise((ready) =>
-      document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", ready) : ready(null),
-    );
     Promise.all([texts(), script(__UI_FILE__), parsed, tcf]).then(([texts, , , tcf]) => {
       ui = globals.__crumbUi?.({ config, texts, mode: () => mode, choices, accept, load: blocker.load, tcf });
       if (ui) for (const use of waiting ?? []) use(ui);

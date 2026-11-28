@@ -8,13 +8,13 @@ Run from this directory after `bun install` here and in `../fixtures`. Chromium 
 
 | Command | Does |
 | --- | --- |
-| `bun run build` | Writes `dist/loader.js`, `dist/crumb-ui.<hash>.js`, `dist/crumb-tcf.<hash>.js`, `dist/tcf-stub.js` and `dist/manifest.json` |
+| `bun run build` | Writes `dist/loader.js`, `dist/crumb-ui.<hash>.js`, `dist/crumb-tcf.<hash>.js`, `dist/crumb-cookies.<hash>.js`, `dist/tcf-stub.js` and `dist/manifest.json` |
 | `bun run typecheck` | `tsc` over sources, scripts and tests |
 | `bun run test` | Unit tests: modes and regions, the stored state, re-ask rules, TC strings against iabtcf-es |
-| `bun run test:browser` | Chromium against the fixture sites: the fixture scans, modes and geo, GPC, beacons, the API, axe and keyboard walkthroughs, `__tcfapi` and the TCF layers |
-| `bun run budget` | Sizes, request counts, CLS and the longest main-thread task. Fails on each target of decision 0015 it measures: loader under 4 KB gzipped, UI chunk and TCF module under 5 KB each, and in every measured first visit no task over 50 ms and CLS 0 |
+| `bun run test:browser` | Chromium against the fixture sites: the fixture scans, modes and geo, GPC, beacons, the API, axe and keyboard walkthroughs, `__tcfapi` and the TCF layers, managed scripts, the cookie information |
+| `bun run budget` | Sizes, request counts, CLS and the longest main-thread task. Fails on each target of decision 0015 it measures: loader under 4 KB gzipped, UI chunk and TCF module under 5 KB each, and in every measured first visit no task over 50 ms and CLS 0. The cookie information chunk is held to 5 KB too ([0019](../../docs/decisions/0019-managed-scripts-and-cookie-information.md)) |
 | `bun run check` | All four above |
-| `bun run screenshots` | Every layout in light and dark at 360 and 1280 px into `evidence/m03/`; `bun run screenshots --tcf` writes the TCF layers into `evidence/m07/` |
+| `bun run screenshots` | Every layout in light and dark at 360 and 1280 px into `evidence/m03/`; `bun run screenshots --tcf` writes the TCF layers into `evidence/m07/`, `--presets` the three looks into `evidence/release/presets/`, `--embed` the cookie information in the three looks into `evidence/ux/embed/` |
 
 ## Publishing
 
@@ -23,8 +23,9 @@ The control plane publishes two kinds of file next to each other, for example in
 - `p_<project>.v<version>.js`: `self.crumbConfig=<config JSON>;` followed by `dist/loader.js`. On TCF projects `dist/tcf-stub.js` goes between the two. Cached forever.
 - `crumb-ui.<hash>.js` from `dist/`, unchanged. The loader loads it from the directory its own script came from. Cached forever.
 - `crumb-tcf.<hash>.js` from `dist/`, unchanged, loaded the same way on TCF projects only. Cached forever.
+- `crumb-cookies.<hash>.js` from `dist/`, unchanged, loaded the same way on pages with a `data-crumb-cookies` element only. Cached forever.
 
-`manifest.json` names them: `loader`, `ui`, `tcf` and `tcfStub`. Locale files at `<locales.base><locale>.json` and the region lookup must send `Access-Control-Allow-Origin: *`, since the runtime fetches them from the client site's origin.
+`manifest.json` names them: `loader`, `ui`, `tcf`, `cookies` and `tcfStub`. Locale files at `<locales.base><locale>.json` and the region lookup must send `Access-Control-Allow-Origin: *`, since the runtime fetches them from the client site's origin.
 
 ## Geo
 
@@ -52,11 +53,21 @@ The types are `CrumbApi` and `ConsentState` in `src/types.ts`.
 - Before a choice nothing non-necessary runs in opt-in. In opt-out, preselected categories run; a GPC signal there counts as Reject all: stored, sent as a beacon, no banner.
 - Consent Mode v2 `default` is pushed to `dataLayer` before anything else, `update` after each change. A signal is granted when an allowed service lists it.
 - Blocked: `<script type="text/plain" data-crumb="<service>">` and `<iframe data-crumb="<service>" data-src="...">`, plus scripts and iframes added later whose URL matches a service's `hosts`. Insertions through `appendChild`, `insertBefore`, `replaceChild`, `append`, `prepend`, `before`, `after`, `replaceWith` and `insertAdjacentElement` are checked before the browser fetches; a MutationObserver catches what the parser adds. Markup scripts run at DOMContentLoaded, in document order.
+- Managed scripts (`scripts` in the config) are not in the page until their service is allowed. Then the loader adds each to `<head>` once, in config order, with `data-crumb` naming its service: when it starts for a returning visitor, after the Consent Mode update for a new choice. They count as scripts that ran, so revoking their service reloads the page.
 - A blocked iframe shows a click-to-load placeholder in its own `srcdoc`, so the page layout does not move. A click loads that service's iframes for this page view, without storing a choice.
 - The choice is stored in the cookie `crumb` and mirrored to localStorage: `<consentId>.<scopeVersion>.<version>.<unix seconds>.<accepted categories joined by +>`, one year, `SameSite=Lax`, `Secure` on https.
 - The banner asks again after a scope change, or after a reject (any category declined) once `reaskAfterRejectDays` have passed.
 - Revoking a category deletes the first-party cookies and storage keys its services list and, if one of their scripts already ran, reloads the page.
 - The beacon goes to `endpoint` with `navigator.sendBeacon` as a JSON string, so the request is `text/plain` and needs no CORS preflight.
+
+## Cookie information
+
+`<div data-crumb-cookies></div>` in a page, usually the privacy policy ([consent model](../../docs/contracts/consent-model.md#site-markup)):
+
+- When the page has been parsed the loader looks for the element once. Only if it is there, it fetches the locale file and `crumb-cookies.<hash>.js`; every other page pays for one `querySelector`.
+- The chunk renders into an open shadow root on the element: the consent ID and the date of the choice (redrawn on `crumb:change`), a button that calls `crumb.open()`, then per category its name and description and per service its name, description, vendor and privacy policy link and a table of cookies and storage keys. Retention is formatted by `Intl.NumberFormat` in the page's locale: whole years as years, anything else as days.
+- It uses the banner's tokens (`src/ui/tokens.css`, the project's light and dark colours, `buttons`) but not the project's custom CSS, which is written for the banner.
+- The page's language decides the locale, as for the banner. A client-side route change that adds the element later is not noticed.
 
 ## TCF
 
