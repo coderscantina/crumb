@@ -29,6 +29,11 @@ declare namespace App {
       uploadedBy: string | null,
       createdAt: string,
     };
+    export type AttentionIssueData = {
+      type: App.Enums.AttentionType,
+      count: number | null,
+      at: string | null,
+    };
     export type AuditChangeData = {
       field: string,
       before: string | null,
@@ -62,12 +67,6 @@ declare namespace App {
       description: string | null,
       preselected: boolean,
       fixed: boolean,
-    };
-    export type CategoryStatData = {
-      key: string,
-      name: string | null,
-      accepted: number,
-      rejected: number,
     };
     export type ClientData = {
       id: string,
@@ -105,19 +104,42 @@ declare namespace App {
       browser: string,
       recordedAt: string,
     };
+    export type ConsentSegmentData = {
+      segment: string,
+      name: string | null,
+      records: number,
+      accepted: number,
+      rejected: number,
+      previousRecords: number,
+      previousAccepted: number,
+      previousRejected: number,
+    };
+    export type ConsentSeriesData = {
+      records: number[],
+      accepted: number[],
+      rejected: number[],
+      gpc: number[],
+    };
     export type ConsentSettingData = {
       retentionMonths: number,
       defaultMonths: number,
       maxMonths: number,
     };
     export type ConsentStatsArgs = {
-      projectId: string,
+      projectId: string | null,
+      clientId: string | null,
       days: 7 | 30 | 90 | 365,
     };
     export type ConsentStatsData = {
-      total: number,
-      since: string,
-      categories: App.Data.CategoryStatData[],
+      from: string,
+      days: number,
+      countedUntil: string | null,
+      current: App.Data.ConsentSeriesData,
+      previous: App.Data.ConsentSeriesData,
+      categories: App.Data.ConsentSegmentData[],
+      modes: App.Data.ConsentSegmentData[],
+      regions: App.Data.ConsentSegmentData[],
+      browsers: App.Data.ConsentSegmentData[],
     };
     export type CreateCategoryArgs = {
       projectId: string,
@@ -332,8 +354,41 @@ declare namespace App {
       asksAgain: boolean,
       nextVersion: number,
     };
+    export type ProjectActivityData = {
+      id: string,
+      type: 'publish' | 'scan',
+      projectId: string,
+      projectName: string,
+      clientName: string,
+      at: string,
+      version: number | null,
+      by: string | null,
+      violations: number | null,
+      failed: boolean,
+    };
     export type ProjectArgs = {
       projectId: string,
+    };
+    export type ProjectAttentionData = {
+      projectId: string,
+      projectName: string,
+      clientName: string,
+      issues: App.Data.AttentionIssueData[],
+    };
+    export type ProjectConsentArgs = {
+      clientId: string | null,
+      days: 7 | 30 | 90 | 365,
+    };
+    export type ProjectConsentData = {
+      projectId: string,
+      projectName: string,
+      clientName: string,
+      records: number,
+      accepted: number,
+      rejected: number,
+      previousRecords: number,
+      previousRejected: number,
+      trend: number[],
     };
     export type ProjectData = {
       id: string,
@@ -712,6 +767,7 @@ declare namespace App {
     };
   }
   namespace Enums {
+    export type AttentionType = 'violations' | 'install' | 'scan-failed' | 'approval' | 'unpublished' | 'draft' | 'scan-missing' | 'scan-stale' | 'texts';
     export type BeaconResult = 204 | 404 | 422 | 429;
     export type ClientRights = 'read-only' | 'approve' | 'edit';
     export type ConsentMode = 'opt-in' | 'opt-out';
@@ -893,9 +949,21 @@ declare namespace Kit {
       args: App.Data.ListPeopleArgs
       result: App.Data.PeoplePageData
     }
+    'projects.activity': {
+      args: App.Data.ListProjectsArgs
+      result: Array<App.Data.ProjectActivityData>
+    }
     'projects.approve': {
       args: App.Data.IdArgs
       result: App.Data.PublicationData
+    }
+    'projects.attention': {
+      args: App.Data.ListProjectsArgs
+      result: Array<App.Data.ProjectAttentionData>
+    }
+    'projects.consent': {
+      args: App.Data.ProjectConsentArgs
+      result: Array<App.Data.ProjectConsentData>
     }
     'projects.create': {
       args: App.Data.CreateProjectArgs

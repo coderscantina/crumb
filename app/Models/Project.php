@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\ConsentMode;
 use App\Enums\PublicationStatus;
+use App\Enums\ScanStatus;
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\BelongsToTeam;
 use Database\Factories\ProjectFactory;
@@ -184,6 +185,16 @@ class Project extends Model
     public function installCheck(): HasOne
     {
         return $this->hasOne(InstallCheck::class);
+    }
+
+    /**
+     * The last scan that ended, done or failed.
+     *
+     * @return HasOne<Scan, $this>
+     */
+    public function lastScan(): HasOne
+    {
+        return $this->hasOne(Scan::class)->ofMany(['id' => 'max'], fn ($query) => $query->whereIn('status', [ScanStatus::Done, ScanStatus::Failed]));
     }
 
     /**

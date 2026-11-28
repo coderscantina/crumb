@@ -7,8 +7,10 @@ namespace Tests\Feature\Project;
 use App\Enums\ClientRights;
 use App\Models\Category;
 use App\Models\Client;
+use App\Models\ConsentRecord;
 use App\Models\Project;
 use App\Models\Publication;
+use App\Models\Scan;
 use App\Models\Service;
 use App\Models\Team;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -34,7 +36,10 @@ final class CrossTeamProjectsTest extends TestCase
     private const array FEATURES = ['clients.', 'projects.', 'categories.', 'services.'];
 
     /** Operations with no team data to leak: static, shipped content. */
-    private const array SHARED = ['services.catalog', 'projects.textSources', 'clients.create', 'projects.create', 'clients.list', 'projects.list'];
+    private const array SHARED = [
+        'services.catalog', 'projects.textSources', 'clients.create', 'projects.create', 'clients.list', 'projects.list',
+        'projects.attention', 'projects.activity', 'projects.consent',
+    ];
 
     #[Test]
     public function an_admin_of_another_team_reaches_nothing_and_changes_nothing(): void
@@ -49,6 +54,11 @@ final class CrossTeamProjectsTest extends TestCase
         $publication->team_id = $teamB->id;
         $publication->save();
         $client = $project->client;
+        $scan = new Scan(['project_id' => $project->id, 'driver' => 'cloudflare', 'trigger' => Scan::MANUAL, 'status' => 'done', 'finished_at' => now()]);
+        $scan->team_id = $teamB->id;
+        $scan->save();
+        ConsentRecord::factory()->create(['project_id' => $project->id]);
+        $this->artisan('consent:rollup --lag=0')->assertSuccessful();
 
         $this->createAndActAs(role: 'admin');
 
@@ -97,6 +107,13 @@ final class CrossTeamProjectsTest extends TestCase
         $this->postJson('/rq/subscribe', ['query' => 'clients.list'])->assertOk()->assertJsonCount(0, 'result');
         $this->postJson('/rq/subscribe', ['query' => 'projects.list', 'args' => ['clientId' => null]])->assertOk()->assertJsonCount(0, 'result');
         $this->postJson('/rq/subscribe', ['query' => 'projects.list', 'args' => ['clientId' => $client->id]])->assertOk()->assertJsonCount(0, 'result');
+        // The dashboard's lists: team B's draft, scan and records stay out of them.
+        foreach (['projects.attention', 'projects.activity', 'projects.consent'] as $name) {
+            $this->postJson('/rq/subscribe', ['query' => $name])->assertOk()->assertJsonCount(0, 'result');
+        }
+        $this->postJson('/rq/subscribe', ['query' => 'projects.attention', 'args' => ['clientId' => $client->id]])->assertOk()->assertJsonCount(0, 'result');
+        $this->postJson('/rq/subscribe', ['query' => 'projects.activity', 'args' => ['clientId' => $client->id]])->assertOk()->assertJsonCount(0, 'result');
+        $this->postJson('/rq/subscribe', ['query' => 'projects.consent', 'args' => ['clientId' => $client->id]])->assertNotFound();
         $this->mutate('projects.create', ['clientId' => $client->id, 'name' => 'Into B', 'domains' => [], 'defaultLocale' => 'en'])->assertNotFound();
         $this->mutate('clients.create', ['name' => 'Ours'])->assertOk();
 

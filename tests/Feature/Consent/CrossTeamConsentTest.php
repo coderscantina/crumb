@@ -49,6 +49,7 @@ final class CrossTeamConsentTest extends TestCase
         $teamB = Team::factory()->create();
         $project = $this->projectFor(ClientRights::Edit, $teamB);
         ConsentRecord::factory()->create(['project_id' => $project->id, 'consent_id' => self::ID]);
+        $this->artisan('consent:rollup --lag=0')->assertSuccessful();
         $settings = new ConsentSetting(['retention_months' => 12]);
         $settings->team_id = $teamB->id;
         $settings->save();
@@ -58,6 +59,9 @@ final class CrossTeamConsentTest extends TestCase
         $this->postJson('/rq/subscribe', ['query' => 'consentRecords.lookup', 'args' => ['consentId' => self::ID]])->assertOk()->assertJsonCount(0, 'result');
         $this->postJson('/rq/subscribe', ['query' => 'consentRecords.lookup', 'args' => ['consentId' => self::ID, 'clientId' => $project->client_id]])->assertOk()->assertJsonCount(0, 'result');
         $this->postJson('/rq/subscribe', ['query' => 'consentRecords.stats', 'args' => ['projectId' => $project->id, 'days' => 30]])->assertNotFound();
+        $this->postJson('/rq/subscribe', ['query' => 'consentRecords.stats', 'args' => ['clientId' => $project->client_id, 'days' => 30]])->assertNotFound();
+        // The whole team is team A, which has no records.
+        $this->postJson('/rq/subscribe', ['query' => 'consentRecords.stats', 'args' => ['days' => 30]])->assertOk()->assertJsonPath('result.current.records.29', 0);
         $this->postJson('/rq/subscribe', ['query' => 'consentSettings.show'])->assertOk()->assertJsonPath('result.retentionMonths', 36);
         $this->mutate('consentSettings.update', ['retentionMonths' => 1])->assertOk();
         $this->get("/api/consent-records/export?format=csv&projectId={$project->id}")->assertNotFound();
@@ -74,6 +78,7 @@ final class CrossTeamConsentTest extends TestCase
         $ours = $this->projectFor(ClientRights::Edit);
         $theirs = $this->projectFor(ClientRights::Edit);
         ConsentRecord::factory()->create(['project_id' => $theirs->id, 'consent_id' => self::ID]);
+        $this->artisan('consent:rollup --lag=0')->assertSuccessful();
 
         $this->actingAs($this->clientPerson($ours->client));
 
@@ -81,6 +86,10 @@ final class CrossTeamConsentTest extends TestCase
         $this->postJson('/rq/subscribe', ['query' => 'consentRecords.lookup', 'args' => ['consentId' => self::ID, 'clientId' => $theirs->client_id]])->assertForbidden();
         $this->postJson('/rq/subscribe', ['query' => 'consentRecords.stats', 'args' => ['projectId' => $theirs->id, 'days' => 30]])->assertForbidden();
         $this->postJson('/rq/subscribe', ['query' => 'consentRecords.stats', 'args' => ['projectId' => $ours->id, 'days' => 30]])->assertOk();
+        // One client's statistics, or the whole team's: only their own client's.
+        $this->postJson('/rq/subscribe', ['query' => 'consentRecords.stats', 'args' => ['clientId' => $ours->client_id, 'days' => 30]])->assertOk()->assertJsonPath('result.current.records.29', 0);
+        $this->postJson('/rq/subscribe', ['query' => 'consentRecords.stats', 'args' => ['clientId' => $theirs->client_id, 'days' => 30]])->assertForbidden();
+        $this->postJson('/rq/subscribe', ['query' => 'consentRecords.stats', 'args' => ['days' => 30]])->assertForbidden();
         $this->postJson('/rq/subscribe', ['query' => 'consentSettings.show'])->assertOk();
         $this->mutate('consentSettings.update', ['retentionMonths' => 1])->assertForbidden();
         $this->get("/api/consent-records/export?format=csv&projectId={$theirs->id}")->assertForbidden();
