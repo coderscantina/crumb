@@ -1,0 +1,126 @@
+{
+  "title": "crumb banner default look",
+  "intro": "Three default looks for the banner, built on the real runtime with fixture texts. Ink: both choices filled in the text colour. Outline: both choices outlined. Accent: both choices filled in a teal accent. Reject and Accept keep equal weight in all three. Rate each shot 1 to 10, notes welcome.",
+  "round": 1,
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "padding": 12,
+  "groups": [
+    {
+      "id": "default-look",
+      "title": "Default look",
+      "desc": "Box, bar, modal and the settings layer, light and dark. Recommended: Ink.",
+      "items": [
+        {
+          "id": "box",
+          "title": "Box, first layer",
+          "why": "Ink fills both choices in the text colour; Outline draws them; Accent fills them in teal. One axis each: button weight or colour.",
+          "selector": "[data-crumb-banner] .layer",
+          "shots": [
+            {
+              "label": "Ink",
+              "url": "http://shop.localhost:4501/"
+            },
+            {
+              "label": "Outline",
+              "url": "http://shop.localhost:4502/"
+            },
+            {
+              "label": "Accent",
+              "url": "http://shop.localhost:4503/"
+            }
+          ],
+          "actions": [
+            {
+              "wait": 300
+            }
+          ],
+          "flag": "Sets the look of every banner a client hasn't themed"
+        },
+        {
+          "id": "bar",
+          "title": "Bar, first layer",
+          "why": "The same three looks as a bottom bar with a click-to-load placeholder above it.",
+          "selector": "[data-crumb-banner] .layer",
+          "shots": [
+            {
+              "label": "Ink",
+              "url": "http://blog.localhost:4501/"
+            },
+            {
+              "label": "Outline",
+              "url": "http://blog.localhost:4502/"
+            },
+            {
+              "label": "Accent",
+              "url": "http://blog.localhost:4503/"
+            }
+          ],
+          "actions": [
+            {
+              "wait": 300
+            }
+          ]
+        },
+        {
+          "id": "modal",
+          "title": "Modal, first layer",
+          "why": "The same three looks as a centred modal.",
+          "selector": "[data-crumb-banner] .layer",
+          "shots": [
+            {
+              "label": "Ink",
+              "url": "http://blog-tcf.localhost:4501/"
+            },
+            {
+              "label": "Outline",
+              "url": "http://blog-tcf.localhost:4502/"
+            },
+            {
+              "label": "Accent",
+              "url": "http://blog-tcf.localhost:4503/"
+            }
+          ],
+          "actions": [
+            {
+              "wait": 300
+            }
+          ]
+        },
+        {
+          "id": "settings",
+          "title": "Settings layer",
+          "why": "Category switches with squared tracks, services folded under each category. In Outline, Save choices looks the same as the two main choices.",
+          "selector": "[data-crumb-banner] .layer:last-child",
+          "shots": [
+            {
+              "label": "Ink",
+              "url": "http://shop.localhost:4501/product"
+            },
+            {
+              "label": "Outline",
+              "url": "http://shop.localhost:4502/product"
+            },
+            {
+              "label": "Accent",
+              "url": "http://shop.localhost:4503/product"
+            }
+          ],
+          "actions": [
+            {
+              "eval": "window.crumb.open()"
+            },
+            {
+              "wait": "[data-crumb-banner] dialog.settings"
+            },
+            {
+              "wait": 300
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
