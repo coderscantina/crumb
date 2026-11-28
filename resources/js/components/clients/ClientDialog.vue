@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { type ConflictError, ValidationError } from '@kit/reactive-vue'
 
+import ClientRightsField from '~/components/clients/ClientRightsField.vue'
 import FormField from '~/components/FormField.vue'
 import { Button } from '~/components/ui/button'
 import { Dialog, DialogContent, DialogHeaderCombined } from '~/components/ui/dialog'
-import { RadioGroup, RadioGroupItem } from '~/components/ui/radio-group'
 import { useReactiveMutation } from '~/lib/reactive'
 import { useI18n } from '~/plugins/i18n'
 
@@ -18,7 +18,6 @@ const open = defineModel<boolean>('open', { default: false })
 
 const { t } = useI18n()
 
-const rightsOptions: App.Enums.ClientRights[] = ['read-only', 'approve', 'edit']
 const name = ref('')
 const rights = ref<App.Enums.ClientRights>('read-only')
 const version = ref(1)
@@ -77,32 +76,7 @@ const save = () => {
           autofocus
         />
 
-        <fieldset class="grid gap-2">
-          <legend class="mb-1 text-sm font-medium text-primary">
-            {{ t('clients.fields.rights') }}
-          </legend>
-          <RadioGroup
-            v-model="rights"
-            class="grid gap-2"
-          >
-            <label
-              v-for="option in rightsOptions"
-              :key="option"
-              class="flex cursor-pointer items-start gap-3 rounded-control border border-border px-3 py-2.5 transition-colors duration-100 has-data-[state=checked]:border-border-strong has-data-[state=checked]:bg-fill"
-            >
-              <RadioGroupItem
-                :value="option"
-                class="mt-0.5"
-              />
-              <span class="grid gap-0.5">
-                <span class="text-sm font-medium text-primary">{{
-                  t(`clients.rights.${option}`)
-                }}</span>
-                <span class="text-sm text-muted">{{ t(`clients.rightsHint.${option}`) }}</span>
-              </span>
-            </label>
-          </RadioGroup>
-        </fieldset>
+        <ClientRightsField v-model="rights" />
 
         <div class="flex justify-end gap-2">
           <Button
