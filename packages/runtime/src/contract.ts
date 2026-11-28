@@ -204,7 +204,7 @@ export interface ThemeTokens {
   shadow?: string;
 }
 /**
- * Milestone 07 extends this with optional fields.
+ * The installation's CMP and the project's vendor selection. Inlined into every page view of a TCF project, so it holds only what the loader and the __tcfapi ping need; texts and vendor declarations are in LocaleFile.tcf.
  */
 export interface TcfConfig {
   /**
@@ -216,6 +216,10 @@ export interface TcfConfig {
    * The Global Vendor List version the vendor selection was made against.
    */
   gvlVersion: number;
+  /**
+   * tcfPolicyVersion of that GVL, encoded into every TC string. Absent means 5, the policy version of TCF 2.3.
+   */
+  policyVersion?: number;
   /**
    * Selected GVL vendor IDs.
    */
@@ -307,6 +311,7 @@ export interface LocaleFile {
   services: {
     [k: string]: ServiceText;
   };
+  tcf?: TcfTexts;
 }
 export interface CategoryText {
   name: string;
@@ -317,6 +322,210 @@ export interface ServiceText {
   vendor: string;
   description: string;
   privacyPolicyUrl: string;
+}
+/**
+ * Present on TCF projects: the GVL texts in this locale and the declarations of the selected vendors.
+ */
+export interface TcfTexts {
+  labels: {
+    /**
+     * First layer text. {vendors} is replaced by the number of vendors.
+     */
+    intro: string;
+    purposes: string;
+    specialPurposes: string;
+    features: string;
+    specialFeatures: string;
+    /**
+     * Heading of the vendor list and text of the first layer's link to it.
+     */
+    vendors: string;
+    /**
+     * Label of a consent switch.
+     */
+    consent: string;
+    /**
+     * Label of a legitimate interest switch; switching it off objects.
+     */
+    legitimateInterest: string;
+    /**
+     * Retention after a purpose's name. {days} is replaced by the days the vendor keeps data for it.
+     */
+    retention: string;
+    /**
+     * {days} is replaced by the vendor's longest cookie lifetime in days.
+     */
+    cookies: string;
+    /**
+     * Shown for vendors that use device storage other than cookies.
+     */
+    otherStorage: string;
+    dataCategories: string;
+    /**
+     * Text of the link to a vendor's legitimate interest claim.
+     */
+    legIntClaim: string;
+  };
+  /**
+   * GVL purposes by ID.
+   */
+  purposes: {
+    [k: string]: TcfText;
+  };
+  /**
+   * GVL special purposes by ID.
+   */
+  specialPurposes: {
+    [k: string]: TcfText;
+  };
+  /**
+   * GVL features by ID.
+   */
+  features: {
+    [k: string]: TcfText;
+  };
+  /**
+   * GVL special features by ID.
+   */
+  specialFeatures: {
+    [k: string]: TcfText;
+  };
+  /**
+   * GVL data categories by ID. Their illustrations are always empty.
+   */
+  dataCategories: {
+    [k: string]: TcfText;
+  };
+  /**
+   * The selected vendors that are in the GVL and not deleted, in ID order.
+   */
+  vendors: TcfVendor[];
+}
+export interface TcfText {
+  name: string;
+  description: string;
+  illustrations: string[];
+}
+/**
+ * One vendor as the GVL declares it, with its URLs in this locale's language where the vendor gives them.
+ */
+export interface TcfVendor {
+  id: number;
+  name: string;
+  /**
+   * Purposes on the legal basis of consent.
+   */
+  purposes: number[];
+  /**
+   * Purposes on the legal basis of legitimate interest.
+   */
+  legIntPurposes: number[];
+  flexiblePurposes: number[];
+  specialPurposes: number[];
+  features: number[];
+  specialFeatures: number[];
+  /**
+   * The GVL's dataDeclaration.
+   */
+  dataCategories: number[];
+  /**
+   * The GVL's dataRetention in days: a standard period, and periods per purpose and special purpose that override it.
+   */
+  retention: {
+    standard: number | null;
+    purposes: {
+      [k: string]: number;
+    };
+    specialPurposes: {
+      [k: string]: number;
+    };
+  };
+  privacyUrl: string;
+  legIntClaimUrl: string | null;
+  /**
+   * Null when the vendor uses no cookies.
+   */
+  cookieMaxAgeSeconds: number | null;
+  cookieRefresh: boolean;
+  usesNonCookieAccess: boolean;
+}
+/**
+ * The TCF layer of a locale file. Purpose, feature and data category texts are the GVL's, translated by IAB Europe where a translation exists; the labels are crumb's.
+ */
+export interface TcfTexts1 {
+  labels: {
+    /**
+     * First layer text. {vendors} is replaced by the number of vendors.
+     */
+    intro: string;
+    purposes: string;
+    specialPurposes: string;
+    features: string;
+    specialFeatures: string;
+    /**
+     * Heading of the vendor list and text of the first layer's link to it.
+     */
+    vendors: string;
+    /**
+     * Label of a consent switch.
+     */
+    consent: string;
+    /**
+     * Label of a legitimate interest switch; switching it off objects.
+     */
+    legitimateInterest: string;
+    /**
+     * Retention after a purpose's name. {days} is replaced by the days the vendor keeps data for it.
+     */
+    retention: string;
+    /**
+     * {days} is replaced by the vendor's longest cookie lifetime in days.
+     */
+    cookies: string;
+    /**
+     * Shown for vendors that use device storage other than cookies.
+     */
+    otherStorage: string;
+    dataCategories: string;
+    /**
+     * Text of the link to a vendor's legitimate interest claim.
+     */
+    legIntClaim: string;
+  };
+  /**
+   * GVL purposes by ID.
+   */
+  purposes: {
+    [k: string]: TcfText;
+  };
+  /**
+   * GVL special purposes by ID.
+   */
+  specialPurposes: {
+    [k: string]: TcfText;
+  };
+  /**
+   * GVL features by ID.
+   */
+  features: {
+    [k: string]: TcfText;
+  };
+  /**
+   * GVL special features by ID.
+   */
+  specialFeatures: {
+    [k: string]: TcfText;
+  };
+  /**
+   * GVL data categories by ID. Their illustrations are always empty.
+   */
+  dataCategories: {
+    [k: string]: TcfText;
+  };
+  /**
+   * The selected vendors that are in the GVL and not deleted, in ID order.
+   */
+  vendors: TcfVendor[];
 }
 /**
  * Returned by GET /api/scanner/jobs to a worker, or handed to the Cloudflare driver.

@@ -1,0 +1,118 @@
+{
+  "gvlSpecificationVersion": 3,
+  "vendorListVersion": 172,
+  "tcfPolicyVersion": 5,
+  "lastUpdated": "2026-08-13T16:00:19Z",
+  "purposes": {
+    "1": {
+      "id": 1,
+      "name": "Informationen auf einem Gerät speichern und/oder abrufen",
+      "description": "Für die Ihnen angezeigten Verarbeitungszwecke können Cookies, Geräte-Kennungen oder andere Informationen auf Ihrem Gerät gespeichert oder abgerufen werden.",
+      "illustrations": []
+    },
+    "2": {
+      "id": 2,
+      "name": "Auswahl einfacher Anzeigen",
+      "description": "Anzeigen können Ihnen basierend auf den Inhalten, die Sie ansehen, der Anwendung, die Sie verwenden und Ihrem ungefähren Standort oder Ihrem Gerätetyp eingeblendet werden.",
+      "illustrations": []
+    },
+    "3": {
+      "id": 3,
+      "name": "Ein personalisiertes Anzeigen-Profil erstellen",
+      "description": "Über Sie und Ihre Interessen kann ein Profil erstellt werden, um Ihnen für Sie relevante personalisierte Anzeigen einzublenden.",
+      "illustrations": []
+    },
+    "4": {
+      "id": 4,
+      "name": "Personalisierte Anzeigen auswählen",
+      "description": "Personalisierte Anzeigen können Ihnen basierend auf einem über Sie erstellten Profil eingeblendet werden.",
+      "illustrations": []
+    },
+    "5": {
+      "id": 5,
+      "name": "Ein personalisiertes Inhalts-Profil erstellen",
+      "description": "Über Sie und Ihre Interessen kann ein Profil erstellt werden, um Ihnen für Sie relevante personalisierte Inhalte anzuzeigen.",
+      "illustrations": []
+    },
+    "6": {
+      "id": 6,
+      "name": "Personalisierte Inhalte auswählen",
+      "description": "Personalisierte Inhalte können Ihnen basierend auf einem über Sie erstellten Profil angezeigt werden.",
+      "illustrations": []
+    },
+    "7": {
+      "id": 7,
+      "name": "Anzeigen-Leistung messen",
+      "description": "Die Leistung und Wirksamkeit von Anzeigen, die Sie sehen oder mit denen Sie interagieren, kann gemessen werden.",
+      "illustrations": []
+    },
+    "8": {
+      "id": 8,
+      "name": "Inhalte-Leistung messen",
+      "description": "Die Leistung und Wirksamkeit von Inhalten, die Sie sehen oder mit denen Sie interagieren, kann gemessen werden.",
+      "illustrations": []
+    },
+    "9": {
+      "id": 9,
+      "name": "Marktforschung einsetzen, um Erkenntnisse über Zielgruppen zu gewinnen",
+      "description": "Marktforschung kann verwendet werden, um mehr über die Zielgruppen zu erfahren, die Dienste oder Anwendungen verwenden und sich Anzeigen ansehen.",
+      "illustrations": []
+    },
+    "10": {
+      "id": 10,
+      "name": "Produkte entwickeln und verbessern",
+      "description": "Ihre Daten können verwendet werden, um bestehende Systeme und Software zu verbessern und neue Produkte zu entwickeln.",
+      "illustrations": []
+    }
+  },
+  "specialPurposes": {
+    "1": {
+      "id": 1,
+      "name": "Sicherheit gewährleisten, Betrug verhindern und Fehler beheben ",
+      "description": "Ihre Daten können verwendet werden, um betrügerische Aktivitäten zu identifizieren und zu verhindern, und um sicherzustellen, dass Systeme und Prozesse ordnungsgemäß und sicher funktionieren.",
+      "illustrations": []
+    },
+    "2": {
+      "id": 2,
+      "name": "Anzeigen oder Inhalte technisch bereitstellen",
+      "description": "Ihr Gerät kann Informationen empfangen und senden die notwendig sind, damit Sie Inhalte und Anzeigen sehen und nutzen können.",
+      "illustrations": []
+    }
+  },
+  "features": {
+    "1": {
+      "id": 1,
+      "name": "Personalisierte Inhalte auswählen Zusammenführen mit Offline-Datenquellen",
+      "description": "* Daten aus Offline-Datenquellen können mit Daten aus Ihren Online-Aktivitäten zusammengeführt werden, um sie für einen oder mehrere Verarbeitungszwecke bzw. besondere Verarbeitungszwecke nutzen zu können.\n* Daten aus Ihren Online-Aktivitäten können mit Offline-Daten zusammengeführt werden, um sie für einen oder mehrere Verarbeitungszwecke oder besondere Verarbeitungszwecke ergänzend zu nutzen.",
+      "illustrations": []
+    },
+    "2": {
+      "id": 2,
+      "name": "Verschiedene Geräte verknüpfen",
+      "description": "Zur Nutzung für einen oder mehrere Verarbeitungszwecke kann ermittelt werden, ob unterschiedliche Geräte zu Ihnen oder Ihrem Haushalt gehören.",
+      "illustrations": []
+    },
+    "3": {
+      "id": 3,
+      "name": "Empfangen und Verwenden automatisch gesendeter Geräteeigenschaften für die Identifikation",
+      "description": "Ihr Gerät kann aufgrund von Informationen, die es automatisch sendet  wie z.B. IP-Adresse oder Browsertyp von anderen Geräten unterschieden werden.",
+      "illustrations": []
+    }
+  },
+  "specialFeatures": {
+    "1": {
+      "id": 1,
+      "name": "Genaue Standortdaten verwenden",
+      "description": "Ihre genauen Standortdaten können für einen oder mehrere Verarbeitungszwecke genutzt werden. Das bedeutet, dass Ihr Standort bis auf wenige Meter präzise bestimmt werden kann",
+      "illustrations": []
+    },
+    "2": {
+      "id": 2,
+      "name": "Geräteeigenschaften zur Identifikation aktiv abfragen",
+      "description": "Ihr Gerät kann über eine Abfrage seiner spezifischen Merkmale erkannt werden.",
+      "illustrations": []
+    }
+  },
+  "dataCategories": {},
+  "stacks": {}
+}

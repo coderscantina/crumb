@@ -61,6 +61,10 @@ for (const [name, config] of configs) {
     if (texts.locale !== locale) problems.push(`locales/${name}/${locale}.json: locale is ${texts.locale}`);
     if (!sameKeys(Object.keys(texts.categories), categories)) problems.push(`locales/${name}/${locale}.json: categories differ from the config`);
     if (!sameKeys(Object.keys(texts.services), services)) problems.push(`locales/${name}/${locale}.json: services differ from the config`);
+    if (!texts.tcf !== !config.tcf) problems.push(`locales/${name}/${locale}.json: has a tcf section exactly when the config has tcf`);
+    for (const vendor of texts.tcf?.vendors ?? []) {
+      if (!config.tcf?.vendors.includes(vendor.id)) problems.push(`locales/${name}/${locale}.json: vendor ${vendor.id} outside tcf.vendors`);
+    }
   }
 }
 

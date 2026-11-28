@@ -86,6 +86,18 @@ How a site marks what crumb controls. The runtime owns the behaviour, this page 
 
 The runtime exposes `window.crumb`: `acceptAll()`, `rejectAll()`, `accept(categories)`, `open()` for the settings layer, and `state()`. It fires `crumb:change` on `window` after every change. The scanner's accept-all pass calls `acceptAll()`. [packages/runtime](../../packages/runtime/README.md) documents the API, the published files and the stored state.
 
+## TCF
+
+Projects that sell programmatic ads can enable IAB TCF 2.3 ([0007](../decisions/0007-tcf-in-v1.md)); the installation must have a CMP ID. A TCF project's config carries `tcf` (`$defs/TcfConfig`): the CMP ID and version, the GVL version and its `policyVersion`, the selected vendor IDs and the publisher's country. Every locale file of the project carries `tcf` (`$defs/TcfTexts`): the GVL's purposes, special purposes, features, special features and data categories in that language, crumb's labels around them, and the declarations of the selected vendors (purposes by legal basis, retention, data categories, device storage, privacy and legitimate interest URLs). The config stays small because it runs on every page view; the texts load with the banner.
+
+- The project file of a TCF project runs the `__tcfapi` stub before the loader. The loader then loads the TCF module, which answers `ping`, `addEventListener` and `removeEventListener` (CMP API v2.2) and adds purposes, features and vendors with their switches to both layers of the banner. A project without `tcf` loads none of it.
+- GDPR applies to all traffic of a TCF project (`gdprApplies` is always true).
+- The TC string has the core segment and the disclosed vendors segment, which TCF 2.3 makes mandatory: every selected vendor counts as disclosed. No publisher restrictions, no publisher TC segment.
+- Before a choice the banner announces `cmpuishown` with legitimate interests established and no consent. Accept all consents to every purpose, special feature and vendor the selected vendors declare for consent and keeps their legitimate interests. Reject all withholds every consent and objects to every legitimate interest. The settings layer sets each one; switching a legitimate interest off objects to it. Without the visitor's own TCF switches (the `crumb` API, a GPC reject), the TCF choices are all when every category was accepted and none otherwise.
+- Categories still decide what crumb unblocks: a service with a `tcfVendor` runs when its category is accepted, and the vendor reads its TCF signals through `__tcfapi`.
+- The TC string is stored in localStorage under `crumb-tcf` and sent as the beacon's `tcString`. Changing the vendor selection or the policy version changes the consent scope, so visitors are asked again.
+- Consent Mode v2 alongside TCF: on TCF projects the loader keeps `ad_storage`, `ad_user_data` and `ad_personalization` denied; the TCF module grants each from Google's mapping (purpose 1; purposes 1 and 7; purposes 3 and 4, by consent or a legitimate interest not objected to), only with consent for Google (vendor 755) and only when an accepted service lists the signal.
+
 ## Consent beacon
 
 Sent with `navigator.sendBeacon` after each choice to the config's `endpoint`, as a JSON string, so the request is `text/plain` and needs no CORS preflight. No cookies, no auth. `choices` has one entry per non-necessary category. `region` is null without a region signal.

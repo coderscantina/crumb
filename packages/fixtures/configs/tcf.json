@@ -114,8 +114,9 @@
   "tcf": {
     "cmpId": 2,
     "cmpVersion": 1,
-    "gvlVersion": 100,
-    "vendors": [755],
+    "gvlVersion": 172,
+    "policyVersion": 5,
+    "vendors": [8, 21, 755],
     "publisherCountryCode": "AT"
   }
 }

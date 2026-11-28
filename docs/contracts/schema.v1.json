@@ -427,7 +427,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["cmpId", "cmpVersion", "gvlVersion", "vendors", "publisherCountryCode"],
-      "description": "Milestone 07 extends this with optional fields.",
+      "description": "The installation's CMP and the project's vendor selection. Inlined into every page view of a TCF project, so it holds only what the loader and the __tcfapi ping need; texts and vendor declarations are in LocaleFile.tcf.",
       "properties": {
         "cmpId": {
           "type": "integer",
@@ -442,6 +442,11 @@
           "type": "integer",
           "minimum": 1,
           "description": "The Global Vendor List version the vendor selection was made against."
+        },
+        "policyVersion": {
+          "type": "integer",
+          "minimum": 4,
+          "description": "tcfPolicyVersion of that GVL, encoded into every TC string. Absent means 5, the policy version of TCF 2.3."
         },
         "vendors": {
           "type": "array",
@@ -635,6 +640,10 @@
             "$ref": "#/$defs/ServiceText"
           },
           "description": "One entry per service of the config."
+        },
+        "tcf": {
+          "$ref": "#/$defs/TcfTexts",
+          "description": "Present on TCF projects: the GVL texts in this locale and the declarations of the selected vendors."
         }
       }
     },
@@ -673,6 +682,321 @@
         "privacyPolicyUrl": {
           "type": "string",
           "format": "uri"
+        }
+      }
+    },
+    "TcfTexts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "labels",
+        "purposes",
+        "specialPurposes",
+        "features",
+        "specialFeatures",
+        "dataCategories",
+        "vendors"
+      ],
+      "description": "The TCF layer of a locale file. Purpose, feature and data category texts are the GVL's, translated by IAB Europe where a translation exists; the labels are crumb's.",
+      "properties": {
+        "labels": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "intro",
+            "purposes",
+            "specialPurposes",
+            "features",
+            "specialFeatures",
+            "vendors",
+            "consent",
+            "legitimateInterest",
+            "retention",
+            "cookies",
+            "otherStorage",
+            "dataCategories",
+            "legIntClaim"
+          ],
+          "properties": {
+            "intro": {
+              "type": "string",
+              "minLength": 1,
+              "description": "First layer text. {vendors} is replaced by the number of vendors."
+            },
+            "purposes": {
+              "type": "string",
+              "minLength": 1
+            },
+            "specialPurposes": {
+              "type": "string",
+              "minLength": 1
+            },
+            "features": {
+              "type": "string",
+              "minLength": 1
+            },
+            "specialFeatures": {
+              "type": "string",
+              "minLength": 1
+            },
+            "vendors": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Heading of the vendor list and text of the first layer's link to it."
+            },
+            "consent": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Label of a consent switch."
+            },
+            "legitimateInterest": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Label of a legitimate interest switch; switching it off objects."
+            },
+            "retention": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Retention after a purpose's name. {days} is replaced by the days the vendor keeps data for it."
+            },
+            "cookies": {
+              "type": "string",
+              "minLength": 1,
+              "description": "{days} is replaced by the vendor's longest cookie lifetime in days."
+            },
+            "otherStorage": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Shown for vendors that use device storage other than cookies."
+            },
+            "dataCategories": {
+              "type": "string",
+              "minLength": 1
+            },
+            "legIntClaim": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Text of the link to a vendor's legitimate interest claim."
+            }
+          }
+        },
+        "purposes": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/TcfText"
+          },
+          "description": "GVL purposes by ID."
+        },
+        "specialPurposes": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/TcfText"
+          },
+          "description": "GVL special purposes by ID."
+        },
+        "features": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/TcfText"
+          },
+          "description": "GVL features by ID."
+        },
+        "specialFeatures": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/TcfText"
+          },
+          "description": "GVL special features by ID."
+        },
+        "dataCategories": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/TcfText"
+          },
+          "description": "GVL data categories by ID. Their illustrations are always empty."
+        },
+        "vendors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TcfVendor"
+          },
+          "description": "The selected vendors that are in the GVL and not deleted, in ID order."
+        }
+      }
+    },
+    "TcfText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "description", "illustrations"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "illustrations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "TcfVendor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "purposes",
+        "legIntPurposes",
+        "flexiblePurposes",
+        "specialPurposes",
+        "features",
+        "specialFeatures",
+        "dataCategories",
+        "retention",
+        "privacyUrl",
+        "legIntClaimUrl",
+        "cookieMaxAgeSeconds",
+        "cookieRefresh",
+        "usesNonCookieAccess"
+      ],
+      "description": "One vendor as the GVL declares it, with its URLs in this locale's language where the vendor gives them.",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "purposes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Purposes on the legal basis of consent."
+        },
+        "legIntPurposes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Purposes on the legal basis of legitimate interest."
+        },
+        "flexiblePurposes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "specialPurposes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "specialFeatures": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "dataCategories": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "The GVL's dataDeclaration."
+        },
+        "retention": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["standard", "purposes", "specialPurposes"],
+          "description": "The GVL's dataRetention in days: a standard period, and periods per purpose and special purpose that override it.",
+          "properties": {
+            "standard": {
+              "type": ["integer", "null"],
+              "minimum": 0
+            },
+            "purposes": {
+              "type": "object",
+              "propertyNames": {
+                "pattern": "^[1-9][0-9]*$"
+              },
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "specialPurposes": {
+              "type": "object",
+              "propertyNames": {
+                "pattern": "^[1-9][0-9]*$"
+              },
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "privacyUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "legIntClaimUrl": {
+          "type": ["string", "null"],
+          "format": "uri"
+        },
+        "cookieMaxAgeSeconds": {
+          "type": ["integer", "null"],
+          "description": "Null when the vendor uses no cookies."
+        },
+        "cookieRefresh": {
+          "type": "boolean"
+        },
+        "usesNonCookieAccess": {
+          "type": "boolean"
         }
       }
     },

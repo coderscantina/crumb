@@ -22,13 +22,14 @@ Run from this directory after `bun install`. The site check needs Chromium once:
 | `configs/` | `opt-in-eu`, `opt-out-us-ca`, `tcf` | `Config` |
 | `locales/<config>/<locale>.json` | Texts per config and locale. Fixture text, not legal copy | `LocaleFile` |
 | `beacons/` | One beacon per config, including a GPC reject and a TCF accept | `Beacon` |
+| `tcf/` | `vendor-list.json`: GVL 172 from iabtcf-es, trimmed to six vendors. `purposes-de.json`: German purpose texts in the GVL translation format, taken from the TCF 2.0 translation iabtcf-es ships, so they predate TCF 2.2's wording and lack purpose 11. `vectors.json`: TC strings from iabtcf-es's tests | |
 | `scan-jobs/<host>.json` | One job per deployment | `ScanJob` |
 | `expected/<host>.json` | What a scan of that job must find | `ScanResult` |
 | `invalid/<Name>/` | Documents the schema must reject: a raw IP in a beacon, a cookie value in a result, CSS in a token | `<Name>` |
 | `sites/<site>/` | The fake sites. `_headers.json` sets response headers per path | |
 | `vendors/<host>/` | Fake third parties: `tags` (GA4), `video` (YouTube), `pixel` (Meta), `ads` (Ad Manager), `widget` (an unlisted chat widget) | |
 
-The TC string in `beacons/tcf-accept.json` only has the right shape. Milestone 07 replaces it with one encoded for the fixture choices.
+The TC string in `beacons/tcf-accept.json` is Accept all on the `tcf` config (vendors 8, 21 and 755 of the fixture GVL, CMP ID 2, a test ID), encoded by the runtime; `packages/runtime/test/unit/tcstring.test.ts` decodes it with iabtcf-es. The `tcf` locale files carry the TCF texts the control plane compiles from the fixture GVL.
 
 ## Deployments
 
