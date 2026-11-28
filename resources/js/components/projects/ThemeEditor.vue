@@ -68,6 +68,10 @@ const locale = ref(props.project.defaultLocale)
 const layer = ref<'banner' | 'settings'>('banner')
 const width = ref<'full' | 'phone'>('full')
 const guardrails = ref<string[]>([])
+// Without custom CSS a difference is the runtime's own layout, which this
+// theme cannot fix: it is shown, but only custom CSS that breaks the rule
+// stops a save.
+const blocking = computed(() => guardrails.value.length > 0 && theme.value.css.trim() !== '')
 
 const set = (tokens: Tokens): Record<string, string> =>
   Object.fromEntries(
@@ -244,13 +248,22 @@ const submit = () =>
 
       <ul
         v-if="guardrails.length > 0"
-        class="grid gap-1 rounded-control border border-destructive/30 bg-destructive/8 px-3 py-2.5 text-sm text-primary"
+        class="grid gap-1 rounded-control border px-3 py-2.5 text-sm text-primary"
+        :class="
+          blocking ? 'border-destructive/30 bg-destructive/8' : 'border-warning/30 bg-warning/8'
+        "
       >
         <li
           v-for="problem in guardrails"
           :key="problem"
         >
           {{ t(problem) }}
+        </li>
+        <li
+          v-if="!blocking"
+          class="text-muted"
+        >
+          {{ t('projects.theme.guardrails.runtime') }}
         </li>
       </ul>
 
@@ -270,7 +283,7 @@ const submit = () =>
           variant="primary"
           type="submit"
           :loading="save.isPending.value"
-          :disabled="!dirty || guardrails.length > 0"
+          :disabled="!dirty || blocking"
         >
           {{ t('projects.theme.save') }}
         </Button>

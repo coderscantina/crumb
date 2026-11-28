@@ -1138,7 +1138,8 @@
         "hidden": "Eigenes CSS versteckt Alle ablehnen oder Alle akzeptieren.",
         "size": "Alle ablehnen und Alle akzeptieren müssen gleich groß sein.",
         "weight": "Alle ablehnen und Alle akzeptieren brauchen dieselbe Schriftstärke und -größe.",
-        "colours": "Alle ablehnen und Alle akzeptieren brauchen dieselben Farben."
+        "colours": "Alle ablehnen und Alle akzeptieren brauchen dieselben Farben.",
+        "runtime": "Diese Gestaltung hat kein eigenes CSS: Bei dieser Breite setzt das Banner selbst die Größen unterschiedlich."
       }
     },
     "policy": {

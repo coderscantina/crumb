@@ -1138,7 +1138,8 @@
         "hidden": "Custom CSS hides Reject all or Accept all.",
         "size": "Reject all and Accept all must be the same size.",
         "weight": "Reject all and Accept all must use the same font weight and size.",
-        "colours": "Reject all and Accept all must use the same colours."
+        "colours": "Reject all and Accept all must use the same colours.",
+        "runtime": "This theme has no custom CSS: at this width the banner itself sizes them differently."
       }
     },
     "policy": {
