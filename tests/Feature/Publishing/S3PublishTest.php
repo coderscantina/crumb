@@ -43,6 +43,7 @@ final class S3PublishTest extends TestCase
         config([
             'crumb.publish.disk' => 'crumb-s3',
             'filesystems.disks.crumb-s3.bucket' => 'crumb-banners',
+            'filesystems.disks.crumb-s3.root' => 'crumb',
             'filesystems.disks.crumb-s3.endpoint' => 'https://s3.test',
             'filesystems.disks.crumb-s3.use_path_style_endpoint' => true,
             'filesystems.disks.crumb-s3.key' => 'test',
@@ -65,11 +66,11 @@ final class S3PublishTest extends TestCase
         $javascript = 'text/javascript; charset=utf-8';
         $json = 'application/json; charset=utf-8';
         $expected = [
-            'crumb-ui.0123456789.js' => [$javascript, $immutable],
-            "l/{$key}.v1/de.json" => [$json, $immutable],
-            "l/{$key}.v1/en.json" => [$json, $immutable],
-            "p_{$key}.js" => [$javascript, 'public, max-age=300'],
-            "p_{$key}.v1.js" => [$javascript, $immutable],
+            'crumb/crumb-ui.0123456789.js' => [$javascript, $immutable],
+            "crumb/l/{$key}.v1/de.json" => [$json, $immutable],
+            "crumb/l/{$key}.v1/en.json" => [$json, $immutable],
+            "crumb/p_{$key}.js" => [$javascript, 'public, max-age=300'],
+            "crumb/p_{$key}.v1.js" => [$javascript, $immutable],
         ];
 
         $written = array_map(fn (array $object): array => [$object['headers']['content-type'], $object['headers']['cache-control']], $this->objects);
@@ -79,7 +80,7 @@ final class S3PublishTest extends TestCase
         foreach ($this->objects as $path => $object) {
             $this->assertSame('private', $object['headers']['x-amz-acl'], $path);
         }
-        $this->assertSame($this->objects["p_{$key}.v1.js"]['body'], Storage::disk('crumb-s3')->get("p_{$key}.js"));
+        $this->assertSame($this->objects["crumb/p_{$key}.v1.js"]['body'], Storage::disk('crumb-s3')->get("p_{$key}.js"));
     }
 
     #[Test]
@@ -87,12 +88,12 @@ final class S3PublishTest extends TestCase
     {
         $project = $this->projectFor(ClientRights::ReadOnly);
         $this->mutate('projects.publish', ['id' => $project->id])->assertOk();
-        $this->objects['crumb-ui.0123456789.js']['body'] = 'kept';
+        $this->objects['crumb/crumb-ui.0123456789.js']['body'] = 'kept';
 
         $this->mutate('projects.publish', ['id' => $project->id])->assertOk()->assertJsonPath('result.configVersion', 2);
 
-        $this->assertSame('kept', $this->objects['crumb-ui.0123456789.js']['body']);
-        $this->assertSame($this->objects["p_{$project->key}.v2.js"]['body'], $this->objects["p_{$project->key}.js"]['body']);
+        $this->assertSame('kept', $this->objects['crumb/crumb-ui.0123456789.js']['body']);
+        $this->assertSame($this->objects["crumb/p_{$project->key}.v2.js"]['body'], $this->objects["crumb/p_{$project->key}.js"]['body']);
     }
 
     /**

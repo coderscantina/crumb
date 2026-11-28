@@ -56,7 +56,7 @@ location ~ ^/crumb/l/.+\.json$ {
 
 ## S3 and CloudFront (hosted)
 
-Set `CRUMB_PUBLISH_DISK=crumb-s3`, `CRUMB_S3_BUCKET` to the bucket and `CRUMB_PUBLISH_URL` to the CloudFront domain. Every object is written with `ContentType` and `CacheControl` metadata, so S3 serves the cache headers itself, and with the `private` canned ACL: the bucket stays private and CloudFront reads it through origin access control. Credentials come from the AWS SDK's default chain (the ECS task role on hosted, `AWS_ACCESS_KEY_ID` elsewhere). `CRUMB_S3_REGION` (default `AWS_DEFAULT_REGION`, then `eu-west-1`), `CRUMB_S3_ENDPOINT` and `CRUMB_S3_PATH_STYLE` point the disk at another S3-compatible store.
+Set `CRUMB_PUBLISH_DISK=crumb-s3`, `CRUMB_S3_BUCKET` to the bucket and `CRUMB_PUBLISH_URL` to the public URL of the files. `CRUMB_S3_ROOT` (default empty) puts every key under a prefix, so the files can share a host with the app: hosted crumb writes under `crumb/` and serves it as `https://consent.coderscantina.com/crumb`. Every object is written with `ContentType` and `CacheControl` metadata, so S3 serves the cache headers itself, and with the `private` canned ACL: the bucket stays private and CloudFront reads it through origin access control. Credentials come from the AWS SDK's default chain (the ECS task role on hosted, `AWS_ACCESS_KEY_ID` elsewhere). `CRUMB_S3_REGION` (default `AWS_DEFAULT_REGION`, then `eu-west-1`), `CRUMB_S3_ENDPOINT` and `CRUMB_S3_PATH_STYLE` point the disk at another S3-compatible store.
 
 S3 object metadata cannot carry `Access-Control-Allow-Origin`. Either:
 
