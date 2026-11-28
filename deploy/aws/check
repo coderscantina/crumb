@@ -1,0 +1,28 @@
+#!/bin/sh
+# Checks the hosted infrastructure code without an AWS account: the edge functions' and templates' tests,
+# cfn-lint on the three templates and actionlint on the deploy workflow. Nothing here calls AWS.
+set -eu
+cd "$(dirname "$0")/../.."
+
+bun test deploy/aws
+
+lint=$(command -v cfn-lint || true)
+# The SAM CLI ships cfn-lint next to itself.
+if [ -z "$lint" ] && command -v sam >/dev/null; then
+    candidate="$(dirname "$(readlink -f "$(command -v sam)")")/cfn-lint"
+    [ -x "$candidate" ] && lint=$candidate
+fi
+if [ -n "$lint" ]; then
+    AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null AWS_EC2_METADATA_DISABLED=true \
+        "$lint" --regions eu-west-1 -- deploy/aws/edge.yaml deploy/aws/app.yaml deploy/aws/ci.yaml
+    echo "cfn-lint: the three templates are clean"
+else
+    echo "cfn-lint is not installed (pip install cfn-lint), the templates were not linted"
+fi
+
+if command -v actionlint >/dev/null; then
+    actionlint .github/workflows/deploy.yml
+    echo "actionlint: deploy.yml is clean"
+else
+    echo "actionlint is not installed, the deploy workflow was not linted"
+fi

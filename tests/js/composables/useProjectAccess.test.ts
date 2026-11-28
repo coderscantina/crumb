@@ -24,6 +24,7 @@ const me = (client: App.Data.ClientRefData | null): App.Data.MeData => ({
   team: { id: 'team', name: 'Team' },
   teams: [{ id: 'team', name: 'Team' }],
   client,
+  dpaRequired: false,
 })
 
 const access = (client: App.Data.ClientRefData | null, rights: App.Enums.ClientRights) => {

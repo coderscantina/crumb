@@ -1,0 +1,358 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  crumb banner delivery: a private S3 bucket behind CloudFront, and the pointer p_<key>.js answered with
+  the visitor's region in front (docs/hosted.md, docs/publishing.md). Stack name: crumb-edge, region eu-west-1.
+
+Parameters:
+  CdnDomain:
+    Type: String
+    Default: ''
+    Description: Custom domain for the banner files, such as cdn.crumb.example. Empty uses the cloudfront.net domain.
+  CdnCertificateArn:
+    Type: String
+    Default: ''
+    Description: ACM certificate in us-east-1 for CdnDomain. Needed only with CdnDomain.
+    AllowedPattern: '^$|^arn:aws:acm:us-east-1:[0-9]{12}:certificate/.+$'
+  PriceClass:
+    Type: String
+    Default: PriceClass_100
+    AllowedValues: [PriceClass_100, PriceClass_200, PriceClass_All]
+    Description: PriceClass_100 serves from Europe and North America edges only.
+
+Conditions:
+  HasCdnDomain: !Not [!Equals [!Ref CdnDomain, '']]
+
+Rules:
+  CertificateWithDomain:
+    RuleCondition: !Not [!Equals [!Ref CdnDomain, '']]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref CdnCertificateArn, '']]
+        AssertDescription: CdnDomain needs CdnCertificateArn, a certificate in us-east-1
+
+Resources:
+  # Published files. Private: only CloudFront reads it, through origin access control, and only the app's task
+  # role writes it (deploy/aws/app.yaml). Files are never rewritten, so there is no versioning.
+  BannerBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      Tags:
+        - Key: project
+          Value: crumb
+
+  BannerBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref BannerBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          # ListBucket makes a missing file a 404 instead of a 403.
+          - Sid: CloudFrontReads
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: [s3:GetObject, s3:ListBucket]
+            Resource:
+              - !GetAtt BannerBucket.Arn
+              - !Sub '${BannerBucket.Arn}/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+          - Sid: TlsOnly
+            Effect: Deny
+            Principal: '*'
+            Action: s3:*
+            Resource:
+              - !GetAtt BannerBucket.Arn
+              - !Sub '${BannerBucket.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
+
+  BucketAccess:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-bucket'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  PointerAccess:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-pointer'
+        OriginAccessControlOriginType: lambda
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # Runs on every viewer request for a pointer. Turns CloudFront's geo headers into one header in the cache key,
+  # so the pointer is cached once per region (about 300 values) instead of once per country subdivision.
+  RegionFunction:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: !Sub '${AWS::StackName}-pointer-region'
+      AutoPublish: true
+      FunctionConfig:
+        Comment: crumb pointer region, the visitor's region as x-crumb-region
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        // The visitor's region for crumb's pointer p_<key>.js: the ISO country, or US-<state> in the United States
+        // (docs/contracts/consent-model.md, regions and geo). Tested in deploy/aws/test/edge.test.ts.
+        function handler(event) {
+          var headers = event.request.headers;
+          var country = headers["cloudfront-viewer-country"] ? headers["cloudfront-viewer-country"].value : "";
+          var state = headers["cloudfront-viewer-country-region"] ? headers["cloudfront-viewer-country-region"].value : "";
+          // Never the viewer's own value: it ends up in a script.
+          delete headers["x-crumb-region"];
+          if (/^[A-Z]{2}$/.test(country)) {
+            headers["x-crumb-region"] = { value: country === "US" && /^[A-Z]{2}$/.test(state) ? "US-" + state : country };
+          }
+          return event.request;
+        }
+
+  PointerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: read-pointers
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub '${BannerBucket.Arn}/p_*'
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt BannerBucket.Arn
+
+  # The pointer's origin: reads p_<key>.js from the bucket and answers it with self.crumbRegion in front. Called
+  # once per region and edge every few minutes (the pointer's max-age), never per page view.
+  PointerFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      Description: crumb pointer with the visitor's region in front
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      Handler: index.handler
+      MemorySize: 128
+      Timeout: 5
+      Role: !GetAtt PointerRole.Arn
+      Environment:
+        Variables:
+          BUCKET: !Ref BannerBucket
+      Code:
+        ZipFile: |
+          // crumb's pointer p_<key>.js, answered with `self.crumbRegion="<region>";` in front of the project file
+          // (docs/publishing.md). The region comes from the x-crumb-region header the pointer-region function set.
+          // Tested in deploy/aws/test/edge.test.ts.
+          const { S3Client, GetObjectCommand } = require("@aws-sdk/client-s3");
+
+          const s3 = new S3Client({});
+          const pointer = /^\/p_[a-z0-9]+\.js$/;
+          // The shapes a consent beacon accepts (App\Actions\Consent\RecordConsent::isBeacon).
+          const region = /^([A-Z]{2}|US-[A-Z]{2})$/;
+          const missing = { statusCode: 404, headers: { "cache-control": "public, max-age=60" }, body: "" };
+
+          exports.handler = async (event) => {
+            if (!pointer.test(event.rawPath)) return missing;
+            let object;
+            try {
+              object = await s3.send(new GetObjectCommand({ Bucket: process.env.BUCKET, Key: event.rawPath.slice(1) }));
+            } catch (error) {
+              if (error.name === "NoSuchKey") return missing;
+              throw error;
+            }
+            const visitor = (event.headers || {})["x-crumb-region"] || "";
+            const prefix = region.test(visitor) ? `self.crumbRegion="${visitor}";` : "";
+            return {
+              statusCode: 200,
+              headers: {
+                "content-type": object.ContentType || "text/javascript; charset=utf-8",
+                "cache-control": object.CacheControl || "public, max-age=300",
+              },
+              body: prefix + (await object.Body.transformToString()),
+            };
+          };
+
+  PointerLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${PointerFunction}'
+      RetentionInDays: 30
+
+  PointerFunctionUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt PointerFunction.Arn
+      AuthType: AWS_IAM
+
+  PointerUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref PointerFunction
+      Action: lambda:InvokeFunctionUrl
+      Principal: cloudfront.amazonaws.com
+      FunctionUrlAuthType: AWS_IAM
+      SourceArn: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+
+  PointerInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref PointerFunction
+      Action: lambda:InvokeFunction
+      Principal: cloudfront.amazonaws.com
+      SourceArn: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+
+  # The pointer is cached per region for the max-age the app wrote (CRUMB_POINTER_MAX_AGE, 300 seconds).
+  PointerCachePolicy:
+    Type: AWS::CloudFront::CachePolicy
+    Properties:
+      CachePolicyConfig:
+        Name: !Sub '${AWS::StackName}-pointer'
+        Comment: crumb pointer, one entry per visitor region
+        MinTTL: 0
+        DefaultTTL: 300
+        MaxTTL: 3600
+        ParametersInCacheKeyAndForwardedToOrigin:
+          EnableAcceptEncodingGzip: true
+          EnableAcceptEncodingBrotli: true
+          CookiesConfig:
+            CookieBehavior: none
+          QueryStringsConfig:
+            QueryStringBehavior: none
+          HeadersConfig:
+            HeaderBehavior: whitelist
+            Headers: [x-crumb-region]
+
+  # CloudFront adds its geo headers only when a policy names them; the region function reads them.
+  PointerOriginPolicy:
+    Type: AWS::CloudFront::OriginRequestPolicy
+    Properties:
+      OriginRequestPolicyConfig:
+        Name: !Sub '${AWS::StackName}-pointer-geo'
+        Comment: crumb pointer, CloudFront's viewer country and subdivision
+        CookiesConfig:
+          CookieBehavior: none
+        QueryStringsConfig:
+          QueryStringBehavior: none
+        HeadersConfig:
+          HeaderBehavior: whitelist
+          Headers: [CloudFront-Viewer-Country, CloudFront-Viewer-Country-Region]
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Metadata:
+      cfn-lint:
+        config:
+          # The certificate's empty default is only used without CdnDomain; the rule above enforces it.
+          ignore_checks: [W1030]
+    Properties:
+      DistributionConfig:
+        Comment: crumb banner files
+        Enabled: true
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        PriceClass: !Ref PriceClass
+        Aliases: !If [HasCdnDomain, [!Ref CdnDomain], !Ref AWS::NoValue]
+        ViewerCertificate: !If
+          - HasCdnDomain
+          - AcmCertificateArn: !Ref CdnCertificateArn
+            SslSupportMethod: sni-only
+            MinimumProtocolVersion: TLSv1.2_2021
+          - CloudFrontDefaultCertificate: true
+        Origins:
+          - Id: bucket
+            DomainName: !GetAtt BannerBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt BucketAccess.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+          - Id: pointer
+            DomainName: !Select [2, !Split ['/', !GetAtt PointerFunctionUrl.FunctionUrl]]
+            OriginAccessControlId: !GetAtt PointerAccess.Id
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols: [TLSv1.2]
+        # Versioned files, the UI chunk and the TCF module are immutable: CachingOptimized keeps them as long as
+        # their Cache-Control says (a year).
+        DefaultCacheBehavior:
+          TargetOriginId: bucket
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          Compress: true
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # Managed-CachingOptimized
+        # Order matters: CloudFront takes the first pattern that matches.
+        CacheBehaviors:
+          - PathPattern: p_*.v*.js
+            TargetOriginId: bucket
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # Managed-CachingOptimized
+          - PathPattern: p_*.js
+            TargetOriginId: pointer
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: !Ref PointerCachePolicy
+            OriginRequestPolicyId: !Ref PointerOriginPolicy
+            FunctionAssociations:
+              - EventType: viewer-request
+                FunctionARN: !GetAtt RegionFunction.FunctionMetadata.FunctionARN
+          # Locale files are fetched by the runtime from the client's site, so they need CORS.
+          - PathPattern: l/*
+            TargetOriginId: bucket
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # Managed-CachingOptimized
+            ResponseHeadersPolicyId: 60669652-455b-4ae9-85a4-c4c02393f86c # Managed-SimpleCORS
+      Tags:
+        - Key: project
+          Value: crumb
+
+Outputs:
+  BucketName:
+    Description: CRUMB_S3_BUCKET for the app
+    Value: !Ref BannerBucket
+    Export:
+      Name: !Sub '${AWS::StackName}-bucket'
+  BucketArn:
+    Value: !GetAtt BannerBucket.Arn
+    Export:
+      Name: !Sub '${AWS::StackName}-bucket-arn'
+  DistributionId:
+    Value: !Ref Distribution
+  DistributionDomain:
+    Description: Point CdnDomain's DNS record (CNAME or alias) here
+    Value: !GetAtt Distribution.DomainName
+  PublishUrl:
+    Description: CRUMB_PUBLISH_URL for the app
+    Value:
+      !If [HasCdnDomain, !Sub 'https://${CdnDomain}', !Sub 'https://${Distribution.DomainName}']
+    Export:
+      Name: !Sub '${AWS::StackName}-publish-url'

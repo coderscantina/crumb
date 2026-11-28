@@ -60,6 +60,25 @@ return [
             'report' => false,
         ],
 
+        // Published banners on hosted crumb: a private bucket behind
+        // CloudFront (docs/publishing.md, docs/hosted.md). Every object is
+        // written with its Content-Type and Cache-Control, so S3 serves the
+        // cache headers itself. The bucket owner enforces ownership and
+        // CloudFront reads through origin access control, so objects carry
+        // the private canned ACL, never public-read. Credentials come from
+        // the SDK's default chain: the ECS task role, or AWS_ACCESS_KEY_ID.
+        'crumb-s3' => [
+            'driver' => 's3',
+            'region' => env('CRUMB_S3_REGION', env('AWS_DEFAULT_REGION', 'eu-west-1')),
+            'bucket' => env('CRUMB_S3_BUCKET'),
+            // An S3-compatible store instead of AWS, such as R2 or MinIO.
+            'endpoint' => env('CRUMB_S3_ENDPOINT'),
+            'use_path_style_endpoint' => (bool) env('CRUMB_S3_PATH_STYLE', false),
+            'options' => ['ACL' => 'private'],
+            'throw' => true,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

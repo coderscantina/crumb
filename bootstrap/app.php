@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Middleware\EnsureAppAccess;
+use App\Http\Middleware\EnsureHosted;
 use App\Http\Middleware\RequirePasswordVerification;
 use App\Http\Middleware\RequireTotpVerification;
 use App\Http\Middleware\SecurityHeaders;
@@ -54,7 +55,8 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->trustHosts(at: fn () => [parse_url((string) config('app.url'), PHP_URL_HOST)], subdomains: false);
-        $middleware->trustProxies(at: env('TRUSTED_PROXIES'));
+        // TrustProxies reads its addresses from config/trustedproxy.php, so
+        // they survive config:cache.
 
         // Binds each session to the password hash it was created under, so
         // changing a password logs out every other browser holding a session.
@@ -64,6 +66,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'app.access' => EnsureAppAccess::class,
+            'hosted' => EnsureHosted::class,
             'password.confirmed' => RequirePasswordVerification::class,
             'totp' => RequireTotpVerification::class,
         ]);

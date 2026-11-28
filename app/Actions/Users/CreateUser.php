@@ -9,13 +9,15 @@ use App\Models\Role;
 use App\Models\Team;
 use App\Models\User;
 use App\Support\CurrentTeam;
+use App\Support\Hosted;
 use App\Support\InstallState;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Creates an account. The very first account gets a team of its own and
- * becomes its owner; every later account joins a team through an invite.
+ * becomes its owner (except on hosted crumb, where a signup makes every
+ * team); every later account joins a team through an invite.
  */
 class CreateUser
 {
@@ -43,7 +45,8 @@ class CreateUser
             $user->email_verified_at = $attributes['email_verified_at'] ?? null;
             $user->save();
 
-            if ($isFirst) {
+            // On hosted crumb every team comes from a signup (CompleteSignup).
+            if ($isFirst && ! Hosted::enabled()) {
                 $team = Team::query()->create(['name' => __('teams.first', ['name' => $user->name])]);
                 $this->join($user, $team, Role::byKey(Role::OWNER));
             }

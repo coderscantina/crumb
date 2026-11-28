@@ -2,7 +2,9 @@
 set -eu
 
 # Wrapper around supervisord. With every variable provided and KIT_AUTO_SETUP
-# unset this is a strict pass-through.
+# unset this is a strict pass-through. Given a command, it runs that instead of
+# supervisord: hosted crumb runs web, Horizon and the scheduler as separate ECS
+# tasks of this image (deploy/aws/app.yaml).
 
 # supervisord expands %(ENV_...)s at parse time and fails hard on a missing
 # variable, so these always have to be set. 127.0.0.1 is the safe default;
@@ -63,6 +65,10 @@ php /app/artisan config:validate
 # them never migrate the same database at the same time.
 if [ "${KIT_AUTO_SETUP:-true}" = "true" ]; then
     php /app/artisan kit:setup
+fi
+
+if [ "$#" -gt 0 ]; then
+    exec "$@"
 fi
 
 exec /usr/bin/supervisord -c "${KIT_SUPERVISORD_CONF:-/etc/supervisord.conf}" -n

@@ -51,6 +51,11 @@ final class FeatureGate
      */
     public static function registrationOpen(): bool
     {
+        // Hosted crumb is invite or waitlist only (decision 0013).
+        if (Hosted::enabled()) {
+            return false;
+        }
+
         $override = self::override('registration');
 
         if ($override !== null) {
@@ -84,11 +89,12 @@ final class FeatureGate
     }
 
     /**
-     * @return array{realtime: bool, registration: bool, ai: bool, sms: bool}
+     * @return array{realtime: bool, registration: bool, ai: bool, sms: bool, hosted: bool}
      */
     public static function features(): array
     {
         return [
+            'hosted' => Hosted::enabled(),
             'realtime' => self::realtimeEnabled(),
             'registration' => self::registrationOpen(),
             'ai' => self::aiEnabled(),

@@ -7,6 +7,7 @@ namespace App\Actions\Consent;
 use App\Enums\BeaconResult;
 use App\Enums\PublicationStatus;
 use App\Models\Category;
+use App\Support\Hosted;
 use App\Support\IpNetwork;
 use App\Support\UserAgent;
 use Illuminate\Support\Facades\DB;
@@ -56,6 +57,12 @@ final readonly class RecordConsent
 
         if (array_diff(array_keys($choices), $asked) !== []) {
             return BeaconResult::Invalid;
+        }
+
+        // Hosted fair use (decision 0013): a team at its retained-records
+        // limit records nothing more until the purge makes room.
+        if (Hosted::recordLimitReached($publication->team_id)) {
+            return BeaconResult::Limited;
         }
 
         $recent = DB::table('consent_records')
