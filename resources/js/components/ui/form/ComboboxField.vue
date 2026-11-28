@@ -249,7 +249,10 @@ const emptyTextComputed = computed(() => {
             :placeholder="t(String(placeholder || 'common.select'))"
             :disabled="disabled || readonly"
             :class="{ 'border-red-500': hasError }"
-            :display-value="(value: T) => getOptionByValue(value as T)?.label || String(value)"
+            :display-value="
+              (value: T) =>
+                value == null ? '' : getOptionByValue(value as T)?.label || String(value)
+            "
           />
         </ComboboxAnchor>
         <ComboboxList>
