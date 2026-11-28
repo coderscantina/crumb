@@ -189,6 +189,22 @@ describe('useReactiveQuery', () => {
     expect(calls).toEqual(['query'])
   })
 
+  it('refetches what is on screen after a mutation when realtime is off', async () => {
+    const { transport, calls } = createFakeTransport()
+    const reactive = createReactive<TestMap>({ transport, echo: null })
+
+    const { result } = mountWith(reactive, () => ({
+      list: reactive.useReactiveQuery('notes.list', { ownerId: 'u' }),
+      create: reactive.useReactiveMutation('notes.create'),
+    }))
+    await flushPromises()
+
+    await result.create.mutateAsync({ title: 'new' })
+    await flushPromises()
+
+    expect(calls.filter((call) => call === 'query')).toHaveLength(2)
+  })
+
   it('unsubscribes on unmount and puts a revoked subscription into a forbidden error state', async () => {
     const { echo, push, left } = createFakeEcho()
     const { transport, calls } = createFakeTransport()
