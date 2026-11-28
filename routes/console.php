@@ -12,9 +12,12 @@ Schedule::command('notifications:prune')->daily();
 Schedule::command('reactive:gc')->everyFifteenMinutes();
 // Audit entries past their retention and old webhook deliveries.
 Schedule::command('model:prune')->daily();
-// Consent records past their team's retention, and the monthly DB-IP file
-// once an operator has fetched the first one (docs/consent-records.md).
+// Consent records past their team's retention (docs/consent-records.md).
 Schedule::command('consent:purge')->dailyAt('03:00')->withoutOverlapping(60);
+// New records into the daily statistics the dashboard reads; each run counts
+// what arrived since the last one.
+Schedule::command('consent:rollup')->everyFiveMinutes()->withoutOverlapping(30);
+// The monthly DB-IP file, once an operator has fetched the first one.
 Schedule::command('geo:download')->monthlyOn(4, '04:00')
     ->when(fn (): bool => is_file((string) config('crumb.geo.database')));
 // The database cache keeps expired rows, among them the consent endpoint's
