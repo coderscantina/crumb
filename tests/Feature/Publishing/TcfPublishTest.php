@@ -132,6 +132,22 @@ final class TcfPublishTest extends TestCase
     }
 
     #[Test]
+    public function a_vendor_link_that_is_not_http_never_reaches_the_banner(): void
+    {
+        $list = TcfVendorList::query()->sole();
+        $document = $list->document;
+        $document['vendors']['8']['urls'] = [['langId' => 'en', 'privacy' => 'javascript:alert(1)']];
+        $document['vendors']['21']['urls'] = [['langId' => 'en', 'privacy' => 'https://www.thetradedesk.com/us/privacy', 'legIntClaim' => 'javascript:alert(1)']];
+        $list->update(['document' => $document]);
+
+        $this->publish();
+
+        $vendors = json_decode((string) $this->disk->get("l/{$this->project->key}.v1/en.json"), true)['tcf']['vendors'];
+        $this->assertSame([21, 755], array_column($vendors, 'id'));
+        $this->assertSame([null, 'https://www.thetradedesk.com/us/privacy'], [$vendors[0]['legIntClaimUrl'], $vendors[0]['privacyUrl']]);
+    }
+
+    #[Test]
     public function without_a_cmp_id_nothing_of_tcf_is_published(): void
     {
         config(['crumb.tcf.cmp_id' => null]);

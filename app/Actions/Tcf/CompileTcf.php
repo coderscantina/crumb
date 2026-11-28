@@ -113,7 +113,8 @@ final class CompileTcf
     /**
      * One `$defs/TcfVendor`, with the vendor's URLs in this locale's
      * language where it gives them. Null for a vendor without a privacy
-     * policy URL, which the GVL does not allow.
+     * policy URL, which the GVL does not allow, or with one that is not an
+     * http(s) URL: the banner links it, and the list comes from a remote host.
      *
      * @param  Vendor  $vendor
      * @return array<string, mixed>|null
@@ -130,7 +131,8 @@ final class CompileTcf
             }
         }
         $url ??= $urls[0] ?? null;
-        if (! isset($url['privacy'])) {
+        $privacy = self::web($url['privacy'] ?? null);
+        if ($privacy === null) {
             return null;
         }
 
@@ -152,12 +154,20 @@ final class CompileTcf
                 'purposes' => (object) ($retention['purposes'] ?? []),
                 'specialPurposes' => (object) ($retention['specialPurposes'] ?? []),
             ],
-            'privacyUrl' => $url['privacy'],
-            'legIntClaimUrl' => $url['legIntClaim'] ?? null,
+            'privacyUrl' => $privacy,
+            'legIntClaimUrl' => self::web($url['legIntClaim'] ?? null),
             'cookieMaxAgeSeconds' => ($vendor['usesCookies'] ?? false) ? ($vendor['cookieMaxAgeSeconds'] ?? null) : null,
             'cookieRefresh' => (bool) ($vendor['cookieRefresh'] ?? false),
             'usesNonCookieAccess' => (bool) ($vendor['usesNonCookieAccess'] ?? false),
         ];
+    }
+
+    /** The URL when it is an absolute http or https URL, else null. */
+    private static function web(mixed $url): ?string
+    {
+        return is_string($url)
+            && preg_match('#^https?://[^\s/?\#]+#i', $url) === 1
+            && filter_var($url, FILTER_VALIDATE_URL) !== false ? $url : null;
     }
 
     /**
