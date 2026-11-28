@@ -52,7 +52,6 @@ const close = async () => {
   >
     <Alert
       color="destructive"
-      variant="modern"
       icon="lucide:triangle-alert"
     >
       {{ t('account.security.deleteWarning') }}

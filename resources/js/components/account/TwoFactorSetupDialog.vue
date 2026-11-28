@@ -105,10 +105,7 @@ const confirm = async () => {
         v-if="step === 'intro'"
         class="grid gap-4"
       >
-        <Alert
-          color="info"
-          variant="modern"
-        >
+        <Alert color="info">
           {{ t('account.security.setup.what') }}
         </Alert>
         <ol class="grid list-decimal gap-1 pl-5 text-sm text-muted">

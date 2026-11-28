@@ -162,7 +162,13 @@ const scanText = (row: ProjectRow) =>
               column="optIn"
               align="end"
             >
-              {{ t('projects.list.columns.optIn') }}
+              <span class="@max-3xl:hidden">{{ t('projects.list.columns.optIn') }}</span>
+              <span
+                class="@3xl:hidden"
+                :title="t('projects.list.columns.optIn')"
+              >
+                {{ t('dashboard.projects.optIn') }}
+              </span>
             </TableSortableHead>
             <TableSortableHead
               v-model="sort"
@@ -208,7 +214,7 @@ const scanText = (row: ProjectRow) =>
                 @click.stop
                 @update:model-value="emit('toggle', row.id, $event === true)"
               />
-              <div class="grid min-w-0 sm:min-w-40">
+              <div class="grid min-w-0 @3xl:min-w-40">
                 <RouterLink
                   :to="projectRoute(row.id)"
                   class="truncate rounded-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -248,6 +254,20 @@ const scanText = (row: ProjectRow) =>
               />
               {{ t(`projects.list.state.${row.state}`) }}
             </span>
+            <!-- Every reason a project is under "Needs attention" shows in its row. -->
+            <RouterLink
+              v-if="row.uncheckedLocales > 0"
+              :to="projectRoute(row.id, 'texts')"
+              class="mt-0.5 flex items-center gap-1.5 rounded-sm text-sm text-muted hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring @3xl:whitespace-nowrap"
+              @click.stop
+            >
+              <Icon
+                name="lucide:languages"
+                size="16"
+                aria-hidden="true"
+              />
+              {{ t('projects.list.unchecked', { count: row.uncheckedLocales }) }}
+            </RouterLink>
           </TableCell>
           <TableCell :label="t('projects.list.columns.scan')">
             <span
@@ -264,7 +284,7 @@ const scanText = (row: ProjectRow) =>
               <RouterLink
                 v-if="row.scan !== 'none'"
                 :to="projectRoute(row.id, 'scans')"
-                class="flex items-center gap-1.5 rounded-sm whitespace-nowrap hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                class="flex items-center gap-1.5 rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring @3xl:whitespace-nowrap"
                 :class="row.scan === 'clean' ? 'text-muted' : 'text-foreground'"
                 @click.stop
               >
@@ -278,7 +298,7 @@ const scanText = (row: ProjectRow) =>
               </RouterLink>
               <span
                 v-if="row.missingDomains > 0"
-                class="flex items-center gap-1.5 whitespace-nowrap text-foreground"
+                class="flex items-center gap-1.5 text-foreground @3xl:whitespace-nowrap"
               >
                 <Icon
                   name="lucide:unplug"

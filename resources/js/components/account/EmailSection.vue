@@ -116,7 +116,6 @@ const resendVerification = async () => {
     <Alert
       v-if="pending"
       color="warning"
-      variant="modern"
       icon="lucide:hourglass"
     >
       <div class="flex flex-wrap items-center justify-between gap-2">

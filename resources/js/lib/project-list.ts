@@ -31,6 +31,8 @@ export interface ProjectRow {
   violations: number
   /** Domains the install check did not find the banner on. */
   missingDomains: number
+  /** Languages whose texts nobody has checked yet. */
+  uncheckedLocales: number
   /** Every reason the project needs someone, most urgent first. */
   issues: App.Data.AttentionIssueData[]
   /** Choices in the period, and null while the statistics have not arrived. */
@@ -81,6 +83,7 @@ export function buildProjectRows(
           : 'clean',
       violations: has('violations')?.count ?? 0,
       missingDomains: has('install')?.count ?? 0,
+      uncheckedLocales: has('texts')?.count ?? 0,
       issues,
       // A project without a row in the answer had no choices in the period.
       records: consent ? (stats?.records ?? 0) : null,

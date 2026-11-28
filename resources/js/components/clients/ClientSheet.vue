@@ -199,7 +199,7 @@ const openProjects = () => {
 <template>
   <Sheet v-model:open="open">
     <SheetContent
-      class="grid w-full content-start gap-0 overflow-y-auto p-0 sm:max-w-lg"
+      class="grid w-full content-start gap-0 overflow-y-auto p-0 outline-none sm:max-w-lg"
       @open-auto-focus="focusPanel"
     >
       <template v-if="shown">

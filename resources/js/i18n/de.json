@@ -295,12 +295,12 @@
       "title": "Zugriff eingeschränkt",
       "description": "Deine Rolle erlaubt es nicht, diese Seite zu öffnen."
     },
-    "back": "Zur ersten Seite, die du öffnen kannst"
+    "back": "Zurück zur App"
   },
   "notFound": {
     "title": "Seite nicht gefunden",
     "description": "Unter dieser Adresse liegt nichts.",
-    "home": "Zur ersten Seite, die du öffnen kannst",
+    "home": "Zurück zur App",
     "back": "Zurück"
   },
   "errorBoundary": {
@@ -1563,7 +1563,8 @@
         "stale": "Veraltet",
         "clean": "Nichts gefunden"
       },
-      "optInShort": "Opt-in"
+      "optInShort": "Opt-in",
+      "unchecked": "{count} Sprache ungeprüft | {count} Sprachen ungeprüft"
     }
   },
   "translations": {

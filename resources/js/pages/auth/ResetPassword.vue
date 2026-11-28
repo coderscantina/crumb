@@ -58,7 +58,6 @@ const submit = async () => {
     <template v-if="!token">
       <Alert
         color="warning"
-        variant="modern"
         icon="lucide:link-2-off"
       >
         {{ t('auth.reset.missingToken') }}

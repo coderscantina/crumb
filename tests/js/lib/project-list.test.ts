@@ -42,7 +42,7 @@ const rows = buildProjectRows(
       projectId: '1',
       projectName: 'Shop',
       clientName: 'Bakery',
-      issues: [issue('violations', 3), issue('install', 1)],
+      issues: [issue('violations', 3), issue('install', 1), issue('texts', 2)],
     },
     { projectId: '2', projectName: 'Blog', clientName: 'Cinema', issues: [issue('approval')] },
     { projectId: '3', projectName: 'Draft', clientName: 'Bakery', issues: [issue('draft')] },
@@ -77,12 +77,13 @@ describe('the projects list', () => {
       scan: 'violations',
       violations: 3,
       missingDomains: 1,
+      uncheckedLocales: 2,
       records: 200,
       optIn: 0.75,
     })
     expect(byId('2')).toMatchObject({ state: 'approval', scan: 'clean', records: 0, optIn: null })
     expect(byId('3')).toMatchObject({ state: 'draft', scan: 'none' })
-    expect(byId('4')).toMatchObject({ state: 'changed', scan: 'stale' })
+    expect(byId('4')).toMatchObject({ state: 'changed', scan: 'stale', uncheckedLocales: 0 })
   })
 
   it('leaves the figures open until the statistics arrive', () => {

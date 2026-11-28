@@ -92,7 +92,7 @@ const waiting = computed(() =>
             class="text-warning"
             aria-hidden="true"
           />
-          <span class="min-w-0 flex-1 text-base">
+          <span class="min-w-40 flex-1 text-base">
             <span class="font-medium text-primary">{{ project.projectName }}</span>
             <span
               v-if="project.since"

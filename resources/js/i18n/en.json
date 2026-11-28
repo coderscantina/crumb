@@ -295,12 +295,12 @@
       "title": "Access is restricted",
       "description": "Your role does not allow you to open this page."
     },
-    "back": "Go to the first page you can open"
+    "back": "Back to the app"
   },
   "notFound": {
     "title": "Page not found",
     "description": "Nothing lives at this address.",
-    "home": "Go to the first page you can open",
+    "home": "Back to the app",
     "back": "Go back"
   },
   "errorBoundary": {
@@ -1563,7 +1563,8 @@
         "stale": "Out of date",
         "clean": "Nothing found"
       },
-      "optInShort": "opt-in"
+      "optInShort": "opt-in",
+      "unchecked": "{count} language unchecked | {count} languages unchecked"
     }
   },
   "translations": {
