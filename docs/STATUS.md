@@ -5,9 +5,8 @@ Updated 2026-11-28. Read by agents at the start of a thread; rewrite it before h
 ## Branches
 
 - `main` holds the kickoff.
-- `integration` is the stacked branch for unmerged milestone work: milestones 01 to 08, each complete with evidence. Green on it: `bin/gate`, `bin/smoke-shared-host`, `bun run check` in `packages/fixtures`, `packages/runtime` and `packages/scanner`, and `bun tests/e2e/{publish,consent,locales,scan}.ts`. Waiting for Mike to merge it into `main`.
+- `integration` holds every milestone built so far: 01 to 08 complete with evidence, the repo side of 09 (infra code, deploy workflow, hosted signup, not deployed), and the local part of 10 (end-to-end run, targets, security pass, audits, install guides). Green on it: `bin/gate` (PHPUnit on SQLite), `bin/smoke-shared-host`, `bun run check` in `packages/fixtures`, `packages/runtime` and `packages/scanner`, `bun tests/e2e/{publish,consent,locales,scan,hosted,release}.ts`, `deploy/aws/check`. Waiting for Mike to merge it into `main`.
 - `m01-contracts-and-fixtures` is fully contained in `integration`. Drop it once `integration` is merged.
-- `integration` also holds the repo side of milestone 09 (infra code, deploy workflow, hosted signup), not deployed. `m10-local` (security pass, target measurements, install guides) is still running in its own worktree and merges into `integration` when it reports back.
 
 ## Uncommitted work
 
@@ -15,17 +14,19 @@ None.
 
 ## Running
 
-None. Child agents work in their own worktrees.
+None.
 
 ## Waiting on Mike
 
-- Merging `integration` into `main`.
-- Creating the GitHub repo `coderscantina/crumb` and pushing: milestone 09 deploys from GitHub Actions through an OIDC role.
-- A yes on the AWS changes milestone 09 needs on the coderscantina account: ECS service on `nb-clients01`, S3 and CloudFront for banner files, the scanner scheduled task, the OIDC deploy role (IAM). Nothing on AWS is touched until then.
-- Legal review of the DE and EN texts and the DPA (who, budget), and the person check of the 22 translations.
-- Product decisions in the [milestone index](milestones/README.md#open-decisions).
+- Merging `integration` into `main`. Recommended: merge.
+- Creating the GitHub repo `coderscantina/crumb`, pushing, and the repo variable `AWS_DEPLOY_ROLE_ARN`.
+- A yes on the AWS and IAM changes of milestone 09, in the order of the apply checklist in [evidence/m09-hosted-deploy.md](../evidence/m09-hosted-deploy.md). Nothing on AWS is touched until then.
+- The release steps of milestone 10: `bin/release`, npm publish of `@crumb-consent/runtime`, GitHub release notes, image push.
+- Legal review of the DE and EN texts, the TCF labels and the DPA (who, budget), and a person checking the 22 translations.
+- Product decisions in the [milestone index](milestones/README.md#open-decisions), including five privacy questions from 05 and four TCF semantics from 07.
 
 ## Next
 
-1. Merge `m10-local` into `integration` when it reports back.
-2. Milestone 09 on AWS once Mike says yes; then milestone 10's release steps (`bin/release`, npm publish, GitHub release), which also need Mike.
+1. After the merge and the GitHub repo: the first CI run, which also runs the MySQL and shared-host jobs for real.
+2. Milestone 09 on AWS once Mike says yes, then its acceptance criteria; then milestone 10's release steps.
+3. Follow-ups in the milestone index's known gaps, for example the per-network rate limit if Mike adopts it and the Reject guardrail on the server side.

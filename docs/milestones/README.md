@@ -15,7 +15,7 @@ Mark a milestone complete only after its acceptance criteria pass and an evidenc
 | 07 | [IAB TCF 2.3 module](07-tcf.md) | 01, 03, 04 | Compliance | Complete on branch, [evidence](../../evidence/m07-tcf.md) |
 | 08 | [24 locales and the translation pipeline](08-locales-and-ai.md) | 04 | Compliance | Complete on branch, [evidence](../../evidence/m08-locales-and-ai.md) |
 | 09 | [Hosted crumb on AWS](09-hosted-deploy.md) | 04, 05, 06 | Platform | Repo side done, not deployed: waits for Mike's yes on AWS, IAM and GitHub, [evidence](../../evidence/m09-hosted-deploy.md) |
-| 10 | [Integrated release gate](10-release-gate.md) | 02 to 09 | Platform | Not started |
+| 10 | [Integrated release gate](10-release-gate.md) | 02 to 09 | Platform | Local part done, release steps wait for Mike and for 09 on AWS, [evidence](../../evidence/m10-release-gate.md) |
 
 ## Waves
 
@@ -70,7 +70,10 @@ Waiting for Mike.
 - 06: milestone 09 must restrict the hosted worker's network: a team's domain could resolve to an internal address the worker's browser would load. Done on the repo side (security group plus `--public-only` in the worker), not verified on AWS.
 - 09: none of the acceptance criteria can pass before the AWS deploy. The templates pass cfn-lint, the deploy workflow passes actionlint, the edge code has unit tests, S3 publishing runs against an in-process S3 stand-in; no Docker image was built. The apply checklist is in the evidence report.
 - 09: the hosted scanner reaches only port 443 (security group rule limit), so `http://`-only sites can't be scanned on hosted. Hosted has no Reverb; the admin polls. A team at its record limit gets no warning before beacons stop being recorded. The DPA is a placeholder.
-- 09: `bun tests/e2e/publish.ts` failed once in five runs on `integration` after the 09 merge, right after a fresh build and migration; the error was not captured.
+- 09/10: the e2e scripts use fixed ports, so two worktrees running them at once collide. One failed publish run on `integration` came from the milestone 10 agent stopping `php -S` processes on port 8793 that it took for its own.
+- 10: Docker (no daemon) and Octane (no FrankenPHP, Swoole or RoadRunner for the installed PHP) did not run, so the Docker guide is unchecked. MariaDB, nginx, a real all-inkl host, Firefox, Safari and a screen reader were not tried.
+- 10: the equal Reject and Accept guardrail is enforced in the theme editor only; custom CSS sent straight to the server can still hide Reject. Five info-level security items are in the evidence report. `bun audit` leaves 15 advisories in dev tooling only.
+- 10: `spatie/laravel-typescript-transformer` puts 111 MB of stubs into the `--no-dev` vendor folder, about half a shared-host upload. `.env.example`'s `SMS_DRIVER=log` fails `kit:doctor` in production. The people page may still show an admin the remove button on an owner, which now answers 403.
 - 06: no UI for scanner tokens, so a shared host without a shell cannot run `scanner:install`. `scans.suggest` calls the model inside the mutation's transaction. The inbox notification links to the project list, not the project.
 - 07: IAB's CMP Validator was not run (a Chrome extension against a live, registered CMP). CMP ID 2 is a test ID and must not reach production. The Consent Mode v2 mapping from TCF purposes is from memory, not from a pinned source: check it against Google's documentation before a client uses TCF. No real ad tag read the TC string; the live GVL was never fetched.
 - 07: the TCF banner texts in `locales/tcf/` exist in DE and EN only and `locales:check` does not cover them; the other 22 locales fall back. The fixture's German purpose texts are the TCF 2.0 translation and lack purpose 11. The loader carries about 140 B of TCF hook code on non-TCF projects.
