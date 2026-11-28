@@ -21,5 +21,5 @@ None.
 
 ## Next
 
-1. Milestone 01: [contracts, fixtures and pinned sources](milestones/01-contracts-and-fixtures.md).
-2. Then 02 [kit foundation](milestones/02-kit-foundation.md) and 03 [runtime](milestones/03-runtime.md) in parallel.
+1. Wave 1, milestone 01: [contracts, fixtures and pinned sources](milestones/01-contracts-and-fixtures.md).
+2. Wave 2: 02 [kit foundation](milestones/02-kit-foundation.md) and 03 [runtime](milestones/03-runtime.md) in parallel.

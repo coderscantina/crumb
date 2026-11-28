@@ -17,7 +17,18 @@ Mark a milestone complete only after its acceptance criteria pass and an evidenc
 | 09 | [Hosted crumb on AWS](09-hosted-deploy.md) | 04, 05, 06 | Platform | Not started |
 | 10 | [Integrated release gate](10-release-gate.md) | 02 to 09 | Platform | Not started |
 
-01 comes first. Once it lands, 02 and 03 run in parallel. 04 starts when both are done. After 04, 05, 07 and 08 run in parallel, and 06 joins them. 09 needs 04, 05 and 06. 10 closes the release.
+## Waves
+
+Work runs in waves. A wave starts once every milestone of the previous wave is merged into `main`. Each milestone in a wave gets its own thread, worktree and integration branch `mNN-<slug>`.
+
+| Wave | Milestones | Starts when |
+| --- | --- | --- |
+| 1 | 01 | Now |
+| 2 | 02, 03 | 01 is merged |
+| 3 | 04 | 02 and 03 are merged |
+| 4 | 05, 06, 07, 08 | 04 is merged |
+| 5 | 09 | 05 and 06 are merged |
+| 6 | 10 | 02 to 09 are merged |
 
 ## Open decisions
 
