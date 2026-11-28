@@ -22,7 +22,7 @@ The source revision of a text is the first 12 hex digits of `sha256(<de text> + 
 | `locale` | The locale code, the file's name |
 | `reviewed` | Whether a lawyer reviewed this text. Copied into every published locale file, where the admin labels unreviewed texts |
 | `status` | A note for people, never published |
-| `banner` | Every key of `LocaleFile.banner`, the labels of the cookie information included (`cookieName` to `consentNone`). `description` contains `{privacyPolicy}` and may contain `{imprint}`, `placeholder` contains `{service}` once |
+| `banner` | Every key of `LocaleFile.banner`, the labels of the cookie information included (`cookieName` to `consentChange`). `description` contains `{privacyPolicy}` and may contain `{imprint}`, `placeholder` contains `{service}` once |
 | `categories` | Name and description of the four fixed categories |
 | `services` | A description per service catalogue key (`resources/catalog/services.json`) |
 | `review` | Translations only: per text path (`banner.title`, `categories.analytics.name`, `services.youtube.description`) its `state` and the source `revision` it was made from |

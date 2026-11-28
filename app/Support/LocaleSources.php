@@ -28,13 +28,14 @@ final class LocaleSources
 {
     /**
      * The banner texts every locale file carries, in LocaleFile order. The
-     * last nine label the cookie information a privacy policy page embeds.
+     * last eleven label the cookie information a privacy policy page embeds;
+     * consentChange also names the settings button.
      */
     public const array BANNER_KEYS = [
         'title', 'description', 'acceptAll', 'rejectAll', 'settings', 'save', 'close',
         'placeholder', 'placeholderLoad', 'privacyPolicy', 'imprint',
         'cookieName', 'cookieType', 'cookieRetention', 'cookieSession', 'cookiePersistent', 'cookieProvider',
-        'consentId', 'consentDate', 'consentNone',
+        'consentId', 'consentDate', 'consentNone', 'consentAllowed', 'consentChange',
     ];
 
     /** @var array<string, Source>|null */
