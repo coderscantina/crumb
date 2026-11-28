@@ -37,6 +37,7 @@
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="CRUMB_MODE" value="full"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="REACTIVE_REGISTRY" value="array"/>
         <env name="APP_FEATURE_REALTIME" value="false"/>
