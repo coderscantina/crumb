@@ -13,7 +13,8 @@ None.
 
 ## Running
 
-None.
+- Demo at https://consent.crumb.test (Mike's nginx, `40-crumb.conf`; MySQL `crumb_demo`; brew `php@8.5`), served from this worktree; `schedule:run` loop in `.demo/pids`.
+- UX wave on Fable, each in its own worktree from `integration`: `ux-shell` (nested team, client and project selector, project sections as routes, Settings area), `ux-scripts-embed` (managed scripts with templates, privacy policy cookie embed), `ux-dashboard` (stats rollups, dashboard, project stats). A second wave builds the scripts and embed screens into the new shell and polishes every screen.
 
 ## Waiting on Mike
 
