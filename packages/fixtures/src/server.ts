@@ -11,6 +11,15 @@ export interface FixtureServerOptions {
   /** 0 picks a free port. */
   port?: number;
   publish?: Publish;
+  /** Extra files served on crumb.localhost by path, such as the runtime's UI chunk. */
+  assets?: Record<string, string>;
+  /**
+   * Plays an edge function that read the CDN's country header: the pointer then answers with the project file
+   * itself, prefixed with `self.crumbRegion="<region>";`, instead of redirecting.
+   */
+  region?: string;
+  /** What the control plane's region lookup, GET /api/consent/region, answers. Without it the lookup is a 404. */
+  lookupRegion?: string;
 }
 
 export interface FixtureServer {
@@ -28,6 +37,8 @@ const stubSource = await Bun.file(new URL("./runtime-stub.js", import.meta.url))
 
 export const publishWithStub: Publish = (config) => `self.crumbConfig = ${JSON.stringify(config)};\n${stubSource}`;
 
+/** Versioned project files and runtime chunks never change, so a real install caches them forever. */
+const immutable = "public, max-age=31536000, immutable";
 const textTypes = /^(text\/|application\/(javascript|json))/;
 const isBeacon = validator("Beacon");
 
@@ -63,17 +74,32 @@ export async function startFixtureServer(options: FixtureServerOptions = {}): Pr
     }
     const pointer = url.pathname.match(/^\/p_([a-z0-9]+)\.js$/);
     const pointed = pointer && byProject.get(pointer[1] ?? "");
+    if (pointed && options.region) {
+      return new Response(`self.crumbRegion=${JSON.stringify(options.region)};\n${publish(pointed)}`, { headers: { "content-type": "application/javascript" } });
+    }
     if (pointed) return new Response(null, { status: 302, headers: { location: `/p_${pointed.project}.v${pointed.version}.js` } });
 
     const versioned = url.pathname.match(/^\/p_([a-z0-9]+)\.v(\d+)\.js$/);
     const config = versioned && byProject.get(versioned[1] ?? "");
     if (config && String(config.version) === versioned[2]) {
-      return new Response(publish(config), { headers: { "content-type": "application/javascript" } });
+      return new Response(publish(config), { headers: { "content-type": "application/javascript", "cache-control": immutable } });
+    }
+
+    const asset = options.assets?.[url.pathname];
+    if (asset !== undefined) return new Response(asset, { headers: { "content-type": "application/javascript", "cache-control": immutable } });
+
+    if (url.pathname === "/api/consent/region" && options.lookupRegion) {
+      return Response.json({ region: options.lookupRegion }, { headers: { "access-control-allow-origin": "*" } });
     }
 
     const locale = url.pathname.match(/^\/l\/([a-z0-9]+)\.v(\d+)\/([a-z]{2})\.json$/);
     const name = locale && [...configs].find(([, c]) => c.project === locale[1] && String(c.version) === locale[2])?.[0];
-    if (name && locale) return staticFile(new URL(`/${locale[3]}.json`, url), join(paths.fixtures, "locales", name));
+    if (name && locale) {
+      const response = await staticFile(new URL(`/${locale[3]}.json`, url), join(paths.fixtures, "locales", name));
+      // The runtime fetches locale files cross-origin, so a real install serves them with CORS too.
+      response.headers.set("access-control-allow-origin", "*");
+      return response;
+    }
 
     return new Response("not found", { status: 404 });
   }
