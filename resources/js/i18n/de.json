@@ -154,25 +154,133 @@
     }
   },
   "dashboard": {
-    "title": "Hallo, {name}.",
-    "subtitle": "Diese Seite darfst du ersetzen. Hier ist der Anfang.",
-    "empty": "Hier ist noch nichts. Starte mit `php artisan make:feature` dein erstes Feature.",
-    "connection": "Echtzeit-Verbindung: {state}",
-    "steps": {
-      "feature": {
-        "title": "Feature anlegen",
-        "body": "php artisan make:feature Post erzeugt den Ordner, eine List-Query und eine Seite mit echten Zeilen.",
-        "action": "Befehl kopieren",
-        "copied": "Kopiert"
-      },
-      "docs": {
-        "title": "Verträge lesen",
-        "body": "docs/architecture erklärt die reaktive Datenschicht, docs/app-shell diese Shell."
-      },
-      "palette": {
-        "title": "Überallhin springen",
-        "body": "Die Befehlspalette erreicht jede Seite, die du öffnen darfst, und das Erscheinungsbild."
+    "attention": {
+      "title": "Braucht Aufmerksamkeit",
+      "count": "{count} Projekt | {count} Projekte",
+      "none": "Gerade braucht dich kein Projekt.",
+      "types": {
+        "violations": "{count} Scan-Verstoß | {count} Scan-Verstöße",
+        "install": "Banner fehlt auf {count} Domain | Banner fehlt auf {count} Domains",
+        "scan-failed": "Letzter Scan fehlgeschlagen",
+        "approval": "Wartet seit {time} auf den Kunden",
+        "approvalOwn": "Wartet seit {time} auf deine Freigabe",
+        "unpublished": "Änderungen sind nicht live",
+        "draft": "Noch nicht veröffentlicht",
+        "scan-missing": "Noch nie gescannt",
+        "scan-stale": "Letzter Scan {time}",
+        "texts": "{count} Sprache hat ungeprüfte Texte | {count} Sprachen haben ungeprüfte Texte"
       }
+    },
+    "activity": {
+      "title": "Zuletzt",
+      "none": "Noch nichts veröffentlicht oder gescannt.",
+      "publish": "Version {version} ist live",
+      "publishBy": "Version {version} ist live, von {name}",
+      "scanClean": "Scan ohne Fund",
+      "scanViolations": "Scan mit {count} Verstoß | Scan mit {count} Verstößen",
+      "scanFailed": "Scan fehlgeschlagen"
+    },
+    "projects": {
+      "title": "Projekte",
+      "all": "Alle Projekte",
+      "label": "Projekte nach Entscheidungen in diesem Zeitraum",
+      "project": "Projekt",
+      "client": "Kunde",
+      "trend": "Verlauf",
+      "choices": "Entscheidungen",
+      "change": "Änderung",
+      "optIn": "Opt-in",
+      "reject": "Alles abgelehnt",
+      "none": "Kein Projekt hat Entscheidungen in diesem Zeitraum."
+    }
+  },
+  "stats": {
+    "period": {
+      "label": "Zeitraum",
+      "7": "7 Tage",
+      "30": "30 Tage",
+      "90": "90 Tage",
+      "365": "12 Monate"
+    },
+    "before": {
+      "7": "gegenüber den 7 Tagen davor",
+      "30": "gegenüber den 30 Tagen davor",
+      "90": "gegenüber den 90 Tagen davor",
+      "365": "gegenüber den 12 Monaten davor"
+    },
+    "points": "{value} Pkt.",
+    "share": "Anteil",
+    "other": "Andere",
+    "countedUntil": "Gezählt bis {time}. Neue Entscheidungen kommen alle fünf Minuten dazu.",
+    "notCounted": "Noch nichts gezählt. Entscheidungen kommen alle fünf Minuten dazu.",
+    "chart": {
+      "keyboard": "{label}. Die Pfeiltasten lesen die Werte vor.",
+      "period": "Zeitraum"
+    },
+    "heatmap": {
+      "less": "Weniger",
+      "more": "Mehr"
+    },
+    "tiles": {
+      "choices": "Entscheidungen",
+      "optIn": "Opt-in-Rate",
+      "reject": "Ablehnungsrate",
+      "gpc": "GPC-Signale",
+      "perDay": "{count} pro Tag",
+      "records": "Einwilligungsnachweise",
+      "lowest": "Am niedrigsten: {project}, {rate}",
+      "highest": "Am höchsten: {project}, {rate}",
+      "acceptedAll": "{count} haben alles angenommen",
+      "rejectedAll": "{count} haben alles abgelehnt",
+      "gpcCount": "{count} mit Signal",
+      "export": "Nachweise exportieren",
+      "design": "Banner-Gestaltung",
+      "policy": "Einwilligungsrichtlinie"
+    },
+    "choices": {
+      "title": "Entscheidungen im Verlauf",
+      "show": "Anzeigen",
+      "volume": "Entscheidungen",
+      "optIn": "Opt-in-Rate",
+      "accepted": "Alles angenommen",
+      "custom": "Nach Kategorie",
+      "rejected": "Alles abgelehnt",
+      "current": "Dieser Zeitraum",
+      "previous": "Zeitraum davor",
+      "volumeLabel": "Entscheidungen je Schritt, geteilt in alles angenommen, nach Kategorie gewählt und alles abgelehnt",
+      "optInLabel": "Opt-in-Rate je Schritt, dieser Zeitraum und der Zeitraum davor"
+    },
+    "categories": {
+      "title": "Zustimmung nach Kategorie",
+      "counts": "{accepted} angenommen · {rejected} abgelehnt",
+      "none": "Keine Antworten in diesem Zeitraum"
+    },
+    "breakdown": {
+      "title": "Woher die Entscheidungen kommen",
+      "show": "Aufteilen nach",
+      "regions": "Regionen",
+      "browsers": "Browser",
+      "modes": "Modi",
+      "region": "Region",
+      "browser": "Browser",
+      "mode": "Modus",
+      "choices": "Entscheidungen",
+      "optIn": "Opt-in",
+      "unknownRegion": "Unbekannt",
+      "eea": "EWR",
+      "opt-in": "Opt-in: erst gefragt",
+      "opt-out": "Opt-out: an bis zur Ablehnung",
+      "none": "Keine Entscheidungen in diesem Zeitraum"
+    },
+    "calendar": {
+      "title": "Entscheidungen pro Tag",
+      "meta": "12 Monate",
+      "label": "Entscheidungen pro Tag in den letzten 12 Monaten",
+      "value": "{amount} Entscheidung | {amount} Entscheidungen",
+      "summary": "{amount} in 12 Monaten, die meisten am {day}"
+    },
+    "export": {
+      "title": "Nachweise als Datei"
     }
   },
   "accessDenied": {
@@ -1370,15 +1478,6 @@
       "description": "Ältere Nachweise werden jede Nacht gelöscht. Drei Jahre, wenn du nichts anderes wählst.",
       "field": "Nachweise aufbewahren",
       "unit": "Monate"
-    },
-    "stats": {
-      "title": "Entscheidungen",
-      "days": "{days} Tage",
-      "total": "Entscheidungen seit {since}",
-      "totalLoading": "Entscheidungen",
-      "rate": "{rate} % angenommen",
-      "counts": "{accepted} angenommen · {rejected} abgelehnt",
-      "none": "Keine Entscheidungen in diesem Zeitraum"
     },
     "fields": {
       "recordedAt": "Erfasst",

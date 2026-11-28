@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Actions\Consent\RollUpConsentRecords;
 use App\Models\ConsentRecord;
 use App\Models\ConsentSetting;
 use App\Models\Team;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Deletes consent records past their team's retention (consent model,
@@ -17,7 +19,8 @@ use Illuminate\Console\Command;
  *
  * Records outlive their project and team (decision 0016), so the purge goes
  * by the team ids the records carry, and a deleted team's settings row keeps
- * its retention until its last record is gone.
+ * its retention until its last record is gone. The daily statistics follow
+ * the same retention.
  */
 class PurgeConsentRecordsCommand extends Command
 {
@@ -43,6 +46,10 @@ class PurgeConsentRecordsCommand extends Command
                     ->delete();
                 $total += $deleted;
             } while ($deleted === self::BATCH);
+
+            // The statistics hold nothing the records no longer do: the day
+            // the cutoff falls into goes too, since part of it is deleted.
+            DB::table(RollUpConsentRecords::TABLE)->where('team_id', $teamId)->where('day', '<=', $cutoff->toDateString())->delete();
         }
 
         $deletedTeams = ConsentSetting::query()->withoutTeamScope()

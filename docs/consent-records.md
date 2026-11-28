@@ -46,16 +46,35 @@ php artisan consent:export <team-id> --output=records.csv [--from=YYYY-MM-DD] [-
 
 The CSV has the admin export's columns, oldest first, with no row limit. Where the project is gone, its column holds the project id. Without `--output` the CSV goes to standard output.
 
+## Statistics
+
+The dashboard and a project's statistics never count records while a page loads. They read `consent_daily_stats`, which holds counts per project, UTC day and dimension: `total`, `mode`, `region`, `browser` and `category`. A row holds the records, how many accepted everything they were asked, how many rejected everything, and how many came with a GPC signal; in the `category` dimension the second and third count that one category. A choice that is neither is a choice per category. Counts only: nothing in the table is in a record's consent ID, network or TC string ([0019](decisions/0019-consent-statistics-rollup.md)).
+
+`php artisan consent:rollup` fills it. The scheduler runs it every five minutes; on a shared host that is the cron line's `schedule:run`. It keeps a cursor (`consent_rollup_cursor`): every record received before it is counted, none after it, and the cursor moves in the same transaction as the counts, so a record is added exactly once. The first run starts at the oldest record and works forward a day at a time, which is the backfill after an upgrade: about 20 s for a million records on MySQL. The command stays 60 seconds behind the clock (`--lag`), so a beacon that is still being written is not skipped.
+
+```sh
+php artisan consent:rollup             # count what arrived since the last run
+php artisan consent:rollup --rebuild   # empty the statistics and count every record again
+```
+
+- Only records of existing projects are counted. A deleted project's statistics go with it; its records stay.
+- `consent:purge` deletes a team's statistics up to and including the day its retention cutoff falls into.
+- Days are UTC days, like the exports.
+- Statistics are at most six minutes behind. The clock icon next to the period says how far they are counted, and open pages get the new numbers pushed after each run that added something.
+- A year of statistics on a million records reads in 85 ms for a whole team and 21 ms for one project on MySQL ([evidence](../evidence/ux/dashboard.md)).
+
 ## Admin
 
 - **Consent records** page: look up a consent ID (every record under it, oldest first), export a client's records, set the team's retention.
-- **Consent** tab on a project: accept and reject counts per category over 7, 30, 90 or 365 days, and the project's export.
+- **Dashboard**: choices over time split into accepted all, by category and rejected all, the opt-in rate against the period before, acceptance per category, regions, browsers and modes, the projects with the most choices, the projects that need someone and the latest publishes and scans. The agency sees every client; a client's person sees their own client's projects.
+- **Consent** tab on a project: the same statistics for that project over 7, 30, 90 or 365 days, a year of choices per day, and the project's export.
 - Exports are CSV or PDF, oldest first, optionally for a range of UTC days (`GET /api/consent-records/export?format=csv|pdf&projectId=…|clientId=…&from=YYYY-MM-DD&to=YYYY-MM-DD`). A CSV carries up to 25,000 records, a PDF up to 1,000 (dompdf needs about 0.1 MB per record, and a shared host often allows 128 MB); a longer export says so (`X-Export-Truncated`) and the admin shows a warning.
 - Abilities: `consent.view` for every role, `consent.manage` (retention) for owners and admins. A client's person sees and exports their own client's records only.
 - Consent records never reach the AI layer.
 
 ## Checks
 
-- `tests/Feature/Consent/`: the endpoint over HTTP, the schema agreement, the region lookup against a small database written by `tests/Support/TinyMmdb.php`, the download with faked responses, the purge under a controlled clock, lookup, stats, retention, exports and the cross-team and cross-client cases. All in `bin/gate`.
-- `bun tests/e2e/consent.ts [--screenshots]` after `bun run build`: a published project on the fixture shop in Chromium, the records the real runtime's beacons create, the lookup, the stats and both exports in the admin.
+- `tests/Feature/Consent/`: the endpoint over HTTP, the schema agreement, the region lookup against a small database written by `tests/Support/TinyMmdb.php`, the download with faked responses, the purge and the rollup under a controlled clock, lookup, statistics, retention, exports and the cross-team and cross-client cases. All in `bin/gate`.
+- `bun tests/e2e/dashboard.ts [--screenshots]` after `bun run build`: the dashboard and a project's statistics on the demo data, every figure compared with the database, for the agency and for a client's person.
+- `bun tests/e2e/consent.ts [--screenshots]` after `bun run build`: a published project on the fixture shop in Chromium, the records the real runtime's beacons create, the lookup, the statistics after a rollup and both exports in the admin.
 - `bun tests/load/consent.ts --endpoint <url>/api/consent --keys <key,…> --rate 50 --seconds 60` (or `--concurrency 16 --requests 5000`, or `--region`): a generated workload against a running install, with p50, p95 and p99.

@@ -194,6 +194,16 @@
   --ai-foreground: var(--color-purple-50);
   --ai-background: var(--color-purple-600);
 
+  /* Chart series in fixed order: assign them in sequence, never by rank.
+     Checked for colour-blind separation on the card rung in both modes
+     (docs/kit/design-tokens.md, charts). */
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-other: var(--color-gray-250);
+  --series-grid: var(--color-gray-100);
+
   /* Shell geometry. The top bar is a row of the frame above the canvas; the
      canvas is inset from the frame's right and bottom edges by `canvas-inset`. */
   --shell-header-height: 3.5rem;
@@ -328,6 +338,13 @@
   --ai: var(--color-purple-500);
   --ai-foreground: var(--color-purple-200);
   --ai-background: var(--color-purple-800);
+
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-other: var(--color-gray-600);
+  --series-grid: var(--color-gray-875);
 }
 
 /* The accent is a user preference, applied as `data-accent` on <html> by
@@ -472,6 +489,13 @@ html[data-accent='cyan'].dark {
   --color-ai: var(--ai);
   --color-ai-foreground: var(--ai-foreground);
   --color-ai-background: var(--ai-background);
+
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
+  --color-series-other: var(--series-other);
+  --color-series-grid: var(--series-grid);
 
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);

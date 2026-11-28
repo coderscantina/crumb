@@ -76,7 +76,7 @@ export const projectSections: ProjectSection[] = [
     icon: 'lucide:file-check-2',
     group: 'monitor',
     abilities: 'consent.view',
-    component: () => import('~/components/consent/ProjectConsent.vue'),
+    component: () => import('~/pages/projects/Stats.vue'),
   },
   {
     name: 'settings',

@@ -411,6 +411,9 @@ return new class extends Migration
             $table->index('consent_id');
             $table->index(['project_id', 'created_at']);
             $table->index(['team_id', 'created_at']);
+            // `consent:rollup` reads the records of a time window across
+            // every team.
+            $table->index('created_at');
         });
 
         // A team's consent settings. No row means the defaults: records are
@@ -422,6 +425,43 @@ return new class extends Migration
             $table->ulid('team_id')->unique();
             $table->unsignedSmallInteger('retention_months');
             $table->timestamps();
+        });
+
+        // What the dashboard and a project's statistics read: the records of
+        // a project and UTC day, counted once per dimension, so a year of
+        // statistics never touches `consent_records`. `dimension` is `total`,
+        // `mode`, `region`, `browser` or `category`, and `segment` the value
+        // counted (`opt-in`, `DE`, `Firefox`, `analytics`; empty for the
+        // total and for a record without a region). `accepted` and
+        // `rejected` count the records that accepted or rejected everything
+        // they were asked; in the `category` dimension they count that one
+        // category. Counts only, nothing a record does not hold.
+        // `consent:rollup` adds every record exactly once and `consent:purge`
+        // drops the days past retention. A cache of existing projects: the
+        // rows go with their project, the records stay (decision 0019).
+        Schema::create('consent_daily_stats', function (Blueprint $table) {
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->string('dimension', 8);
+            $table->date('day');
+            $table->string('segment', 32);
+            $table->unsignedInteger('records');
+            $table->unsignedInteger('accepted');
+            $table->unsignedInteger('rejected');
+            $table->unsignedInteger('gpc');
+
+            // Clustered on MySQL and MariaDB: one project's days of one
+            // dimension sit next to each other.
+            $table->primary(['project_id', 'dimension', 'day', 'segment']);
+            $table->index(['team_id', 'day']);
+        });
+
+        // How far `consent:rollup` has counted: every record received before
+        // `counted_until` is in `consent_daily_stats`, none after it. One
+        // row, moved in the transaction that adds the counts.
+        Schema::create('consent_rollup_cursor', function (Blueprint $table) {
+            $table->unsignedTinyInteger('id')->primary();
+            $table->timestamp('counted_until')->nullable();
         });
         // ---- end of milestone 05 -------------------------------------------
 
@@ -580,6 +620,8 @@ return new class extends Migration
         Schema::dropIfExists('scanner_installations');
         Schema::dropIfExists('tcf_settings');
         Schema::dropIfExists('tcf_vendor_lists');
+        Schema::dropIfExists('consent_rollup_cursor');
+        Schema::dropIfExists('consent_daily_stats');
         Schema::dropIfExists('consent_settings');
         Schema::dropIfExists('consent_records');
         Schema::dropIfExists('reactive_mutation_ids');

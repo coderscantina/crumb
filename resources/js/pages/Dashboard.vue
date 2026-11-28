@@ -1,102 +1,118 @@
 <script setup lang="ts">
-import { useClipboard } from '@vueuse/core'
-
 import PageActions from '~/components/app/PageActions.vue'
-import Icon from '~/components/Icon.vue'
-import { Button } from '~/components/ui/button'
-import { PulseDot } from '~/components/ui/pulse-dot'
+import ConsentBreakdownPanel from '~/components/consent/ConsentBreakdownPanel.vue'
+import ConsentCategoriesPanel from '~/components/consent/ConsentCategoriesPanel.vue'
+import ConsentChartPanel from '~/components/consent/ConsentChartPanel.vue'
+import ConsentTiles from '~/components/consent/ConsentTiles.vue'
+import StatsFreshness from '~/components/consent/StatsFreshness.vue'
+import StatsPeriodPicker from '~/components/consent/StatsPeriodPicker.vue'
+import ActivityPanel from '~/components/dashboard/ActivityPanel.vue'
+import AttentionPanel from '~/components/dashboard/AttentionPanel.vue'
+import ProjectConsentTable from '~/components/dashboard/ProjectConsentTable.vue'
 import { useAuth } from '~/composables/useAuth'
-import { useCommandPalette } from '~/composables/useCommandPalette'
+import { useConsentStats, useStatsFormat } from '~/composables/useConsentStats'
 import { usePageMeta } from '~/composables/usePageMeta'
-import { reactive } from '~/lib/reactive'
-import { IS_MAC } from '~/lib/shortcuts'
+import { hasAbilityRequirement } from '~/lib/access-control'
+import { optInRate, rejectRate } from '~/lib/consent-stats'
+import { projectRoute } from '~/lib/project-routes'
+import { useReactiveQuery } from '~/lib/reactive'
 import { useI18n } from '~/plugins/i18n'
 
+/**
+ * What the banners did and what needs someone: the team's projects for the
+ * agency, their own client's for a client's person. The period at the top
+ * right applies to every figure, and every figure links to where it is acted
+ * on: a project's statistics, its scans, its publish panel, the records.
+ */
 const { t } = useI18n()
 const auth = useAuth()
-const palette = useCommandPalette()
-const connection = reactive.connection.state
-const { copy, copied } = useClipboard({ copiedDuring: 1500 })
+const format = useStatsFormat()
 
 usePageMeta(() => ({ title: t('nav.dashboard') }))
 
-const connected = computed(() => connection.value === 'connected')
+/** A client's person sees their client; the agency sees every client. */
+const clientId = computed(() => auth.me.value?.client?.id)
+const seesConsent = computed(() => hasAbilityRequirement(auth.me.value, 'consent.view'))
 
-const FEATURE_COMMAND = 'php artisan make:feature Post'
+const { days, stats } = useConsentStats(() => ({
+  projectId: null,
+  clientId: clientId.value ?? null,
+}))
+
+// The same question the projects table asks, so both share one subscription.
+const projects = useReactiveQuery(
+  'projects.consent',
+  () => ({ clientId: clientId.value ?? null, days: days.value }),
+  { list: true }
+)
+
+/** The rate tiles name the project that stands out and link to its statistics. */
+const details = computed(() => {
+  const rated = (projects.data.value ?? []).filter((project) => project.records > 0)
+  const lowest = rated.toSorted((a, b) => (optInRate(a) ?? 0) - (optInRate(b) ?? 0))[0]
+  const records = { text: t('stats.tiles.records'), to: { name: 'consent' } }
+  if (!lowest || rated.length < 2) return { choices: records }
+
+  const to = projectRoute(lowest.projectId, 'consent')
+  return {
+    choices: records,
+    optIn: {
+      text: t('stats.tiles.lowest', {
+        project: lowest.projectName,
+        rate: format.wholePercent(optInRate(lowest) ?? 0),
+      }),
+      to,
+    },
+    reject: {
+      text: t('stats.tiles.highest', {
+        project: lowest.projectName,
+        rate: format.wholePercent(rejectRate(lowest) ?? 0),
+      }),
+      to,
+    },
+  }
+})
 </script>
 
 <template>
-  <div class="@container grid gap-6">
-    <PageActions>
-      <p class="flex items-center gap-2 text-sm text-muted">
-        <PulseDot
-          size="xs"
-          :variant="connected ? 'success' : 'default'"
-          :live="connected"
-        />
-        {{ t('dashboard.connection', { state: connection }) }}
-      </p>
+  <div class="grid gap-3">
+    <PageActions v-if="seesConsent">
+      <StatsFreshness :stats="stats" />
+      <StatsPeriodPicker />
     </PageActions>
 
-    <h2 class="max-w-3xl text-3xl font-semibold tracking-tight text-balance text-primary">
-      {{ t('dashboard.title', { name: auth.user.value?.name ?? '' }) }}
-      <span class="font-normal text-muted">{{ t('dashboard.subtitle') }}</span>
-    </h2>
-
-    <!-- The lead step is the banner; the two after it are cards under it. -->
-    <section
-      class="border-accent-fade flex min-h-15 flex-wrap items-center gap-x-3.5 gap-y-2 rounded-panel border border-transparent py-2.5 pr-2.5 pl-4.5"
-    >
-      <Icon
-        name="lucide:sparkles"
-        size="20"
-        class="shrink-0 text-accent"
-        aria-hidden="true"
+    <template v-if="seesConsent">
+      <ConsentTiles
+        :stats="stats"
+        :details="details"
       />
-      <h3 class="text-base font-semibold text-primary">
-        {{ t('dashboard.steps.feature.title') }}
-      </h3>
-      <p
-        class="min-w-0 flex-1 truncate text-base text-muted @max-2xl:basis-full @max-2xl:whitespace-normal"
-      >
-        {{ t('dashboard.steps.feature.body') }}
-      </p>
-      <Button
-        class="ml-auto"
-        @click="copy(FEATURE_COMMAND)"
-      >
-        <Icon :name="copied ? 'lucide:check' : 'lucide:copy'" />
-        {{ copied ? t('dashboard.steps.feature.copied') : t('dashboard.steps.feature.action') }}
-      </Button>
-    </section>
+      <div class="grid gap-3 lg:grid-cols-3">
+        <ConsentChartPanel
+          :stats="stats"
+          class="lg:col-span-2"
+        />
+        <AttentionPanel :client-id="clientId" />
+      </div>
+      <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <ConsentCategoriesPanel :stats="stats" />
+        <ConsentBreakdownPanel :stats="stats" />
+        <ActivityPanel
+          :client-id="clientId"
+          class="md:max-lg:col-span-2"
+        />
+      </div>
+      <ProjectConsentTable
+        :client-id="clientId"
+        class="mt-3"
+      />
+    </template>
 
-    <div class="grid gap-3 @2xl:grid-cols-2">
-      <section
-        class="grid content-start gap-1 rounded-panel border border-panel-border bg-panel p-4.5"
-      >
-        <h3 class="text-base font-semibold text-primary">
-          {{ t('dashboard.steps.docs.title') }}
-        </h3>
-        <p class="text-sm text-muted">{{ t('dashboard.steps.docs.body') }}</p>
-      </section>
-
-      <section
-        class="grid content-start gap-1 rounded-panel border border-panel-border bg-panel p-4.5"
-      >
-        <h3 class="text-base font-semibold text-primary">
-          {{ t('dashboard.steps.palette.title') }}
-        </h3>
-        <p class="text-sm text-muted">{{ t('dashboard.steps.palette.body') }}</p>
-        <div class="mt-3 flex gap-1.5">
-          <Button
-            size="sm"
-            @click="palette.open()"
-          >
-            {{ t('commandPalette.open') }}
-            <kbd class="font-sans text-xs text-muted">{{ IS_MAC ? '⌘' : 'Ctrl ' }}K</kbd>
-          </Button>
-        </div>
-      </section>
+    <div
+      v-else
+      class="grid gap-3 lg:grid-cols-2"
+    >
+      <AttentionPanel :client-id="clientId" />
+      <ActivityPanel :client-id="clientId" />
     </div>
   </div>
 </template>

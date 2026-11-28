@@ -11,8 +11,8 @@
  * choose in Chromium; each choice must become a record with the network
  * instead of the address, the browser family, and no cookie from the
  * endpoint. The admin then finds the first visitor's consent ID, shows the
- * project's stats, and downloads the client's records as CSV and PDF, which
- * must match the stored rows. With --screenshots, the new admin pages are
+ * project's statistics once the rollup has counted them, and downloads the
+ * client's records as CSV and PDF, which must match the stored rows. With --screenshots, the new admin pages are
  * shot at 360 and 1280 px in light and dark into evidence/m05/.
  */
 import { Database } from 'bun:sqlite'
@@ -195,11 +195,14 @@ try {
     'the lookup finds the record of the consent ID'
   )
 
+  // Statistics are counted by the scheduler; here the script plays cron.
+  await run(['php', 'artisan', 'consent:rollup', '--lag=0'])
   await admin.goto(`${projectUrl}/consent`)
-  await admin.getByText('50% accepted').first().waitFor()
+  await admin.getByText('1 accepted · 1 rejected').first().waitFor()
+  const figures = `${(await admin.locator('main').innerText()).replace(/\s+/g, ' ')} `
   check(
-    ((await admin.locator('main').textContent()) ?? '').includes('choices since'),
-    'the project shows 50% accepted per category for one accept and one reject'
+    /Choices 2 /.test(figures) && /Opt-in rate 50% /.test(figures),
+    'the project shows 2 choices and half of them opted in for one accept and one reject'
   )
 
   // Acceptance 3: the client's exports open and match the stored records.
@@ -338,7 +341,7 @@ async function screenshots(browser: Browser, projectUrl: string, consentId: stri
         })
         if (role === 'owner') {
           await page.goto(`${projectUrl}/consent`)
-          await page.getByText('50% accepted').first().waitFor()
+          await page.getByText('1 accepted · 1 rejected').first().waitFor()
           await page.waitForTimeout(400)
           await page.screenshot({
             path: join(out, `project-consent-${width}-${scheme}.png`),
