@@ -2,6 +2,7 @@
 import { ValidationError } from '@kit/reactive-vue'
 
 import Icon from '~/components/Icon.vue'
+import SectionError from '~/components/projects/SectionError.vue'
 import ServiceDialog from '~/components/projects/ServiceDialog.vue'
 import ExplainScan from '~/components/scans/ExplainScan.vue'
 import FindingRow from '~/components/scans/FindingRow.vue'
@@ -73,6 +74,10 @@ const covered = computed(() =>
   findings.value.filter((finding) => !finding.violation && finding.serviceKey !== null)
 )
 const errors = computed(() => data.data.value?.scan.errors ?? [])
+/** The scan counted violations but kept no finding rows to show for them. */
+const detailsMissing = computed(
+  () => findings.value.length === 0 && (data.data.value?.scan.violations ?? 0) > 0
+)
 
 const unexplained = (list: App.Data.FindingData[]) =>
   list.some((finding) => finding.serviceKey === null && finding.source === null)
@@ -131,8 +136,14 @@ const add = (finding: App.Data.FindingData) => {
 </script>
 
 <template>
+  <SectionError
+    v-if="data.isError.value && !data.data.value"
+    :title="t('scans.findingsError')"
+    @retry="data.refetch()"
+  />
+
   <div
-    v-if="!data.data.value"
+    v-else-if="!data.data.value"
     class="grid gap-3"
   >
     <Skeleton class="h-24 rounded-panel" />
@@ -183,6 +194,16 @@ const add = (finding: App.Data.FindingData) => {
           @add-known="addKnown"
         />
       </ul>
+    </section>
+    <section
+      v-else-if="detailsMissing"
+      class="grid gap-1 rounded-panel border border-warning/30 bg-warning/8 px-4 py-3"
+      data-findings-missing
+    >
+      <h3 class="text-base font-semibold text-primary">
+        {{ t('scans.violations.title', { count: data.data.value.scan.violations }) }}
+      </h3>
+      <p class="text-sm text-primary/72">{{ t('scans.violations.missing') }}</p>
     </section>
     <p
       v-else

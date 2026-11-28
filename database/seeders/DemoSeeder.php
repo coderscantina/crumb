@@ -6,7 +6,10 @@ namespace Database\Seeders;
 
 use App\Actions\Consent\RollUpConsentRecords;
 use App\Actions\Publishing\Publish;
+use App\Actions\Scanning\FindingMatcher;
+use App\Actions\Scanning\OpenCookieDatabase;
 use App\Enums\ClientRights;
+use App\Enums\FindingType;
 use App\Enums\ScanDriver;
 use App\Enums\ScanStatus;
 use App\Models\Client;
@@ -16,6 +19,7 @@ use App\Models\Project;
 use App\Models\Publication;
 use App\Models\Role;
 use App\Models\Scan;
+use App\Models\ScanFinding;
 use App\Models\Team;
 use App\Models\User;
 use App\Support\CurrentTeam;
@@ -79,6 +83,19 @@ class DemoSeeder extends Seeder
     ];
 
     private const array CATEGORIES = ['analytics', 'functional', 'marketing'];
+
+    /** What a scan finds on a site that waits for consent: everything after Accept all. */
+    private const array CLEAN = [
+        [FindingType::Cookie, '_ga', '.{domain}', false, true],
+        [FindingType::Cookie, '_gid', '.{domain}', false, true],
+        [FindingType::Request, 'www.googletagmanager.com', null, false, true],
+    ];
+
+    /** A Meta pixel pasted into the site without data-crumb: it runs before anyone chooses. */
+    private const array LEAKS = [
+        [FindingType::Cookie, '_fbp', '.{domain}', true, true],
+        [FindingType::Request, 'connect.facebook.net', null, true, true],
+    ];
 
     public function run(Publish $publish, RollUpConsentRecords $rollup, CurrentTeam $current): void
     {
@@ -178,14 +195,17 @@ class DemoSeeder extends Seeder
         $this->installCheck($project, $state === 'install' ? InstallCheck::MISSING : InstallCheck::FOUND);
 
         if ($state === 'healthy') {
-            $this->scan($project, now()->subHours(20), 0);
+            $this->scan($project, now()->subDays(7)->subHours(20), self::CLEAN);
+            $this->scan($project, now()->subHours(20), self::CLEAN);
         } elseif ($state === 'approval') {
-            $this->scan($project, now()->subDays(3), 0);
+            $this->scan($project, now()->subDays(3), self::CLEAN);
             $this->backdate($publish->request($project, $owner), now()->subHours(26));
         } elseif ($state === 'violations') {
-            $this->scan($project, now()->subDays(2), 2);
+            // Clean a week ago, then a marketing tag that runs before consent.
+            $this->scan($project, now()->subDays(9), self::CLEAN);
+            $this->scan($project, now()->subDays(2), [...self::CLEAN, ...self::LEAKS]);
         } elseif ($state === 'changed') {
-            $this->scan($project, now()->subDays(31), 0);
+            $this->scan($project, now()->subDays(31), self::CLEAN);
             $project->update(['imprint_url' => "https://{$domain}/kontakt"]);
         }
     }
@@ -207,18 +227,48 @@ class DemoSeeder extends Seeder
         ]);
     }
 
-    private function scan(Project $project, Carbon $at, int $violations): void
+    /**
+     * A finished scan with its finding rows. The violation count is what the
+     * matcher makes of those rows, as when a real result is stored, so the
+     * history and the findings always agree.
+     *
+     * @param  array<int, array{FindingType, string, string|null, bool, bool}>  $findings  type, name, scope, before consent, after consent
+     */
+    private function scan(Project $project, Carbon $at, array $findings): void
     {
+        $domain = $project->domains[0];
+        $pages = ["https://{$domain}/", "https://{$domain}/kontakt", "https://{$domain}/datenschutz"];
         $scan = Scan::query()->create([
             'project_id' => $project->id,
             'driver' => ScanDriver::configured(),
             'trigger' => Scan::SCHEDULE,
             'status' => ScanStatus::Done,
-            'pages' => ["https://{$project->domains[0]}/"],
+            'pages' => $pages,
             'claimed_at' => $at,
             'finished_at' => $at,
-            'violations' => $violations,
         ]);
+        $matcher = FindingMatcher::for($project);
+        $ocd = app(OpenCookieDatabase::class);
+        $violations = 0;
+
+        foreach ($findings as [$type, $name, $scope, $before, $after]) {
+            $finding = new ScanFinding([
+                'scan_id' => $scan->id,
+                'type' => $type,
+                'name' => $name,
+                'scope' => $scope === null ? null : str_replace('{domain}', $domain, $scope),
+                'before_consent' => $before,
+                'after_consent' => $after,
+                'pages' => $pages,
+                'details' => $type === FindingType::Cookie ? ['path' => '/', 'lifetime' => 34_560_000, 'httpOnly' => false, 'secure' => true, 'sameSite' => 'Lax'] : [],
+                'ocd' => $type === FindingType::Request ? null : $ocd->lookup($name),
+            ]);
+            $finding->team_id = $project->team_id;
+            $finding->save();
+            $violations += $matcher->isViolation($finding) ? 1 : 0;
+        }
+
+        $scan->violations = $violations;
         $scan->created_at = $at;
         $scan->save();
     }

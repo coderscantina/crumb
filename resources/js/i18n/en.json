@@ -2001,7 +2001,8 @@
     "violations": {
       "title": "{count} thing set before consent | {count} things set before consent",
       "description": "Before a visitor chooses, only necessary services may set cookies, use storage or load from other companies. Add what the site needs as a necessary service and let the rest wait for consent.",
-      "none": "Nothing set before consent"
+      "none": "Nothing set before consent",
+      "missing": "The details of these findings were not kept, so they cannot be listed. The next scan lists them again."
     },
     "uncovered": {
       "title": "Not in any service ({count})",
@@ -2051,7 +2052,8 @@
     },
     "edit": "Edit",
     "loadError": "The scans could not be loaded",
-    "schedule": "Schedule"
+    "schedule": "Schedule",
+    "findingsError": "The findings of this scan could not be loaded"
   },
   "hosted": {
     "fields": {

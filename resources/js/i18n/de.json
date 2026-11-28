@@ -2001,7 +2001,8 @@
     "violations": {
       "title": "{count} Eintrag vor der Einwilligung gesetzt | {count} Einträge vor der Einwilligung gesetzt",
       "description": "Bevor Besucher wählen, dürfen nur notwendige Dienste Cookies setzen, Speicher nutzen oder von fremden Hosts laden. Tragen Sie ein, was die Website braucht, als notwendigen Dienst ein und lassen Sie den Rest auf die Einwilligung warten.",
-      "none": "Nichts vor der Einwilligung gesetzt"
+      "none": "Nichts vor der Einwilligung gesetzt",
+      "missing": "Die Details zu diesen Funden wurden nicht gespeichert und lassen sich nicht auflisten. Der nächste Scan listet sie wieder auf."
     },
     "uncovered": {
       "title": "In keinem Dienst ({count})",
@@ -2051,7 +2052,8 @@
     },
     "edit": "Bearbeiten",
     "loadError": "Die Scans konnten nicht geladen werden",
-    "schedule": "Zeitplan"
+    "schedule": "Zeitplan",
+    "findingsError": "Die Funde dieses Scans konnten nicht geladen werden"
   },
   "hosted": {
     "fields": {
