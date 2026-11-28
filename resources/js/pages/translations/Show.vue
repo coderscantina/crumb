@@ -150,18 +150,29 @@ const badge = (entry: App.Data.TranslationEntryData) =>
 </script>
 
 <template>
-  <form
-    class="grid gap-6"
-    @submit.prevent="save"
-  >
-    <PageActions v-if="editable && runtimeConfig.features.ai && stale > 0">
+  <div class="grid gap-6">
+    <PageActions v-if="editable">
       <Button
-        type="button"
+        v-if="runtimeConfig.features.ai && stale > 0"
         :loading="drafting"
         @click="draft"
       >
         <Icon name="lucide:sparkles" />
         {{ t('translations.draft') }}
+      </Button>
+      <Button
+        variant="primary"
+        :loading="saving"
+        :disabled="marked.size === 0"
+        @click="save"
+      >
+        {{ t('translations.save') }}
+        <Badge
+          v-if="marked.size > 0"
+          size="sm"
+        >
+          {{ marked.size }}
+        </Badge>
       </Button>
     </PageActions>
 
@@ -279,7 +290,7 @@ const badge = (entry: App.Data.TranslationEntryData) =>
             :id="`text-${entry.path}`"
             :lang="locale"
             :model-value="values[entry.path] ?? ''"
-            :rows="entry.path === 'banner.description' ? 7 : 3"
+            :rows="entry.path === 'banner.description' ? 9 : 3"
             :readonly="!editable"
             @update:model-value="(value) => update(entry.path, value)"
           />
@@ -294,25 +305,5 @@ const badge = (entry: App.Data.TranslationEntryData) =>
         </div>
       </article>
     </section>
-
-    <div
-      v-if="editable"
-      class="sticky bottom-4 flex justify-end"
-    >
-      <Button
-        variant="primary"
-        type="submit"
-        :loading="saving"
-        :disabled="marked.size === 0"
-      >
-        {{ t('translations.save') }}
-        <Badge
-          v-if="marked.size > 0"
-          size="sm"
-        >
-          {{ marked.size }}
-        </Badge>
-      </Button>
-    </div>
-  </form>
+  </div>
 </template>

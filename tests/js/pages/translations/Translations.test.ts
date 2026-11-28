@@ -76,16 +76,23 @@ describe('Translations', () => {
       ],
     }
     const check = vi.spyOn(api.translations, 'check').mockResolvedValue(data)
+    const target = document.createElement('div')
+    target.id = 'app-page-actions'
+    document.body.append(target)
     const { wrapper } = mountWithQuery(Show, { seed: [[['translations', 'fr'], data]] })
     await flushPromises()
 
     expect(wrapper.text()).not.toContain('Paramètres')
     expect(wrapper.text()).toContain('Stale')
     await wrapper.get('input[id="text-banner.rejectAll"]').setValue('Refuser tout')
-    await wrapper.get('form').trigger('submit')
+    const save = [...target.querySelectorAll('button')].find((button) =>
+      button.textContent?.includes('Save checked texts')
+    )
+    save?.click()
     await flushPromises()
 
     expect(check).toHaveBeenCalledWith('fr', { 'banner.rejectAll': 'Refuser tout' })
     wrapper.unmount()
+    target.remove()
   })
 })
