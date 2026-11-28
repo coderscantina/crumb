@@ -157,6 +157,38 @@ try {
   check((await post(body)) === 409, 'and a replay of it is refused with 409')
 
   if (shots) await screenshots(setup.projects['blog.localhost'] ?? '', installation.url)
+
+  // A finding becomes a service in a click: the dialog comes prefilled, and
+  // the finding names the new service as soon as it exists.
+  const agency = await signedIn('owner', 'light', 1280)
+  const admin = await agency.newPage()
+  await admin.goto(`${app}/projects/${setup.projects['blog.localhost']}?tab=scans`)
+  await admin.getByRole('button', { name: 'Add as service' }).first().click()
+  const dialog = admin.getByRole('dialog')
+  const prefilled = (await dialog.getByLabel('Key').inputValue()).startsWith('s-')
+  const values = await dialog
+    .locator('input')
+    .evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value))
+  // The cookie row, and the name too when no source names a vendor.
+  const cookie = values.filter((value) => value === 'chat_uid').length
+  // Without an AI suggestion nothing says who runs it, so a person fills that in.
+  if ((await dialog.getByLabel('Vendor').inputValue()) === '') {
+    await dialog.getByLabel('Vendor').fill('Fixture Chat')
+    await dialog.getByLabel('Description').fill('The chat widget.')
+  }
+  await dialog.getByLabel('Privacy policy').fill('https://chat.example/privacy')
+  await dialog.getByRole('button', { name: 'Add service' }).click()
+  await dialog.waitFor({ state: 'detached' })
+  await admin
+    .getByText('runs before consent')
+    .first()
+    .waitFor({ timeout: 10_000 })
+    .catch(() => null)
+  check(
+    prefilled && cookie >= 1 && (await admin.getByText('runs before consent').count()) === 1,
+    'Add as service opens a prefilled dialog, and the finding then names its new service'
+  )
+  await agency.close()
 } finally {
   if (server?.pid) process.kill(-server.pid)
   await cloudflare.stop()
