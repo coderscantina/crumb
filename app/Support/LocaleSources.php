@@ -10,14 +10,17 @@ use RuntimeException;
 /**
  * The shipped banner texts in locales/<locale>.json (locales/README.md). A
  * locale is offered to projects once its file exists. Read once per process;
- * the files only change with a deploy.
+ * the files only change with a deploy, or when the translation editor
+ * writes one on a maintainer's install (put()).
  *
  * @phpstan-type Source array{
  *     locale: string,
  *     reviewed: bool,
+ *     status?: string,
  *     banner: array<string, string>,
  *     categories: array<string, array{name: string, description: string}>,
  *     services: array<string, array{description: string}>,
+ *     review?: array<string, array{state: string, revision: string}>,
  * }
  */
 #[Singleton]
@@ -51,6 +54,22 @@ final class LocaleSources
     public function get(string $locale): array
     {
         return $this->all()[$locale] ?? throw new RuntimeException("No locale source for {$locale}.");
+    }
+
+    /**
+     * Rewrites a locale's file, formatted as the repository keeps it.
+     *
+     * @param  Source  $source
+     */
+    public function put(string $locale, array $source): void
+    {
+        $json = json_encode($source, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        // json_encode indents by four spaces, oxfmt by two.
+        $json = (string) preg_replace_callback('/^( {4})+/m', fn (array $indent): string => str_repeat('  ', intdiv(strlen($indent[0]), 4)), $json);
+
+        file_put_contents(rtrim((string) config('crumb.locales_path'), '/')."/{$locale}.json", $json."\n", LOCK_EX);
+
+        $this->sources = null;
     }
 
     /**

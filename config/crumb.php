@@ -36,4 +36,9 @@ return [
     // The shipped locale sources, one <locale>.json per locale.
     'locales_path' => base_path('locales'),
 
+    // Whether the translation editor may write to locales_path. A
+    // maintainer checks drafts on a local install and commits the files;
+    // a deployed instance never rewrites its shipped texts.
+    'locales_editable' => (bool) env('CRUMB_LOCALES_EDITABLE', env('APP_ENV') === 'local'),
+
 ];

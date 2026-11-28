@@ -137,6 +137,7 @@ reactive_suite() {
 php_lane() {
   step 'pint' pint
   step 'phpstan' vendor/bin/phpstan analyse --no-progress
+  step 'locales' php artisan locales:check
   step 'phpunit' php artisan test
   if [ -n "${REACTIVE_TEST_DB:-}" ]; then
     step 'phpunit reactive' reactive_suite

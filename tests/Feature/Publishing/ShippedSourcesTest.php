@@ -10,6 +10,7 @@ use App\Enums\ClientRights;
 use App\Models\Service;
 use App\Support\LocaleSources;
 use App\Support\ServiceCatalog;
+use App\Support\Translations;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -38,7 +39,7 @@ final class ShippedSourcesTest extends TestCase
             array_keys($source['services']),
         ];
 
-        $this->assertSame(['de', 'en'], array_keys($sources));
+        $this->assertSame(Translations::LOCALES, array_keys($sources));
         $this->assertSame(LocaleSources::BANNER_KEYS, array_keys($sources['en']['banner']));
 
         foreach ($sources as $locale => $source) {
