@@ -1,0 +1,12 @@
+crumb
+Copyright (c) Coder's Cantina and contributors. Licensed under the MIT licence, see LICENSE.
+
+This product includes third-party data and code under their own licences.
+
+Open Cookie Database
+https://github.com/jkwakman/Open-Cookie-Database
+Maintained by jkwakman and contributors.
+Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
+crumb ships the cookie catalogue (cookie names, vendors, categories, retention) as data for
+matching scan findings, taken from revision 7786335566460016f07a50705a92fc781c976f6f.
+Changes: converted to crumb's matching format; no entries edited.
