@@ -116,7 +116,7 @@ export interface Config {
    */
   scripts?: ManagedScript[];
   /**
-   * The registrable domain whose subdomains share one consent, such as example.com: the runtime writes its crumb cookie with Domain=<cookieDomain> and does not use its localStorage mirror. Optional, added in schema 1 (0021): without it the cookie belongs to the page's host alone.
+   * The registrable domain whose subdomains share one consent, such as example.com: the runtime writes its crumb cookie with Domain=<cookieDomain> and does not use its localStorage mirror. Where a browser refuses that cookie, on a page outside the domain or for a public suffix, the page's host keeps its own. Optional, added in schema 1 (0021): without it the cookie belongs to the page's host alone.
    */
   cookieDomain?: string;
 }

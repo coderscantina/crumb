@@ -20,12 +20,10 @@ function start(config: Config): void {
   const optional = config.categories.filter((category) => category.key !== "necessary");
   const gpc = (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
   const now = (): number => Math.floor(Date.now() / 1000);
-  // Shared consent (0021) only where the page is on the shared domain: elsewhere the browser would drop the cookie.
-  const domain = config.cookieDomain && `.${location.hostname}`.endsWith(`.${config.cookieDomain}`) ? config.cookieDomain : undefined;
 
   let region = readRegion(globals.crumbRegion);
   let mode = modeFor(config.policy, region);
-  let stored = read(domain);
+  let stored = read(config.cookieDomain);
   let asking = asks(stored, config, now());
   let accepted = (!asking && stored?.accepted) || [];
 
@@ -94,7 +92,7 @@ function start(config: Config): void {
     accepted = optional.filter(({ key }) => categories.includes(key)).map(({ key }) => key);
     stored = { id: stored?.id ?? uuid(), scope: config.scopeVersion, version: config.version, at: now(), accepted };
     asking = false;
-    write(stored, domain);
+    write(stored, config.cookieDomain);
     ui?.close();
     const beacon = { project: config.project, version: config.version, consentId: stored.id, choices: choices(), mode, region, gpc };
     const send = (tcString: string | null): unknown => navigator.sendBeacon(config.endpoint, JSON.stringify({ ...beacon, tcString }));

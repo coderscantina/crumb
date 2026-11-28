@@ -37,11 +37,20 @@ export function read(domain?: string): Stored | null {
   return values.map(parse).reduce<Stored | null>((newest, stored) => (stored && stored.at >= (newest?.at ?? 0) ? stored : newest), null);
 }
 
-/** Writes the cookie, for every subdomain of `domain` when given, and otherwise its localStorage mirror too. */
+/**
+ * Writes the cookie for every subdomain of `domain` when given. A browser drops that cookie on a page outside the
+ * domain or for a public suffix; then, as without a domain, the page's host keeps its own cookie and its localStorage
+ * mirror.
+ */
 export function write(stored: Stored, domain?: string): void {
   const value = serialize(stored);
-  document.cookie = `${NAME}=${value}; path=/; max-age=${MAX_AGE}; samesite=lax${domain ? `; domain=${domain}` : ""}${location.protocol === "https:" ? "; secure" : ""}`;
-  if (!domain) attempt(() => localStorage.setItem(NAME, value));
+  const set = (scope: string): unknown =>
+    (document.cookie = `${NAME}=${value}; path=/; max-age=${MAX_AGE}; samesite=lax${scope}${location.protocol === "https:" ? "; secure" : ""}`);
+  if (domain) set(`; domain=${domain}`);
+  if (!domain || !document.cookie.includes(value)) {
+    set("");
+    attempt(() => localStorage.setItem(NAME, value));
+  }
 }
 
 /**

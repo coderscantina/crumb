@@ -99,7 +99,7 @@
           "type": "string",
           "maxLength": 253,
           "pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$",
-          "description": "The registrable domain whose subdomains share one consent, such as example.com: the runtime writes its crumb cookie with Domain=<cookieDomain> and does not use its localStorage mirror. Optional, added in schema 1 (0021): without it the cookie belongs to the page's host alone."
+          "description": "The registrable domain whose subdomains share one consent, such as example.com: the runtime writes its crumb cookie with Domain=<cookieDomain> and does not use its localStorage mirror. Where a browser refuses that cookie, on a page outside the domain or for a public suffix, the page's host keeps its own. Optional, added in schema 1 (0021): without it the cookie belongs to the page's host alone."
         }
       }
     },
