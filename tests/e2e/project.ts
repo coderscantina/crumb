@@ -98,6 +98,7 @@ try {
   await status.getByText('Not published yet').waitFor()
   const steps = page.locator('[data-next-steps]')
   await steps.getByText('0 of 4 done').waitFor()
+  await steps.getByRole('link', { name: 'Add services' }).waitFor()
   check(
     (await status.getAttribute('data-publish-state')) === 'draft' &&
       (await steps.locator('[data-step]').count()) === 4 &&

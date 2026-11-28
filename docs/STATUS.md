@@ -10,6 +10,8 @@ Updated 2026-11-28. Read by agents at the start of a thread; rewrite it before h
 
 - `ux-scripts-embed` is `integration` plus managed scripts and the cookie information embed ([0019](decisions/0019-managed-scripts-and-cookie-information.md), proposed): 33 script templates with their vendor sources in `resources/catalog/scripts` ([managed scripts](managed-scripts.md)), 18 more catalogue services, `scripts` in the published config (schema major still 1), injection in the loader, the lazy `crumb-cookies` chunk for `<div data-crumb-cookies></div>`, a Scripts tab and the snippet in the project page, the fixture deployment `managed.localhost`, and `bun tests/e2e/managed.ts`. Not merged, not pushed. Evidence: [evidence/ux-scripts-embed.md](../evidence/ux-scripts-embed.md). It touches `resources/js/pages/projects/Show.vue` (one tab, one snippet), which the shell rebuild on `ux-shell` also changes.
 
+- `ux-polish-project` is `integration` plus the project workspace polish: the overview as a project's home, a publish review with a list of what changes for visitors (`projects.preview` gained `changes`), services and managed scripts from one catalogue dialog, the reworked theme, texts, policy, TCF, scans and project settings sections, one save bar with conflict handling, and `bun tests/e2e/project.ts`. Not merged, not pushed. Evidence: [evidence/ux/project.md](../evidence/ux/project.md). It touches `AGENTS.md`, `docs/design.md`, `docs/publishing.md`, `resources/js/i18n/*.json` and `resources/js/lib/project-routes.ts`, which the parallel polish of the rest of the admin may change too.
+
 ## Uncommitted work
 
 None.
