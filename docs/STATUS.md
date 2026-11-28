@@ -10,6 +10,8 @@ Updated 2026-11-28. Read by agents at the start of a thread; rewrite it before h
 
 - `ux-scripts-embed` is `integration` plus managed scripts and the cookie information embed ([0019](decisions/0019-managed-scripts-and-cookie-information.md), proposed): 33 script templates with their vendor sources in `resources/catalog/scripts` ([managed scripts](managed-scripts.md)), 18 more catalogue services, `scripts` in the published config (schema major still 1), injection in the loader, the lazy `crumb-cookies` chunk for `<div data-crumb-cookies></div>`, a Scripts tab and the snippet in the project page, the fixture deployment `managed.localhost`, and `bun tests/e2e/managed.ts`. Not merged, not pushed. Evidence: [evidence/ux-scripts-embed.md](../evidence/ux-scripts-embed.md). It touches `resources/js/pages/projects/Show.vue` (one tab, one snippet), which the shell rebuild on `ux-shell` also changes.
 
+- `ux-polish-app` is `integration` as of `d1959d8` plus the polish of everything outside the project workspace: a guided start for a new team and a welcome for a client's person, the projects and clients lists (search, segments, filters, sorting, saved views, bulk scan, a client panel for people and invitations), one page header pattern, roles in plain words, sign-in pages and an installer that read as crumb, a selector and palette that stay fast with a thousand projects, and the rules in [design](design.md#settled-rules). Not merged, not pushed. `integration` has moved since it branched: a trial merge conflicts in `resources/js/i18n/en.json` and `de.json`, and nothing ran on the merged result. Evidence, checks and what is not verified: [evidence/ux/app.md](../evidence/ux/app.md).
+
 ## Uncommitted work
 
 None.
@@ -25,6 +27,7 @@ None.
 - Filling the 19 `[MIKE: ...]` blanks in `resources/legal/dpa/2026-11-draft.md` and approving it before the first hosted invite.
 - Decisions raised by the release wave, in the [milestone index](milestones/README.md#open-decisions).
 - Managed scripts and the cookie information embed: merging `ux-scripts-embed`, and the four points [0019](decisions/0019-managed-scripts-and-cookie-information.md) leaves open (a 5 KB target for the new chunk, the new DE and EN source texts, default categories of the new catalogue services, TCF vendors and client-side routes in the embed). Recommended: merge and adopt as built.
+- Merging `ux-polish-app` into `integration`: resolve the two message files as a union of keys, rerun `php artisan types:generate`, then the gate and the end to end scripts on the result ([evidence/ux/app.md](../evidence/ux/app.md#not-verified)). Recommended: yes, after that run is green.
 - The AWS apply of milestone 09, step by step with the barkeep skill, Mike's yes before every IAM step and every change to a shared resource ([evidence/m09-hosted-deploy.md](../evidence/m09-hosted-deploy.md)).
 - A person checking the 22 AI-drafted banner and TCF locales (unreviewed is fine for the release, per 0009).
 
