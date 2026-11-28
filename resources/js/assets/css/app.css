@@ -690,6 +690,9 @@ html[data-accent='cyan'].dark {
      A cell that spans the row — the empty state, a skeleton — keeps its own. */
   .table-stacked tbody td:not([colspan]) {
     padding: 0;
+    /* A field is as tall as its text; the row's gap spaces the lines. */
+    height: auto;
+    min-height: 1.75rem;
   }
 
   .table-stacked tbody td:first-child {

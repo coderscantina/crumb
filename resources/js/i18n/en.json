@@ -1106,15 +1106,13 @@
     "editTitle": "Edit client",
     "deleteTitle": "Remove client",
     "deleteConfirm": "Remove {client}? Their people lose access to this team.",
-    "invite": "Invite a person",
-    "inviteTitle": "Invite someone from {client}",
     "sendInvite": "Send invite",
     "fields": {
       "name": "Name",
       "rights": "Their rights",
       "people": "People",
       "projects": "Projects",
-      "email": "Email"
+      "client": "Client"
     },
     "rights": {
       "read-only": "Read-only",
@@ -1125,6 +1123,34 @@
       "read-only": "They see their projects and what is published.",
       "approve": "Nothing of theirs goes live until one of them approves it.",
       "edit": "They change and publish their projects themselves."
+    },
+    "emptyHint": "A client is who a banner is for. Its people can be invited to see, approve or edit their own projects.",
+    "listError": "The clients could not be loaded.",
+    "search": "Search clients and their people…",
+    "noMatch": "No client matches this search.",
+    "open": "Open {client}",
+    "saved": "Client saved.",
+    "removed": "Client removed.",
+    "details": "Name and rights",
+    "invited": "{count} invited",
+    "nobody": "Nobody yet",
+    "deleteHint": "Its people lose access to this team. Their accounts stay.",
+    "deleteBlocked": "A client with projects cannot be removed. Delete or move its projects first.",
+    "people": {
+      "title": "People",
+      "none": "Nobody from this client can sign in yet.",
+      "inviteLabel": "Invite by email",
+      "invited": "Invited, link expires {when}",
+      "expired": "Invitation expired",
+      "remove": "Remove {name}",
+      "resend": "Send the invitation to {email} again",
+      "revoke": "Revoke the invitation for {email}"
+    },
+    "projects": {
+      "none": "No projects yet.",
+      "count": "{count} project | {count} projects",
+      "unit": "project | projects",
+      "open": "Open projects"
     }
   },
   "projects": {
@@ -1480,6 +1506,60 @@
       "none": "No managed scripts yet.",
       "deleteTitle": "Remove script",
       "deleteConfirm": "Remove {script}? crumb stops loading it on the next publish. Its service stays."
+    },
+    "list": {
+      "search": "Search projects, domains and clients…",
+      "columns": {
+        "project": "Project",
+        "banner": "Banner",
+        "scan": "Last scan",
+        "optIn": "Opt-in, 30 days",
+        "choices": "Choices"
+      },
+      "segments": {
+        "all": "All",
+        "attention": "Needs attention",
+        "approval": "Waiting for approval",
+        "draft": "Not published"
+      },
+      "state": {
+        "live": "Live",
+        "approval": "Waiting for approval",
+        "changed": "Changes not live",
+        "draft": "Not published"
+      },
+      "version": "v{version}",
+      "noDomains": "No domains yet",
+      "scan": {
+        "violations": "{count} violation | {count} violations",
+        "failed": "Failed",
+        "missing": "Never scanned",
+        "stale": "Out of date",
+        "clean": "Nothing found",
+        "none": "Not scanned",
+        "install": "Banner missing on {count} domain | Banner missing on {count} domains"
+      },
+      "select": "Select {project}",
+      "selectAll": "Select every project on this page",
+      "selected": "{count} selected",
+      "scanSelected": "Scan now",
+      "clearSelection": "Clear",
+      "scanQueued": "Scan started for {count} project. | Scans started for {count} projects.",
+      "scanFailed": "Some scans could not be started: {error}",
+      "empty": {
+        "hint": "A project is one banner for one client, on one or more domains.",
+        "filtered": "No project matches",
+        "filteredHint": "Nothing fits this search and these filters.",
+        "reset": "Show all projects"
+      },
+      "scanFilter": {
+        "violations": "Violations",
+        "failed": "Failed",
+        "missing": "Never scanned",
+        "stale": "Out of date",
+        "clean": "Nothing found"
+      },
+      "optInShort": "opt-in"
     }
   },
   "translations": {

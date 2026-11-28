@@ -5,7 +5,7 @@ import { Skeleton } from '~/components/ui/skeleton'
 import { useAuth } from '~/composables/useAuth'
 import { useFormat } from '~/composables/useFormat'
 import { hasAbilityRequirement } from '~/lib/access-control'
-import type { ProjectSection } from '~/lib/project-routes'
+import { ATTENTION_REASONS } from '~/lib/attention'
 import { projectRoute } from '~/lib/project-routes'
 import { useReactiveQuery } from '~/lib/reactive'
 import { useI18n } from '~/plugins/i18n'
@@ -28,20 +28,7 @@ const attention = useReactiveQuery(
   { list: true }
 )
 
-type Type = App.Enums.AttentionType
-
-/** Where a reason is dealt with, and how loud it is: red breaks the banner, amber waits on someone. */
-const REASONS: Record<Type, { section: ProjectSection; icon: string; tone: string }> = {
-  violations: { section: 'scans', icon: 'lucide:shield-alert', tone: 'text-destructive' },
-  install: { section: 'overview', icon: 'lucide:unplug', tone: 'text-destructive' },
-  'scan-failed': { section: 'scans', icon: 'lucide:circle-x', tone: 'text-destructive' },
-  approval: { section: 'overview', icon: 'lucide:hourglass', tone: 'text-warning' },
-  unpublished: { section: 'overview', icon: 'lucide:upload', tone: 'text-warning' },
-  draft: { section: 'overview', icon: 'lucide:file-pen-line', tone: 'text-warning' },
-  'scan-missing': { section: 'scans', icon: 'lucide:scan-search', tone: 'text-muted' },
-  'scan-stale': { section: 'scans', icon: 'lucide:history', tone: 'text-muted' },
-  texts: { section: 'texts', icon: 'lucide:languages', tone: 'text-muted' },
-}
+const REASONS = ATTENTION_REASONS
 
 /** A client's person who approves reads the wait as theirs. */
 const approves = computed(() => auth.me.value?.client?.rights === 'approve')
