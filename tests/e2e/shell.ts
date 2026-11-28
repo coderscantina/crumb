@@ -1,0 +1,402 @@
+/**
+ * End to end: the app shell. The scope selector, a project as a place, the
+ * settings area and the command palette, driven in Chromium.
+ *
+ *   bun run build && bun tests/e2e/shell.ts [--screenshots]
+ *
+ * Boots the app in shared-host mode on SQLite with the dev seed plus
+ * tests/e2e/shell-seed.php, then checks: the selector filters by typing,
+ * moves with the arrow keys, opens a project on Enter and closes on Escape;
+ * the project and its section are in the URL and survive a reload, back and
+ * forward; old `?tab=` and `/account` links still land; a member and a
+ * client's person see only what their role allows; the palette finds a
+ * project and a section; a phone gets the drawer. With --screenshots, the
+ * shell is shot at 360, 768 and 1280 px in light and dark into
+ * evidence/ux/shell/.
+ */
+import { type ChildProcess, spawn } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
+import { mkdir, mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+import { type Browser, type BrowserContext, chromium, type Page } from 'playwright'
+
+const root = new URL('../../', import.meta.url).pathname
+const shots = process.argv.includes('--screenshots')
+const APP_PORT = 8799
+const app = `http://127.0.0.1:${APP_PORT}`
+
+const work = await mkdtemp(join(tmpdir(), 'crumb-e2e-'))
+
+const env = {
+  ...process.env,
+  APP_ENV: 'local',
+  APP_DEBUG: 'true',
+  APP_KEY: `base64:${randomBytes(32).toString('base64')}`,
+  APP_URL: app,
+  CRUMB_MODE: 'shared',
+  DB_CONNECTION: 'sqlite',
+  DB_DATABASE: join(work, 'db.sqlite'),
+  MAIL_MAILER: 'array',
+  CRUMB_PUBLISH_ROOT: join(work, 'published'),
+  // One worker: SQLite without a busy timeout fails a write that meets
+  // another, which a shared host on MySQL never sees.
+  PHP_CLI_SERVER_WORKERS: '1',
+}
+
+const problems: string[] = []
+const check = (ok: boolean, what: string) => {
+  console.log(`${ok ? '✓' : '✗'} ${what}`)
+  if (!ok) problems.push(what)
+}
+
+await mkdir(env.CRUMB_PUBLISH_ROOT)
+await Bun.write(env.DB_DATABASE, '')
+await run(['php', 'artisan', 'migrate:fresh', '--seed', '--force'])
+await run(['php', 'artisan', 'tinker', `--execute=require '${root}tests/e2e/shell-seed.php';`])
+
+const server = spawn(
+  'php',
+  [
+    '-S',
+    `127.0.0.1:${APP_PORT}`,
+    '../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php',
+  ],
+  { cwd: join(root, 'public'), env, stdio: 'ignore', detached: true }
+)
+let browser: Browser | undefined
+
+try {
+  await waitFor(`${app}/up`)
+  browser = await chromium.launch()
+
+  const owner = await signedIn(browser, 'owner')
+  const page = await owner.newPage()
+  const selector = page.getByRole('button', { name: /Switch team, client or project/ })
+  const search = page.getByPlaceholder('Find a client or project…')
+  const sidebar = page.locator('#app-sidebar')
+
+  // The selector: type to filter, arrows, Enter, Escape.
+  await page.goto(`${app}/projects`)
+  await selector.click()
+  await search.waitFor()
+  const options = page.getByRole('option')
+  await options.filter({ hasText: 'Hafenkino' }).waitFor()
+  check(
+    (await options.filter({ hasText: 'Alpenrad Verleih' }).count()) === 1 &&
+      (await options.filter({ hasText: 'Hafenkino' }).count()) === 1 &&
+      (await options.filter({ hasText: 'New project' }).count()) === 1 &&
+      (await options.filter({ hasText: 'Werkstatt Süd' }).count()) === 1,
+    'the selector lists the teams, every client with its projects and the create actions'
+  )
+  await page.keyboard.type('filial')
+  await page.waitForTimeout(150)
+  const filtered = await options.allTextContents()
+  check(
+    filtered.length === 1 &&
+      filtered[0]?.includes('Filialfinder') === true &&
+      (await page.getByRole('listbox').getByText('Bäckerei Sonnleitner').count()) === 1,
+    `typing filters to the matching project, under its client (${filtered.length} option)`
+  )
+  await page.keyboard.press('Escape')
+  await search.waitFor({ state: 'hidden' })
+  // Focus comes back once the closing popover has left the DOM.
+  await page.waitForFunction(
+    () => document.activeElement?.getAttribute('aria-label')?.startsWith('Switch team') === true
+  )
+  check(true, 'Escape closes the selector and returns focus to it')
+
+  await page.keyboard.press('Enter')
+  await search.waitFor()
+  await page.keyboard.type('buchungs')
+  await page.waitForTimeout(150)
+  await page.keyboard.press('Enter')
+  await page.waitForURL(/\/projects\/[0-9a-z]{26}$/i)
+  const projectUrl = page.url()
+  await sidebar.getByRole('link', { name: 'Services' }).waitFor()
+  check(
+    (await selector.textContent())?.includes('Buchungsportal') === true,
+    'Enter opens the first hit, and the selector names the project'
+  )
+
+  // A project is a place: sections are routes, in the sidebar.
+  await sidebar.getByRole('link', { name: 'Services' }).click()
+  await page.waitForURL(`${projectUrl}/services`)
+  await page.getByRole('heading', { level: 1, name: 'Services' }).waitFor()
+  check(
+    (await sidebar.locator('a[aria-current="page"]').textContent())?.trim() === 'Services' &&
+      (await sidebar.getByRole('link', { name: 'Clients' }).count()) === 0,
+    'the sidebar lists the project sections and marks the open one'
+  )
+  await page.reload()
+  await page.getByRole('heading', { level: 1, name: 'Services' }).waitFor()
+  check(page.url() === `${projectUrl}/services`, 'the section survives a reload')
+  await sidebar.getByRole('link', { name: 'Theme' }).click()
+  await page.waitForURL(`${projectUrl}/theme`)
+  await page.goBack()
+  await page.waitForURL(`${projectUrl}/services`)
+  await page.goForward()
+  await page.waitForURL(`${projectUrl}/theme`)
+  check(true, 'back and forward move between sections')
+
+  // Switching project keeps the section.
+  await selector.click()
+  await search.waitFor()
+  await page.keyboard.type('demo')
+  await page.waitForTimeout(150)
+  // The client matches, so it leads; its projects follow by name.
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await page.waitForURL(/\/projects\/[0-9a-z]{26}\/theme$/i)
+  check(
+    (await selector.textContent())?.includes('Demo shop') === true,
+    'arrow keys pick a row, and choosing another project keeps the open section'
+  )
+  await selector.click()
+  await search.waitFor()
+  check(
+    (await page.getByRole('option').first().textContent())?.includes('Buchungsportal') === true,
+    'the project opened before is offered first, as recent'
+  )
+  await page.keyboard.press('Escape')
+
+  // Old links.
+  await page.goto(`${projectUrl}?tab=scans`)
+  await page.waitForURL(`${projectUrl}/scans`)
+  await page.goto(`${app}/account/security`)
+  await page.waitForURL(`${app}/settings/security`)
+  await page.goto(`${app}/users`)
+  await page.waitForURL(`${app}/settings/users`)
+  check(true, 'links from before the move (?tab=, /account, /users) still land')
+
+  // A client in the selector narrows the projects list, in the URL.
+  await page.goto(`${app}/projects`)
+  await selector.click()
+  await search.waitFor()
+  await page.getByRole('option', { name: 'Bäckerei Sonnleitner' }).click()
+  await page.waitForURL(/\/projects\?client=[0-9a-z]{26}$/i)
+  await page.getByRole('link', { name: 'Filialfinder' }).waitFor()
+  // The full list stays up until the narrowed one arrives.
+  await page.getByRole('link', { name: 'Buchungsportal' }).waitFor({ state: 'detached' })
+  check(
+    (await page.getByRole('row').count()) === 3 &&
+      (await selector.textContent())?.includes('Bäckerei Sonnleitner') === true,
+    'choosing a client lists its projects only, and the URL holds the client'
+  )
+
+  // Settings: its own navigation, each page behind its ability.
+  await sidebar.getByRole('link', { name: 'Settings' }).click()
+  await page.waitForURL(`${app}/settings/profile`)
+  const ownerSettings = await sidebar.getByRole('link').allTextContents()
+  check(
+    ['Profile', 'Team', 'Users', 'Webhooks'].every((name) =>
+      ownerSettings.some((label) => label.trim() === name)
+    ) && !ownerSettings.some((label) => label.trim() === 'Scanners'),
+    'an owner gets the account and team settings, and not the installation pages'
+  )
+  await sidebar.getByRole('link', { name: 'Team' }).click()
+  await page.getByLabel('Team name').fill('Studio Nordlicht GmbH')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await page.getByText('Team saved.').waitFor()
+  check(
+    (await selector.textContent())?.includes('Studio Nordlicht GmbH') === true,
+    'renaming the team shows in the selector at once'
+  )
+  await sidebar.getByRole('link', { name: 'Back to the app' }).click()
+  await page.waitForURL(/\/projects\?client=/)
+  check(true, 'leaving settings returns to the page the user came from')
+
+  // The command palette knows projects and sections.
+  await page.goto(`${projectUrl}/services`)
+  await page.getByRole('heading', { level: 1, name: 'Services' }).waitFor()
+  await page.keyboard.press('ControlOrMeta+k')
+  await page.getByPlaceholder('Search projects, pages and commands…').fill('scans')
+  await page.keyboard.press('Enter')
+  await page.waitForURL(`${projectUrl}/scans`)
+  await page.keyboard.press('ControlOrMeta+k')
+  await page.getByPlaceholder('Search projects, pages and commands…').fill('filialfinder')
+  await page.keyboard.press('Enter')
+  await page.waitForURL(/\/projects\/[0-9a-z]{26}\/scans$/i)
+  check(
+    page.url() !== `${projectUrl}/scans`,
+    'the palette opens a section of this project and another project by name'
+  )
+
+  // A member: no team settings, no people.
+  const member = await signedIn(browser, 'member')
+  const memberPage = await member.newPage()
+  await memberPage.goto(`${app}/settings`)
+  await memberPage.waitForURL(`${app}/settings/profile`)
+  const memberSettings = await memberPage
+    .locator('#app-sidebar')
+    .getByRole('link')
+    .allTextContents()
+  await memberPage.goto(`${app}/settings/team`)
+  await memberPage.waitForURL(/\/access-denied/)
+  check(
+    !memberSettings.some((label) => ['Team', 'Users', 'Webhooks'].includes(label.trim())),
+    'a member sees only their own account in settings, and the team page refuses them'
+  )
+  await member.close()
+
+  // A client's person: their client and its projects, nothing beside it.
+  const client = await signedIn(browser, 'client')
+  const clientPage = await client.newPage()
+  await clientPage.goto(`${app}/projects`)
+  await clientPage.getByRole('button', { name: /Switch team, client or project/ }).click()
+  await clientPage.getByPlaceholder('Find a client or project…').waitFor()
+  const clientOptions = await clientPage.getByRole('option').allTextContents()
+  check(
+    clientOptions.some((label) => label.includes('Demo shop')) &&
+      !clientOptions.some((label) =>
+        /Sonnleitner|Alpenrad|Hafenkino|New project|Add client/.test(label)
+      ),
+    "a client's person sees their own client and its projects, and no create action"
+  )
+  await clientPage.keyboard.press('Escape')
+  await clientPage.goto(projectUrl)
+  await clientPage.getByText('Project not found').waitFor()
+  check(true, "another client's project reads as not found, with the shell still usable")
+  await client.close()
+
+  // A phone: the drawer holds the navigation of the place.
+  const phone = await signedIn(browser, 'owner', 'light', 360)
+  const phonePage = await phone.newPage()
+  await phonePage.goto(`${projectUrl}/services`)
+  await phonePage.getByRole('heading', { level: 1, name: 'Services' }).waitFor()
+  await phonePage.getByRole('button', { name: 'Menu', exact: true }).click()
+  const drawer = phonePage.getByRole('dialog')
+  await drawer.getByRole('link', { name: 'Scans' }).click()
+  await phonePage.waitForURL(`${projectUrl}/scans`)
+  await drawer.waitFor({ state: 'hidden' })
+  const overflow = await phonePage.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+  )
+  check(
+    overflow <= 0,
+    `at 360 px the drawer navigates and the page has no sideways scroll (${overflow}px)`
+  )
+  await phone.close()
+
+  await owner.close()
+
+  if (shots) await screenshots(browser, projectUrl)
+} finally {
+  await browser?.close()
+  if (server.pid) process.kill(-server.pid)
+  await rm(work, { recursive: true, force: true })
+}
+
+console.log(problems.length ? `\n✗ ${problems.length} problem(s)` : '\n✓ the shell works')
+process.exit(problems.length ? 1 : 0)
+
+async function signedIn(
+  browser: Browser,
+  role: string,
+  colorScheme: 'light' | 'dark' = 'light',
+  width = 1280
+): Promise<BrowserContext> {
+  const context = await browser.newContext({
+    colorScheme,
+    viewport: { width, height: width < 500 ? 780 : 900 },
+    locale: 'en-GB',
+  })
+  const page = await context.newPage()
+  await page.goto(`${app}/dev/login/${role}`)
+  await page.waitForURL(`${app}/`)
+  await page.close()
+  return context
+}
+
+async function screenshots(browser: Browser, projectUrl: string): Promise<void> {
+  const out = join(root, 'evidence/ux/shell')
+  await mkdir(out, { recursive: true })
+
+  const settle = async (page: Page) => {
+    await page.waitForLoadState('networkidle')
+    await page.waitForTimeout(400)
+  }
+
+  for (const scheme of ['light', 'dark'] as const) {
+    for (const width of [360, 768, 1280]) {
+      const context = await signedIn(browser, 'owner', scheme, width)
+      const page = await context.newPage()
+      const shot = (name: string) =>
+        page.screenshot({ path: join(out, `${name}-${width}-${scheme}.png`) })
+
+      await page.goto(`${app}/projects`)
+      await settle(page)
+      await shot('shell')
+
+      await page.getByRole('button', { name: /Switch team, client or project/ }).click()
+      await page.getByPlaceholder('Find a client or project…').waitFor()
+      await page.waitForTimeout(300)
+      await shot('selector')
+      await page.keyboard.type('son')
+      await page.waitForTimeout(300)
+      await shot('selector-search')
+      await page.keyboard.press('Escape')
+
+      await page.goto(`${projectUrl}/services`)
+      await settle(page)
+      await shot('project-services')
+      await page.goto(projectUrl)
+      await settle(page)
+      await shot('project-overview')
+
+      await page.goto(`${app}/settings/profile`)
+      await settle(page)
+      await shot('settings-profile')
+      await page.goto(`${app}/settings/users`)
+      await settle(page)
+      await shot('settings-users')
+      await page.goto(`${app}/settings/team`)
+      await settle(page)
+      await shot('settings-team')
+
+      if (width < 1024) {
+        await page.goto(`${projectUrl}/services`)
+        await settle(page)
+        await page.getByRole('button', { name: 'Menu', exact: true }).click()
+        await page.getByRole('dialog').waitFor()
+        await page.waitForTimeout(400)
+        await shot('drawer')
+        await page.keyboard.press('Escape')
+      }
+
+      await page.goto(`${projectUrl}/services`)
+      await settle(page)
+      await page.keyboard.press('ControlOrMeta+k')
+      await page.getByPlaceholder('Search projects, pages and commands…').waitFor()
+      await page.waitForTimeout(300)
+      await shot('palette')
+
+      await context.close()
+    }
+  }
+  console.log(`✓ screenshots in ${out}`)
+}
+
+async function run(command: string[]): Promise<void> {
+  const child: ChildProcess = spawn(command[0] ?? '', command.slice(1), {
+    cwd: root,
+    env,
+    stdio: 'inherit',
+  })
+  const code = await new Promise<number | null>((resolve) => child.on('exit', resolve))
+  if (code !== 0) throw new Error(`${command.join(' ')} exited with ${code}`)
+}
+
+async function waitFor(url: string): Promise<void> {
+  for (let i = 0; i < 100; i++) {
+    const ok = await globalThis
+      .fetch(url)
+      .then((response) => response.ok)
+      .catch(() => false)
+    if (ok) return
+    await Bun.sleep(100)
+  }
+  throw new Error(`${url} did not answer`)
+}

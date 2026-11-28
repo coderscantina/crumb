@@ -345,8 +345,8 @@ async function editorShots(browser: Browser): Promise<void> {
       await page.goto(`${app}/dev/login/owner`)
       await page.waitForURL(`${app}/`)
       for (const [name, url] of [
-        ['translations', `${app}/translations`],
-        ['translation-hu', `${app}/translations/hu`],
+        ['translations', `${app}/settings/translations`],
+        ['translation-hu', `${app}/settings/translations/hu`],
       ] as const) {
         await page.goto(url)
         await page.waitForLoadState('networkidle')

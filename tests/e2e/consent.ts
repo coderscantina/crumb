@@ -104,7 +104,7 @@ try {
   await admin.waitForURL(/\/projects\/[0-9a-z]{26}/i)
   const projectUrl = admin.url().split('?')[0] ?? ''
 
-  await admin.goto(`${projectUrl}?tab=services`)
+  await admin.goto(`${projectUrl}/services`)
   await admin.getByRole('button', { name: 'Add service' }).first().click()
   const dialog = admin.getByRole('dialog')
   await dialog.getByLabel('From the catalogue').click()
@@ -114,7 +114,7 @@ try {
   await dialog.getByRole('button', { name: 'Add service' }).click()
   await dialog.waitFor({ state: 'detached' })
 
-  await admin.goto(`${projectUrl}?tab=settings`)
+  await admin.goto(`${projectUrl}/settings`)
   await admin.getByLabel('Privacy policy').fill(`${crumbHost}/privacy`)
   await admin.getByRole('button', { name: 'Save', exact: true }).click()
   await admin.getByText('Settings saved').waitFor()
@@ -195,7 +195,7 @@ try {
     'the lookup finds the record of the consent ID'
   )
 
-  await admin.goto(`${projectUrl}?tab=consent`)
+  await admin.goto(`${projectUrl}/consent`)
   await admin.getByText('50% accepted').first().waitFor()
   check(
     ((await admin.locator('main').textContent()) ?? '').includes('choices since'),
@@ -337,7 +337,7 @@ async function screenshots(browser: Browser, projectUrl: string, consentId: stri
           fullPage: true,
         })
         if (role === 'owner') {
-          await page.goto(`${projectUrl}?tab=consent`)
+          await page.goto(`${projectUrl}/consent`)
           await page.getByText('50% accepted').first().waitFor()
           await page.waitForTimeout(400)
           await page.screenshot({
