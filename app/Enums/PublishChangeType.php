@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Enums;
+
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/** One kind of difference between two publishes, as a visitor would meet it. */
+#[TypeScript]
+enum PublishChangeType: string
+{
+    case ServiceAdded = 'service-added';
+    case ServiceRemoved = 'service-removed';
+    /** Another category: `from` and `to` are category keys. */
+    case ServiceMoved = 'service-moved';
+    /** Its cookies, hosts, signals, vendor or privacy policy link. */
+    case ServiceChanged = 'service-changed';
+    case CategoryAdded = 'category-added';
+    case CategoryRemoved = 'category-removed';
+    /** Whether it is preselected where opt-out applies. */
+    case CategoryPreselected = 'category-preselected';
+    /** crumb starts loading a service's tag. */
+    case ScriptAdded = 'script-added';
+    case ScriptRemoved = 'script-removed';
+    case ScriptChanged = 'script-changed';
+    /** `key` is the locale, `count` the texts that read differently. */
+    case Texts = 'texts';
+    case LocaleAdded = 'locale-added';
+    case LocaleRemoved = 'locale-removed';
+    case DefaultLocale = 'default-locale';
+    /** The privacy policy or imprint link. */
+    case Links = 'links';
+    case Layout = 'layout';
+    case Position = 'position';
+    /** Colours, button style, shape or custom CSS. */
+    case Look = 'look';
+    case PolicyDefault = 'policy-default';
+    /** `count` regions whose mode differs. */
+    case PolicyRegions = 'policy-regions';
+    case PolicyReask = 'policy-reask';
+    case TcfOn = 'tcf-on';
+    case TcfOff = 'tcf-off';
+    /** `count` vendors added or removed. */
+    case TcfVendors = 'tcf-vendors';
+}
