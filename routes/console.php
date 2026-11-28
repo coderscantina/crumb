@@ -15,10 +15,10 @@ Schedule::command('model:prune')->daily();
 // every minute also drains the database queue, then exits before the next
 // minute starts. docs/shared-host.md.
 if (HostingMode::current()->isShared()) {
-    Schedule::command('queue:work', [
-        '--queue' => config('reactive.queue', 'reactive').',default',
-        '--stop-when-empty' => true,
-        '--max-time' => 50,
-        '--tries' => 3,
-    ])->everyMinute()->withoutOverlapping(5);
+    // A string, not an option array: the scheduler turns a `true` flag into
+    // `--stop-when-empty=1`, which queue:work refuses.
+    $queues = config('reactive.queue', 'reactive').',default';
+    Schedule::command("queue:work --queue={$queues} --stop-when-empty --max-time=50 --tries=3")
+        ->everyMinute()
+        ->withoutOverlapping(5);
 }

@@ -21,8 +21,10 @@ permissions:
 
 env:
   PHP_VERSION: '8.5'
-  BUN_VERSION: '1.4.1'
+  BUN_VERSION: '1.4.5'
   PHP_EXTENSIONS: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, pdo_mysql, bcmath, intl, redis
+  # What a shared host offers: no redis extension, so nothing can reach for it.
+  SHARED_HOST_EXTENSIONS: dom, curl, libxml, mbstring, zip, pdo, sqlite, pdo_sqlite, pdo_mysql, bcmath, intl
 
 jobs:
   phpunit:
@@ -54,6 +56,104 @@ jobs:
 
       - run: php artisan test
 
+  phpunit-mysql:
+    name: PHPUnit (MySQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # The same suite on the database shared hosts and hosted crumb run, so
+    # a query that only works on SQLite fails here.
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: crumb_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      - uses: shivammathur/setup-php@bf6b4fbd49ca58e4608c9c89fba0b8d90bd2a39f # v2.35.5
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          tools: composer:v2
+          coverage: none
+
+      - uses: actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+        with:
+          path: ~/.cache/composer
+          key: ${{ runner.os }}-composer-${{ hashFiles('composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+
+      - run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Prepare environment
+        run: cp .env.example .env && php artisan key:generate
+
+      # The shell environment wins over phpunit.xml's SQLite defaults.
+      - run: php artisan test
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: '3306'
+          DB_DATABASE: crumb_test
+          DB_USERNAME: root
+          DB_PASSWORD: ''
+
+  shared-host-smoke:
+    name: Shared-host smoke (no Redis, no Octane, cron only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # MySQL and nothing else: no Redis service, no redis extension, no
+    # worker. bin/smoke-shared-host points REDIS_HOST at a closed port, so
+    # anything that still reaches for Redis fails the job.
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: crumb_smoke
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      - uses: shivammathur/setup-php@bf6b4fbd49ca58e4608c9c89fba0b8d90bd2a39f # v2.35.5
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.SHARED_HOST_EXTENSIONS }}
+          tools: composer:v2
+          coverage: none
+
+      - uses: oven-sh/setup-bun@735343b667d3e6f658f44d0eca948eb6282f2b76 # v2.0.2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      # What gets uploaded to a shared host: production dependencies and
+      # built assets.
+      - run: composer install --prefer-dist --no-interaction --no-progress --no-dev --optimize-autoloader
+      - run: bun install --frozen-lockfile && bun run build
+
+      - run: bin/smoke-shared-host
+        env:
+          SMOKE_DB_CONNECTION: mysql
+          SMOKE_DB_HOST: 127.0.0.1
+          SMOKE_DB_PORT: '3306'
+          SMOKE_DB_DATABASE: crumb_smoke
+          SMOKE_DB_USERNAME: root
+          SMOKE_DB_PASSWORD: ''
+
   phpunit-reactive:
     name: PHPUnit (MySQL + Redis)
     runs-on: ubuntu-latest
@@ -66,7 +166,7 @@ jobs:
         image: mysql:8.4
         env:
           MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
-          MYSQL_DATABASE: kit_reactive
+          MYSQL_DATABASE: crumb_reactive
         ports:
           - 3306:3306
         options: >-
@@ -104,7 +204,7 @@ jobs:
       - name: Run the reactive suite
         # Unset, the suite skips itself; set, it must actually run.
         env:
-          REACTIVE_TEST_DB: kit_reactive
+          REACTIVE_TEST_DB: crumb_reactive
           REACTIVE_TEST_DB_HOST: 127.0.0.1
           REACTIVE_TEST_DB_PORT: '3306'
           REACTIVE_TEST_DB_USERNAME: root
@@ -248,7 +348,7 @@ jobs:
           context: .
           push: false
           load: true
-          tags: kit:ci
+          tags: crumb:ci
           build-args: APP_VERSION=ci-${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

@@ -1,0 +1,171 @@
+#!/usr/bin/env bash
+# Boots crumb the way a shared host runs it and walks what such a host needs:
+# CRUMB_MODE=shared, plain PHP (the built-in server stands in for PHP-FPM, no
+# Octane), Redis pointed at a closed port so any use of it fails loudly, and
+# cron as the only background worker.
+#
+#   bin/smoke-shared-host          SQLite in a temp directory
+#   SMOKE_DB_CONNECTION=mysql SMOKE_DB_HOST=127.0.0.1 SMOKE_DB_PORT=3306 \
+#   SMOKE_DB_DATABASE=crumb_smoke SMOKE_DB_USERNAME=root SMOKE_DB_PASSWORD= \
+#   bin/smoke-shared-host          against a MySQL or MariaDB database it may wipe
+#
+# Needs composer and bun dependencies installed and `bun run build` done: the
+# SPA shell is part of what a shared host serves. Storage, logs and the
+# framework caches live in a temp directory; only .env.smoke and the reactive
+# name cache touch the checkout, and both are removed when it exits.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+port="${SMOKE_PORT:-8765}"
+work="$(mktemp -d "${TMPDIR:-/tmp}/crumb-smoke.XXXXXX")"
+jar="$work/cookies"
+server_pid=''
+log="$work/storage/logs/laravel.log"
+
+if [ -t 1 ]; then
+  red=$'\033[31m' green=$'\033[32m' reset=$'\033[0m'
+else
+  red='' green='' reset=''
+fi
+
+cleanup() {
+  [ -n "$server_pid" ] && kill "$server_pid" 2>/dev/null || true
+  APP_ENV=smoke php artisan optimize:clear >/dev/null 2>&1 || true
+  rm -f .env.smoke
+  rm -rf "$work"
+}
+trap cleanup EXIT
+
+ok() { printf '%s✓%s %s\n' "$green" "$reset" "$1"; }
+fail() {
+  printf '%s✗ %s%s\n' "$red" "$1" "$reset" >&2
+  [ $# -gt 1 ] && printf '%s\n' "$2" >&2
+  [ -f "$log" ] && tail -n 40 "$log" >&2
+  exit 1
+}
+
+[ -f public/build/manifest.json ] || fail 'public/build is missing' 'Run `bun run build` first.'
+
+# Every variable the mode does not decide is pinned here, so the developer's
+# own .env cannot leak in: Laravel reads .env.smoke instead when APP_ENV=smoke.
+db_connection="${SMOKE_DB_CONNECTION:-sqlite}"
+if [ "$db_connection" = sqlite ]; then
+  db_database="$work/smoke.sqlite"
+  touch "$db_database"
+else
+  db_database="${SMOKE_DB_DATABASE:?set SMOKE_DB_DATABASE}"
+fi
+
+cat >.env.smoke <<EOF
+APP_NAME=crumb
+APP_ENV=smoke
+APP_KEY=base64:$(head -c 32 /dev/urandom | base64)
+APP_DEBUG=false
+APP_URL=http://127.0.0.1:${port}
+CRUMB_MODE=shared
+DB_CONNECTION=${db_connection}
+DB_HOST=${SMOKE_DB_HOST:-127.0.0.1}
+DB_PORT=${SMOKE_DB_PORT:-3306}
+DB_DATABASE=${db_database}
+DB_USERNAME=${SMOKE_DB_USERNAME:-root}
+DB_PASSWORD=${SMOKE_DB_PASSWORD:-}
+REDIS_HOST=127.0.0.1
+REDIS_PORT=1
+MAIL_MAILER=log
+LOG_CHANNEL=single
+LOG_LEVEL=debug
+APP_ALLOW_REGISTRATION=true
+EOF
+
+export APP_ENV=smoke
+export LARAVEL_STORAGE_PATH="$work/storage"
+export APP_CONFIG_CACHE="$work/cache/config.php" APP_ROUTES_CACHE="$work/cache/routes.php" \
+  APP_EVENTS_CACHE="$work/cache/events.php" APP_SERVICES_CACHE="$work/cache/services.php" \
+  APP_PACKAGES_CACHE="$work/cache/packages.php"
+mkdir -p "$work/cache" "$work/storage/logs" "$work/storage/app/public" \
+  "$work/storage/framework/cache/data" "$work/storage/framework/sessions" "$work/storage/framework/views"
+touch "$log"
+
+artisan() { php artisan "$@" --no-interaction; }
+tinker() { php artisan tinker --execute "$1" 2>/dev/null | tail -n 1; }
+
+# The setup the shared-host guide prescribes: migrate fresh, cache config and
+# routes, then nothing but the web server and cron.
+artisan db:wipe --force >/dev/null || fail 'the database cannot be reached'
+artisan kit:setup --force >/dev/null || fail 'kit:setup'
+artisan optimize >/dev/null || fail 'optimize'
+[ "$(tinker 'echo implode(",", [config("cache.default"), config("queue.default"), config("session.driver"), config("reactive.registry"), config("broadcasting.default")]);')" = 'database,database,database,database,null' ] \
+  || fail 'CRUMB_MODE=shared did not pick the database drivers and no broadcaster'
+ok 'shared mode: database cache, queue, sessions and registry, no broadcaster'
+
+artisan kit:doctor >"$work/doctor.log" 2>&1 || fail 'kit:doctor' "$(cat "$work/doctor.log")"
+grep -q 'drains the database queue every minute' "$work/doctor.log" || fail 'kit:doctor did not check the cron drain' "$(cat "$work/doctor.log")"
+ok 'kit:doctor passes without Redis, Horizon or a worker'
+
+# The router `artisan serve` uses, run from public/ as it expects.
+(cd public && exec php -S "127.0.0.1:${port}" ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php) >"$work/server.log" 2>&1 &
+server_pid=$!
+
+base="http://127.0.0.1:${port}"
+for _ in $(seq 1 50); do
+  curl -fsS -o /dev/null "$base/up" 2>/dev/null && break
+  kill -0 "$server_pid" 2>/dev/null || fail 'the PHP server died' "$(cat "$work/server.log")"
+  perl -e 'select(undef, undef, undef, 0.2)'
+done
+curl -fsS -o /dev/null "$base/up" || fail '/up does not answer'
+ok "plain PHP serves /up on port ${port}"
+
+# A JSON request with the session cookie and the XSRF header the SPA sends.
+xsrf() { awk '$6 == "XSRF-TOKEN" { print $7 }' "$jar" | tail -n 1 | php -r 'echo urldecode(stream_get_contents(STDIN));'; }
+call() {
+  local method="$1" path="$2" body="${3:-}"
+  curl -sS -o "$work/body" -w '%{http_code}' -b "$jar" -c "$jar" -X "$method" \
+    -H 'Accept: application/json' -H 'Content-Type: application/json' \
+    -H "X-XSRF-TOKEN: $(xsrf)" -H "Referer: $base/" \
+    ${body:+--data-raw "$body"} "$base$path"
+}
+json() { php -r '$d = json_decode(file_get_contents($argv[1]), true); foreach (explode(".", $argv[2]) as $k) { $d = is_array($d) ? ($d[$k] ?? null) : null; } echo is_scalar($d) ? $d : json_encode($d);' "$work/body" "$1"; }
+expect() {
+  local want="$1" got="$2" what="$3"
+  [ "$got" = "$want" ] || fail "$what: HTTP $got, wanted $want" "$(head -c 2000 "$work/body")"
+}
+
+shell="$(curl -fsS "$base/")"
+grep -q '"realtime":false' <<<"$shell" && grep -q '"echo":null' <<<"$shell" \
+  || fail 'the SPA shell still offers realtime' "$shell"
+ok 'the SPA shell boots with realtime off, so the client polls'
+
+expect 204 "$(call GET /auth/csrf-cookie)" 'csrf cookie'
+expect 201 "$(call POST /auth/register '{"name":"Smoke Owner","email":"owner@smoke.test","password":"smoke-password-1","password_confirmation":"smoke-password-1"}')" 'register'
+expect 200 "$(call GET /auth/me)" 'me'
+[ "$(json user.role)" = owner ] && [ -n "$(json team.id)" ] || fail 'the first account is not the owner of a team' "$(cat "$work/body")"
+user_id="$(json user.id)"
+ok 'the first account signs up as owner of its own team'
+
+expect 200 "$(call POST /rq/query "{\"query\":\"people.list\",\"args\":{\"viewerId\":\"${user_id}\"}}")" 'people.list'
+[ "$(json result.data.0.email)" = owner@smoke.test ] || fail 'people.list did not list the owner' "$(cat "$work/body")"
+expect 200 "$(call POST /rq/mutate "{\"mutation\":\"notifications.markSeen\",\"args\":{\"userId\":\"${user_id}\"}}")" 'notifications.markSeen'
+[ "$(json mutationId)" -ge 1 ] || fail 'the mutation took no id from the database registry' "$(cat "$work/body")"
+ok 'a reactive query and a mutation run on the database registry'
+
+# A password change sends a security alert, queued, so only cron delivers it.
+expect 200 "$(call POST /auth/password/confirm '{"password":"smoke-password-1"}')" 'password confirm'
+expect 200 "$(call PUT /api/account/password '{"current_password":"smoke-password-1","password":"smoke-password-2","password_confirmation":"smoke-password-2"}')" 'password change'
+queued="$(tinker 'echo DB::table("jobs")->count();')"
+[ "$queued" -ge 1 ] || fail 'the security alert was not queued'
+ok "the security alert waits in the database queue (${queued} job(s))"
+
+artisan schedule:run >"$work/schedule.log" 2>&1 || fail 'schedule:run' "$(cat "$work/schedule.log")"
+[ "$(tinker 'echo DB::table("jobs")->count() + DB::table("failed_jobs")->count();')" = 0 ] \
+  || fail 'schedule:run left jobs behind or failed them' "$(cat "$work/schedule.log")"
+grep -q 'owner@smoke.test' "$log" \
+  || fail 'the security alert mail was not written to the log'
+ok 'one schedule:run drained the queue and sent the mail'
+
+if grep -qiE 'redis|predis|Connection refused' "$log"; then
+  fail 'something tried to reach Redis'
+fi
+ok 'nothing tried to reach Redis'
+
+printf '\n%s✓ shared-host smoke green%s\n' "$green" "$reset"
