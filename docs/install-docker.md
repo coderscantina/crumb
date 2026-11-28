@@ -158,7 +158,7 @@ The worker loads your clients' pages in Chromium. Run it on a network that canno
 ## Optional features
 
 - **Region lookup**: `docker compose … exec app php artisan geo:download` fetches the free DB-IP database (about 130 MB) to the storage volume; the scheduler renews it monthly. See [consent records](consent-records.md).
-- **IAB TCF**: set `CRUMB_TCF_CMP_ID` in `deploy/.env` to your own IAB CMP ID. See [TCF](tcf.md).
+- **IAB TCF**: set `CRUMB_TCF_CMP_ID` in `deploy/.env` to your own IAB CMP ID. See [TCF](tcf.md). Publishers in the EEA who use Google AdSense, Ad Manager or AdMob need a Google-certified CMP, and crumb is not certified yet.
 - **AI** for translation drafts and scan explanations: set `OPENROUTER_API_KEY` in `deploy/.env`.
 
 ## Upgrade

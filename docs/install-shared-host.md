@@ -64,7 +64,7 @@ Everyone else joins by invite, from People or from a client's page.
 
 - <a id="cookie-scans"></a>**Cookie scans.** A shared host cannot run a browser. Scans run in a GitHub Action or on Cloudflare Browser Rendering and report back by signed webhook. As root, open **Scanners** in the admin, connect a worker and follow [scanning](scanning.md).
 - **Region lookup**, for projects with region overrides and no CDN country header: `php artisan geo:download` fetches the free DB-IP database (about 130 MB) and cron renews it monthly. The first download needs a shell, or a run of the command through the host's cron settings. See [consent records](consent-records.md).
-- **IAB TCF**, for sites that sell programmatic ads: needs your own IAB CMP ID in `CRUMB_TCF_CMP_ID`. See [TCF](tcf.md).
+- **IAB TCF**, for sites that sell programmatic ads: needs your own IAB CMP ID in `CRUMB_TCF_CMP_ID`. See [TCF](tcf.md). Publishers in the EEA who use Google AdSense, Ad Manager or AdMob need a Google-certified CMP, and crumb is not certified yet.
 - **AI** drafts translations and explains scan findings: set `OPENROUTER_API_KEY` in `.env`.
 
 ## Upgrade
