@@ -11,7 +11,7 @@ Mark a milestone complete only after its acceptance criteria pass and an evidenc
 | 03 | [Banner runtime](03-runtime.md) | 01 | Runtime | Complete on branch, [evidence](../../evidence/m03-runtime.md) |
 | 04 | [Control plane and publishing](04-control-plane.md) | 02, 03 | Control plane | Complete on branch, [evidence](../../evidence/m04-control-plane.md) |
 | 05 | [Consent endpoint, records and exports](05-consent-records.md) | 04 | Control plane | Complete on branch, [evidence](../../evidence/m05-consent-records.md) |
-| 06 | [Cookie scanner with two drivers](06-scanner.md) | 01, 03, 04 | Scanner | Not started |
+| 06 | [Cookie scanner with two drivers](06-scanner.md) | 01, 03, 04 | Scanner | Complete on branch, [evidence](../../evidence/m06-scanner.md) |
 | 07 | [IAB TCF 2.3 module](07-tcf.md) | 01, 03, 04 | Compliance | Complete on branch, [evidence](../../evidence/m07-tcf.md) |
 | 08 | [24 locales and the translation pipeline](08-locales-and-ai.md) | 04 | Compliance | Complete on branch, [evidence](../../evidence/m08-locales-and-ai.md) |
 | 09 | [Hosted crumb on AWS](09-hosted-deploy.md) | 04, 05, 06 | Platform | Not started |
@@ -66,6 +66,9 @@ Waiting for Mike.
 - 05: `bootstrap/app.php` reads `TRUSTED_PROXIES` with `env()`, which stops working after `config:cache`. Behind a proxy or CDN, records then store the proxy's network and the region lookup answers for the proxy. Platform fixes this before 09.
 - 05: the load test ran on a laptop (nginx, PHP-FPM, MySQL): p95 6.7 ms at 50 beacons/s, 13.8 ms with a million records. Not on all-inkl, not on MariaDB or Apache. The region lookup has no rate limit.
 - 05: exports stop at 25,000 records for CSV and 1,000 for PDF; bigger ones need a queued job. 365-day stats take 2.2 s on a million records. The PDF test needs `pdftotext` (poppler) in CI.
+- 06: the Cloudflare driver never ran against Cloudflare (no keys); whether its `/script` runner allows `newContext()`, `route()` and CDP is unknown, and it cannot reach `*.localhost`. The AI suggestion and explanation ran only against fakes. The worker's Docker image was not built and the GitHub Action template never ran. Sitemaps were tested with faked responses.
+- 06: milestone 09 must restrict the hosted worker's network: a team's domain could resolve to an internal address the worker's browser would load.
+- 06: no UI for scanner tokens, so a shared host without a shell cannot run `scanner:install`. `scans.suggest` calls the model inside the mutation's transaction. The inbox notification links to the project list, not the project.
 - 07: IAB's CMP Validator was not run (a Chrome extension against a live, registered CMP). CMP ID 2 is a test ID and must not reach production. The Consent Mode v2 mapping from TCF purposes is from memory, not from a pinned source: check it against Google's documentation before a client uses TCF. No real ad tag read the TC string; the live GVL was never fetched.
 - 07: the TCF banner texts in `locales/tcf/` exist in DE and EN only and `locales:check` does not cover them; the other 22 locales fall back. The fixture's German purpose texts are the TCF 2.0 translation and lack purpose 11. The loader carries about 140 B of TCF hook code on non-TCF projects.
 - 04/08: the admin pages were screenshotted with 2 locales; with 24 the project texts tabs overflowed (fixed at integration). Other pages listing locales were not re-checked at 24.
