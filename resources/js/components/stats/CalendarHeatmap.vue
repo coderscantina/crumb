@@ -125,7 +125,7 @@ const readout = computed(() => {
 </script>
 
 <template>
-  <div class="grid gap-2 select-none">
+  <div class="grid grid-cols-[minmax(0,1fr)] gap-2 select-none">
     <p
       class="flex h-5 items-baseline gap-2 text-sm whitespace-nowrap text-muted tabular-nums"
       aria-live="polite"
@@ -136,7 +136,7 @@ const readout = computed(() => {
       </template>
       <span
         v-else
-        class="truncate"
+        class="min-w-0 truncate"
         >{{ summary }}</span
       >
     </p>

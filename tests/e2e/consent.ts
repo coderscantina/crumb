@@ -199,7 +199,7 @@ try {
   await run(['php', 'artisan', 'consent:rollup', '--lag=0'])
   await admin.goto(`${projectUrl}?tab=consent`)
   await admin.getByText('1 accepted · 1 rejected').first().waitFor()
-  const figures = ((await admin.locator('main').textContent()) ?? '').replace(/\s+/g, ' ')
+  const figures = `${(await admin.locator('main').innerText()).replace(/\s+/g, ' ')} `
   check(
     /Choices 2 /.test(figures) && /Opt-in rate 50% /.test(figures),
     'the project shows 2 choices and half of them opted in for one accept and one reject'

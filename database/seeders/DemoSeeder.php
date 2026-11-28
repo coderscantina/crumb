@@ -169,7 +169,10 @@ class DemoSeeder extends Seeder
         if ($publication->config_version === null) {
             $publication = $publish->approve($publication, $owner);
         }
-        $this->backdate($publication, now()->subDays(mt_rand(20, 60)));
+        $this->backdate($publication, $published = now()->subDays(mt_rand(20, 60)));
+        // The project was set up before it went live, not today.
+        $project->newQuery()->whereKey($project->id)->toBase()->update(['created_at' => $published->copy()->subDays(3), 'updated_at' => $published->copy()->subDay()]);
+        $project->categories()->toBase()->update(['updated_at' => $published->copy()->subDay()]);
 
         $domain = $project->domains[0];
         $this->installCheck($project, $state === 'install' ? InstallCheck::MISSING : InstallCheck::FOUND);
