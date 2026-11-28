@@ -10,6 +10,11 @@ Schedule::command('notifications:prune')->daily();
 Schedule::command('reactive:gc')->everyFifteenMinutes();
 // Audit entries past their retention and old webhook deliveries.
 Schedule::command('model:prune')->daily();
+// Consent records past their team's retention, and the monthly DB-IP file
+// once an operator has fetched the first one (docs/consent-records.md).
+Schedule::command('consent:purge')->dailyAt('03:00')->withoutOverlapping(60);
+Schedule::command('geo:download')->monthlyOn(4, '04:00')
+    ->when(fn (): bool => is_file((string) config('crumb.geo.database')));
 
 // Shared-host mode has no Horizon: the cron line that runs `schedule:run`
 // every minute also drains the database queue, then exits before the next

@@ -10,3 +10,15 @@ Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/
 crumb ships the cookie catalogue (cookie names, vendors, categories, retention) as data for
 matching scan findings, taken from revision 7786335566460016f07a50705a92fc781c976f6f.
 Changes: converted to crumb's matching format; no entries edited.
+
+DB-IP Lite (IP to City Lite)
+https://db-ip.com
+IP Geolocation by DB-IP (https://db-ip.com), licensed under the Creative Commons Attribution 4.0
+International License: https://creativecommons.org/licenses/by/4.0/
+crumb does not ship the database. `php artisan geo:download` fetches the current monthly file to
+storage/app/geo/ on each installation, where the region lookup reads it unchanged.
+
+MaxMind DB Reader for PHP (maxmind-db/reader)
+https://github.com/maxmind/MaxMind-DB-Reader-php
+Copyright (c) MaxMind, Inc.
+Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0

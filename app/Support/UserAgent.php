@@ -13,8 +13,12 @@ final class UserAgent
     /** @var list<array{0: string, 1: string}> Ordered: the first match wins. */
     private const BROWSERS = [
         ['Edg/', 'Edge'],
+        ['EdgiOS/', 'Edge'],
         ['OPR/', 'Opera'],
+        ['SamsungBrowser/', 'Samsung Internet'],
         ['Firefox/', 'Firefox'],
+        ['FxiOS/', 'Firefox'],
+        ['CriOS/', 'Chrome'],
         ['Chrome/', 'Chrome'],
         ['Safari/', 'Safari'],
     ];
@@ -44,6 +48,12 @@ final class UserAgent
             $platform !== null => $platform,
             default => __('auth.unknown_device'),
         };
+    }
+
+    /** The browser family alone, which is all a consent record keeps of the user agent. */
+    public static function family(?string $userAgent): string
+    {
+        return $userAgent === null ? 'Other' : (self::match(self::BROWSERS, $userAgent) ?? 'Other');
     }
 
     /**

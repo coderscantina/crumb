@@ -379,10 +379,52 @@ return new class extends Migration
         Schema::create('reactive_mutation_ids', function (Blueprint $table) {
             $table->id();
         });
+
+        // ---- Milestone 05: consent records --------------------------------
+        //
+        // One row per visitor choice, written by the consent endpoint and
+        // never changed afterwards. No raw IP and no user agent: `ip` is the
+        // visitor's network (IPv4 /24, IPv6 /48) and `browser` the family.
+        // `config_version` names the publication the visitor answered, so
+        // (project_id, config_version) joins `publications` for what they
+        // were asked. `consent_id` comes from the browser and repeats on
+        // every later choice of the same visitor. `consent:purge` deletes
+        // rows past their team's retention.
+        Schema::create('consent_records', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->uuid('consent_id');
+            $table->unsignedInteger('config_version');
+            $table->json('choices');
+            $table->string('mode', 8);
+            $table->string('region', 8)->nullable();
+            $table->boolean('gpc');
+            $table->text('tc_string')->nullable();
+            $table->string('ip', 39)->nullable();
+            $table->string('browser', 24);
+            $table->timestamp('created_at');
+
+            $table->index('consent_id');
+            $table->index(['project_id', 'created_at']);
+            $table->index(['team_id', 'created_at']);
+        });
+
+        // A team's consent settings. No row means the defaults: records are
+        // kept 36 months (config crumb.consent.retention_months).
+        Schema::create('consent_settings', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->unique()->constrained('teams')->cascadeOnDelete();
+            $table->unsignedSmallInteger('retention_months');
+            $table->timestamps();
+        });
+        // ---- end of milestone 05 -------------------------------------------
     }
 
     public function down(): void
     {
+        Schema::dropIfExists('consent_settings');
+        Schema::dropIfExists('consent_records');
         Schema::dropIfExists('reactive_mutation_ids');
         Schema::dropIfExists('reactive_locks');
         Schema::dropIfExists('reactive_deps');

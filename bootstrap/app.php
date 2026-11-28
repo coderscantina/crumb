@@ -22,6 +22,7 @@ use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Middleware\ValidatePathEncoding;
 use Illuminate\Http\Middleware\ValidatePostSize;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\AuthenticateSession;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -30,6 +31,8 @@ return Application::configure(basePath: dirname(__DIR__))
         channels: __DIR__.'/../routes/channels.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        // The consent beacon and region lookup: no middleware group at all.
+        then: fn () => Route::group([], __DIR__.'/../routes/consent.php'),
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Global stack, in this order. TrustHosts first so a forged Host header
