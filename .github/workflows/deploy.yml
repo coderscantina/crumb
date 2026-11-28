@@ -1,0 +1,134 @@
+name: Deploy
+
+# Hosted crumb on the coderscantina AWS account (decision 0010, docs/hosted.md). Every push to main that passes
+# the tests builds both images, runs the migrations and moves the services to the new image. No static keys: the
+# job assumes the crumb-deploy role (deploy/aws/ci.yaml) through GitHub's OIDC provider, and that role trusts
+# refs/heads/main of this repository only. Until the repository variable AWS_DEPLOY_ROLE_ARN is set, the deploy
+# job is skipped, so forks and a fresh clone never try.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PHP_VERSION: '8.5'
+  BUN_VERSION: '1.4.5'
+  AWS_REGION: eu-west-1
+  CLUSTER: nb-clients01
+  APP_STACK: crumb-app
+
+jobs:
+  test:
+    uses: ./.github/workflows/tests.yml
+
+  deploy:
+    needs: test
+    if: vars.AWS_DEPLOY_ROLE_ARN != '' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TAG: sha-${{ github.sha }}
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      - uses: shivammathur/setup-php@bf6b4fbd49ca58e4608c9c89fba0b8d90bd2a39f # v2.35.5
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, pdo_mysql, bcmath, intl, redis
+          tools: composer:v2
+          coverage: none
+
+      - uses: oven-sh/setup-bun@735343b667d3e6f658f44d0eca948eb6282f2b76 # v2.0.2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      # The image copies vendor/, public/build and the runtime build from the runner (Dockerfile).
+      - run: composer install --prefer-dist --no-interaction --no-progress --no-dev --optimize-autoloader
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+        env:
+          NODE_ENV: production
+
+      - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          role-session-name: crumb-deploy-${{ github.run_id }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Log in to ECR
+        id: ecr
+        run: |
+          registry="$(aws sts get-caller-identity --query Account --output text).dkr.ecr.${AWS_REGION}.amazonaws.com"
+          aws ecr get-login-password | docker login --username AWS --password-stdin "$registry"
+          echo "registry=$registry" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3.11.1
+
+      - name: Build and push the app image
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.ecr.outputs.registry }}/crumb:${{ env.TAG }}
+          build-args: APP_VERSION=${{ env.TAG }}
+          cache-from: type=gha,scope=app
+          cache-to: type=gha,mode=max,scope=app
+
+      - name: Build and push the scanner image
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
+        with:
+          context: packages/scanner
+          push: true
+          tags: ${{ steps.ecr.outputs.registry }}/crumb-scanner:${{ env.TAG }}
+          cache-from: type=gha,scope=scanner
+          cache-to: type=gha,mode=max,scope=scanner
+
+      # Migrations run once, on the new image, before any service moves to it. A failure stops the deploy with
+      # the old version still serving.
+      - name: Migrate
+        env:
+          IMAGE: ${{ steps.ecr.outputs.registry }}/crumb:${{ env.TAG }}
+        run: |
+          set -euo pipefail
+          definition=$(aws ecs describe-task-definition --task-definition crumb-setup --query taskDefinition \
+            | jq --arg image "$IMAGE" '.containerDefinitions[0].image = $image
+              | {family, taskRoleArn, executionRoleArn, networkMode, containerDefinitions, requiresCompatibilities, cpu, memory, runtimePlatform}')
+          revision=$(aws ecs register-task-definition --cli-input-json "$definition" --query taskDefinition.taskDefinitionArn --output text)
+          network=$(aws ecs describe-services --cluster "$CLUSTER" --services crumb-scheduler --query 'services[0].networkConfiguration')
+          task=$(aws ecs run-task --cluster "$CLUSTER" --task-definition "$revision" \
+            --capacity-provider-strategy capacityProvider=FARGATE,weight=1 \
+            --network-configuration "$network" --started-by "github-${GITHUB_RUN_ID}" \
+            --query 'tasks[0].taskArn' --output text)
+          echo "Migrating in $task"
+          aws ecs wait tasks-stopped --cluster "$CLUSTER" --tasks "$task"
+          code=$(aws ecs describe-tasks --cluster "$CLUSTER" --tasks "$task" --query 'tasks[0].containers[0].exitCode' --output text)
+          aws ecs deregister-task-definition --task-definition "$revision" > /dev/null
+          if [ "$code" != "0" ]; then
+            echo "::error::Migrations exited with $code; the log is in /ecs/crumb under setup/app/${task##*/}"
+            exit 1
+          fi
+
+      # The stack's own template with ImageTag changed and every other parameter kept, so infrastructure changes
+      # stay a manual apply. CloudFormation rolls the services and the scanner schedule, waits until they are
+      # stable, and rolls back on failure (the services' circuit breakers too).
+      - name: Move the services to the new image
+        run: |
+          set -euo pipefail
+          mapfile -t kept < <(aws cloudformation describe-stacks --stack-name "$APP_STACK" \
+            --query 'Stacks[0].Parameters[].ParameterKey' --output text | tr '\t' '\n' | grep -vx ImageTag \
+            | sed 's/.*/ParameterKey=&,UsePreviousValue=true/')
+          aws cloudformation update-stack --stack-name "$APP_STACK" --use-previous-template \
+            --capabilities CAPABILITY_NAMED_IAM \
+            --parameters "ParameterKey=ImageTag,ParameterValue=${TAG}" "${kept[@]}"
+          aws cloudformation wait stack-update-complete --stack-name "$APP_STACK"

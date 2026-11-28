@@ -1,0 +1,157 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  crumb deploys from GitHub Actions: the ECR repositories and the role .github/workflows/deploy.yml assumes through
+  GitHub's OIDC provider, only from the main branch of the crumb repository, without static keys (decision 0011,
+  docs/hosted.md). Stack name: crumb-ci, region eu-west-1. Applied first.
+
+Parameters:
+  Repository:
+    Type: String
+    Default: coderscantina/crumb
+    Description: The GitHub repository allowed to deploy, owner/name.
+  CreateOidcProvider:
+    Type: String
+    Default: 'true'
+    AllowedValues: ['true', 'false']
+    Description: false when the account already has token.actions.githubusercontent.com as an identity provider.
+  ClusterName:
+    Type: String
+    Default: nb-clients01
+  AppStack:
+    Type: String
+    Default: crumb-app
+
+Conditions:
+  CreateProvider: !Equals [!Ref CreateOidcProvider, 'true']
+
+Resources:
+  GitHubOidc:
+    Type: AWS::IAM::OIDCProvider
+    Condition: CreateProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
+  AppRepository:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: crumb
+      ImageTagMutability: IMMUTABLE
+      ImageScanningConfiguration:
+        ScanOnPush: true
+      LifecyclePolicy:
+        LifecyclePolicyText: |
+          {"rules":[{"rulePriority":1,"description":"keep the last 30 images","selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":30},"action":{"type":"expire"}}]}
+
+  ScannerRepository:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: crumb-scanner
+      ImageTagMutability: IMMUTABLE
+      ImageScanningConfiguration:
+        ScanOnPush: true
+      LifecyclePolicy:
+        LifecyclePolicyText: |
+          {"rules":[{"rulePriority":1,"description":"keep the last 30 images","selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":30},"action":{"type":"expire"}}]}
+
+  # Assumable only by a workflow run on refs/heads/main of the crumb repository: a pull request, another branch,
+  # a tag or a fork gets a different subject claim and is refused.
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: crumb-deploy
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub 'arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com'
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub 'repo:${Repository}:ref:refs/heads/main'
+      Policies:
+        - PolicyName: crumb-deploy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: PushImages
+                Effect: Allow
+                Action:
+                  - ecr:BatchCheckLayerAvailability
+                  - ecr:BatchGetImage
+                  - ecr:CompleteLayerUpload
+                  - ecr:InitiateLayerUpload
+                  - ecr:PutImage
+                  - ecr:UploadLayerPart
+                Resource: [!GetAtt AppRepository.Arn, !GetAtt ScannerRepository.Arn]
+              - Sid: LogInToEcr
+                Effect: Allow
+                Action: ecr:GetAuthorizationToken
+                Resource: '*'
+              # Migrations: a revision of crumb-setup with the new image, run once before the services move.
+              # RegisterTaskDefinition and the Describe calls have no resource-level permissions.
+              - Sid: RegisterAndDescribe
+                Effect: Allow
+                Action:
+                  - ecs:RegisterTaskDefinition
+                  - ecs:DeregisterTaskDefinition
+                  - ecs:DescribeTaskDefinition
+                Resource: '*'
+              - Sid: RunSetup
+                Effect: Allow
+                Action: ecs:RunTask
+                Resource: !Sub 'arn:aws:ecs:${AWS::Region}:${AWS::AccountId}:task-definition/crumb-setup:*'
+                Condition:
+                  ArnEquals:
+                    ecs:cluster: !Sub 'arn:aws:ecs:${AWS::Region}:${AWS::AccountId}:cluster/${ClusterName}'
+              - Sid: WatchTasksAndServices
+                Effect: Allow
+                Action: [ecs:DescribeTasks, ecs:DescribeServices, ecs:UpdateService]
+                Resource:
+                  - !Sub 'arn:aws:ecs:${AWS::Region}:${AWS::AccountId}:task/${ClusterName}/*'
+                  - !Sub 'arn:aws:ecs:${AWS::Region}:${AWS::AccountId}:service/${ClusterName}/crumb-*'
+              # The stack update that moves the services and the scanner schedule to the new image. It runs with
+              # this role's own permissions, on the stack's previous template, changing ImageTag only.
+              - Sid: UpdateAppStack
+                Effect: Allow
+                Action:
+                  - cloudformation:DescribeStacks
+                  - cloudformation:DescribeStackEvents
+                  - cloudformation:UpdateStack
+                Resource: !Sub 'arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${AppStack}/*'
+              - Sid: UpdateScannerSchedule
+                Effect: Allow
+                Action: [scheduler:GetSchedule, scheduler:UpdateSchedule]
+                Resource: !Sub 'arn:aws:scheduler:${AWS::Region}:${AWS::AccountId}:schedule/crumb/crumb-scanner'
+              - Sid: PassTaskRoles
+                Effect: Allow
+                Action: iam:PassRole
+                Resource:
+                  - !Sub 'arn:aws:iam::${AWS::AccountId}:role/crumb-ecs-execution'
+                  - !Sub 'arn:aws:iam::${AWS::AccountId}:role/crumb-app-task'
+                Condition:
+                  StringEquals:
+                    iam:PassedToService: ecs-tasks.amazonaws.com
+              - Sid: PassSchedulerRole
+                Effect: Allow
+                Action: iam:PassRole
+                Resource: !Sub 'arn:aws:iam::${AWS::AccountId}:role/crumb-scanner-scheduler'
+                Condition:
+                  StringEquals:
+                    iam:PassedToService: scheduler.amazonaws.com
+
+Outputs:
+  DeployRoleArn:
+    Description: The repository variable AWS_DEPLOY_ROLE_ARN
+    Value: !GetAtt DeployRole.Arn
+  AppRepositoryUri:
+    Value: !GetAtt AppRepository.RepositoryUri
+    Export:
+      Name: !Sub '${AWS::StackName}-app-repository-uri'
+  ScannerRepositoryUri:
+    Value: !GetAtt ScannerRepository.RepositoryUri
+    Export:
+      Name: !Sub '${AWS::StackName}-scanner-repository-uri'
