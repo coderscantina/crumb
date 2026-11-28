@@ -3,8 +3,8 @@ name: Deploy
 # Hosted crumb on the coderscantina AWS account (decision 0010, docs/hosted.md). Every push to main that passes
 # the tests builds both images, runs the migrations and moves the services to the new image. No static keys: the
 # job assumes the crumb-deploy role (deploy/aws/ci.yaml) through GitHub's OIDC provider, and that role trusts
-# refs/heads/main of this repository only. Until the repository variable AWS_DEPLOY_ROLE_ARN is set, the deploy
-# job is skipped, so forks and a fresh clone never try.
+# refs/heads/main of this repository only. Until the repository variable AWS_DEPLOY_ROLE_ARN is set, both jobs
+# are skipped and the run is green: forks and a fresh clone never try, and tests.yml still tests the push.
 on:
   push:
     branches:
@@ -27,6 +27,7 @@ env:
 
 jobs:
   test:
+    if: vars.AWS_DEPLOY_ROLE_ARN != ''
     uses: ./.github/workflows/tests.yml
 
   deploy:
