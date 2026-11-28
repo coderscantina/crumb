@@ -110,6 +110,25 @@ final class UserManagementTest extends TestCase
     }
 
     #[Test]
+    public function only_an_owner_removes_an_owner(): void
+    {
+        $this->seedRoles();
+        $owner = User::factory()->create();
+        $this->assignRole($owner, 'owner');
+        $secondOwner = User::factory()->create();
+        $this->assignRole($secondOwner, 'owner');
+        $this->createAndActAs(role: 'admin');
+        $this->postJson('/auth/password/confirm', ['password' => 'password'])->assertOk();
+
+        $this->deleteJson("/api/users/{$owner->id}")->assertForbidden();
+        $this->assertRole($owner, 'owner');
+
+        $this->actingAs($secondOwner);
+        $this->postJson('/auth/password/confirm', ['password' => 'password'])->assertOk();
+        $this->deleteJson("/api/users/{$owner->id}")->assertSuccessful();
+    }
+
+    #[Test]
     public function the_last_owner_cannot_be_demoted_or_deleted(): void
     {
         $this->seedRoles();

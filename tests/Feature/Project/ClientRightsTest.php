@@ -10,6 +10,7 @@ use App\Models\Project;
 use App\Models\Publication;
 use App\Models\Service;
 use App\Policies\ProjectPolicy;
+use App\Support\Records;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Kit\Reactive\Testing\InteractsWithReactive;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -23,6 +24,7 @@ use Tests\TestCase;
  * projects under each of the three rights.
  */
 #[CoversClass(ProjectPolicy::class)]
+#[CoversClass(Records::class)]
 final class ClientRightsTest extends TestCase
 {
     use InteractsWithReactive;
@@ -143,6 +145,21 @@ final class ClientRightsTest extends TestCase
 
         $this->assertNotNull(Service::query()->find($service->id));
         $this->assertSame(1, $theirs->fresh()?->version);
+    }
+
+    #[Test]
+    public function a_client_person_reads_no_history_of_another_clients_deleted_project(): void
+    {
+        $theirs = $this->projectFor(ClientRights::Edit);
+        $mine = $this->projectFor(ClientRights::Edit);
+        $this->createAndActAs(role: 'admin');
+        $this->mutate('projects.delete', ['id' => $theirs->id])->assertOk();
+        $history = ['query' => 'audit.history', 'args' => ['type' => 'projects', 'id' => $theirs->id]];
+
+        $this->assertNotSame([], $this->postJson('/rq/query', $history)->assertOk()->json('result'));
+
+        $this->actingAs($this->clientPerson($mine->client));
+        $this->postJson('/rq/query', $history)->assertForbidden();
     }
 
     /**

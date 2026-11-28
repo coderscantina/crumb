@@ -2,7 +2,7 @@
  * Measures the runtime against its targets (technical briefing, decision 0015) and prints a report.
  * Fails only on the agreed target: the loader under 6 KB gzipped, config excluded.
  * The proposed targets are measured and reported: UI chunk under 10 KB gzipped, a returning visitor's requests,
- * CLS 0 from the banner, and no task over 50 ms with 4x CPU throttling.
+ * CLS 0 from the banner, and no task over 50 ms on the reference machine: 4x CPU throttling and fast 4G.
  */
 import { type Browser, chromium, type Page } from "playwright";
 import type { Config } from "../src/contract.ts";
@@ -13,6 +13,8 @@ import { build, projectFile } from "./build.ts";
 const LOADER_BUDGET = 6 * 1024;
 const UI_TARGET = 10 * 1024;
 const LONG_TASK_MS = 50;
+// Chrome DevTools' "Fast 4G" preset: 9 Mbit/s down, 1.5 Mbit/s up, 60 ms latency, with its own 0.9 and 2.75 factors.
+const FAST_4G = { offline: false, latency: 60 * 2.75, downloadThroughput: ((9 * 1000 * 1000) / 8) * 0.9, uploadThroughput: ((1.5 * 1000 * 1000) / 8) * 0.9 };
 const gzip = (code: string) => Bun.gzipSync(code, { level: 9 }).length;
 
 const runtime = await build();
@@ -39,7 +41,7 @@ try {
   console.log("\nRequests, blog-tcf.localhost (opt-in, TCF), Chromium cache on");
   await requests(browser, "http://blog-tcf.localhost/", "http://blog-tcf.localhost/post");
 
-  console.log(`\nMain thread with 4x CPU throttling: tasks over ${LONG_TASK_MS} ms, and CLS, first visit with banner`);
+  console.log(`\nMain thread with 4x CPU throttling and fast 4G: tasks over ${LONG_TASK_MS} ms, and CLS, first visit with banner`);
   for (const [name, layout, position] of layouts) {
     const server = await serve({ edit: (config) => ({ ...config, theme: { ...config.theme, layout, position } }) });
     try {
@@ -115,6 +117,8 @@ async function mainThread(browser: Browser, url: string): Promise<{ longest: num
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await cdp.send("Network.enable");
+  await cdp.send("Network.emulateNetworkConditions", FAST_4G);
   await page.addInitScript(() => {
     const report: { tasks: number[]; cls: number } = { tasks: [], cls: 0 };
     (window as unknown as { __perf: typeof report }).__perf = report;

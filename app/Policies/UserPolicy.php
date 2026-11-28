@@ -11,7 +11,8 @@ use App\Support\CurrentTeam;
 
 /**
  * Real per-model logic, so this does not extend ResourcePolicy: role changes
- * are owner-only, and nobody manages their own account through here.
+ * and removing an owner are owner-only, and nobody manages their own account
+ * through here.
  */
 class UserPolicy
 {
@@ -43,8 +44,11 @@ class UserPolicy
             && $this->authorization->can($user, 'roles.manage');
     }
 
+    /** Only an owner removes an owner, so an admin cannot take a team over. */
     public function delete(User $user, User $target): bool
     {
-        return $user->id !== $target->id && $this->authorization->can($user, 'users.manage');
+        return $user->id !== $target->id
+            && $this->authorization->can($user, 'users.manage')
+            && (! $target->hasRole(Role::OWNER) || $user->is_root || $user->hasRole(Role::OWNER));
     }
 }

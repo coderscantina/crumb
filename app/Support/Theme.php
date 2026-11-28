@@ -27,6 +27,22 @@ final class Theme
 
     public const float MIN_CONTRAST = 4.5;
 
+    /**
+     * The CSS functions custom CSS may call. Anything else is refused, because
+     * several functions besides url() fetch a resource: image-set(), image(),
+     * cross-fade() and src() among them, and browsers keep adding more.
+     */
+    private const array CSS_FUNCTIONS = [
+        'rgb', 'rgba', 'hsl', 'hsla', 'hwb', 'lab', 'lch', 'oklab', 'oklch', 'color', 'color-mix', 'light-dark',
+        'calc', 'min', 'max', 'clamp', 'var', 'env',
+        'linear-gradient', 'radial-gradient', 'conic-gradient',
+        'repeating-linear-gradient', 'repeating-radial-gradient', 'repeating-conic-gradient',
+        'translate', 'translatex', 'translatey', 'rotate', 'scale', 'scalex', 'scaley', 'skew', 'skewx', 'skewy', 'matrix',
+        'blur', 'brightness', 'contrast', 'drop-shadow', 'grayscale', 'hue-rotate', 'invert', 'opacity', 'saturate', 'sepia',
+        'cubic-bezier', 'steps', 'minmax', 'repeat', 'fit-content', 'counter', 'counters',
+        'not', 'is', 'where', 'has', 'nth-child', 'nth-last-child', 'nth-of-type', 'nth-last-of-type', 'lang', 'dir', 'host', 'part',
+    ];
+
     /** The runtime's light defaults (packages/runtime/src/ui/tokens.css). */
     private const string DEFAULT_BACKGROUND = '#ffffff';
 
@@ -95,6 +111,13 @@ final class Theme
                 $errors['css'] = __('projects.theme.cssLoads', ['found' => $loads]);
                 break;
             }
+        }
+
+        // Escapes are refused above, so a function token is always spelled out.
+        preg_match_all('/([a-z0-9_-]+)\(/', $css, $calls);
+        $unknown = array_diff(array_unique($calls[1]), self::CSS_FUNCTIONS);
+        if (! isset($errors['css']) && $unknown !== []) {
+            $errors['css'] = __('projects.theme.cssLoads', ['found' => reset($unknown).'(']);
         }
 
         if (! isset($errors['css']) && preg_match('/@keyframes|animation|transition/', $css) === 1) {

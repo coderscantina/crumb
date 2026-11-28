@@ -18,6 +18,11 @@
     </FilesMatch>
 </IfModule>
 
+# Revalidate by date only. With mod_deflate on, Apache sends a "-gzip" ETag
+# it then never matches, so a returning visitor past the pointer's max-age
+# would download the whole file again instead of getting a 304.
+FileETag None
+
 <IfModule mod_mime.c>
     AddType text/javascript .js
     AddType application/json .json

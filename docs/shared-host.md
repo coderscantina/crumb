@@ -19,17 +19,11 @@ The mode only sets defaults. Setting one of the variables in brackets overrides 
 
 ## Install
 
-1. PHP 8.5 with `pdo_mysql`, `mbstring`, `intl`, `bcmath`, `dom`, `curl` and `zip`. The document root points at `public/`.
-2. Upload the app with its `vendor/`, `public/build/` and `packages/runtime/dist/` (built with `composer install --no-dev` and `bun run build`; publishing copies the runtime from there). Published banners land in `public/crumb/`, see [publishing](publishing.md). How a release is packaged for shared hosts is still open ([0014](decisions/0014-shared-host-package.md)).
-3. Copy `.env.example` to `.env` and set `CRUMB_MODE=shared`, `APP_KEY` (`php artisan key:generate`), `APP_URL`, the `DB_*` values and the mail settings.
-4. `php artisan kit:setup` migrates the database and writes the roles. It is safe to run again after an upgrade.
-5. Add the cron line, with the path to the app:
+[Install on shared PHP hosting](install-shared-host.md) walks through it: build with `composer install --no-dev` and `bun run build`, upload, set `CRUMB_MODE=shared` in `.env`, `php artisan kit:setup` and `php artisan optimize`, and one cron line:
 
-   ```
-   * * * * * cd /path/to/crumb && php artisan schedule:run >> /dev/null 2>&1
-   ```
-
-6. `php artisan optimize` caches config, routes and the reactive name maps. Run it again after every change to `.env` or an upgrade.
+```
+* * * * * cd /path/to/crumb && php artisan schedule:run >> /dev/null 2>&1
+```
 
 ## What cron does
 

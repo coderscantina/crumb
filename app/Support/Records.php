@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Contracts\Auth\Access\Gate;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
 /**
@@ -67,20 +69,23 @@ final class Records
      * The record's own policy decides: `view` to read its history or files,
      * `update` to attach one. A record that is gone falls back to `viewAny`
      * for reading, so a deleted row's history stays reachable for whoever
-     * could list the rows; nothing can be attached to it.
+     * could list every row: not a client's person, whose lists are narrowed
+     * to their own client. Nothing can be attached to a deleted record.
      *
      * @param  class-string  $concern
      *
      * @throws AuthorizationException
      */
-    public static function authorize(Gate $gate, string $ability, string $type, string $id, string $concern): ?Model
+    public static function authorize(Authenticatable $user, string $ability, string $type, string $id, string $concern): ?Model
     {
         $class = self::modelClass($type, $concern) ?? throw new AuthorizationException;
         $record = $class::query()->find($id);
+        $gate = Gate::forUser($user);
+        $narrowed = $user instanceof User && $user->clientIdIn(app(CurrentTeam::class)->id()) !== null;
 
         match (true) {
             $record !== null => $gate->authorize($ability, $record),
-            $ability === 'view' => $gate->authorize('viewAny', $class),
+            $ability === 'view' && ! $narrowed => $gate->authorize('viewAny', $class),
             default => throw new AuthorizationException,
         };
 
