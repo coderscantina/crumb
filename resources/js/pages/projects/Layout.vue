@@ -1,10 +1,18 @@
 <script setup lang="ts">
+import PageActions from '~/components/app/PageActions.vue'
+import PublishButton from '~/components/projects/PublishButton.vue'
+import PublishDialog from '~/components/projects/PublishDialog.vue'
 import { Button } from '~/components/ui/button'
 import { EmptyState } from '~/components/ui/empty-state'
 import { Skeleton } from '~/components/ui/skeleton'
 import { usePageMeta } from '~/composables/usePageMeta'
+import { usePublishDialog } from '~/composables/usePublishDialog'
 import { useRecentProjects } from '~/composables/useRecentProjects'
-import { projectSectionLabelKey, projectSectionOfRoute } from '~/lib/project-sections'
+import {
+  PROJECT_INDEX_SECTION,
+  projectSectionLabelKey,
+  projectSectionOfRoute,
+} from '~/lib/project-sections'
 import { useReactiveQuery } from '~/lib/reactive'
 import { useI18n } from '~/plugins/i18n'
 
@@ -12,10 +20,13 @@ import { useI18n } from '~/plugins/i18n'
  * One project, as a place: it loads the project once and hands it to the
  * section the URL names. The sections themselves are declared in
  * `lib/project-sections.ts`; the sidebar lists them while this is mounted.
+ * Every section but the overview, which has the publish state itself, gets
+ * the way to the publish review in its title row.
  */
 const { t } = useI18n()
 const route = useRoute()
 const recent = useRecentProjects()
+const publishing = usePublishDialog()
 
 const id = computed(() => String(route.params.id))
 const query = useReactiveQuery('projects.show', () => ({ projectId: id.value }))
@@ -79,18 +90,27 @@ usePageMeta(() => {
     <Skeleton class="h-48 rounded-panel" />
   </div>
 
-  <RouterView
-    v-else
-    v-slot="{ Component }"
-  >
-    <div
-      :key="`${project.id}:${String(route.name)}`"
-      class="page-enter"
-    >
-      <component
-        :is="Component"
+  <template v-else>
+    <PageActions v-if="section?.name !== PROJECT_INDEX_SECTION">
+      <PublishButton
         :project="project"
+        class="order-last"
       />
-    </div>
-  </RouterView>
+    </PageActions>
+    <RouterView v-slot="{ Component }">
+      <div
+        :key="`${project.id}:${String(route.name)}`"
+        class="page-enter"
+      >
+        <component
+          :is="Component"
+          :project="project"
+        />
+      </div>
+    </RouterView>
+    <PublishDialog
+      v-model:open="publishing.open.value"
+      :project="project"
+    />
+  </template>
 </template>

@@ -6,6 +6,7 @@ import { projectSectionRouteName } from '~/lib/project-sections'
 export type ProjectSection =
   | 'overview'
   | 'services'
+  | 'scripts'
   | 'scans'
   | 'texts'
   | 'theme'
