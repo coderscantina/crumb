@@ -5,7 +5,6 @@ declare(strict_types=1);
 return [
 
     'channels' => [
-        'push' => 'Browser push',
         'mail' => 'Email',
         'sms' => 'SMS',
     ],
@@ -16,8 +15,6 @@ return [
         'two_factor_enabled' => 'Two-factor authentication was turned on.',
         'two_factor_disabled' => 'Two-factor authentication was turned off.',
         'backup_codes_regenerated' => 'Your two-factor backup codes were replaced.',
-        'social_linked' => 'A sign-in provider was linked to your account.',
-        'social_unlinked' => 'A sign-in provider was unlinked from your account.',
         'token_created' => 'An API access token was created for your account.',
     ],
 

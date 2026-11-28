@@ -11,11 +11,9 @@ use App\Http\Controllers\Account\NotificationSettingsController;
 use App\Http\Controllers\Account\PeopleController;
 use App\Http\Controllers\Account\PhoneController;
 use App\Http\Controllers\Account\ProfileController;
-use App\Http\Controllers\Account\PushSubscriptionController;
 use App\Http\Controllers\Account\SavedViewController;
 use App\Http\Controllers\Account\SecurityActivityController;
 use App\Http\Controllers\Account\SessionController;
-use App\Http\Controllers\Account\SocialLinkController;
 use App\Http\Controllers\Account\UserController;
 use App\Http\Controllers\Ai\AiStreamController;
 use App\Http\Controllers\Records\AttachmentController;
@@ -28,11 +26,11 @@ Route::prefix('api')->name('api.')->middleware('web')->group(function (): void {
         Route::prefix('account')->name('account.')->group(function (): void {
             Route::patch('profile', [ProfileController::class, 'update'])->name('profile');
             Route::put('password', [ProfileController::class, 'updatePassword'])->middleware('password.confirmed')->name('password');
-            Route::delete('/', [ProfileController::class, 'destroy'])->middleware(['password.confirmed', 'not-impersonating'])->name('destroy');
+            Route::delete('/', [ProfileController::class, 'destroy'])->middleware(['password.confirmed'])->name('destroy');
 
             // Requesting the change is sensitive; cancelling one is not.
             Route::post('email', [EmailChangeController::class, 'store'])
-                ->middleware(['password.confirmed', 'not-impersonating', 'throttle:sensitive'])
+                ->middleware(['password.confirmed', 'throttle:sensitive'])
                 ->name('email.request');
             Route::delete('email', [EmailChangeController::class, 'destroy'])->name('email.cancel');
 
@@ -46,12 +44,6 @@ Route::prefix('api')->name('api.')->middleware('web')->group(function (): void {
             Route::delete('sessions/{session}', [SessionController::class, 'destroy'])
                 ->middleware('password.confirmed')
                 ->name('sessions.destroy');
-
-            Route::post('push-subscriptions', [PushSubscriptionController::class, 'store'])->name('push.store');
-            Route::delete('push-subscriptions', [PushSubscriptionController::class, 'destroy'])->name('push.destroy');
-            Route::post('push-subscriptions/test', [PushSubscriptionController::class, 'test'])
-                ->middleware('throttle:sensitive')
-                ->name('push.test');
 
             // The preferences matrix. The inbox itself is reactive
             // (notifications.list / notifications.summary), not REST.
@@ -67,11 +59,6 @@ Route::prefix('api')->name('api.')->middleware('web')->group(function (): void {
                 ->name('phone.verify');
             Route::delete('phone', [PhoneController::class, 'destroy'])->name('phone.destroy');
 
-            Route::get('social-links', [SocialLinkController::class, 'index'])->name('social-links.index');
-            Route::delete('social-links/{provider}', [SocialLinkController::class, 'destroy'])
-                ->middleware('password.confirmed')
-                ->name('social-links.destroy');
-
             Route::get('security-activity', [SecurityActivityController::class, 'index'])->name('security-activity');
 
             // Private by definition: every query is scoped to the owner.
@@ -84,12 +71,12 @@ Route::prefix('api')->name('api.')->middleware('web')->group(function (): void {
             // minting one asks for the password, like any credential change.
             Route::get('tokens', [AccessTokenController::class, 'index'])->name('tokens.index');
             Route::post('tokens', [AccessTokenController::class, 'store'])
-                ->middleware(['password.confirmed', 'not-impersonating', 'throttle:sensitive'])
+                ->middleware(['password.confirmed', 'throttle:sensitive'])
                 ->name('tokens.store');
             Route::delete('tokens/{token}', [AccessTokenController::class, 'destroy'])->name('tokens.destroy');
 
             Route::get('export', DataExportController::class)
-                ->middleware(['password.confirmed', 'not-impersonating'])
+                ->middleware(['password.confirmed'])
                 ->name('export');
         });
 

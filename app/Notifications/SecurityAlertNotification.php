@@ -9,7 +9,6 @@ use App\Notifications\Attributes\NotificationType;
 use App\Services\Sms\SmsMessage;
 use App\Support\UserAgent;
 use Illuminate\Notifications\Messages\MailMessage;
-use NotificationChannels\WebPush\WebPushMessage;
 
 /**
  * Something changed on the account that the owner would want to notice: a new
@@ -22,8 +21,8 @@ use NotificationChannels\WebPush\WebPushMessage;
 #[NotificationType(
     key: 'security.alert',
     group: 'security',
-    channels: ['push', 'mail', 'sms'],
-    default: ['push', 'mail'],
+    channels: ['mail', 'sms'],
+    default: ['mail'],
     required: ['mail'],
 )]
 class SecurityAlertNotification extends AppNotification
@@ -41,8 +40,6 @@ class SecurityAlertNotification extends AppNotification
         SecurityEvent::TWO_FACTOR_ENABLED,
         SecurityEvent::TWO_FACTOR_DISABLED,
         SecurityEvent::BACKUP_CODES_REGENERATED,
-        SecurityEvent::SOCIAL_LINKED,
-        SecurityEvent::SOCIAL_UNLINKED,
         SecurityEvent::TOKEN_CREATED,
     ];
 
@@ -76,18 +73,6 @@ class SecurityAlertNotification extends AppNotification
             ->line(__('notifications.security.where', ['device' => $this->device, 'ip' => $this->ipAddress ?? '—']))
             ->action(__('notifications.security.action'), url('/account/security'))
             ->line(__('notifications.security.disclaimer'));
-    }
-
-    public function toWebPush(object $notifiable): WebPushMessage
-    {
-        return (new WebPushMessage)
-            ->title($this->title())
-            ->body($this->body())
-            ->icon('/icons/icon-192.png')
-            ->badge('/icons/icon-192.png')
-            // Replaces its predecessor: two alerts in a row are one story.
-            ->tag('security-alert')
-            ->data(['url' => '/account/security']);
     }
 
     public function toSms(object $notifiable): SmsMessage

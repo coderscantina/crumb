@@ -25,8 +25,6 @@ write, so a rolled-back save leaves no entry. The entry holds:
 - the actor: whoever the request is authenticated as, a session or an access
   token. A queue job or a console command records none, which the history
   shows as "The system".
-- the impersonator, when a root user is acting as someone else. Both names
-  are shown.
 - the changes: each field with its before and after. A create lists the
   fields it set, a delete the fields it had.
 

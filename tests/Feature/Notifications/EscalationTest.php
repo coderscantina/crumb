@@ -32,7 +32,6 @@ final class EscalationTest extends TestCase
         parent::setUp();
 
         config([
-            'features.push' => true,
             'features.sms' => true,
             'notifications.escalation_minutes' => 5,
         ]);
@@ -44,18 +43,14 @@ final class EscalationTest extends TestCase
         $user = User::factory()->create();
         $notification = new SecurityAlertNotification('password_changed', '203.0.113.9', null);
 
-        // No browser signed up, no verified phone: mail is the only rung
-        // left, and the inbox row is always written.
-        $this->assertSame(['database', 'mail'], $notification->via($user));
-
-        $this->subscribeBrowser($user);
-
-        // SMS is never on by default, even for a type that offers it: it has
-        // to be asked for, and the number has to have answered.
+        // SMS asked for, but no verified phone: mail is the only rung left,
+        // and the inbox row is always written.
         $user->notificationPreferences()->create([
             'type' => 'security.alert',
-            'channels' => ['push', 'mail', 'sms'],
+            'channels' => ['sms', 'mail'],
         ]);
+        $this->assertSame(['database', 'mail'], $notification->via($user));
+
         $user->phone = '+15551234567';
         $user->phone_verified_at = now();
         $user->save();
@@ -63,7 +58,7 @@ final class EscalationTest extends TestCase
         app(ChannelResolver::class)->forget($user);
 
         // Declared order, not the order the preference listed them in.
-        $this->assertSame(['database', 'push', 'mail', 'sms'], $notification->via($user->fresh()));
+        $this->assertSame(['database', 'mail', 'sms'], $notification->via($user->fresh()));
     }
 
     #[Test]
@@ -81,21 +76,21 @@ final class EscalationTest extends TestCase
     public function only_the_first_rung_goes_out_now(): void
     {
         $user = User::factory()->create();
-        $this->subscribeBrowser($user);
+        $this->escalateToSms($user);
 
         $notification = new SecurityAlertNotification('password_changed', null, null);
         $fresh = $user->fresh();
 
         $this->assertNull($notification->withDelay($fresh, 'database'));
-        $this->assertNull($notification->withDelay($fresh, 'push'));
-        $this->assertSame(5, (int) round(now()->diffInMinutes($notification->withDelay($fresh, 'mail'))));
+        $this->assertNull($notification->withDelay($fresh, 'mail'));
+        $this->assertSame(5, (int) round(now()->diffInMinutes($notification->withDelay($fresh, 'sms'))));
     }
 
     #[Test]
     public function a_later_rung_stops_once_the_notification_has_been_seen(): void
     {
         $user = User::factory()->create();
-        $this->subscribeBrowser($user);
+        $this->escalateToSms($user);
 
         $notification = new SecurityAlertNotification('password_changed', null, null);
         $notification->id = (string) Str::uuid();
@@ -107,21 +102,20 @@ final class EscalationTest extends TestCase
 
         $fresh = $user->fresh();
 
-        $this->assertTrue($notification->shouldSend($fresh, 'push'));
         $this->assertTrue($notification->shouldSend($fresh, 'mail'));
+        $this->assertTrue($notification->shouldSend($fresh, 'sms'));
 
         $row->markAsRead();
 
-        // The push landed and the person looked. The queued mail behind it
+        // The mail landed and the person looked. The queued SMS behind it
         // now declines to send.
-        $this->assertFalse($notification->shouldSend($fresh, 'mail'));
+        $this->assertFalse($notification->shouldSend($fresh, 'sms'));
     }
 
     #[Test]
     public function the_inbox_row_records_the_plan_and_every_delivery(): void
     {
         $user = User::factory()->create();
-        $this->subscribeBrowser($user);
 
         $notification = new SecurityAlertNotification('password_changed', '203.0.113.9', null);
         $notification->id = (string) Str::uuid();
@@ -132,7 +126,7 @@ final class EscalationTest extends TestCase
 
         $this->assertSame('security.alert', $row->type);
         // The plan, written at insert time rather than patched in afterwards.
-        $this->assertSame(['push', 'mail'], $row->channels);
+        $this->assertSame(['mail'], $row->channels);
         $this->assertArrayHasKey('database', $row->deliveries);
         $this->assertSame(
             ['event' => 'password_changed', 'ipAddress' => '203.0.113.9', 'device' => __('auth.unknown_device')],
@@ -166,8 +160,12 @@ final class EscalationTest extends TestCase
         $this->assertSame(SecurityAlertNotification::class, $types['security.alert']->class);
     }
 
-    private function subscribeBrowser(User $user): void
+    /** A verified phone and SMS switched on: a two-rung ladder, mail then SMS. */
+    private function escalateToSms(User $user): void
     {
-        $user->updatePushSubscription('https://push.example/'.$user->id, 'key', 'token', 'aesgcm');
+        $user->notificationPreferences()->create(['type' => 'security.alert', 'channels' => ['mail', 'sms']]);
+        $user->phone = '+15551234567';
+        $user->phone_verified_at = now();
+        $user->save();
     }
 }

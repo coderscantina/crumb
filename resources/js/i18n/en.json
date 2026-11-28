@@ -64,12 +64,6 @@
   },
   "auth": {
     "logout": "Sign out",
-    "impersonation": {
-      "active": "You are signed in as {name}.",
-      "stop": "Return to your account",
-      "stopped": "Back on your own account.",
-      "error": "Could not stop impersonating: {error}"
-    },
     "marketing": {
       "headline": "Everything your team needs, on one screen.",
       "pointOne": "Live data: what changes on the server changes in the browser.",
@@ -134,11 +128,6 @@
     "confirmPassword": {
       "title": "Confirm your password",
       "description": "This action needs your password again."
-    },
-    "social": {
-      "continueWith": "Continue with {provider}",
-      "or": "or",
-      "failed": "That sign-in did not go through. Try again, or use your password."
     }
   },
   "invites": {
@@ -299,36 +288,6 @@
       "title": "Your data",
       "description": "Take a copy of what this installation holds about you, or close the account."
     },
-    "connected": {
-      "title": "Connected accounts",
-      "description": "Sign in with a provider instead of typing a password.",
-      "connect": "Connect",
-      "disconnect": "Disconnect",
-      "disconnectTitle": "Disconnect this provider?",
-      "disconnectConfirm": "You will no longer be able to sign in with {provider}. Your password still works.",
-      "disconnected": "{provider} disconnected.",
-      "connected": "{provider} connected.",
-      "conflict": "That {provider} account already belongs to someone else here.",
-      "linked": "Connected",
-      "notLinked": "Not connected",
-      "lastUsed": "last used {when}",
-      "error": "That did not work. Try again."
-    },
-    "notifications": {
-      "title": "Push notifications",
-      "description": "Get notified on this device, even with the app closed.",
-      "thisDevice": "This device",
-      "on": "Signed up for notifications.",
-      "off": "Not signed up on this device.",
-      "enabled": "Notifications are on for this device.",
-      "disabled": "Notifications are off for this device.",
-      "blocked": "Your browser is blocking notifications for this site. Allow them in its site settings, then come back.",
-      "blockedToast": "Your browser blocked the request.",
-      "unsupported": "This browser cannot receive push notifications.",
-      "test": "Send a test",
-      "testSent": "Sent. It should arrive in a moment.",
-      "error": "That did not work. Try again."
-    },
     "notificationsPage": {
       "title": "Notifications",
       "description": "What reaches you, and where. Your inbox always gets everything; these switches decide what else happens."
@@ -340,7 +299,6 @@
       "required": "Always on for this one.",
       "notOffered": "Not available for this notification",
       "unreachable": {
-        "push": "Turn on push for this device below.",
         "mail": "No email address on file.",
         "sms": "Verify a phone number below."
       },
@@ -509,7 +467,6 @@
       "archived": "Archived"
     },
     "channels": {
-      "push": "Push",
       "mail": "Email",
       "sms": "SMS"
     },
@@ -551,7 +508,7 @@
     "types": {
       "security_alert": {
         "label": "Security alerts",
-        "hint": "Password changes, two-factor changes, a linked sign-in provider.",
+        "hint": "Password and two-factor changes.",
         "title": "Security alert",
         "body": "{event} From {device}."
       },
@@ -759,7 +716,6 @@
     "error": "That export could not be created: {error}",
     "formats": {
       "csv": "CSV",
-      "xlsx": "Excel workbook",
       "pdf": "PDF"
     }
   },
@@ -780,7 +736,6 @@
       "title": "History",
       "empty": "Nothing has changed here yet.",
       "system": "The system",
-      "impersonated": "{name} (by {impersonator})",
       "redacted": "changed, value hidden",
       "events": {
         "created": "created this",

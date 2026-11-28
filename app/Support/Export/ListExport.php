@@ -7,9 +7,6 @@ namespace App\Support\Export;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Illuminate\Support\Facades\View;
-use PhpOffice\PhpSpreadsheet\Cell\DataType;
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -18,8 +15,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  *
  * The rows arrive as an iterable, never an array, so the caller can hand over
  * a generator and the whole result set is never resident. CSV honours that all
- * the way to the socket. XLSX and PDF cannot: both formats need the document
- * finished before the first byte is meaningful, so they are capped lower.
+ * the way to the socket. PDF cannot: it needs the document finished before
+ * the first byte is meaningful, so it is capped lower.
  *
  * Nothing here knows what a person or a post is. The list's own controller
  * turns models into scalar rows; this turns scalar rows into bytes.
@@ -52,7 +49,6 @@ final class ListExport
 
         $writer = match ($format) {
             ExportFormat::Csv => fn (): null => self::writeCsv($headings, $rows),
-            ExportFormat::Xlsx => fn (): null => self::writeXlsx($title, $headings, $rows),
             ExportFormat::Pdf => fn (): null => self::writePdf($title, $headings, $rows),
         };
 
@@ -83,49 +79,6 @@ final class ListExport
         }
 
         fclose($handle);
-
-        return null;
-    }
-
-    /**
-     * @param  list<string>  $headings
-     * @param  iterable<int, list<string|int|float|null>>  $rows
-     */
-    private static function writeXlsx(string $title, array $headings, iterable $rows): null
-    {
-        $spreadsheet = new Spreadsheet;
-        $sheet = $spreadsheet->getActiveSheet();
-        // Excel rejects a sheet name over 31 characters or carrying []:*?/\.
-        $sheet->setTitle(mb_substr(preg_replace('/[\\\\\/?*\[\]:]/', ' ', $title) ?? 'Export', 0, 31));
-
-        $sheet->fromArray($headings, null, 'A1');
-        $sheet->getStyle('A1:'.$sheet->getHighestColumn().'1')->getFont()->setBold(true);
-
-        $line = 2;
-
-        foreach ($rows as $row) {
-            // Set cells explicitly: a value starting with `=`, `+` or `-` is a
-            // formula to Excel, and a spreadsheet built from user-supplied text
-            // must not execute it.
-            foreach ($row as $index => $value) {
-                $sheet->setCellValueExplicit(
-                    [$index + 1, $line],
-                    (string) $value,
-                    DataType::TYPE_STRING,
-                );
-            }
-
-            $line++;
-        }
-
-        foreach (range(1, count($headings)) as $column) {
-            $sheet->getColumnDimensionByColumn($column)->setAutoSize(true);
-        }
-
-        $sheet->freezePane('A2');
-
-        (new Xlsx($spreadsheet))->save('php://output');
-        $spreadsheet->disconnectWorksheets();
 
         return null;
     }

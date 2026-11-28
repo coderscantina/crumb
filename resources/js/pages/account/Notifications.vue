@@ -5,20 +5,18 @@ import { toast } from 'vue-sonner'
 
 import { api } from '~/api'
 import NotificationPreferencesSection from '~/components/account/NotificationPreferencesSection.vue'
-import NotificationsSection from '~/components/account/NotificationsSection.vue'
 import PhoneSection from '~/components/account/PhoneSection.vue'
 import SettingsPage from '~/components/account/SettingsPage.vue'
 import { Skeleton } from '~/components/ui/skeleton'
 import { usePageMeta } from '~/composables/usePageMeta'
-import { usePushNotifications } from '~/composables/usePushNotifications'
 import { queryKeys } from '~/lib/query-keys'
 import { toastError } from '~/lib/toast-error'
 import { useI18n } from '~/plugins/i18n'
 
 /**
  * Where notifications are configured: what reaches this account, on which
- * channels, and the two prerequisites those channels have — a browser that
- * has allowed push, and a phone that has answered its code.
+ * channels, and the prerequisite the SMS channel has: a phone that has
+ * answered its code.
  *
  * Toggles save on change rather than behind a Save button. A settings matrix
  * with thirty switches and one commit is a screen people leave half-applied,
@@ -28,7 +26,6 @@ import { useI18n } from '~/plugins/i18n'
  * the optimistic guess.
  */
 const { t } = useI18n()
-const push = usePushNotifications()
 
 usePageMeta(() => ({
   title: t('account.notificationsPage.title'),
@@ -80,13 +77,11 @@ const toggle = async (type: string, channel: string, on: boolean) => {
 
 /**
  * A channel that just became reachable changes what the matrix has to say,
- * so signing this browser up or verifying a number reloads the payload.
+ * so verifying a number reloads the payload.
  */
 const refresh = async () => {
   settings.value = await api.notifications.settings()
 }
-
-watch(() => push.subscribed.value, refresh)
 
 const onPhoneChanged = (phone: App.Data.PhoneData) => {
   if (settings.value) settings.value = { ...settings.value, phone }
@@ -109,8 +104,6 @@ const onPhoneChanged = (phone: App.Data.PhoneData) => {
       <Skeleton class="h-4 w-40" />
       <Skeleton class="h-24 w-full" />
     </div>
-
-    <NotificationsSection />
 
     <PhoneSection
       v-if="settings"

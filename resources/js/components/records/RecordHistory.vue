@@ -35,12 +35,7 @@ const fieldLabel = (field: string): string => {
 }
 
 const actor = (entry: App.Data.AuditEntryData): string =>
-  entry.impersonatorName
-    ? t('records.history.impersonated', {
-        name: entry.actorName ?? '',
-        impersonator: entry.impersonatorName,
-      })
-    : (entry.actorName ?? t('records.history.system'))
+  entry.actorName ?? t('records.history.system')
 
 /** A create or a delete lists every field; the one side it has is the value. */
 const showsBoth = (entry: App.Data.AuditEntryData): boolean => entry.event === 'updated'

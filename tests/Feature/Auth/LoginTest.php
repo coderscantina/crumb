@@ -38,7 +38,6 @@ final class LoginTest extends TestCase
             ->assertOk()
             ->assertJsonPath('user.email', 'mike@example.test')
             ->assertJsonPath('user.role', 'member')
-            ->assertJsonPath('impersonating', false)
             ->assertJsonPath('abilities', ['app.access']);
     }
 

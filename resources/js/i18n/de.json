@@ -64,12 +64,6 @@
   },
   "auth": {
     "logout": "Abmelden",
-    "impersonation": {
-      "active": "Du bist als {name} angemeldet.",
-      "stop": "Zurück zum eigenen Konto",
-      "stopped": "Wieder im eigenen Konto.",
-      "error": "Impersonation konnte nicht beendet werden: {error}"
-    },
     "marketing": {
       "headline": "Alles, was dein Team braucht, auf einem Bildschirm.",
       "pointOne": "Live-Daten: Was sich am Server ändert, ändert sich im Browser.",
@@ -134,11 +128,6 @@
     "confirmPassword": {
       "title": "Passwort bestätigen",
       "description": "Für diese Aktion brauchen wir dein Passwort noch einmal."
-    },
-    "social": {
-      "continueWith": "Weiter mit {provider}",
-      "or": "oder",
-      "failed": "Die Anmeldung hat nicht geklappt. Bitte erneut versuchen oder das Passwort nutzen."
     }
   },
   "invites": {
@@ -299,36 +288,6 @@
       "title": "Deine Daten",
       "description": "Nimm eine Kopie dessen mit, was diese Installation über dich gespeichert hat, oder schließe das Konto."
     },
-    "connected": {
-      "title": "Verbundene Konten",
-      "description": "Mit einem Anbieter anmelden, statt ein Passwort einzugeben.",
-      "connect": "Verbinden",
-      "disconnect": "Trennen",
-      "disconnectTitle": "Diesen Anbieter trennen?",
-      "disconnectConfirm": "Die Anmeldung mit {provider} ist danach nicht mehr möglich. Dein Passwort funktioniert weiterhin.",
-      "disconnected": "{provider} getrennt.",
-      "connected": "{provider} verbunden.",
-      "conflict": "Dieses {provider}-Konto gehört hier bereits jemand anderem.",
-      "linked": "Verbunden",
-      "notLinked": "Nicht verbunden",
-      "lastUsed": "zuletzt genutzt {when}",
-      "error": "Das hat nicht geklappt. Bitte erneut versuchen."
-    },
-    "notifications": {
-      "title": "Push-Benachrichtigungen",
-      "description": "Auf diesem Gerät benachrichtigt werden, auch wenn die App geschlossen ist.",
-      "thisDevice": "Dieses Gerät",
-      "on": "Für Benachrichtigungen angemeldet.",
-      "off": "Auf diesem Gerät nicht angemeldet.",
-      "enabled": "Benachrichtigungen sind für dieses Gerät aktiv.",
-      "disabled": "Benachrichtigungen sind für dieses Gerät aus.",
-      "blocked": "Dein Browser blockiert Benachrichtigungen für diese Seite. Erlaube sie in den Seiteneinstellungen und komm zurück.",
-      "blockedToast": "Dein Browser hat die Anfrage blockiert.",
-      "unsupported": "Dieser Browser kann keine Push-Benachrichtigungen empfangen.",
-      "test": "Test senden",
-      "testSent": "Gesendet. Sie sollte gleich ankommen.",
-      "error": "Das hat nicht geklappt. Bitte erneut versuchen."
-    },
     "notificationsPage": {
       "title": "Benachrichtigungen",
       "description": "Was dich erreicht und wo. Dein Posteingang bekommt immer alles; diese Schalter entscheiden, was zusätzlich passiert."
@@ -340,7 +299,6 @@
       "required": "Lässt sich hier nicht abschalten.",
       "notOffered": "Für diese Benachrichtigung nicht verfügbar",
       "unreachable": {
-        "push": "Push für dieses Gerät unten einschalten.",
         "mail": "Keine E-Mail-Adresse hinterlegt.",
         "sms": "Unten eine Telefonnummer bestätigen."
       },
@@ -509,7 +467,6 @@
       "archived": "Archiviert"
     },
     "channels": {
-      "push": "Push",
       "mail": "E-Mail",
       "sms": "SMS"
     },
@@ -551,7 +508,7 @@
     "types": {
       "security_alert": {
         "label": "Sicherheitshinweise",
-        "hint": "Passwortänderungen, Zwei-Faktor-Änderungen, verbundene Anmeldedienste.",
+        "hint": "Passwort- und Zwei-Faktor-Änderungen.",
         "title": "Sicherheitshinweis",
         "body": "{event} Von {device}."
       },
@@ -759,7 +716,6 @@
     "error": "Dieser Export konnte nicht erstellt werden: {error}",
     "formats": {
       "csv": "CSV",
-      "xlsx": "Excel-Mappe",
       "pdf": "PDF"
     }
   },
@@ -780,7 +736,6 @@
       "title": "Verlauf",
       "empty": "Hier hat sich noch nichts geändert.",
       "system": "Das System",
-      "impersonated": "{name} (durch {impersonator})",
       "redacted": "geändert, Wert verborgen",
       "events": {
         "created": "hat das angelegt",

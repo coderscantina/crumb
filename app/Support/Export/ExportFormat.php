@@ -12,14 +12,12 @@ namespace App\Support\Export;
 enum ExportFormat: string
 {
     case Csv = 'csv';
-    case Xlsx = 'xlsx';
     case Pdf = 'pdf';
 
     public function contentType(): string
     {
         return match ($this) {
             self::Csv => 'text/csv; charset=UTF-8',
-            self::Xlsx => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             self::Pdf => 'application/pdf',
         };
     }
@@ -28,14 +26,13 @@ enum ExportFormat: string
      * How many rows this format is allowed to carry.
      *
      * CSV is written row by row and costs nothing to hold, so it gets the full
-     * cap. XLSX builds the whole sheet in memory before a byte is written and
-     * PDF lays every row out, so both stop earlier.
+     * cap. PDF lays every row out before a byte is written, so it stops
+     * earlier.
      */
     public function rowLimit(): int
     {
         return match ($this) {
             self::Csv => ListExport::MAX_ROWS,
-            self::Xlsx => 10_000,
             self::Pdf => 2_000,
         };
     }

@@ -30,8 +30,8 @@ The attribute is the whole registration.
 #[NotificationType(
     key: 'posts.published',
     group: 'content',
-    channels: ['push', 'mail'],   // the ladder, in escalation order
-    default: ['push'],            // on for an account that has not chosen
+    channels: ['mail', 'sms'],    // the ladder, in escalation order
+    default: ['mail'],            // on for an account that has not chosen
     required: [],                 // cannot be switched off
 )]
 class PostPublished extends AppNotification
@@ -44,7 +44,7 @@ class PostPublished extends AppNotification
     }
 
     public function toMail(object $notifiable): MailMessage { /* … */ }
-    public function toWebPush(object $notifiable): WebPushMessage { /* … */ }
+    public function toSms(object $notifiable): SmsMessage { /* … */ }
 }
 ```
 
@@ -149,12 +149,9 @@ deleted by age: that would be the app losing a message the person never read.
 
 ## Channels
 
-`push` and `mail` are registered under plain names rather than class strings,
+`mail` and `sms` are registered under plain names rather than class strings,
 so one vocabulary runs end to end: what a preference stores, what a delay is
 keyed on, what a delivery record says.
-
-Push is the same web push the [push notifications](/push-notifications) page
-sets up — a VAPID key pair and a browser that allowed the prompt.
 
 ## SMS
 

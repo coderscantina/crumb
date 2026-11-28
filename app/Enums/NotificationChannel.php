@@ -12,7 +12,6 @@ namespace App\Enums;
  */
 enum NotificationChannel: string
 {
-    case Push = 'push';
     case Mail = 'mail';
     case Sms = 'sms';
 

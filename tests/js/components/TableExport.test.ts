@@ -49,11 +49,7 @@ describe('TableExport', () => {
 
     await openMenu(wrapper)
 
-    expect(menuItems().map((item) => item.textContent?.trim())).toEqual([
-      'CSV',
-      'Excel workbook',
-      'PDF',
-    ])
+    expect(menuItems().map((item) => item.textContent?.trim())).toEqual(['CSV', 'PDF'])
 
     // Anchored to the button rather than parked off screen: the tooltip and
     // the menu each own a popper, and the inner trigger takes the outer one's
@@ -64,7 +60,7 @@ describe('TableExport', () => {
     await nextTick()
     await nextTick()
 
-    expect(download).toHaveBeenCalledWith('xlsx')
+    expect(download).toHaveBeenCalledWith('pdf')
     expect(saveFile).toHaveBeenCalledWith(expect.objectContaining({ filename: expect.any(String) }))
   })
 

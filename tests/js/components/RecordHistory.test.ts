@@ -10,7 +10,6 @@ const entry = (overrides: Partial<App.Data.AuditEntryData>): App.Data.AuditEntry
   event: 'updated',
   actorName: 'Ada Lovelace',
   actorAvatarUrl: null,
-  impersonatorName: null,
   changes: [],
   createdAt: new Date().toISOString(),
   ...overrides,
@@ -54,13 +53,6 @@ describe('RecordHistory', () => {
 
     expect(wrapper.text()).toContain('The system changed')
     expect(wrapper.text()).toContain('changed, value hidden')
-  })
-
-  it('keeps both people under impersonation', () => {
-    const { wrapper } = mountHistory([entry({ impersonatorName: 'Root' })])
-    unmount = () => wrapper.unmount()
-
-    expect(wrapper.text()).toContain('Ada Lovelace (by Root) changed')
   })
 
   it('says so when nothing has happened yet', () => {

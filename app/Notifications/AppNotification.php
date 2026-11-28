@@ -20,14 +20,14 @@ use RuntimeException;
  * Base for every notification a user can configure.
  *
  * A subclass declares #[NotificationType], fills in toArray() for the inbox
- * row, and adds a toMail()/toWebPush()/toSms() for each rung its ladder
+ * row, and adds a toMail()/toSms() for each rung its ladder
  * names. Everything else — which channels go out, in what order, how long
  * apart, and when to stop — is decided here and cannot be got wrong per
  * notification.
  *
  * The ladder is not a fan-out. `database` always goes out; so does the first
  * enabled rung. Every later rung is queued with a delay and checks the inbox
- * row before it sends, so a person who saw the push never gets the mail. That
+ * row before it sends, so a person who saw the inbox entry never gets the SMS. That
  * is the whole escalation mechanism: Laravel's own per-channel `withDelay()`
  * and `shouldSend()`, with the inbox row as the shared signal.
  *

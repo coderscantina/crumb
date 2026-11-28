@@ -31,10 +31,10 @@ final class NotificationSettingsTest extends TestCase
 
         $alert = $this->typeRow($response->json('types'), 'security.alert');
 
-        $this->assertSame(['push', 'mail', 'sms'], $alert['channels']);
+        $this->assertSame(['mail', 'sms'], $alert['channels']);
         $this->assertSame(['mail'], $alert['required']);
         // Never chosen, so the type's own defaults are what the screen shows.
-        $this->assertSame(['push', 'mail'], $alert['enabled']);
+        $this->assertSame(['mail'], $alert['enabled']);
     }
 
     #[Test]
@@ -62,13 +62,13 @@ final class NotificationSettingsTest extends TestCase
         $user = $this->createAndActAs(role: 'member');
 
         $this->putJson('/api/account/notifications', [
-            'preferences' => ['security.alert' => ['push']],
+            'preferences' => ['security.alert' => ['sms']],
         ])->assertOk();
 
         $this->assertDatabaseHas('notification_preferences', [
             'user_id' => $user->id,
             'type' => 'security.alert',
-            'channels' => json_encode(['push', 'mail']),
+            'channels' => json_encode(['sms', 'mail']),
         ]);
     }
 
@@ -78,12 +78,12 @@ final class NotificationSettingsTest extends TestCase
         $this->createAndActAs(role: 'member');
 
         $this->putJson('/api/account/notifications', [
-            'preferences' => ['people.invite_accepted' => ['push', 'sms']],
+            'preferences' => ['people.invite_accepted' => ['mail', 'sms']],
         ])->assertOk();
 
         $invite = $this->typeRow($this->getJson('/api/account/notifications')->json('types'), 'people.invite_accepted');
 
-        $this->assertSame(['push'], $invite['enabled']);
+        $this->assertSame(['mail'], $invite['enabled']);
     }
 
     #[Test]

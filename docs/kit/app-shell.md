@@ -271,5 +271,5 @@ title, an optional description and a `footer` slot for the cross-link.
 
 - **View transitions.** Tried and reverted; the router comment says so. Do not
   reintroduce them without reading that first.
-- **Social login and magic links.** No backend endpoint exists, so no button
-  points at one.
+- **Social login and magic links.** crumb removed social login; no backend
+  endpoint exists, so no button points at one.

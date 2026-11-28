@@ -102,14 +102,13 @@ export const decodeFilter = (field: string, raw: string): ActiveFilter => {
  * The files a list can be downloaded as. The value is the `format` query
  * parameter and the file extension, matching `App\Support\Export\ExportFormat`.
  */
-export const EXPORT_FORMATS = ['csv', 'xlsx', 'pdf'] as const
+export const EXPORT_FORMATS = ['csv', 'pdf'] as const
 
 export type ExportFormat = (typeof EXPORT_FORMATS)[number]
 
 /** The icon each format wears in the menu, so the list is scannable. */
 export const EXPORT_FORMAT_ICONS: Record<ExportFormat, string> = {
   csv: 'lucide:file-text',
-  xlsx: 'lucide:file-spreadsheet',
   pdf: 'lucide:file-type-2',
 }
 

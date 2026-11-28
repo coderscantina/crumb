@@ -59,7 +59,7 @@ final class RecordHistory extends Query
         }
 
         $entries = AuditEntry::query()
-            ->with(['actor', 'impersonator'])
+            ->with(['actor'])
             ->where('subject_type', (new $class)->getMorphClass())
             ->where('subject_id', $args->id)
             ->orderByDesc('id')

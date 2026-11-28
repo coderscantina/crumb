@@ -29,16 +29,6 @@ final class FeatureGate
     }
 
     /**
-     * Whether the browser may be offered push notifications. Derived from the
-     * VAPID public key, because a subscription made without one cannot be
-     * pushed to and there is nothing to gain from offering the switch.
-     */
-    public static function pushEnabled(): bool
-    {
-        return self::override('push') ?? filled(config('webpush.vapid.public_key'));
-    }
-
-    /**
      * Whether the SMS channel and the phone verification flow are offered.
      * Derived from a sender being configured: without one there is no number
      * to verify and no rung to enable, so the UI drops both rather than
@@ -47,17 +37,6 @@ final class FeatureGate
     public static function smsEnabled(): bool
     {
         return self::override('sms') ?? filled(config('sms.driver'));
-    }
-
-    /** Derived from whether any listed provider has credentials. */
-    public static function socialEnabled(): bool
-    {
-        return self::override('social') ?? SocialProviders::anyEnabled();
-    }
-
-    public static function impersonationEnabled(): bool
-    {
-        return self::override('impersonation') ?? true;
     }
 
     /**
@@ -105,18 +84,15 @@ final class FeatureGate
     }
 
     /**
-     * @return array{realtime: bool, registration: bool, impersonation: bool, ai: bool, push: bool, sms: bool, social: bool}
+     * @return array{realtime: bool, registration: bool, ai: bool, sms: bool}
      */
     public static function features(): array
     {
         return [
             'realtime' => self::realtimeEnabled(),
             'registration' => self::registrationOpen(),
-            'impersonation' => self::impersonationEnabled(),
             'ai' => self::aiEnabled(),
-            'push' => self::pushEnabled(),
             'sms' => self::smsEnabled(),
-            'social' => self::socialEnabled(),
         ];
     }
 

@@ -6,7 +6,6 @@ namespace Tests\Feature\Account;
 
 use App\Http\Controllers\Account\DataExportController;
 use App\Models\SecurityEvent;
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -48,19 +47,5 @@ final class DataExportTest extends TestCase
         foreach (['password', 'two_factor_secret', 'token_hash', 'remember_token'] as $secret) {
             $this->assertStringNotContainsString($secret, $body);
         }
-    }
-
-    #[Test]
-    public function an_operator_cannot_export_the_account_they_are_impersonating(): void
-    {
-        $root = $this->createAndActAs(User::factory()->root()->create(), role: 'owner');
-        $target = User::factory()->create();
-        $this->assignRole($target, 'member');
-
-        $this->postJson('/auth/password/confirm', ['password' => 'password'])->assertOk();
-        $this->postJson('/auth/impersonate', ['userId' => $target->id])->assertOk();
-
-        $this->getJson('/api/account/export')->assertForbidden()->assertJsonPath('error_code', 'IMPERSONATING');
-        $this->assertDatabaseMissing('security_events', ['user_id' => $target->id, 'event' => SecurityEvent::DATA_EXPORTED]);
     }
 }

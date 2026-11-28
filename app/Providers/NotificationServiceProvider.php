@@ -16,14 +16,13 @@ use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\ServiceProvider;
-use NotificationChannels\WebPush\WebPushChannel;
 use RuntimeException;
 
 /**
  * Wires the notification layer: the type registry, the channel ladder, the
  * SMS seam, and the channel names the rest of the app uses.
  *
- * Channels are registered under plain names — `push`, `sms` — rather than
+ * Channels are registered under plain names, such as `sms`, rather than
  * class strings. The names are what a preference stores, what a delay is
  * keyed on and what a delivery record says, so having one vocabulary end to
  * end is worth three lines here.
@@ -59,7 +58,6 @@ class NotificationServiceProvider extends ServiceProvider
             // The inbox row carries the escalation plan, so `database` is our
             // channel rather than the framework's.
             $manager->extend('database', fn ($app) => $app->make(InboxChannel::class));
-            $manager->extend('push', fn ($app) => $app->make(WebPushChannel::class));
             $manager->extend('sms', fn ($app) => $app->make(SmsChannel::class));
         });
 

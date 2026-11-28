@@ -22,8 +22,7 @@ only its SHA-256 is stored.
   a root user's token carries what it was given, not everything.
 - `app.access` is added to every token, because every authenticated route
   checks it.
-- Minting takes a fresh password confirmation, is refused under
-  impersonation, lands in the security trail and sends the owner a security alert.
+- Minting takes a fresh password confirmation, lands in the security trail and sends the owner a security alert.
 
 ## MCP
 

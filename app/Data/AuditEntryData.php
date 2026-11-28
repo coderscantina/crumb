@@ -25,7 +25,6 @@ final class AuditEntryData extends Data
         public string $event,
         public ?string $actorName,
         public ?string $actorAvatarUrl,
-        public ?string $impersonatorName,
         public array $changes,
         public string $createdAt,
     ) {}
@@ -37,7 +36,6 @@ final class AuditEntryData extends Data
             event: $entry->event,
             actorName: $entry->actor?->name,
             actorAvatarUrl: $entry->actor === null ? null : AvatarStorage::url($entry->actor),
-            impersonatorName: $entry->impersonator?->name,
             changes: array_map(
                 AuditChangeData::fromChange(...),
                 array_keys($entry->changes),

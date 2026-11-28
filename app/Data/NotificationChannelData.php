@@ -10,8 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * A column of the preferences matrix.
  *
- * `deliverable` is not the same as enabled: a user can switch push on before
- * allowing the browser prompt, or SMS on before verifying a number. The
+ * `deliverable` is not the same as enabled: a user can switch SMS on before
+ * verifying a number. The
  * screen shows the switch either way and says what is still missing, because
  * hiding it would leave no way to discover the feature.
  */

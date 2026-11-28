@@ -9,7 +9,7 @@ next — speaks one query contract, on both sides of the wire:
 | `per_page`      | rows per page, clamped server-side                | `per_page=50`           |
 | `sort`          | `+column` ascending, `-column` descending         | `sort=-created_at`      |
 | `q`             | free text, matched against the list's own columns | `q=ada`                 |
-| `format`        | on the export endpoint only: `csv`, `xlsx`, `pdf` | `format=xlsx`           |
+| `format`        | on the export endpoint only: `csv`, `pdf`         | `format=pdf`            |
 | _anything else_ | one filter, as `operator:value`                   | `email=like:%40acme.io` |
 
 The URL _is_ the state. A narrowed list can be linked, reloaded, walked back
@@ -266,7 +266,6 @@ result set is never resident.
 | Format | Cap    | Why                                                          |
 | ------ | ------ | ------------------------------------------------------------ |
 | `csv`  | 25 000 | Written row by row straight to the socket, and free to hold. |
-| `xlsx` | 10 000 | PhpSpreadsheet finishes the sheet in memory first.           |
 | `pdf`  | 2 000  | Dompdf lays every row out before the first byte.             |
 
 25 000 rows is where an export stops being a download and starts being a data
@@ -274,10 +273,8 @@ dump; past that it belongs in a queued job with a signed link. When the result
 set is longer than the cap the response carries `X-Export-Truncated: 1` and the
 client says so rather than handing over a short file in silence.
 
-Two details that are not cosmetic: the CSV is written with a BOM, or Excel
-reads a UTF-8 file as Latin-1 and mangles every umlaut; and XLSX cells are
-written as explicit strings, or a value beginning with `=` is a formula Excel
-will run.
+One detail that is not cosmetic: the CSV is written with a BOM, or Excel
+reads a UTF-8 file as Latin-1 and mangles every umlaut.
 
 On the client, `TableExport` owns the menu, the busy state and what happens to
 the bytes. The caller supplies the request and nothing else:

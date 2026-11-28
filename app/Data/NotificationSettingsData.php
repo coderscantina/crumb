@@ -81,7 +81,6 @@ final class NotificationSettingsData extends Data
     {
         return match ($channel) {
             NotificationChannel::Mail => true,
-            NotificationChannel::Push => FeatureGate::pushEnabled(),
             NotificationChannel::Sms => FeatureGate::smsEnabled(),
         };
     }

@@ -16,8 +16,8 @@ use App\Support\FeatureGate;
  *
  *   1. the type's own `channels` — the ladder it declared, and its order
  *   2. the user's preference, with the type's `required` rungs forced in
- *   3. deliverability — a push rung needs a subscribed browser, an SMS rung
- *      needs a verified phone, and both need the feature to be configured
+ *   3. deliverability — an SMS rung needs a verified phone and a configured
+ *      sender
  *
  * The third filter is why a preference can be switched on before the
  * prerequisite exists: turning on SMS and then verifying a phone works in
@@ -73,7 +73,6 @@ final class ChannelResolver
     {
         return match ($channel) {
             NotificationChannel::Mail => true,
-            NotificationChannel::Push => FeatureGate::pushEnabled() && $user->pushSubscriptions()->exists(),
             NotificationChannel::Sms => FeatureGate::smsEnabled() && $user->hasVerifiedPhone(),
         };
     }

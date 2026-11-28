@@ -5,7 +5,6 @@ declare(strict_types=1);
 return [
 
     'channels' => [
-        'push' => 'Browser-Push',
         'mail' => 'E-Mail',
         'sms' => 'SMS',
     ],
@@ -16,8 +15,6 @@ return [
         'two_factor_enabled' => 'Die Zwei-Faktor-Anmeldung wurde eingeschaltet.',
         'two_factor_disabled' => 'Die Zwei-Faktor-Anmeldung wurde ausgeschaltet.',
         'backup_codes_regenerated' => 'Deine Backup-Codes wurden ersetzt.',
-        'social_linked' => 'Ein Anmeldedienst wurde mit deinem Konto verbunden.',
-        'social_unlinked' => 'Ein Anmeldedienst wurde von deinem Konto getrennt.',
         'token_created' => 'Für dein Konto wurde ein API-Zugangstoken erstellt.',
     ],
 

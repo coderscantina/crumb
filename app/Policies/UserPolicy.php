@@ -40,9 +40,4 @@ class UserPolicy
     {
         return $user->id !== $target->id && $this->authorization->can($user, 'users.manage');
     }
-
-    public function impersonate(User $user, User $target): bool
-    {
-        return $user->is_root && $user->id !== $target->id && ! $target->is_root;
-    }
 }

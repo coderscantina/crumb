@@ -32,8 +32,6 @@ export default defineConfig({
           { text: 'Notifications', link: '/notifications' },
           { text: 'History and files', link: '/records' },
           { text: 'Tokens, MCP and webhooks', link: '/machine-access' },
-          { text: 'Social login', link: '/social-login' },
-          { text: 'Push notifications', link: '/push-notifications' },
           { text: 'Runtime contract', link: '/runtime-contract' },
           { text: 'Release procedure', link: '/release' },
           { text: 'Known limitations', link: '/limitations' },

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { api } from '~/api'
 import AuthPanel from '~/components/app/AuthPanel.vue'
-import SocialSignIn from '~/components/auth/SocialSignIn.vue'
 import FormField from '~/components/FormField.vue'
 import { Alert } from '~/components/ui/alert'
 import { Button } from '~/components/ui/button'
@@ -30,41 +29,11 @@ const loading = ref(false)
 
 const verified = computed(() => route.query.verified === '1')
 
-/**
- * The provider round trip ends here. `social_2fa` means the identity checked
- * out but the account has a second factor, so the only thing left to ask for
- * is the code; `social_error` means the attempt was refused, and deliberately
- * does not say by which of the checks.
- */
-const socialTotp = ref(route.query.social_2fa === '1')
-
-if (route.query.social_error === '1') errors.setMessage(t('auth.social.failed'))
-
-const showTotp = computed(() => requiresTotp.value || socialTotp.value)
+const showTotp = computed(() => requiresTotp.value)
 
 usePageMeta(() => ({ title: t('auth.login.title') }))
 
-const submitSocialTotp = async () => {
-  if (loading.value) return
-
-  loading.value = true
-  errors.clear()
-
-  try {
-    const { redirect } = await api.auth.socialTwoFactor(totp.value)
-    await auth.refresh()
-    await router.push(redirect)
-  } catch (error) {
-    totp.value = ''
-    errors.capture(error)
-  } finally {
-    loading.value = false
-  }
-}
-
 const submit = async () => {
-  if (socialTotp.value) return submitSocialTotp()
-
   if (loading.value) return
 
   loading.value = true
@@ -113,11 +82,6 @@ const submit = async () => {
     >
       {{ t('auth.login.verified') }}
     </Alert>
-
-    <SocialSignIn
-      v-if="!showTotp"
-      :return-path="typeof route.query.return === 'string' ? route.query.return : undefined"
-    />
 
     <form
       class="grid gap-5"
@@ -188,7 +152,6 @@ const submit = async () => {
           </InputOTPGroup>
         </InputOTP>
         <button
-          v-if="!socialTotp"
           type="button"
           class="cursor-pointer text-sm text-muted hover:text-primary hover:underline"
           @click="((requiresTotp = false), (totp = ''), errors.clear())"

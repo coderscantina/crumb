@@ -23,11 +23,10 @@ return [
     /*
     | The channels the app knows, in the order a preferences screen shows
     | them. `label` is a translation key. A channel that is not deliverable
-    | for a user (no push subscription, no verified phone) is skipped at send
+    | for a user (no verified phone) is skipped at send
     | time, so a preference can be set before the prerequisite exists.
     */
     'channels' => [
-        'push' => ['label' => 'notifications.channels.push'],
         'mail' => ['label' => 'notifications.channels.mail'],
         'sms' => ['label' => 'notifications.channels.sms'],
     ],

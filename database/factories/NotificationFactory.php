@@ -33,7 +33,7 @@ class NotificationFactory extends Factory
             'notifiable_type' => (new User)->getMorphClass(),
             'notifiable_id' => User::factory(),
             'data' => ['event' => 'password_changed'],
-            'channels' => ['push', 'mail'],
+            'channels' => ['mail'],
             'deliveries' => ['database' => now()->toIso8601String()],
             'read_at' => null,
             'archived_at' => null,

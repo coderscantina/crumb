@@ -4,7 +4,6 @@ import AppMobileSidebar from '~/components/app/AppMobileSidebar.vue'
 import AppPageTitle from '~/components/app/AppPageTitle.vue'
 import AppSidebar from '~/components/app/AppSidebar.vue'
 import AppTabBar from '~/components/app/AppTabBar.vue'
-import ImpersonationBanner from '~/components/app/ImpersonationBanner.vue'
 import SkipLink from '~/components/app/SkipLink.vue'
 import ErrorBoundary from '~/components/ErrorBoundary.vue'
 import { useCurrentPageMeta } from '~/composables/usePageMeta'
@@ -92,7 +91,6 @@ useShortcut({
 
     <div class="flex min-w-0 flex-1 flex-col lg:h-svh">
       <AppHeader />
-      <ImpersonationBanner />
 
       <!-- overflow-x-clip, not overflow-hidden: hidden breaks every sticky element inside. -->
       <!-- Inside the shell, not around it: a page that fails to render leaves the

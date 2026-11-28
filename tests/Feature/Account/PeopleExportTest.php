@@ -96,9 +96,9 @@ final class PeopleExportTest extends TestCase
         $this->assertCount(2, iterator_to_array($capped['rows'], false));
 
         // Every format states its own cap, and PDF lays every row out so it
-        // stops earliest.
+        // stops earlier.
         $this->assertSame(ListExport::MAX_ROWS, ExportFormat::Csv->rowLimit());
-        $this->assertLessThan(ExportFormat::Xlsx->rowLimit(), ExportFormat::Pdf->rowLimit());
+        $this->assertLessThan(ExportFormat::Csv->rowLimit(), ExportFormat::Pdf->rowLimit());
     }
 
     #[Test]
@@ -123,12 +123,9 @@ final class PeopleExportTest extends TestCase
     }
 
     #[Test]
-    public function the_spreadsheet_and_the_pdf_come_back_as_their_own_file_types(): void
+    public function the_pdf_comes_back_as_its_own_file_type(): void
     {
         $this->createAndActAs(role: 'owner');
-
-        $xlsx = $this->get('/api/people/export?format=xlsx')->assertOk();
-        $this->assertStringStartsWith('PK', $xlsx->streamedContent());
 
         $pdf = $this->get('/api/people/export?format=pdf')->assertOk();
         $this->assertStringStartsWith('%PDF', $pdf->streamedContent());

@@ -23,11 +23,10 @@ use Illuminate\Support\Carbon;
  * @property string $subject_id
  * @property string $event
  * @property string|null $actor_id
- * @property string|null $impersonator_id
  * @property array<string, array{before?: mixed, after?: mixed, redacted?: true}> $changes
  * @property Carbon $created_at
  */
-#[Fillable(['subject_type', 'subject_id', 'event', 'actor_id', 'impersonator_id', 'changes', 'created_at'])]
+#[Fillable(['subject_type', 'subject_id', 'event', 'actor_id', 'changes', 'created_at'])]
 class AuditEntry extends Model
 {
     use MassPrunable;
@@ -67,14 +66,6 @@ class AuditEntry extends Model
     public function actor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'actor_id');
-    }
-
-    /**
-     * @return BelongsTo<User, $this>
-     */
-    public function impersonator(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'impersonator_id');
     }
 
     /**

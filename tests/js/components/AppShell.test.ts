@@ -46,7 +46,6 @@ const root: App.Data.MeData = {
     pendingEmail: null,
   },
   abilities: [],
-  impersonating: false,
 }
 
 const mountShell = async () => {

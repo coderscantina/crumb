@@ -11,9 +11,8 @@ use Illuminate\Support\Facades\Auth;
 
 /**
  * Sanctum's AuthenticateSession binds a session to the password hash of the
- * user it was created for and logs out on mismatch. Anything that swaps the
- * user inside a session (impersonation) or changes the hash (password
- * change) has to rebind, or the very next request is a 401.
+ * user it was created for and logs out on mismatch. A password change has to
+ * rebind, or the very next request is a 401.
  */
 class SessionBinding
 {

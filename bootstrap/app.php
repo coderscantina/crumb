@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Http\Middleware\EnsureAppAccess;
-use App\Http\Middleware\PreventDuringImpersonation;
 use App\Http\Middleware\RequirePasswordVerification;
 use App\Http\Middleware\RequireTotpVerification;
 use App\Http\Middleware\SecurityHeaders;
@@ -63,7 +62,6 @@ return Application::configure(basePath: dirname(__DIR__))
             'app.access' => EnsureAppAccess::class,
             'password.confirmed' => RequirePasswordVerification::class,
             'totp' => RequireTotpVerification::class,
-            'not-impersonating' => PreventDuringImpersonation::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

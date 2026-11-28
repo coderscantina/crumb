@@ -13,16 +13,11 @@ window.__APP_CONFIG__ = {
   features: {
     realtime: false,
     registration: true,
-    impersonation: true,
     ai: true,
-    push: false,
     sms: false,
-    social: false,
   },
   echo: null,
   analytics: null,
-  socialProviders: [],
-  vapidPublicKey: null,
 }
 
 // jsdom ships no ResizeObserver; reka-ui primitives construct one on mount.

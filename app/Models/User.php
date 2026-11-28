@@ -25,7 +25,6 @@ use Kit\Reactive\Invalidation\HasReactiveInvalidation;
 use Laravel\Sanctum\HasApiTokens;
 use Laravel\Sanctum\PersonalAccessToken;
 use Laravel\Sanctum\TransientToken;
-use NotificationChannels\WebPush\HasPushSubscriptions;
 
 /**
  * @property string $id
@@ -63,7 +62,6 @@ class User extends Authenticatable implements MustVerifyEmail
     /** @use HasFactory<UserFactory> */
     use HasFactory;
 
-    use HasPushSubscriptions;
     use HasReactiveInvalidation;
     use HasUlids;
     use Notifiable;
@@ -138,16 +136,6 @@ class User extends Authenticatable implements MustVerifyEmail
     public function savedViews(): HasMany
     {
         return $this->hasMany(SavedView::class);
-    }
-
-    /**
-     * The identity providers this account can sign in with.
-     *
-     * @return HasMany<UserSocialLink, $this>
-     */
-    public function socialLinks(): HasMany
-    {
-        return $this->hasMany(UserSocialLink::class);
     }
 
     /**

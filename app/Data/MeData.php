@@ -11,7 +11,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The authenticated user plus everything the SPA needs to decide what to
- * show: the resolved ability list and whether this session is impersonated.
+ * show: the resolved ability list.
  */
 #[TypeScript]
 class MeData extends Data
@@ -22,15 +22,13 @@ class MeData extends Data
     public function __construct(
         public UserData $user,
         public array $abilities,
-        public bool $impersonating,
     ) {}
 
-    public static function fromUser(User $user, bool $impersonating): self
+    public static function fromUser(User $user): self
     {
         return new self(
             user: UserData::fromModel($user),
             abilities: app(AuthorizationService::class)->abilitiesFor($user),
-            impersonating: $impersonating,
         );
     }
 }

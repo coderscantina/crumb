@@ -86,9 +86,6 @@ export const routeAccessRequirements: Record<AppRouteName, RouteAccessRequiremen
     abilities: 'ai.use',
     check: () => runtimeConfig.features.ai,
   },
-  impersonate: {
-    check: ({ me }) => Boolean(me?.user.isRoot) && runtimeConfig.features.impersonation,
-  },
   // kit:access
 }
 

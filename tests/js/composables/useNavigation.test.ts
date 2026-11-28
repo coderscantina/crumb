@@ -22,7 +22,6 @@ const root: App.Data.MeData = {
     pendingEmail: null,
   },
   abilities: [],
-  impersonating: false,
 }
 
 const signIn = (me: App.Data.MeData | null) => {

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Services\Audit;
 
 use App\Models\AuditEntry;
-use App\Services\Auth\ImpersonationService;
 use App\Services\Webhooks\WebhookFanOut;
 use BackedEnum;
 use DateTimeInterface;
@@ -20,7 +19,6 @@ use UnitEnum;
  * Turns a model event into an audit entry. The actor is whoever the request
  * is authenticated as, a session or an access token; a queue worker or a
  * console command records none, which the history shows as the system.
- * Under impersonation both people are kept.
  */
 class AuditLog
 {
@@ -28,7 +26,6 @@ class AuditLog
     private const int MAX_STRING_LENGTH = 1000;
 
     public function __construct(
-        private readonly ImpersonationService $impersonation,
         private readonly WebhookFanOut $webhooks,
     ) {}
 
@@ -49,7 +46,6 @@ class AuditLog
             'subject_id' => (string) $subject->getKey(),
             'event' => $event,
             'actor_id' => Auth::id(),
-            'impersonator_id' => $this->impersonatorId(),
             'changes' => $changes,
             'created_at' => now(),
         ]);
@@ -131,12 +127,5 @@ class AuditLog
             $value instanceof Stringable => Str::limit((string) $value, self::MAX_STRING_LENGTH),
             default => null,
         };
-    }
-
-    private function impersonatorId(): ?string
-    {
-        $request = request();
-
-        return $request->hasSession() ? $this->impersonation->impersonatorId($request->session()) : null;
     }
 }

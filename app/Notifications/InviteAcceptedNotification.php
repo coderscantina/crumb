@@ -6,20 +6,15 @@ namespace App\Notifications;
 
 use App\Notifications\Attributes\NotificationType;
 use Illuminate\Notifications\Messages\MailMessage;
-use NotificationChannels\WebPush\WebPushMessage;
 
 /**
  * Sent to whoever sent the invite, once it has been accepted.
- *
- * Push first, mail only if the inviter never looked: this is good news, not
- * urgent news, and an email about it five minutes after the browser already
- * said so is noise.
  */
 #[NotificationType(
     key: 'people.invite_accepted',
     group: 'people',
-    channels: ['push', 'mail'],
-    default: ['push', 'mail'],
+    channels: ['mail'],
+    default: ['mail'],
 )]
 class InviteAcceptedNotification extends AppNotification
 {
@@ -45,16 +40,6 @@ class InviteAcceptedNotification extends AppNotification
             ->subject($this->title())
             ->line($this->body())
             ->action(__('notifications.inviteAccepted.action'), url('/users'));
-    }
-
-    public function toWebPush(object $notifiable): WebPushMessage
-    {
-        return (new WebPushMessage)
-            ->title($this->title())
-            ->body($this->body())
-            ->icon('/icons/icon-192.png')
-            ->badge('/icons/icon-192.png')
-            ->data(['url' => '/users']);
     }
 
     private function title(): string

@@ -25,7 +25,6 @@ const me = (abilities: string[], isRoot = false): App.Data.MeData => ({
     createdAt: '',
   },
   abilities,
-  impersonating: false,
 })
 
 describe('hasAbilityRequirement', () => {

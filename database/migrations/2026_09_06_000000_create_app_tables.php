@@ -58,24 +58,6 @@ return new class extends Migration
             $table->index(['user_id', 'id']);
         });
 
-        // One row per (provider, account at that provider). The unique index
-        // on provider + external_id is the whole security model of the
-        // callback: a second account can never claim an identity that is
-        // already linked.
-        Schema::create('user_social_links', function (Blueprint $table) {
-            $table->ulid('id')->primary();
-            $table->foreignUlid('user_id')->constrained('users')->cascadeOnDelete();
-            $table->string('provider', 32);
-            $table->string('external_id');
-            $table->string('nickname')->nullable();
-            $table->string('email')->nullable();
-            $table->timestamp('last_used_at')->nullable();
-            $table->timestamps();
-
-            $table->unique(['provider', 'external_id']);
-            $table->unique(['user_id', 'provider']);
-        });
-
         // A named list state: the search term, the filter chips, the sort and
         // the page size of one table, kept so the user can come back to it.
         // `scope` is the table's own key ("people"), so two lists never see
@@ -91,22 +73,6 @@ return new class extends Migration
 
             $table->unique(['user_id', 'scope', 'name']);
             $table->index(['user_id', 'scope']);
-        });
-
-        // The webpush package ships this table with `morphs()`, whose id column
-        // is an auto-incrementing integer; every model here has a ULID. Written
-        // out rather than published so the owner column matches. The row's own
-        // key stays an integer, because the package's model owns it.
-        Schema::create('push_subscriptions', function (Blueprint $table) {
-            $table->id();
-            $table->ulidMorphs('subscribable', 'push_subscriptions_subscribable_idx');
-            // The endpoint is the browser's own push URL and is what identifies
-            // a device; unique, so a re-subscribe replaces rather than doubles.
-            $table->string('endpoint', 500)->unique();
-            $table->string('public_key')->nullable();
-            $table->string('auth_token')->nullable();
-            $table->string('content_encoding')->nullable();
-            $table->timestamps();
         });
 
         // The inbox. Laravel's own notifications table with the escalation
@@ -160,8 +126,8 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Sanctum's table, written out for the same reason as push
-        // subscriptions: its stub uses integer morphs. A token opens the MCP
+        // Sanctum's table, written out because its stub uses integer morphs and
+        // every model here has a ULID. A token opens the MCP
         // endpoint and nothing else; only the SHA-256 of the token is stored.
         Schema::create('personal_access_tokens', function (Blueprint $table) {
             $table->id();
@@ -186,7 +152,6 @@ return new class extends Migration
             // entry for someone deleting their own account names an actor
             // whose row is already gone. A missing actor reads as the system.
             $table->ulid('actor_id')->nullable()->index();
-            $table->ulid('impersonator_id')->nullable();
             $table->json('changes');
             $table->timestamp('created_at')->index();
 
@@ -255,9 +220,7 @@ return new class extends Migration
         Schema::dropIfExists('phone_verifications');
         Schema::dropIfExists('notification_preferences');
         Schema::dropIfExists('notifications');
-        Schema::dropIfExists('push_subscriptions');
         Schema::dropIfExists('saved_views');
-        Schema::dropIfExists('user_social_links');
         Schema::dropIfExists('security_events');
         Schema::dropIfExists('email_changes');
         Schema::dropIfExists('user_sessions');

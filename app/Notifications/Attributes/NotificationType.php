@@ -34,8 +34,8 @@ final class NotificationType
     public function __construct(
         public string $key,
         public string $group = 'general',
-        public array $channels = ['push', 'mail'],
-        public array $default = ['push', 'mail'],
+        public array $channels = ['mail'],
+        public array $default = ['mail'],
         public array $required = [],
     ) {}
 }

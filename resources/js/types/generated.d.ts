@@ -40,7 +40,6 @@ declare namespace App {
       event: string,
       actorName: string | null,
       actorAvatarUrl: string | null,
-      impersonatorName: string | null,
       changes: App.Data.AuditChangeData[],
       createdAt: string,
     };
@@ -64,7 +63,6 @@ declare namespace App {
     export type MeData = {
       user: App.Data.UserData,
       abilities: string[],
-      impersonating: boolean,
     };
     export type NotificationChannelData = {
       key: string,
@@ -199,15 +197,6 @@ declare namespace App {
       createdAt: string,
       current: boolean,
     };
-    export type SocialLinkData = {
-      provider: string,
-      label: string,
-      icon: string,
-      nickname: string | null,
-      email: string | null,
-      lastUsedAt: string | null,
-      connectedAt: string,
-    };
     export type UserData = {
       id: string,
       name: string,
@@ -255,7 +244,7 @@ declare namespace App {
     };
   }
   namespace Enums {
-    export type NotificationChannel = 'push' | 'mail' | 'sms';
+    export type NotificationChannel = 'mail' | 'sms';
     export type NotificationStatus = 'unseen' | 'seen' | 'archived';
   }
   namespace Services {
@@ -284,24 +273,14 @@ declare namespace App {
       features: {
         realtime: boolean,
         registration: boolean,
-        impersonation: boolean,
         ai: boolean,
-        push: boolean,
         sms: boolean,
-        social: boolean,
       },
       echo: App.Support.EchoConfigPayload | null,
       analytics: App.Support.AnalyticsPayload | null,
-      socialProviders: App.Support.SocialProviderPayload[],
-      vapidPublicKey: string | null,
-    };
-    export type SocialProviderPayload = {
-      key: string,
-      label: string,
-      icon: string,
     };
     namespace Export {
-      export type ExportFormat = 'csv' | 'xlsx' | 'pdf';
+      export type ExportFormat = 'csv' | 'pdf';
     }
   }
 }

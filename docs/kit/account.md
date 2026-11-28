@@ -99,8 +99,7 @@ The address on the account is what a password reset is mailed to. Moving it is
 the lever every account takeover pulls, so it is a two-step flow rather than a
 `PATCH`:
 
-1. `POST /api/account/email` behind `password.confirmed` and `not-impersonating`
-   parks the new address in `email_changes` and mails it a one-time link. Only
+1. `POST /api/account/email` behind `password.confirmed` parks the new address in `email_changes` and mails it a one-time link. Only
    the token hash is stored, as with invites.
 2. The address currently on the account gets a notification at the same time,
    with no token in it. That mail can only warn, never confirm, and it arrives
@@ -117,11 +116,11 @@ no step-up: undoing a change you did not want should not be the hard part.
 A change confirmed after the address was claimed by someone else fails with a
 422 rather than colliding on the unique index.
 
-| Method | Path                                  | Step-up                           |
-| ------ | ------------------------------------- | --------------------------------- |
-| POST   | `/api/account/email`                  | password, not while impersonating |
-| DELETE | `/api/account/email`                  | none                              |
-| POST   | `/api/account/email/confirm/{change}` | the token is the proof            |
+| Method | Path                                  | Step-up                |
+| ------ | ------------------------------------- | ---------------------- |
+| POST   | `/api/account/email`                  | password               |
+| DELETE | `/api/account/email`                  | none                   |
+| POST   | `/api/account/email/confirm/{change}` | the token is the proof |
 
 ## Signed-in devices
 
@@ -179,8 +178,7 @@ another account's history.
 
 ## Data export
 
-`GET /api/account/export` behind `password.confirmed` and `not-impersonating`
-returns the account, its devices, its security trail and the invitations it
+`GET /api/account/export` behind `password.confirmed` returns the account, its devices, its security trail and the invitations it
 sent, as one JSON download.
 
 Synchronous on purpose. An account's own record here is a handful of rows, and a
@@ -191,7 +189,7 @@ trade-off flips.
 
 ## Closing an account
 
-`DELETE /api/account` behind `password.confirmed` and `not-impersonating`. The
+`DELETE /api/account` behind `password.confirmed`. The
 UI adds a third gate: the address has to be typed out before the button works,
 so a stray click cannot get past it. Deleting cascades to sessions, the security
 trail and any pending address change, and `MembershipGuard` still refuses to
