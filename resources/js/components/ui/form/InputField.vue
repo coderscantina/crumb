@@ -72,6 +72,9 @@ const inputProps = computed(() => {
     error,
     actions,
     actionTabindex,
+    // Bound by name below: passed along as `autoFocus="false"` the attribute
+    // is present, and a present `autofocus` focuses the field on load.
+    autoFocus: _autoFocus,
     class: _class,
     inputClass: _inputClass,
     modelValue: _modelValue,
@@ -115,6 +118,7 @@ const trigger = (action: InputActionType) => {
           :id="id"
           v-model="modelValue"
           :aria-invalid="hasError || undefined"
+          :autofocus="autoFocus || undefined"
           v-bind="{ ...inputProps, ...$attrs }"
         />
         <InputGroupAddon
