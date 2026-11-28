@@ -1,5 +1,6 @@
 import type { Browser } from "playwright";
 import type { PageScan, ScanError, ScanJob, ScanPass, ScanResult } from "../../runtime/src/contract.ts";
+import type { Guard } from "./guard.ts";
 import { scanPage } from "./page-scan.js";
 
 /** How long a page settles after its load event, so tags injected after load are caught. */
@@ -18,6 +19,11 @@ export interface RunOptions {
   /** Page loads running at once. Each one is its own browser context. */
   concurrency?: number;
   settleMs?: number;
+  /**
+   * The guard the browser was launched behind, when the worker only scans public sites. A page whose host resolves
+   * to a private address then fails with that reason instead of the browser's proxy error.
+   */
+  guard?: Pick<Guard, "check">;
 }
 
 /** Claims the next job, or returns null when the install has none waiting. */
@@ -38,8 +44,15 @@ export async function runJob(browser: Browser, job: ScanJob, options: RunOptions
   const pages: PageScan[] = [];
   const errors: ScanError[] = [];
 
+  const verdicts = new Map<string, ReturnType<Guard["check"]>>();
   await pool(runs, options.concurrency ?? 4, async ({ url, pass }) => {
     try {
+      if (options.guard) {
+        const host = new URL(url).hostname;
+        if (!verdicts.has(host)) verdicts.set(host, options.guard.check(host));
+        const verdict = await verdicts.get(host);
+        if (verdict && "refused" in verdict) throw new Error(verdict.refused);
+      }
       pages.push(await scanPage(browser, { url, pass, settleMs }));
     } catch (error) {
       errors.push({ url, pass, message: messageOf(error) });
