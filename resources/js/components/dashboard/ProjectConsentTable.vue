@@ -30,7 +30,7 @@ const days = useStatsPeriod()
 
 const projects = useReactiveQuery(
   'projects.consent',
-  () => ({ clientId: props.clientId ?? null, days: days.value }),
+  () => ({ clientId: props.clientId ?? null, days: days.value, all: false }),
   { list: true }
 )
 

@@ -75,6 +75,13 @@ declare namespace App {
       version: number,
       projects: number,
       people: App.Data.ClientPersonData[],
+      invites: App.Data.ClientInviteData[],
+    };
+    export type ClientInviteData = {
+      id: string,
+      email: string,
+      expiresAt: string,
+      expired: boolean,
     };
     export type ClientPersonData = {
       id: string,
@@ -314,6 +321,15 @@ declare namespace App {
       required: string[],
       enabled: string[],
     };
+    export type OnboardingData = {
+      clients: number,
+      projects: number,
+      projectId: string | null,
+      pointerUrl: string | null,
+      published: boolean,
+      installed: boolean,
+      consented: boolean,
+    };
     export type PeoplePageData = {
       data: App.Data.PersonData[],
       current_page: number,
@@ -390,6 +406,7 @@ declare namespace App {
     export type ProjectConsentArgs = {
       clientId: string | null,
       days: 7 | 30 | 90 | 365,
+      all: boolean,
     };
     export type ProjectConsentData = {
       projectId: string,
@@ -1134,6 +1151,10 @@ declare namespace Kit {
     'tcfSettings.vendors': {
       args: Record<string, never>
       result: Array<App.Data.TcfVendorData>
+    }
+    'teams.onboarding': {
+      args: Record<string, never>
+      result: App.Data.OnboardingData
     }
     'webhooks.create': {
       args: App.Data.SaveWebhookArgs

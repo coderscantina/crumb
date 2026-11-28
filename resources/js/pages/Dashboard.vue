@@ -42,7 +42,7 @@ const { days, stats } = useConsentStats(() => ({
 // The same question the projects table asks, so both share one subscription.
 const projects = useReactiveQuery(
   'projects.consent',
-  () => ({ clientId: clientId.value ?? null, days: days.value }),
+  () => ({ clientId: clientId.value ?? null, days: days.value, all: false }),
   { list: true }
 )
 
