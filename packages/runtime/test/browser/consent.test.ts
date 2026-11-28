@@ -225,6 +225,18 @@ describe("public API", () => {
     await settings.getByRole("button", { name: "Save choices" }).click();
     expect((await change).choices).toEqual({ functional: false, analytics: false, marketing: true });
   });
+
+  test("onChange() calls its listener with the new state, for callers without window events", async () => {
+    const { page } = await visit("http://shop.localhost/product");
+    const change = page.evaluate(
+      () =>
+        new Promise<ConsentState>((resolve) =>
+          (window as unknown as { crumb: { onChange(listener: (state: ConsentState) => void): void } }).crumb.onChange(resolve),
+        ),
+    );
+    await banner(page).getByRole("button", { name: "Accept all" }).click();
+    expect((await change).choices).toEqual({ functional: true, analytics: true, marketing: true });
+  });
 });
 
 describe("shared consent across subdomains (0021)", () => {

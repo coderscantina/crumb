@@ -8,7 +8,7 @@ import type { Choices, Config, Locale, LocaleFile, Service } from "./contract.ts
 import { createBlocker } from "./blocking.ts";
 import { consentMode } from "./consent-mode.ts";
 import { erase } from "./erase.ts";
-import { modeFor, readRegion } from "./policy.ts";
+import { modeFor, pickLocale, readRegion } from "./policy.ts";
 import { asks, read, uuid, write } from "./state.ts";
 import type { ConsentState, CrumbApi, CrumbGlobals, Ui } from "./types.ts";
 
@@ -125,6 +125,7 @@ function start(config: Config): void {
     accept,
     open: () => withUi((ui) => ui.show(true)),
     state,
+    onChange: (listener) => addEventListener("crumb:change", () => listener(state())),
   } satisfies CrumbApi;
 
   // Without a CDN signal, projects with region overrides ask the control plane's lookup before deciding.
@@ -139,9 +140,5 @@ function start(config: Config): void {
 
 /** The page's language, then the browser's, then the project default. */
 function locale({ locales }: Config): Locale {
-  for (const tag of [document.documentElement.lang, ...navigator.languages]) {
-    const found = locales.available.find((code) => code === tag.slice(0, 2).toLowerCase());
-    if (found) return found;
-  }
-  return locales.default;
+  return pickLocale(locales.available, [document.documentElement.lang, ...navigator.languages], locales.default);
 }

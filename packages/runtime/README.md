@@ -44,6 +44,7 @@ window.crumb.accept(["analytics"]); // exactly these categories, the rest reject
 window.crumb.open(); // the settings layer
 window.crumb.state(); // { consentId, choices, mode, region, gpc }
 addEventListener("crumb:change", (event) => event.detail); // the same state after every change
+window.crumb.onChange((state) => state); // the same, for callers without window events (the Tag Manager template)
 ```
 
 The types are `CrumbApi` and `ConsentState` in `src/types.ts`.

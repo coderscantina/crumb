@@ -21,6 +21,8 @@ export interface CrumbApi {
   /** Opens the settings layer. */
   open(): void;
   state(): ConsentState;
+  /** Calls `listener` after every change with the new state, like `crumb:change`. For callers that cannot listen to window events, such as Tag Manager templates. */
+  onChange(listener: (state: ConsentState) => void): void;
 }
 
 /** What the loader hands the lazy UI chunk. */

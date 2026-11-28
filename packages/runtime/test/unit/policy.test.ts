@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { Policy } from "../../src/contract.ts";
-import { modeFor, readRegion } from "../../src/policy.ts";
+import { modeFor, pickLocale, readRegion } from "../../src/policy.ts";
 
 const policy: Policy = { default: "opt-in", regions: { "US-CA": "opt-out", US: "opt-in", EEA: "opt-in", UK: "opt-out", CH: "opt-out" }, reaskAfterRejectDays: 182 };
 
@@ -29,5 +29,17 @@ describe("readRegion", () => {
     expect(readRegion("")).toBeNull();
     expect(readRegion(undefined)).toBeNull();
     expect(readRegion({ toUpperCase: () => "AT" })).toBeNull();
+  });
+});
+
+describe("pickLocale", () => {
+  test("takes the first tag the project offers, then the default", () => {
+    expect(pickLocale(["de", "en"], ["fr-FR", "en-GB", "de"], "de")).toBe("en");
+    expect(pickLocale(["de", "en"], ["fr"], "de")).toBe("de");
+  });
+
+  test("gives Norwegian Bokmål and Nynorsk the project's Norwegian", () => {
+    expect(pickLocale(["en", "no"], ["nb-NO"], "en")).toBe("no");
+    expect(pickLocale(["en", "no"], ["nn"], "en")).toBe("no");
   });
 });
