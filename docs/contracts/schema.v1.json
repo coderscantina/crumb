@@ -87,6 +87,13 @@
             }
           ],
           "description": "Null on projects without TCF. The runtime then loads no TCF code."
+        },
+        "scripts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ManagedScript"
+          },
+          "description": "Managed scripts, in the order they are injected. Optional, added in schema 1: a config without it injects nothing."
         }
       }
     },
@@ -194,6 +201,42 @@
           "type": ["integer", "null"],
           "minimum": 1,
           "description": "IAB Global Vendor List ID."
+        }
+      }
+    },
+    "ManagedScript": {
+      "type": "object",
+      "description": "One script element the runtime adds to <head> once its service is allowed, and never before. The control plane renders it from a script template and the project's parameters. It has either src or inline.",
+      "additionalProperties": false,
+      "required": ["service"],
+      "if": { "properties": { "src": true }, "required": ["src"] },
+      "then": { "properties": { "inline": false } },
+      "else": { "properties": { "inline": true }, "required": ["inline"] },
+      "properties": {
+        "service": {
+          "$ref": "#/$defs/Key",
+          "description": "Key of a service in this config. The script runs when that service's category is accepted."
+        },
+        "src": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://",
+          "description": "URL of an external script. Loaded async, as every script added by a script is."
+        },
+        "inline": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Code of an inline script."
+        },
+        "attributes": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^(id|crossorigin|data-[a-z0-9-]+)$"
+          },
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Attributes a vendor's script reads from its own element, such as id or data-site."
         }
       }
     },
@@ -634,6 +677,51 @@
               "type": "string",
               "minLength": 1,
               "description": "Text of the {imprint} link. Without it the link shows the URL's host."
+            },
+            "cookieName": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information: heading of the column with cookie and storage key names."
+            },
+            "cookieType": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information: heading of the column that says cookie, localStorage or sessionStorage."
+            },
+            "cookieRetention": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information: heading of the column with how long an entry is kept."
+            },
+            "cookieSession": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information: retention of an entry that ends with the browser session."
+            },
+            "cookiePersistent": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information: retention of a localStorage entry, kept until it is deleted."
+            },
+            "cookieProvider": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information: label of a service's vendor."
+            },
+            "consentId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information: label of the visitor's consent ID."
+            },
+            "consentDate": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information: label of the date of the visitor's current choice."
+            },
+            "consentNone": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information: shown instead of the consent ID before the visitor chose."
             }
           }
         },
