@@ -12,7 +12,7 @@ Run from this directory after `bun install` here and in `../fixtures`. Chromium 
 | `bun run typecheck` | `tsc` over sources, scripts and tests |
 | `bun run test` | Unit tests: modes and regions, the stored state, re-ask rules, TC strings against iabtcf-es |
 | `bun run test:browser` | Chromium against the fixture sites: the fixture scans, modes and geo, GPC, beacons, the API, axe and keyboard walkthroughs, `__tcfapi` and the TCF layers |
-| `bun run budget` | Sizes, request counts, CLS and the longest main-thread task. Fails only when the loader is over 6 KB gzipped |
+| `bun run budget` | Sizes, request counts, CLS and the longest main-thread task. Fails on each target of decision 0015 it measures: loader under 4 KB gzipped, UI chunk and TCF module under 5 KB each, and in every measured first visit no task over 50 ms and CLS 0 |
 | `bun run check` | All four above |
 | `bun run screenshots` | Every layout in light and dark at 360 and 1280 px into `evidence/m03/`; `bun run screenshots --tcf` writes the TCF layers into `evidence/m07/` |
 
@@ -72,4 +72,6 @@ On projects whose config has `tcf` ([consent model](../../docs/contracts/consent
 
 Tokens become custom properties on the banner root (`--crumb-background`, `--crumb-text`, `--crumb-primary`, `--crumb-secondary`, `--crumb-border`, `--crumb-font`, `--crumb-radius`, `--crumb-spacing`, `--crumb-shadow`). Without colour tokens the banner follows the visitor's colour scheme; a project that sets any colour gets exactly its palette. Unset colours derive from background and text.
 
-The banner renders in an open shadow root, so site CSS does not reach it and `theme.css` applies only inside it. Classes for custom CSS: `.layer` with `data-layout` and `data-position`, `.settings`, `.title`, `.text`, `.actions`, `.button` (Reject all, Accept all, Close), `.quiet` (Save choices), `.link` (Settings), `.close`, `.categories`, `.category`, `.services`, `[role=switch]`.
+The banner renders in an open shadow root, so site CSS does not reach it and `theme.css` applies only inside it.
+
+Custom CSS cannot change the tokens, nor the two first-layer buttons and their row, nor hide, fade, clip or scale the banner: `src/ui/guard.css` and the tokens sit in the shadow root's first, anonymous cascade layer, every declaration `!important`, which wins over any later CSS. The row stays above everything else in the banner. Custom CSS can still move or size the banner as a whole. Classes for custom CSS: `.layer` with `data-layout` and `data-position`, `.settings`, `.title`, `.text`, `.actions`, `.button` (Reject all, Accept all, Close; guarded), `.quiet` (Save choices), `.link` (Settings), `.close`, `.categories`, `.category`, `.services`, `[role=switch]`.
