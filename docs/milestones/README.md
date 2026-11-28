@@ -7,8 +7,8 @@ Mark a milestone complete only after its acceptance criteria pass and an evidenc
 | ID | Milestone | Dependencies | Owner | Status |
 | --- | --- | --- | --- | --- |
 | 01 | [Contracts, fixtures and pinned sources](01-contracts-and-fixtures.md) | None | Compliance | Complete on branch, [evidence](../../evidence/m01-contracts-and-fixtures.md) |
-| 02 | [Kit foundation, shared-host mode and team tenancy](02-kit-foundation.md) | 01 | Platform | Not started |
-| 03 | [Banner runtime](03-runtime.md) | 01 | Runtime | Not started |
+| 02 | [Kit foundation, shared-host mode and team tenancy](02-kit-foundation.md) | 01 | Platform | Complete on branch, [evidence](../../evidence/m02-kit-foundation.md) |
+| 03 | [Banner runtime](03-runtime.md) | 01 | Runtime | Complete on branch, [evidence](../../evidence/m03-runtime.md) |
 | 04 | [Control plane and publishing](04-control-plane.md) | 02, 03 | Control plane | Not started |
 | 05 | [Consent endpoint, records and exports](05-consent-records.md) | 04 | Control plane | Not started |
 | 06 | [Cookie scanner with two drivers](06-scanner.md) | 01, 03, 04 | Scanner | Not started |
@@ -38,10 +38,19 @@ Waiting for Mike.
 - Performance targets beyond the 6 KB loader. Recommended as listed. [0015](../decisions/0015-performance-targets.md)
 - Hosted fair-use limits. Recommended: 25 projects per team, 1 million retained records per team. [0013](../decisions/0013-hosted-signup-and-dpa.md)
 - Legal review of the DE and EN texts and the DPA: who reviews and the budget. Recommended: one Austrian or German data protection lawyer for all three, before milestone 08 closes. [0009](../decisions/0009-locales-and-review.md)
+- GPC in an opt-out region counts as reject all: stored, sent as a beacon, no banner shown, so every GPC visitor creates a consent record. Recommended: keep it, the record proves the signal was honoured. Milestone 03 built it this way.
+- The default banner look. Milestone 03 built "Ink"; "Outline" and "Accent" wait for a rating on the [variants page](https://claude.ai/artifact/8NfLASyBFniH5M5vdHZfAd). Recommended: Ink. Nothing goes into the design doc until rated.
+- Who creates further teams on the hosted instance. Milestone 02 lets only the first account create a team; everyone else joins by invite. Recommended: an accepted invite or waitlist approval creates a team, per [0013](../decisions/0013-hosted-signup-and-dpa.md).
 - Domain for crumb. `crumb.dev` is parked for sale; `crumbconsent.eu` and `getcrumb.eu` need a proper availability check. Recommended: check and buy a `.eu` before milestone 09. No record.
 
 ## Known gaps
 
 - 01: the fixture scan runs in Chromium only, and the Cloudflare driver cannot reach `*.localhost`. Milestone 06 needs a tunnel or a public fixture host for that driver.
 - 01: `beacons/tcf-accept.json` carries a TC string with the right shape only. Milestone 07 replaces it with an encoded one.
-- 01: the fixture server sends no region signal, so fixture scans exercise opt-in only. Milestone 03 adds the geo path and opt-out tests.
+- 01: the fixture server sends no region signal, so fixture scans exercise opt-in only. Milestone 03 tests opt-out and GPC directly; an expected opt-out scan result is not a fixture yet.
+- 02: GitHub Actions never ran (no remote). MySQL 8.4, MariaDB, PHP-FPM, a real shared host, the Docker image and the full-mode stack were not tried; MySQL 26.10 and PHP's built-in server stood in.
+- 02: `composer audit` reports 17 advisories in 7 packages of kit's pinned lockfile. Updating them is a separate kit-level change.
+- 02: kit's `staging.yml` pushes an image to GHCR on every push to `main`. Remove or gate it before the repo goes public.
+- 02: CI does not run the fixtures and runtime checks yet.
+- 03: Chromium only. No real Google tag read the Consent Mode signals, no screen reader walkthrough. The fixture server plays the edge function and the region lookup.
+- 03: the scanner's accept-all pass sends real beacons. Milestone 06 must keep scanner visits out of consent records.
