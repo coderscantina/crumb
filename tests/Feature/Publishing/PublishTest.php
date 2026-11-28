@@ -14,11 +14,17 @@ use App\Models\ManagedScript;
 use App\Models\Project;
 use App\Models\Publication;
 use App\Models\Service;
+use App\Models\User;
 use App\Mutations\Project\ApprovePublication;
 use App\Mutations\Project\PublishProject;
 use App\Mutations\Project\RejectPublication;
+use App\Notifications\ApprovalRequestedNotification;
+use App\Notifications\PublishApprovedNotification;
+use App\Notifications\PublishDeclinedNotification;
+use App\Notifications\PublishedWithoutApprovalNotification;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Kit\Reactive\Testing\InteractsWithReactive;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -31,6 +37,10 @@ use Tests\TestCase;
 #[CoversClass(PublishProject::class)]
 #[CoversClass(ApprovePublication::class)]
 #[CoversClass(RejectPublication::class)]
+#[CoversClass(ApprovalRequestedNotification::class)]
+#[CoversClass(PublishApprovedNotification::class)]
+#[CoversClass(PublishDeclinedNotification::class)]
+#[CoversClass(PublishedWithoutApprovalNotification::class)]
 final class PublishTest extends TestCase
 {
     use InteractsWithReactive;
@@ -39,12 +49,14 @@ final class PublishTest extends TestCase
 
     private Filesystem $disk;
 
+    private User $admin;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->disk = $this->fakePublishing();
-        $this->createAndActAs(role: 'admin');
+        $this->admin = $this->createAndActAs(role: 'admin');
     }
 
     #[Test]
@@ -254,5 +266,72 @@ final class PublishTest extends TestCase
 
         $this->assertSame([], $this->disk->allFiles());
         $this->assertNull(Project::query()->with('livePublication')->find($project->id)?->livePublication);
+    }
+
+    #[Test]
+    public function a_waiting_publish_asks_the_clients_people_and_their_decision_goes_back_to_who_asked(): void
+    {
+        Notification::fake();
+        $project = $this->projectFor(ClientRights::Approve);
+        $approver = $this->clientPerson($project->client);
+        $other = $this->clientPerson($this->projectFor(ClientRights::Approve)->client);
+        $this->actingAs($this->admin);
+
+        $first = $this->mutate('projects.publish', ['id' => $project->id])->json('result.id');
+
+        Notification::assertSentTo($approver, ApprovalRequestedNotification::class, function (ApprovalRequestedNotification $notification) use ($approver, $project): bool {
+            $this->assertSame(['database', 'mail'], $notification->via($approver), 'inbox first, mail if it stays unseen');
+            $this->assertSame(['projectId' => $project->id, 'project' => $project->name, 'version' => 1, 'name' => $this->admin->name], $notification->toArray($approver));
+            $this->assertStringEndsWith("/projects/{$project->id}", (string) $notification->toMail($approver)->actionUrl);
+
+            return true;
+        });
+        Notification::assertNotSentTo([$other, $this->admin], ApprovalRequestedNotification::class);
+
+        $this->actingAs($approver);
+        $this->mutate('projects.reject', ['id' => $first])->assertOk();
+        $this->actingAs($this->admin);
+        $second = $this->mutate('projects.publish', ['id' => $project->id])->json('result.id');
+        $this->actingAs($approver);
+        $this->mutate('projects.approve', ['id' => $second])->assertOk();
+
+        Notification::assertSentToTimes($this->admin, PublishDeclinedNotification::class, 1);
+        Notification::assertSentTo($this->admin, PublishApprovedNotification::class, function (PublishApprovedNotification $notification) use ($approver, $project): bool {
+            $this->assertSame(['projectId' => $project->id, 'project' => $project->name, 'version' => 1, 'name' => $approver->name], $notification->toArray($this->admin));
+
+            return true;
+        });
+        Notification::assertNotSentTo($approver, PublishApprovedNotification::class);
+    }
+
+    #[Test]
+    public function a_publish_no_visitor_would_notice_goes_live_without_approval_and_tells_the_client_afterwards(): void
+    {
+        Notification::fake();
+        $project = $this->projectFor(ClientRights::Approve);
+        $approver = $this->clientPerson($project->client);
+        $this->actingAs($this->admin);
+        $first = $this->mutate('projects.publish', ['id' => $project->id])->json('result.id');
+        $this->actingAs($approver);
+        $this->mutate('projects.approve', ['id' => $first])->assertOk();
+        $this->actingAs($this->admin);
+
+        // What an upgrade does: the same project, compiled into new files.
+        $this->mutate('projects.publish', ['id' => $project->id])
+            ->assertJsonPath('result.status', 'published')
+            ->assertJsonPath('result.configVersion', 2);
+
+        Notification::assertSentTo($approver, PublishedWithoutApprovalNotification::class, function (PublishedWithoutApprovalNotification $notification) use ($approver): bool {
+            $this->assertSame(['database'], $notification->via($approver), 'inbox only unless they choose mail');
+            $this->assertSame(2, $notification->toArray($approver)['version']);
+
+            return true;
+        });
+
+        // Anything a visitor would notice still waits.
+        $project->update(['texts' => ['en' => ['banner.title' => 'Cookies, briefly']]]);
+        $this->mutate('projects.publish', ['id' => $project->id])->assertJsonPath('result.status', 'pending');
+        Notification::assertSentToTimes($approver, PublishedWithoutApprovalNotification::class, 1);
+        Notification::assertSentToTimes($approver, ApprovalRequestedNotification::class, 2);
     }
 }

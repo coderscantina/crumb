@@ -501,6 +501,13 @@ declare namespace App {
       to: string | null,
       count: number | null,
       asksAgain: boolean,
+      diffs: App.Data.PublishDiffData[],
+    };
+    export type PublishDiffData = {
+      key: string,
+      from: string | null,
+      to: string | null,
+      name: string | null,
     };
     export type RecordArgs = {
       type: string,
