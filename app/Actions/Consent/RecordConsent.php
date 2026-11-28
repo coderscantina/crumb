@@ -7,9 +7,9 @@ namespace App\Actions\Consent;
 use App\Enums\BeaconResult;
 use App\Enums\PublicationStatus;
 use App\Models\Category;
-use App\Support\Hosted;
 use App\Support\IpNetwork;
 use App\Support\UserAgent;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use stdClass;
@@ -22,8 +22,13 @@ use stdClass;
  * address or the user agent.
  *
  * The beacon path runs on every visitor choice of every client site, so it
- * stays lean: two queries and one insert, written past Eloquent so no model
- * event or reactive invalidation rides along.
+ * stays lean: one cache write, two queries and one insert, written past
+ * Eloquent so no model event or reactive invalidation rides along.
+ *
+ * Two limits (decision 0016). Per visitor network and project, counted in
+ * the cache in one-minute windows before anything touches the database, so
+ * one network cannot use up a project's limit. Per project, counted from the
+ * project's own records of the last minute.
  */
 final readonly class RecordConsent
 {
@@ -36,6 +41,12 @@ final readonly class RecordConsent
 
         if (! $beacon instanceof stdClass || ! self::isBeacon($beacon)) {
             return BeaconResult::Invalid;
+        }
+
+        $network = IpNetwork::of($ip);
+
+        if ($network !== null && self::networkHits($beacon->project, $network) > (int) config('crumb.consent.network_rate_limit')) {
+            return BeaconResult::Limited;
         }
 
         /** @var object{id: string, team_id: string, scope: string}|null $publication */
@@ -59,12 +70,6 @@ final readonly class RecordConsent
             return BeaconResult::Invalid;
         }
 
-        // Hosted fair use (decision 0013): a team at its retained-records
-        // limit records nothing more until the purge makes room.
-        if (Hosted::recordLimitReached($publication->team_id)) {
-            return BeaconResult::Limited;
-        }
-
         $recent = DB::table('consent_records')
             ->where('project_id', $publication->id)
             ->where('created_at', '>=', now()->subMinute())
@@ -85,12 +90,25 @@ final readonly class RecordConsent
             'region' => $beacon->region,
             'gpc' => $beacon->gpc,
             'tc_string' => $beacon->tcString,
-            'ip' => IpNetwork::of($ip),
+            'ip' => $network,
             'browser' => UserAgent::family($userAgent),
             'created_at' => now(),
         ]);
 
         return BeaconResult::Recorded;
+    }
+
+    /**
+     * Counts one beacon from the network to the project in the current
+     * minute and answers the count so far. The first of a minute adds the
+     * key, every later one increments it: one cache write either way, on
+     * Redis and on a shared host's database cache.
+     */
+    private static function networkHits(string $projectKey, string $network): int
+    {
+        $key = 'crumb:beacon:'.$projectKey.':'.$network.':'.intdiv(now()->getTimestamp(), 60);
+
+        return Cache::add($key, 1, 60) ? 1 : (int) Cache::increment($key);
     }
 
     /**
