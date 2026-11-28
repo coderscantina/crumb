@@ -61,7 +61,11 @@ const withRequired = (mode: App.Enums.ConsentMode, rules: Rule[]): Rule[] =>
 
 const setDefault = (mode: App.Enums.ConsentMode) => {
   policy.policyDefault = mode
-  policy.policyRegions = withRequired(mode, policy.policyRegions)
+  policy.policyRegions = withRequired(
+    mode,
+    // Back on opt-in the three groups need no rule of their own.
+    policy.policyRegions.filter((rule) => !OPT_IN_GROUPS.some((group) => group === rule.region))
+  )
 }
 
 const locked = (rule: Rule) => policy.policyDefault === 'opt-out' && optInOnly(rule.region)
@@ -147,7 +151,10 @@ const submit = () => {
     id: props.project.id,
     version: form.base.value.version,
     policyDefault: policy.policyDefault,
-    policyRegions: policy.policyRegions,
+    // A rule that says what the default says is no rule.
+    policyRegions: policy.policyRegions.filter(
+      (rule) => rule.mode !== policy.policyDefault || locked(rule)
+    ),
     reaskAfterRejectDays: Number(policy.reaskAfterRejectDays),
   })
 }
@@ -231,10 +238,15 @@ const submit = () => {
                 />
               </template>
               <template v-else>
+                <label
+                  :for="`policy-mode-${rule.region}`"
+                  class="sr-only"
+                  >{{ nameOf(rule.region) }}</label
+                >
                 <SelectField
+                  :id="`policy-mode-${rule.region}`"
                   :model-value="rule.mode"
                   :name="`mode-${rule.region}`"
-                  :aria-label="`${nameOf(rule.region)}: ${t('projects.policy.default')}`"
                   :disabled="!access.canEdit.value || optInOnly(rule.region)"
                   :options="
                     MODES.map((mode) => ({
@@ -263,12 +275,18 @@ const submit = () => {
           >
             {{ fieldError('policyRegions') }}
           </p>
+          <label
+            v-if="access.canEdit.value"
+            for="policy-add-region"
+            class="sr-only"
+            >{{ t('projects.policy.addRegion') }}</label
+          >
           <ComboboxField
             v-if="access.canEdit.value"
+            id="policy-add-region"
             v-model="adding"
             name="add-region"
             searchable
-            :aria-label="t('projects.policy.addRegion')"
             placeholder="projects.policy.addRegion"
             empty-text="projects.policy.noRegionMatch"
             :options="candidates"

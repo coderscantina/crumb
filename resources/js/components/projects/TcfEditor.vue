@@ -225,11 +225,15 @@ const serviceOptions = computed(() => [
             :key="service.id"
             class="grid grid-cols-[minmax(0,1fr)_minmax(0,13rem)] items-center gap-3"
           >
-            <span class="truncate font-medium text-primary">{{ service.name }}</span>
+            <label
+              :for="`tcf-service-${service.id}`"
+              class="truncate font-medium text-primary"
+              >{{ service.name }}</label
+            >
             <SelectField
+              :id="`tcf-service-${service.id}`"
               :model-value="String(service.tcfVendor ?? NONE)"
               :name="`tcf-service-${service.id}`"
-              :aria-label="`${service.name}: ${t('projects.tcf.vendors')}`"
               :disabled="!access.canEdit.value"
               :options="serviceOptions"
               @update:model-value="(value) => setServiceVendor(service.id, value)"

@@ -78,9 +78,29 @@ const withPreset = (tokens: Tokens, preset: Preset): Tokens => {
   return { ...tokens, buttons, primary, dark: { ...EMPTY_COLORS, ...tokens.dark, primary: dark } }
 }
 
+const filled = (values: Partial<Colors> | Omit<Tokens, 'dark'>): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(values).filter(
+      (entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1] !== ''
+    )
+  )
+
+/** The tokens that are set, as the published config carries them. */
+const set = ({ dark, ...tokens }: Tokens) => {
+  const colors = filled(dark ?? {})
+  return { ...filled(tokens), ...(Object.keys(colors).length > 0 && { dark: colors }) }
+}
+
+const isTokens = (value: unknown): value is Tokens =>
+  typeof value === 'object' && value !== null && 'buttons' in value
+
+/** Tokens compare by what is set: an unset colour is the same as none, however it is spelled. */
+const sameTheme = (a: unknown, b: unknown) =>
+  sameJson(isTokens(a) ? set(a) : a, isTokens(b) ? set(b) : b)
+
 const form = useReactiveForm(() => props.project, {
   fields: ['layout', 'position', 'tokens', 'css'],
-  equals: sameJson,
+  equals: sameTheme,
 })
 const theme = form.fields
 
@@ -104,19 +124,6 @@ const guardrails = ref<string[]>([])
 // theme cannot fix: it is shown, but only custom CSS that breaks the rule
 // stops a save.
 const blocking = computed(() => guardrails.value.length > 0 && theme.css.trim() !== '')
-
-const filled = (values: Partial<Colors> | Omit<Tokens, 'dark'>): Record<string, string> =>
-  Object.fromEntries(
-    Object.entries(values).filter(
-      (entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1] !== ''
-    )
-  )
-
-/** The tokens that are set, as the published config carries them. */
-const set = ({ dark, ...tokens }: Tokens) => {
-  const colors = filled(dark ?? {})
-  return { ...filled(tokens), ...(Object.keys(colors).length > 0 && { dark: colors }) }
-}
 
 const activePreset = computed(() =>
   (Object.keys(PRESETS) as Preset[]).find((preset) =>
@@ -511,10 +518,15 @@ const PICK =
             v-if="project.locales.length > 1"
             class="w-40"
           >
+            <label
+              for="theme-preview-locale"
+              class="sr-only"
+              >{{ t('projects.theme.previewLocale') }}</label
+            >
             <SelectField
+              id="theme-preview-locale"
               v-model="locale"
               name="preview-locale"
-              :aria-label="t('projects.theme.previewLocale')"
               :options="
                 project.locales.map((code) => ({
                   value: code,

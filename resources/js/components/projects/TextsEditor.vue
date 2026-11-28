@@ -304,10 +304,15 @@ const localeOptions = computed(() => [
         v-if="project.locales.length > 1"
         class="w-48 sm:ml-auto"
       >
+        <label
+          for="texts-compare"
+          class="sr-only"
+          >{{ t('projects.texts.compare') }}</label
+        >
         <SelectField
+          id="texts-compare"
           v-model="compare"
           name="compare"
-          :aria-label="t('projects.texts.compare')"
           :options="localeOptions"
         />
       </div>
