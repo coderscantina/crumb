@@ -1,0 +1,197 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Actions\Tcf;
+
+use App\Models\Project;
+use App\Models\TcfVendorList;
+use RuntimeException;
+
+/**
+ * The TCF part of a compiled project (docs/contracts/consent-model.md#tcf):
+ * `$defs/TcfConfig` for the config, `$defs/TcfTexts` for each locale file,
+ * and the scope entry that asks visitors again when vendors are added or
+ * the TCF policy changes. TCF is off, and nothing of it is published, until
+ * the installation has a CMP ID and the project enables it.
+ *
+ * @phpstan-import-type Text from TcfVendorList
+ * @phpstan-import-type Vendor from TcfVendorList
+ */
+final class CompileTcf
+{
+    /** @var array<string, array<string, string>> locale => crumb's TCF labels */
+    private array $labels = [];
+
+    /**
+     * Null while TCF is off for the project, the translation key of what
+     * blocks a publish, or the compiled TCF part.
+     */
+    public function execute(Project $project): CompiledTcf|string|null
+    {
+        $settings = $project->tcfSetting;
+        $cmpId = config('crumb.tcf.cmp_id');
+        if ($cmpId === null || $settings === null || ! $settings->enabled) {
+            return null;
+        }
+
+        $list = TcfVendorList::latest();
+        if ($list === null) {
+            return 'projects.problems.tcfVendorList';
+        }
+
+        $active = $list->activeVendors();
+        $vendors = array_values(array_filter(array_map(intval(...), $settings->vendors), fn (int $id): bool => isset($active[$id])));
+        sort($vendors);
+        if ($vendors === []) {
+            return 'projects.problems.tcfVendors';
+        }
+        if ($settings->publisher_country_code === null) {
+            return 'projects.problems.tcfCountry';
+        }
+
+        $locales = [];
+        foreach ($project->locales as $locale) {
+            $locales[$locale] = $this->texts($list, $locale, array_map(fn (int $id): array => $active[$id], $vendors));
+        }
+
+        return new CompiledTcf(
+            config: [
+                'cmpId' => (int) $cmpId,
+                'cmpVersion' => (int) config('crumb.tcf.cmp_version'),
+                'gvlVersion' => $list->version,
+                'policyVersion' => $list->policy_version,
+                'vendors' => $vendors,
+                'publisherCountryCode' => $settings->publisher_country_code,
+            ],
+            locales: $locales,
+        );
+    }
+
+    /**
+     * `$defs/TcfTexts` in one locale: IAB's translation where it has one,
+     * the GVL's English otherwise.
+     *
+     * @param  array<int, Vendor>  $vendors
+     * @return array<string, mixed>
+     */
+    private function texts(TcfVendorList $list, string $locale, array $vendors): array
+    {
+        $translation = $list->translations[$locale] ?? [];
+        $texts = ['labels' => $this->labels($locale)];
+
+        foreach (TcfVendorList::GROUPS as $group) {
+            $entries = [];
+            foreach ($list->document[$group] ?? [] as $id => $english) {
+                $entries[(string) $id] = $this->text($translation[$group][$id] ?? null, $english);
+            }
+            $texts[$group] = (object) $entries;
+        }
+
+        $texts['vendors'] = array_values(array_filter(array_map(fn (array $vendor): ?array => $this->vendor($vendor, $locale), $vendors)));
+
+        return $texts;
+    }
+
+    /**
+     * @param  Text|null  $translated
+     * @param  Text  $english
+     * @return array{name: string, description: string, illustrations: array<int, string>}
+     */
+    private function text(?array $translated, array $english): array
+    {
+        // A translation may lack a field (IAB's older files have no illustrations): English fills it.
+        $field = fn (string $key): mixed => ($translated[$key] ?? null) ?: ($english[$key] ?? null);
+
+        return [
+            'name' => trim((string) $field('name')),
+            'description' => trim((string) $field('description')),
+            'illustrations' => array_values(array_map(trim(...), (array) $field('illustrations'))),
+        ];
+    }
+
+    /**
+     * One `$defs/TcfVendor`, with the vendor's URLs in this locale's
+     * language where it gives them. Null for a vendor without a privacy
+     * policy URL, which the GVL does not allow, or with one that is not an
+     * http(s) URL: the banner links it, and the list comes from a remote host.
+     *
+     * @param  Vendor  $vendor
+     * @return array<string, mixed>|null
+     */
+    private function vendor(array $vendor, string $locale): ?array
+    {
+        $urls = $vendor['urls'] ?? [];
+        $url = null;
+        foreach ([$locale, 'en'] as $language) {
+            foreach ($urls as $candidate) {
+                if ($url === null && str_starts_with(strtolower($candidate['langId']), $language)) {
+                    $url = $candidate;
+                }
+            }
+        }
+        $url ??= $urls[0] ?? null;
+        $privacy = self::web($url['privacy'] ?? null);
+        if ($privacy === null) {
+            return null;
+        }
+
+        $ids = fn (string $key): array => array_values(array_map(intval(...), $vendor[$key] ?? []));
+        $retention = $vendor['dataRetention'] ?? [];
+
+        return [
+            'id' => $vendor['id'],
+            'name' => trim($vendor['name']),
+            'purposes' => $ids('purposes'),
+            'legIntPurposes' => $ids('legIntPurposes'),
+            'flexiblePurposes' => $ids('flexiblePurposes'),
+            'specialPurposes' => $ids('specialPurposes'),
+            'features' => $ids('features'),
+            'specialFeatures' => $ids('specialFeatures'),
+            'dataCategories' => $ids('dataDeclaration'),
+            'retention' => [
+                'standard' => $retention['stdRetention'] ?? null,
+                'purposes' => (object) ($retention['purposes'] ?? []),
+                'specialPurposes' => (object) ($retention['specialPurposes'] ?? []),
+            ],
+            'privacyUrl' => $privacy,
+            'legIntClaimUrl' => self::web($url['legIntClaim'] ?? null),
+            'cookieMaxAgeSeconds' => ($vendor['usesCookies'] ?? false) ? ($vendor['cookieMaxAgeSeconds'] ?? null) : null,
+            'cookieRefresh' => (bool) ($vendor['cookieRefresh'] ?? false),
+            'usesNonCookieAccess' => (bool) ($vendor['usesNonCookieAccess'] ?? false),
+        ];
+    }
+
+    /** The URL when it is an absolute http or https URL, else null. */
+    private static function web(mixed $url): ?string
+    {
+        return is_string($url)
+            && preg_match('#^https?://[^\s/?\#]+#i', $url) === 1
+            && filter_var($url, FILTER_VALIDATE_URL) !== false ? $url : null;
+    }
+
+    /**
+     * crumb's own labels around the GVL texts, from locales/tcf/<locale>.json,
+     * English for a locale without its own file yet.
+     *
+     * @return array<string, string>
+     */
+    private function labels(string $locale): array
+    {
+        if (isset($this->labels[$locale])) {
+            return $this->labels[$locale];
+        }
+
+        $directory = rtrim((string) config('crumb.locales_path'), '/').'/tcf/';
+        $file = is_file("{$directory}{$locale}.json") ? "{$directory}{$locale}.json" : "{$directory}en.json";
+        $source = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
+        if (! is_array($source) || ! is_array($source['labels'] ?? null)) {
+            throw new RuntimeException("{$file} has no labels.");
+        }
+
+        /** @var array<string, string> $labels */
+        $labels = $source['labels'];
+
+        return $this->labels[$locale] = $labels;
+    }
+}

@@ -1,0 +1,158 @@
+/**
+ * Measures the runtime against its targets (technical briefing, decision 0015) and prints a report.
+ * Fails only on the agreed target: the loader under 6 KB gzipped, config excluded.
+ * The proposed targets are measured and reported: UI chunk under 10 KB gzipped, a returning visitor's requests,
+ * CLS 0 from the banner, and no task over 50 ms on the reference machine: 4x CPU throttling and fast 4G.
+ */
+import { type Browser, chromium, type Page } from "playwright";
+import type { Config } from "../src/contract.ts";
+import { serve } from "../test/browser/harness.ts";
+import { readConfigs } from "../../fixtures/src/index.ts";
+import { build, projectFile } from "./build.ts";
+
+const LOADER_BUDGET = 6 * 1024;
+const UI_TARGET = 10 * 1024;
+const LONG_TASK_MS = 50;
+// Chrome DevTools' "Fast 4G" preset: 9 Mbit/s down, 1.5 Mbit/s up, 60 ms latency, with its own 0.9 and 2.75 factors.
+const FAST_4G = { offline: false, latency: 60 * 2.75, downloadThroughput: ((9 * 1000 * 1000) / 8) * 0.9, uploadThroughput: ((1.5 * 1000 * 1000) / 8) * 0.9 };
+const gzip = (code: string) => Bun.gzipSync(code, { level: 9 }).length;
+
+const runtime = await build();
+const { loader, ui, tcf, stub } = runtime;
+const sizes = { loader: gzip(loader), ui: gzip(ui.code) };
+console.log("Sizes, gzipped (level 9)");
+console.log(`  loader          ${sizes.loader} B of ${LOADER_BUDGET} B budget (agreed)  ${sizes.loader <= LOADER_BUDGET ? "ok" : "OVER"}`);
+console.log(`  UI chunk        ${sizes.ui} B of ${UI_TARGET} B target (proposed)  ${sizes.ui <= UI_TARGET ? "ok" : "over"}`);
+console.log(`  TCF module      ${gzip(tcf.code)} B, TCF projects only`);
+console.log(`  TCF stub        ${gzip(stub)} B, inlined into TCF project files only`);
+for (const [name, config] of await readConfigs()) console.log(`  project file    ${gzip(projectFile(config, runtime))} B with configs/${name}.json`);
+
+const layouts: [string, Config["theme"]["layout"], Config["theme"]["position"]][] = [
+  ["box", "box", "bottom-right"],
+  ["bar", "bar", "bottom"],
+  ["modal", "modal", "center"],
+  ["inline", "inline", "center"],
+];
+
+const browser = await chromium.launch();
+try {
+  console.log("\nRequests, shop.localhost (opt-in), Chromium cache on");
+  await requests(browser, "http://shop.localhost/", "http://shop.localhost/product");
+  console.log("\nRequests, blog-tcf.localhost (opt-in, TCF), Chromium cache on");
+  await requests(browser, "http://blog-tcf.localhost/", "http://blog-tcf.localhost/post");
+
+  console.log(`\nMain thread with 4x CPU throttling and fast 4G: tasks over ${LONG_TASK_MS} ms, and CLS, first visit with banner`);
+  for (const [name, layout, position] of layouts) {
+    const server = await serve({ edit: (config) => ({ ...config, theme: { ...config.theme, layout, position } }) });
+    try {
+      const { longest, longTasks, cls } = await mainThread(browser, server.url("http://shop.localhost/"));
+      console.log(`  ${name.padEnd(8)} longest task ${longest.toFixed(0).padStart(3)} ms, ${longTasks} over ${LONG_TASK_MS} ms, CLS ${cls.toFixed(4)}`);
+    } finally {
+      await server.stop();
+    }
+  }
+  const server = await serve();
+  try {
+    const { longest, longTasks, cls } = await mainThread(browser, server.url("http://blog.localhost/post"));
+    console.log(`  bar and click-to-load placeholder, blog post: longest task ${longest.toFixed(0)} ms, ${longTasks} over ${LONG_TASK_MS} ms, CLS ${cls.toFixed(4)}`);
+  } finally {
+    await server.stop();
+  }
+} finally {
+  await browser.close();
+}
+
+process.exit(sizes.loader <= LOADER_BUDGET ? 0 : 1);
+
+/** Counts what each visit fetches from the network, and what it takes from the browser cache. */
+async function requests(browser: Browser, first: string, second: string): Promise<void> {
+  const server = await serve();
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Network.enable");
+  const log = new Map<string, { url: string; cached: boolean; bytes: number }>();
+  cdp.on("Network.requestWillBeSent", ({ requestId, request, redirectResponse }) => {
+    // A redirect reuses the request ID, so the redirect gets its own entry first.
+    const redirected = log.get(requestId);
+    if (redirected && redirectResponse) {
+      log.set(`${requestId}:${log.size}`, { ...redirected, cached: redirectResponse.fromDiskCache === true, bytes: redirectResponse.encodedDataLength });
+    }
+    log.set(requestId, { url: request.url, cached: false, bytes: 0 });
+  });
+  cdp.on("Network.requestServedFromCache", ({ requestId }) => {
+    const entry = log.get(requestId);
+    if (entry) entry.cached = true;
+  });
+  cdp.on("Network.responseReceived", ({ requestId, response }) => {
+    const entry = log.get(requestId);
+    if (entry && (response.fromDiskCache || response.fromPrefetchCache)) entry.cached = true;
+  });
+  cdp.on("Network.loadingFinished", ({ requestId, encodedDataLength }) => {
+    const entry = log.get(requestId);
+    if (entry) entry.bytes = encodedDataLength;
+  });
+  const visit = async (label: string, act: (page: Page) => Promise<unknown>) => {
+    log.clear();
+    await act(page);
+    await page.waitForTimeout(1500);
+    const crumb = [...log.values()].filter((entry) => new URL(entry.url).hostname === "crumb.localhost");
+    const network = crumb.filter((entry) => !entry.cached);
+    console.log(`  ${label}: ${network.length} from the network, ${crumb.length - network.length} from cache (bytes as sent, the fixture server does not compress)`);
+    for (const entry of crumb) console.log(`    ${entry.cached ? "cache  " : "network"} ${entry.bytes.toString().padStart(6)} B  ${new URL(entry.url).pathname}`);
+  };
+  try {
+    await visit("first visit", (page) => page.goto(server.url(first), { waitUntil: "load" }));
+    await page.evaluate(() => (window as unknown as { crumb: { rejectAll(): void } }).crumb.rejectAll());
+    await page.waitForTimeout(500);
+    await visit("returning visitor", (page) => page.goto(server.url(second), { waitUntil: "load" }));
+  } finally {
+    await context.close();
+    await server.stop();
+  }
+}
+
+async function mainThread(browser: Browser, url: string): Promise<{ longest: number; longTasks: number; cls: number }> {
+  const context = await browser.newContext({ viewport: { width: 360, height: 740 } });
+  const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await cdp.send("Network.enable");
+  await cdp.send("Network.emulateNetworkConditions", FAST_4G);
+  await page.addInitScript(() => {
+    const report: { tasks: number[]; cls: number } = { tasks: [], cls: 0 };
+    (window as unknown as { __perf: typeof report }).__perf = report;
+    new PerformanceObserver((list) => list.getEntries().forEach((entry) => report.tasks.push(entry.duration))).observe({ type: "longtask", buffered: true });
+    new PerformanceObserver((list) =>
+      list.getEntries().forEach((entry) => (report.cls += (entry as PerformanceEntry & { value: number }).value)),
+    ).observe({ type: "layout-shift", buffered: true });
+  });
+  // A trace gives every main-thread task, so the longest one is known even under the long-task threshold.
+  await cdp.send("Tracing.start", { traceConfig: { includedCategories: ["devtools.timeline", "disabled-by-default-devtools.timeline"] }, transferMode: "ReturnAsStream" });
+  try {
+    await page.goto(url, { waitUntil: "load" });
+    await page.locator("[data-crumb-banner] .layer").first().waitFor();
+    await page.waitForTimeout(1000);
+    const report = await page.evaluate(() => (window as unknown as { __perf: { tasks: number[]; cls: number } }).__perf);
+    const longest = await longestTask(cdp);
+    return { longest, longTasks: report.tasks.filter((duration) => duration > LONG_TASK_MS).length, cls: report.cls };
+  } finally {
+    await context.close();
+  }
+}
+
+/** The longest main-thread task in the trace, in milliseconds. */
+async function longestTask(cdp: import("playwright").CDPSession): Promise<number> {
+  const done = new Promise<string>((resolve) => cdp.once("Tracing.tracingComplete", ({ stream }) => resolve(stream ?? "")));
+  await cdp.send("Tracing.end");
+  const stream = await done;
+  let data = "";
+  for (;;) {
+    const chunk = await cdp.send("IO.read", { handle: stream });
+    data += chunk.base64Encoded ? atob(chunk.data) : chunk.data;
+    if (chunk.eof) break;
+  }
+  await cdp.send("IO.close", { handle: stream });
+  const events: { name: string; dur?: number; ph: string }[] = JSON.parse(data).traceEvents ?? [];
+  return Math.max(0, ...events.filter((event) => event.name === "RunTask" && event.ph === "X").map((event) => (event.dur ?? 0) / 1000));
+}

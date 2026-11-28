@@ -1,0 +1,6 @@
+{
+  "loader": "loader.js",
+  "ui": "crumb-ui.0123456789.js",
+  "tcf": "crumb-tcf.0123456789.js",
+  "tcfStub": "tcf-stub.js"
+}

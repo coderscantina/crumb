@@ -1,0 +1,228 @@
+{
+  "locale": "hr",
+  "reviewed": false,
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it.",
+  "banner": {
+    "title": "Postavke privatnosti",
+    "description": "Koristimo kolačiće i slične tehnologije. Neki su nužni za rad ove web-stranice. Uz vašu privolu mi i vanjski pružatelji usluga koristimo ih i za ugrađeni sadržaj, analizu korištenja web-stranice i oglašavanje. Privola je dobrovoljna: možete odbiti jednako lako kao i prihvatiti te svoj odabir u bilo kojem trenutku promijeniti ili povući. Više informacija: {privacyPolicy}.",
+    "acceptAll": "Prihvati sve",
+    "rejectAll": "Odbij sve",
+    "settings": "Postavke",
+    "save": "Spremi odabir",
+    "close": "Zatvori",
+    "placeholder": "Ovaj sadržaj usluge {service} je blokiran. Ako ga učitate, povezujete se s pružateljem usluge, koji može postaviti kolačiće i primiti podatke poput vaše IP adrese.",
+    "placeholderLoad": "Učitaj sadržaj",
+    "privacyPolicy": "politika privatnosti",
+    "imprint": "pravne informacije"
+  },
+  "categories": {
+    "necessary": {
+      "name": "Nužni",
+      "description": "Potrebni za rad web-stranice, na primjer za sigurnost, da ostanete prijavljeni ili da se zapamti ovaj odabir. Ne trebaju privolu i ne mogu se isključiti."
+    },
+    "functional": {
+      "name": "Funkcionalni",
+      "description": "Dodatne funkcije poput ugrađenih videozapisa, karata ili chata. Njihovi pružatelji mogu primiti podatke poput vaše IP adrese."
+    },
+    "analytics": {
+      "name": "Statistički",
+      "description": "Statistika o korištenju web-stranice, na primjer pregledane stranice i vrijeme posjeta, kako bismo je mogli poboljšati."
+    },
+    "marketing": {
+      "name": "Marketinški",
+      "description": "Mjerenje i prilagodba oglašavanja, i na drugim web-stranicama. Pružatelji mogu izraditi profil vaših interesa."
+    }
+  },
+  "services": {
+    "google-analytics": {
+      "description": "Mjeri kako posjetitelji koriste web-stranicu: pregledane stranice, vrijeme posjeta i odakle su došli."
+    },
+    "google-ads": {
+      "description": "Mjeri koji su oglasi doveli do kupnje ili registracije."
+    },
+    "meta-pixel": {
+      "description": "Mjeri učinak oglasa na Facebooku i Instagramu i stvara publiku za njih."
+    },
+    "youtube": {
+      "description": "Reproducira ugrađene videozapise. YouTube može postaviti kolačiće i pratiti što gledate."
+    },
+    "vimeo": {
+      "description": "Reproducira ugrađene videozapise."
+    },
+    "google-maps": {
+      "description": "Prikazuje ugrađene karte."
+    },
+    "matomo": {
+      "description": "Mjeri kako posjetitelji koriste web-stranicu. Njime upravlja sam operater web-stranice."
+    },
+    "hotjar": {
+      "description": "Bilježi kako posjetitelji koriste stranice, na primjer klikove i pomicanje, kako bi ih poboljšao."
+    },
+    "microsoft-clarity": {
+      "description": "Bilježi kako posjetitelji koriste stranice, na primjer klikove i pomicanje, kako bi ih poboljšao."
+    },
+    "linkedin-insight": {
+      "description": "Mjeri učinak oglasa na LinkedInu i stvara publiku za njih."
+    },
+    "tiktok-pixel": {
+      "description": "Mjeri učinak oglasa na TikToku i stvara publiku za njih."
+    },
+    "pinterest-tag": {
+      "description": "Mjeri učinak oglasa na Pinterestu."
+    },
+    "microsoft-ads": {
+      "description": "Mjeri koji su oglasi na Bingu doveli do kupnje ili registracije."
+    },
+    "hubspot": {
+      "description": "Prati posjete i obrasce za marketing i prodaju."
+    },
+    "intercom": {
+      "description": "Pokreće prozor za chat i pamti vaš razgovor."
+    },
+    "stripe": {
+      "description": "Obrađuje plaćanja i sprječava prijevare."
+    }
+  },
+  "review": {
+    "banner.title": {
+      "state": "ai-draft",
+      "revision": "ef950b7f53ee"
+    },
+    "banner.description": {
+      "state": "ai-draft",
+      "revision": "b359a2ca3084"
+    },
+    "banner.acceptAll": {
+      "state": "ai-draft",
+      "revision": "0fc78815844f"
+    },
+    "banner.rejectAll": {
+      "state": "ai-draft",
+      "revision": "ecf394456dd5"
+    },
+    "banner.settings": {
+      "state": "ai-draft",
+      "revision": "53c7255f3b3e"
+    },
+    "banner.save": {
+      "state": "ai-draft",
+      "revision": "198945c2dfef"
+    },
+    "banner.close": {
+      "state": "ai-draft",
+      "revision": "eeee928672d1"
+    },
+    "banner.placeholder": {
+      "state": "ai-draft",
+      "revision": "324c200b8908"
+    },
+    "banner.placeholderLoad": {
+      "state": "ai-draft",
+      "revision": "6a24b51261f2"
+    },
+    "banner.privacyPolicy": {
+      "state": "ai-draft",
+      "revision": "33cb0fb73677"
+    },
+    "banner.imprint": {
+      "state": "ai-draft",
+      "revision": "7d70c87ea9ec"
+    },
+    "categories.necessary.name": {
+      "state": "ai-draft",
+      "revision": "b9db5e4ec53f"
+    },
+    "categories.necessary.description": {
+      "state": "ai-draft",
+      "revision": "9d0dbf9c76d0"
+    },
+    "categories.functional.name": {
+      "state": "ai-draft",
+      "revision": "e00e4735379f"
+    },
+    "categories.functional.description": {
+      "state": "ai-draft",
+      "revision": "425ecf38fd2a"
+    },
+    "categories.analytics.name": {
+      "state": "ai-draft",
+      "revision": "1785dfb8c56b"
+    },
+    "categories.analytics.description": {
+      "state": "ai-draft",
+      "revision": "e9fad499f20d"
+    },
+    "categories.marketing.name": {
+      "state": "ai-draft",
+      "revision": "084fb8d0ca03"
+    },
+    "categories.marketing.description": {
+      "state": "ai-draft",
+      "revision": "502b5354779d"
+    },
+    "services.google-analytics.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.google-ads.description": {
+      "state": "ai-draft",
+      "revision": "82242c5a9e4a"
+    },
+    "services.meta-pixel.description": {
+      "state": "ai-draft",
+      "revision": "e305b611a855"
+    },
+    "services.youtube.description": {
+      "state": "ai-draft",
+      "revision": "9ec0f00cc774"
+    },
+    "services.vimeo.description": {
+      "state": "ai-draft",
+      "revision": "57ede7bada42"
+    },
+    "services.google-maps.description": {
+      "state": "ai-draft",
+      "revision": "44d26de830cd"
+    },
+    "services.matomo.description": {
+      "state": "ai-draft",
+      "revision": "be18ab92552a"
+    },
+    "services.hotjar.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.microsoft-clarity.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.linkedin-insight.description": {
+      "state": "ai-draft",
+      "revision": "b93b54ab0ca1"
+    },
+    "services.tiktok-pixel.description": {
+      "state": "ai-draft",
+      "revision": "01e30c8e4af2"
+    },
+    "services.pinterest-tag.description": {
+      "state": "ai-draft",
+      "revision": "2fd6bb4ad1dd"
+    },
+    "services.microsoft-ads.description": {
+      "state": "ai-draft",
+      "revision": "04ec90fd803d"
+    },
+    "services.hubspot.description": {
+      "state": "ai-draft",
+      "revision": "9c73e3b49410"
+    },
+    "services.intercom.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.stripe.description": {
+      "state": "ai-draft",
+      "revision": "1fa74b5684b5"
+    }
+  }
+}

@@ -19,7 +19,7 @@
 </div>
 
 > [!NOTE]
-> crumb is in active development and has no release yet. This README describes what the first release ships. The [milestone index](docs/milestones/README.md) shows where things stand.
+> crumb has no release yet. Everything below is built and tested on the development branch, in Chromium; [what is not done yet](#not-done-yet) is listed at the end.
 
 ## Why another consent banner
 
@@ -27,49 +27,54 @@ Most cookie banners are slow, pushy and guess at the law. They load a framework 
 
 crumb takes the opposite position on each of these:
 
-- **Fast by construction.** The banner is plain TypeScript with no framework, under 6 KB gzipped. Returning visitors load about 2 KB and never see a layout shift. The config is compiled into one static, versioned file per site, so the server is never in the visitor's request path.
-- **Fair by default.** "Reject all" sits next to "Accept all" with the same weight, on the first screen. Pre-ticked boxes only appear where the law allows opt-out, and the GPC signal is honoured there.
-- **Built for agencies.** Teams, clients and projects in one install. Each client gets the access you choose: read-only, approve before publish, or full edit.
-- **Yours to run.** MIT licensed, no gated enterprise edition. Run it on a cheap PHP host, on Docker, or use the free hosted instance.
+- **Fast by construction.** The banner is plain TypeScript with no framework. Its loader is 3.3 KB gzipped, and the 3.9 KB banner UI only loads when there is something to ask. A returning visitor makes no request at all for five minutes after a page view, and one small revalidation after that. The config is compiled into one static, versioned file per site, so the control plane is never in the visitor's request path.
+- **Fair by default.** "Reject all" sits next to "Accept all" with the same size and weight, on the first screen. Categories are only preselected where a project allows opt-out for a region, and the GPC signal is honoured there.
+- **Built for agencies.** Teams, clients and projects in one install. Each client gets the access you choose: read-only, approve before publish, or edit their own projects.
+- **Yours to run.** MIT licensed, no gated enterprise edition. Run it on a cheap PHP host or with Docker.
 
 ## What you get
 
 **The banner**
-- Bar, box, modal and inline layouts, themed with design tokens: colours, font, radius, spacing, position. A scoped custom CSS field covers the rest, and guardrails keep it compliant.
+- Bar, box, modal and inline layouts, themed with design tokens: colours, font, radius, spacing, position. A scoped custom CSS field covers the rest; it cannot load anything from another host, and contrast below 4.5:1 is refused.
 - Script and iframe blocking that also catches tags injected after page load, plus click-to-load placeholders for YouTube, Maps and other embeds.
-- Google Consent Mode v2 out of the box. IAB TCF 2.3 as a lazy module that only sites selling programmatic ads pay for.
-- WCAG 2.2 AA: a real dialog, full keyboard support, focus management, reduced motion.
+- Google Consent Mode v2 on every project. IAB TCF 2.3 as a lazy module that only TCF projects load; it needs your own IAB CMP ID.
+- Accessibility: axe finds no WCAG 2.2 AA violation in any layout, light or dark, and the banner works by keyboard alone, with focus kept inside the modal and reduced motion respected.
 
 **Languages**
-- All 24 official EU languages from day one. German and English texts are reviewed by a lawyer; the other 22 are reviewed translations of them, clearly labelled until a review lands.
-- The banner follows the page language and falls back cleanly.
+- All 24 official EU languages. The German and English texts are drafts waiting for legal review; the other 22 are AI-drafted translations of them, labelled unreviewed until a person checks them. A translation editor marks texts that went stale when the source changed.
+- The banner follows the page language and falls back to the project's default.
 
 **Consent modes**
-- Opt-in for the EU, the UK and Switzerland. Opt-out with preselected categories where the law allows it. Per-region overrides on every project, with geo from your CDN or a built-in lookup.
-- Visitors are asked again when the consent scope actually changes, not on every edit.
+- Opt-in by default. Opt-out with preselected categories per region where the law allows it. Region from your CDN's country header or a built-in lookup on the free DB-IP database.
+- Visitors are asked again when the consent scope changes (a service or category added or moved), not on every text edit. After a reject they are left alone for six months by default.
 
 **Cookie scanner**
-- Crawls each site twice: once without consent to catch anything set too early, once after "Accept all" to find everything else.
-- Matches findings against the [Open Cookie Database](https://github.com/jkwakman/Open-Cookie-Database) and suggests a category, vendor and description for the rest.
-- Runs as a Playwright worker (a container or a scheduled GitHub Action) or through Cloudflare Browser Rendering, so it also works when the control plane sits on shared hosting.
+- Loads each page twice: once without consent to catch anything set too early, once after "Accept all" to find everything else. Findings that run before consent alert the agency.
+- Matches findings against your services and the [Open Cookie Database](https://github.com/jkwakman/Open-Cookie-Database), and can ask an AI model to suggest a category, vendor and description for the rest. "Add as service" turns a finding into a service in one step.
+- Runs as a Playwright worker (a container, or a scheduled GitHub Action) or through Cloudflare Browser Rendering, so it also works when the control plane sits on shared hosting. Results come back signed with a per-installation secret.
 
 **Consent records**
-- Proof of consent per visitor choice: a random ID, the config version, the choices and a timestamp. IPs are truncated before they are stored.
-- Retention you can configure per team, and exports per client for audits.
+- Proof of each visitor choice: a random consent ID, the config version, the choices, the mode and region, and a timestamp. IP addresses are cut to their network (/24 or /48) before storage, and only the browser family is kept.
+- Retention per team (36 months by default), lookup by consent ID, accept rates per category, and CSV and PDF exports per client or project.
 
 ## Run it where you like
 
-| Setup | What it needs | Good for |
+| Setup | What it needs | Guide |
 | --- | --- | --- |
-| Shared PHP host | PHP, MySQL or MariaDB, cron | Agencies on all-inkl and similar hosts |
-| Docker | One image, MariaDB, Redis | A VPS, Coolify, ECS |
-| Hosted | An invite | Trying crumb without running anything |
+| Shared PHP host | PHP 8.5, MySQL or MariaDB, one cron line, SSH for setup | [Install on shared PHP hosting](docs/install-shared-host.md) |
+| Docker | One server with Docker Compose | [Install with Docker](docs/install-docker.md) |
 
-The control plane is a Laravel 13 and Vue 3 app. The banner runtime is published to npm as `@crumb-consent/runtime`, so you can also embed it without the platform. Install guides arrive with the first release.
+On a laptop stand-in for a shared host (Apache, PHP-FPM and MySQL), the consent endpoint answers at a p95 of 7 ms at 50 choices per second. The control plane is a Laravel 13 and Vue 3 app. The banner runtime will also be published to npm as `@crumb-consent/runtime`.
 
-## Roadmap
+## Not done yet
 
-The work is planned in ten milestones, from the contracts through the runtime, the control plane, the scanner and TCF to the hosted launch. The [milestone index](docs/milestones/README.md) has the order and status, and the [technical briefing](docs/technical-briefing.md) has the full scope.
+- No release: no version tag, no Docker image or npm package published, no pre-built archive for shared hosts ([open decision](docs/decisions/0014-shared-host-package.md)).
+- The free hosted instance is being prepared and is not live.
+- Legal review of the German and English texts, and a person's check of the 22 translations.
+- Tested in Chromium only. Firefox and Safari, a real shared host such as all-inkl, a screen reader walkthrough and IAB's CMP Validator have not been tried.
+- The Docker image, the scanner's container and GitHub Action, and the Cloudflare scan driver have not run for real yet.
+
+The [milestone index](docs/milestones/README.md) has the full status and the known gaps, and the [technical briefing](docs/technical-briefing.md) the scope.
 
 ## Contributing
 

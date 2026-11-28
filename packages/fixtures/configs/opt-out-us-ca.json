@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "project": "fxblog",
+  "version": 2,
+  "scopeVersion": 1,
+  "endpoint": "http://crumb.localhost/api/consent",
+  "locales": {
+    "default": "en",
+    "available": ["en", "de"],
+    "base": "http://crumb.localhost/l/fxblog.v2/"
+  },
+  "policy": {
+    "default": "opt-in",
+    "regions": {
+      "US-CA": "opt-out"
+    },
+    "reaskAfterRejectDays": 182
+  },
+  "categories": [
+    {
+      "key": "necessary",
+      "preselected": true
+    },
+    {
+      "key": "functional",
+      "preselected": true
+    },
+    {
+      "key": "analytics",
+      "preselected": true
+    },
+    {
+      "key": "marketing",
+      "preselected": false
+    }
+  ],
+  "services": [
+    {
+      "key": "session",
+      "category": "necessary",
+      "hosts": [],
+      "cookies": [
+        {
+          "name": "sid",
+          "retentionDays": null
+        }
+      ],
+      "storage": [],
+      "consentMode": [],
+      "tcfVendor": null
+    },
+    {
+      "key": "ga4",
+      "category": "analytics",
+      "hosts": ["tags.localhost"],
+      "cookies": [
+        {
+          "name": "_ga",
+          "retentionDays": 730
+        },
+        {
+          "name": "_ga_*",
+          "retentionDays": 730
+        }
+      ],
+      "storage": [],
+      "consentMode": ["analytics_storage"],
+      "tcfVendor": null
+    },
+    {
+      "key": "youtube",
+      "category": "marketing",
+      "hosts": ["video.localhost"],
+      "cookies": [
+        {
+          "name": "YSC",
+          "retentionDays": null
+        },
+        {
+          "name": "VISITOR_INFO1_LIVE",
+          "retentionDays": 180
+        }
+      ],
+      "storage": [],
+      "consentMode": [],
+      "tcfVendor": null
+    }
+  ],
+  "theme": {
+    "layout": "bar",
+    "position": "bottom",
+    "tokens": {
+      "primary": "#1d4ed8",
+      "radius": "4px"
+    },
+    "css": ""
+  },
+  "tcf": null
+}

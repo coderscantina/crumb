@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fixture shop</title>
+    <script src="http://crumb.localhost/p_{{project}}.js"></script>
+    <script type="text/plain" data-crumb="ga4" src="http://tags.localhost/gtag.js"></script>
+    <script>
+      // A tag injected after load without crumb markup, like a tag manager adding the Meta pixel.
+      addEventListener("load", () => setTimeout(() => {
+        const script = document.createElement("script");
+        script.src = "http://pixel.localhost/fbevents.js";
+        document.head.appendChild(script);
+      }, 500));
+    </script>
+  </head>
+  <body>
+    <h1>Fixture shop</h1>
+    <a href="/product">Product</a>
+  </body>
+</html>

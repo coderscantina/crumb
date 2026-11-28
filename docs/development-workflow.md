@@ -1,6 +1,6 @@
 # Development workflow
 
-How work is taken, changed and handed back. Kit's own conventions (layers, generators, data paths, migrations, definition of done) carry over once milestone 02 copies kit; its `CLAUDE.md` content moves into this repo's docs then.
+How work is taken, changed and handed back. Kit's own conventions (layers, generators, data paths, migrations, tenancy, definition of done) are in [kit conventions](kit/conventions.md); kit's other docs are in [docs/kit](kit/index.md).
 
 ## Begin an assignment
 

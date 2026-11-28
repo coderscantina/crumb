@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Concerns;
+
+use App\Actions\Tcf\SyncVendorList;
+use App\Models\TcfVendorList;
+use Illuminate\Http\Client\Factory;
+use Illuminate\Support\Facades\Http;
+use RuntimeException;
+
+/**
+ * TCF with a test CMP ID and the fixture Global Vendor List
+ * (packages/fixtures/tcf), synced through the real sync against a faked
+ * IAB, never the live one.
+ */
+trait SyncsVendorList
+{
+    /** A test ID: the hosted instance has no IAB registration yet (decision 0007). */
+    protected const int TEST_CMP_ID = 2;
+
+    protected const string GVL_URL = 'https://gvl.iab.test/v3';
+
+    protected function enableTcf(): void
+    {
+        config(['crumb.tcf.cmp_id' => self::TEST_CMP_ID, 'crumb.tcf.cmp_version' => 1, 'crumb.tcf.gvl_url' => self::GVL_URL]);
+    }
+
+    /**
+     * IAB as a fake, replacing an earlier fake: the fixture lists, with
+     * `$changes` merged into vendor-list.json.
+     *
+     * @param  array<string, mixed>  $changes
+     */
+    protected function fakeIab(array $changes = [], string $cacheControl = 'public, max-age=3600'): void
+    {
+        $list = [...$this->fixtureGvl('vendor-list.json'), ...$changes];
+        Http::swap(new Factory);
+        Http::fake([
+            self::GVL_URL.'/vendor-list.json' => Http::response($list, 200, ['Cache-Control' => $cacheControl]),
+            self::GVL_URL.'/purposes-de.json' => Http::response($this->fixtureGvl('purposes-de.json')),
+            '*' => Http::response('', 404),
+        ]);
+    }
+
+    protected function syncVendorList(): TcfVendorList
+    {
+        $this->enableTcf();
+        $this->fakeIab();
+
+        return app(SyncVendorList::class)->execute() ?? throw new RuntimeException('nothing synced');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function fixtureGvl(string $file): array
+    {
+        return json_decode((string) file_get_contents(base_path("packages/fixtures/tcf/{$file}")), true, 512, JSON_THROW_ON_ERROR);
+    }
+}

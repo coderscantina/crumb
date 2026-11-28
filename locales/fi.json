@@ -1,0 +1,228 @@
+{
+  "locale": "fi",
+  "reviewed": false,
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it.",
+  "banner": {
+    "title": "Tietosuoja-asetukset",
+    "description": "Käytämme evästeitä ja vastaavia tekniikoita. Osa niistä on välttämättömiä sivuston toiminnalle. Suostumuksellasi käytämme niitä me ja kolmannen osapuolen palveluntarjoajat myös upotettuun sisältöön, sivuston käytön analysointiin ja mainontaan. Suostumus on vapaaehtoinen: voit kieltäytyä yhtä helposti kuin hyväksyä ja muuttaa tai perua valintasi milloin tahansa. Lisätietoja: {privacyPolicy}.",
+    "acceptAll": "Hyväksy kaikki",
+    "rejectAll": "Hylkää kaikki",
+    "settings": "Asetukset",
+    "save": "Tallenna valinnat",
+    "close": "Sulje",
+    "placeholder": "Tämä sisältö palvelusta {service} on estetty. Jos lataat sen, muodostat yhteyden palveluntarjoajaan, joka voi asettaa evästeitä ja saada tietoja, kuten IP-osoitteesi.",
+    "placeholderLoad": "Lataa sisältö",
+    "privacyPolicy": "tietosuojaseloste",
+    "imprint": "oikeudelliset tiedot"
+  },
+  "categories": {
+    "necessary": {
+      "name": "Välttämättömät",
+      "description": "Tarvitaan sivuston toimintaan, esimerkiksi tietoturvaan, sisäänkirjautumisen säilyttämiseen tai tämän valinnan muistamiseen. Ne eivät vaadi suostumusta, eikä niitä voi poistaa käytöstä."
+    },
+    "functional": {
+      "name": "Toiminnalliset",
+      "description": "Lisätoimintoja, kuten upotettuja videoita, karttoja tai chat. Niiden palveluntarjoajat voivat saada tietoja, kuten IP-osoitteesi."
+    },
+    "analytics": {
+      "name": "Tilastot",
+      "description": "Tilastoja sivuston käytöstä, kuten katsotuista sivuista ja käyttöajasta, jotta voimme parantaa sitä."
+    },
+    "marketing": {
+      "name": "Markkinointi",
+      "description": "Mainonnan mittaaminen ja kohdentaminen, myös muilla sivustoilla. Palveluntarjoajat voivat luoda profiilin kiinnostuksen kohteistasi."
+    }
+  },
+  "services": {
+    "google-analytics": {
+      "description": "Mittaa, miten kävijät käyttävät sivustoa: katsotut sivut, käyttöaika ja mistä he tulivat."
+    },
+    "google-ads": {
+      "description": "Mittaa, mitkä mainokset johtivat ostoon tai rekisteröitymiseen."
+    },
+    "meta-pixel": {
+      "description": "Mittaa mainosten vaikutusta Facebookissa ja Instagramissa ja muodostaa niille kohdeyleisöjä."
+    },
+    "youtube": {
+      "description": "Toistaa upotettuja videoita. YouTube voi asettaa evästeitä ja seurata, mitä katsot."
+    },
+    "vimeo": {
+      "description": "Toistaa upotettuja videoita."
+    },
+    "google-maps": {
+      "description": "Näyttää upotettuja karttoja."
+    },
+    "matomo": {
+      "description": "Mittaa, miten kävijät käyttävät sivustoa. Sivuston ylläpitäjän itse ylläpitämä."
+    },
+    "hotjar": {
+      "description": "Tallentaa, miten kävijät käyttävät sivuja, kuten klikkaukset ja vierityksen, jotta niitä voidaan parantaa."
+    },
+    "microsoft-clarity": {
+      "description": "Tallentaa, miten kävijät käyttävät sivuja, kuten klikkaukset ja vierityksen, jotta niitä voidaan parantaa."
+    },
+    "linkedin-insight": {
+      "description": "Mittaa mainosten vaikutusta LinkedInissä ja muodostaa niille kohdeyleisöjä."
+    },
+    "tiktok-pixel": {
+      "description": "Mittaa mainosten vaikutusta TikTokissa ja muodostaa niille kohdeyleisöjä."
+    },
+    "pinterest-tag": {
+      "description": "Mittaa mainosten vaikutusta Pinterestissä."
+    },
+    "microsoft-ads": {
+      "description": "Mittaa, mitkä Bingin mainokset johtivat ostoon tai rekisteröitymiseen."
+    },
+    "hubspot": {
+      "description": "Seuraa käyntejä ja lomakkeita markkinointia ja myynnin jatkotoimia varten."
+    },
+    "intercom": {
+      "description": "Ylläpitää chat-ikkunaa ja muistaa keskustelusi."
+    },
+    "stripe": {
+      "description": "Käsittelee maksuja ja estää petoksia."
+    }
+  },
+  "review": {
+    "banner.title": {
+      "state": "ai-draft",
+      "revision": "ef950b7f53ee"
+    },
+    "banner.description": {
+      "state": "ai-draft",
+      "revision": "b359a2ca3084"
+    },
+    "banner.acceptAll": {
+      "state": "ai-draft",
+      "revision": "0fc78815844f"
+    },
+    "banner.rejectAll": {
+      "state": "ai-draft",
+      "revision": "ecf394456dd5"
+    },
+    "banner.settings": {
+      "state": "ai-draft",
+      "revision": "53c7255f3b3e"
+    },
+    "banner.save": {
+      "state": "ai-draft",
+      "revision": "198945c2dfef"
+    },
+    "banner.close": {
+      "state": "ai-draft",
+      "revision": "eeee928672d1"
+    },
+    "banner.placeholder": {
+      "state": "ai-draft",
+      "revision": "324c200b8908"
+    },
+    "banner.placeholderLoad": {
+      "state": "ai-draft",
+      "revision": "6a24b51261f2"
+    },
+    "banner.privacyPolicy": {
+      "state": "ai-draft",
+      "revision": "33cb0fb73677"
+    },
+    "banner.imprint": {
+      "state": "ai-draft",
+      "revision": "7d70c87ea9ec"
+    },
+    "categories.necessary.name": {
+      "state": "ai-draft",
+      "revision": "b9db5e4ec53f"
+    },
+    "categories.necessary.description": {
+      "state": "ai-draft",
+      "revision": "9d0dbf9c76d0"
+    },
+    "categories.functional.name": {
+      "state": "ai-draft",
+      "revision": "e00e4735379f"
+    },
+    "categories.functional.description": {
+      "state": "ai-draft",
+      "revision": "425ecf38fd2a"
+    },
+    "categories.analytics.name": {
+      "state": "ai-draft",
+      "revision": "1785dfb8c56b"
+    },
+    "categories.analytics.description": {
+      "state": "ai-draft",
+      "revision": "e9fad499f20d"
+    },
+    "categories.marketing.name": {
+      "state": "ai-draft",
+      "revision": "084fb8d0ca03"
+    },
+    "categories.marketing.description": {
+      "state": "ai-draft",
+      "revision": "502b5354779d"
+    },
+    "services.google-analytics.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.google-ads.description": {
+      "state": "ai-draft",
+      "revision": "82242c5a9e4a"
+    },
+    "services.meta-pixel.description": {
+      "state": "ai-draft",
+      "revision": "e305b611a855"
+    },
+    "services.youtube.description": {
+      "state": "ai-draft",
+      "revision": "9ec0f00cc774"
+    },
+    "services.vimeo.description": {
+      "state": "ai-draft",
+      "revision": "57ede7bada42"
+    },
+    "services.google-maps.description": {
+      "state": "ai-draft",
+      "revision": "44d26de830cd"
+    },
+    "services.matomo.description": {
+      "state": "ai-draft",
+      "revision": "be18ab92552a"
+    },
+    "services.hotjar.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.microsoft-clarity.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.linkedin-insight.description": {
+      "state": "ai-draft",
+      "revision": "b93b54ab0ca1"
+    },
+    "services.tiktok-pixel.description": {
+      "state": "ai-draft",
+      "revision": "01e30c8e4af2"
+    },
+    "services.pinterest-tag.description": {
+      "state": "ai-draft",
+      "revision": "2fd6bb4ad1dd"
+    },
+    "services.microsoft-ads.description": {
+      "state": "ai-draft",
+      "revision": "04ec90fd803d"
+    },
+    "services.hubspot.description": {
+      "state": "ai-draft",
+      "revision": "9c73e3b49410"
+    },
+    "services.intercom.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.stripe.description": {
+      "state": "ai-draft",
+      "revision": "1fa74b5684b5"
+    }
+  }
+}

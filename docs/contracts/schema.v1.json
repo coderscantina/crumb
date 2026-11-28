@@ -1,0 +1,1221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:crumb-consent:schema:1",
+  "title": "Crumb contracts, schema major 1",
+  "description": "Every wire format between control plane, runtime and scanner. Validate a document against its entry in $defs: Config, Beacon, LocaleFile, ScanJob, ScanResult.",
+  "$defs": {
+    "Config": {
+      "title": "Config",
+      "description": "The published config, inlined into p_<projectKey>.v<version>.js. Written by the control plane on publish, read by the runtime.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "project",
+        "version",
+        "scopeVersion",
+        "endpoint",
+        "policy",
+        "categories",
+        "services",
+        "locales",
+        "theme",
+        "tcf"
+      ],
+      "properties": {
+        "schema": {
+          "const": 1,
+          "description": "Schema major version. A runtime reads every config of its own major."
+        },
+        "project": {
+          "$ref": "#/$defs/ProjectKey"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Raised on every publish."
+        },
+        "scopeVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Raised when a publish changes the consent scope: a service or category added, or a service moved to another category."
+        },
+        "endpoint": {
+          "type": "string",
+          "format": "uri",
+          "description": "Where the runtime sends consent beacons."
+        },
+        "policy": {
+          "$ref": "#/$defs/Policy"
+        },
+        "categories": {
+          "type": "array",
+          "description": "In display order. Always contains necessary.",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Category"
+          },
+          "contains": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "const": "necessary"
+              }
+            },
+            "required": ["key"]
+          }
+        },
+        "services": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Service"
+          }
+        },
+        "locales": {
+          "$ref": "#/$defs/Locales"
+        },
+        "theme": {
+          "$ref": "#/$defs/Theme"
+        },
+        "tcf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TcfConfig"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null on projects without TCF. The runtime then loads no TCF code."
+        }
+      }
+    },
+    "ProjectKey": {
+      "type": "string",
+      "pattern": "^[a-z0-9]{6,32}$"
+    },
+    "Key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,31}$",
+      "description": "Category or service key."
+    },
+    "Mode": {
+      "type": "string",
+      "enum": ["opt-in", "opt-out"]
+    },
+    "Region": {
+      "type": "string",
+      "pattern": "^([A-Z]{2}|EEA|US-[A-Z]{2})$",
+      "description": "ISO 3166-1 alpha-2 country, a group (EEA, UK, CH) or a US state as US-<state>."
+    },
+    "Policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default", "regions", "reaskAfterRejectDays"],
+      "properties": {
+        "default": {
+          "$ref": "#/$defs/Mode"
+        },
+        "regions": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Region"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Mode"
+          },
+          "description": "Overrides per region. Without a region signal the runtime uses opt-in."
+        },
+        "reaskAfterRejectDays": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Days after a reject before the banner asks again."
+        }
+      }
+    },
+    "Category": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "preselected"],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/Key",
+          "description": "necessary, functional, analytics, marketing, or a custom key."
+        },
+        "preselected": {
+          "type": "boolean",
+          "description": "Runs before a choice in opt-out regions. Ignored in opt-in regions and for necessary, which always runs."
+        }
+      }
+    },
+    "Service": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "category", "hosts", "cookies", "storage", "consentMode", "tcfVendor"],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/Key",
+          "description": "Referenced by data-crumb on blocked scripts and iframes."
+        },
+        "category": {
+          "$ref": "#/$defs/Key",
+          "description": "Key of a category in this config."
+        },
+        "hosts": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(\\*\\.)?[a-z0-9.-]+$"
+          },
+          "description": "Hosts whose scripts and iframes belong to this service. Used to block tags injected without markup. *.example.com matches subdomains."
+        },
+        "cookies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ServiceCookie"
+          }
+        },
+        "storage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ServiceStorage"
+          }
+        },
+        "consentMode": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ConsentModeSignal"
+          },
+          "description": "Google Consent Mode v2 signals granted when this service is accepted."
+        },
+        "tcfVendor": {
+          "type": ["integer", "null"],
+          "minimum": 1,
+          "description": "IAB Global Vendor List ID."
+        }
+      }
+    },
+    "ServiceCookie": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "retentionDays"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[^\\s;=,*]+\\*?$",
+          "description": "Exact name, or a prefix ending in *."
+        },
+        "retentionDays": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "Null for a session cookie."
+        }
+      }
+    },
+    "ServiceStorage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "key"],
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/StorageType"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact key, or a prefix ending in *."
+        }
+      }
+    },
+    "StorageType": {
+      "type": "string",
+      "enum": ["local", "session"]
+    },
+    "ConsentModeSignal": {
+      "type": "string",
+      "enum": [
+        "ad_storage",
+        "ad_user_data",
+        "ad_personalization",
+        "analytics_storage",
+        "functionality_storage",
+        "personalization_storage",
+        "security_storage"
+      ]
+    },
+    "Locale": {
+      "type": "string",
+      "enum": [
+        "bg",
+        "cs",
+        "da",
+        "de",
+        "el",
+        "en",
+        "es",
+        "et",
+        "fi",
+        "fr",
+        "ga",
+        "hr",
+        "hu",
+        "it",
+        "lt",
+        "lv",
+        "mt",
+        "nl",
+        "pl",
+        "pt",
+        "ro",
+        "sk",
+        "sl",
+        "sv"
+      ],
+      "description": "One of the 24 official EU languages."
+    },
+    "Locales": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default", "available", "base"],
+      "properties": {
+        "default": {
+          "$ref": "#/$defs/Locale"
+        },
+        "available": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/Locale"
+          }
+        },
+        "base": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "/$",
+          "description": "Locale files live at <base><locale>.json."
+        }
+      }
+    },
+    "Theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["layout", "position", "tokens", "css"],
+      "properties": {
+        "layout": {
+          "type": "string",
+          "enum": ["bar", "box", "modal", "inline"]
+        },
+        "position": {
+          "type": "string",
+          "enum": ["top", "bottom", "top-left", "top-right", "bottom-left", "bottom-right", "center"],
+          "description": "bar: top or bottom. box: a corner or center. modal and inline: center."
+        },
+        "tokens": {
+          "$ref": "#/$defs/ThemeTokens"
+        },
+        "css": {
+          "type": "string",
+          "description": "Custom CSS, already scoped to the banner root and sanitized by the control plane."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "layout": {
+                "const": "bar"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "position": {
+                "enum": ["top", "bottom"]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "layout": {
+                "const": "box"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "position": {
+                "enum": ["top-left", "top-right", "bottom-left", "bottom-right", "center"]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "layout": {
+                "enum": ["modal", "inline"]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "position": {
+                "const": "center"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ThemeTokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Overrides of the default theme. Missing tokens keep the default.",
+      "properties": {
+        "background": {
+          "$ref": "#/$defs/Color"
+        },
+        "text": {
+          "$ref": "#/$defs/Color"
+        },
+        "primary": {
+          "$ref": "#/$defs/Color"
+        },
+        "secondary": {
+          "$ref": "#/$defs/Color"
+        },
+        "border": {
+          "$ref": "#/$defs/Color"
+        },
+        "font": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9 ,'\"-]*$",
+          "description": "A font stack."
+        },
+        "radius": {
+          "$ref": "#/$defs/Length"
+        },
+        "spacing": {
+          "$ref": "#/$defs/Length"
+        },
+        "shadow": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^[a-z0-9 ,.#()%-]*$",
+          "not": {
+            "pattern": "url\\("
+          },
+          "description": "A box-shadow value. Never loads a resource."
+        }
+      }
+    },
+    "Color": {
+      "type": "string",
+      "pattern": "^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$"
+    },
+    "Length": {
+      "type": "string",
+      "pattern": "^(0|\\d+(\\.\\d+)?(px|rem|em))$"
+    },
+    "TcfConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cmpId", "cmpVersion", "gvlVersion", "vendors", "publisherCountryCode"],
+      "description": "The installation's CMP and the project's vendor selection. Inlined into every page view of a TCF project, so it holds only what the loader and the __tcfapi ping need; texts and vendor declarations are in LocaleFile.tcf.",
+      "properties": {
+        "cmpId": {
+          "type": "integer",
+          "minimum": 2,
+          "description": "The installation's IAB CMP ID. Projects get TCF only when it is set."
+        },
+        "cmpVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "gvlVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The Global Vendor List version the vendor selection was made against."
+        },
+        "policyVersion": {
+          "type": "integer",
+          "minimum": 4,
+          "description": "tcfPolicyVersion of that GVL, encoded into every TC string. Absent means 5, the policy version of TCF 2.3."
+        },
+        "vendors": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Selected GVL vendor IDs."
+        },
+        "publisherCountryCode": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        }
+      }
+    },
+    "Beacon": {
+      "title": "Beacon",
+      "description": "Sent by the runtime with navigator.sendBeacon after each choice. No cookies, no auth. The server adds the timestamp, the truncated IP and the browser family.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project", "version", "consentId", "choices", "mode", "region", "gpc", "tcString"],
+      "properties": {
+        "project": {
+          "$ref": "#/$defs/ProjectKey"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The config version the visitor answered."
+        },
+        "consentId": {
+          "$ref": "#/$defs/ConsentId"
+        },
+        "choices": {
+          "$ref": "#/$defs/Choices"
+        },
+        "mode": {
+          "$ref": "#/$defs/Mode"
+        },
+        "region": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Region"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The region the mode was picked for. Null without a region signal."
+        },
+        "gpc": {
+          "type": "boolean",
+          "description": "Whether the browser sent a Global Privacy Control signal."
+        },
+        "tcString": {
+          "type": ["string", "null"],
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "description": "The TC string on TCF projects, else null."
+        }
+      }
+    },
+    "ConsentId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "Random v4 UUID generated in the browser and kept in the consent state."
+    },
+    "Choices": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/Key"
+      },
+      "additionalProperties": {
+        "type": "boolean"
+      },
+      "description": "One entry per non-necessary category of the config: true when accepted."
+    },
+    "LocaleFile": {
+      "title": "LocaleFile",
+      "description": "Texts for one project, version and locale, served at <locales.base><locale>.json. Loaded with the banner UI only when there is no stored consent.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "locale", "reviewed", "banner", "categories", "services"],
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "locale": {
+          "$ref": "#/$defs/Locale"
+        },
+        "reviewed": {
+          "type": "boolean",
+          "description": "False for translations no lawyer has reviewed. The admin labels them; the banner does not."
+        },
+        "banner": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "description",
+            "acceptAll",
+            "rejectAll",
+            "settings",
+            "save",
+            "close",
+            "placeholder",
+            "placeholderLoad"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "description": "May contain the links {privacyPolicy} and {imprint}."
+            },
+            "acceptAll": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rejectAll": {
+              "type": "string",
+              "minLength": 1
+            },
+            "settings": {
+              "type": "string",
+              "minLength": 1
+            },
+            "save": {
+              "type": "string",
+              "minLength": 1
+            },
+            "close": {
+              "type": "string",
+              "minLength": 1
+            },
+            "placeholder": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Text of a click-to-load placeholder. {service} is replaced by the service name."
+            },
+            "placeholderLoad": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Button of a click-to-load placeholder."
+            },
+            "privacyPolicy": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Text of the {privacyPolicy} link and of each service's privacy policy link. Without it the link shows the URL's host."
+            },
+            "imprint": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Text of the {imprint} link. Without it the link shows the URL's host."
+            }
+          }
+        },
+        "links": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "privacyPolicy": {
+              "type": "string",
+              "format": "uri"
+            },
+            "imprint": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        },
+        "categories": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Key"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/CategoryText"
+          },
+          "description": "One entry per category of the config."
+        },
+        "services": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Key"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/ServiceText"
+          },
+          "description": "One entry per service of the config."
+        },
+        "tcf": {
+          "$ref": "#/$defs/TcfTexts",
+          "description": "Present on TCF projects: the GVL texts in this locale and the declarations of the selected vendors."
+        }
+      }
+    },
+    "CategoryText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "description"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "ServiceText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "vendor", "description", "privacyPolicyUrl"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "vendor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "privacyPolicyUrl": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "TcfTexts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "labels",
+        "purposes",
+        "specialPurposes",
+        "features",
+        "specialFeatures",
+        "dataCategories",
+        "vendors"
+      ],
+      "description": "The TCF layer of a locale file. Purpose, feature and data category texts are the GVL's, translated by IAB Europe where a translation exists; the labels are crumb's.",
+      "properties": {
+        "labels": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "intro",
+            "purposes",
+            "specialPurposes",
+            "features",
+            "specialFeatures",
+            "vendors",
+            "consent",
+            "legitimateInterest",
+            "retention",
+            "cookies",
+            "otherStorage",
+            "dataCategories",
+            "legIntClaim"
+          ],
+          "properties": {
+            "intro": {
+              "type": "string",
+              "minLength": 1,
+              "description": "First layer text. {vendors} is replaced by the number of vendors."
+            },
+            "purposes": {
+              "type": "string",
+              "minLength": 1
+            },
+            "specialPurposes": {
+              "type": "string",
+              "minLength": 1
+            },
+            "features": {
+              "type": "string",
+              "minLength": 1
+            },
+            "specialFeatures": {
+              "type": "string",
+              "minLength": 1
+            },
+            "vendors": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Heading of the vendor list and text of the first layer's link to it."
+            },
+            "consent": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Label of a consent switch."
+            },
+            "legitimateInterest": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Label of a legitimate interest switch; switching it off objects."
+            },
+            "retention": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Retention after a purpose's name. {days} is replaced by the days the vendor keeps data for it."
+            },
+            "cookies": {
+              "type": "string",
+              "minLength": 1,
+              "description": "{days} is replaced by the vendor's longest cookie lifetime in days."
+            },
+            "otherStorage": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Shown for vendors that use device storage other than cookies."
+            },
+            "dataCategories": {
+              "type": "string",
+              "minLength": 1
+            },
+            "legIntClaim": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Text of the link to a vendor's legitimate interest claim."
+            }
+          }
+        },
+        "purposes": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/TcfText"
+          },
+          "description": "GVL purposes by ID."
+        },
+        "specialPurposes": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/TcfText"
+          },
+          "description": "GVL special purposes by ID."
+        },
+        "features": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/TcfText"
+          },
+          "description": "GVL features by ID."
+        },
+        "specialFeatures": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/TcfText"
+          },
+          "description": "GVL special features by ID."
+        },
+        "dataCategories": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/TcfText"
+          },
+          "description": "GVL data categories by ID. Their illustrations are always empty."
+        },
+        "vendors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TcfVendor"
+          },
+          "description": "The selected vendors that are in the GVL and not deleted, in ID order."
+        }
+      }
+    },
+    "TcfText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "description", "illustrations"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "illustrations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "TcfVendor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "purposes",
+        "legIntPurposes",
+        "flexiblePurposes",
+        "specialPurposes",
+        "features",
+        "specialFeatures",
+        "dataCategories",
+        "retention",
+        "privacyUrl",
+        "legIntClaimUrl",
+        "cookieMaxAgeSeconds",
+        "cookieRefresh",
+        "usesNonCookieAccess"
+      ],
+      "description": "One vendor as the GVL declares it, with its URLs in this locale's language where the vendor gives them.",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "purposes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Purposes on the legal basis of consent."
+        },
+        "legIntPurposes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Purposes on the legal basis of legitimate interest."
+        },
+        "flexiblePurposes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "specialPurposes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "specialFeatures": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "dataCategories": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "The GVL's dataDeclaration."
+        },
+        "retention": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["standard", "purposes", "specialPurposes"],
+          "description": "The GVL's dataRetention in days: a standard period, and periods per purpose and special purpose that override it.",
+          "properties": {
+            "standard": {
+              "type": ["integer", "null"],
+              "minimum": 0
+            },
+            "purposes": {
+              "type": "object",
+              "propertyNames": {
+                "pattern": "^[1-9][0-9]*$"
+              },
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "specialPurposes": {
+              "type": "object",
+              "propertyNames": {
+                "pattern": "^[1-9][0-9]*$"
+              },
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "privacyUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "legIntClaimUrl": {
+          "type": ["string", "null"],
+          "format": "uri"
+        },
+        "cookieMaxAgeSeconds": {
+          "type": ["integer", "null"],
+          "description": "Null when the vendor uses no cookies."
+        },
+        "cookieRefresh": {
+          "type": "boolean"
+        },
+        "usesNonCookieAccess": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ScanJob": {
+      "title": "ScanJob",
+      "description": "Returned by GET /api/scanner/jobs to a worker, or handed to the Cloudflare driver.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["job", "project", "configUrl", "pages", "maxPages", "passes"],
+      "properties": {
+        "job": {
+          "$ref": "#/$defs/Ulid"
+        },
+        "project": {
+          "$ref": "#/$defs/ProjectKey"
+        },
+        "configUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "The pointer file p_<projectKey>.js the site embeds."
+        },
+        "pages": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "format": "uri"
+          },
+          "description": "Sitemap pages, then start URLs, at most maxPages."
+        },
+        "maxPages": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "passes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ScanPass"
+          }
+        }
+      }
+    },
+    "Ulid": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "ScanPass": {
+      "type": "string",
+      "enum": ["no-consent", "accept-all"]
+    },
+    "Driver": {
+      "type": "string",
+      "enum": ["playwright-worker", "cloudflare"]
+    },
+    "ScanResult": {
+      "title": "ScanResult",
+      "description": "Posted to POST /api/scanner/results, signed with HMAC-SHA256 over the raw body in X-Crumb-Signature.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["job", "driver", "startedAt", "finishedAt", "pages", "errors"],
+      "properties": {
+        "job": {
+          "$ref": "#/$defs/Ulid"
+        },
+        "driver": {
+          "$ref": "#/$defs/Driver"
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "finishedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PageScan"
+          },
+          "description": "One entry per page and pass that loaded."
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ScanError"
+          }
+        }
+      }
+    },
+    "PageScan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "pass", "cookies", "storage", "requests"],
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "pass": {
+          "$ref": "#/$defs/ScanPass"
+        },
+        "cookies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FoundCookie"
+          },
+          "description": "Every cookie in the browser context after the page settled, first and third party."
+        },
+        "storage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FoundStorage"
+          },
+          "description": "localStorage and sessionStorage keys of the page origin."
+        },
+        "requests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FoundRequest"
+          },
+          "description": "Requests to hosts other than the page host, one entry per host and initiator."
+        }
+      }
+    },
+    "FoundCookie": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "domain", "path", "lifetime", "httpOnly", "secure", "sameSite"],
+      "description": "Never the value.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "domain": {
+          "type": "string",
+          "minLength": 1,
+          "description": "As the browser reports it: a leading dot for domain cookies."
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lifetime": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "Seconds from when the page settled to expiry, rounded down. Null for a session cookie."
+        },
+        "httpOnly": {
+          "type": "boolean"
+        },
+        "secure": {
+          "type": "boolean"
+        },
+        "sameSite": {
+          "type": "string",
+          "enum": ["Strict", "Lax", "None"]
+        }
+      }
+    },
+    "FoundStorage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "key"],
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/StorageType"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "FoundRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["host", "initiator"],
+      "properties": {
+        "host": {
+          "type": "string",
+          "pattern": "^[a-z0-9.-]+$",
+          "description": "Hostname without port."
+        },
+        "initiator": {
+          "type": ["string", "null"],
+          "format": "uri",
+          "description": "URL of the script that started the request, where the browser reports one."
+        }
+      }
+    },
+    "ScanError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "pass", "message"],
+      "properties": {
+        "url": {
+          "type": ["string", "null"],
+          "format": "uri"
+        },
+        "pass": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ScanPass"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

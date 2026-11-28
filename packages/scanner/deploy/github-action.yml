@@ -1,0 +1,53 @@
+# Runs the crumb scanner worker on a schedule from GitHub Actions, for installs
+# that cannot run a container themselves (shared hosts). Copy this file to
+# .github/workflows/crumb-scanner.yml in any repository, then set:
+#   repository variable CRUMB_URL           https://crumb.example (no trailing slash)
+#   repository secret   CRUMB_SCANNER_TOKEN from `php artisan scanner:install github`
+#   repository secret   CRUMB_SCANNER_SECRET from the same command
+# Each run takes every waiting scan job and stops when none is left, so a
+# scan requested in the admin starts within one schedule interval.
+name: crumb scanner
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: crumb-scanner
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    # The Playwright image of the version the worker pins, so Chromium and its
+    # system libraries are already installed.
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: coderscantina/crumb
+          # Pin the release your install runs.
+          ref: main
+          sparse-checkout: packages/scanner
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      # Copied out of the checkout so bun installs the worker alone, not the
+      # whole crumb workspace.
+      - name: Install the worker
+        run: |
+          cp -r packages/scanner "$RUNNER_TEMP/scanner"
+          cd "$RUNNER_TEMP/scanner"
+          bun install --production
+      - name: Scan
+        working-directory: ${{ runner.temp }}/scanner
+        run: bun src/cli.ts --once
+        env:
+          CRUMB_URL: ${{ vars.CRUMB_URL }}
+          CRUMB_SCANNER_TOKEN: ${{ secrets.CRUMB_SCANNER_TOKEN }}
+          CRUMB_SCANNER_SECRET: ${{ secrets.CRUMB_SCANNER_SECRET }}

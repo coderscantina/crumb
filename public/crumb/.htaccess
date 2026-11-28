@@ -1,0 +1,31 @@
+# Published banners (docs/publishing.md). Apache serves these files itself;
+# PHP never runs for a visitor. Needs mod_headers, which shared hosts have.
+<IfModule mod_headers.c>
+    # Versioned project files and the runtime's UI and TCF chunks never change.
+    <FilesMatch "^(p_[a-z0-9]+\.v[0-9]+|crumb-(ui|tcf)\.[0-9a-f]+)\.js$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+
+    # The pointer sites embed: short-lived, so a publish reaches visitors.
+    <FilesMatch "^p_[a-z0-9]+\.js$">
+        Header set Cache-Control "public, max-age=300"
+    </FilesMatch>
+
+    # Locale files, fetched by the runtime from the client site's origin.
+    <FilesMatch "\.json$">
+        Header set Access-Control-Allow-Origin "*"
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>
+
+# Revalidate by date only. With mod_deflate on, Apache sends a "-gzip" ETag
+# it then never matches, so a returning visitor past the pointer's max-age
+# would download the whole file again instead of getting a 304.
+FileETag None
+
+<IfModule mod_mime.c>
+    AddType text/javascript .js
+    AddType application/json .json
+</IfModule>
+
+Options -Indexes

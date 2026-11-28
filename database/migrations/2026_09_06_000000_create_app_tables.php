@@ -1,0 +1,606 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * Everything the app adds on top of the framework's own tables. One file
+ * rather than one per surface: none of it has shipped to a database that is
+ * not disposable, so there is nothing for an incremental migration to
+ * protect, and a reader gets the whole schema in one read.
+ */
+return new class extends Migration
+{
+    public function up(): void
+    {
+        // One row per browser holding a session. The primary key is the
+        // SHA-256 of the session id, never the id itself: a dump of this table
+        // cannot be replayed as a cookie. Revocation is a flag the owning
+        // browser trips on its next request, which is how the framework's own
+        // AuthenticateSession invalidation already behaves.
+        Schema::create('user_sessions', function (Blueprint $table) {
+            $table->char('id', 64)->primary();
+            $table->foreignUlid('user_id')->constrained('users')->cascadeOnDelete();
+            $table->string('ip_address', 45)->nullable();
+            $table->text('user_agent')->nullable();
+            $table->timestamp('last_active_at');
+            $table->timestamp('revoked_at')->nullable();
+            $table->timestamp('created_at');
+
+            $table->index(['user_id', 'last_active_at']);
+        });
+
+        // A requested address change, pending until the link mailed to the new
+        // address is opened. Only the token hash is stored, as with invites.
+        Schema::create('email_changes', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('user_id')->unique()->constrained('users')->cascadeOnDelete();
+            $table->string('new_email');
+            $table->char('token_hash', 64);
+            $table->timestamp('expires_at');
+            $table->timestamps();
+        });
+
+        // Append-only trail of the things a user would want to notice: sign
+        // ins, credential changes, session revocations.
+        Schema::create('security_events', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('user_id')->constrained('users')->cascadeOnDelete();
+            $table->string('event', 64);
+            $table->string('ip_address', 45)->nullable();
+            $table->text('user_agent')->nullable();
+            $table->json('context')->nullable();
+            $table->timestamp('created_at');
+
+            $table->index(['user_id', 'id']);
+        });
+
+        // A named list state: the search term, the filter chips, the sort and
+        // the page size of one table, kept so the user can come back to it.
+        // `scope` is the table's own key ("people"), so two lists never see
+        // each other's views. Per team: a list in one team is not the list
+        // of the same name in another.
+        Schema::create('saved_views', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('user_id')->constrained('users')->cascadeOnDelete();
+            $table->string('scope', 64);
+            $table->string('name', 80);
+            $table->json('params');
+            $table->boolean('is_default')->default(false);
+            $table->timestamps();
+
+            $table->unique(['team_id', 'user_id', 'scope', 'name']);
+            $table->index(['team_id', 'user_id', 'scope']);
+        });
+
+        // The inbox. Laravel's own notifications table with the escalation
+        // plan added: `channels` is the ladder the notification was sent
+        // with, `deliveries` is a channel-to-timestamp map of what actually
+        // went out, and `archived_at` is the third state on top of the
+        // framework's read/unread. `read_at` is what the app calls "seen",
+        // and is the signal that stops the ladder.
+        Schema::create('notifications', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->string('type');
+            $table->ulidMorphs('notifiable');
+            $table->json('data');
+            $table->json('channels');
+            $table->json('deliveries');
+            $table->timestamp('read_at')->nullable();
+            $table->timestamp('archived_at')->nullable();
+            $table->timestamps();
+
+            // The inbox query in one index: this person's rows, unarchived
+            // first, newest first.
+            $table->index(['notifiable_type', 'notifiable_id', 'archived_at', 'created_at'], 'notifications_inbox_idx');
+        });
+
+        // One row per (user, notification type). A missing row is "has not
+        // chosen" and takes the type's declared defaults; an empty channel
+        // list is a deliberate "inbox only". The two must stay distinct,
+        // which is why the preferences endpoint writes a row per type rather
+        // than only for the ones switched on.
+        Schema::create('notification_preferences', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('user_id')->constrained('users')->cascadeOnDelete();
+            $table->string('type', 96);
+            $table->json('channels');
+            $table->timestamps();
+
+            $table->unique(['user_id', 'type']);
+        });
+
+        // A number waiting on the code texted to it. Same shape as
+        // email_changes: one pending row per user, only the code's hash
+        // stored, an expiry, and an attempt counter, because six digits are
+        // guessable and a phone number is a second factor for some people.
+        Schema::create('phone_verifications', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('user_id')->unique()->constrained('users')->cascadeOnDelete();
+            $table->string('phone', 24);
+            $table->string('code_hash');
+            $table->unsignedTinyInteger('attempts')->default(0);
+            $table->timestamp('expires_at');
+            $table->timestamps();
+        });
+
+        // Sanctum's table, written out because its stub uses integer morphs and
+        // every model here has a ULID. A token opens the MCP
+        // endpoint and nothing else; only the SHA-256 of the token is stored.
+        Schema::create('personal_access_tokens', function (Blueprint $table) {
+            $table->id();
+            $table->ulidMorphs('tokenable');
+            $table->text('name');
+            $table->string('token', 64)->unique();
+            $table->text('abilities')->nullable();
+            $table->timestamp('last_used_at')->nullable();
+            $table->timestamp('expires_at')->nullable()->index();
+            $table->timestamps();
+        });
+
+        // What changed on an Auditable row, by whom, written in the same
+        // transaction as the change so a rolled-back write leaves no entry.
+        // `changes` maps a field to its before and after; a hidden or
+        // encrypted field is listed as redacted, never with its values.
+        //
+        // `team_id` is the subject's team. An entry about something no team
+        // owns (a person's own account) carries the team it was made in, or
+        // none from a console command, and is then in nobody's history.
+        Schema::create('audit_entries', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->nullable()->constrained('teams')->cascadeOnDelete();
+            $table->ulidMorphs('subject');
+            $table->string('event', 16);
+            // Not foreign keys: the trail outlives the people in it, and the
+            // entry for someone deleting their own account names an actor
+            // whose row is already gone. A missing actor reads as the system.
+            $table->ulid('actor_id')->nullable()->index();
+            $table->json('changes');
+            $table->timestamp('created_at')->index();
+
+            // The history query: one record's entries, newest first.
+            $table->index(['subject_type', 'subject_id', 'id']);
+        });
+
+        // A file on a record. The path is ours (a ULID and an extension read
+        // from the bytes), never the client's filename, which is kept in
+        // `name` for display and the download header only.
+        Schema::create('attachments', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->ulidMorphs('attachable');
+            $table->foreignUlid('uploaded_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('disk', 32);
+            $table->string('path');
+            $table->string('name');
+            $table->string('mime_type', 127);
+            $table->unsignedBigInteger('size');
+            $table->unsignedInteger('width')->nullable();
+            $table->unsignedInteger('height')->nullable();
+            $table->string('thumbnail_path')->nullable();
+            $table->timestamps();
+        });
+
+        // Where record changes are posted. `events` holds patterns such as
+        // `posts.updated`, `posts.*` or `*`. The secret signs every delivery
+        // and is stored encrypted, because it has to be read back to sign.
+        Schema::create('webhook_endpoints', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->string('url', 2048);
+            $table->string('description')->nullable();
+            $table->text('secret');
+            $table->json('events');
+            $table->boolean('active')->default(true);
+            $table->timestamps();
+        });
+
+        // One event on its way to one endpoint. The row id is the
+        // `webhook-id` header, stable across retries, so a receiver can drop
+        // a duplicate.
+        Schema::create('webhook_deliveries', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('webhook_endpoint_id')->constrained('webhook_endpoints')->cascadeOnDelete();
+            $table->string('event', 96);
+            $table->json('payload');
+            $table->string('status', 16);
+            $table->unsignedTinyInteger('attempts')->default(0);
+            $table->unsignedSmallInteger('response_status')->nullable();
+            $table->text('response_body')->nullable();
+            $table->timestamp('delivered_at')->nullable();
+            $table->timestamps();
+
+            $table->index(['webhook_endpoint_id', 'id']);
+            $table->index('created_at');
+        });
+
+        // An agency's customer. Its people see only its projects, and
+        // `rights` is what they may do there: `read-only`, `approve` (every
+        // publish waits for one of them to approve it) or `edit` (they change
+        // and publish their projects themselves). Decision 0003.
+        Schema::create('clients', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->string('name', 128);
+            $table->string('rights', 16)->default('read-only');
+            $table->unsignedInteger('version')->default(1);
+            $table->timestamps();
+
+            $table->index(['team_id', 'name']);
+        });
+
+        // One site, or a group of domains sharing one banner. `key` is the
+        // public project key in every published file name (p_<key>.js), so it
+        // is unique across teams and never changes. `version` is the edit
+        // lock forms hold; what was published lives in `publications`, so a
+        // publish never moves it. Texts, theme and policy are edited as
+        // wholes, so they are columns rather than rows: `texts` maps a locale
+        // to its overrides of the shipped sources, `policy_regions` a region
+        // to its mode.
+        Schema::create('projects', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('client_id')->constrained('clients')->restrictOnDelete();
+            $table->string('key', 32)->unique();
+            $table->string('name', 128);
+            $table->json('domains');
+            $table->string('default_locale', 2);
+            $table->json('locales');
+            $table->string('privacy_policy_url', 2048)->nullable();
+            $table->string('imprint_url', 2048)->nullable();
+            $table->string('policy_default', 8)->default('opt-in');
+            $table->json('policy_regions');
+            $table->unsignedSmallInteger('reask_after_reject_days')->default(182);
+            $table->json('theme');
+            $table->json('texts');
+            $table->unsignedInteger('version')->default(1);
+            $table->timestamps();
+
+            $table->index(['team_id', 'client_id']);
+        });
+
+        // A purpose group visitors accept or reject. Every project has
+        // necessary, functional, analytics and marketing; custom ones carry
+        // their own name and description for locales without an override.
+        Schema::create('categories', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->string('key', 32);
+            $table->string('name', 128)->nullable();
+            $table->text('description')->nullable();
+            $table->boolean('preselected')->default(false);
+            $table->unsignedSmallInteger('position')->default(0);
+            $table->timestamps();
+
+            $table->unique(['project_id', 'key']);
+        });
+
+        // One vendor integration on a project's sites. `catalog_key` names
+        // the catalogue entry it was added from, whose shipped descriptions
+        // it uses in every locale without an override. Hosts, cookies,
+        // storage and Consent Mode signals are the config's own shapes.
+        // `tcf_vendor` is the GVL vendor the service belongs to on TCF
+        // projects (milestone 07).
+        Schema::create('services', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->foreignUlid('category_id')->constrained('categories')->restrictOnDelete();
+            $table->string('key', 32);
+            $table->string('catalog_key', 32)->nullable();
+            $table->string('name', 128);
+            $table->string('vendor', 128);
+            $table->text('description');
+            $table->string('privacy_policy_url', 2048);
+            $table->json('hosts');
+            $table->json('cookies');
+            $table->json('storage');
+            $table->json('consent_mode');
+            $table->unsignedInteger('tcf_vendor')->nullable();
+            $table->unsignedInteger('version')->default(1);
+            $table->timestamps();
+
+            $table->unique(['project_id', 'key']);
+        });
+
+        // Every publish of a project, and every publish waiting for a
+        // client's approval. `config` and `locales` are the compiled files
+        // without the version stamps, which are set when the files are
+        // written; `scope` is what scope_version is compared against. A
+        // published row is the record of what visitors of that config
+        // version were asked, which consent records point at by version.
+        Schema::create('publications', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->string('status', 16);
+            $table->unsignedInteger('config_version')->nullable();
+            $table->unsignedInteger('scope_version')->nullable();
+            $table->json('config');
+            $table->json('locales');
+            $table->json('scope');
+            $table->foreignUlid('requested_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUlid('decided_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamp('decided_at')->nullable();
+            $table->timestamp('published_at')->nullable();
+            $table->timestamps();
+
+            $table->index(['project_id', 'status']);
+        });
+
+        // The last install check of a project: per domain, whether its home
+        // page loads the project's pointer file.
+        Schema::create('install_checks', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->unique()->constrained('projects')->cascadeOnDelete();
+            $table->json('results');
+            $table->timestamp('checked_at');
+            $table->timestamps();
+        });
+
+        // The reactive registry for REACTIVE_REGISTRY=database, the shared-host
+        // mode's stand-in for Redis. Created in every mode, so switching is a
+        // config change. Expiries are unix seconds; lock expiries milliseconds.
+        Schema::create('reactive_computations', function (Blueprint $table) {
+            $table->string('key', 64)->primary();
+            $table->longText('payload');
+            $table->unsignedBigInteger('expires_at')->index();
+        });
+
+        Schema::create('reactive_subscriptions', function (Blueprint $table) {
+            $table->string('id', 64)->primary();
+            $table->string('computation_key', 64)->index();
+            $table->string('user_id', 64)->index();
+            $table->text('payload');
+            $table->unsignedBigInteger('expires_at')->index();
+        });
+
+        // dep_column '' is a table-level dependency.
+        Schema::create('reactive_deps', function (Blueprint $table) {
+            $table->string('dep_table', 64);
+            $table->string('dep_column', 64);
+            $table->string('dep_value', 191);
+            $table->string('computation_key', 64)->index();
+
+            $table->primary(['dep_table', 'dep_column', 'dep_value', 'computation_key']);
+        });
+
+        Schema::create('reactive_locks', function (Blueprint $table) {
+            $table->string('key', 96)->primary();
+            $table->string('owner', 64);
+            $table->unsignedBigInteger('expires_at');
+        });
+
+        Schema::create('reactive_mutation_ids', function (Blueprint $table) {
+            $table->id();
+        });
+
+        // ---- Milestone 05: consent records --------------------------------
+        //
+        // One row per visitor choice, written by the consent endpoint and
+        // never changed afterwards. No raw IP and no user agent: `ip` is the
+        // visitor's network (IPv4 /24, IPv6 /48) and `browser` the family.
+        // `config_version` names the publication the visitor answered, so
+        // (project_id, config_version) joins `publications` for what they
+        // were asked. `consent_id` comes from the browser and repeats on
+        // every later choice of the same visitor. `consent:purge` deletes
+        // rows past their team's retention.
+        Schema::create('consent_records', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->uuid('consent_id');
+            $table->unsignedInteger('config_version');
+            $table->json('choices');
+            $table->string('mode', 8);
+            $table->string('region', 8)->nullable();
+            $table->boolean('gpc');
+            $table->text('tc_string')->nullable();
+            $table->string('ip', 39)->nullable();
+            $table->string('browser', 24);
+            $table->timestamp('created_at');
+
+            $table->index('consent_id');
+            $table->index(['project_id', 'created_at']);
+            $table->index(['team_id', 'created_at']);
+        });
+
+        // A team's consent settings. No row means the defaults: records are
+        // kept 36 months (config crumb.consent.retention_months).
+        Schema::create('consent_settings', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->unique()->constrained('teams')->cascadeOnDelete();
+            $table->unsignedSmallInteger('retention_months');
+            $table->timestamps();
+        });
+        // ---- end of milestone 05 -------------------------------------------
+
+        // Milestone 07, IAB TCF 2.3 (decision 0007). ---------------------------
+
+        // The Global Vendor List as `tcf:sync` last fetched it, for the whole
+        // installation, so no team. `document` is vendor-list.json as IAB
+        // publishes it, `translations` maps a language to its
+        // purposes-<lang>.json. A sync keeps the newest version only: what a
+        // publish compiled from it is kept in `publications`.
+        Schema::create('tcf_vendor_lists', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->unsignedInteger('version')->unique();
+            $table->unsignedTinyInteger('policy_version');
+            $table->timestamp('last_updated');
+            $table->longText('document');
+            $table->longText('translations');
+            $table->timestamps();
+        });
+
+        // A project's TCF settings: whether it uses TCF, the GVL vendors the
+        // publisher works with and the country whose law applies to the
+        // publisher. TCF only reaches the published config when the
+        // installation has a CMP ID (config crumb.tcf.cmp_id).
+        Schema::create('tcf_settings', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->unique()->constrained('projects')->cascadeOnDelete();
+            $table->boolean('enabled')->default(false);
+            $table->json('vendors');
+            $table->string('publisher_country_code', 2)->nullable();
+            $table->unsignedInteger('version')->default(1);
+            $table->timestamps();
+        });
+
+        // ---------------------------------------------------------------
+        // Milestone 06, the cookie scanner (docs/contracts/scanner-protocol.md).
+        // ---------------------------------------------------------------
+
+        // A worker allowed to pull scan jobs and post results for this
+        // install: the hosted ECS task, a self-host's container or a
+        // scheduled GitHub Action. Not a team's: one worker serves every team
+        // of the install. Only the SHA-256 of the token is stored; the secret
+        // signs results and is stored encrypted, because it is read back to
+        // verify each signature.
+        Schema::create('scanner_installations', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->string('name', 64)->unique();
+            $table->char('token_hash', 64)->unique();
+            $table->text('secret');
+            $table->timestamp('last_seen_at')->nullable();
+            $table->timestamps();
+        });
+
+        // How a project is scanned. A missing row means the defaults: weekly,
+        // starting from https://<domain>/ for each of its domains.
+        Schema::create('scan_settings', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->unique()->constrained('projects')->cascadeOnDelete();
+            $table->json('start_urls');
+            $table->boolean('weekly')->default(true);
+            $table->timestamps();
+        });
+
+        // One scan of a project; its id is the job id in the protocol.
+        // `pages` is filled when a driver claims it. `result` is the
+        // verified result as posted, kept so findings can be traced to the
+        // page loads behind them.
+        Schema::create('scans', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->string('driver', 24);
+            $table->string('trigger', 16);
+            $table->string('status', 16);
+            $table->json('pages');
+            $table->foreignUlid('requested_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUlid('installation_id')->nullable()->constrained('scanner_installations')->nullOnDelete();
+            $table->timestamp('claimed_at')->nullable();
+            $table->timestamp('finished_at')->nullable();
+            $table->json('result')->nullable();
+            $table->json('errors');
+            $table->unsignedInteger('violations')->default(0);
+            $table->timestamps();
+
+            $table->index(['status', 'driver', 'id']);
+            $table->index(['project_id', 'id']);
+        });
+
+        // What a scan found, one row per cookie (name and domain), storage
+        // key or third-party host across every page and pass. Matching to
+        // the project's services happens when it is read, so adding a
+        // service updates the findings at once; the Open Cookie Database
+        // entry and an AI suggestion are stored with the source they came
+        // from.
+        Schema::create('scan_findings', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('scan_id')->constrained('scans')->cascadeOnDelete();
+            $table->string('type', 8);
+            $table->string('name', 255);
+            $table->string('scope', 255)->nullable();
+            $table->boolean('before_consent');
+            $table->boolean('after_consent');
+            $table->json('pages');
+            $table->json('details');
+            $table->json('ocd')->nullable();
+            $table->json('ai')->nullable();
+            $table->timestamps();
+
+            $table->index(['scan_id', 'type']);
+        });
+        // ---- end of milestone 06 -------------------------------------------
+
+        // Milestone 09, hosted signup (decision 0013, docs/hosted.md). --------
+
+        // One row per address that asked to join or was invited: a waitlist
+        // entry until an operator invites it (`invited_at` and a token whose
+        // hash is kept), then a signup that creates a team once completed.
+        // Not below a team: the team does not exist yet.
+        Schema::create('signups', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->string('email')->unique();
+            $table->string('name')->nullable();
+            $table->string('agency')->nullable();
+            $table->text('note')->nullable();
+            $table->string('token_hash', 64)->nullable();
+            $table->timestamp('invited_at')->nullable();
+            $table->timestamp('expires_at')->nullable();
+            $table->timestamp('completed_at')->nullable();
+            $table->foreignUlid('team_id')->nullable()->constrained('teams')->nullOnDelete();
+            $table->timestamps();
+        });
+
+        // Which DPA version a team accepted, when, and who clicked. Kept
+        // when the person leaves; a new version adds a row.
+        Schema::create('dpa_acceptances', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('user_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('version', 32);
+            $table->timestamp('accepted_at');
+
+            $table->unique(['team_id', 'version']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('dpa_acceptances');
+        Schema::dropIfExists('signups');
+        Schema::dropIfExists('scan_findings');
+        Schema::dropIfExists('scans');
+        Schema::dropIfExists('scan_settings');
+        Schema::dropIfExists('scanner_installations');
+        Schema::dropIfExists('tcf_settings');
+        Schema::dropIfExists('tcf_vendor_lists');
+        Schema::dropIfExists('consent_settings');
+        Schema::dropIfExists('consent_records');
+        Schema::dropIfExists('reactive_mutation_ids');
+        Schema::dropIfExists('reactive_locks');
+        Schema::dropIfExists('reactive_deps');
+        Schema::dropIfExists('reactive_subscriptions');
+        Schema::dropIfExists('reactive_computations');
+        Schema::dropIfExists('install_checks');
+        Schema::dropIfExists('publications');
+        Schema::dropIfExists('services');
+        Schema::dropIfExists('categories');
+        Schema::dropIfExists('projects');
+        Schema::dropIfExists('clients');
+        Schema::dropIfExists('webhook_deliveries');
+        Schema::dropIfExists('webhook_endpoints');
+        Schema::dropIfExists('attachments');
+        Schema::dropIfExists('audit_entries');
+        Schema::dropIfExists('personal_access_tokens');
+        Schema::dropIfExists('phone_verifications');
+        Schema::dropIfExists('notification_preferences');
+        Schema::dropIfExists('notifications');
+        Schema::dropIfExists('saved_views');
+        Schema::dropIfExists('security_events');
+        Schema::dropIfExists('email_changes');
+        Schema::dropIfExists('user_sessions');
+    }
+};

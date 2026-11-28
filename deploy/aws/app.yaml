@@ -1,0 +1,1241 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Hosted crumb on ECS cluster nb-clients01: the web service (Octane), the queue worker (Horizon), the scheduler,
+  migrations as a one-off task, the scanner as a scheduled task, and their alarms (docs/hosted.md). Stack name:
+  crumb-app, region eu-west-1. Needs the crumb-edge and crumb-ci stacks first.
+
+Parameters:
+  ImageTag:
+    Type: String
+    Description: Tag of the crumb and crumb-scanner images in ECR, sha-<commit>. The deploy workflow sets it.
+  AppDomain:
+    Type: String
+    Description: Where the admin and the consent endpoint answer, such as app.crumb.example, served by the shared load balancer.
+  ClusterName:
+    Type: String
+    Default: nb-clients01
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+  VpcCidr:
+    Type: String
+    Description: The VPC's CIDR. The load balancer sits in it, so it is TRUSTED_PROXIES.
+    AllowedPattern: '^[0-9.]+/[0-9]+$'
+  Subnets:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: Subnets for the tasks. They need a route to the internet (NAT) unless AssignPublicIp is ENABLED.
+  AssignPublicIp:
+    Type: String
+    Default: DISABLED
+    AllowedValues: [DISABLED, ENABLED]
+  ListenerArn:
+    Type: String
+    Description: The HTTPS listener of the shared load balancer in front of nb-clients01. Its certificate must cover AppDomain.
+  LoadBalancerSecurityGroup:
+    Type: AWS::EC2::SecurityGroup::Id
+  ConsentRulePriority:
+    Type: Number
+    Description: A free priority on the listener for the consent endpoint's rule. Lower than WebRulePriority.
+  WebRulePriority:
+    Type: Number
+    Description: A free priority on the listener for the rest of the app.
+  DatabaseHost:
+    Type: String
+    Description: The writer endpoint of Aurora cluster nb.
+  DatabaseSecurityGroup:
+    Type: AWS::EC2::SecurityGroup::Id
+  DatabaseName:
+    Type: String
+    Default: crumb
+  DatabaseUser:
+    Type: String
+    Default: crumb
+  RedisHost:
+    Type: String
+    Description: The primary endpoint of Valkey b10cks.
+  RedisSecurityGroup:
+    Type: AWS::EC2::SecurityGroup::Id
+  RedisScheme:
+    Type: String
+    Default: tls
+    AllowedValues: [tls, tcp]
+    Description: tls when b10cks has encryption in transit.
+  RedisAuth:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Whether b10cks wants an AUTH token, read from SSM <SecretsPrefix>/REDIS_PASSWORD.
+  RedisDb:
+    Type: Number
+    Default: 6
+    Description: Valkey database for queues and the reactive registry. b10cks is shared, so not one another app uses.
+  RedisCacheDb:
+    Type: Number
+    Default: 7
+    Description: Valkey database for the cache and sessions.
+  MailHost:
+    Type: String
+    Default: email-smtp.eu-west-1.amazonaws.com
+  MailFromAddress:
+    Type: String
+  SecretsPrefix:
+    Type: String
+    Default: /crumb
+    AllowedPattern: '^/[A-Za-z0-9/_-]+$'
+    Description: SSM SecureString parameters live under this path; the template names them, never their values.
+  EdgeStack:
+    Type: String
+    Default: crumb-edge
+  CiStack:
+    Type: String
+    Default: crumb-ci
+  WebCount:
+    Type: Number
+    Default: 1
+    MinValue: 1
+  ScanRate:
+    Type: String
+    Default: rate(30 minutes)
+    Description: How often the scanner task drains the waiting scan jobs.
+  AlarmEmail:
+    Type: String
+    Description: Receives the alarms and scanner failures.
+
+Conditions:
+  HasRedisAuth: !Equals [!Ref RedisAuth, 'true']
+
+Resources:
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /ecs/crumb
+      RetentionInDays: 30
+
+  # Avatars and attachments: a container's own disk is gone on the next deploy.
+  FilesBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      Tags:
+        - Key: project
+          Value: crumb
+
+  # Pulls images, writes logs and reads the SSM parameters into the containers' environment.
+  ExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      # Named: the deploy role in deploy/aws/ci.yaml may pass it.
+      RoleName: crumb-ecs-execution
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ecs-tasks.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+      Policies:
+        - PolicyName: read-crumb-parameters
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ssm:GetParameters
+                Resource: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SecretsPrefix}/*'
+
+  # What the app itself may do in AWS: write banner files and keep avatars and attachments. Nothing else.
+  AppTaskRole:
+    Type: AWS::IAM::Role
+    Properties:
+      # Named: the deploy role in deploy/aws/ci.yaml may pass it.
+      RoleName: crumb-app-task
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ecs-tasks.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              ArnLike:
+                aws:SourceArn: !Sub 'arn:aws:ecs:${AWS::Region}:${AWS::AccountId}:*'
+      Policies:
+        - PolicyName: crumb-buckets
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
+                Resource:
+                  - !Sub
+                    - '${Bucket}/*'
+                    - Bucket: { 'Fn::ImportValue': !Sub '${EdgeStack}-bucket-arn' }
+                  - !Sub '${FilesBucket.Arn}/*'
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource:
+                  - { 'Fn::ImportValue': !Sub '${EdgeStack}-bucket-arn' }
+                  - !GetAtt FilesBucket.Arn
+
+  AppSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: crumb web, horizon, scheduler and setup tasks
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - Description: the shared load balancer
+          IpProtocol: tcp
+          FromPort: 8000
+          ToPort: 8000
+          SourceSecurityGroupId: !Ref LoadBalancerSecurityGroup
+      SecurityGroupEgress:
+        - Description: Aurora, Valkey, S3, SSM, ECR, mail
+          IpProtocol: '-1'
+          CidrIp: 0.0.0.0/0
+
+  DatabaseIngress:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref DatabaseSecurityGroup
+      Description: crumb tasks
+      IpProtocol: tcp
+      FromPort: 3306
+      ToPort: 3306
+      SourceSecurityGroupId: !Ref AppSecurityGroup
+
+  RedisIngress:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref RedisSecurityGroup
+      Description: crumb tasks
+      IpProtocol: tcp
+      FromPort: 6379
+      ToPort: 6379
+      SourceSecurityGroupId: !Ref AppSecurityGroup
+
+  # The scanner's browser loads sites a team names, so its task may reach public addresses on 443 and nothing
+  # else: no RFC 1918, no 100.64.0.0/10, no link-local, no loopback, no multicast, no IPv6. Security groups do not
+  # filter the VPC's DNS resolver or the ECS metadata endpoints; the worker's guard (--public-only) refuses those
+  # addresses after DNS resolution, and the task has no task role, so its metadata endpoint holds no credentials.
+  # The list is 0.0.0.0/0 without those ranges; deploy/aws/test/app.test.ts checks it.
+  ScannerSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: crumb scanner, public addresses on 443 only
+      VpcId: !Ref VpcId
+      SecurityGroupEgress:
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 1.0.0.0/8 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 2.0.0.0/7 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 4.0.0.0/6 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 8.0.0.0/7 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 11.0.0.0/8 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 12.0.0.0/6 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 16.0.0.0/4 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 32.0.0.0/3 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 64.0.0.0/3 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 96.0.0.0/6 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 100.0.0.0/10 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 100.128.0.0/9 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 101.0.0.0/8 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 102.0.0.0/7 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 104.0.0.0/5 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 112.0.0.0/5 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 120.0.0.0/6 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 124.0.0.0/7 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 126.0.0.0/8 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 128.0.0.0/3 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 160.0.0.0/5 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 168.0.0.0/8 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 169.0.0.0/9 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 169.128.0.0/10 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 169.192.0.0/11 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 169.224.0.0/12 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 169.240.0.0/13 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 169.248.0.0/14 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 169.252.0.0/15 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 169.255.0.0/16 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 170.0.0.0/7 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 172.0.0.0/12 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 172.32.0.0/11 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 172.64.0.0/10 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 172.128.0.0/9 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 173.0.0.0/8 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 174.0.0.0/7 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 176.0.0.0/4 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 192.0.0.0/9 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 192.128.0.0/11 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 192.160.0.0/13 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 192.169.0.0/16 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 192.170.0.0/15 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 192.172.0.0/14 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 192.176.0.0/12 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 192.192.0.0/10 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 193.0.0.0/8 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 194.0.0.0/7 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 196.0.0.0/6 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 200.0.0.0/5 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 208.0.0.0/4 }
+
+  WebTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      VpcId: !Ref VpcId
+      TargetType: ip
+      Protocol: HTTP
+      Port: 8000
+      HealthCheckPath: /up
+      HealthCheckIntervalSeconds: 15
+      HealthyThresholdCount: 2
+      Matcher:
+        HttpCode: '200'
+      TargetGroupAttributes:
+        - Key: deregistration_delay.timeout_seconds
+          Value: '30'
+
+  # The same tasks, registered a second time, so the consent endpoint has latency and error metrics of its own.
+  ConsentTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      VpcId: !Ref VpcId
+      TargetType: ip
+      Protocol: HTTP
+      Port: 8000
+      HealthCheckPath: /up
+      HealthCheckIntervalSeconds: 15
+      HealthyThresholdCount: 2
+      Matcher:
+        HttpCode: '200'
+      TargetGroupAttributes:
+        - Key: deregistration_delay.timeout_seconds
+          Value: '30'
+
+  ConsentRule:
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      ListenerArn: !Ref ListenerArn
+      Priority: !Ref ConsentRulePriority
+      Conditions:
+        - Field: host-header
+          HostHeaderConfig:
+            Values: [!Ref AppDomain]
+        - Field: path-pattern
+          PathPatternConfig:
+            Values: [/api/consent, /api/consent/*]
+      Actions:
+        - Type: forward
+          TargetGroupArn: !Ref ConsentTargetGroup
+
+  WebRule:
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      ListenerArn: !Ref ListenerArn
+      Priority: !Ref WebRulePriority
+      Conditions:
+        - Field: host-header
+          HostHeaderConfig:
+            Values: [!Ref AppDomain]
+      Actions:
+        - Type: forward
+          TargetGroupArn: !Ref WebTargetGroup
+
+  # Four task definitions run the same image with the same environment and differ in their command; the
+  # entrypoint runs config:validate first, then the command. deploy/aws/test/app.test.ts keeps the four
+  # environments identical. Reverb is not run: live updates fall back to polling (docs/hosted.md).
+  WebTask:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: crumb-web
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      Cpu: '512'
+      Memory: '1024'
+      RuntimePlatform:
+        CpuArchitecture: X86_64
+        OperatingSystemFamily: LINUX
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      TaskRoleArn: !GetAtt AppTaskRole.Arn
+      ContainerDefinitions:
+        - Name: app
+          Image: !Sub
+            - '${Repository}:${ImageTag}'
+            - Repository: { 'Fn::ImportValue': !Sub '${CiStack}-app-repository-uri' }
+          Essential: true
+          Command:
+            [
+              php,
+              /app/artisan,
+              octane:frankenphp,
+              --host=0.0.0.0,
+              --port=8000,
+              --workers=4,
+              --log-level=WARN,
+            ]
+          PortMappings:
+            - ContainerPort: 8000
+          StopTimeout: 30
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref Logs
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: web
+          # REVERB_* only satisfy config:validate in full mode; broadcasting is off, the admin polls.
+          Environment:
+            - { Name: APP_NAME, Value: crumb }
+            - { Name: APP_ENV, Value: production }
+            - { Name: APP_DEBUG, Value: 'false' }
+            - { Name: APP_URL, Value: !Sub 'https://${AppDomain}' }
+            - { Name: CRUMB_MODE, Value: full }
+            - { Name: CRUMB_HOSTED, Value: 'true' }
+            - { Name: KIT_AUTO_SETUP, Value: 'false' }
+            - { Name: LOG_CHANNEL, Value: stderr }
+            - { Name: LOG_LEVEL, Value: info }
+            - { Name: TRUSTED_PROXIES, Value: !Ref VpcCidr }
+            - { Name: OCTANE_HTTPS, Value: 'true' }
+            - { Name: SESSION_SECURE_COOKIE, Value: 'true' }
+            - { Name: DB_CONNECTION, Value: mysql }
+            - { Name: DB_HOST, Value: !Ref DatabaseHost }
+            - { Name: DB_PORT, Value: '3306' }
+            - { Name: DB_DATABASE, Value: !Ref DatabaseName }
+            - { Name: DB_USERNAME, Value: !Ref DatabaseUser }
+            - { Name: REDIS_HOST, Value: !Ref RedisHost }
+            - { Name: REDIS_URL, Value: !Sub '${RedisScheme}://${RedisHost}:6379' }
+            - { Name: REDIS_DB, Value: !Ref RedisDb }
+            - { Name: REDIS_CACHE_DB, Value: !Ref RedisCacheDb }
+            - { Name: REDIS_PREFIX, Value: crumb-database- }
+            - { Name: BROADCAST_CONNECTION, Value: 'null' }
+            - { Name: REVERB_APP_ID, Value: crumb }
+            - { Name: REVERB_APP_KEY, Value: not-used }
+            - { Name: REVERB_APP_SECRET, Value: not-used }
+            - { Name: REVERB_HOST, Value: localhost }
+            - { Name: MAIL_MAILER, Value: smtp }
+            - { Name: MAIL_HOST, Value: !Ref MailHost }
+            - { Name: MAIL_PORT, Value: '587' }
+            - { Name: MAIL_FROM_ADDRESS, Value: !Ref MailFromAddress }
+            - { Name: MAIL_FROM_NAME, Value: crumb }
+            - { Name: AWS_DEFAULT_REGION, Value: !Ref AWS::Region }
+            - { Name: CRUMB_PUBLISH_DISK, Value: crumb-s3 }
+            - { Name: CRUMB_S3_BUCKET, Value: { 'Fn::ImportValue': !Sub '${EdgeStack}-bucket' } }
+            - {
+                Name: CRUMB_PUBLISH_URL,
+                Value: { 'Fn::ImportValue': !Sub '${EdgeStack}-publish-url' },
+              }
+            - { Name: AWS_BUCKET, Value: !Ref FilesBucket }
+            - { Name: AVATAR_DISK, Value: s3 }
+            - { Name: ATTACHMENT_DISK, Value: s3 }
+            - { Name: CRUMB_SCANNER_DRIVER, Value: worker }
+          Secrets:
+            - {
+                Name: APP_KEY,
+                ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SecretsPrefix}/APP_KEY',
+              }
+            - {
+                Name: DB_PASSWORD,
+                ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SecretsPrefix}/DB_PASSWORD',
+              }
+            - {
+                Name: MAIL_USERNAME,
+                ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SecretsPrefix}/MAIL_USERNAME',
+              }
+            - {
+                Name: MAIL_PASSWORD,
+                ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SecretsPrefix}/MAIL_PASSWORD',
+              }
+            - !If [
+                HasRedisAuth,
+                {
+                  Name: REDIS_PASSWORD,
+                  ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SecretsPrefix}/REDIS_PASSWORD',
+                },
+                !Ref AWS::NoValue,
+              ]
+
+  HorizonTask:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: crumb-horizon
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      Cpu: '256'
+      Memory: '512'
+      RuntimePlatform:
+        CpuArchitecture: X86_64
+        OperatingSystemFamily: LINUX
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      TaskRoleArn: !GetAtt AppTaskRole.Arn
+      ContainerDefinitions:
+        - Name: app
+          Image: !Sub
+            - '${Repository}:${ImageTag}'
+            - Repository: { 'Fn::ImportValue': !Sub '${CiStack}-app-repository-uri' }
+          Essential: true
+          Command: [php, /app/artisan, horizon]
+          # Horizon finishes the job in flight on SIGTERM.
+          StopTimeout: 120
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref Logs
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: horizon
+          # REVERB_* only satisfy config:validate in full mode; broadcasting is off, the admin polls.
+          Environment:
+            - { Name: APP_NAME, Value: crumb }
+            - { Name: APP_ENV, Value: production }
+            - { Name: APP_DEBUG, Value: 'false' }
+            - { Name: APP_URL, Value: !Sub 'https://${AppDomain}' }
+            - { Name: CRUMB_MODE, Value: full }
+            - { Name: CRUMB_HOSTED, Value: 'true' }
+            - { Name: KIT_AUTO_SETUP, Value: 'false' }
+            - { Name: LOG_CHANNEL, Value: stderr }
+            - { Name: LOG_LEVEL, Value: info }
+            - { Name: TRUSTED_PROXIES, Value: !Ref VpcCidr }
+            - { Name: OCTANE_HTTPS, Value: 'true' }
+            - { Name: SESSION_SECURE_COOKIE, Value: 'true' }
+            - { Name: DB_CONNECTION, Value: mysql }
+            - { Name: DB_HOST, Value: !Ref DatabaseHost }
+            - { Name: DB_PORT, Value: '3306' }
+            - { Name: DB_DATABASE, Value: !Ref DatabaseName }
+            - { Name: DB_USERNAME, Value: !Ref DatabaseUser }
+            - { Name: REDIS_HOST, Value: !Ref RedisHost }
+            - { Name: REDIS_URL, Value: !Sub '${RedisScheme}://${RedisHost}:6379' }
+            - { Name: REDIS_DB, Value: !Ref RedisDb }
+            - { Name: REDIS_CACHE_DB, Value: !Ref RedisCacheDb }
+            - { Name: REDIS_PREFIX, Value: crumb-database- }
+            - { Name: BROADCAST_CONNECTION, Value: 'null' }
+            - { Name: REVERB_APP_ID, Value: crumb }
+            - { Name: REVERB_APP_KEY, Value: not-used }
+            - { Name: REVERB_APP_SECRET, Value: not-used }
+            - { Name: REVERB_HOST, Value: localhost }
+            - { Name: MAIL_MAILER, Value: smtp }
+            - { Name: MAIL_HOST, Value: !Ref MailHost }
+            - { Name: MAIL_PORT, Value: '587' }
+            - { Name: MAIL_FROM_ADDRESS, Value: !Ref MailFromAddress }
+            - { Name: MAIL_FROM_NAME, Value: crumb }
+            - { Name: AWS_DEFAULT_REGION, Value: !Ref AWS::Region }
+            - { Name: CRUMB_PUBLISH_DISK, Value: crumb-s3 }
+            - { Name: CRUMB_S3_BUCKET, Value: { 'Fn::ImportValue': !Sub '${EdgeStack}-bucket' } }
+            - {
+                Name: CRUMB_PUBLISH_URL,
+                Value: { 'Fn::ImportValue': !Sub '${EdgeStack}-publish-url' },
+              }
+            - { Name: AWS_BUCKET, Value: !Ref FilesBucket }
+            - { Name: AVATAR_DISK, Value: s3 }
+            - { Name: ATTACHMENT_DISK, Value: s3 }
+            - { Name: CRUMB_SCANNER_DRIVER, Value: worker }
+          Secrets:
+            - {
+                Name: APP_KEY,
+                ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SecretsPrefix}/APP_KEY',
+              }
+            - {
+                Name: DB_PASSWORD,
+                ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SecretsPrefix}/DB_PASSWORD',
+              }
+            - {
+                Name: MAIL_USERNAME,
+                ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SecretsPrefix}/MAIL_USERNAME',
+              }
+            - {
+                Name: MAIL_PASSWORD,
+                ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SecretsPrefix}/MAIL_PASSWORD',
+              }
+            - !If [
+                HasRedisAuth,
+                {
+                  Name: REDIS_PASSWORD,
+                  ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SecretsPrefix}/REDIS_PASSWORD',
+                },
+                !Ref AWS::NoValue,
+              ]
+
+  SchedulerTask:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: crumb-scheduler
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      Cpu: '256'
+      Memory: '512'
+      RuntimePlatform:
+        CpuArchitecture: X86_64
+        OperatingSystemFamily: LINUX
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      TaskRoleArn: !GetAtt AppTaskRole.Arn
+      ContainerDefinitions:
+        - Name: app
+          Image: !Sub
+            - '${Repository}:${ImageTag}'
+            - Repository: { 'Fn::ImportValue': !Sub '${CiStack}-app-repository-uri' }
+          Essential: true
+          Command: [php, /app/artisan, schedule:work]
+          StopTimeout: 30
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref Logs
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: scheduler
+          # REVERB_* only satisfy config:validate in full mode; broadcasting is off, the admin polls.
+          Environment:
+            - { Name: APP_NAME, Value: crumb }
+            - { Name: APP_ENV, Value: production }
+            - { Name: APP_DEBUG, Value: 'false' }
+            - { Name: APP_URL, Value: !Sub 'https://${AppDomain}' }
+            - { Name: CRUMB_MODE, Value: full }
+            - { Name: CRUMB_HOSTED, Value: 'true' }
+            - { Name: KIT_AUTO_SETUP, Value: 'false' }
+            - { Name: LOG_CHANNEL, Value: stderr }
+            - { Name: LOG_LEVEL, Value: info }
+            - { Name: TRUSTED_PROXIES, Value: !Ref VpcCidr }
+            - { Name: OCTANE_HTTPS, Value: 'true' }
+            - { Name: SESSION_SECURE_COOKIE, Value: 'true' }
+            - { Name: DB_CONNECTION, Value: mysql }
+            - { Name: DB_HOST, Value: !Ref DatabaseHost }
+            - { Name: DB_PORT, Value: '3306' }
+            - { Name: DB_DATABASE, Value: !Ref DatabaseName }
+            - { Name: DB_USERNAME, Value: !Ref DatabaseUser }
+            - { Name: REDIS_HOST, Value: !Ref RedisHost }
+            - { Name: REDIS_URL, Value: !Sub '${RedisScheme}://${RedisHost}:6379' }
+            - { Name: REDIS_DB, Value: !Ref RedisDb }
+            - { Name: REDIS_CACHE_DB, Value: !Ref RedisCacheDb }
+            - { Name: REDIS_PREFIX, Value: crumb-database- }
+            - { Name: BROADCAST_CONNECTION, Value: 'null' }
+            - { Name: REVERB_APP_ID, Value: crumb }
+            - { Name: REVERB_APP_KEY, Value: not-used }
+            - { Name: REVERB_APP_SECRET, Value: not-used }
+            - { Name: REVERB_HOST, Value: localhost }
+            - { Name: MAIL_MAILER, Value: smtp }
+            - { Name: MAIL_HOST, Value: !Ref MailHost }
+            - { Name: MAIL_PORT, Value: '587' }
+            - { Name: MAIL_FROM_ADDRESS, Value: !Ref MailFromAddress }
+            - { Name: MAIL_FROM_NAME, Value: crumb }
+            - { Name: AWS_DEFAULT_REGION, Value: !Ref AWS::Region }
+            - { Name: CRUMB_PUBLISH_DISK, Value: crumb-s3 }
+            - { Name: CRUMB_S3_BUCKET, Value: { 'Fn::ImportValue': !Sub '${EdgeStack}-bucket' } }
+            - {
+                Name: CRUMB_PUBLISH_URL,
+                Value: { 'Fn::ImportValue': !Sub '${EdgeStack}-publish-url' },
+              }
+            - { Name: AWS_BUCKET, Value: !Ref FilesBucket }
+            - { Name: AVATAR_DISK, Value: s3 }
+            - { Name: ATTACHMENT_DISK, Value: s3 }
+            - { Name: CRUMB_SCANNER_DRIVER, Value: worker }
+          Secrets:
+            - {
+                Name: APP_KEY,
+                ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SecretsPrefix}/APP_KEY',
+              }
+            - {
+                Name: DB_PASSWORD,
+                ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SecretsPrefix}/DB_PASSWORD',
+              }
+            - {
+                Name: MAIL_USERNAME,
+                ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SecretsPrefix}/MAIL_USERNAME',
+              }
+            - {
+                Name: MAIL_PASSWORD,
+                ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SecretsPrefix}/MAIL_PASSWORD',
+              }
+            - !If [
+                HasRedisAuth,
+                {
+                  Name: REDIS_PASSWORD,
+                  ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SecretsPrefix}/REDIS_PASSWORD',
+                },
+                !Ref AWS::NoValue,
+              ]
+
+  # Migrations and roles, run by the deploy workflow before the services move to a new image, and by the
+  # runbook's commands (hosted:invite) through a command override.
+  SetupTask:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: crumb-setup
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      Cpu: '256'
+      Memory: '512'
+      RuntimePlatform:
+        CpuArchitecture: X86_64
+        OperatingSystemFamily: LINUX
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      TaskRoleArn: !GetAtt AppTaskRole.Arn
+      ContainerDefinitions:
+        - Name: app
+          Image: !Sub
+            - '${Repository}:${ImageTag}'
+            - Repository: { 'Fn::ImportValue': !Sub '${CiStack}-app-repository-uri' }
+          Essential: true
+          Command: [php, /app/artisan, kit:setup, --force]
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref Logs
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: setup
+          # REVERB_* only satisfy config:validate in full mode; broadcasting is off, the admin polls.
+          Environment:
+            - { Name: APP_NAME, Value: crumb }
+            - { Name: APP_ENV, Value: production }
+            - { Name: APP_DEBUG, Value: 'false' }
+            - { Name: APP_URL, Value: !Sub 'https://${AppDomain}' }
+            - { Name: CRUMB_MODE, Value: full }
+            - { Name: CRUMB_HOSTED, Value: 'true' }
+            - { Name: KIT_AUTO_SETUP, Value: 'false' }
+            - { Name: LOG_CHANNEL, Value: stderr }
+            - { Name: LOG_LEVEL, Value: info }
+            - { Name: TRUSTED_PROXIES, Value: !Ref VpcCidr }
+            - { Name: OCTANE_HTTPS, Value: 'true' }
+            - { Name: SESSION_SECURE_COOKIE, Value: 'true' }
+            - { Name: DB_CONNECTION, Value: mysql }
+            - { Name: DB_HOST, Value: !Ref DatabaseHost }
+            - { Name: DB_PORT, Value: '3306' }
+            - { Name: DB_DATABASE, Value: !Ref DatabaseName }
+            - { Name: DB_USERNAME, Value: !Ref DatabaseUser }
+            - { Name: REDIS_HOST, Value: !Ref RedisHost }
+            - { Name: REDIS_URL, Value: !Sub '${RedisScheme}://${RedisHost}:6379' }
+            - { Name: REDIS_DB, Value: !Ref RedisDb }
+            - { Name: REDIS_CACHE_DB, Value: !Ref RedisCacheDb }
+            - { Name: REDIS_PREFIX, Value: crumb-database- }
+            - { Name: BROADCAST_CONNECTION, Value: 'null' }
+            - { Name: REVERB_APP_ID, Value: crumb }
+            - { Name: REVERB_APP_KEY, Value: not-used }
+            - { Name: REVERB_APP_SECRET, Value: not-used }
+            - { Name: REVERB_HOST, Value: localhost }
+            - { Name: MAIL_MAILER, Value: smtp }
+            - { Name: MAIL_HOST, Value: !Ref MailHost }
+            - { Name: MAIL_PORT, Value: '587' }
+            - { Name: MAIL_FROM_ADDRESS, Value: !Ref MailFromAddress }
+            - { Name: MAIL_FROM_NAME, Value: crumb }
+            - { Name: AWS_DEFAULT_REGION, Value: !Ref AWS::Region }
+            - { Name: CRUMB_PUBLISH_DISK, Value: crumb-s3 }
+            - { Name: CRUMB_S3_BUCKET, Value: { 'Fn::ImportValue': !Sub '${EdgeStack}-bucket' } }
+            - {
+                Name: CRUMB_PUBLISH_URL,
+                Value: { 'Fn::ImportValue': !Sub '${EdgeStack}-publish-url' },
+              }
+            - { Name: AWS_BUCKET, Value: !Ref FilesBucket }
+            - { Name: AVATAR_DISK, Value: s3 }
+            - { Name: ATTACHMENT_DISK, Value: s3 }
+            - { Name: CRUMB_SCANNER_DRIVER, Value: worker }
+          Secrets:
+            - {
+                Name: APP_KEY,
+                ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SecretsPrefix}/APP_KEY',
+              }
+            - {
+                Name: DB_PASSWORD,
+                ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SecretsPrefix}/DB_PASSWORD',
+              }
+            - {
+                Name: MAIL_USERNAME,
+                ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SecretsPrefix}/MAIL_USERNAME',
+              }
+            - {
+                Name: MAIL_PASSWORD,
+                ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SecretsPrefix}/MAIL_PASSWORD',
+              }
+            - !If [
+                HasRedisAuth,
+                {
+                  Name: REDIS_PASSWORD,
+                  ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SecretsPrefix}/REDIS_PASSWORD',
+                },
+                !Ref AWS::NoValue,
+              ]
+
+  # No task role: the scanner needs nothing from AWS, so its metadata endpoint has no credentials to leak.
+  ScannerTask:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: crumb-scanner
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      Cpu: '1024'
+      Memory: '2048'
+      RuntimePlatform:
+        CpuArchitecture: X86_64
+        OperatingSystemFamily: LINUX
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      ContainerDefinitions:
+        - Name: scanner
+          Image: !Sub
+            - '${Repository}:${ImageTag}'
+            - Repository: { 'Fn::ImportValue': !Sub '${CiStack}-scanner-repository-uri' }
+          Essential: true
+          Command: [--once]
+          Environment:
+            - Name: CRUMB_URL
+              Value: !Sub 'https://${AppDomain}'
+            - Name: CRUMB_SCANNER_PUBLIC_ONLY
+              Value: '1'
+          Secrets:
+            - Name: CRUMB_SCANNER_TOKEN
+              ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SecretsPrefix}/CRUMB_SCANNER_TOKEN'
+            - Name: CRUMB_SCANNER_SECRET
+              ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SecretsPrefix}/CRUMB_SCANNER_SECRET'
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref Logs
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: scanner
+
+  WebService:
+    Type: AWS::ECS::Service
+    DependsOn: [ConsentRule, WebRule]
+    Properties:
+      ServiceName: crumb-web
+      Cluster: !Ref ClusterName
+      TaskDefinition: !Ref WebTask
+      DesiredCount: !Ref WebCount
+      CapacityProviderStrategy:
+        - CapacityProvider: FARGATE
+          Weight: 1
+      HealthCheckGracePeriodSeconds: 60
+      DeploymentConfiguration:
+        MinimumHealthyPercent: 100
+        MaximumPercent: 200
+        DeploymentCircuitBreaker:
+          Enable: true
+          Rollback: true
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          Subnets: !Ref Subnets
+          SecurityGroups: [!Ref AppSecurityGroup]
+          AssignPublicIp: !Ref AssignPublicIp
+      LoadBalancers:
+        - ContainerName: app
+          ContainerPort: 8000
+          TargetGroupArn: !Ref WebTargetGroup
+        - ContainerName: app
+          ContainerPort: 8000
+          TargetGroupArn: !Ref ConsentTargetGroup
+
+  HorizonService:
+    Type: AWS::ECS::Service
+    Properties:
+      ServiceName: crumb-horizon
+      Cluster: !Ref ClusterName
+      TaskDefinition: !Ref HorizonTask
+      DesiredCount: 1
+      CapacityProviderStrategy:
+        - CapacityProvider: FARGATE
+          Weight: 1
+      DeploymentConfiguration:
+        MinimumHealthyPercent: 100
+        MaximumPercent: 200
+        DeploymentCircuitBreaker:
+          Enable: true
+          Rollback: true
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          Subnets: !Ref Subnets
+          SecurityGroups: [!Ref AppSecurityGroup]
+          AssignPublicIp: !Ref AssignPublicIp
+
+  # Exactly one scheduler, also during a deploy: the old task stops before the new one starts.
+  SchedulerService:
+    Type: AWS::ECS::Service
+    Properties:
+      ServiceName: crumb-scheduler
+      Cluster: !Ref ClusterName
+      TaskDefinition: !Ref SchedulerTask
+      DesiredCount: 1
+      CapacityProviderStrategy:
+        - CapacityProvider: FARGATE
+          Weight: 1
+      DeploymentConfiguration:
+        MinimumHealthyPercent: 0
+        MaximumPercent: 100
+        DeploymentCircuitBreaker:
+          Enable: true
+          Rollback: true
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          Subnets: !Ref Subnets
+          SecurityGroups: [!Ref AppSecurityGroup]
+          AssignPublicIp: !Ref AssignPublicIp
+
+  ScanSchedules:
+    Type: AWS::Scheduler::ScheduleGroup
+    Properties:
+      Name: crumb
+
+  SchedulerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      # Named: the deploy role in deploy/aws/ci.yaml may pass it.
+      RoleName: crumb-scanner-scheduler
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: scheduler.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+      Policies:
+        - PolicyName: run-scanner
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ecs:RunTask
+                Resource: !Sub 'arn:aws:ecs:${AWS::Region}:${AWS::AccountId}:task-definition/crumb-scanner:*'
+                Condition:
+                  ArnEquals:
+                    ecs:cluster: !Sub 'arn:aws:ecs:${AWS::Region}:${AWS::AccountId}:cluster/${ClusterName}'
+              - Effect: Allow
+                Action: iam:PassRole
+                Resource: !GetAtt ExecutionRole.Arn
+
+  # Drains the waiting scan jobs and exits (packages/scanner --once). scans:schedule queues each project weekly.
+  ScannerSchedule:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: crumb-scanner
+      GroupName: !Ref ScanSchedules
+      ScheduleExpression: !Ref ScanRate
+      FlexibleTimeWindow:
+        Mode: 'OFF'
+      Target:
+        Arn: !Sub 'arn:aws:ecs:${AWS::Region}:${AWS::AccountId}:cluster/${ClusterName}'
+        RoleArn: !GetAtt SchedulerRole.Arn
+        RetryPolicy:
+          MaximumRetryAttempts: 2
+        EcsParameters:
+          TaskDefinitionArn: !Ref ScannerTask
+          LaunchType: FARGATE
+          TaskCount: 1
+          NetworkConfiguration:
+            AwsvpcConfiguration:
+              Subnets: !Ref Subnets
+              SecurityGroups: [!Ref ScannerSecurityGroup]
+              AssignPublicIp: !Ref AssignPublicIp
+
+  # Alarms: docs/hosted.md has what each one means and what to do.
+  Alerts:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: crumb-alerts
+      Subscription:
+        - Protocol: email
+          Endpoint: !Ref AlarmEmail
+
+  AlertsPolicy:
+    Type: AWS::SNS::TopicPolicy
+    Properties:
+      Topics: [!Ref Alerts]
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: events.amazonaws.com
+            Action: sns:Publish
+            Resource: !Ref Alerts
+            Condition:
+              ArnEquals:
+                aws:SourceArn: !GetAtt ScannerFailures.Arn
+          - Effect: Allow
+            Principal:
+              Service: cloudwatch.amazonaws.com
+            Action: sns:Publish
+            Resource: !Ref Alerts
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+
+  # More than 5 % of the app's answers are 5xx over 10 minutes, once there are at least 20 requests.
+  ErrorRateAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: crumb-5xx-rate
+      AlarmDescription: More than 5 % of requests to crumb answered 5xx (docs/hosted.md#alarms)
+      ComparisonOperator: GreaterThanThreshold
+      Threshold: 5
+      EvaluationPeriods: 2
+      DatapointsToAlarm: 2
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+      OKActions: [!Ref Alerts]
+      Metrics:
+        - Id: rate
+          Label: 5xx percent
+          Expression: IF(requests >= 20, 100 * errors / requests, 0)
+          ReturnData: true
+        - Id: errors
+          Expression: SUM([webErrors, consentErrors, webElbErrors, consentElbErrors])
+          ReturnData: false
+        - Id: requests
+          Expression: SUM([webRequests, consentRequests])
+          ReturnData: false
+        - Id: webErrors
+          ReturnData: false
+          MetricStat:
+            Stat: Sum
+            Period: 300
+            Metric:
+              Namespace: AWS/ApplicationELB
+              MetricName: HTTPCode_Target_5XX_Count
+              Dimensions:
+                - Name: LoadBalancer
+                  Value:
+                    !Join [
+                      '/',
+                      [
+                        !Select [1, !Split ['/', !Ref ListenerArn]],
+                        !Select [2, !Split ['/', !Ref ListenerArn]],
+                        !Select [3, !Split ['/', !Ref ListenerArn]],
+                      ],
+                    ]
+                - Name: TargetGroup
+                  Value: !GetAtt WebTargetGroup.TargetGroupFullName
+        - Id: consentErrors
+          ReturnData: false
+          MetricStat:
+            Stat: Sum
+            Period: 300
+            Metric:
+              Namespace: AWS/ApplicationELB
+              MetricName: HTTPCode_Target_5XX_Count
+              Dimensions:
+                - Name: LoadBalancer
+                  Value:
+                    !Join [
+                      '/',
+                      [
+                        !Select [1, !Split ['/', !Ref ListenerArn]],
+                        !Select [2, !Split ['/', !Ref ListenerArn]],
+                        !Select [3, !Split ['/', !Ref ListenerArn]],
+                      ],
+                    ]
+                - Name: TargetGroup
+                  Value: !GetAtt ConsentTargetGroup.TargetGroupFullName
+        - Id: webElbErrors
+          ReturnData: false
+          MetricStat:
+            Stat: Sum
+            Period: 300
+            Metric:
+              Namespace: AWS/ApplicationELB
+              MetricName: HTTPCode_ELB_5XX_Count
+              Dimensions:
+                - Name: LoadBalancer
+                  Value:
+                    !Join [
+                      '/',
+                      [
+                        !Select [1, !Split ['/', !Ref ListenerArn]],
+                        !Select [2, !Split ['/', !Ref ListenerArn]],
+                        !Select [3, !Split ['/', !Ref ListenerArn]],
+                      ],
+                    ]
+                - Name: TargetGroup
+                  Value: !GetAtt WebTargetGroup.TargetGroupFullName
+        - Id: consentElbErrors
+          ReturnData: false
+          MetricStat:
+            Stat: Sum
+            Period: 300
+            Metric:
+              Namespace: AWS/ApplicationELB
+              MetricName: HTTPCode_ELB_5XX_Count
+              Dimensions:
+                - Name: LoadBalancer
+                  Value:
+                    !Join [
+                      '/',
+                      [
+                        !Select [1, !Split ['/', !Ref ListenerArn]],
+                        !Select [2, !Split ['/', !Ref ListenerArn]],
+                        !Select [3, !Split ['/', !Ref ListenerArn]],
+                      ],
+                    ]
+                - Name: TargetGroup
+                  Value: !GetAtt ConsentTargetGroup.TargetGroupFullName
+        - Id: webRequests
+          ReturnData: false
+          MetricStat:
+            Stat: Sum
+            Period: 300
+            Metric:
+              Namespace: AWS/ApplicationELB
+              MetricName: RequestCount
+              Dimensions:
+                - Name: LoadBalancer
+                  Value:
+                    !Join [
+                      '/',
+                      [
+                        !Select [1, !Split ['/', !Ref ListenerArn]],
+                        !Select [2, !Split ['/', !Ref ListenerArn]],
+                        !Select [3, !Split ['/', !Ref ListenerArn]],
+                      ],
+                    ]
+                - Name: TargetGroup
+                  Value: !GetAtt WebTargetGroup.TargetGroupFullName
+        - Id: consentRequests
+          ReturnData: false
+          MetricStat:
+            Stat: Sum
+            Period: 300
+            Metric:
+              Namespace: AWS/ApplicationELB
+              MetricName: RequestCount
+              Dimensions:
+                - Name: LoadBalancer
+                  Value:
+                    !Join [
+                      '/',
+                      [
+                        !Select [1, !Split ['/', !Ref ListenerArn]],
+                        !Select [2, !Split ['/', !Ref ListenerArn]],
+                        !Select [3, !Split ['/', !Ref ListenerArn]],
+                      ],
+                    ]
+                - Name: TargetGroup
+                  Value: !GetAtt ConsentTargetGroup.TargetGroupFullName
+
+  # The consent endpoint's p95 above 100 ms (the target in decision 0015) for 15 minutes.
+  ConsentLatencyAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: crumb-consent-latency
+      AlarmDescription: p95 of POST /api/consent above 100 ms (docs/hosted.md#alarms)
+      Namespace: AWS/ApplicationELB
+      MetricName: TargetResponseTime
+      Dimensions:
+        - Name: LoadBalancer
+          Value:
+            !Join [
+              '/',
+              [
+                !Select [1, !Split ['/', !Ref ListenerArn]],
+                !Select [2, !Split ['/', !Ref ListenerArn]],
+                !Select [3, !Split ['/', !Ref ListenerArn]],
+              ],
+            ]
+        - Name: TargetGroup
+          Value: !GetAtt ConsentTargetGroup.TargetGroupFullName
+      ExtendedStatistic: p95
+      Period: 300
+      EvaluationPeriods: 3
+      DatapointsToAlarm: 3
+      Threshold: 0.1
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+      OKActions: [!Ref Alerts]
+
+  # Jobs waiting on either queue for 15 minutes: Horizon is down or cannot keep up. The scheduler writes the
+  # metric every minute in CloudWatch's embedded metric format (App\Actions\Hosted\ReportQueueDepth).
+  QueueDepthAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: crumb-queue-depth
+      AlarmDescription: More than 500 jobs waiting on a crumb queue for 15 minutes (docs/hosted.md#alarms)
+      ComparisonOperator: GreaterThanThreshold
+      Threshold: 500
+      EvaluationPeriods: 3
+      DatapointsToAlarm: 3
+      # No metric means the scheduler is not running either.
+      TreatMissingData: breaching
+      AlarmActions: [!Ref Alerts]
+      OKActions: [!Ref Alerts]
+      Metrics:
+        - Id: depth
+          Label: jobs waiting
+          Expression: MAX([defaultQueue, reactiveQueue])
+          ReturnData: true
+        - Id: defaultQueue
+          ReturnData: false
+          MetricStat:
+            Stat: Maximum
+            Period: 300
+            Metric:
+              Namespace: Crumb
+              MetricName: QueueDepth
+              Dimensions:
+                - Name: Queue
+                  Value: default
+        - Id: reactiveQueue
+          ReturnData: false
+          MetricStat:
+            Stat: Maximum
+            Period: 300
+            Metric:
+              Namespace: Crumb
+              MetricName: QueueDepth
+              Dimensions:
+                - Name: Queue
+                  Value: reactive
+
+  # A scheduled scan that could not be started (capacity, a missing image, IAM).
+  ScanStartAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: crumb-scanner-not-started
+      AlarmDescription: EventBridge Scheduler could not start the crumb scanner task (docs/hosted.md#alarms)
+      Namespace: AWS/Scheduler
+      MetricName: TargetErrorCount
+      Dimensions:
+        - Name: ScheduleGroup
+          Value: !Ref ScanSchedules
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+
+  # A scanner task that started and then failed: a non-zero exit (the worker could not reach the app or a post
+  # was refused) or a task that never got running.
+  ScannerFailures:
+    Type: AWS::Events::Rule
+    Properties:
+      Description: crumb scanner task stopped with an error
+      EventPattern:
+        source: [aws.ecs]
+        detail-type: [ECS Task State Change]
+        detail:
+          clusterArn: [!Sub 'arn:aws:ecs:${AWS::Region}:${AWS::AccountId}:cluster/${ClusterName}']
+          group: [family:crumb-scanner]
+          lastStatus: [STOPPED]
+          $or:
+            - containers:
+                exitCode: [{ anything-but: 0 }]
+            - stopCode: [TaskFailedToStart]
+      Targets:
+        - Id: alerts
+          Arn: !Ref Alerts
+
+Outputs:
+  FilesBucket:
+    Value: !Ref FilesBucket
+  AppUrl:
+    Value: !Sub 'https://${AppDomain}'
+  SetupTaskFamily:
+    Description: Run it with a command override for hosted:invite and the other runbook commands
+    Value: crumb-setup
+  AppSecurityGroup:
+    Value: !Ref AppSecurityGroup

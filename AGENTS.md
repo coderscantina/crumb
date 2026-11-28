@@ -20,18 +20,38 @@ Read [docs/README.md](docs/README.md) and follow its reading order. The technica
 
 Once milestone 02 scaffolds the app and milestone 03 the runtime package, run the checks for the paths you changed:
 
-- App: `bin/gate --changed` while working, `bin/gate` before handing back (inherited from kit).
-- Runtime and scanner: the bun scripts the packages add (typecheck, lint, test, size budget). Named here once they exist.
+- App: `bin/gate --changed` while working, `bin/gate` before handing back. It runs pint, PHPStan, PHPUnit on SQLite, the generated types check, oxlint, oxfmt, vue-tsc, Vitest and the generator round trip. The app's layers, generators, data paths and migration rule are in [docs/kit/conventions.md](docs/kit/conventions.md); read it before changing anything under `app/`, `resources/`, `database/` or `routes/`.
+- App on MySQL: `DB_CONNECTION=mysql DB_HOST=… DB_PORT=… DB_DATABASE=… DB_USERNAME=… DB_PASSWORD=… php artisan test` runs the same suite against MySQL or MariaDB; the shell environment wins over `phpunit.xml`. CI does this on MySQL 8.4.
+- Shared-host mode: `bin/smoke-shared-host` after `bun run build` boots the app with `CRUMB_MODE=shared`, no Redis and plain PHP, and drains the queue with `schedule:run`. `SMOKE_DB_*` points it at MySQL. See [docs/shared-host.md](docs/shared-host.md).
+- Contracts and fixtures: `bun run check` in `packages/fixtures` (typecheck, schema validation of every fixture, the fixture site scan). `bun sources/checkout.ts` checks out and verifies the pinned sources in `.sources/`.
+- Runtime: `bun run check` in `packages/runtime` (typecheck, unit and browser tests, fixture scans with the real runtime, axe, size budget). `bun run budget` alone prints sizes, requests, long tasks and CLS.
+- Publishing end to end: `bun tests/e2e/publish.ts` after `bun run build` boots the app in shared mode on SQLite, publishes a project through the admin and checks it on the fixture shop in Chromium. [docs/publishing.md](docs/publishing.md) has the published files and the web server headers.
+- Consent records end to end: `bun tests/e2e/consent.ts` after `bun run build` publishes a project, lets the real runtime send beacons from the fixture shop and checks the records, the lookup, the stats and the CSV and PDF exports. `bun tests/load/consent.ts` is the beacon and region workload for a running install. [docs/consent-records.md](docs/consent-records.md) has the route, retention and the region database (`php artisan geo:download`).
+- Scanner: `bun run check` in `packages/scanner` (typecheck, the worker against every fixture deployment with the real runtime, actionlint on the Action template when installed). End to end: `bun tests/e2e/scan.ts` after `bun run build` runs the worker and the Cloudflare driver through the app in shared mode on SQLite and compares every stored result with `expected/`; `--screenshots` writes the findings UI to `evidence/m06/`. [docs/scanning.md](docs/scanning.md) has the setup.
 
 Documentation names a command only after the code adds it.
 
 ## Demo
 
-Filled in once the app runs: build command, data source, ports, logins. The `demo` skill reads this section.
+The app in shared-host mode on SQLite with PHP's built-in server: no Docker, Redis or worker. The `demo` skill reads this section.
+
+- Build: `composer install && bun install && bun run build`. Once per checkout: `cp .env.example .env && php artisan key:generate`.
+- Data: the dev seed (`database/seeders/DevSeeder.php`) in `.demo/db.sqlite`: team "Dev team", client "Demo client" (approves before publish) and one verified account per role. No projects; create one in the admin, or see `bun tests/e2e/publish.ts` for a scripted one in its own temp install.
+- Environment, set in the shell so `.env` stays untouched: `APP_ENV=local APP_DEBUG=true APP_URL=http://127.0.0.1:8790 CRUMB_MODE=shared DB_CONNECTION=sqlite DB_DATABASE=$PWD/.demo/db.sqlite MAIL_MAILER=log PHP_CLI_SERVER_WORKERS=1`. Mail goes to `storage/logs/laravel.log`; with no OpenRouter key, AI is off; nothing else leaves the machine.
+- Load: `mkdir -p .demo && : > .demo/db.sqlite && php artisan migrate:fresh --seed --force`.
+- Serve: `cd public && php -S 127.0.0.1:8790 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php`. Published banners land in `public/crumb/` (gitignored) and are served from `http://127.0.0.1:8790/crumb/`. Queued mail and notifications wait for `php artisan schedule:run`, which plays cron.
+- Port: 8790.
+- Logins: `http://127.0.0.1:8790/dev/login/<role>` for `owner`, `admin`, `member` or `client`, or `<role>@crumb.test` with the password `password`.
 
 ## Gotchas
 
-None yet.
+- `packages/runtime/src/contract.ts` is generated from `docs/contracts/schema.v1.json`. Change the schema, then run `bun run types` in `packages/fixtures`.
+- Fixture sites run on `*.localhost` hosts, which Chromium resolves to loopback by itself. Fixture URLs carry no port; the fixture server adds its own.
+- Chromium caps cookie lifetimes at 400 days. Expected scan results list what the browser stores, not what a tag asks for.
+- One migration, `create_app_tables`, holds everything the app adds until crumb ships. Change a column there and run `php artisan migrate:fresh --seed`; never stack an `ALTER`.
+- Queries, mutations, endpoints, filters and AI actions start from their generator (`php artisan make:query`, `make:mutation`, `make:endpoint`, `make:filter`, `make:ai-action`, `make:feature`). `bin/generators-roundtrip` runs at the end of the gate and must stay green after any change to the generators or stubs.
+- `resources/js/types/generated.d.ts` comes from `php artisan types:generate`. Rerun it after changing a data class, query, mutation or AI action and commit the result; the gate fails on a stale file.
+- There is no `app/Features`; the layout is layer first. Composables are imported explicitly, a bare `fetch` fails lint.
 
 ## Writing
 

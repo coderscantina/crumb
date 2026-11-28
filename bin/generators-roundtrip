@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+# Proves the generators still produce code that passes every gate, without
+# committing an example feature. Scaffolds Fixture, runs its generated tests
+# and the checks it touches, removes it, and fails if anything is left behind.
+#
+# The same script backs the `generators` job in .github/workflows/tests.yml.
+#
+# Cleanup never runs `git checkout --`. The files the generators rewrite in
+# place are copied to a temp directory before the run and copied back after, so
+# uncommitted work in them survives even if the run dies half way.
+#
+# Pass --allow-dirty to run against a dirty tree. It is safe because of the
+# backup, but you lose the "nothing was left behind" signal for paths that were
+# already modified.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+allow_dirty=0
+if [ "${1:-}" = "--allow-dirty" ]; then
+  allow_dirty=1
+fi
+
+# Files the generators rewrite in place. Backed up, then restored verbatim.
+patched_files=(
+  config/abilities.php
+  resources/js/i18n/en.json
+  resources/js/i18n/de.json
+  resources/js/lib/access-control.ts
+  resources/js/router/index.ts
+  resources/js/api/index.ts
+  routes/app.php
+  resources/js/types/generated.d.ts
+)
+
+# Paths the generators create and cleanup deletes outright. The generators
+# spread a feature across the layer directories, so this is a list of files as
+# much as of folders.
+created_paths=(
+  app/Models/Fixture.php
+  app/Policies/FixturePolicy.php
+  app/Data/FixtureData.php
+  app/Data/CreateFixtureArgs.php
+  app/Data/UpdateFixtureArgs.php
+  app/Data/SummarizeFixtureArgs.php
+  app/Queries/Fixture
+  app/Mutations/Fixture
+  app/Ai/Actions/SummarizeFixture.php
+  tests/Feature/Fixture
+  database/factories/FixtureFactory.php
+  resources/js/pages/fixtures
+  resources/js/components/fixtures
+  resources/js/api/resources/fixtures.ts
+  app/Http/Filters/FixtureFilter.php
+  app/Http/Controllers/Fixtures
+  app/Http/Requests/Fixtures
+  app/Actions/Fixtures
+  tests/js/pages/fixtures
+)
+
+backup_dir="$(mktemp -d "${TMPDIR:-/tmp}/generators-roundtrip.XXXXXX")"
+
+cleanup() {
+  rm -rf "${created_paths[@]}"
+  rm -f database/migrations/*_create_fixtures_table.php
+  for file in "${patched_files[@]}"; do
+    if [ -f "$backup_dir/$file" ]; then
+      cp "$backup_dir/$file" "$file"
+    fi
+  done
+  # tests/js/pages only exists because of the fixture.
+  rmdir tests/js/pages 2>/dev/null || true
+  rm -rf "$backup_dir"
+}
+trap cleanup EXIT
+
+for path in "${created_paths[@]}" database/migrations/*_create_fixtures_table.php; do
+  if [ -e "$path" ]; then
+    echo "generators: $path already exists; the run would delete it. Remove it first." >&2
+    exit 1
+  fi
+done
+
+before="$(git status --porcelain)"
+
+if [ "$allow_dirty" -eq 0 ] && [ -n "$(git status --porcelain -- "${patched_files[@]}" "${created_paths[@]}")" ]; then
+  echo "generators: the paths this script rewrites are dirty; commit or stash first." >&2
+  git status --porcelain -- "${patched_files[@]}" "${created_paths[@]}" >&2
+  echo "generators: pass --allow-dirty to run anyway (your changes are restored from a backup)." >&2
+  exit 1
+fi
+
+for file in "${patched_files[@]}"; do
+  mkdir -p "$backup_dir/$(dirname "$file")"
+  cp "$file" "$backup_dir/$file"
+done
+
+# git status only reports that a file is modified, not what is in it, so hash
+# the patched files too. Otherwise a restore that put back the wrong bytes
+# would still look clean.
+before_hashes="$(cat "${patched_files[@]}" | shasum)"
+
+# Every field type, nullable and not, and the versioned path, so a change to
+# any of them is exercised here rather than by the first feature that uses it.
+php artisan make:feature Fixture --versioned \
+  --fields="title:string body:text? rank:integer done:boolean due_on:date? published_at:datetime?"
+php artisan make:query fixture.list
+php artisan make:mutation fixture.create
+php artisan make:mutation fixture.update --versioned
+php artisan make:filter Fixture
+php artisan make:endpoint fixture.import
+php artisan make:ai-action fixture.summarize
+php artisan types:generate
+
+php artisan test --filter=Fixture
+bun run typecheck
+bun run test -- tests/js/pages/fixtures
+vendor/bin/pint --test
+vendor/bin/phpstan analyse --no-progress
+bun run lint:ci
+bun run format:check
+
+cleanup
+trap - EXIT
+
+after="$(git status --porcelain)"
+
+if [ "$before" != "$after" ]; then
+  echo "generators: the working tree changed after removing the fixture:" >&2
+  diff <(printf '%s\n' "$before") <(printf '%s\n' "$after") >&2 || true
+  exit 1
+fi
+
+if [ "$before_hashes" != "$(cat "${patched_files[@]}" | shasum)" ]; then
+  echo "generators: a file the generators rewrite was not restored to its original contents." >&2
+  exit 1
+fi
+
+echo "generators: round trip clean."

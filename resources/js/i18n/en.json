@@ -1,0 +1,1469 @@
+{
+  "app": {
+    "loading": "Loading…",
+    "newVersion": "A new version is available.",
+    "reload": "Reload"
+  },
+  "actions": {
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "remove": "Remove",
+    "revoke": "Revoke",
+    "previous": "Previous",
+    "next": "Next",
+    "clear": "Clear",
+    "close": "Close",
+    "moreOptions": "More options",
+    "dragToReorder": "Drag to reorder",
+    "copy": "Copy"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "dashboard": "Dashboard",
+    "users": "Users",
+    "profile": "Profile",
+    "security": "Security",
+    "assistant": "Assistant",
+    "sections": {
+      "manage": "Manage",
+      "account": "Account"
+    },
+    "data": "Your data",
+    "notifications": "Notifications",
+    "webhooks": "Webhooks",
+    "api": "API access",
+    "clients": "Clients",
+    "projects": "Projects",
+    "translations": "Translations",
+    "consent": "Consent records"
+  },
+  "shell": {
+    "skipToContent": "Skip to content",
+    "openNavigation": "Open navigation",
+    "toggleSidebar": "Toggle sidebar",
+    "resizeSidebar": "Resize sidebar",
+    "userMenu": "Account menu",
+    "language": "Language",
+    "menu": "Menu",
+    "mobileNavigation": "Quick navigation",
+    "team": "Team",
+    "teamSwitchError": "Could not switch teams: {error}"
+  },
+  "colorMode": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "commandPalette": {
+    "jump": "Jump to anything",
+    "placeholder": "Search pages and commands…",
+    "empty": "Nothing matches.",
+    "navigation": "Navigation",
+    "open": "Open command palette",
+    "actions": {
+      "heading": "Commands",
+      "light": "Switch to light theme",
+      "dark": "Switch to dark theme"
+    }
+  },
+  "auth": {
+    "logout": "Sign out",
+    "marketing": {
+      "headline": "Everything your team needs, on one screen.",
+      "pointOne": "Live data: what changes on the server changes in the browser.",
+      "pointTwo": "Roles and abilities from the first commit.",
+      "pointThree": "Keyboard-first, light and dark, on every screen size.",
+      "footer": "By signing in you agree to the terms of service."
+    },
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "password": "Password",
+      "passwordHint": "At least 8 characters.",
+      "passwordConfirmation": "Confirm password",
+      "passwordMismatch": "The two passwords do not match.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "totp": "Authenticator code"
+    },
+    "login": {
+      "title": "Sign in",
+      "description": "Welcome back. Use your email address and password.",
+      "submit": "Sign in",
+      "remember": "Stay signed in",
+      "forgot": "Forgot password?",
+      "noAccount": "No account yet?",
+      "register": "Create one",
+      "totpTitle": "Two-factor code",
+      "totpDescription": "Enter the six-digit code from your authenticator app.",
+      "totpBack": "Use a different account",
+      "verified": "Your email address is verified. You can sign in now."
+    },
+    "register": {
+      "title": "Create your account",
+      "description": "It takes a minute. You can change everything later.",
+      "submit": "Create account",
+      "haveAccount": "Already have an account?",
+      "login": "Back to sign in"
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "description": "Enter your email address and we will send you a link.",
+      "submit": "Send reset link",
+      "sent": "If that address exists, a reset link is on its way."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "description": "Pick something you have not used here before.",
+      "submit": "Reset password",
+      "done": "Your password has been reset. Sign in with the new one.",
+      "missingToken": "This link is incomplete. It was probably cut off by your email client.",
+      "requestNew": "Request a new link"
+    },
+    "verify": {
+      "title": "Verify your email",
+      "description": "We sent a verification link to your address. Open it to finish signing up.",
+      "yourAddress": "your email address",
+      "resend": "Send the link again",
+      "retryIn": "Send again in {seconds}s",
+      "sent": "A new link has been sent.",
+      "error": "Could not send the link: {error}"
+    },
+    "confirmPassword": {
+      "title": "Confirm your password",
+      "description": "This action needs your password again."
+    }
+  },
+  "invites": {
+    "accept": {
+      "title": "You have been invited",
+      "description": "{by} invited {email} to join as {role}.",
+      "submit": "Accept invitation",
+      "decline": "Decline",
+      "declined": "The invitation was declined.",
+      "invalid": "This invitation is not valid any more."
+    }
+  },
+  "dashboard": {
+    "title": "Hello, {name}.",
+    "subtitle": "This page is yours to replace. Here is where to start.",
+    "empty": "Nothing here yet. Run `php artisan make:feature` to add your first feature.",
+    "connection": "Realtime connection: {state}",
+    "steps": {
+      "feature": {
+        "title": "Add a feature",
+        "body": "php artisan make:feature Post scaffolds the folder, a list query and a page that renders real rows.",
+        "action": "Copy command",
+        "copied": "Copied"
+      },
+      "docs": {
+        "title": "Read the contract",
+        "body": "docs/architecture explains the reactive data layer, docs/app-shell explains this shell."
+      },
+      "palette": {
+        "title": "Go anywhere",
+        "body": "The command palette reaches every page you may open, and the theme switch."
+      }
+    }
+  },
+  "accessDenied": {
+    "global": {
+      "title": "Access is restricted",
+      "description": "Your role does not allow you to open this page."
+    },
+    "back": "Go to the first page you can open"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "Nothing lives at this address.",
+    "home": "Go to the first page you can open",
+    "back": "Go back"
+  },
+  "errorBoundary": {
+    "title": "This page stopped working",
+    "description": "Something in the page failed to render. Try again, or reload if it keeps happening.",
+    "retry": "Try again",
+    "reload": "Reload the app"
+  },
+  "account": {
+    "actions": {
+      "continue": "Continue",
+      "back": "Back",
+      "done": "Done",
+      "copy": "Copy",
+      "download": "Download",
+      "loadMore": "Load more"
+    },
+    "profile": {
+      "title": "Profile",
+      "details": "Your details",
+      "detailsDescription": "The name other people see, and the language this app speaks to you.",
+      "language": "Language",
+      "saved": "Profile saved.",
+      "avatar": "Avatar",
+      "avatarDescription": "Drop an image here or pick one. It is squared and resized before it is uploaded.",
+      "avatarChange": "Upload image",
+      "avatarHint": "PNG, JPEG or WebP. The centre square is kept.",
+      "avatarSaved": "Avatar updated.",
+      "avatarFailed": "That image could not be used. Try another one.",
+      "emailDescription": "The address you sign in with, and where a password reset is sent.",
+      "newEmail": "New address",
+      "newEmailHint": "We mail a confirmation link there. The change lands when you open it.",
+      "changeEmail": "Change address",
+      "emailPending": "Waiting for {email} to confirm.",
+      "emailPendingToast": "Check the new address for the confirmation link.",
+      "verified": "Verified",
+      "unverified": "This address is not verified yet.",
+      "resendVerification": "Resend the link",
+      "verificationSent": "A new verification link is on its way.",
+      "description": "How you appear to other people, and how the app speaks to you."
+    },
+    "security": {
+      "title": "Security",
+      "changePassword": "Change password",
+      "changePasswordDescription": "Changing it signs out every other device.",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "passwordHint": "At least 8 characters.",
+      "passwordMismatch": "The two passwords do not match.",
+      "passwordChanged": "Password changed. Other devices were signed out.",
+      "twoFactor": "Two-factor authentication",
+      "twoFactorDescription": "A code from your authenticator app on top of your password.",
+      "twoFactorOn": "Two-factor authentication is on.",
+      "twoFactorOff": "Your account is protected by a password alone.",
+      "twoFactorEnabled": "Two-factor authentication is on.",
+      "twoFactorDisabled": "Two-factor authentication is off.",
+      "enable": "Enable",
+      "disable": "Turn off",
+      "disableConfirm": "Turn off two-factor authentication? Your password will be the only thing protecting the account.",
+      "regenerateCodes": "New backup codes",
+      "regenerateConfirm": "New codes replace the old ones. Any code you saved before stops working.",
+      "regeneratedDescription": "Save these. The previous codes no longer work.",
+      "backupCodes": "Store these backup codes somewhere safe. Each one works once.",
+      "codesSaved": "I have saved my backup codes",
+      "codesCopied": "Backup codes copied.",
+      "setup": {
+        "introDescription": "Add a second step to signing in.",
+        "scanDescription": "Scan the code, then type what your app shows.",
+        "codesDescription": "Two-factor authentication is on. These codes are your way back in.",
+        "what": "An authenticator app generates a new six-digit code every 30 seconds. Signing in asks for it alongside your password.",
+        "step1": "Install an authenticator app if you do not have one.",
+        "step2": "Scan the QR code with it.",
+        "step3": "Type the code it shows to finish.",
+        "manualEntry": "Or enter this key by hand"
+      },
+      "deleteAccount": "Close account",
+      "deleteDescription": "Removes your account and everything attached to it.",
+      "deleteWarning": "This cannot be undone. Export your data first if you want to keep it.",
+      "deleteTypeEmail": "Type {email} to confirm",
+      "deleteConfirmAction": "Close my account",
+      "description": "What protects this account, what is signed in to it, and what has happened to it.",
+      "overview": {
+        "on": "On",
+        "off": "Off",
+        "authenticator": "Authenticator app",
+        "devices": "{count} signed-in device | {count} signed-in devices"
+      }
+    },
+    "export": {
+      "title": "Export your data",
+      "description": "Everything this installation holds about you, as one JSON file.",
+      "action": "Download export",
+      "done": "Your export was downloaded."
+    },
+    "confirmEmail": {
+      "title": "Confirm your address",
+      "done": "Your address has been changed. Sign in with it from now on.",
+      "failed": "This link is no longer valid. Ask for the change again.",
+      "missingToken": "This link is incomplete. Open the one from the mail.",
+      "continue": "Go to your profile",
+      "backToSignIn": "Back to sign in"
+    },
+    "title": "Account",
+    "nav": {
+      "label": "Account settings"
+    },
+    "appearance": {
+      "title": "Appearance",
+      "description": "Follow the system, or pick a side. Stored in this browser.",
+      "accent": "Accent colour"
+    },
+    "data": {
+      "title": "Your data",
+      "description": "Take a copy of what this installation holds about you, or close the account."
+    },
+    "notificationsPage": {
+      "title": "Notifications",
+      "description": "What reaches you, and where. Your inbox always gets everything; these switches decide what else happens."
+    },
+    "notificationPrefs": {
+      "title": "What you receive",
+      "description": "One row per notification, one column per channel.",
+      "ladder": "Channels are tried in order, {minutes} minutes apart, and stop as soon as you have seen the notification.",
+      "required": "Always on for this one.",
+      "notOffered": "Not available for this notification",
+      "unreachable": {
+        "mail": "No email address on file.",
+        "sms": "Verify a phone number below."
+      },
+      "error": "That switch did not save. Try again."
+    },
+    "phone": {
+      "title": "Phone number",
+      "description": "Where SMS notifications go. A number is only used once it has answered its code.",
+      "number": "Phone number",
+      "numberHint": "International format, starting with a plus and the country code.",
+      "send": "Send code",
+      "resend": "Send another code",
+      "resendIn": "Send another in {seconds}s",
+      "code": "Verification code",
+      "codeSent": "Code sent.",
+      "codeSentTo": "We texted a code to {phone}. Enter it below.",
+      "verify": "Verify",
+      "verified": "Your phone number is verified.",
+      "verifiedBadge": "Verified",
+      "remove": "Remove number",
+      "removed": "Number removed.",
+      "removeConfirm": {
+        "title": "Remove your phone number?",
+        "message": "SMS notifications stop straight away. Your channel choices are kept, in case you add a number back."
+      }
+    },
+    "api": {
+      "title": "API access",
+      "description": "Tokens that let a script or a model act as you, and where they connect."
+    }
+  },
+  "users": {
+    "title": "People",
+    "person": "Person",
+    "role": "Role",
+    "status": "Status",
+    "joined": "Joined",
+    "allRoles": "All roles",
+    "changeRole": "Change role",
+    "roleChanged": "Role updated.",
+    "removed": "Removed from the team.",
+    "removeConfirm": "Remove {name} from this team? Their account and their other teams stay.",
+    "removeTitle": "Remove from team",
+    "twoFactorOn": "Two-factor authentication is on",
+    "invitedPerson": "Invited, not signed up yet",
+    "expires": "Expires {when}",
+    "searchPlaceholder": "Search by name or email…",
+    "error": "Something went wrong: {error}",
+    "segments": {
+      "all": "All",
+      "active": "Members",
+      "pending": "Invited"
+    },
+    "states": {
+      "active": "Active",
+      "pending": "Pending",
+      "expired": "Expired"
+    },
+    "empty": {
+      "all": "Nobody here yet. Invite someone to get started.",
+      "pending": "No invitations are waiting to be answered.",
+      "filtered": "Nobody matches these filters."
+    },
+    "invites": {
+      "title": "Invite someone",
+      "description": "They get a mail with a link that signs them up with the role you pick.",
+      "send": "Invite",
+      "sent": "Invitation sent to {email}.",
+      "resend": "Send again",
+      "resent": "Invitation sent to {email} again.",
+      "revoked": "Invitation revoked.",
+      "revokeTitle": "Revoke invitation",
+      "revokeConfirm": "Revoke the invitation for {email}? The link stops working.",
+      "error": "Could not update the invitation: {error}",
+      "status": {
+        "pending": "pending",
+        "accepted": "accepted",
+        "declined": "declined",
+        "expired": "expired"
+      }
+    },
+    "rowActions": "Row actions"
+  },
+  "mutations": {
+    "notifications": {
+      "markSeen": {
+        "error": "Could not mark those as seen."
+      },
+      "archive": {
+        "error": "Could not archive those."
+      },
+      "restore": {
+        "error": "Could not put those back."
+      }
+    },
+    "webhooks": {
+      "create": {
+        "error": "Could not add the endpoint: {error}"
+      },
+      "update": {
+        "success": "Endpoint saved.",
+        "error": "Could not save the endpoint: {error}"
+      },
+      "delete": {
+        "success": "Endpoint removed.",
+        "error": "Could not remove the endpoint: {error}"
+      },
+      "rotateSecret": {
+        "error": "Could not replace the secret: {error}"
+      },
+      "test": {
+        "success": "Test event queued.",
+        "error": "Could not send the test event: {error}"
+      }
+    },
+    "clients": {
+      "create": {
+        "error": "That did not work: {error}"
+      },
+      "update": {
+        "error": "That did not work: {error}"
+      },
+      "delete": {
+        "error": "That did not work: {error}"
+      },
+      "invite": {
+        "error": "That did not work: {error}",
+        "success": "Invite sent"
+      }
+    },
+    "projects": {
+      "create": {
+        "error": "That did not work: {error}"
+      },
+      "update": {
+        "error": "That did not work: {error}",
+        "success": "Settings saved"
+      },
+      "delete": {
+        "error": "That did not work: {error}"
+      },
+      "updatePolicy": {
+        "error": "That did not work: {error}",
+        "success": "Policy saved"
+      },
+      "updateTheme": {
+        "error": "That did not work: {error}",
+        "success": "Theme saved"
+      },
+      "updateTexts": {
+        "error": "That did not work: {error}",
+        "success": "Texts saved"
+      },
+      "publish": {
+        "error": "That did not work: {error}",
+        "success": "Done"
+      },
+      "approve": {
+        "error": "That did not work: {error}",
+        "success": "Published"
+      },
+      "reject": {
+        "error": "That did not work: {error}",
+        "success": "Declined"
+      }
+    },
+    "categories": {
+      "create": {
+        "error": "That did not work: {error}"
+      },
+      "update": {
+        "error": "That did not work: {error}"
+      },
+      "delete": {
+        "error": "That did not work: {error}"
+      }
+    },
+    "services": {
+      "create": {
+        "error": "That did not work: {error}"
+      },
+      "update": {
+        "error": "That did not work: {error}"
+      },
+      "delete": {
+        "error": "That did not work: {error}"
+      }
+    },
+    "consentSettings": {
+      "update": {
+        "error": "Something went wrong.",
+        "success": "Retention saved"
+      }
+    },
+    "tcfSettings": {
+      "update": {
+        "error": "Something went wrong."
+      }
+    },
+    "scans": {
+      "request": {
+        "error": "Something went wrong."
+      },
+      "updateSettings": {
+        "error": "Something went wrong."
+      },
+      "suggest": {
+        "error": "Something went wrong."
+      }
+    }
+  },
+  "ai": {
+    "title": "Assistant",
+    "label": "Question",
+    "placeholder": "Ask anything",
+    "ask": "Ask",
+    "stop": "Stop",
+    "empty": "The answer appears here as it is written."
+  },
+  "common": {
+    "select": "Select…",
+    "search": "Search…",
+    "loading": "Loading…",
+    "no_results": "No results"
+  },
+  "validation": {
+    "minItems": "At least {min} required, {current} so far.",
+    "maxItems": "At most {max} allowed."
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "description": "Every shortcut currently bound, grouped by where it applies.",
+    "empty": "No shortcuts are bound right now.",
+    "help": "Show keyboard shortcuts",
+    "search": "Search this page",
+    "toggleSidebar": "Toggle the sidebar",
+    "scopes": {
+      "global": "Global"
+    },
+    "dialog": {
+      "submit": "Submit"
+    }
+  },
+  "notifications": {
+    "inputField": {
+      "copied": "Copied to clipboard"
+    },
+    "title": "Notifications",
+    "bell": {
+      "label": "Notifications, {count} unseen",
+      "viewAll": "See all notifications"
+    },
+    "tabs": {
+      "inbox": "Inbox",
+      "unseen": "Unseen",
+      "archived": "Archived"
+    },
+    "status": {
+      "unseen": "Unseen",
+      "seen": "Seen",
+      "archived": "Archived"
+    },
+    "channels": {
+      "mail": "Email",
+      "sms": "SMS"
+    },
+    "groups": {
+      "security": "Security",
+      "people": "People",
+      "general": "General",
+      "scans": "Scans"
+    },
+    "actions": {
+      "markAllSeen": "Mark all as seen",
+      "archive": "Archive",
+      "archiveAll": "Archive what I have seen",
+      "restore": "Put back"
+    },
+    "confirm": {
+      "archiveAll": {
+        "title": "Archive everything you have seen?",
+        "message": "Anything still unseen stays in your inbox. Nothing is deleted; archived notifications are kept for a while and then cleaned up."
+      }
+    },
+    "empty": {
+      "inbox": {
+        "title": "Nothing waiting",
+        "description": "New notifications land here, and on the channels you picked."
+      },
+      "unseen": {
+        "title": "All caught up",
+        "description": "You have looked at everything in your inbox."
+      },
+      "archived": {
+        "title": "Nothing archived",
+        "description": "Notifications you put away show up here."
+      }
+    },
+    "error": {
+      "title": "Could not load your notifications",
+      "description": "The connection dropped. It will retry on its own."
+    },
+    "types": {
+      "security_alert": {
+        "label": "Security alerts",
+        "hint": "Password and two-factor changes.",
+        "title": "Security alert",
+        "body": "{event} From {device}."
+      },
+      "people_invite_accepted": {
+        "label": "Invitation accepted",
+        "hint": "Someone you invited has joined.",
+        "title": "Invitation accepted",
+        "body": "{name} ({email}) accepted your invitation."
+      },
+      "scans_violations": {
+        "label": "Scan violations",
+        "hint": "A scan found something set before consent.",
+        "title": "Set before consent on {project}",
+        "body": "{count} cookie, storage key or request is set before consent without being necessary. | {count} cookies, storage keys or requests are set before consent without being necessary."
+      }
+    }
+  },
+  "components": {
+    "fileDropZone": {
+      "selectFileAction": "Choose a file",
+      "dropFileAction": "Drop the file here",
+      "orDragDrop": "or drag and drop",
+      "unsupportedFileError": "That file type is not supported."
+    },
+    "questionnaire": {
+      "progress": "Question {current} of {total}",
+      "progressLabel": "Questionnaire progress",
+      "skip": "Skip",
+      "submit": "Submit",
+      "requiredError": "Choose an answer to continue.",
+      "optionalError": "Choose an answer or skip this question."
+    },
+    "messageScroller": {
+      "region": "Messages",
+      "start": "Scroll to the first message",
+      "end": "Scroll to the newest message"
+    }
+  },
+  "labels": {
+    "moreInfo": "More info",
+    "noResults": "No results",
+    "nothingToShow": "Nothing to show",
+    "segment": "Show",
+    "showingEntries": "Showing {from}–{to} of {total}",
+    "datasets": {
+      "perPage": "Per page"
+    },
+    "icons": {
+      "iconPickerPlaceholder": "Search icons…"
+    },
+    "emojis": {
+      "pick": "Pick an emoji",
+      "groups": {
+        "smileys_people": "Smileys & people",
+        "animals_nature": "Animals & nature",
+        "food_drink": "Food & drink",
+        "activities": "Activities",
+        "travel_places": "Travel & places",
+        "objects": "Objects",
+        "symbols": "Symbols",
+        "flags": "Flags"
+      },
+      "skinTones": {
+        "neutral": "Default",
+        "1f3fb": "Light",
+        "1f3fc": "Medium light",
+        "1f3fd": "Medium",
+        "1f3fe": "Medium dark",
+        "1f3ff": "Dark"
+      }
+    },
+    "dateRange": {
+      "label": "Date range",
+      "placeholder": "Pick a range",
+      "clear": "Clear range",
+      "apply": "Apply",
+      "cancel": "Cancel",
+      "from": "From",
+      "to": "To",
+      "fromDate": "From date",
+      "fromTime": "From time",
+      "toDate": "To date",
+      "toTime": "To time",
+      "presets": {
+        "last15m": "Last 15 minutes",
+        "last1h": "Last hour",
+        "last3h": "Last 3 hours",
+        "last24h": "Last 24 hours",
+        "last3d": "Last 3 days",
+        "last7d": "Last 7 days",
+        "last30d": "Last 30 days"
+      }
+    }
+  },
+  "security": {
+    "activityTitle": "Recent activity",
+    "activityDescription": "Sign ins and changes to how this account is protected.",
+    "activityEmpty": "Nothing has happened on this account yet.",
+    "events": {
+      "signedIn": "Signed in",
+      "signedOut": "Signed out",
+      "passwordChanged": "Password changed",
+      "emailChangeRequested": "Address change requested",
+      "emailChanged": "Address changed",
+      "twoFactorEnabled": "Two-factor authentication turned on",
+      "twoFactorDisabled": "Two-factor authentication turned off",
+      "backupCodesRegenerated": "Backup codes replaced",
+      "sessionRevoked": "Device signed out",
+      "dataExported": "Data exported",
+      "tokenCreated": "Access token created",
+      "tokenRevoked": "Access token revoked"
+    }
+  },
+  "sessions": {
+    "title": "Signed-in devices",
+    "description": "Where this account is open. A revoked device is signed out the next time it does anything.",
+    "current": "This device",
+    "revoke": "Sign out",
+    "revokeTitle": "Sign out device",
+    "revokeConfirm": "Sign out {device}?",
+    "revoked": "That device was signed out.",
+    "revokeOthers": "Sign out every other device",
+    "revokeOthersConfirm": "Sign out every device except this one?",
+    "revokedCount": "Signed out {count} device(s)."
+  },
+  "pwa": {
+    "install": "Install app",
+    "installTitle": "Install {name}",
+    "installDescription": "Opens full screen from your home screen, with its own icon and no browser bars.",
+    "installAction": "Install",
+    "ios": {
+      "share": "Tap the Share button in Safari.",
+      "add": "Choose “Add to Home Screen”.",
+      "confirm": "Tap Add."
+    }
+  },
+  "filters": {
+    "placeholder": "Search, or pick a field to filter",
+    "pickOperator": "How should {field} match?",
+    "pickValue": "Which {field}?",
+    "enterValue": "Value for {field}",
+    "typeValue": "Type a value and press Enter",
+    "noMatch": "Nothing matches",
+    "clearAll": "Clear search and filters",
+    "remove": "Remove the {field} filter",
+    "edit": "Edit the {field} filter",
+    "applied": "{field} filter applied",
+    "removed": "{field} filter removed",
+    "fieldPicked": "{field} selected",
+    "editing": "Editing the {field} filter",
+    "cleared": "Search and filters cleared",
+    "wentBack": "Went back a step",
+    "stages": {
+      "field": "Fields",
+      "operator": "Comparisons",
+      "value": "Values"
+    },
+    "operators": {
+      "eq": "is",
+      "neq": "is not",
+      "like": "contains",
+      "!like": "does not contain",
+      "^like": "starts with",
+      "like$": "ends with",
+      "lt": "is before",
+      "lte": "is on or before",
+      "gt": "is after",
+      "gte": "is on or after",
+      "in": "is one of",
+      "!in": "is none of",
+      "null": "is unset",
+      "!null": "is set",
+      "empty": "is empty",
+      "!empty": "is not empty"
+    },
+    "chipCount": "{count} filters applied. Open to edit them."
+  },
+  "sort": {
+    "column": "Sort by",
+    "toAscending": "Sort ascending",
+    "toDescending": "Sort descending"
+  },
+  "views": {
+    "title": "Saved views",
+    "trigger": "Saved views",
+    "empty": "Nothing saved yet. Narrow the list, then save it here.",
+    "save": "Save this view",
+    "saved": "Saved “{name}”.",
+    "namePlaceholder": "Name this view",
+    "delete": "Delete “{name}”",
+    "deleteTitle": "Delete this view?",
+    "deleteConfirm": "“{name}” will be gone. The list itself is untouched.",
+    "deleted": "Deleted “{name}”.",
+    "makeDefault": "Open “{name}” by default",
+    "error": "That view could not be saved.",
+    "triggerActive": "Saved view: {name}"
+  },
+  "accent": {
+    "blue": "Blue",
+    "violet": "Violet",
+    "emerald": "Emerald",
+    "amber": "Amber",
+    "rose": "Rose",
+    "cyan": "Cyan"
+  },
+  "exports": {
+    "title": "Download this list",
+    "trigger": "Export",
+    "busy": "Preparing the download…",
+    "truncated": "The list is longer than an export carries, so the file stops early.",
+    "error": "That export could not be created: {error}",
+    "formats": {
+      "csv": "CSV",
+      "pdf": "PDF"
+    }
+  },
+  "presence": {
+    "status": {
+      "online": "{name} is online",
+      "offline": "{name} is offline",
+      "unavailable": "{name} is unavailable"
+    },
+    "field": {
+      "editing": "{name} is in this field",
+      "changing": "{name} has unsaved changes here",
+      "typing": "{name} is typing here"
+    }
+  },
+  "records": {
+    "history": {
+      "title": "History",
+      "empty": "Nothing has changed here yet.",
+      "system": "The system",
+      "redacted": "changed, value hidden",
+      "events": {
+        "created": "created this",
+        "updated": "changed",
+        "deleted": "deleted this",
+        "restored": "restored this"
+      }
+    },
+    "attachments": {
+      "title": "Files",
+      "hint": "Images, PDFs, office documents, text and zip files.",
+      "empty": "No files yet.",
+      "uploading": "Uploading {name}",
+      "open": "Open {name}",
+      "remove": "Remove {name}",
+      "removeTitle": "Remove file",
+      "removeConfirm": "Remove {name}? Everyone loses access to it.",
+      "removed": "File removed.",
+      "error": "Could not remove the file: {error}"
+    }
+  },
+  "tokens": {
+    "title": "Access tokens",
+    "description": "A token opens the MCP endpoint as you, limited to the abilities you give it. It works nowhere else.",
+    "empty": "No tokens yet.",
+    "create": "New token",
+    "createTitle": "New access token",
+    "createDescription": "Give it a name you will recognise and only the abilities it needs.",
+    "createdTitle": "Copy your token now",
+    "createdDescription": "This is the only time it is shown. Store it where your client reads it.",
+    "name": "Name",
+    "nameHint": "What uses it, e.g. \"Claude on my laptop\".",
+    "abilities": "What it may do",
+    "expires": "Expires",
+    "lifetimes": {
+      "30": "In 30 days",
+      "90": "In 90 days",
+      "365": "In a year",
+      "never": "Never"
+    },
+    "lastUsed": "Last used {when}",
+    "neverUsed": "Never used",
+    "expiresOn": "expires {date}",
+    "noExpiry": "does not expire",
+    "revokeTitle": "Revoke token",
+    "revokeConfirm": "Revoke {name}? Anything using it stops working at once.",
+    "revokeNamed": "Revoke {name}",
+    "revoked": "Token revoked.",
+    "error": "Could not revoke the token: {error}"
+  },
+  "mcp": {
+    "title": "Connect a model",
+    "description": "The app speaks MCP over HTTP. A model gets the same queries and changes the screens use, as you, within the token's abilities.",
+    "endpoint": "Endpoint",
+    "config": "Client configuration",
+    "configHint": "Replace <token> with a token from above."
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "description": "Post record changes to another system. Every delivery is signed the Standard Webhooks way and retried for about three hours.",
+    "create": "New endpoint",
+    "createTitle": "New endpoint",
+    "editTitle": "Edit endpoint",
+    "formDescription": "Where to post, and which changes to post.",
+    "url": "URL",
+    "urlHint": "A public http or https address.",
+    "descriptionLabel": "Description",
+    "events": "Events",
+    "everything": "Everything",
+    "active": "Active",
+    "activeHint": "A paused endpoint receives nothing.",
+    "rotateSecret": "New secret",
+    "secretTitle": "Copy the signing secret",
+    "secretDescription": "The receiver checks every delivery with it. It is shown now and after a rotation, never in between.",
+    "empty": "No endpoints yet.",
+    "paused": "Paused",
+    "deliveries": "Deliveries",
+    "sendTest": "Send a test event",
+    "deleteTitle": "Remove endpoint",
+    "deleteConfirm": "Remove {url} and its delivery log?",
+    "noDeliveries": "Nothing sent yet.",
+    "statuses": {
+      "pending": "Pending",
+      "succeeded": "Delivered",
+      "failed": "Failed"
+    },
+    "attempts": "{count} attempt | {count} attempts",
+    "payload": "Payload",
+    "response": "Response"
+  },
+  "unsaved": {
+    "title": "Discard changes?",
+    "message": "What you changed here has not been saved.",
+    "discard": "Discard",
+    "keepEditing": "Keep editing"
+  },
+  "clients": {
+    "title": "Clients",
+    "description": "Who you build banners for, and what their people may do with them.",
+    "empty": "No clients yet.",
+    "create": "Add client",
+    "createTitle": "Add a client",
+    "editTitle": "Edit client",
+    "deleteTitle": "Remove client",
+    "deleteConfirm": "Remove {client}? Their people lose access to this team.",
+    "invite": "Invite a person",
+    "inviteTitle": "Invite someone from {client}",
+    "sendInvite": "Send invite",
+    "fields": {
+      "name": "Name",
+      "rights": "Their rights",
+      "people": "People",
+      "projects": "Projects",
+      "email": "Email"
+    },
+    "rights": {
+      "read-only": "Read-only",
+      "approve": "Approve before publish",
+      "edit": "Edit own projects"
+    },
+    "rightsHint": {
+      "read-only": "They see their projects and what is published.",
+      "approve": "Nothing of theirs goes live until one of them approves it.",
+      "edit": "They change and publish their projects themselves."
+    }
+  },
+  "projects": {
+    "title": "Projects",
+    "description": "Every banner, the sites it runs on and what is live.",
+    "empty": "No projects yet.",
+    "create": "New project",
+    "createTitle": "New project",
+    "createDescription": "A banner for one client, on one or more domains. It starts opt-in everywhere with the shipped texts.",
+    "noClients": "Add a client first.",
+    "fields": {
+      "name": "Name",
+      "client": "Client",
+      "domains": "Domains",
+      "state": "Live",
+      "defaultLocale": "Default language",
+      "privacyPolicyUrl": "Privacy policy",
+      "imprintUrl": "Imprint"
+    },
+    "state": {
+      "live": "Version {version}",
+      "draft": "Not published",
+      "awaiting": "Waiting for approval"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "services": "Services",
+      "texts": "Texts",
+      "theme": "Theme",
+      "policy": "Policy",
+      "settings": "Settings",
+      "consent": "Consent",
+      "tcf": "TCF",
+      "scans": "Scans"
+    },
+    "locales": {
+      "bg": "Bulgarian",
+      "cs": "Czech",
+      "da": "Danish",
+      "de": "German",
+      "el": "Greek",
+      "en": "English",
+      "es": "Spanish",
+      "et": "Estonian",
+      "fi": "Finnish",
+      "fr": "French",
+      "ga": "Irish",
+      "hr": "Croatian",
+      "hu": "Hungarian",
+      "it": "Italian",
+      "lt": "Lithuanian",
+      "lv": "Latvian",
+      "mt": "Maltese",
+      "nl": "Dutch",
+      "pl": "Polish",
+      "pt": "Portuguese",
+      "ro": "Romanian",
+      "sk": "Slovak",
+      "sl": "Slovenian",
+      "sv": "Swedish"
+    },
+    "problems": {
+      "privacyPolicy": "Add the privacy policy link in the settings: the banner links to it.",
+      "imprint": "A text links to the imprint: add its link in the settings."
+    },
+    "publish": {
+      "live": "Live on the sites",
+      "action": "Publish version {version}",
+      "request": "Ask the client to approve",
+      "asksAgain": "Visitors who already chose are asked again: a service or category is new or moved.",
+      "keepsChoices": "Visitors keep their choice.",
+      "pending": "{name} asked to publish on {when}. It goes live once the client approves.",
+      "someone": "Someone",
+      "approve": "Approve and publish",
+      "reject": "Decline"
+    },
+    "embed": {
+      "title": "Embed",
+      "hint": "First in the <head> of every page, before any tag it controls.",
+      "markup": "Mark what waits for consent",
+      "copied": "Copied",
+      "checkTitle": "Install check",
+      "check": "Check now",
+      "checkFailed": "The check did not run: {error}",
+      "noDomains": "Add the domains in the settings to check them.",
+      "checked": "Checked {when}",
+      "status": {
+        "found": "loads the banner",
+        "missing": "tag not found on the home page",
+        "unreachable": "could not be reached"
+      }
+    },
+    "history": {
+      "title": "History",
+      "empty": "Nothing published yet.",
+      "askedAgain": "asked again",
+      "decidedBy": "decided by {name}",
+      "status": {
+        "pending": "Waiting",
+        "published": "Published",
+        "rejected": "Declined",
+        "superseded": "Replaced"
+      }
+    },
+    "categories": {
+      "necessary": "Necessary",
+      "functional": "Functional",
+      "analytics": "Analytics",
+      "marketing": "Marketing",
+      "add": "Add category",
+      "createTitle": "Add a category",
+      "editTitle": "Edit category",
+      "preselected": "Preselected in opt-out regions",
+      "preselectedHint": "Runs before a choice where the policy is opt-out. Opt-in regions never preselect.",
+      "fields": {
+        "key": "Key",
+        "name": "Name",
+        "description": "Description",
+        "preselected": "Preselected"
+      }
+    },
+    "services": {
+      "add": "Add service",
+      "createTitle": "Add a service",
+      "editTitle": "Edit service",
+      "createDescription": "Pick one from the catalogue or describe your own.",
+      "catalog": "From the catalogue",
+      "custom": "A service of my own",
+      "deleteTitle": "Remove service",
+      "deleteConfirm": "Remove {service}? Its tags stop running on the next publish.",
+      "none": "Nothing here yet.",
+      "keyHint": "Used in data-crumb on the site. It cannot change later.",
+      "hostsHint": "One per line. Scripts and frames from these hosts wait for consent; *.example.com covers subdomains.",
+      "shippedDescription": "The published texts use the catalogue description in each language unless the Texts tab overrides it.",
+      "cookieName": "Cookie name",
+      "retention": "Retention",
+      "session": "Session",
+      "days": "days",
+      "addCookie": "Add cookie",
+      "storageKey": "Key",
+      "addStorage": "Add storage key",
+      "fields": {
+        "name": "Name",
+        "vendor": "Vendor",
+        "key": "Key",
+        "category": "Category",
+        "description": "Description",
+        "privacyPolicyUrl": "Privacy policy",
+        "hosts": "Hosts",
+        "cookies": "Cookies",
+        "storage": "Local and session storage",
+        "consentMode": "Google Consent Mode signals"
+      },
+      "hostCount": "{count} host | {count} hosts",
+      "cookieCount": "{count} cookie | {count} cookies"
+    },
+    "texts": {
+      "banner": "Banner",
+      "bannerHint": "An empty field uses the shipped text shown in it. The description links {'{privacyPolicy}'} and {'{imprint}'}.",
+      "categories": "Categories",
+      "services": "Services",
+      "name": "{of}: name",
+      "description": "{of}: description",
+      "unreviewed": "Shipped text is an unreviewed draft",
+      "save": "Save texts",
+      "keys": {
+        "title": "Title",
+        "description": "Description",
+        "acceptAll": "Accept all",
+        "rejectAll": "Reject all",
+        "settings": "Settings link",
+        "save": "Save choices",
+        "close": "Close",
+        "placeholder": "Blocked content",
+        "placeholderLoad": "Load content button",
+        "privacyPolicy": "Privacy policy link",
+        "imprint": "Imprint link"
+      }
+    },
+    "theme": {
+      "layout": "Layout",
+      "position": "Position",
+      "colors": "Colours",
+      "colorsHint": "Empty colours follow the visitor's light or dark mode. Setting any colour fixes the palette.",
+      "shape": "Type and shape",
+      "default": "Default",
+      "css": "Custom CSS",
+      "cssHint": "Applies inside the banner only. It may not load files or animate.",
+      "reset": "Reset",
+      "save": "Save theme",
+      "firstLayer": "Banner",
+      "settingsLayer": "Settings",
+      "desktop": "Desktop",
+      "phone": "Phone",
+      "previewTitle": "Banner preview",
+      "layouts": {
+        "bar": "Bar",
+        "box": "Box",
+        "modal": "Modal",
+        "inline": "Inline"
+      },
+      "positions": {
+        "bottom": "Bottom",
+        "top": "Top",
+        "bottom-right": "Bottom right",
+        "bottom-left": "Bottom left",
+        "top-right": "Top right",
+        "top-left": "Top left",
+        "center": "Centre"
+      },
+      "tokens": {
+        "background": "Background",
+        "text": "Text",
+        "primary": "Buttons",
+        "secondary": "Links",
+        "border": "Border",
+        "font": "Font stack",
+        "radius": "Radius",
+        "spacing": "Spacing",
+        "shadow": "Shadow"
+      },
+      "guardrails": {
+        "missing": "The preview shows no Reject all or Accept all button.",
+        "hidden": "Custom CSS hides Reject all or Accept all.",
+        "size": "Reject all and Accept all must be the same size.",
+        "weight": "Reject all and Accept all must use the same font weight and size.",
+        "colours": "Reject all and Accept all must use the same colours.",
+        "runtime": "This theme has no custom CSS: at this width the banner itself sizes them differently."
+      }
+    },
+    "policy": {
+      "default": "Default mode",
+      "defaultHint": "Where no region override applies. Without a region signal the banner always asks first.",
+      "modes": {
+        "opt-in": "Opt-in",
+        "opt-out": "Opt-out"
+      },
+      "modesHint": {
+        "opt-in": "Nothing optional runs until the visitor agrees. Required in the EEA, UK and Switzerland.",
+        "opt-out": "Preselected categories run until the visitor objects. A GPC signal counts as an objection."
+      },
+      "regions": "Region overrides",
+      "regionsHint": "A country code, EEA, UK, CH or a US state such as US-CA.",
+      "noRegions": "No overrides: the default mode applies everywhere.",
+      "region": "Region",
+      "addRegion": "Add region",
+      "reask": "Asking again",
+      "reaskHint": "After a reject the banner stays away this long, then asks again.",
+      "reaskLabel": "Wait after a reject",
+      "save": "Save policy"
+    },
+    "settings": {
+      "site": "Site",
+      "languages": "Languages",
+      "languagesHint": "The banner picks the page's language, then the browser's, then the default.",
+      "links": "Links",
+      "linksHint": "The banner links both; a publish needs the privacy policy.",
+      "deleteTitle": "Delete project",
+      "deleteHint": "Published files stay online until the tag is removed from the site.",
+      "delete": "Delete project",
+      "deleteConfirm": "Delete {project} with its services and history?"
+    },
+    "tcf": {
+      "title": "IAB TCF",
+      "description": "For sites that sell programmatic ads. The banner then shows the purposes and vendors of the IAB Global Vendor List and answers __tcfapi with a TC string.",
+      "off": "TCF is off for this installation. It needs an IAB CMP ID in CRUMB_TCF_CMP_ID; until then nothing of TCF is published.",
+      "cmpId": "CMP ID",
+      "gvl": "Global Vendor List",
+      "gvlVersion": "Version {version}, updated {date}",
+      "noGvl": "Not synced yet. Run php artisan tcf:sync.",
+      "enabled": "Use TCF on this project",
+      "enabledHint": "Visitors are asked again when TCF is turned on or a vendor is added.",
+      "country": "Publisher's country",
+      "countryHint": "The country whose law applies to the publisher, usually where its business is registered.",
+      "countryLabel": "Country code",
+      "vendors": "Vendors",
+      "vendorsHint": "The ad tech vendors the publisher works with. Only these are shown to visitors and can receive consent.",
+      "noVendors": "No vendors selected.",
+      "removeVendor": "Remove {vendor}",
+      "search": "Search vendors by name or ID",
+      "noMatches": "No vendor matches.",
+      "more": "Showing {shown} of {total}. Search to narrow the list.",
+      "services": "Services",
+      "servicesHint": "The vendor each service belongs to. A service still runs only when its category is accepted; its vendor then reads the TCF choices.",
+      "noServices": "This project has no services yet.",
+      "noVendor": "No TCF vendor",
+      "save": "Save TCF settings"
+    }
+  },
+  "translations": {
+    "title": "Translations",
+    "description": "The shipped banner texts in all 24 EU languages. German and English are the source, the other 22 are translations of it.",
+    "language": "Language",
+    "state": "State",
+    "review": "Legal review",
+    "source": "Source",
+    "notReviewed": "Not reviewed by a lawyer",
+    "drafts": "{count} AI draft | {count} AI drafts",
+    "checkedCount": "{count} checked | {count} checked",
+    "staleCount": "{count} stale | {count} stale",
+    "allChecked": "All checked",
+    "states": {
+      "ai-draft": "AI draft",
+      "checked": "Checked",
+      "stale": "Stale"
+    },
+    "filters": {
+      "open": "To check",
+      "all": "All texts"
+    },
+    "openEmpty": "Every text is checked against the current source.",
+    "readOnly": "This installation does not write its locale files. Check translations on a local install and commit the files.",
+    "draft": "Draft stale texts",
+    "drafted": "{count} text drafted. Check it before you save. | {count} texts drafted. Check them before you save.",
+    "draftError": "Could not draft the stale texts.",
+    "markChecked": "Checked",
+    "save": "Save checked texts",
+    "saved": "Checked texts saved",
+    "saveError": "Could not save the checked texts.",
+    "sourceDe": "German source",
+    "sourceEn": "English source",
+    "text": "Translation",
+    "groups": {
+      "banner": "Banner",
+      "categories": "Categories",
+      "services": "Services"
+    },
+    "name": "{of}: name",
+    "about": "{of}: description",
+    "staleHint": "The source changed since this text was made. Draft it again or fix it and mark it checked.",
+    "reviewed": "Reviewed"
+  },
+  "consent": {
+    "title": "Consent records",
+    "description": "What visitors chose, as proof for your clients",
+    "lookup": {
+      "title": "Find a consent ID",
+      "description": "Visitors find their consent ID in the banner settings. Every choice made under it is listed, oldest first.",
+      "field": "Consent ID",
+      "submit": "Look up",
+      "invalid": "A consent ID looks like 3f2b8c1e-7a4d-4e9b-9c2a-5d6e7f8a9b0c.",
+      "results": "Records of this consent ID",
+      "empty": "No record has this consent ID.",
+      "version": "version {version}"
+    },
+    "export": {
+      "title": "Export a client",
+      "description": "All records of the client's projects as CSV or PDF. Days are in UTC; leave them empty for every record.",
+      "client": "Client",
+      "noClients": "No clients yet",
+      "from": "From",
+      "to": "To",
+      "noScope": "Pick a client first.",
+      "projectTitle": "Export",
+      "projectDescription": "This project's records as CSV or PDF. Days are in UTC; leave them empty for every record."
+    },
+    "retention": {
+      "title": "Retention",
+      "description": "Records older than this are deleted every night. Three years unless you choose otherwise.",
+      "field": "Keep records for",
+      "unit": "months"
+    },
+    "stats": {
+      "title": "Choices",
+      "days": "{days} days",
+      "total": "choices since {since}",
+      "totalLoading": "choices",
+      "rate": "{rate}% accepted",
+      "counts": "{accepted} accepted · {rejected} rejected",
+      "none": "No choices in this period"
+    },
+    "fields": {
+      "recordedAt": "Recorded",
+      "project": "Project",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "mode": "Mode",
+      "network": "Network"
+    },
+    "modes": {
+      "opt-in": "Opt-in",
+      "opt-out": "Opt-out"
+    }
+  },
+  "scans": {
+    "latest": "Latest scan",
+    "never": "Not scanned yet",
+    "scanNow": "Scan now",
+    "status": {
+      "queued": "Queued",
+      "running": "Scanning {pages} pages",
+      "done": "Scanned {pages} pages",
+      "failed": "The scan failed"
+    },
+    "waiting": {
+      "playwright-worker": "Waiting for a scanner worker to pick it up.",
+      "cloudflare": "Waiting for Cloudflare to start it."
+    },
+    "trigger": {
+      "schedule": "weekly",
+      "manual": "on request"
+    },
+    "empty": {
+      "title": "No findings yet",
+      "description": "A scan loads each page twice, once without consent and once after Accept all, and lists every cookie, storage key and third-party host it sees."
+    },
+    "weekly": "Scan every week",
+    "weeklyHint": "Once the project is published.",
+    "startUrls": "Start URLs",
+    "startUrlsDefault": "The home page of each domain, plus the pages its sitemap lists.",
+    "startUrlsDescription": "One URL per line, on the project's domains. Each sitemap they name adds pages, up to 50. Leave empty for the home page of each domain.",
+    "history": "Scans",
+    "clean": "Nothing set before consent",
+    "violationCount": "{count} before consent | {count} before consent",
+    "violations": {
+      "title": "{count} thing set before consent | {count} things set before consent",
+      "description": "Before a visitor chooses, only necessary services may set cookies, use storage or load from other hosts. Add what the site needs as a necessary service and let the rest wait for consent.",
+      "none": "Nothing set before consent"
+    },
+    "uncovered": {
+      "title": "Not in any service ({count})",
+      "description": "Add these to a service so the banner can ask for them.",
+      "suggest": "Suggest with AI"
+    },
+    "covered": {
+      "title": "Covered by a service ({count})"
+    },
+    "errors": {
+      "title": "Pages that could not be scanned ({count})"
+    },
+    "pass": {
+      "no-consent": "without consent",
+      "accept-all": "after Accept all"
+    },
+    "source": {
+      "service": "Service",
+      "ocd": "Open Cookie Database",
+      "ai": "AI suggestion"
+    },
+    "finding": {
+      "cookie": "Cookie on {domain}",
+      "storage": {
+        "local": "Local storage",
+        "session": "Session storage"
+      },
+      "request": "Third-party host",
+      "service": "Service {service}",
+      "unknown": "Not in any service or the Open Cookie Database.",
+      "unknownVendor": "Unknown vendor",
+      "notBlocked": "{service} runs before consent. Mark its tag with data-crumb or list this host in the service.",
+      "beforeConsent": "Before consent",
+      "afterConsent": "After Accept all",
+      "pages": "on {count} of {total} pages",
+      "loadedBy": "loaded by {hosts}",
+      "add": "Add as service"
+    },
+    "explain": {
+      "title": "In plain words",
+      "action": "Explain",
+      "again": "Explain again",
+      "check": "Written by AI. Read it before you pass it on.",
+      "badge": "AI"
+    },
+    "edit": "Edit"
+  },
+  "hosted": {
+    "fields": {
+      "agency": "Agency"
+    },
+    "waitlist": {
+      "title": "Join the waitlist",
+      "description": "Hosted crumb is free and invite-only. Tell us who you are and we send an invite when there is room.",
+      "note": "What will you use crumb for? (optional)",
+      "notePlaceholder": "For example: about 40 client sites, mostly shops.",
+      "submit": "Join the waitlist",
+      "joined": "Thanks. We wrote down {email} and send the invite there.",
+      "link": "Join the waitlist"
+    },
+    "signup": {
+      "title": "Create your team",
+      "description": "Your invite to hosted crumb. The team you create is yours; you can invite your colleagues later.",
+      "agencyHint": "The name of your team, usually the agency's.",
+      "submit": "Create team",
+      "next": "Next you accept the data processing agreement for your team.",
+      "invalid": "This signup link is not valid any more. Ask us for a new one.",
+      "signInFirst": "There is an account for {email} already. Sign in, then open the link again."
+    },
+    "dpa": {
+      "title": "Data processing agreement",
+      "description": "Before {team} can use hosted crumb, an owner accepts the agreement under which we process your clients' consent records.",
+      "textLabel": "Data processing agreement, version {version}",
+      "version": "Version {version}",
+      "agree": "I have read the agreement and accept it on behalf of {team}.",
+      "submit": "Accept and continue",
+      "ownerOnly": "An owner of {team} has to accept the agreement before the team can continue.",
+      "unavailable": "The agreement could not be loaded. Try again in a moment."
+    }
+  }
+}

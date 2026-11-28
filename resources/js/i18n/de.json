@@ -1,0 +1,1469 @@
+{
+  "app": {
+    "loading": "Lädt…",
+    "newVersion": "Eine neue Version ist verfügbar.",
+    "reload": "Neu laden"
+  },
+  "actions": {
+    "cancel": "Abbrechen",
+    "confirm": "Bestätigen",
+    "save": "Speichern",
+    "remove": "Entfernen",
+    "revoke": "Zurückziehen",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "clear": "Leeren",
+    "close": "Schließen",
+    "moreOptions": "Weitere Optionen",
+    "dragToReorder": "Zum Sortieren ziehen",
+    "copy": "Kopieren"
+  },
+  "nav": {
+    "label": "Hauptnavigation",
+    "dashboard": "Übersicht",
+    "users": "Benutzer",
+    "profile": "Profil",
+    "security": "Sicherheit",
+    "assistant": "Assistent",
+    "sections": {
+      "manage": "Verwalten",
+      "account": "Konto"
+    },
+    "data": "Deine Daten",
+    "notifications": "Benachrichtigungen",
+    "webhooks": "Webhooks",
+    "api": "API-Zugang",
+    "clients": "Kunden",
+    "projects": "Projekte",
+    "translations": "Übersetzungen",
+    "consent": "Einwilligungen"
+  },
+  "shell": {
+    "skipToContent": "Zum Inhalt springen",
+    "openNavigation": "Navigation öffnen",
+    "toggleSidebar": "Seitenleiste ein-/ausklappen",
+    "resizeSidebar": "Breite der Seitenleiste ändern",
+    "userMenu": "Kontomenü",
+    "language": "Sprache",
+    "menu": "Menü",
+    "mobileNavigation": "Schnellnavigation",
+    "team": "Team",
+    "teamSwitchError": "Team konnte nicht gewechselt werden: {error}"
+  },
+  "colorMode": {
+    "label": "Erscheinungsbild",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "System"
+  },
+  "commandPalette": {
+    "jump": "Zu allem springen",
+    "placeholder": "Seiten und Befehle durchsuchen…",
+    "empty": "Nichts gefunden.",
+    "navigation": "Navigation",
+    "open": "Befehlspalette öffnen",
+    "actions": {
+      "heading": "Befehle",
+      "light": "Zum hellen Design wechseln",
+      "dark": "Zum dunklen Design wechseln"
+    }
+  },
+  "auth": {
+    "logout": "Abmelden",
+    "marketing": {
+      "headline": "Alles, was dein Team braucht, auf einem Bildschirm.",
+      "pointOne": "Live-Daten: Was sich am Server ändert, ändert sich im Browser.",
+      "pointTwo": "Rollen und Rechte ab dem ersten Commit.",
+      "pointThree": "Tastatur zuerst, hell und dunkel, auf jeder Bildschirmgröße.",
+      "footer": "Mit der Anmeldung stimmst du den Nutzungsbedingungen zu."
+    },
+    "fields": {
+      "name": "Name",
+      "email": "E-Mail",
+      "password": "Passwort",
+      "passwordHint": "Mindestens 8 Zeichen.",
+      "passwordConfirmation": "Passwort bestätigen",
+      "passwordMismatch": "Die beiden Passwörter stimmen nicht überein.",
+      "showPassword": "Passwort anzeigen",
+      "hidePassword": "Passwort verbergen",
+      "totp": "Authenticator-Code"
+    },
+    "login": {
+      "title": "Anmelden",
+      "description": "Willkommen zurück. Melde dich mit E-Mail und Passwort an.",
+      "submit": "Anmelden",
+      "remember": "Angemeldet bleiben",
+      "forgot": "Passwort vergessen?",
+      "noAccount": "Noch kein Konto?",
+      "register": "Jetzt erstellen",
+      "totpTitle": "Zwei-Faktor-Code",
+      "totpDescription": "Gib den sechsstelligen Code aus deiner Authenticator-App ein.",
+      "totpBack": "Anderes Konto verwenden",
+      "verified": "Deine E-Mail-Adresse ist bestätigt. Du kannst dich jetzt anmelden."
+    },
+    "register": {
+      "title": "Konto erstellen",
+      "description": "Dauert eine Minute. Alles lässt sich später ändern.",
+      "submit": "Konto erstellen",
+      "haveAccount": "Du hast schon ein Konto?",
+      "login": "Zurück zur Anmeldung"
+    },
+    "forgot": {
+      "title": "Passwort zurücksetzen",
+      "description": "Gib deine E-Mail-Adresse ein, wir schicken dir einen Link.",
+      "submit": "Link senden",
+      "sent": "Falls die Adresse existiert, ist ein Link unterwegs."
+    },
+    "reset": {
+      "title": "Neues Passwort wählen",
+      "description": "Nimm eines, das du hier noch nicht verwendet hast.",
+      "submit": "Passwort zurücksetzen",
+      "done": "Dein Passwort wurde zurückgesetzt. Melde dich mit dem neuen an.",
+      "missingToken": "Dieser Link ist unvollständig. Vermutlich hat ihn dein E-Mail-Programm abgeschnitten.",
+      "requestNew": "Neuen Link anfordern"
+    },
+    "verify": {
+      "title": "E-Mail bestätigen",
+      "description": "Wir haben dir einen Bestätigungslink geschickt. Öffne ihn, um die Registrierung abzuschließen.",
+      "yourAddress": "deine E-Mail-Adresse",
+      "resend": "Link erneut senden",
+      "retryIn": "Erneut senden in {seconds}s",
+      "sent": "Ein neuer Link wurde gesendet.",
+      "error": "Der Link konnte nicht gesendet werden: {error}"
+    },
+    "confirmPassword": {
+      "title": "Passwort bestätigen",
+      "description": "Für diese Aktion brauchen wir dein Passwort noch einmal."
+    }
+  },
+  "invites": {
+    "accept": {
+      "title": "Du wurdest eingeladen",
+      "description": "{by} hat {email} als {role} eingeladen.",
+      "submit": "Einladung annehmen",
+      "decline": "Ablehnen",
+      "declined": "Die Einladung wurde abgelehnt.",
+      "invalid": "Diese Einladung ist nicht mehr gültig."
+    }
+  },
+  "dashboard": {
+    "title": "Hallo, {name}.",
+    "subtitle": "Diese Seite darfst du ersetzen. Hier ist der Anfang.",
+    "empty": "Hier ist noch nichts. Starte mit `php artisan make:feature` dein erstes Feature.",
+    "connection": "Echtzeit-Verbindung: {state}",
+    "steps": {
+      "feature": {
+        "title": "Feature anlegen",
+        "body": "php artisan make:feature Post erzeugt den Ordner, eine List-Query und eine Seite mit echten Zeilen.",
+        "action": "Befehl kopieren",
+        "copied": "Kopiert"
+      },
+      "docs": {
+        "title": "Verträge lesen",
+        "body": "docs/architecture erklärt die reaktive Datenschicht, docs/app-shell diese Shell."
+      },
+      "palette": {
+        "title": "Überallhin springen",
+        "body": "Die Befehlspalette erreicht jede Seite, die du öffnen darfst, und das Erscheinungsbild."
+      }
+    }
+  },
+  "accessDenied": {
+    "global": {
+      "title": "Zugriff eingeschränkt",
+      "description": "Deine Rolle erlaubt es nicht, diese Seite zu öffnen."
+    },
+    "back": "Zur ersten Seite, die du öffnen kannst"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "description": "Unter dieser Adresse liegt nichts.",
+    "home": "Zur ersten Seite, die du öffnen kannst",
+    "back": "Zurück"
+  },
+  "errorBoundary": {
+    "title": "Diese Seite funktioniert nicht mehr",
+    "description": "Ein Teil der Seite konnte nicht dargestellt werden. Versuch es noch einmal oder lade die App neu, wenn es bleibt.",
+    "retry": "Noch einmal versuchen",
+    "reload": "App neu laden"
+  },
+  "account": {
+    "actions": {
+      "continue": "Weiter",
+      "back": "Zurück",
+      "done": "Fertig",
+      "copy": "Kopieren",
+      "download": "Herunterladen",
+      "loadMore": "Mehr laden"
+    },
+    "profile": {
+      "title": "Profil",
+      "details": "Deine Angaben",
+      "detailsDescription": "Der Name, den andere sehen, und die Sprache, in der die App mit dir spricht.",
+      "language": "Sprache",
+      "saved": "Profil gespeichert.",
+      "avatar": "Avatar",
+      "avatarDescription": "Zieh ein Bild hierher oder wähle eines aus. Es wird vor dem Hochladen quadratisch zugeschnitten und verkleinert.",
+      "avatarChange": "Bild hochladen",
+      "avatarHint": "PNG, JPEG oder WebP. Das mittlere Quadrat bleibt erhalten.",
+      "avatarSaved": "Avatar aktualisiert.",
+      "avatarFailed": "Dieses Bild ließ sich nicht verwenden. Versuch ein anderes.",
+      "emailDescription": "Die Adresse, mit der du dich anmeldest und an die ein neues Passwort geht.",
+      "newEmail": "Neue Adresse",
+      "newEmailHint": "Wir schicken einen Bestätigungslink dorthin. Die Änderung greift, sobald du ihn öffnest.",
+      "changeEmail": "Adresse ändern",
+      "emailPending": "Warten auf die Bestätigung durch {email}.",
+      "emailPendingToast": "Prüfe die neue Adresse auf den Bestätigungslink.",
+      "verified": "Bestätigt",
+      "unverified": "Diese Adresse ist noch nicht bestätigt.",
+      "resendVerification": "Link erneut senden",
+      "verificationSent": "Ein neuer Bestätigungslink ist unterwegs.",
+      "description": "Wie andere dich sehen und wie die App mit dir spricht."
+    },
+    "security": {
+      "title": "Sicherheit",
+      "changePassword": "Passwort ändern",
+      "changePasswordDescription": "Eine Änderung meldet alle anderen Geräte ab.",
+      "currentPassword": "Aktuelles Passwort",
+      "newPassword": "Neues Passwort",
+      "passwordHint": "Mindestens 8 Zeichen.",
+      "passwordMismatch": "Die beiden Passwörter stimmen nicht überein.",
+      "passwordChanged": "Passwort geändert. Andere Geräte wurden abgemeldet.",
+      "twoFactor": "Zwei-Faktor-Authentifizierung",
+      "twoFactorDescription": "Zusätzlich zum Passwort ein Code aus deiner Authenticator-App.",
+      "twoFactorOn": "Die Zwei-Faktor-Authentifizierung ist aktiv.",
+      "twoFactorOff": "Dein Konto ist nur durch ein Passwort geschützt.",
+      "twoFactorEnabled": "Die Zwei-Faktor-Authentifizierung ist aktiv.",
+      "twoFactorDisabled": "Die Zwei-Faktor-Authentifizierung ist aus.",
+      "enable": "Aktivieren",
+      "disable": "Abschalten",
+      "disableConfirm": "Zwei-Faktor-Authentifizierung abschalten? Dann schützt nur noch dein Passwort das Konto.",
+      "regenerateCodes": "Neue Backup-Codes",
+      "regenerateConfirm": "Neue Codes ersetzen die alten. Jeder zuvor gespeicherte Code wird ungültig.",
+      "regeneratedDescription": "Speichere diese Codes. Die vorherigen funktionieren nicht mehr.",
+      "backupCodes": "Bewahre diese Backup-Codes sicher auf. Jeder Code funktioniert einmal.",
+      "codesSaved": "Ich habe meine Backup-Codes gespeichert",
+      "codesCopied": "Backup-Codes kopiert.",
+      "setup": {
+        "introDescription": "Sichere die Anmeldung mit einem zweiten Schritt ab.",
+        "scanDescription": "Scanne den Code und tippe ein, was deine App anzeigt.",
+        "codesDescription": "Die Zwei-Faktor-Authentifizierung ist aktiv. Diese Codes bringen dich wieder hinein.",
+        "what": "Eine Authenticator-App erzeugt alle 30 Sekunden einen neuen sechsstelligen Code. Bei der Anmeldung wird er zusätzlich zum Passwort abgefragt.",
+        "step1": "Installiere eine Authenticator-App, falls du noch keine hast.",
+        "step2": "Scanne den QR-Code damit.",
+        "step3": "Tippe den angezeigten Code ein, um abzuschließen.",
+        "manualEntry": "Oder gib diesen Schlüssel von Hand ein"
+      },
+      "deleteAccount": "Konto schließen",
+      "deleteDescription": "Löscht dein Konto und alles, was daran hängt.",
+      "deleteWarning": "Das lässt sich nicht rückgängig machen. Exportiere vorher deine Daten, wenn du sie behalten willst.",
+      "deleteTypeEmail": "Tippe {email} zur Bestätigung",
+      "deleteConfirmAction": "Mein Konto schließen",
+      "description": "Was dieses Konto schützt, was darin angemeldet ist und was damit passiert ist.",
+      "overview": {
+        "on": "Aktiv",
+        "off": "Aus",
+        "authenticator": "Authenticator-App",
+        "devices": "{count} angemeldetes Gerät | {count} angemeldete Geräte"
+      }
+    },
+    "export": {
+      "title": "Daten exportieren",
+      "description": "Alles, was diese Installation über dich gespeichert hat, als eine JSON-Datei.",
+      "action": "Export herunterladen",
+      "done": "Dein Export wurde heruntergeladen."
+    },
+    "confirmEmail": {
+      "title": "Adresse bestätigen",
+      "done": "Deine Adresse wurde geändert. Melde dich ab jetzt damit an.",
+      "failed": "Dieser Link ist nicht mehr gültig. Fordere die Änderung erneut an.",
+      "missingToken": "Dieser Link ist unvollständig. Öffne den Link aus der Mail.",
+      "continue": "Zum Profil",
+      "backToSignIn": "Zurück zur Anmeldung"
+    },
+    "title": "Konto",
+    "nav": {
+      "label": "Kontoeinstellungen"
+    },
+    "appearance": {
+      "title": "Darstellung",
+      "description": "Dem System folgen oder eine Seite wählen. Wird in diesem Browser gespeichert.",
+      "accent": "Akzentfarbe"
+    },
+    "data": {
+      "title": "Deine Daten",
+      "description": "Nimm eine Kopie dessen mit, was diese Installation über dich gespeichert hat, oder schließe das Konto."
+    },
+    "notificationsPage": {
+      "title": "Benachrichtigungen",
+      "description": "Was dich erreicht und wo. Dein Posteingang bekommt immer alles; diese Schalter entscheiden, was zusätzlich passiert."
+    },
+    "notificationPrefs": {
+      "title": "Was du bekommst",
+      "description": "Eine Zeile je Benachrichtigung, eine Spalte je Kanal.",
+      "ladder": "Kanäle werden der Reihe nach versucht, im Abstand von {minutes} Minuten, und stoppen, sobald du die Benachrichtigung gesehen hast.",
+      "required": "Lässt sich hier nicht abschalten.",
+      "notOffered": "Für diese Benachrichtigung nicht verfügbar",
+      "unreachable": {
+        "mail": "Keine E-Mail-Adresse hinterlegt.",
+        "sms": "Unten eine Telefonnummer bestätigen."
+      },
+      "error": "Der Schalter wurde nicht gespeichert. Versuch es noch einmal."
+    },
+    "phone": {
+      "title": "Telefonnummer",
+      "description": "Wohin SMS-Benachrichtigungen gehen. Eine Nummer wird erst genutzt, wenn sie ihren Code beantwortet hat.",
+      "number": "Telefonnummer",
+      "numberHint": "International, mit Pluszeichen und Ländervorwahl.",
+      "send": "Code senden",
+      "resend": "Neuen Code senden",
+      "resendIn": "Neuer Code in {seconds}s",
+      "code": "Bestätigungscode",
+      "codeSent": "Code gesendet.",
+      "codeSentTo": "Wir haben einen Code an {phone} geschickt. Gib ihn unten ein.",
+      "verify": "Bestätigen",
+      "verified": "Deine Telefonnummer ist bestätigt.",
+      "verifiedBadge": "Bestätigt",
+      "remove": "Nummer entfernen",
+      "removed": "Nummer entfernt.",
+      "removeConfirm": {
+        "title": "Telefonnummer entfernen?",
+        "message": "SMS-Benachrichtigungen hören sofort auf. Deine Kanalauswahl bleibt erhalten, falls du wieder eine Nummer hinterlegst."
+      }
+    },
+    "api": {
+      "title": "API-Zugang",
+      "description": "Tokens, mit denen ein Skript oder ein Modell als du handelt, und wo sie sich verbinden."
+    }
+  },
+  "users": {
+    "title": "Personen",
+    "person": "Person",
+    "role": "Rolle",
+    "status": "Status",
+    "joined": "Dabei seit",
+    "allRoles": "Alle Rollen",
+    "changeRole": "Rolle ändern",
+    "roleChanged": "Rolle aktualisiert.",
+    "removed": "Aus dem Team entfernt.",
+    "removeConfirm": "{name} aus diesem Team entfernen? Das Konto und andere Teams bleiben bestehen.",
+    "removeTitle": "Aus dem Team entfernen",
+    "twoFactorOn": "Zwei-Faktor-Authentifizierung ist aktiv",
+    "invitedPerson": "Eingeladen, noch nicht registriert",
+    "expires": "Läuft ab {when}",
+    "searchPlaceholder": "Nach Name oder E-Mail suchen…",
+    "error": "Etwas ist schiefgelaufen: {error}",
+    "segments": {
+      "all": "Alle",
+      "active": "Mitglieder",
+      "pending": "Eingeladen"
+    },
+    "states": {
+      "active": "Aktiv",
+      "pending": "Ausstehend",
+      "expired": "Abgelaufen"
+    },
+    "empty": {
+      "all": "Noch niemand hier. Lade jemanden ein, um loszulegen.",
+      "pending": "Es warten keine Einladungen auf eine Antwort.",
+      "filtered": "Niemand passt zu diesen Filtern."
+    },
+    "invites": {
+      "title": "Jemanden einladen",
+      "description": "Die Person bekommt eine Mail mit einem Link, der sie mit der gewählten Rolle registriert.",
+      "send": "Einladen",
+      "sent": "Einladung an {email} verschickt.",
+      "resend": "Erneut senden",
+      "resent": "Einladung erneut an {email} verschickt.",
+      "revoked": "Einladung zurückgezogen.",
+      "revokeTitle": "Einladung zurückziehen",
+      "revokeConfirm": "Die Einladung für {email} zurückziehen? Der Link wird ungültig.",
+      "error": "Die Einladung ließ sich nicht ändern: {error}",
+      "status": {
+        "pending": "ausstehend",
+        "accepted": "angenommen",
+        "declined": "abgelehnt",
+        "expired": "abgelaufen"
+      }
+    },
+    "rowActions": "Aktionen"
+  },
+  "mutations": {
+    "notifications": {
+      "markSeen": {
+        "error": "Konnte nicht als gesehen markiert werden."
+      },
+      "archive": {
+        "error": "Konnte nicht archiviert werden."
+      },
+      "restore": {
+        "error": "Konnte nicht zurückgelegt werden."
+      }
+    },
+    "webhooks": {
+      "create": {
+        "error": "Der Endpunkt konnte nicht angelegt werden: {error}"
+      },
+      "update": {
+        "success": "Endpunkt gespeichert.",
+        "error": "Der Endpunkt konnte nicht gespeichert werden: {error}"
+      },
+      "delete": {
+        "success": "Endpunkt entfernt.",
+        "error": "Der Endpunkt konnte nicht entfernt werden: {error}"
+      },
+      "rotateSecret": {
+        "error": "Das Geheimnis konnte nicht ersetzt werden: {error}"
+      },
+      "test": {
+        "success": "Testereignis eingereiht.",
+        "error": "Das Testereignis konnte nicht gesendet werden: {error}"
+      }
+    },
+    "clients": {
+      "create": {
+        "error": "Das hat nicht geklappt: {error}"
+      },
+      "update": {
+        "error": "Das hat nicht geklappt: {error}"
+      },
+      "delete": {
+        "error": "Das hat nicht geklappt: {error}"
+      },
+      "invite": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Einladung gesendet"
+      }
+    },
+    "projects": {
+      "create": {
+        "error": "Das hat nicht geklappt: {error}"
+      },
+      "update": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Einstellungen gespeichert"
+      },
+      "delete": {
+        "error": "Das hat nicht geklappt: {error}"
+      },
+      "updatePolicy": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Richtlinie gespeichert"
+      },
+      "updateTheme": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Gestaltung gespeichert"
+      },
+      "updateTexts": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Texte gespeichert"
+      },
+      "publish": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Erledigt"
+      },
+      "approve": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Veröffentlicht"
+      },
+      "reject": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Abgelehnt"
+      }
+    },
+    "categories": {
+      "create": {
+        "error": "Das hat nicht geklappt: {error}"
+      },
+      "update": {
+        "error": "Das hat nicht geklappt: {error}"
+      },
+      "delete": {
+        "error": "Das hat nicht geklappt: {error}"
+      }
+    },
+    "services": {
+      "create": {
+        "error": "Das hat nicht geklappt: {error}"
+      },
+      "update": {
+        "error": "Das hat nicht geklappt: {error}"
+      },
+      "delete": {
+        "error": "Das hat nicht geklappt: {error}"
+      }
+    },
+    "consentSettings": {
+      "update": {
+        "error": "Etwas ist schiefgelaufen.",
+        "success": "Aufbewahrung gespeichert"
+      }
+    },
+    "tcfSettings": {
+      "update": {
+        "error": "Etwas ist schiefgelaufen."
+      }
+    },
+    "scans": {
+      "request": {
+        "error": "Etwas ist schiefgelaufen."
+      },
+      "updateSettings": {
+        "error": "Etwas ist schiefgelaufen."
+      },
+      "suggest": {
+        "error": "Etwas ist schiefgelaufen."
+      }
+    }
+  },
+  "ai": {
+    "title": "Assistent",
+    "label": "Frage",
+    "placeholder": "Frag etwas",
+    "ask": "Fragen",
+    "stop": "Stoppen",
+    "empty": "Die Antwort erscheint hier, während sie geschrieben wird."
+  },
+  "common": {
+    "select": "Auswählen…",
+    "search": "Suchen…",
+    "loading": "Lädt…",
+    "no_results": "Keine Ergebnisse"
+  },
+  "validation": {
+    "minItems": "Mindestens {min} erforderlich, bisher {current}.",
+    "maxItems": "Höchstens {max} erlaubt."
+  },
+  "shortcuts": {
+    "title": "Tastenkürzel",
+    "description": "Alle aktuell belegten Kürzel, gruppiert nach Gültigkeitsbereich.",
+    "empty": "Zurzeit ist kein Kürzel belegt.",
+    "help": "Tastenkürzel anzeigen",
+    "search": "Diese Seite durchsuchen",
+    "toggleSidebar": "Seitenleiste ein-/ausklappen",
+    "scopes": {
+      "global": "Global"
+    },
+    "dialog": {
+      "submit": "Absenden"
+    }
+  },
+  "notifications": {
+    "inputField": {
+      "copied": "In die Zwischenablage kopiert"
+    },
+    "title": "Benachrichtigungen",
+    "bell": {
+      "label": "Benachrichtigungen, {count} ungelesen",
+      "viewAll": "Alle Benachrichtigungen ansehen"
+    },
+    "tabs": {
+      "inbox": "Posteingang",
+      "unseen": "Ungesehen",
+      "archived": "Archiviert"
+    },
+    "status": {
+      "unseen": "Ungesehen",
+      "seen": "Gesehen",
+      "archived": "Archiviert"
+    },
+    "channels": {
+      "mail": "E-Mail",
+      "sms": "SMS"
+    },
+    "groups": {
+      "security": "Sicherheit",
+      "people": "Team",
+      "general": "Allgemein",
+      "scans": "Scans"
+    },
+    "actions": {
+      "markAllSeen": "Alle als gesehen markieren",
+      "archive": "Archivieren",
+      "archiveAll": "Gesehene archivieren",
+      "restore": "Zurücklegen"
+    },
+    "confirm": {
+      "archiveAll": {
+        "title": "Alles Gesehene archivieren?",
+        "message": "Ungesehenes bleibt im Posteingang. Gelöscht wird nichts; Archiviertes wird eine Weile aufbewahrt und dann aufgeräumt."
+      }
+    },
+    "empty": {
+      "inbox": {
+        "title": "Nichts offen",
+        "description": "Neue Benachrichtigungen landen hier und auf den Kanälen, die du gewählt hast."
+      },
+      "unseen": {
+        "title": "Alles gesehen",
+        "description": "Du hast dir alles im Posteingang angesehen."
+      },
+      "archived": {
+        "title": "Nichts archiviert",
+        "description": "Weggelegte Benachrichtigungen erscheinen hier."
+      }
+    },
+    "error": {
+      "title": "Benachrichtigungen konnten nicht geladen werden",
+      "description": "Die Verbindung ist abgerissen. Es wird automatisch erneut versucht."
+    },
+    "types": {
+      "security_alert": {
+        "label": "Sicherheitshinweise",
+        "hint": "Passwort- und Zwei-Faktor-Änderungen.",
+        "title": "Sicherheitshinweis",
+        "body": "{event} Von {device}."
+      },
+      "people_invite_accepted": {
+        "label": "Einladung angenommen",
+        "hint": "Jemand, den du eingeladen hast, ist dabei.",
+        "title": "Einladung angenommen",
+        "body": "{name} ({email}) hat deine Einladung angenommen."
+      },
+      "scans_violations": {
+        "label": "Scan-Verstöße",
+        "hint": "Ein Scan hat etwas vor der Einwilligung gefunden.",
+        "title": "Vor der Einwilligung gesetzt auf {project}",
+        "body": "{count} Cookie, Speicherschlüssel oder Aufruf wird ohne Notwendigkeit vor der Einwilligung gesetzt. | {count} Cookies, Speicherschlüssel oder Aufrufe werden ohne Notwendigkeit vor der Einwilligung gesetzt."
+      }
+    }
+  },
+  "components": {
+    "fileDropZone": {
+      "selectFileAction": "Datei auswählen",
+      "dropFileAction": "Datei hier ablegen",
+      "orDragDrop": "oder per Drag & Drop",
+      "unsupportedFileError": "Dieser Dateityp wird nicht unterstützt."
+    },
+    "questionnaire": {
+      "progress": "Frage {current} von {total}",
+      "progressLabel": "Fortschritt des Fragebogens",
+      "skip": "Überspringen",
+      "submit": "Absenden",
+      "requiredError": "Wähle eine Antwort, um fortzufahren.",
+      "optionalError": "Wähle eine Antwort oder überspringe die Frage."
+    },
+    "messageScroller": {
+      "region": "Nachrichten",
+      "start": "Zur ersten Nachricht springen",
+      "end": "Zur neuesten Nachricht springen"
+    }
+  },
+  "labels": {
+    "moreInfo": "Mehr Infos",
+    "noResults": "Keine Ergebnisse",
+    "nothingToShow": "Nichts anzuzeigen",
+    "segment": "Anzeigen",
+    "showingEntries": "Zeige {from}–{to} von {total}",
+    "datasets": {
+      "perPage": "Pro Seite"
+    },
+    "icons": {
+      "iconPickerPlaceholder": "Icons suchen…"
+    },
+    "emojis": {
+      "pick": "Emoji auswählen",
+      "groups": {
+        "smileys_people": "Smileys & Menschen",
+        "animals_nature": "Tiere & Natur",
+        "food_drink": "Essen & Trinken",
+        "activities": "Aktivitäten",
+        "travel_places": "Reisen & Orte",
+        "objects": "Objekte",
+        "symbols": "Symbole",
+        "flags": "Flaggen"
+      },
+      "skinTones": {
+        "neutral": "Standard",
+        "1f3fb": "Hell",
+        "1f3fc": "Mittelhell",
+        "1f3fd": "Mittel",
+        "1f3fe": "Mitteldunkel",
+        "1f3ff": "Dunkel"
+      }
+    },
+    "dateRange": {
+      "label": "Zeitraum",
+      "placeholder": "Zeitraum wählen",
+      "clear": "Zeitraum leeren",
+      "apply": "Übernehmen",
+      "cancel": "Abbrechen",
+      "from": "Von",
+      "to": "Bis",
+      "fromDate": "Startdatum",
+      "fromTime": "Startzeit",
+      "toDate": "Enddatum",
+      "toTime": "Endzeit",
+      "presets": {
+        "last15m": "Letzte 15 Minuten",
+        "last1h": "Letzte Stunde",
+        "last3h": "Letzte 3 Stunden",
+        "last24h": "Letzte 24 Stunden",
+        "last3d": "Letzte 3 Tage",
+        "last7d": "Letzte 7 Tage",
+        "last30d": "Letzte 30 Tage"
+      }
+    }
+  },
+  "security": {
+    "activityTitle": "Letzte Aktivität",
+    "activityDescription": "Anmeldungen und Änderungen am Schutz dieses Kontos.",
+    "activityEmpty": "Auf diesem Konto ist noch nichts passiert.",
+    "events": {
+      "signedIn": "Angemeldet",
+      "signedOut": "Abgemeldet",
+      "passwordChanged": "Passwort geändert",
+      "emailChangeRequested": "Adressänderung angefordert",
+      "emailChanged": "Adresse geändert",
+      "twoFactorEnabled": "Zwei-Faktor-Authentifizierung aktiviert",
+      "twoFactorDisabled": "Zwei-Faktor-Authentifizierung abgeschaltet",
+      "backupCodesRegenerated": "Backup-Codes ersetzt",
+      "sessionRevoked": "Gerät abgemeldet",
+      "dataExported": "Daten exportiert",
+      "tokenCreated": "Zugangstoken erstellt",
+      "tokenRevoked": "Zugangstoken widerrufen"
+    }
+  },
+  "sessions": {
+    "title": "Angemeldete Geräte",
+    "description": "Wo dieses Konto geöffnet ist. Ein abgemeldetes Gerät fliegt bei seiner nächsten Aktion raus.",
+    "current": "Dieses Gerät",
+    "revoke": "Abmelden",
+    "revokeTitle": "Gerät abmelden",
+    "revokeConfirm": "{device} abmelden?",
+    "revoked": "Das Gerät wurde abgemeldet.",
+    "revokeOthers": "Alle anderen Geräte abmelden",
+    "revokeOthersConfirm": "Alle Geräte außer diesem abmelden?",
+    "revokedCount": "{count} Gerät(e) abgemeldet."
+  },
+  "pwa": {
+    "install": "App installieren",
+    "installTitle": "{name} installieren",
+    "installDescription": "Öffnet sich vom Startbildschirm aus im Vollbild, mit eigenem Symbol und ohne Browserleisten.",
+    "installAction": "Installieren",
+    "ios": {
+      "share": "Tippe in Safari auf „Teilen“.",
+      "add": "Wähle „Zum Home-Bildschirm“.",
+      "confirm": "Tippe auf „Hinzufügen“."
+    }
+  },
+  "filters": {
+    "placeholder": "Suchen oder ein Feld zum Filtern wählen",
+    "pickOperator": "Wie soll {field} verglichen werden?",
+    "pickValue": "Welches {field}?",
+    "enterValue": "Wert für {field}",
+    "typeValue": "Wert eingeben und Enter drücken",
+    "noMatch": "Keine Treffer",
+    "clearAll": "Suche und Filter zurücksetzen",
+    "remove": "Filter {field} entfernen",
+    "edit": "Filter {field} bearbeiten",
+    "applied": "Filter {field} gesetzt",
+    "removed": "Filter {field} entfernt",
+    "fieldPicked": "{field} gewählt",
+    "editing": "Filter {field} wird bearbeitet",
+    "cleared": "Suche und Filter zurückgesetzt",
+    "wentBack": "Einen Schritt zurück",
+    "stages": {
+      "field": "Felder",
+      "operator": "Vergleiche",
+      "value": "Werte"
+    },
+    "operators": {
+      "eq": "ist",
+      "neq": "ist nicht",
+      "like": "enthält",
+      "!like": "enthält nicht",
+      "^like": "beginnt mit",
+      "like$": "endet auf",
+      "lt": "ist vor",
+      "lte": "ist am oder vor",
+      "gt": "ist nach",
+      "gte": "ist am oder nach",
+      "in": "ist eines von",
+      "!in": "ist keines von",
+      "null": "ist nicht gesetzt",
+      "!null": "ist gesetzt",
+      "empty": "ist leer",
+      "!empty": "ist nicht leer"
+    },
+    "chipCount": "{count} Filter aktiv. Zum Bearbeiten öffnen."
+  },
+  "sort": {
+    "column": "Sortieren nach",
+    "toAscending": "Aufsteigend sortieren",
+    "toDescending": "Absteigend sortieren"
+  },
+  "views": {
+    "title": "Gespeicherte Ansichten",
+    "trigger": "Gespeicherte Ansichten",
+    "empty": "Noch nichts gespeichert. Liste eingrenzen und hier sichern.",
+    "save": "Diese Ansicht speichern",
+    "saved": "„{name}“ gespeichert.",
+    "namePlaceholder": "Name der Ansicht",
+    "delete": "„{name}“ löschen",
+    "deleteTitle": "Diese Ansicht löschen?",
+    "deleteConfirm": "„{name}“ ist danach weg. Die Liste selbst bleibt unverändert.",
+    "deleted": "„{name}“ gelöscht.",
+    "makeDefault": "„{name}“ standardmäßig öffnen",
+    "error": "Diese Ansicht konnte nicht gespeichert werden.",
+    "triggerActive": "Gespeicherte Ansicht: {name}"
+  },
+  "accent": {
+    "blue": "Blau",
+    "violet": "Violett",
+    "emerald": "Smaragd",
+    "amber": "Bernstein",
+    "rose": "Rosé",
+    "cyan": "Cyan"
+  },
+  "exports": {
+    "title": "Diese Liste herunterladen",
+    "trigger": "Export",
+    "busy": "Download wird vorbereitet…",
+    "truncated": "Die Liste ist länger, als ein Export fasst. Die Datei endet vorzeitig.",
+    "error": "Dieser Export konnte nicht erstellt werden: {error}",
+    "formats": {
+      "csv": "CSV",
+      "pdf": "PDF"
+    }
+  },
+  "presence": {
+    "status": {
+      "online": "{name} ist online",
+      "offline": "{name} ist offline",
+      "unavailable": "{name} ist nicht verfügbar"
+    },
+    "field": {
+      "editing": "{name} ist in diesem Feld",
+      "changing": "{name} hat hier ungespeicherte Änderungen",
+      "typing": "{name} tippt hier gerade"
+    }
+  },
+  "records": {
+    "history": {
+      "title": "Verlauf",
+      "empty": "Hier hat sich noch nichts geändert.",
+      "system": "Das System",
+      "redacted": "geändert, Wert verborgen",
+      "events": {
+        "created": "hat das angelegt",
+        "updated": "hat geändert",
+        "deleted": "hat das gelöscht",
+        "restored": "hat das wiederhergestellt"
+      }
+    },
+    "attachments": {
+      "title": "Dateien",
+      "hint": "Bilder, PDFs, Office-Dokumente, Text- und Zip-Dateien.",
+      "empty": "Noch keine Dateien.",
+      "uploading": "{name} wird hochgeladen",
+      "open": "{name} öffnen",
+      "remove": "{name} entfernen",
+      "removeTitle": "Datei entfernen",
+      "removeConfirm": "{name} entfernen? Niemand kann sie danach noch öffnen.",
+      "removed": "Datei entfernt.",
+      "error": "Die Datei konnte nicht entfernt werden: {error}"
+    }
+  },
+  "tokens": {
+    "title": "Zugangstokens",
+    "description": "Ein Token öffnet den MCP-Endpunkt als du, beschränkt auf die Rechte, die du ihm gibst. Anderswo funktioniert es nicht.",
+    "empty": "Noch keine Tokens.",
+    "create": "Neues Token",
+    "createTitle": "Neues Zugangstoken",
+    "createDescription": "Gib ihm einen Namen, den du wiedererkennst, und nur die Rechte, die es braucht.",
+    "createdTitle": "Kopiere dein Token jetzt",
+    "createdDescription": "Es wird nur dieses eine Mal angezeigt. Leg es dort ab, wo dein Client es liest.",
+    "name": "Name",
+    "nameHint": "Was es benutzt, z. B. „Claude auf meinem Laptop“.",
+    "abilities": "Was es darf",
+    "expires": "Läuft ab",
+    "lifetimes": {
+      "30": "In 30 Tagen",
+      "90": "In 90 Tagen",
+      "365": "In einem Jahr",
+      "never": "Nie"
+    },
+    "lastUsed": "Zuletzt benutzt {when}",
+    "neverUsed": "Nie benutzt",
+    "expiresOn": "läuft ab am {date}",
+    "noExpiry": "läuft nicht ab",
+    "revokeTitle": "Token widerrufen",
+    "revokeConfirm": "{name} widerrufen? Alles, was es benutzt, hört sofort auf zu funktionieren.",
+    "revokeNamed": "{name} widerrufen",
+    "revoked": "Token widerrufen.",
+    "error": "Das Token konnte nicht widerrufen werden: {error}"
+  },
+  "mcp": {
+    "title": "Ein Modell verbinden",
+    "description": "Die App spricht MCP über HTTP. Ein Modell bekommt dieselben Abfragen und Änderungen wie die Oberfläche, als du, im Rahmen der Rechte des Tokens.",
+    "endpoint": "Endpunkt",
+    "config": "Client-Konfiguration",
+    "configHint": "Ersetze <token> durch ein Token von oben."
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "description": "Sende Änderungen an Datensätzen an ein anderes System. Jede Zustellung ist nach Standard Webhooks signiert und wird etwa drei Stunden lang wiederholt.",
+    "create": "Neuer Endpunkt",
+    "createTitle": "Neuer Endpunkt",
+    "editTitle": "Endpunkt bearbeiten",
+    "formDescription": "Wohin gesendet wird und welche Änderungen.",
+    "url": "URL",
+    "urlHint": "Eine öffentliche http- oder https-Adresse.",
+    "descriptionLabel": "Beschreibung",
+    "events": "Ereignisse",
+    "everything": "Alles",
+    "active": "Aktiv",
+    "activeHint": "Ein pausierter Endpunkt bekommt nichts.",
+    "rotateSecret": "Neues Geheimnis",
+    "secretTitle": "Kopiere das Signaturgeheimnis",
+    "secretDescription": "Der Empfänger prüft damit jede Zustellung. Es wird jetzt und nach einem Austausch angezeigt, sonst nie.",
+    "empty": "Noch keine Endpunkte.",
+    "paused": "Pausiert",
+    "deliveries": "Zustellungen",
+    "sendTest": "Testereignis senden",
+    "deleteTitle": "Endpunkt entfernen",
+    "deleteConfirm": "{url} und sein Zustellprotokoll entfernen?",
+    "noDeliveries": "Noch nichts gesendet.",
+    "statuses": {
+      "pending": "Ausstehend",
+      "succeeded": "Zugestellt",
+      "failed": "Fehlgeschlagen"
+    },
+    "attempts": "{count} Versuch | {count} Versuche",
+    "payload": "Inhalt",
+    "response": "Antwort"
+  },
+  "unsaved": {
+    "title": "Änderungen verwerfen?",
+    "message": "Was du hier geändert hast, ist noch nicht gespeichert.",
+    "discard": "Verwerfen",
+    "keepEditing": "Weiter bearbeiten"
+  },
+  "clients": {
+    "title": "Kunden",
+    "description": "Für wen du Banner baust, und was deren Leute damit tun dürfen.",
+    "empty": "Noch keine Kunden.",
+    "create": "Kunde hinzufügen",
+    "createTitle": "Kunde hinzufügen",
+    "editTitle": "Kunde bearbeiten",
+    "deleteTitle": "Kunde entfernen",
+    "deleteConfirm": "{client} entfernen? Deren Leute verlieren den Zugang zu diesem Team.",
+    "invite": "Person einladen",
+    "inviteTitle": "Jemanden von {client} einladen",
+    "sendInvite": "Einladung senden",
+    "fields": {
+      "name": "Name",
+      "rights": "Ihre Rechte",
+      "people": "Personen",
+      "projects": "Projekte",
+      "email": "E-Mail"
+    },
+    "rights": {
+      "read-only": "Nur lesen",
+      "approve": "Vor Veröffentlichung freigeben",
+      "edit": "Eigene Projekte bearbeiten"
+    },
+    "rightsHint": {
+      "read-only": "Sie sehen ihre Projekte und was veröffentlicht ist.",
+      "approve": "Nichts von ihnen geht live, bevor jemand von ihnen es freigibt.",
+      "edit": "Sie ändern und veröffentlichen ihre Projekte selbst."
+    }
+  },
+  "projects": {
+    "title": "Projekte",
+    "description": "Jedes Banner, die Sites, auf denen es läuft, und was live ist.",
+    "empty": "Noch keine Projekte.",
+    "create": "Neues Projekt",
+    "createTitle": "Neues Projekt",
+    "createDescription": "Ein Banner für einen Kunden, auf einer oder mehreren Domains. Es startet überall mit Opt-in und den mitgelieferten Texten.",
+    "noClients": "Lege zuerst einen Kunden an.",
+    "fields": {
+      "name": "Name",
+      "client": "Kunde",
+      "domains": "Domains",
+      "state": "Live",
+      "defaultLocale": "Standardsprache",
+      "privacyPolicyUrl": "Datenschutzerklärung",
+      "imprintUrl": "Impressum"
+    },
+    "state": {
+      "live": "Version {version}",
+      "draft": "Nicht veröffentlicht",
+      "awaiting": "Wartet auf Freigabe"
+    },
+    "tabs": {
+      "overview": "Übersicht",
+      "services": "Dienste",
+      "texts": "Texte",
+      "theme": "Gestaltung",
+      "policy": "Richtlinie",
+      "settings": "Einstellungen",
+      "consent": "Einwilligungen",
+      "tcf": "TCF",
+      "scans": "Scans"
+    },
+    "locales": {
+      "bg": "Bulgarisch",
+      "cs": "Tschechisch",
+      "da": "Dänisch",
+      "de": "Deutsch",
+      "el": "Griechisch",
+      "en": "Englisch",
+      "es": "Spanisch",
+      "et": "Estnisch",
+      "fi": "Finnisch",
+      "fr": "Französisch",
+      "ga": "Irisch",
+      "hr": "Kroatisch",
+      "hu": "Ungarisch",
+      "it": "Italienisch",
+      "lt": "Litauisch",
+      "lv": "Lettisch",
+      "mt": "Maltesisch",
+      "nl": "Niederländisch",
+      "pl": "Polnisch",
+      "pt": "Portugiesisch",
+      "ro": "Rumänisch",
+      "sk": "Slowakisch",
+      "sl": "Slowenisch",
+      "sv": "Schwedisch"
+    },
+    "problems": {
+      "privacyPolicy": "Trage in den Einstellungen den Link zur Datenschutzerklärung ein: Das Banner verlinkt sie.",
+      "imprint": "Ein Text verlinkt das Impressum: Trage seinen Link in den Einstellungen ein."
+    },
+    "publish": {
+      "live": "Live auf den Sites",
+      "action": "Version {version} veröffentlichen",
+      "request": "Freigabe beim Kunden anfragen",
+      "asksAgain": "Wer schon gewählt hat, wird erneut gefragt: Ein Dienst oder eine Kategorie ist neu oder verschoben.",
+      "keepsChoices": "Besucher behalten ihre Wahl.",
+      "pending": "{name} hat am {when} eine Veröffentlichung angefragt. Sie geht live, sobald der Kunde freigibt.",
+      "someone": "Jemand",
+      "approve": "Freigeben und veröffentlichen",
+      "reject": "Ablehnen"
+    },
+    "embed": {
+      "title": "Einbinden",
+      "hint": "Als Erstes im <head> jeder Seite, vor jedem Tag, das es steuert.",
+      "markup": "Kennzeichnen, was auf Einwilligung wartet",
+      "copied": "Kopiert",
+      "checkTitle": "Installation prüfen",
+      "check": "Jetzt prüfen",
+      "checkFailed": "Die Prüfung lief nicht: {error}",
+      "noDomains": "Trage die Domains in den Einstellungen ein, um sie zu prüfen.",
+      "checked": "Geprüft {when}",
+      "status": {
+        "found": "lädt das Banner",
+        "missing": "Tag auf der Startseite nicht gefunden",
+        "unreachable": "nicht erreichbar"
+      }
+    },
+    "history": {
+      "title": "Verlauf",
+      "empty": "Noch nichts veröffentlicht.",
+      "askedAgain": "erneut gefragt",
+      "decidedBy": "entschieden von {name}",
+      "status": {
+        "pending": "Wartet",
+        "published": "Veröffentlicht",
+        "rejected": "Abgelehnt",
+        "superseded": "Ersetzt"
+      }
+    },
+    "categories": {
+      "necessary": "Notwendig",
+      "functional": "Funktional",
+      "analytics": "Statistik",
+      "marketing": "Marketing",
+      "add": "Kategorie hinzufügen",
+      "createTitle": "Kategorie hinzufügen",
+      "editTitle": "Kategorie bearbeiten",
+      "preselected": "In Opt-out-Regionen vorausgewählt",
+      "preselectedHint": "Läuft vor einer Wahl, wo die Richtlinie Opt-out ist. Opt-in-Regionen wählen nie vor.",
+      "fields": {
+        "key": "Schlüssel",
+        "name": "Name",
+        "description": "Beschreibung",
+        "preselected": "Vorausgewählt"
+      }
+    },
+    "services": {
+      "add": "Dienst hinzufügen",
+      "createTitle": "Dienst hinzufügen",
+      "editTitle": "Dienst bearbeiten",
+      "createDescription": "Wähle einen aus dem Katalog oder beschreibe deinen eigenen.",
+      "catalog": "Aus dem Katalog",
+      "custom": "Ein eigener Dienst",
+      "deleteTitle": "Dienst entfernen",
+      "deleteConfirm": "{service} entfernen? Seine Tags laufen ab der nächsten Veröffentlichung nicht mehr.",
+      "none": "Noch nichts hier.",
+      "keyHint": "Steht in data-crumb auf der Site. Er lässt sich später nicht ändern.",
+      "hostsHint": "Einer pro Zeile. Skripte und Frames von diesen Hosts warten auf Einwilligung; *.example.com deckt Subdomains ab.",
+      "shippedDescription": "Die veröffentlichten Texte nutzen in jeder Sprache die Katalogbeschreibung, außer der Tab Texte überschreibt sie.",
+      "cookieName": "Cookie-Name",
+      "retention": "Speicherdauer",
+      "session": "Sitzung",
+      "days": "Tage",
+      "addCookie": "Cookie hinzufügen",
+      "storageKey": "Schlüssel",
+      "addStorage": "Speicherschlüssel hinzufügen",
+      "fields": {
+        "name": "Name",
+        "vendor": "Anbieter",
+        "key": "Schlüssel",
+        "category": "Kategorie",
+        "description": "Beschreibung",
+        "privacyPolicyUrl": "Datenschutzerklärung",
+        "hosts": "Hosts",
+        "cookies": "Cookies",
+        "storage": "Local und Session Storage",
+        "consentMode": "Signale für Google Consent Mode"
+      },
+      "hostCount": "{count} Host | {count} Hosts",
+      "cookieCount": "{count} Cookie | {count} Cookies"
+    },
+    "texts": {
+      "banner": "Banner",
+      "bannerHint": "Ein leeres Feld nutzt den mitgelieferten Text, der darin steht. Die Beschreibung verlinkt {'{privacyPolicy}'} und {'{imprint}'}.",
+      "categories": "Kategorien",
+      "services": "Dienste",
+      "name": "{of}: Name",
+      "description": "{of}: Beschreibung",
+      "unreviewed": "Mitgelieferter Text ist ein ungeprüfter Entwurf",
+      "save": "Texte speichern",
+      "keys": {
+        "title": "Titel",
+        "description": "Beschreibung",
+        "acceptAll": "Alle akzeptieren",
+        "rejectAll": "Alle ablehnen",
+        "settings": "Link Einstellungen",
+        "save": "Auswahl speichern",
+        "close": "Schließen",
+        "placeholder": "Blockierter Inhalt",
+        "placeholderLoad": "Knopf Inhalt laden",
+        "privacyPolicy": "Link Datenschutzerklärung",
+        "imprint": "Link Impressum"
+      }
+    },
+    "theme": {
+      "layout": "Layout",
+      "position": "Position",
+      "colors": "Farben",
+      "colorsHint": "Leere Farben folgen dem hellen oder dunklen Modus des Besuchers. Sobald eine Farbe gesetzt ist, steht die Palette fest.",
+      "shape": "Schrift und Form",
+      "default": "Standard",
+      "css": "Eigenes CSS",
+      "cssHint": "Gilt nur im Banner. Es darf nichts laden und nichts animieren.",
+      "reset": "Zurücksetzen",
+      "save": "Gestaltung speichern",
+      "firstLayer": "Banner",
+      "settingsLayer": "Einstellungen",
+      "desktop": "Desktop",
+      "phone": "Telefon",
+      "previewTitle": "Vorschau des Banners",
+      "layouts": {
+        "bar": "Leiste",
+        "box": "Box",
+        "modal": "Modal",
+        "inline": "Inline"
+      },
+      "positions": {
+        "bottom": "Unten",
+        "top": "Oben",
+        "bottom-right": "Unten rechts",
+        "bottom-left": "Unten links",
+        "top-right": "Oben rechts",
+        "top-left": "Oben links",
+        "center": "Mitte"
+      },
+      "tokens": {
+        "background": "Hintergrund",
+        "text": "Text",
+        "primary": "Knöpfe",
+        "secondary": "Links",
+        "border": "Rahmen",
+        "font": "Schriften",
+        "radius": "Radius",
+        "spacing": "Abstand",
+        "shadow": "Schatten"
+      },
+      "guardrails": {
+        "missing": "Die Vorschau zeigt keinen Knopf Alle ablehnen oder Alle akzeptieren.",
+        "hidden": "Eigenes CSS versteckt Alle ablehnen oder Alle akzeptieren.",
+        "size": "Alle ablehnen und Alle akzeptieren müssen gleich groß sein.",
+        "weight": "Alle ablehnen und Alle akzeptieren brauchen dieselbe Schriftstärke und -größe.",
+        "colours": "Alle ablehnen und Alle akzeptieren brauchen dieselben Farben.",
+        "runtime": "Diese Gestaltung hat kein eigenes CSS: Bei dieser Breite setzt das Banner selbst die Größen unterschiedlich."
+      }
+    },
+    "policy": {
+      "default": "Standardmodus",
+      "defaultHint": "Wo keine Region abweicht. Ohne Regionssignal fragt das Banner immer zuerst.",
+      "modes": {
+        "opt-in": "Opt-in",
+        "opt-out": "Opt-out"
+      },
+      "modesHint": {
+        "opt-in": "Nichts Optionales läuft, bevor der Besucher zustimmt. Pflicht im EWR, im Vereinigten Königreich und in der Schweiz.",
+        "opt-out": "Vorausgewählte Kategorien laufen, bis der Besucher widerspricht. Ein GPC-Signal gilt als Widerspruch."
+      },
+      "regions": "Abweichende Regionen",
+      "regionsHint": "Ein Ländercode, EEA, UK, CH oder ein US-Bundesstaat wie US-CA.",
+      "noRegions": "Keine Abweichungen: Der Standardmodus gilt überall.",
+      "region": "Region",
+      "addRegion": "Region hinzufügen",
+      "reask": "Erneut fragen",
+      "reaskHint": "Nach einer Ablehnung bleibt das Banner so lange weg und fragt dann erneut.",
+      "reaskLabel": "Wartezeit nach Ablehnung",
+      "save": "Richtlinie speichern"
+    },
+    "settings": {
+      "site": "Site",
+      "languages": "Sprachen",
+      "languagesHint": "Das Banner nimmt die Sprache der Seite, dann die des Browsers, dann die Standardsprache.",
+      "links": "Links",
+      "linksHint": "Das Banner verlinkt beide; eine Veröffentlichung braucht die Datenschutzerklärung.",
+      "deleteTitle": "Projekt löschen",
+      "deleteHint": "Veröffentlichte Dateien bleiben online, bis das Tag von der Site entfernt ist.",
+      "delete": "Projekt löschen",
+      "deleteConfirm": "{project} mit seinen Diensten und dem Verlauf löschen?"
+    },
+    "tcf": {
+      "title": "IAB TCF",
+      "description": "Für Websites, die programmatische Werbung verkaufen. Das Banner zeigt dann die Zwecke und Anbieter der IAB Global Vendor List und beantwortet __tcfapi mit einem TC-String.",
+      "off": "TCF ist für diese Installation aus. Es braucht eine IAB-CMP-ID in CRUMB_TCF_CMP_ID; bis dahin wird nichts von TCF veröffentlicht.",
+      "cmpId": "CMP-ID",
+      "gvl": "Global Vendor List",
+      "gvlVersion": "Version {version}, aktualisiert am {date}",
+      "noGvl": "Noch nicht synchronisiert. php artisan tcf:sync ausführen.",
+      "enabled": "TCF in diesem Projekt verwenden",
+      "enabledHint": "Besucher werden erneut gefragt, wenn TCF eingeschaltet oder ein Anbieter hinzugefügt wird.",
+      "country": "Land des Publishers",
+      "countryHint": "Das Land, dessen Recht für den Publisher gilt, meist der Sitz des Unternehmens.",
+      "countryLabel": "Ländercode",
+      "vendors": "Anbieter",
+      "vendorsHint": "Die Ad-Tech-Anbieter, mit denen der Publisher arbeitet. Nur diese werden Besuchern gezeigt und können eine Einwilligung erhalten.",
+      "noVendors": "Keine Anbieter gewählt.",
+      "removeVendor": "{vendor} entfernen",
+      "search": "Anbieter nach Name oder ID suchen",
+      "noMatches": "Kein Anbieter passt.",
+      "more": "{shown} von {total} angezeigt. Suche, um die Liste einzugrenzen.",
+      "services": "Dienste",
+      "servicesHint": "Der Anbieter, zu dem jeder Dienst gehört. Ein Dienst läuft weiterhin nur, wenn seine Kategorie akzeptiert ist; sein Anbieter liest dann die TCF-Auswahl.",
+      "noServices": "Dieses Projekt hat noch keine Dienste.",
+      "noVendor": "Kein TCF-Anbieter",
+      "save": "TCF-Einstellungen speichern"
+    }
+  },
+  "translations": {
+    "title": "Übersetzungen",
+    "description": "Die mitgelieferten Bannertexte in allen 24 EU-Sprachen. Deutsch und Englisch sind der Quelltext, die anderen 22 sind Übersetzungen davon.",
+    "language": "Sprache",
+    "state": "Stand",
+    "review": "Rechtliche Prüfung",
+    "source": "Quelltext",
+    "notReviewed": "Nicht anwaltlich geprüft",
+    "drafts": "{count} KI-Entwurf | {count} KI-Entwürfe",
+    "checkedCount": "{count} geprüft | {count} geprüft",
+    "staleCount": "{count} veraltet | {count} veraltet",
+    "allChecked": "Alle geprüft",
+    "states": {
+      "ai-draft": "KI-Entwurf",
+      "checked": "Geprüft",
+      "stale": "Veraltet"
+    },
+    "filters": {
+      "open": "Zu prüfen",
+      "all": "Alle Texte"
+    },
+    "openEmpty": "Jeder Text ist gegen den aktuellen Quelltext geprüft.",
+    "readOnly": "Diese Installation schreibt ihre Sprachdateien nicht. Prüfe Übersetzungen auf einer lokalen Installation und committe die Dateien.",
+    "draft": "Veraltete Texte entwerfen",
+    "drafted": "{count} Text entworfen. Prüfe ihn vor dem Speichern. | {count} Texte entworfen. Prüfe sie vor dem Speichern.",
+    "draftError": "Die veralteten Texte konnten nicht entworfen werden.",
+    "markChecked": "Geprüft",
+    "save": "Geprüfte Texte speichern",
+    "saved": "Geprüfte Texte gespeichert",
+    "saveError": "Die geprüften Texte konnten nicht gespeichert werden.",
+    "sourceDe": "Deutscher Quelltext",
+    "sourceEn": "Englischer Quelltext",
+    "text": "Übersetzung",
+    "groups": {
+      "banner": "Banner",
+      "categories": "Kategorien",
+      "services": "Dienste"
+    },
+    "name": "{of}: Name",
+    "about": "{of}: Beschreibung",
+    "staleHint": "Der Quelltext hat sich seit diesem Text geändert. Entwirf ihn neu oder korrigiere ihn und markiere ihn als geprüft.",
+    "reviewed": "Anwaltlich geprüft"
+  },
+  "consent": {
+    "title": "Einwilligungen",
+    "description": "Was Besucher gewählt haben, als Nachweis für deine Kunden",
+    "lookup": {
+      "title": "Einwilligungs-ID suchen",
+      "description": "Besucher finden ihre Einwilligungs-ID in den Banner-Einstellungen. Jede Wahl unter dieser ID wird gelistet, die älteste zuerst.",
+      "field": "Einwilligungs-ID",
+      "submit": "Suchen",
+      "invalid": "Eine Einwilligungs-ID sieht so aus: 3f2b8c1e-7a4d-4e9b-9c2a-5d6e7f8a9b0c.",
+      "results": "Nachweise zu dieser Einwilligungs-ID",
+      "empty": "Kein Nachweis hat diese Einwilligungs-ID.",
+      "version": "Version {version}"
+    },
+    "export": {
+      "title": "Kunden exportieren",
+      "description": "Alle Nachweise der Projekte eines Kunden als CSV oder PDF. Tage in UTC; leer lassen für alle Nachweise.",
+      "client": "Kunde",
+      "noClients": "Noch keine Kunden",
+      "from": "Von",
+      "to": "Bis",
+      "noScope": "Wähle zuerst einen Kunden.",
+      "projectTitle": "Export",
+      "projectDescription": "Die Nachweise dieses Projekts als CSV oder PDF. Tage in UTC; leer lassen für alle Nachweise."
+    },
+    "retention": {
+      "title": "Aufbewahrung",
+      "description": "Ältere Nachweise werden jede Nacht gelöscht. Drei Jahre, wenn du nichts anderes wählst.",
+      "field": "Nachweise aufbewahren",
+      "unit": "Monate"
+    },
+    "stats": {
+      "title": "Entscheidungen",
+      "days": "{days} Tage",
+      "total": "Entscheidungen seit {since}",
+      "totalLoading": "Entscheidungen",
+      "rate": "{rate} % angenommen",
+      "counts": "{accepted} angenommen · {rejected} abgelehnt",
+      "none": "Keine Entscheidungen in diesem Zeitraum"
+    },
+    "fields": {
+      "recordedAt": "Erfasst",
+      "project": "Projekt",
+      "accepted": "Angenommen",
+      "rejected": "Abgelehnt",
+      "mode": "Modus",
+      "network": "Netzwerk"
+    },
+    "modes": {
+      "opt-in": "Opt-in",
+      "opt-out": "Opt-out"
+    }
+  },
+  "scans": {
+    "latest": "Letzter Scan",
+    "never": "Noch nicht gescannt",
+    "scanNow": "Jetzt scannen",
+    "status": {
+      "queued": "In der Warteschlange",
+      "running": "Scannt {pages} Seiten",
+      "done": "{pages} Seiten gescannt",
+      "failed": "Der Scan ist fehlgeschlagen"
+    },
+    "waiting": {
+      "playwright-worker": "Wartet darauf, dass ein Scanner ihn abholt.",
+      "cloudflare": "Wartet darauf, dass Cloudflare ihn startet."
+    },
+    "trigger": {
+      "schedule": "wöchentlich",
+      "manual": "auf Anfrage"
+    },
+    "empty": {
+      "title": "Noch keine Ergebnisse",
+      "description": "Ein Scan lädt jede Seite zweimal, einmal ohne Einwilligung und einmal nach \"Alle akzeptieren\", und listet jedes Cookie, jeden Speicherschlüssel und jeden fremden Host, den er sieht."
+    },
+    "weekly": "Jede Woche scannen",
+    "weeklyHint": "Sobald das Projekt veröffentlicht ist.",
+    "startUrls": "Start-URLs",
+    "startUrlsDefault": "Die Startseite jeder Domain und die Seiten aus ihrer Sitemap.",
+    "startUrlsDescription": "Eine URL pro Zeile, auf den Domains des Projekts. Jede Sitemap, die sie nennen, ergänzt Seiten, bis zu 50. Leer lassen für die Startseite jeder Domain.",
+    "history": "Scans",
+    "clean": "Nichts vor der Einwilligung gesetzt",
+    "violationCount": "{count} vor Einwilligung | {count} vor Einwilligung",
+    "violations": {
+      "title": "{count} Eintrag vor der Einwilligung gesetzt | {count} Einträge vor der Einwilligung gesetzt",
+      "description": "Bevor Besucher wählen, dürfen nur notwendige Dienste Cookies setzen, Speicher nutzen oder von fremden Hosts laden. Tragen Sie ein, was die Website braucht, als notwendigen Dienst ein und lassen Sie den Rest auf die Einwilligung warten.",
+      "none": "Nichts vor der Einwilligung gesetzt"
+    },
+    "uncovered": {
+      "title": "In keinem Dienst ({count})",
+      "description": "Ordnen Sie diese einem Dienst zu, damit das Banner danach fragen kann.",
+      "suggest": "Mit KI vorschlagen"
+    },
+    "covered": {
+      "title": "Von einem Dienst abgedeckt ({count})"
+    },
+    "errors": {
+      "title": "Seiten, die nicht gescannt werden konnten ({count})"
+    },
+    "pass": {
+      "no-consent": "ohne Einwilligung",
+      "accept-all": "nach \"Alle akzeptieren\""
+    },
+    "source": {
+      "service": "Dienst",
+      "ocd": "Open Cookie Database",
+      "ai": "KI-Vorschlag"
+    },
+    "finding": {
+      "cookie": "Cookie auf {domain}",
+      "storage": {
+        "local": "Local Storage",
+        "session": "Session Storage"
+      },
+      "request": "Fremder Host",
+      "service": "Dienst {service}",
+      "unknown": "In keinem Dienst und nicht in der Open Cookie Database.",
+      "unknownVendor": "Unbekannter Anbieter",
+      "notBlocked": "{service} läuft vor der Einwilligung. Markieren Sie das Tag mit data-crumb oder tragen Sie diesen Host im Dienst ein.",
+      "beforeConsent": "Vor der Einwilligung",
+      "afterConsent": "Nach \"Alle akzeptieren\"",
+      "pages": "auf {count} von {total} Seiten",
+      "loadedBy": "geladen von {hosts}",
+      "add": "Als Dienst anlegen"
+    },
+    "explain": {
+      "title": "In einfachen Worten",
+      "action": "Erklären",
+      "again": "Neu erklären",
+      "check": "Von KI geschrieben. Lesen Sie es, bevor Sie es weitergeben.",
+      "badge": "KI"
+    },
+    "edit": "Bearbeiten"
+  },
+  "hosted": {
+    "fields": {
+      "agency": "Agentur"
+    },
+    "waitlist": {
+      "title": "Auf die Warteliste",
+      "description": "Das gehostete crumb ist kostenlos und nur mit Einladung. Sag uns, wer du bist; wir schicken eine Einladung, sobald Platz ist.",
+      "note": "Wofür willst du crumb nutzen? (optional)",
+      "notePlaceholder": "Zum Beispiel: etwa 40 Kundenseiten, meist Shops.",
+      "submit": "Auf die Warteliste",
+      "joined": "Danke. Wir haben {email} notiert und schicken die Einladung dorthin.",
+      "link": "Auf die Warteliste"
+    },
+    "signup": {
+      "title": "Team anlegen",
+      "description": "Deine Einladung zum gehosteten crumb. Das Team, das du anlegst, gehört dir; deine Kolleginnen und Kollegen lädst du später ein.",
+      "agencyHint": "Der Name deines Teams, meist der der Agentur.",
+      "submit": "Team anlegen",
+      "next": "Danach nimmst du den Auftragsverarbeitungsvertrag für dein Team an.",
+      "invalid": "Dieser Anmeldelink ist nicht mehr gültig. Frag uns nach einem neuen.",
+      "signInFirst": "Für {email} gibt es schon ein Konto. Melde dich an und öffne den Link dann noch einmal."
+    },
+    "dpa": {
+      "title": "Auftragsverarbeitungsvertrag",
+      "description": "Bevor {team} das gehostete crumb nutzen kann, nimmt eine Inhaberin oder ein Inhaber den Vertrag an, unter dem wir die Einwilligungsnachweise deiner Kunden verarbeiten.",
+      "textLabel": "Auftragsverarbeitungsvertrag, Version {version}",
+      "version": "Version {version}",
+      "agree": "Ich habe den Vertrag gelesen und nehme ihn für {team} an.",
+      "submit": "Annehmen und weiter",
+      "ownerOnly": "Eine Inhaberin oder ein Inhaber von {team} muss den Vertrag annehmen, bevor das Team weitermachen kann.",
+      "unavailable": "Der Vertrag konnte nicht geladen werden. Versuch es gleich noch einmal."
+    }
+  }
+}

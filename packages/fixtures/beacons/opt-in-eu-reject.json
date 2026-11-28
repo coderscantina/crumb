@@ -1,0 +1,14 @@
+{
+  "project": "fxshop",
+  "version": 3,
+  "consentId": "3f2b8c1e-7a4d-4e9b-9c2a-5d6e7f8a9b0c",
+  "choices": {
+    "functional": false,
+    "analytics": false,
+    "marketing": false
+  },
+  "mode": "opt-in",
+  "region": "AT",
+  "gpc": false,
+  "tcString": null
+}

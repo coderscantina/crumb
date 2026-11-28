@@ -1,0 +1,154 @@
+{
+  "job": "01JDQ2X3Y4Z5A6B7C8D9E0F1G2",
+  "driver": "playwright-worker",
+  "startedAt": "2026-11-28T12:00:00Z",
+  "finishedAt": "2026-11-28T12:00:10Z",
+  "pages": [
+    {
+      "url": "http://shop.localhost/",
+      "pass": "no-consent",
+      "cookies": [
+        {
+          "name": "sid",
+          "domain": "shop.localhost",
+          "path": "/",
+          "lifetime": null,
+          "httpOnly": true,
+          "secure": false,
+          "sameSite": "Lax"
+        }
+      ],
+      "storage": [],
+      "requests": [
+        {
+          "host": "crumb.localhost",
+          "initiator": null
+        }
+      ]
+    },
+    {
+      "url": "http://shop.localhost/product",
+      "pass": "no-consent",
+      "cookies": [
+        {
+          "name": "sid",
+          "domain": "shop.localhost",
+          "path": "/",
+          "lifetime": null,
+          "httpOnly": true,
+          "secure": false,
+          "sameSite": "Lax"
+        }
+      ],
+      "storage": [],
+      "requests": [
+        {
+          "host": "crumb.localhost",
+          "initiator": null
+        }
+      ]
+    },
+    {
+      "url": "http://shop.localhost/",
+      "pass": "accept-all",
+      "cookies": [
+        {
+          "name": "sid",
+          "domain": "shop.localhost",
+          "path": "/",
+          "lifetime": null,
+          "httpOnly": true,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "_ga",
+          "domain": "shop.localhost",
+          "path": "/",
+          "lifetime": 34560000,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "_ga_FIXTURE",
+          "domain": "shop.localhost",
+          "path": "/",
+          "lifetime": 34560000,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "_fbp",
+          "domain": "shop.localhost",
+          "path": "/",
+          "lifetime": 7776000,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        }
+      ],
+      "storage": [],
+      "requests": [
+        {
+          "host": "crumb.localhost",
+          "initiator": null
+        },
+        {
+          "host": "tags.localhost",
+          "initiator": null
+        },
+        {
+          "host": "pixel.localhost",
+          "initiator": null
+        }
+      ]
+    },
+    {
+      "url": "http://shop.localhost/product",
+      "pass": "accept-all",
+      "cookies": [
+        {
+          "name": "sid",
+          "domain": "shop.localhost",
+          "path": "/",
+          "lifetime": null,
+          "httpOnly": true,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "_ga",
+          "domain": "shop.localhost",
+          "path": "/",
+          "lifetime": 34560000,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "_ga_FIXTURE",
+          "domain": "shop.localhost",
+          "path": "/",
+          "lifetime": 34560000,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        }
+      ],
+      "storage": [],
+      "requests": [
+        {
+          "host": "crumb.localhost",
+          "initiator": null
+        },
+        {
+          "host": "tags.localhost",
+          "initiator": null
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

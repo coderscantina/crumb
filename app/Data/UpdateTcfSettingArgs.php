@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Data;
+
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Regex;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The arguments `tcfSettings.update` takes. `version` is the one the form
+ * read, 0 while the project has no saved TCF settings.
+ */
+#[TypeScript]
+final class UpdateTcfSettingArgs extends Data
+{
+    /**
+     * @param  array<int, int>  $vendors
+     * @param  array<int, TcfServiceVendorArgs>  $services
+     */
+    public function __construct(
+        #[Ulid]
+        public string $projectId,
+        public int $version,
+        public bool $enabled,
+        public array $vendors,
+        #[Regex('/^[A-Z]{2}$/')]
+        public ?string $publisherCountryCode,
+        #[DataCollectionOf(TcfServiceVendorArgs::class)]
+        public array $services,
+    ) {}
+
+    /**
+     * @return array<string, array<int, mixed>>
+     */
+    public static function rules(): array
+    {
+        return [
+            'vendors' => ['present', 'array', 'max:5000'],
+            'vendors.*' => ['integer', 'min:1', 'distinct'],
+            'services' => ['present', 'array', 'max:500'],
+            'services.*.id' => ['distinct'],
+        ];
+    }
+}

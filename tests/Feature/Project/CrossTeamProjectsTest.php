@@ -1,0 +1,114 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Project;
+
+use App\Enums\ClientRights;
+use App\Models\Category;
+use App\Models\Client;
+use App\Models\Project;
+use App\Models\Publication;
+use App\Models\Service;
+use App\Models\Team;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Kit\Reactive\Registry\Catalog;
+use Kit\Reactive\Testing\InteractsWithReactive;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\PublishesProjects;
+use Tests\TestCase;
+
+/**
+ * Decision 0003: an admin of team A gets nothing of team B through any
+ * client, project, category, service or publishing operation, and changes
+ * nothing there. Every operation of those features is listed, and a new one
+ * without a case here fails the test.
+ */
+final class CrossTeamProjectsTest extends TestCase
+{
+    use InteractsWithReactive;
+    use PublishesProjects;
+    use RefreshDatabase;
+
+    private const array FEATURES = ['clients.', 'projects.', 'categories.', 'services.'];
+
+    /** Operations with no team data to leak: static, shipped content. */
+    private const array SHARED = ['services.catalog', 'projects.textSources', 'clients.create', 'projects.create', 'clients.list', 'projects.list'];
+
+    #[Test]
+    public function an_admin_of_another_team_reaches_nothing_and_changes_nothing(): void
+    {
+        $this->fakePublishing();
+        Http::fake();
+        $teamB = Team::factory()->create();
+        $project = $this->projectFor(ClientRights::Approve, $teamB);
+        $service = Service::factory()->create(['project_id' => $project->id]);
+        $category = Category::factory()->create(['project_id' => $project->id]);
+        $publication = new Publication(['project_id' => $project->id, 'status' => 'pending', 'config' => (object) [], 'locales' => (object) [], 'scope' => []]);
+        $publication->team_id = $teamB->id;
+        $publication->save();
+        $client = $project->client;
+
+        $this->createAndActAs(role: 'admin');
+
+        $queries = [
+            'projects.show' => ['projectId' => $project->id],
+            'projects.services' => ['projectId' => $project->id],
+            'projects.publications' => ['projectId' => $project->id],
+            'projects.preview' => ['projectId' => $project->id],
+        ];
+        $mutations = [
+            'clients.update' => ['id' => $client->id, 'version' => 1, 'name' => 'Taken', 'rights' => 'edit'],
+            'clients.delete' => ['id' => $client->id],
+            'clients.invite' => ['clientId' => $client->id, 'email' => 'someone@example.com'],
+            'projects.update' => ['id' => $project->id, 'version' => 1, 'name' => 'Taken', 'domains' => [], 'defaultLocale' => 'en', 'locales' => ['en']],
+            'projects.updatePolicy' => ['id' => $project->id, 'version' => 1, 'policyDefault' => 'opt-in', 'policyRegions' => [], 'reaskAfterRejectDays' => 30],
+            'projects.updateTheme' => ['id' => $project->id, 'version' => 1, 'layout' => 'bar', 'position' => 'top'],
+            'projects.updateTexts' => ['id' => $project->id, 'version' => 1, 'locale' => 'en', 'texts' => []],
+            'projects.delete' => ['id' => $project->id],
+            'projects.publish' => ['id' => $project->id],
+            'projects.approve' => ['id' => $publication->id],
+            'projects.reject' => ['id' => $publication->id],
+            'categories.create' => ['projectId' => $project->id, 'key' => 'taken', 'name' => 'Taken', 'description' => 'Taken.'],
+            'categories.update' => ['id' => $category->id, 'preselected' => true, 'name' => 'Taken'],
+            'categories.delete' => ['id' => $category->id],
+            'services.create' => ['projectId' => $project->id, 'categoryId' => $category->id, 'key' => 'taken', 'catalogKey' => null, 'name' => 'x', 'vendor' => 'x', 'description' => 'x', 'privacyPolicyUrl' => 'https://x.example', 'hosts' => [], 'cookies' => [], 'storage' => [], 'consentMode' => []],
+            'services.update' => ['id' => $service->id, 'version' => 1, 'categoryId' => $category->id, 'name' => 'x', 'vendor' => 'x', 'description' => 'x', 'privacyPolicyUrl' => 'https://x.example', 'hosts' => [], 'cookies' => [], 'storage' => [], 'consentMode' => []],
+            'services.delete' => ['id' => $service->id],
+        ];
+
+        $catalog = app(Catalog::class);
+        $ours = array_values(array_filter(
+            [...array_keys($catalog->queries()), ...array_keys($catalog->mutations())],
+            fn (string $name): bool => array_any(self::FEATURES, fn (string $prefix): bool => str_starts_with($name, $prefix)),
+        ));
+        $this->assertEqualsCanonicalizing($ours, [...array_keys($queries), ...array_keys($mutations), ...self::SHARED], 'every operation has a cross-team case');
+
+        foreach ($queries as $name => $args) {
+            $this->postJson('/rq/subscribe', ['query' => $name, 'args' => $args])->assertNotFound();
+        }
+        foreach ($mutations as $name => $args) {
+            $this->mutate($name, $args)->assertNotFound();
+        }
+        $this->postJson("/api/projects/{$project->id}/install-check")->assertNotFound();
+
+        // The listing and creating operations act in team A only.
+        $this->postJson('/rq/subscribe', ['query' => 'clients.list'])->assertOk()->assertJsonCount(0, 'result');
+        $this->postJson('/rq/subscribe', ['query' => 'projects.list', 'args' => ['clientId' => null]])->assertOk()->assertJsonCount(0, 'result');
+        $this->postJson('/rq/subscribe', ['query' => 'projects.list', 'args' => ['clientId' => $client->id]])->assertOk()->assertJsonCount(0, 'result');
+        $this->mutate('projects.create', ['clientId' => $client->id, 'name' => 'Into B', 'domains' => [], 'defaultLocale' => 'en'])->assertNotFound();
+        $this->mutate('clients.create', ['name' => 'Ours'])->assertOk();
+
+        $this->assertSame([], $this->fakePublishing()->allFiles());
+        Http::assertNothingSent();
+        $theirs = Project::query()->withoutTeamScope()->findOrFail($project->id);
+        $this->assertSame([1, 1, []], [Project::query()->withoutTeamScope()->count(), $theirs->version, $theirs->texts]);
+        $this->assertNotSame('Taken', $theirs->name);
+        $this->assertNotSame('Taken', Client::query()->withoutTeamScope()->find($client->id)?->name);
+        $this->assertNotNull(Service::query()->withoutTeamScope()->find($service->id));
+        $this->assertNotNull(Category::query()->withoutTeamScope()->find($category->id));
+        $this->assertSame('pending', Publication::query()->withoutTeamScope()->find($publication->id)?->status->value);
+        $this->assertSame(1, Client::query()->withoutTeamScope()->where('team_id', $teamB->id)->count());
+    }
+}

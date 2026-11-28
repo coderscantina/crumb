@@ -1,0 +1,24 @@
+{
+  "name": "@crumb-consent/runtime",
+  "version": "0.0.0",
+  "description": "The crumb banner runtime: consent banner, script and iframe blocking, Consent Mode v2.",
+  "license": "MIT",
+  "type": "module",
+  "files": ["dist"],
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test test/unit",
+    "test:browser": "bun test --timeout 60000 test/browser",
+    "budget": "bun scripts/budget.ts",
+    "check": "bun run typecheck && bun run test && bun run test:browser && bun run budget",
+    "screenshots": "bun scripts/screenshots.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@iabtechlabtcf/core": "1.5.22",
+    "@types/bun": "1.4.5",
+    "playwright": "1.65.1",
+    "typescript": "7.0.2"
+  }
+}

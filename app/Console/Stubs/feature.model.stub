@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Models\Concerns\Auditable;
+use App\Models\Concerns\BelongsToTeam;
+use Database\Factories\{{ feature }}Factory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Support\Carbon;
+{{ model_imports }}
+
+/**
+ * @property string $id
+ * @property string $team_id
+{{ properties }}
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
+#[Fillable([{{ fillable }}])]
+class {{ feature }} extends Model
+{
+    // Every change lands in audit_entries: the history a <RecordHistory>
+    // shows, and what webhooks are sent from.
+    use Auditable;
+
+    // A team's row: queries see the current team only, another team's id
+    // is a 404, and a new row lands in the current team.
+    use BelongsToTeam;
+
+    /** @use HasFactory<{{ feature }}Factory> */
+    use HasFactory;
+{{ traits }}
+{{ casts }}
+}

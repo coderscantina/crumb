@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support;
+
+use RuntimeException;
+
+/**
+ * The banner runtime as `bun run build` in packages/runtime wrote it: the
+ * loader every project file ends with, the UI chunk published beside the
+ * project files, and for TCF projects the TCF chunk beside them and the
+ * __tcfapi stub inlined before the loader (packages/runtime/README.md,
+ * publishing).
+ *
+ * @phpstan-type Manifest array{loader: string, ui: string, tcf: string, tcfStub: string}
+ */
+final class RuntimeBuild
+{
+    /** @var Manifest|null */
+    private ?array $manifest = null;
+
+    public function loader(): string
+    {
+        return $this->read($this->manifest()['loader']);
+    }
+
+    /** `crumb-ui.<hash>.js`; the hash changes with its content. */
+    public function uiFile(): string
+    {
+        return $this->manifest()['ui'];
+    }
+
+    public function ui(): string
+    {
+        return $this->read($this->uiFile());
+    }
+
+    /** `crumb-tcf.<hash>.js`, the TCF module; the hash changes with its content. */
+    public function tcfFile(): string
+    {
+        return $this->manifest()['tcf'];
+    }
+
+    public function tcf(): string
+    {
+        return $this->read($this->tcfFile());
+    }
+
+    /** The __tcfapi stub a TCF project's file runs before the loader. */
+    public function tcfStub(): string
+    {
+        return $this->read($this->manifest()['tcfStub']);
+    }
+
+    /** Whether `$file` is one of the files the build published. */
+    public function serves(string $file): bool
+    {
+        return in_array($file, array_values($this->manifest()), true);
+    }
+
+    public function read(string $file): string
+    {
+        $path = $this->path($file);
+        $contents = is_file($path) ? file_get_contents($path) : false;
+
+        if ($contents === false) {
+            throw new RuntimeException("The runtime build has no {$file}. Run `bun run build`.");
+        }
+
+        return $contents;
+    }
+
+    /**
+     * @return Manifest
+     */
+    private function manifest(): array
+    {
+        if ($this->manifest !== null) {
+            return $this->manifest;
+        }
+
+        /** @var Manifest $manifest */
+        $manifest = json_decode($this->read('manifest.json'), true, 512, JSON_THROW_ON_ERROR);
+
+        return $this->manifest = $manifest;
+    }
+
+    private function path(string $file): string
+    {
+        return rtrim((string) config('crumb.runtime_path'), '/').'/'.basename($file);
+    }
+}

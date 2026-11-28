@@ -1,0 +1,8 @@
+{
+  "job": "01JDQ2X3Y4Z5A6B7C8D9E0F1G2",
+  "project": "fxshop",
+  "configUrl": "http://crumb.localhost/p_fxshop.js",
+  "pages": ["http://shop.localhost/", "http://shop.localhost/product"],
+  "maxPages": 50,
+  "passes": ["no-consent", "accept-all"]
+}

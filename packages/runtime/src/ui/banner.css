@@ -1,0 +1,328 @@
+:host {
+  all: initial;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.layer {
+  position: fixed;
+  z-index: 2147483646;
+  margin: 0;
+  padding: calc(var(--crumb-spacing) * 1.25);
+  max-height: calc(100vh - var(--crumb-spacing) * 2);
+  overflow: auto;
+  font: 15px/1.5 var(--crumb-font);
+  color: var(--crumb-text);
+  background: var(--crumb-background);
+  border: 1px solid var(--crumb-border);
+  border-radius: calc(var(--crumb-radius) * 1.5);
+  box-shadow: var(--crumb-shadow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .layer {
+    animation: crumb-in 160ms ease-out;
+  }
+}
+
+@keyframes crumb-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+[data-layout="box"] {
+  width: min(400px, 100vw - var(--crumb-spacing) * 1.5);
+}
+
+[data-position$="right"] {
+  right: calc(var(--crumb-spacing) * 0.75);
+}
+
+[data-position$="left"] {
+  left: calc(var(--crumb-spacing) * 0.75);
+}
+
+[data-layout="box"][data-position^="top"] {
+  top: calc(var(--crumb-spacing) * 0.75);
+}
+
+[data-layout="box"][data-position^="bottom"] {
+  bottom: calc(var(--crumb-spacing) * 0.75);
+}
+
+[data-layout="box"][data-position="center"] {
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+
+[data-layout="bar"] {
+  left: 0;
+  right: 0;
+  width: 100%;
+  max-width: none;
+  border-radius: 0;
+  border-width: 1px 0 0;
+  padding-inline: max(var(--crumb-spacing), (100vw - 1180px) / 2);
+}
+
+[data-layout="bar"][data-position="top"] {
+  top: 0;
+  border-width: 0 0 1px;
+}
+
+[data-layout="bar"][data-position="bottom"] {
+  bottom: 0;
+}
+
+@media (min-width: 900px) {
+  [data-layout="bar"] {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: calc(var(--crumb-spacing) * 2);
+    align-items: center;
+  }
+
+  [data-layout="bar"] .actions {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    margin: 0;
+    flex-wrap: nowrap;
+  }
+
+  [data-layout="bar"] .button {
+    min-width: 140px;
+  }
+
+  [data-layout="bar"] .link {
+    flex: 0 0 auto;
+  }
+}
+
+dialog.layer {
+  inset: 0;
+  margin: auto;
+  width: min(520px, 100vw - var(--crumb-spacing) * 1.5);
+  max-width: none;
+}
+
+dialog[data-layout="inline"],
+dialog.settings {
+  width: min(600px, 100vw - var(--crumb-spacing) * 1.5);
+}
+
+/* A dialog takes focus itself when it opens, so the first link or choice is not preselected. */
+dialog:focus {
+  outline: none;
+}
+
+dialog::backdrop {
+  background: rgb(11 11 13 / 0.5);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--crumb-spacing);
+}
+
+.title {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.text {
+  margin: 0;
+  color: var(--crumb-muted);
+}
+
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: var(--crumb-spacing);
+}
+
+button {
+  min-height: 44px;
+  padding: 10px 16px;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  border-radius: var(--crumb-radius);
+}
+
+/* Reject all and Accept all stay equal: they split the row evenly and stretch to the taller label. A long word breaks rather than widen its button. */
+.button {
+  flex: 1 1 0;
+  align-self: stretch;
+  min-width: 0;
+  padding-inline: 8px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  color: var(--crumb-on-primary);
+  background: var(--crumb-primary);
+  border: 2px solid var(--crumb-primary);
+}
+
+.button:hover {
+  background: color-mix(in srgb, var(--crumb-primary) 86%, var(--crumb-background));
+}
+
+.quiet {
+  flex: 1 0 100%;
+  color: var(--crumb-text);
+  background: transparent;
+  border: 2px solid var(--crumb-track);
+}
+
+.quiet:hover {
+  background: color-mix(in srgb, var(--crumb-text) 8%, transparent);
+}
+
+.link {
+  flex: 1 0 100%;
+  color: var(--crumb-secondary);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.close {
+  flex: none;
+  width: 44px;
+  margin: -10px -10px 0 0;
+  padding: 0;
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--crumb-text);
+  background: none;
+  border: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--crumb-primary);
+  outline-offset: 2px;
+}
+
+.categories {
+  margin: var(--crumb-spacing) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--crumb-border);
+}
+
+.category {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--crumb-border);
+}
+
+.category label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--crumb-spacing);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.category p {
+  margin: 2px 0 0;
+  color: var(--crumb-muted);
+  font-size: 14px;
+}
+
+[role="switch"] {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 44px;
+  height: 26px;
+  margin: 0;
+  border-radius: calc(var(--crumb-radius) * 0.75);
+  background: var(--crumb-track);
+  cursor: pointer;
+}
+
+[role="switch"]::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: calc(var(--crumb-radius) * 0.5);
+  background: var(--crumb-background);
+}
+
+[role="switch"]:checked {
+  background: var(--crumb-primary);
+}
+
+[role="switch"]:checked::after {
+  left: 21px;
+  background: var(--crumb-on-primary);
+}
+
+[role="switch"]:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [role="switch"]::after {
+    transition: left 120ms ease-out;
+  }
+}
+
+details {
+  margin-top: 6px;
+  font-size: 14px;
+}
+
+summary {
+  cursor: pointer;
+  color: var(--crumb-secondary);
+  padding: 4px 0;
+}
+
+.services {
+  margin: 4px 0 0;
+  padding: 0 0 0 12px;
+  list-style: none;
+  border-left: 2px solid var(--crumb-border);
+}
+
+.services li + li {
+  margin-top: 8px;
+}
+
+.services p {
+  margin: 0;
+}
+
+@media (forced-colors: active) {
+  .button,
+  [role="switch"] {
+    border: 2px solid ButtonText;
+  }
+}

@@ -1,0 +1,351 @@
+{
+  "schema": 1,
+  "locale": "de",
+  "reviewed": false,
+  "banner": {
+    "title": "Datenschutz-Einstellungen",
+    "description": "Fixture-Text, kein geprüfter Rechtstext. Mehr in der {privacyPolicy}.",
+    "acceptAll": "Alle akzeptieren",
+    "rejectAll": "Alle ablehnen",
+    "settings": "Einstellungen",
+    "save": "Auswahl speichern",
+    "close": "Schließen",
+    "placeholder": "{service} lädt Inhalte eines Drittanbieters.",
+    "placeholderLoad": "Inhalt laden",
+    "privacyPolicy": "Datenschutzerklärung"
+  },
+  "links": {
+    "privacyPolicy": "http://crumb.localhost/fixture/privacy"
+  },
+  "categories": {
+    "necessary": {
+      "name": "Notwendig",
+      "description": "Für den Betrieb der Website nötig."
+    },
+    "functional": {
+      "name": "Funktional",
+      "description": "Komfortfunktionen."
+    },
+    "analytics": {
+      "name": "Statistik",
+      "description": "Anonyme Nutzungsstatistik."
+    },
+    "marketing": {
+      "name": "Marketing",
+      "description": "Werbung und eingebettete Inhalte."
+    }
+  },
+  "services": {
+    "session": {
+      "name": "Session",
+      "vendor": "Fixture site",
+      "description": "Fixture-Dienst.",
+      "privacyPolicyUrl": "http://crumb.localhost/fixture/privacy"
+    },
+    "ga4": {
+      "name": "Google Analytics 4",
+      "vendor": "Google Ireland Limited",
+      "description": "Fixture-Dienst.",
+      "privacyPolicyUrl": "http://crumb.localhost/fixture/privacy"
+    },
+    "youtube": {
+      "name": "YouTube",
+      "vendor": "Google Ireland Limited",
+      "description": "Fixture-Dienst.",
+      "privacyPolicyUrl": "http://crumb.localhost/fixture/privacy"
+    },
+    "ads": {
+      "name": "Google Ad Manager",
+      "vendor": "Google Ireland Limited",
+      "description": "Fixture-Dienst.",
+      "privacyPolicyUrl": "http://crumb.localhost/fixture/privacy"
+    }
+  },
+  "tcf": {
+    "labels": {
+      "intro": "Wir und unsere {vendors} Partner speichern Informationen auf Ihrem Gerät oder greifen darauf zu, etwa Cookies, und verarbeiten personenbezogene Daten wie eindeutige Kennungen und Browserdaten für die unten genannten Zwecke. Einige Partner stützen sich statt auf Ihre Einwilligung auf ihr berechtigtes Interesse; dem können Sie in den Einstellungen widersprechen. Ihre Auswahl gilt nur für diese Website, und Sie können sie jederzeit in den Einstellungen ändern.",
+      "purposes": "Zwecke",
+      "specialPurposes": "Besondere Zwecke",
+      "features": "Funktionen",
+      "specialFeatures": "Besondere Funktionen",
+      "vendors": "Partner",
+      "consent": "Einwilligung",
+      "legitimateInterest": "Berechtigtes Interesse",
+      "retention": "{days} Tage",
+      "cookies": "Cookies bis zu {days} Tage",
+      "otherStorage": "Nutzt auch anderen Speicher auf Ihrem Gerät",
+      "dataCategories": "Verwendete Daten",
+      "legIntClaim": "Erklärung zum berechtigten Interesse"
+    },
+    "purposes": {
+      "1": {
+        "name": "Informationen auf einem Gerät speichern und/oder abrufen",
+        "description": "Für die Ihnen angezeigten Verarbeitungszwecke können Cookies, Geräte-Kennungen oder andere Informationen auf Ihrem Gerät gespeichert oder abgerufen werden.",
+        "illustrations": [
+          "Most purposes explained in this notice rely on the storage or accessing of information from your device when you use an app or visit a website. For example, a vendor or publisher might need to store a cookie on your device during your first visit on a website, to be able to recognise your device during your next visits (by accessing this cookie each time)."
+        ]
+      },
+      "2": {
+        "name": "Auswahl einfacher Anzeigen",
+        "description": "Anzeigen können Ihnen basierend auf den Inhalten, die Sie ansehen, der Anwendung, die Sie verwenden und Ihrem ungefähren Standort oder Ihrem Gerätetyp eingeblendet werden.",
+        "illustrations": [
+          "A car manufacturer wants to promote its electric vehicles to environmentally conscious users living in the city after office hours. The advertising is presented on a page with related content (such as an article on climate change actions) after 6:30 p.m. to users whose non-precise location suggests that they are in an urban zone.",
+          "A large producer of watercolour paints wants to carry out an online advertising campaign for its latest watercolour range, diversifying its audience to reach as many amateur and professional artists as possible and avoiding showing the ad next to mismatched content (for instance, articles about how to paint your house). The number of times that the ad has been presented to you is detected and limited, to avoid presenting it too often."
+        ]
+      },
+      "3": {
+        "name": "Ein personalisiertes Anzeigen-Profil erstellen",
+        "description": "Über Sie und Ihre Interessen kann ein Profil erstellt werden, um Ihnen für Sie relevante personalisierte Anzeigen einzublenden.",
+        "illustrations": [
+          "If you read several articles about the best bike accessories to buy, this information could be used to create a profile about your interest in bike accessories. Such a profile may be used or improved later on, on the same or a different website or app to present you with advertising for a particular bike accessory brand. If you also look at a configurator for a vehicle on a luxury car manufacturer website, this information could be combined with your interest in bikes to refine your profile and make an assumption that you are interested in luxury cycling gear.",
+          "An apparel company wishes to promote its new line of high-end baby clothes. It gets in touch with an agency that has a network of clients with high income customers (such as high-end supermarkets) and asks the agency to create profiles of young parents or couples who can be assumed to be wealthy and to have a new child, so that these can later be used to present advertising within partner apps based on those profiles."
+        ]
+      },
+      "4": {
+        "name": "Personalisierte Anzeigen auswählen",
+        "description": "Personalisierte Anzeigen können Ihnen basierend auf einem über Sie erstellten Profil eingeblendet werden.",
+        "illustrations": [
+          "An online retailer wants to advertise a limited sale on running shoes. It wants to target advertising to users who previously looked at running shoes on its mobile app. Tracking technologies might be used to recognise that you have previously used the mobile app to consult running shoes, in order to present you with the corresponding advertisement on the app.",
+          "A profile created for personalised advertising in relation to a person having searched for bike accessories on a website can be used to present the relevant advertisement for bike accessories on a mobile app of another organisation."
+        ]
+      },
+      "5": {
+        "name": "Ein personalisiertes Inhalts-Profil erstellen",
+        "description": "Über Sie und Ihre Interessen kann ein Profil erstellt werden, um Ihnen für Sie relevante personalisierte Inhalte anzuzeigen.",
+        "illustrations": [
+          "You read several articles on how to build a treehouse on a social media platform. This information might be added to a profile to mark your interest in content related to outdoors as well as do-it-yourself guides (with the objective of allowing the personalisation of content, so that for example you are presented with more blog posts and articles on treehouses and wood cabins in the future).",
+          "You have viewed three videos on space exploration across different TV apps. An unrelated news platform with which you have had no contact builds a profile based on that viewing behaviour, marking space exploration as a topic of possible interest for other videos."
+        ]
+      },
+      "6": {
+        "name": "Personalisierte Inhalte auswählen",
+        "description": "Personalisierte Inhalte können Ihnen basierend auf einem über Sie erstellten Profil angezeigt werden.",
+        "illustrations": [
+          "You read articles on vegetarian food on a social media platform and then use the cooking app of an unrelated company. The profile built about you on the social media platform will be used to present you vegetarian recipes on the welcome screen of the cooking app.",
+          "You have viewed three videos about rowing across different websites. An unrelated video sharing platform will recommend five other videos on rowing that may be of interest to you when you use your TV app, based on a profile built about you when you visited those different websites to watch online videos."
+        ]
+      },
+      "7": {
+        "name": "Anzeigen-Leistung messen",
+        "description": "Die Leistung und Wirksamkeit von Anzeigen, die Sie sehen oder mit denen Sie interagieren, kann gemessen werden.",
+        "illustrations": [
+          "You have clicked on an advertisement about a “black Friday” discount by an online shop on the website of a publisher and purchased a product. Your click will be linked to this purchase. Your interaction and that of other users will be measured to know how many clicks on the ad led to a purchase.",
+          "You are one of very few to have clicked on an advertisement about an “international appreciation day” discount by an online gift shop within the app of a publisher. The publisher wants to have reports to understand how often a specific ad placement within the app, and notably the “international appreciation day” ad, has been viewed or clicked by you and other users, in order to help the publisher and its partners (such as agencies) optimise ad placements."
+        ]
+      },
+      "8": {
+        "name": "Inhalte-Leistung messen",
+        "description": "Die Leistung und Wirksamkeit von Inhalten, die Sie sehen oder mit denen Sie interagieren, kann gemessen werden.",
+        "illustrations": [
+          "You have read a blog post about hiking on a mobile app of a publisher and followed a link to a recommended and related post. Your interactions will be recorded as showing that the initial hiking post was useful to you and that it was successful in interesting you in the related post. This will be measured to know whether to produce more posts on hiking in the future and where to place them on the home screen of the mobile app.",
+          "You were presented a video on fashion trends, but you and several other users stopped watching after 30 seconds. This information is then used to evaluate the right length of future videos on fashion trends."
+        ]
+      },
+      "9": {
+        "name": "Marktforschung einsetzen, um Erkenntnisse über Zielgruppen zu gewinnen",
+        "description": "Marktforschung kann verwendet werden, um mehr über die Zielgruppen zu erfahren, die Dienste oder Anwendungen verwenden und sich Anzeigen ansehen.",
+        "illustrations": [
+          "The owner of an online bookstore wants commercial reporting showing the proportion of visitors who consulted and left its site without buying, or consulted and bought the last celebrity autobiography of the month, as well as the average age and the male/female distribution of each category. Data relating to your navigation on its site and to your personal characteristics is then used and combined with other such data to produce these statistics.",
+          "An advertiser wants to better understand the type of audience interacting with its adverts. It calls upon a research institute to compare the characteristics of users who interacted with the ad with typical attributes of users of similar platforms, across different devices. This comparison reveals to the advertiser that its ad audience is mainly accessing the adverts through mobile devices and is likely in the 45-60 age range."
+        ]
+      },
+      "10": {
+        "name": "Produkte entwickeln und verbessern",
+        "description": "Ihre Daten können verwendet werden, um bestehende Systeme und Software zu verbessern und neue Produkte zu entwickeln.",
+        "illustrations": [
+          "A technology platform working with a social media provider notices a growth in mobile app users, and sees based on their profiles that many of them are connecting through mobile connections. It uses a new technology to deliver ads that are formatted for mobile devices and that are low-bandwidth, to improve their performance.",
+          "An advertiser is looking for a way to display ads on a new type of consumer device. It collects information regarding the way users interact with this new kind of device to determine whether it can build a new mechanism for displaying advertising on this type of device."
+        ]
+      },
+      "11": {
+        "name": "Use limited data to select content",
+        "description": "Content presented to you on this service can be based on limited data, such as the website or app you are using, your non-precise location, your device type, or which content you are (or have been) interacting with (for example, to limit the number of times a video or an article is presented to you).",
+        "illustrations": [
+          "A travel magazine has published an article on its website about the new online courses proposed by a language school, to improve travelling experiences abroad. The school’s blog posts are inserted directly at the bottom of the page, and selected on the basis of your non-precise location (for instance, blog posts explaining the course curriculum for different languages than the language of the country you are situated in).",
+          "A sports news mobile app has started a new section of articles covering the most recent football games. Each article includes videos hosted by a separate streaming platform showcasing the highlights of each match. If you fast-forward a video, this information may be used to select a shorter video to play next."
+        ]
+      }
+    },
+    "specialPurposes": {
+      "1": {
+        "name": "Sicherheit gewährleisten, Betrug verhindern und Fehler beheben",
+        "description": "Ihre Daten können verwendet werden, um betrügerische Aktivitäten zu identifizieren und zu verhindern, und um sicherzustellen, dass Systeme und Prozesse ordnungsgemäß und sicher funktionieren.",
+        "illustrations": [
+          "An advertising intermediary delivers ads from various advertisers to its network of partnering websites. It notices a large increase in clicks on ads relating to one advertiser, and uses data regarding the source of the clicks to determine that 80% of the clicks come from bots rather than humans."
+        ]
+      },
+      "2": {
+        "name": "Anzeigen oder Inhalte technisch bereitstellen",
+        "description": "Ihr Gerät kann Informationen empfangen und senden die notwendig sind, damit Sie Inhalte und Anzeigen sehen und nutzen können.",
+        "illustrations": [
+          "Clicking on a link in an article might normally send you to another page or part of the article. To achieve this, 1°) your browser sends a request to a server linked to the website, 2°) the server answers back (“here is the article you asked for”), using technical information automatically included in the request sent by your device, to properly display the information / images that are part of the article you asked for. Technically, such exchange of information is necessary to deliver the content that appears on your screen."
+        ]
+      }
+    },
+    "features": {
+      "1": {
+        "name": "Personalisierte Inhalte auswählen Zusammenführen mit Offline-Datenquellen",
+        "description": "* Daten aus Offline-Datenquellen können mit Daten aus Ihren Online-Aktivitäten zusammengeführt werden, um sie für einen oder mehrere Verarbeitungszwecke bzw. besondere Verarbeitungszwecke nutzen zu können.\n* Daten aus Ihren Online-Aktivitäten können mit Offline-Daten zusammengeführt werden, um sie für einen oder mehrere Verarbeitungszwecke oder besondere Verarbeitungszwecke ergänzend zu nutzen.",
+        "illustrations": [
+          "You used your loyalty card when purchasing sunglasses at a local boutique. If you later browse content relating to summer travel, this information may be combined with your previous purchase recorded by the boutique’s loyalty program to present you with ads for swimsuits or other beach accessories."
+        ]
+      },
+      "2": {
+        "name": "Verschiedene Geräte verknüpfen",
+        "description": "Zur Nutzung für einen oder mehrere Verarbeitungszwecke kann ermittelt werden, ob unterschiedliche Geräte zu Ihnen oder Ihrem Haushalt gehören.",
+        "illustrations": [
+          "You visited an online retailer website from your computer to look at mystery books and you consented to your data being used to create profiles for personalised advertising. If you later browse on your phone using the same Wifi, a vendor may infer you have been using both devices and you may be presented with an ad about the same mystery books in the mobile app you are using, but only if you have consented to receiving personalised advertising on this app."
+        ]
+      },
+      "3": {
+        "name": "Empfangen und Verwenden automatisch gesendeter Geräteeigenschaften für die Identifikation",
+        "description": "Ihr Gerät kann aufgrund von Informationen, die es automatisch sendet  wie z.B. IP-Adresse oder Browsertyp von anderen Geräten unterschieden werden.",
+        "illustrations": [
+          "When you see an ad in your weather forecast app, some technical details that your device always transmits when accessing the Internet (such as the IP address of your Wifi and the version of your device’s operating system) can be used for instance to limit the number of times you see the same ad in other apps."
+        ]
+      }
+    },
+    "specialFeatures": {
+      "1": {
+        "name": "Genaue Standortdaten verwenden",
+        "description": "Ihre genauen Standortdaten können für einen oder mehrere Verarbeitungszwecke genutzt werden. Das bedeutet, dass Ihr Standort bis auf wenige Meter präzise bestimmt werden kann",
+        "illustrations": []
+      },
+      "2": {
+        "name": "Geräteeigenschaften zur Identifikation aktiv abfragen",
+        "description": "Ihr Gerät kann über eine Abfrage seiner spezifischen Merkmale erkannt werden.",
+        "illustrations": []
+      }
+    },
+    "dataCategories": {
+      "1": {
+        "name": "IP addresses",
+        "description": "Your IP address is a number assigned by your Internet Service Provider to any Internet connection. It is not always specific to your device and is not always a stable identifier.\nIt is used to route information on the Internet and display online content (including ads) on your connected device.",
+        "illustrations": []
+      },
+      "2": {
+        "name": "Device characteristics",
+        "description": "Technical characteristics about the device you are using that are not unique to you, such as the language, the time zone or the operating system.",
+        "illustrations": []
+      },
+      "3": {
+        "name": "Device identifiers",
+        "description": "A device identifier is a unique string of characters assigned to your device or browser by means of a cookie or other storage technologies. \nIt may be created or accessed to recognise your device e.g. across web pages from the same site or across multiple sites or apps.",
+        "illustrations": []
+      },
+      "4": {
+        "name": "Probabilistic identifiers",
+        "description": "A probabilistic identifier can be created by combining characteristics associated with your device (the type of browser or operating system used) and the IP address of the Internet connection. If you give your agreement, additional characteristics (e.g. the installed font or screen resolution) can also be combined to improve precision of the probabilistic identifier.\nSuch an identifier is considered \"probabilistic\" because several devices can share the same characteristics and Internet connection. It may be used to recognise your device across e.g. web pages from the same site or across multiple sites or apps.",
+        "illustrations": []
+      },
+      "5": {
+        "name": "Authentication-derived identifiers",
+        "description": "Where an identifier is created on the basis of authentication data, such as contact details associated with online accounts you have created on websites or apps (e.g. e-mail address, phone number) or customer identifiers (e.g. identifier provided by your telecom operator), that identifier may be used to recognise you across websites, apps and devices when you are logged-in with the same contact details.",
+        "illustrations": []
+      },
+      "6": {
+        "name": "Browsing and interaction data",
+        "description": "Your online activity such as the websites you visit, apps you are using, the content you search for on this service,  or your interactions with content or ads, such as the number of times you have seen a specific content or ad or whether you clicked on it.",
+        "illustrations": []
+      },
+      "7": {
+        "name": "User-provided data",
+        "description": "The information you may have provided by way of declaration via a form (e.g. feedback, a comment) or when creating an account (e.g. your age, your occupation).",
+        "illustrations": []
+      },
+      "8": {
+        "name": "Non-precise location data",
+        "description": "An approximation of your location, expressed as an area with a radius of at least 500 meters. Your approximate location can be deduced from e.g. the IP address of your connection.",
+        "illustrations": []
+      },
+      "9": {
+        "name": "Precise location data",
+        "description": "Your precise location within a radius of less than 500 meters based on your GPS coordinates. It may be used only with your acceptance.",
+        "illustrations": []
+      },
+      "10": {
+        "name": "Users’ profiles",
+        "description": "Certain characteristics (e.g. your possible interests, your purchase intentions, your consumer profile) may be inferred or modeled from your previous online activity (e.g. the content you viewed or the service you used, your time spent on various online content and services) or the information you have provided (e.g. your age, your occupation).",
+        "illustrations": []
+      },
+      "11": {
+        "name": "Privacy choices",
+        "description": "Your preferences regarding the processing of your data, based on the information you have received.",
+        "illustrations": []
+      }
+    },
+    "vendors": [
+      {
+        "id": 8,
+        "name": "Emerse Sverige AB",
+        "purposes": [1, 3, 4],
+        "legIntPurposes": [2, 7, 8, 9],
+        "flexiblePurposes": [2, 9],
+        "specialPurposes": [1, 2],
+        "features": [1, 2],
+        "specialFeatures": [],
+        "dataCategories": [1, 2, 6, 8, 11],
+        "retention": {
+          "standard": 0,
+          "purposes": {},
+          "specialPurposes": {}
+        },
+        "privacyUrl": "https://www.emerse.com/privacy-policy/",
+        "legIntClaimUrl": "https://www.emerse.com/privacy-policy/",
+        "cookieMaxAgeSeconds": 2592000,
+        "cookieRefresh": false,
+        "usesNonCookieAccess": false
+      },
+      {
+        "id": 21,
+        "name": "The UK Trade Desk Ltd",
+        "purposes": [1, 3, 4],
+        "legIntPurposes": [2, 7, 10],
+        "flexiblePurposes": [2, 7, 10],
+        "specialPurposes": [1, 2],
+        "features": [1, 2, 3],
+        "specialFeatures": [1],
+        "dataCategories": [1, 2, 3, 4, 5, 6, 8, 9, 10, 11],
+        "retention": {
+          "standard": 99,
+          "purposes": {
+            "2": 365,
+            "4": 132
+          },
+          "specialPurposes": {}
+        },
+        "privacyUrl": "https://www.thetradedesk.com/us/privacy",
+        "legIntClaimUrl": "https://www.thetradedesk.com/us/privacy",
+        "cookieMaxAgeSeconds": 313536000,
+        "cookieRefresh": true,
+        "usesNonCookieAccess": true
+      },
+      {
+        "id": 755,
+        "name": "Google Advertising Products",
+        "purposes": [1, 3, 4],
+        "legIntPurposes": [2, 7, 9, 10],
+        "flexiblePurposes": [2, 7, 9, 10],
+        "specialPurposes": [1, 2],
+        "features": [1, 2],
+        "specialFeatures": [],
+        "dataCategories": [1, 2, 3, 5, 6, 7, 8, 10, 11],
+        "retention": {
+          "standard": 548,
+          "purposes": {
+            "3": 180,
+            "4": 180
+          },
+          "specialPurposes": {
+            "1": 1096
+          }
+        },
+        "privacyUrl": "https://business.safety.google/privacy/",
+        "legIntClaimUrl": "https://policies.google.com/privacy#europeanrequirements",
+        "cookieMaxAgeSeconds": 34190000,
+        "cookieRefresh": false,
+        "usesNonCookieAccess": true
+      }
+    ]
+  }
+}

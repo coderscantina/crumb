@@ -1,6 +1,6 @@
 # Scanner protocol
 
-Owns how scans are requested, run and reported. The app owns jobs and matching, `packages/scanner` owns crawling. Milestone 01 turns the payloads into JSON Schemas with fixtures; milestone 06 builds both sides.
+Owns how scans are requested, run and reported. The app owns jobs and matching, `packages/scanner` owns crawling. The payloads are `$defs/ScanJob` and `$defs/ScanResult` in [schema.v1.json](schema.v1.json), with fixtures in [packages/fixtures](../../packages/fixtures/README.md). Milestone 06 builds both sides.
 
 ## Drivers
 
@@ -23,10 +23,22 @@ Pages come from the project's sitemaps, then the start URLs, capped at 50 per pr
 
 ## Passes
 
-1. **no-consent**: a fresh browser context, no interaction. Everything set here except crumb's own state and `necessary` services is a **violation**.
-2. **accept-all**: a fresh context, the banner's accept-all is triggered through the runtime's public API, then the pages load again.
+Every page gets a fresh browser context per pass, so each finding belongs to exactly one page and results don't depend on page order.
 
-For each pass and page, record cookies (name, domain, path, expiry, flags), localStorage and sessionStorage keys, and third-party request hosts with the initiating script where known.
+1. **no-consent**: load the page, no interaction. Everything set here except crumb's own state and `necessary` services is a **violation**.
+2. **accept-all**: load the page, call `window.crumb.acceptAll()`, then load the page again.
+
+A load means the `load` event, then 2 seconds to settle, so tags injected after load are caught. Then record:
+
+- every cookie in the context, first and third party: name, domain, path, lifetime in seconds from that moment (null for session cookies), HttpOnly, Secure, SameSite. Never the value.
+- localStorage and sessionStorage keys of the page origin. Never the value.
+- each host other than the page host that received a request, with the initiating script's URL where the browser reports it.
+
+crumb's own state is the cookie and the storage key `crumb`, and on TCF projects the storage key `crumb-tcf`, which holds the TC string. It is never a finding.
+
+## Comparing results
+
+Two results are equal when they have the same pages per pass, and per page the same cookies (by name, domain and path, with equal flags and lifetimes within 60 seconds), storage keys and request hosts. Timestamps, job, driver, initiators, ports and order don't count, nor does crumb's own state. `compareScans` in `packages/fixtures` implements this; browsers cap cookie lifetimes (Chromium at 400 days), so expected results list what the browser stores.
 
 ## Result
 

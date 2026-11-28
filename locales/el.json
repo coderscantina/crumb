@@ -1,0 +1,228 @@
+{
+  "locale": "el",
+  "reviewed": false,
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it.",
+  "banner": {
+    "title": "Ρυθμίσεις απορρήτου",
+    "description": "Χρησιμοποιούμε cookies και παρόμοιες τεχνολογίες. Ορισμένα είναι απαραίτητα για τη λειτουργία αυτού του ιστότοπου. Με τη συγκατάθεσή σας, εμείς και τρίτοι πάροχοι τα χρησιμοποιούμε επίσης για ενσωματωμένο περιεχόμενο, για την ανάλυση της χρήσης του ιστότοπου και για διαφήμιση. Η συγκατάθεσή σας είναι προαιρετική: μπορείτε να την αρνηθείτε εξίσου εύκολα όσο και να τη δώσετε, και να αλλάξετε ή να ανακαλέσετε την επιλογή σας ανά πάσα στιγμή. Περισσότερα: {privacyPolicy}.",
+    "acceptAll": "Αποδοχή όλων",
+    "rejectAll": "Απόρριψη όλων",
+    "settings": "Ρυθμίσεις",
+    "save": "Αποθήκευση επιλογών",
+    "close": "Κλείσιμο",
+    "placeholder": "Αυτό το περιεχόμενο από {service} είναι αποκλεισμένο. Αν το φορτώσετε, συνδέεστε με τον πάροχο, ο οποίος μπορεί να ορίσει cookies και να λάβει δεδομένα όπως τη διεύθυνση IP σας.",
+    "placeholderLoad": "Φόρτωση περιεχομένου",
+    "privacyPolicy": "πολιτική απορρήτου",
+    "imprint": "νομικές πληροφορίες"
+  },
+  "categories": {
+    "necessary": {
+      "name": "Απαραίτητα",
+      "description": "Χρειάζονται για τη λειτουργία του ιστότοπου, για παράδειγμα για την ασφάλεια, για να παραμένετε συνδεδεμένοι ή για να θυμάται αυτή την επιλογή. Δεν απαιτούν συγκατάθεση και δεν μπορούν να απενεργοποιηθούν."
+    },
+    "functional": {
+      "name": "Λειτουργικά",
+      "description": "Πρόσθετες λειτουργίες, όπως ενσωματωμένα βίντεο, χάρτες ή συνομιλία. Οι πάροχοί τους μπορούν να λάβουν δεδομένα όπως τη διεύθυνση IP σας."
+    },
+    "analytics": {
+      "name": "Στατιστικά",
+      "description": "Στατιστικά για τη χρήση του ιστότοπου, όπως σελίδες που προβλήθηκαν και χρόνος παραμονής, ώστε να τον βελτιώνουμε."
+    },
+    "marketing": {
+      "name": "Μάρκετινγκ",
+      "description": "Μέτρηση και εξατομίκευση διαφημίσεων, και σε άλλους ιστότοπους. Οι πάροχοι μπορούν να δημιουργήσουν προφίλ των ενδιαφερόντων σας."
+    }
+  },
+  "services": {
+    "google-analytics": {
+      "description": "Μετρά πώς οι επισκέπτες χρησιμοποιούν τον ιστότοπο: σελίδες που προβλήθηκαν, χρόνο παραμονής και από πού ήρθαν."
+    },
+    "google-ads": {
+      "description": "Μετρά ποιες διαφημίσεις οδήγησαν σε αγορά ή εγγραφή."
+    },
+    "meta-pixel": {
+      "description": "Μετρά την απήχηση των διαφημίσεων στο Facebook και στο Instagram και δημιουργεί κοινά για αυτές."
+    },
+    "youtube": {
+      "description": "Αναπαράγει ενσωματωμένα βίντεο. Το YouTube μπορεί να ορίσει cookies και να καταγράφει τι παρακολουθείτε."
+    },
+    "vimeo": {
+      "description": "Αναπαράγει ενσωματωμένα βίντεο."
+    },
+    "google-maps": {
+      "description": "Εμφανίζει ενσωματωμένους χάρτες."
+    },
+    "matomo": {
+      "description": "Μετρά πώς οι επισκέπτες χρησιμοποιούν τον ιστότοπο. Λειτουργεί από τον ίδιο τον διαχειριστή του ιστότοπου."
+    },
+    "hotjar": {
+      "description": "Καταγράφει πώς οι επισκέπτες χρησιμοποιούν τις σελίδες, όπως κλικ και κύλιση, για να τις βελτιώσει."
+    },
+    "microsoft-clarity": {
+      "description": "Καταγράφει πώς οι επισκέπτες χρησιμοποιούν τις σελίδες, όπως κλικ και κύλιση, για να τις βελτιώσει."
+    },
+    "linkedin-insight": {
+      "description": "Μετρά την απήχηση των διαφημίσεων στο LinkedIn και δημιουργεί κοινά για αυτές."
+    },
+    "tiktok-pixel": {
+      "description": "Μετρά την απήχηση των διαφημίσεων στο TikTok και δημιουργεί κοινά για αυτές."
+    },
+    "pinterest-tag": {
+      "description": "Μετρά την απήχηση των διαφημίσεων στο Pinterest."
+    },
+    "microsoft-ads": {
+      "description": "Μετρά ποιες διαφημίσεις στο Bing οδήγησαν σε αγορά ή εγγραφή."
+    },
+    "hubspot": {
+      "description": "Παρακολουθεί επισκέψεις και φόρμες για μάρκετινγκ και πωλήσεις."
+    },
+    "intercom": {
+      "description": "Λειτουργεί το παράθυρο συνομιλίας και θυμάται τη συζήτησή σας."
+    },
+    "stripe": {
+      "description": "Επεξεργάζεται πληρωμές και αποτρέπει την απάτη."
+    }
+  },
+  "review": {
+    "banner.title": {
+      "state": "ai-draft",
+      "revision": "ef950b7f53ee"
+    },
+    "banner.description": {
+      "state": "ai-draft",
+      "revision": "b359a2ca3084"
+    },
+    "banner.acceptAll": {
+      "state": "ai-draft",
+      "revision": "0fc78815844f"
+    },
+    "banner.rejectAll": {
+      "state": "ai-draft",
+      "revision": "ecf394456dd5"
+    },
+    "banner.settings": {
+      "state": "ai-draft",
+      "revision": "53c7255f3b3e"
+    },
+    "banner.save": {
+      "state": "ai-draft",
+      "revision": "198945c2dfef"
+    },
+    "banner.close": {
+      "state": "ai-draft",
+      "revision": "eeee928672d1"
+    },
+    "banner.placeholder": {
+      "state": "ai-draft",
+      "revision": "324c200b8908"
+    },
+    "banner.placeholderLoad": {
+      "state": "ai-draft",
+      "revision": "6a24b51261f2"
+    },
+    "banner.privacyPolicy": {
+      "state": "ai-draft",
+      "revision": "33cb0fb73677"
+    },
+    "banner.imprint": {
+      "state": "ai-draft",
+      "revision": "7d70c87ea9ec"
+    },
+    "categories.necessary.name": {
+      "state": "ai-draft",
+      "revision": "b9db5e4ec53f"
+    },
+    "categories.necessary.description": {
+      "state": "ai-draft",
+      "revision": "9d0dbf9c76d0"
+    },
+    "categories.functional.name": {
+      "state": "ai-draft",
+      "revision": "e00e4735379f"
+    },
+    "categories.functional.description": {
+      "state": "ai-draft",
+      "revision": "425ecf38fd2a"
+    },
+    "categories.analytics.name": {
+      "state": "ai-draft",
+      "revision": "1785dfb8c56b"
+    },
+    "categories.analytics.description": {
+      "state": "ai-draft",
+      "revision": "e9fad499f20d"
+    },
+    "categories.marketing.name": {
+      "state": "ai-draft",
+      "revision": "084fb8d0ca03"
+    },
+    "categories.marketing.description": {
+      "state": "ai-draft",
+      "revision": "502b5354779d"
+    },
+    "services.google-analytics.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.google-ads.description": {
+      "state": "ai-draft",
+      "revision": "82242c5a9e4a"
+    },
+    "services.meta-pixel.description": {
+      "state": "ai-draft",
+      "revision": "e305b611a855"
+    },
+    "services.youtube.description": {
+      "state": "ai-draft",
+      "revision": "9ec0f00cc774"
+    },
+    "services.vimeo.description": {
+      "state": "ai-draft",
+      "revision": "57ede7bada42"
+    },
+    "services.google-maps.description": {
+      "state": "ai-draft",
+      "revision": "44d26de830cd"
+    },
+    "services.matomo.description": {
+      "state": "ai-draft",
+      "revision": "be18ab92552a"
+    },
+    "services.hotjar.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.microsoft-clarity.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.linkedin-insight.description": {
+      "state": "ai-draft",
+      "revision": "b93b54ab0ca1"
+    },
+    "services.tiktok-pixel.description": {
+      "state": "ai-draft",
+      "revision": "01e30c8e4af2"
+    },
+    "services.pinterest-tag.description": {
+      "state": "ai-draft",
+      "revision": "2fd6bb4ad1dd"
+    },
+    "services.microsoft-ads.description": {
+      "state": "ai-draft",
+      "revision": "04ec90fd803d"
+    },
+    "services.hubspot.description": {
+      "state": "ai-draft",
+      "revision": "9c73e3b49410"
+    },
+    "services.intercom.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.stripe.description": {
+      "state": "ai-draft",
+      "revision": "1fa74b5684b5"
+    }
+  }
+}
