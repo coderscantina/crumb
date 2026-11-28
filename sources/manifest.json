@@ -1,0 +1,33 @@
+{
+  "checkoutDir": ".sources",
+  "sources": [
+    {
+      "name": "kit",
+      "repository": "https://github.com/coderscantina/kit",
+      "revision": "b144d0cc9be0704faf0f564494f33c10c079d914",
+      "license": "MIT",
+      "contributes": "The app base. Milestone 02 copies this revision without history: auth, roles, invites, i18n, app shell, reactive layer, generators, AI layer, bin/gate, bin/release."
+    },
+    {
+      "name": "open-cookie-database",
+      "repository": "https://github.com/jkwakman/Open-Cookie-Database",
+      "revision": "7786335566460016f07a50705a92fc781c976f6f",
+      "license": "Apache-2.0",
+      "contributes": "Cookie name patterns, vendors and categories for scanner matching. Shipped as data with attribution in NOTICE."
+    },
+    {
+      "name": "iab-tcf-spec",
+      "repository": "https://github.com/InteractiveAdvertisingBureau/GDPR-Transparency-and-Consent-Framework",
+      "revision": "703fc2964ba8fe1086b18a3c509c46a48c1aee1c",
+      "license": "unspecified (specification documents)",
+      "contributes": "TCF 2.3 policy, TC string format, __tcfapi, GVL format. Reference only, not shipped."
+    },
+    {
+      "name": "iabtcf-es",
+      "repository": "https://github.com/InteractiveAdvertisingBureau/iabtcf-es",
+      "revision": "9530951dc989a5b8fb296706f4fd6895e91dd0c3",
+      "license": "Apache-2.0",
+      "contributes": "Reference TC string encoder and test vectors for validating the TCF module. Milestone 07 decides whether to depend on it or only test against it."
+    }
+  ]
+}
