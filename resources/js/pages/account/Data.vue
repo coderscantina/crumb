@@ -14,7 +14,6 @@ const { t } = useI18n()
 
 usePageMeta(() => ({
   title: t('account.data.title'),
-  breadcrumbs: [{ label: t('account.title') }, { label: t('account.data.title') }],
 }))
 </script>
 

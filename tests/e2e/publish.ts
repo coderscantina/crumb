@@ -108,7 +108,7 @@ try {
   await addFromCatalogue(admin, projectUrl, 'Google Analytics 4', 'ga4', 'tags.localhost')
   await addFromCatalogue(admin, projectUrl, 'Meta Pixel', 'meta-pixel', 'pixel.localhost')
 
-  await admin.goto(`${projectUrl}?tab=settings`)
+  await admin.goto(`${projectUrl}/settings`)
   await admin.getByLabel('Privacy policy').fill(`${crumbHost}/privacy`)
   await admin.getByRole('button', { name: 'Save', exact: true }).click()
   await admin.getByText('Settings saved').waitFor()
@@ -150,7 +150,7 @@ try {
   )
 
   // Acceptance 2: a text-only change keeps the choice, a new service asks again.
-  await admin.goto(`${projectUrl}?tab=texts`)
+  await admin.goto(`${projectUrl}/texts`)
   await admin.getByRole('tab', { name: 'English' }).click()
   await admin.getByLabel('Title').fill('Cookies, briefly')
   await admin.getByRole('button', { name: 'Save texts' }).click()
@@ -208,7 +208,7 @@ async function addFromCatalogue(
   key: string,
   host: string
 ): Promise<void> {
-  await page.goto(`${projectUrl}?tab=services`)
+  await page.goto(`${projectUrl}/services`)
   await page.getByRole('button', { name: 'Add service' }).first().click()
   const dialog = page.getByRole('dialog')
   await dialog.getByLabel('From the catalogue').click()
@@ -302,10 +302,10 @@ async function screenshots(browser: Browser, projectUrl: string): Promise<void> 
   const pages: [string, string, string][] = [
     ['owner', 'projects', `${app}/projects`],
     ['owner', 'project-overview', projectUrl],
-    ['owner', 'project-services', `${projectUrl}?tab=services`],
-    ['owner', 'project-texts', `${projectUrl}?tab=texts`],
-    ['owner', 'project-theme', `${projectUrl}?tab=theme`],
-    ['owner', 'project-policy', `${projectUrl}?tab=policy`],
+    ['owner', 'project-services', `${projectUrl}/services`],
+    ['owner', 'project-texts', `${projectUrl}/texts`],
+    ['owner', 'project-theme', `${projectUrl}/theme`],
+    ['owner', 'project-policy', `${projectUrl}/policy`],
     ['owner', 'clients', `${app}/clients`],
     ['client', 'client-project', projectUrl],
   ]

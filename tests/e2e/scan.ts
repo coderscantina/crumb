@@ -162,7 +162,7 @@ try {
   // the finding names the new service as soon as it exists.
   const agency = await signedIn('owner', 'light', 1280)
   const admin = await agency.newPage()
-  await admin.goto(`${app}/projects/${setup.projects['blog.localhost']}?tab=scans`)
+  await admin.goto(`${app}/projects/${setup.projects['blog.localhost']}/scans`)
   await admin.getByRole('button', { name: 'Add as service' }).first().click()
   const dialog = admin.getByRole('dialog')
   const prefilled = (await dialog.getByLabel('Key').inputValue()).startsWith('s-')
@@ -259,7 +259,7 @@ async function compareRound(driver: string): Promise<void> {
 async function screenshots(projectId: string, base: string): Promise<void> {
   const out = join(root, 'evidence/m06')
   await mkdir(out, { recursive: true })
-  const url = `${base}/projects/${projectId}?tab=scans`
+  const url = `${base}/projects/${projectId}/scans`
 
   // The agency asks for AI suggestions once; they stay on the findings.
   const agency = await signedIn('owner', 'light', 1280)

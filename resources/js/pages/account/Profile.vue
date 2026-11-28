@@ -29,7 +29,6 @@ const errors = useFormErrors()
 
 usePageMeta(() => ({
   title: t('account.profile.title'),
-  breadcrumbs: [{ label: t('account.title') }, { label: t('account.profile.title') }],
 }))
 
 const name = ref(auth.user.value?.name ?? '')

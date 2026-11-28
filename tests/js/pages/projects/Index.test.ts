@@ -1,12 +1,27 @@
 import { describe, expect, it } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
 
 import Index from '~/pages/projects/Index.vue'
 
 import { mountWithQuery } from '../../support/harness'
 
+const stub = { template: '<div />' }
+
+const router = createRouter({
+  history: createMemoryHistory(),
+  routes: [
+    { path: '/projects', name: 'projects', component: stub },
+    { path: '/projects/:id', name: 'project', component: stub },
+  ],
+})
+
 describe('Projects page', () => {
-  it('lists every project with its client and what is live', () => {
+  it('lists every project with its client and what is live', async () => {
+    await router.push('/projects')
+    await router.isReady()
+
     const { wrapper } = mountWithQuery(Index, {
+      plugins: [router],
       seed: [
         [
           ['rq', 'projects.list', { clientId: null }],

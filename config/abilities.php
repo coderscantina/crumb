@@ -27,6 +27,8 @@ return [
         'invites.view',
         'invites.manage',
         'roles.manage',
+        // Renaming the team: its owners only.
+        'teams.manage',
         'ai.use',
         'webhooks.manage',
         'clients.view',
@@ -57,6 +59,7 @@ return [
                 'invites.view',
                 'invites.manage',
                 'roles.manage',
+                'teams.manage',
                 'ai.use',
                 'webhooks.manage',
                 'clients.view',

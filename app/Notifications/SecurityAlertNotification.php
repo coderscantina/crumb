@@ -71,7 +71,7 @@ class SecurityAlertNotification extends AppNotification
             ->subject($this->title())
             ->line($this->body())
             ->line(__('notifications.security.where', ['device' => $this->device, 'ip' => $this->ipAddress ?? '—']))
-            ->action(__('notifications.security.action'), url('/account/security'))
+            ->action(__('notifications.security.action'), url('/settings/security'))
             ->line(__('notifications.security.disclaimer'));
     }
 

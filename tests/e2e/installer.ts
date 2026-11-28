@@ -183,7 +183,7 @@ try {
   const projectUrl = page.url().split('?')[0] ?? ''
   const key =
     (await page.locator('pre code').first().textContent())?.match(/p_([a-z0-9]+)\.js/)?.[1] ?? ''
-  await page.goto(`${projectUrl}?tab=settings`)
+  await page.goto(`${projectUrl}/settings`)
   await page.getByLabel('Privacy policy').fill('https://shop.localhost/privacy')
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   await page.getByText('Settings saved').waitFor()
@@ -205,7 +205,7 @@ try {
   )
 
   // The Scanners page: connect a worker, use its token, revoke it.
-  await page.goto(`${app}/scanners`)
+  await page.goto(`${app}/settings/scanners`)
   await page.getByText('No worker is connected yet').waitFor()
   await capture(page, 'scanners-1-empty')
   await page.getByRole('button', { name: 'Connect a worker' }).click()
@@ -216,7 +216,7 @@ try {
   const shownUrl = await scannerDialog.getByLabel('CRUMB_URL', { exact: true }).inputValue()
   const secret = await scannerDialog.getByLabel('CRUMB_SCANNER_SECRET').inputValue()
   await capture(page, 'scanners-2-connected', async (take, label) => {
-    await take.goto(`${app}/scanners`, { waitUntil: 'networkidle' })
+    await take.goto(`${app}/settings/scanners`, { waitUntil: 'networkidle' })
     await take.getByRole('button', { name: 'Connect a worker' }).click()
     await take.getByRole('dialog').getByLabel('Name').fill(`office-${label}`)
     await take.getByRole('dialog').getByRole('button', { name: 'Connect' }).click()

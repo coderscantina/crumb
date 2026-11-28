@@ -44,6 +44,6 @@ class ScanViolationsNotification extends AppNotification
         return (new MailMessage)
             ->subject(__('notifications.scanViolations.title', ['project' => $this->project]))
             ->line(trans_choice('notifications.scanViolations.body', $this->count, ['count' => $this->count, 'project' => $this->project]))
-            ->action(__('notifications.scanViolations.action'), url("/projects/{$this->projectId}?tab=scans"));
+            ->action(__('notifications.scanViolations.action'), url("/projects/{$this->projectId}/scans"));
     }
 }

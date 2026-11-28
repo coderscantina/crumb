@@ -26,8 +26,9 @@
     "security": "Sicherheit",
     "assistant": "Assistent",
     "sections": {
-      "manage": "Verwalten",
-      "account": "Konto"
+      "account": "Konto",
+      "team": "Team",
+      "installation": "Installation"
     },
     "data": "Deine Daten",
     "notifications": "Benachrichtigungen",
@@ -37,7 +38,10 @@
     "projects": "Projekte",
     "translations": "Übersetzungen",
     "consent": "Einwilligungen",
-    "scanners": "Scanner"
+    "scanners": "Scanner",
+    "settings": "Einstellungen",
+    "team": "Teamdetails",
+    "backToApp": "Zurück zur App"
   },
   "shell": {
     "skipToContent": "Zum Inhalt springen",
@@ -48,7 +52,6 @@
     "language": "Sprache",
     "menu": "Menü",
     "mobileNavigation": "Schnellnavigation",
-    "team": "Team",
     "teamSwitchError": "Team konnte nicht gewechselt werden: {error}"
   },
   "colorMode": {
@@ -59,7 +62,7 @@
   },
   "commandPalette": {
     "jump": "Zu allem springen",
-    "placeholder": "Seiten und Befehle durchsuchen…",
+    "placeholder": "Projekte, Seiten und Befehle durchsuchen…",
     "empty": "Nichts gefunden.",
     "navigation": "Navigation",
     "open": "Befehlspalette öffnen",
@@ -67,7 +70,10 @@
       "heading": "Befehle",
       "light": "Zum hellen Design wechseln",
       "dark": "Zum dunklen Design wechseln"
-    }
+    },
+    "project": "Dieses Projekt",
+    "projects": "Projekte",
+    "settings": "Einstellungen"
   },
   "auth": {
     "logout": "Abmelden",
@@ -1002,17 +1008,6 @@
       "draft": "Nicht veröffentlicht",
       "awaiting": "Wartet auf Freigabe"
     },
-    "tabs": {
-      "overview": "Übersicht",
-      "services": "Dienste",
-      "texts": "Texte",
-      "theme": "Gestaltung",
-      "policy": "Richtlinie",
-      "settings": "Einstellungen",
-      "consent": "Einwilligungen",
-      "tcf": "TCF",
-      "scans": "Scans"
-    },
     "locales": {
       "bg": "Bulgarisch",
       "cs": "Tschechisch",
@@ -1274,7 +1269,34 @@
       "noServices": "Dieses Projekt hat noch keine Dienste.",
       "noVendor": "Kein TCF-Anbieter",
       "save": "TCF-Einstellungen speichern"
-    }
+    },
+    "sections": {
+      "overview": "Übersicht",
+      "services": "Dienste",
+      "texts": "Texte",
+      "theme": "Gestaltung",
+      "policy": "Richtlinie",
+      "tcf": "TCF",
+      "scans": "Scans",
+      "consent": "Einwilligungen",
+      "settings": "Projekteinstellungen"
+    },
+    "groups": {
+      "banner": "Banner",
+      "monitor": "Kontrolle"
+    },
+    "ofClient": "Die Banner von {client}.",
+    "emptyClient": "{client} hat noch keine Projekte.",
+    "missing": {
+      "title": "Projekt nicht gefunden",
+      "description": "Es wurde entfernt, oder es gehört zu einem Team oder Kunden, in dem du nicht angemeldet bist.",
+      "back": "Alle Projekte"
+    },
+    "loadError": {
+      "title": "Das Projekt konnte nicht geladen werden",
+      "description": "Der Server hat nicht geantwortet. Deine Änderungen an anderer Stelle sind nicht betroffen."
+    },
+    "listError": "Die Projekte konnten nicht geladen werden."
   },
   "translations": {
     "title": "Übersetzungen",
@@ -1514,5 +1536,30 @@
     "done": "crumb ist auf {to} aktualisiert.",
     "ownerOnly": "Eine Inhaberin oder ein Inhaber muss das Update ausführen. Bitte eine von ihnen, sich anzumelden.",
     "nothing": "Die Datenbank ist aktuell."
+  },
+  "scope": {
+    "trigger": "Team, Kunde oder Projekt wechseln. Aktuell: {scope}",
+    "placeholder": "Kunde oder Projekt finden…",
+    "recent": "Zuletzt geöffnet",
+    "team": "Team",
+    "clients": "Kunden und Projekte",
+    "switch": "Wechseln",
+    "current": "Aktuell",
+    "noProjects": "Keine Projekte",
+    "noClients": "Noch keine Kunden. Lege den ersten an, um ein Projekt zu starten.",
+    "nothing": "Noch keine Projekte.",
+    "noMatch": "Nichts passt zu „{term}“.",
+    "failed": "Kunden und Projekte konnten nicht geladen werden.",
+    "noTeam": "Kein Team"
+  },
+  "team": {
+    "title": "Teamdetails",
+    "description": "Das Team, in dem die App geöffnet ist. Kunden, Projekte und Personen gehören dazu.",
+    "saved": "Team gespeichert.",
+    "name": {
+      "title": "Name",
+      "description": "Erscheint in der Teamauswahl und in Einladungen.",
+      "label": "Teamname"
+    }
   }
 }

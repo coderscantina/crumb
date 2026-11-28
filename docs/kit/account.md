@@ -7,7 +7,7 @@ read rarely, and a subscription would buy nothing.
 
 ## The people surface
 
-`/users` lists the current team's members and its outstanding invitations as
+`/settings/users` lists the current team's members and its outstanding invitations as
 one table, each member with their role in this team. Removing someone takes
 them out of the team; their account and their other teams stay. The merge is
 a SQL union in `App\Services\Account\PeopleDirectory`, not two requests stitched
@@ -49,13 +49,14 @@ the numbers.
 
 ## The account pages
 
-`/account` is one area with three pages: Profile, Security and Your data. The
-parent route (`pages/account/Layout.vue`) holds the identity block and the
-sub-nav, which is a sticky column on a wide screen and a scrollable row on a
-phone, and the child routes render into it. The layout is the b10cks account
-settings pattern with two changes: sections are two columns on a wide pane
-(heading left, controls right) so the page scans by topic, and Security opens
-with an overview row that links a red tile to the section that turns it green.
+The account pages (Profile, Security, Notifications, Your data, API access)
+are the first group of the settings area under `/settings`
+([app shell](app-shell.md#places)). The settings layout
+(`pages/settings/Layout.vue`) renders the page at column width; the
+navigation between them is the sidebar's while settings is open, and the
+drawer's on a phone. Sections are two columns on a wide pane (heading left,
+controls right) so the page scans by topic, and Security opens with an
+overview row that links a red tile to the section that turns it green.
 
 A page is `SettingsPage` (title, one line of intent) holding
 `SettingsSection`s. A section takes a `title`, a `description`, an `id` for
@@ -63,8 +64,8 @@ hash links, and a `footer` slot for the button that commits it; sections are
 separated by rules, not cards. `destructive` paints the heading red and is
 reserved for what cannot be undone.
 
-The pages are reachable from the account menu, the command palette and the
-phone drawer, and from nowhere in the sidebar.
+The pages are reachable through Settings in the sidebar, the account menu,
+the command palette and the phone drawer. `/account/*` redirects there.
 
 ## Avatars
 

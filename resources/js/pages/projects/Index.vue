@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import PageActions from '~/components/app/PageActions.vue'
 import Icon from '~/components/Icon.vue'
-import CreateProjectDialog from '~/components/projects/CreateProjectDialog.vue'
 import PublishState from '~/components/projects/PublishState.vue'
 import { Button } from '~/components/ui/button'
+import { EmptyState } from '~/components/ui/empty-state'
 import {
   Table,
   TableBody,
@@ -16,47 +16,72 @@ import TableEmptyRow from '~/components/ui/TableEmptyRow.vue'
 import TableLoadingRow from '~/components/ui/TableLoadingRow.vue'
 import { useAuth } from '~/composables/useAuth'
 import { usePageMeta } from '~/composables/usePageMeta'
-import { hasAbilityRequirement } from '~/lib/access-control'
+import { useScope } from '~/composables/useScope'
 import { useReactiveQuery } from '~/lib/reactive'
 import { useI18n } from '~/plugins/i18n'
 
 /**
- * Every banner the agency runs, or a client's own when one of its people
- * signs in. A row opens the project.
+ * Every banner the agency runs, one client's when the scope selector picked
+ * one (`?client=`), or a client's own when one of its people signs in. A row
+ * opens the project.
  */
 const { t } = useI18n()
 const auth = useAuth()
+const scope = useScope()
 
-usePageMeta(() => ({ title: t('projects.title'), description: t('projects.description') }))
-
+/** A client's person: the list is their client's and names no client column. */
 const client = computed(() => auth.me.value?.client ?? null)
-const projects = useReactiveQuery('projects.list', () => ({ clientId: client.value?.id ?? null }), {
+/** The client the list is narrowed to, by the person's membership or by the URL. */
+const clientId = computed(() => client.value?.id ?? scope.filteredClientId.value)
+const narrowed = computed(() => (client.value ? null : scope.client.value))
+
+usePageMeta(() => ({
+  title: t('projects.title'),
+  description: narrowed.value
+    ? t('projects.ofClient', { client: narrowed.value.name })
+    : t('projects.description'),
+}))
+
+const projects = useReactiveQuery('projects.list', () => ({ clientId: clientId.value }), {
   list: true,
 })
 const items = computed(() => projects.data.value ?? [])
-const creates = computed(
-  () => client.value === null && hasAbilityRequirement(auth.me.value, 'projects.manage')
-)
-const creating = ref(false)
 </script>
 
 <template>
   <div class="grid gap-5">
-    <PageActions v-if="creates">
+    <PageActions v-if="scope.canCreateProject.value">
       <Button
         variant="accent"
-        @click="creating = true"
+        @click="scope.creating.value = 'project'"
       >
         <Icon name="lucide:plus" />
         {{ t('projects.create') }}
       </Button>
     </PageActions>
 
-    <Table :label="t('projects.title')">
+    <EmptyState
+      v-if="projects.isError.value && !projects.data.value"
+      icon="lucide:triangle-alert"
+      tone="error"
+      :title="t('projects.listError')"
+    >
+      <Button
+        variant="accent"
+        @click="projects.refetch()"
+      >
+        {{ t('errorBoundary.retry') }}
+      </Button>
+    </EmptyState>
+
+    <Table
+      v-else
+      :label="t('projects.title')"
+    >
       <TableHeader>
         <TableRow>
           <TableHead>{{ t('projects.fields.name') }}</TableHead>
-          <TableHead v-if="!client">{{ t('projects.fields.client') }}</TableHead>
+          <TableHead v-if="!clientId">{{ t('projects.fields.client') }}</TableHead>
           <TableHead>{{ t('projects.fields.domains') }}</TableHead>
           <TableHead>{{ t('projects.fields.state') }}</TableHead>
         </TableRow>
@@ -70,7 +95,9 @@ const creating = ref(false)
         <TableEmptyRow
           v-else-if="items.length === 0"
           :colspan="4"
-          :label="t('projects.empty')"
+          :label="
+            narrowed ? t('projects.emptyClient', { client: narrowed.name }) : t('projects.empty')
+          "
         />
         <TableRow
           v-for="project in items"
@@ -88,7 +115,7 @@ const creating = ref(false)
             </RouterLink>
           </TableCell>
           <TableCell
-            v-if="!client"
+            v-if="!clientId"
             :label="t('projects.fields.client')"
           >
             {{ project.clientName }}
@@ -108,10 +135,5 @@ const creating = ref(false)
         </TableRow>
       </TableBody>
     </Table>
-
-    <CreateProjectDialog
-      v-if="creates"
-      v-model:open="creating"
-    />
   </div>
 </template>

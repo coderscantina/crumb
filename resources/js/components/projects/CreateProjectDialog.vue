@@ -11,7 +11,11 @@ import { lines } from '~/lib/lines'
 import { useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
 import { useI18n } from '~/plugins/i18n'
 
-/** Starts a project for a client. It opens on the new project's page. */
+/**
+ * Starts a project for a client. It opens on the new project's page.
+ * `forClient` is the id of the client to start with, when the caller knows one.
+ */
+const props = defineProps<{ forClient?: string | null }>()
 const open = defineModel<boolean>('open', { default: false })
 
 const { t } = useI18n()
@@ -29,6 +33,7 @@ watch(open, (value) => {
   if (!value) return
   name.value = ''
   domains.value = ''
+  if (props.forClient) clientId.value = props.forClient
 })
 
 watch(

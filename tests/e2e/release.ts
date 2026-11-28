@@ -282,7 +282,7 @@ try {
   const key =
     (await admin.locator('pre code').first().textContent())?.match(/p_([a-z0-9]+)\.js/)?.[1] ?? ''
   await addFromCatalogue(admin, projectUrl, 'Google Analytics 4', 'ga4', 'tags.localhost')
-  await admin.goto(`${projectUrl}?tab=settings`)
+  await admin.goto(`${projectUrl}/settings`)
   await admin.getByLabel('Privacy policy').fill(`${crumbHost}/privacy`)
   await admin.getByRole('button', { name: 'Save', exact: true }).click()
   await admin.getByText('Settings saved').waitFor()
@@ -305,7 +305,7 @@ try {
     token: string
     secret: string
   }
-  await admin.goto(`${projectUrl}?tab=scans`)
+  await admin.goto(`${projectUrl}/scans`)
   await admin.getByRole('button', { name: 'Edit' }).click()
   const scanDialog = admin.getByRole('dialog')
   await scanDialog.getByLabel('Start URLs').fill(`${shop}\n${shop}product`)
@@ -321,12 +321,12 @@ try {
   if (mode === 'shared') {
     await Bun.sleep(1500)
     check(
-      !(await mailSince(alerted)).includes(`/projects/${projectId}?tab=scans`),
+      !(await mailSince(alerted)).includes(`/projects/${projectId}/scans`),
       'the violation alert waits in the database queue'
     )
     await artisan('schedule:run')
   }
-  await mailedLink(alerted, new RegExp(`/projects/${projectId}\\?tab=scans`))
+  await mailedLink(alerted, new RegExp(`/projects/${projectId}/scans`))
   check(
     true,
     mode === 'shared'
@@ -447,7 +447,7 @@ async function scan(
   projectUrl: string,
   installation: { token: string; secret: string }
 ): Promise<string> {
-  await page.goto(`${projectUrl}?tab=scans`)
+  await page.goto(`${projectUrl}/scans`)
   await page.getByRole('button', { name: 'Scan now' }).click()
   await page.getByText('Waiting for a scanner worker to pick it up.').waitFor()
   // Not spawnSync: the fixture site the worker loads is served from this process.
@@ -509,7 +509,7 @@ async function addFromCatalogue(
   key: string,
   host: string
 ): Promise<void> {
-  await page.goto(`${projectUrl}?tab=services`)
+  await page.goto(`${projectUrl}/services`)
   await page.getByRole('button', { name: 'Add service' }).first().click()
   const dialog = page.getByRole('dialog')
   await dialog.getByLabel('From the catalogue').click()

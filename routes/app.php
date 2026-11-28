@@ -23,6 +23,7 @@ use App\Http\Controllers\Projects\CheckInstallProjectController;
 use App\Http\Controllers\Projects\RuntimeAssetController;
 use App\Http\Controllers\Records\AttachmentController;
 use App\Http\Controllers\Teams\SwitchTeamController;
+use App\Http\Controllers\Teams\UpdateTeamController;
 use Illuminate\Support\Facades\Route;
 
 // The REST remainder. Every authenticated group carries `app.access`, so a
@@ -125,6 +126,7 @@ Route::prefix('api')->name('api.')->middleware('web')->group(function (): void {
         Route::get('consent-records/export', ExportConsentRecordController::class)->middleware('throttle:sensitive')->name('consent-records.export');
         // New code on a zip install: an owner runs the waiting migrations (decision 0014).
         Route::post('upgrade', UpgradeController::class)->middleware('throttle:sensitive')->name('upgrade');
+        Route::post('teams/update', UpdateTeamController::class)->name('teams.update');
         // kit:api
     });
 

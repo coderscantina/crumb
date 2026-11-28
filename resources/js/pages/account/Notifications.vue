@@ -29,7 +29,6 @@ const { t } = useI18n()
 
 usePageMeta(() => ({
   title: t('account.notificationsPage.title'),
-  breadcrumbs: [{ label: t('account.title') }, { label: t('account.notificationsPage.title') }],
 }))
 
 const settings = ref<App.Data.NotificationSettingsData | null>(null)
