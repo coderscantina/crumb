@@ -1306,7 +1306,7 @@
     },
     "texts": {
       "banner": "Banner",
-      "bannerHint": "Ein leeres Feld nutzt den mitgelieferten Text, der darin steht. Die Beschreibung verlinkt {'{privacyPolicy}'} und {'{imprint}'}.",
+      "bannerHint": "Die Beschreibung verlinkt {'{privacyPolicy}'} und {'{imprint}'}.",
       "categories": "Kategorien",
       "services": "Dienste",
       "name": "{of}: Name",
@@ -1325,22 +1325,34 @@
         "placeholderLoad": "Knopf Inhalt laden",
         "privacyPolicy": "Link Datenschutzerklärung",
         "imprint": "Link Impressum",
-        "cookieName": "Cookie-Informationen: Spalte Name",
-        "cookieType": "Cookie-Informationen: Spalte Art",
-        "cookieRetention": "Cookie-Informationen: Spalte Speicherdauer",
-        "cookieSession": "Cookie-Informationen: Sitzung",
-        "cookiePersistent": "Cookie-Informationen: bis zur Löschung",
-        "cookieProvider": "Cookie-Informationen: Anbieter",
-        "consentId": "Cookie-Informationen: Einwilligungs-ID",
-        "consentDate": "Cookie-Informationen: Datum der Auswahl",
-        "consentNone": "Cookie-Informationen: noch keine Auswahl"
-      }
+        "cookieName": "Spalte Name",
+        "cookieType": "Spalte Art",
+        "cookieRetention": "Spalte Speicherdauer",
+        "cookieSession": "Sitzung",
+        "cookiePersistent": "Bis zur Löschung",
+        "cookieProvider": "Anbieter",
+        "consentId": "Einwilligungs-ID",
+        "consentDate": "Datum der Auswahl",
+        "consentNone": "Noch keine Auswahl"
+      },
+      "cookies": "Cookie-Informationen",
+      "language": "Sprache",
+      "compare": "Vergleichen mit",
+      "noCompare": "Kein Vergleich",
+      "search": "Texte durchsuchen",
+      "changedOnly": "Nur geänderte",
+      "changed": "Geändert",
+      "changedCount": "{count} Text geändert | {count} Texte geändert",
+      "useShipped": "Mitgelieferten Text verwenden",
+      "shipped": "Mitgeliefert:",
+      "noMatches": "Kein Text passt zu „{term}“.",
+      "noneChanged": "In dieser Sprache ist nichts geändert. Alle {total} Texte sind die mitgelieferten.",
+      "loadError": "Die Texte konnten nicht geladen werden"
     },
     "theme": {
       "layout": "Layout",
       "position": "Position",
       "presets": "Look",
-      "presetsHint": "Setzt Stil und Farbe der Knöpfe, hell und dunkel. Jedes Token lässt sich danach noch ändern.",
       "presetNames": {
         "ink": "Tinte",
         "outline": "Kontur",
@@ -1354,7 +1366,6 @@
       "default": "Standard",
       "css": "Eigenes CSS",
       "cssHint": "Gilt nur im Banner. Es darf nichts laden und nichts animieren.",
-      "reset": "Zurücksetzen",
       "save": "Gestaltung speichern",
       "firstLayer": "Banner",
       "settingsLayer": "Einstellungen",
@@ -1393,29 +1404,60 @@
         "size": "Alle ablehnen und Alle akzeptieren müssen gleich groß sein.",
         "weight": "Alle ablehnen und Alle akzeptieren brauchen dieselbe Schriftstärke und -größe.",
         "colours": "Alle ablehnen und Alle akzeptieren brauchen dieselben Farben.",
-        "runtime": "Diese Gestaltung hat kein eigenes CSS: Bei dieser Breite setzt das Banner selbst die Größen unterschiedlich."
-      }
+        "runtime": "Diese Gestaltung hat kein eigenes CSS: Bei dieser Breite setzt das Banner selbst die Größen unterschiedlich.",
+        "blocked": "Eigenes CSS macht Alle ablehnen und Alle akzeptieren ungleich. Behebe das, um zu speichern."
+      },
+      "previewLayer": "Ebene",
+      "previewLocale": "Sprache der Vorschau",
+      "previewScheme": "Farbmodus des Besuchers",
+      "previewWidth": "Bildschirm",
+      "previewError": "Die Vorschau konnte nicht geladen werden.",
+      "pickColor": "Farbe wählen",
+      "useDefault": "Standard verwenden"
     },
     "policy": {
-      "default": "Standardmodus",
-      "defaultHint": "Wo keine Region abweicht. Ohne Regionssignal fragt das Banner immer zuerst.",
+      "default": "Wie das Banner fragt",
+      "defaultHint": "Das gilt überall, wo keine Regel für eine Region unten etwas anderes sagt. Ist die Region eines Besuchers nicht bekannt, wird immer zuerst gefragt.",
       "modes": {
         "opt-in": "Opt-in",
         "opt-out": "Opt-out"
       },
       "modesHint": {
-        "opt-in": "Nichts Optionales läuft, bevor der Besucher zustimmt. Pflicht im EWR, im Vereinigten Königreich und in der Schweiz.",
-        "opt-out": "Vorausgewählte Kategorien laufen, bis der Besucher widerspricht. Ein GPC-Signal gilt als Widerspruch."
+        "opt-in": "Nichts Optionales läuft, bevor der Besucher zustimmt. Das Banner bietet Alle akzeptieren, Alle ablehnen und Einstellungen gleichwertig an. Im EWR, im Vereinigten Königreich und in der Schweiz ist das Pflicht.",
+        "opt-out": "Die vorausgewählten Kategorien laufen ab dem ersten Seitenaufruf. Das Banner ist ein Hinweis mit Einstellungen und Ablehnen. Ein Browser, der Global Privacy Control sendet, gilt als Ablehnung. Im EWR, im Vereinigten Königreich und in der Schweiz nicht erlaubt."
       },
-      "regions": "Abweichende Regionen",
-      "regionsHint": "Ein Ländercode, EEA, UK, CH oder ein US-Bundesstaat wie US-CA.",
-      "noRegions": "Keine Abweichungen: Der Standardmodus gilt überall.",
-      "region": "Region",
-      "addRegion": "Region hinzufügen",
+      "regions": "Regeln für Regionen",
+      "regionsHint": "Länder und US-Bundesstaaten, in denen anders gefragt wird. Das Banner erfährt die Region des Besuchers von dem Server, der es ausliefert.",
+      "addRegion": "Land oder US-Bundesstaat hinzufügen",
       "reask": "Erneut fragen",
       "reaskHint": "Nach einer Ablehnung bleibt das Banner so lange weg und fragt dann erneut.",
       "reaskLabel": "Wartezeit nach Ablehnung",
-      "save": "Richtlinie speichern"
+      "save": "Richtlinie speichern",
+      "modeTitles": {
+        "opt-in": "Zuerst fragen",
+        "opt-out": "Laufen lassen, bis der Besucher widerspricht"
+      },
+      "noRegionMatch": "Kein Land oder Bundesstaat passt.",
+      "locked": "Hier wird immer zuerst gefragt, das verlangt das Gesetz",
+      "groups": {
+        "EEA": "Europäischer Wirtschaftsraum",
+        "UK": "Vereinigtes Königreich",
+        "CH": "Schweiz"
+      },
+      "summary": {
+        "title": "Was Besucher bekommen",
+        "everywhere": "Überall",
+        "elsewhere": "Überall sonst",
+        "unknown": "Region nicht bekannt",
+        "beforeOptIn": "Vor einer Auswahl laufen nur notwendige Dienste.",
+        "beforeOptOut": "Vor einer Auswahl laufen auch: {categories}.",
+        "beforeOptOutNone": "Vor einer Auswahl laufen nur notwendige Dienste, weil noch keine Kategorie vorausgewählt ist.",
+        "banner": {
+          "opt-in": "Das Banner fragt mit Alle akzeptieren, Alle ablehnen und Einstellungen.",
+          "opt-out": "Das Banner ist ein Hinweis mit Einstellungen und Ablehnen. Global Privacy Control lehnt für den Besucher ab."
+        },
+        "preselectHint": "Welche Kategorien vor einer Auswahl laufen, legst du je Kategorie fest, unter"
+      }
     },
     "settings": {
       "site": "Site",
@@ -1426,12 +1468,17 @@
       "deleteTitle": "Projekt löschen",
       "deleteHint": "Veröffentlichte Dateien bleiben online, bis das Tag von der Site entfernt ist.",
       "delete": "Projekt löschen",
-      "deleteConfirm": "{project} mit seinen Diensten und dem Verlauf löschen?"
+      "deleteConfirm": "{project} mit seinen Diensten und dem Verlauf löschen?",
+      "siteHint": "Der Name ist für dich und den Kunden. Auf den Domains läuft das Banner: Die Installationsprüfung und die Scans rufen sie auf.",
+      "languageCount": "{count} von {total} Sprachen",
+      "selectAll": "Alle auswählen",
+      "onlyDefault": "Nur die Standardsprache",
+      "default": "Standard"
     },
     "tcf": {
       "title": "IAB TCF",
       "description": "Für Websites, die programmatische Werbung verkaufen. Das Banner zeigt dann die Zwecke und Anbieter der IAB Global Vendor List und beantwortet __tcfapi mit einem TC-String.",
-      "off": "TCF ist für diese Installation aus. Es braucht eine IAB-CMP-ID in CRUMB_TCF_CMP_ID; bis dahin wird nichts von TCF veröffentlicht.",
+      "off": "IAB TCF ist für Websites, die programmatische Werbung verkaufen. Wer diese crumb-Installation betreibt, schaltet es mit einer IAB-CMP-ID ein (CRUMB_TCF_CMP_ID). Bis dahin wird nichts von TCF veröffentlicht, und Websites ohne solche Werbung fehlt nichts.",
       "cmpId": "CMP-ID",
       "gvl": "Global Vendor List",
       "gvlVersion": "Version {version}, aktualisiert am {date}",
@@ -1440,11 +1487,9 @@
       "enabledHint": "Besucher werden erneut gefragt, wenn TCF eingeschaltet oder ein Anbieter hinzugefügt wird.",
       "country": "Land des Publishers",
       "countryHint": "Das Land, dessen Recht für den Publisher gilt, meist der Sitz des Unternehmens.",
-      "countryLabel": "Ländercode",
       "vendors": "Anbieter",
       "vendorsHint": "Die Ad-Tech-Anbieter, mit denen der Publisher arbeitet. Nur diese werden Besuchern gezeigt und können eine Einwilligung erhalten.",
       "noVendors": "Keine Anbieter gewählt.",
-      "removeVendor": "{vendor} entfernen",
       "search": "Anbieter nach Name oder ID suchen",
       "noMatches": "Kein Anbieter passt.",
       "more": "{shown} von {total} angezeigt. Suche, um die Liste einzugrenzen.",
@@ -1452,7 +1497,12 @@
       "servicesHint": "Der Anbieter, zu dem jeder Dienst gehört. Ein Dienst läuft weiterhin nur, wenn seine Kategorie akzeptiert ist; sein Anbieter liest dann die TCF-Auswahl.",
       "noServices": "Dieses Projekt hat noch keine Dienste.",
       "noVendor": "Kein TCF-Anbieter",
-      "save": "TCF-Einstellungen speichern"
+      "save": "TCF-Einstellungen speichern",
+      "offTitle": "TCF ist für diese Installation aus",
+      "loadError": "Die TCF-Einstellungen konnten nicht geladen werden",
+      "countryPlaceholder": "Land wählen",
+      "selectedCount": "{selected} von {total} gewählt",
+      "selectedOnly": "Nur gewählte"
     },
     "sections": {
       "overview": "Übersicht",
@@ -1681,6 +1731,14 @@
     },
     "conflict": {
       "reloaded": "Jemand anderes hat das gespeichert, während du es bearbeitet hast. Die Felder zeigen jetzt diese Version. Nimm deine Änderung noch einmal vor und speichere."
+    },
+    "editor": {
+      "save": "Den offenen Bereich speichern",
+      "unsaved": "Ungespeicherte Änderungen",
+      "discard": "Verwerfen",
+      "conflict": "Jemand anderes hat {count} der Einstellungen geändert, die du bearbeitet hast. Speichern behält deine Fassung. | Jemand anderes hat {count} der Einstellungen geändert, die du bearbeitet hast. Speichern behält deine Fassung.",
+      "takeTheirs": "Ihre übernehmen",
+      "saveMine": "Meine speichern"
     }
   },
   "translations": {
@@ -1784,8 +1842,8 @@
     "scanNow": "Jetzt scannen",
     "status": {
       "queued": "In der Warteschlange",
-      "running": "Scannt {pages} Seiten",
-      "done": "{pages} Seiten gescannt",
+      "running": "Scan läuft",
+      "done": "{pages} Seite gescannt | {pages} Seiten gescannt",
       "failed": "Der Scan ist fehlgeschlagen"
     },
     "waiting": {
@@ -1797,8 +1855,9 @@
       "manual": "auf Anfrage"
     },
     "empty": {
-      "title": "Noch keine Ergebnisse",
-      "description": "Ein Scan lädt jede Seite zweimal, einmal ohne Einwilligung und einmal nach \"Alle akzeptieren\", und listet jedes Cookie, jeden Speicherschlüssel und jeden fremden Host, den er sieht."
+      "title": "Noch nicht gescannt",
+      "description": "Ein Scan lädt jede Seite zweimal, einmal ohne Einwilligung und einmal nach \"Alle akzeptieren\", und listet jedes Cookie, jeden Speicherschlüssel und jeden fremden Host, den er sieht.",
+      "running": "Der erste Scan ist unterwegs"
     },
     "weekly": "Jede Woche scannen",
     "weeklyHint": "Sobald das Projekt veröffentlicht ist.",
@@ -1843,12 +1902,14 @@
       "service": "Dienst {service}",
       "unknown": "In keinem Dienst und nicht in der Open Cookie Database.",
       "unknownVendor": "Unbekannter Anbieter",
-      "notBlocked": "{service} läuft vor der Einwilligung. Markieren Sie das Tag mit data-crumb oder tragen Sie diesen Host im Dienst ein.",
+      "notBlocked": "{service} läuft vor der Einwilligung. Eine Kopie des Tags steht noch ohne data-crumb im Code der Website oder lädt von einem Host, den der Dienst nicht nennt.",
       "beforeConsent": "Vor der Einwilligung",
       "afterConsent": "Nach \"Alle akzeptieren\"",
       "pages": "auf {count} von {total} Seiten",
       "loadedBy": "geladen von {hosts}",
-      "add": "Als Dienst anlegen"
+      "add": "Als Dienst anlegen",
+      "known": "{service}, aus dem Katalog",
+      "addKnown": "{service} hinzufügen"
     },
     "explain": {
       "title": "In einfachen Worten",
@@ -1857,7 +1918,9 @@
       "check": "Von KI geschrieben. Lesen Sie es, bevor Sie es weitergeben.",
       "badge": "KI"
     },
-    "edit": "Bearbeiten"
+    "edit": "Bearbeiten",
+    "loadError": "Die Scans konnten nicht geladen werden",
+    "schedule": "Zeitplan"
   },
   "hosted": {
     "fields": {

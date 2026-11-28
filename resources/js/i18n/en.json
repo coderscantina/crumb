@@ -1306,7 +1306,7 @@
     },
     "texts": {
       "banner": "Banner",
-      "bannerHint": "An empty field uses the shipped text shown in it. The description links {'{privacyPolicy}'} and {'{imprint}'}.",
+      "bannerHint": "The description links {'{privacyPolicy}'} and {'{imprint}'}.",
       "categories": "Categories",
       "services": "Services",
       "name": "{of}: name",
@@ -1325,22 +1325,34 @@
         "placeholderLoad": "Load content button",
         "privacyPolicy": "Privacy policy link",
         "imprint": "Imprint link",
-        "cookieName": "Cookie information: name column",
-        "cookieType": "Cookie information: type column",
-        "cookieRetention": "Cookie information: retention column",
-        "cookieSession": "Cookie information: session",
-        "cookiePersistent": "Cookie information: until deleted",
-        "cookieProvider": "Cookie information: provider",
-        "consentId": "Cookie information: consent ID",
-        "consentDate": "Cookie information: date of the choice",
-        "consentNone": "Cookie information: no choice yet"
-      }
+        "cookieName": "Name column",
+        "cookieType": "Type column",
+        "cookieRetention": "Retention column",
+        "cookieSession": "Session",
+        "cookiePersistent": "Until deleted",
+        "cookieProvider": "Provider",
+        "consentId": "Consent ID",
+        "consentDate": "Date of the choice",
+        "consentNone": "No choice yet"
+      },
+      "cookies": "Cookie information",
+      "language": "Language",
+      "compare": "Compare with",
+      "noCompare": "No comparison",
+      "search": "Search the texts",
+      "changedOnly": "Changed only",
+      "changed": "Changed",
+      "changedCount": "{count} text changed | {count} texts changed",
+      "useShipped": "Use shipped text",
+      "shipped": "Shipped:",
+      "noMatches": "No text matches \"{term}\".",
+      "noneChanged": "Nothing changed in this language. All {total} texts are the shipped ones.",
+      "loadError": "The texts could not be loaded"
     },
     "theme": {
       "layout": "Layout",
       "position": "Position",
       "presets": "Look",
-      "presetsHint": "Sets the button style and colour, light and dark. Every token can still be changed afterwards.",
       "presetNames": {
         "ink": "Ink",
         "outline": "Outline",
@@ -1354,7 +1366,6 @@
       "default": "Default",
       "css": "Custom CSS",
       "cssHint": "Applies inside the banner only. It may not load files or animate.",
-      "reset": "Reset",
       "save": "Save theme",
       "firstLayer": "Banner",
       "settingsLayer": "Settings",
@@ -1393,29 +1404,60 @@
         "size": "Reject all and Accept all must be the same size.",
         "weight": "Reject all and Accept all must use the same font weight and size.",
         "colours": "Reject all and Accept all must use the same colours.",
-        "runtime": "This theme has no custom CSS: at this width the banner itself sizes them differently."
-      }
+        "runtime": "This theme has no custom CSS: at this width the banner itself sizes them differently.",
+        "blocked": "Custom CSS makes Reject all and Accept all differ. Fix it to save."
+      },
+      "previewLayer": "Layer",
+      "previewLocale": "Preview language",
+      "previewScheme": "Visitor's colour mode",
+      "previewWidth": "Screen",
+      "previewError": "The preview could not be loaded.",
+      "pickColor": "pick a colour",
+      "useDefault": "Use the default"
     },
     "policy": {
-      "default": "Default mode",
-      "defaultHint": "Where no region override applies. Without a region signal the banner always asks first.",
+      "default": "How the banner asks",
+      "defaultHint": "This applies wherever no region rule below says otherwise. A visitor whose region is not known is always asked first.",
       "modes": {
         "opt-in": "Opt-in",
         "opt-out": "Opt-out"
       },
       "modesHint": {
-        "opt-in": "Nothing optional runs until the visitor agrees. Required in the EEA, UK and Switzerland.",
-        "opt-out": "Preselected categories run until the visitor objects. A GPC signal counts as an objection."
+        "opt-in": "Nothing optional runs until the visitor agrees. The banner offers Accept all, Reject all and Settings with the same weight. The law requires this in the EEA, the UK and Switzerland.",
+        "opt-out": "The categories you preselect run from the first page view. The banner is a notice with Settings and Reject. A browser that sends Global Privacy Control counts as a reject. Not allowed in the EEA, the UK and Switzerland."
       },
-      "regions": "Region overrides",
-      "regionsHint": "A country code, EEA, UK, CH or a US state such as US-CA.",
-      "noRegions": "No overrides: the default mode applies everywhere.",
-      "region": "Region",
-      "addRegion": "Add region",
+      "regions": "Region rules",
+      "regionsHint": "Countries and US states that are asked the other way. The banner learns the visitor's region from the server that delivers it.",
+      "addRegion": "Add a country or US state",
       "reask": "Asking again",
       "reaskHint": "After a reject the banner stays away this long, then asks again.",
       "reaskLabel": "Wait after a reject",
-      "save": "Save policy"
+      "save": "Save policy",
+      "modeTitles": {
+        "opt-in": "Ask first",
+        "opt-out": "Run until the visitor objects"
+      },
+      "noRegionMatch": "No country or state matches.",
+      "locked": "Always asked first, by law",
+      "groups": {
+        "EEA": "European Economic Area",
+        "UK": "United Kingdom",
+        "CH": "Switzerland"
+      },
+      "summary": {
+        "title": "What visitors get",
+        "everywhere": "Everywhere",
+        "elsewhere": "Everywhere else",
+        "unknown": "Region not known",
+        "beforeOptIn": "Before a choice, only necessary services run.",
+        "beforeOptOut": "Before a choice, these also run: {categories}.",
+        "beforeOptOutNone": "Before a choice, only necessary services run, because no category is preselected yet.",
+        "banner": {
+          "opt-in": "The banner asks with Accept all, Reject all and Settings.",
+          "opt-out": "The banner is a notice with Settings and Reject. Global Privacy Control rejects for the visitor."
+        },
+        "preselectHint": "Which categories run before a choice is set per category, under"
+      }
     },
     "settings": {
       "site": "Site",
@@ -1426,12 +1468,17 @@
       "deleteTitle": "Delete project",
       "deleteHint": "Published files stay online until the tag is removed from the site.",
       "delete": "Delete project",
-      "deleteConfirm": "Delete {project} with its services and history?"
+      "deleteConfirm": "Delete {project} with its services and history?",
+      "siteHint": "The name is for you and the client. The domains are where the banner runs: the install check and the scans visit them.",
+      "languageCount": "{count} of {total} languages",
+      "selectAll": "Select all",
+      "onlyDefault": "Only the default",
+      "default": "Default"
     },
     "tcf": {
       "title": "IAB TCF",
       "description": "For sites that sell programmatic ads. The banner then shows the purposes and vendors of the IAB Global Vendor List and answers __tcfapi with a TC string.",
-      "off": "TCF is off for this installation. It needs an IAB CMP ID in CRUMB_TCF_CMP_ID; until then nothing of TCF is published.",
+      "off": "IAB TCF is for sites that sell programmatic ads. Whoever runs this crumb installation turns it on with an IAB CMP ID (CRUMB_TCF_CMP_ID). Until then nothing of TCF is published, and nothing is missing for sites without such ads.",
       "cmpId": "CMP ID",
       "gvl": "Global Vendor List",
       "gvlVersion": "Version {version}, updated {date}",
@@ -1440,11 +1487,9 @@
       "enabledHint": "Visitors are asked again when TCF is turned on or a vendor is added.",
       "country": "Publisher's country",
       "countryHint": "The country whose law applies to the publisher, usually where its business is registered.",
-      "countryLabel": "Country code",
       "vendors": "Vendors",
       "vendorsHint": "The ad tech vendors the publisher works with. Only these are shown to visitors and can receive consent.",
       "noVendors": "No vendors selected.",
-      "removeVendor": "Remove {vendor}",
       "search": "Search vendors by name or ID",
       "noMatches": "No vendor matches.",
       "more": "Showing {shown} of {total}. Search to narrow the list.",
@@ -1452,7 +1497,12 @@
       "servicesHint": "The vendor each service belongs to. A service still runs only when its category is accepted; its vendor then reads the TCF choices.",
       "noServices": "This project has no services yet.",
       "noVendor": "No TCF vendor",
-      "save": "Save TCF settings"
+      "save": "Save TCF settings",
+      "offTitle": "TCF is off for this installation",
+      "loadError": "The TCF settings could not be loaded",
+      "countryPlaceholder": "Pick a country",
+      "selectedCount": "{selected} of {total} selected",
+      "selectedOnly": "Selected only"
     },
     "sections": {
       "overview": "Overview",
@@ -1681,6 +1731,14 @@
     },
     "conflict": {
       "reloaded": "Someone else saved this while you were editing. The fields now show their version. Make your change again and save."
+    },
+    "editor": {
+      "save": "Save the open section",
+      "unsaved": "Unsaved changes",
+      "discard": "Discard",
+      "conflict": "Someone else changed {count} of the settings you edited. Saving keeps your version of it. | Someone else changed {count} of the settings you edited. Saving keeps your version of them.",
+      "takeTheirs": "Take theirs",
+      "saveMine": "Save mine"
     }
   },
   "translations": {
@@ -1784,8 +1842,8 @@
     "scanNow": "Scan now",
     "status": {
       "queued": "Queued",
-      "running": "Scanning {pages} pages",
-      "done": "Scanned {pages} pages",
+      "running": "Scanning",
+      "done": "Scanned {pages} page | Scanned {pages} pages",
       "failed": "The scan failed"
     },
     "waiting": {
@@ -1797,8 +1855,9 @@
       "manual": "on request"
     },
     "empty": {
-      "title": "No findings yet",
-      "description": "A scan loads each page twice, once without consent and once after Accept all, and lists every cookie, storage key and third-party host it sees."
+      "title": "Not scanned yet",
+      "description": "A scan loads each page twice, once without consent and once after Accept all, and lists every cookie, storage key and third-party host it sees.",
+      "running": "The first scan is on its way"
     },
     "weekly": "Scan every week",
     "weeklyHint": "Once the project is published.",
@@ -1810,7 +1869,7 @@
     "violationCount": "{count} before consent | {count} before consent",
     "violations": {
       "title": "{count} thing set before consent | {count} things set before consent",
-      "description": "Before a visitor chooses, only necessary services may set cookies, use storage or load from other hosts. Add what the site needs as a necessary service and let the rest wait for consent.",
+      "description": "Before a visitor chooses, only necessary services may set cookies, use storage or load from other companies. Add what the site needs as a necessary service and let the rest wait for consent.",
       "none": "Nothing set before consent"
     },
     "uncovered": {
@@ -1843,12 +1902,14 @@
       "service": "Service {service}",
       "unknown": "Not in any service or the Open Cookie Database.",
       "unknownVendor": "Unknown vendor",
-      "notBlocked": "{service} runs before consent. Mark its tag with data-crumb or list this host in the service.",
+      "notBlocked": "{service} runs before consent. A copy of its tag is still in the site's code without data-crumb, or loads from a host the service does not list.",
       "beforeConsent": "Before consent",
       "afterConsent": "After Accept all",
       "pages": "on {count} of {total} pages",
       "loadedBy": "loaded by {hosts}",
-      "add": "Add as service"
+      "add": "Add as service",
+      "known": "{service}, from the catalogue",
+      "addKnown": "Add {service}"
     },
     "explain": {
       "title": "In plain words",
@@ -1857,7 +1918,9 @@
       "check": "Written by AI. Read it before you pass it on.",
       "badge": "AI"
     },
-    "edit": "Edit"
+    "edit": "Edit",
+    "loadError": "The scans could not be loaded",
+    "schedule": "Schedule"
   },
   "hosted": {
     "fields": {
