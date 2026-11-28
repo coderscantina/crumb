@@ -27,6 +27,9 @@ class Role extends Model
 
     public const string MEMBER = 'member';
 
+    /** A client's person; assigned only with a client, from the client page. */
+    public const string CLIENT = 'client';
+
     /**
      * @return array<string, string>
      */

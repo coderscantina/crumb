@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support;
+
+use Illuminate\Container\Attributes\Singleton;
+use RuntimeException;
+
+/**
+ * The shipped banner texts in locales/<locale>.json (locales/README.md). A
+ * locale is offered to projects once its file exists. Read once per process;
+ * the files only change with a deploy.
+ *
+ * @phpstan-type Source array{
+ *     locale: string,
+ *     reviewed: bool,
+ *     banner: array<string, string>,
+ *     categories: array<string, array{name: string, description: string}>,
+ *     services: array<string, array{description: string}>,
+ * }
+ */
+#[Singleton]
+final class LocaleSources
+{
+    /** The banner texts every locale file carries, in LocaleFile order. */
+    public const array BANNER_KEYS = [
+        'title', 'description', 'acceptAll', 'rejectAll', 'settings', 'save', 'close',
+        'placeholder', 'placeholderLoad', 'privacyPolicy', 'imprint',
+    ];
+
+    /** @var array<string, Source>|null */
+    private ?array $sources = null;
+
+    /**
+     * @return array<int, string>
+     */
+    public function locales(): array
+    {
+        return array_keys($this->all());
+    }
+
+    public function has(string $locale): bool
+    {
+        return isset($this->all()[$locale]);
+    }
+
+    /**
+     * @return Source
+     */
+    public function get(string $locale): array
+    {
+        return $this->all()[$locale] ?? throw new RuntimeException("No locale source for {$locale}.");
+    }
+
+    /**
+     * @return array<string, Source>
+     */
+    public function all(): array
+    {
+        if ($this->sources !== null) {
+            return $this->sources;
+        }
+
+        $sources = [];
+
+        foreach (glob(rtrim((string) config('crumb.locales_path'), '/').'/*.json') ?: [] as $file) {
+            /** @var Source $source */
+            $source = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
+            $sources[$source['locale']] = $source;
+        }
+
+        ksort($sources);
+
+        return $this->sources = $sources;
+    }
+}

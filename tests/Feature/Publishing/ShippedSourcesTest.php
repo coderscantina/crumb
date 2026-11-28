@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Publishing;
+
+use App\Actions\Publishing\Compiled;
+use App\Actions\Publishing\CompileProject;
+use App\Enums\ClientRights;
+use App\Models\Service;
+use App\Support\LocaleSources;
+use App\Support\ServiceCatalog;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\PublishesProjects;
+use Tests\TestCase;
+
+/**
+ * The shipped locale sources and the service catalogue are data the
+ * published files are made from, so they are checked like the files.
+ */
+#[CoversClass(LocaleSources::class)]
+#[CoversClass(ServiceCatalog::class)]
+final class ShippedSourcesTest extends TestCase
+{
+    use PublishesProjects;
+    use RefreshDatabase;
+
+    #[Test]
+    public function every_locale_source_has_the_same_texts_and_describes_every_catalogue_service(): void
+    {
+        $sources = app(LocaleSources::class)->all();
+        $catalog = array_keys(app(ServiceCatalog::class)->all());
+        $shape = fn (array $source): array => [
+            array_keys($source['banner']),
+            array_keys($source['categories']),
+            array_keys($source['services']),
+        ];
+
+        $this->assertSame(['de', 'en'], array_keys($sources));
+        $this->assertSame(LocaleSources::BANNER_KEYS, array_keys($sources['en']['banner']));
+
+        foreach ($sources as $locale => $source) {
+            $this->assertSame($shape($sources['en']), $shape($source), "{$locale}.json has other keys than en.json");
+            $this->assertEqualsCanonicalizing($catalog, array_keys($source['services']), "{$locale}.json describes other services than the catalogue");
+            $this->assertStringContainsString('{privacyPolicy}', $source['banner']['description']);
+            $this->assertStringContainsString('{service}', $source['banner']['placeholder']);
+        }
+    }
+
+    #[Test]
+    public function a_project_with_every_catalogue_service_compiles_to_valid_files(): void
+    {
+        $this->fakePublishing();
+        $this->createAndActAs(role: 'admin');
+        $project = $this->projectFor(ClientRights::ReadOnly);
+
+        foreach (app(ServiceCatalog::class)->all() as $entry) {
+            Service::factory()->in($entry['category'])->create([
+                'project_id' => $project->id,
+                'key' => $entry['key'],
+                'catalog_key' => $entry['key'],
+                'name' => $entry['name'],
+                'vendor' => $entry['vendor'],
+                'privacy_policy_url' => $entry['privacyPolicyUrl'],
+                'hosts' => $entry['hosts'],
+                'cookies' => $entry['cookies'],
+                'storage' => $entry['storage'],
+                'consent_mode' => $entry['consentMode'],
+            ]);
+        }
+
+        $compiled = app(CompileProject::class)->execute($project->fresh() ?? $project);
+        $config = Compiled::stamp($compiled->config, 1, 1, self::PUBLISH_URL.'/l/x.v1/');
+
+        $this->assertSame([], $this->schemaErrors('Config', Compiled::json($config)));
+        foreach ((array) $compiled->locales as $locale => $file) {
+            $this->assertSame([], $this->schemaErrors('LocaleFile', Compiled::json($file)), (string) $locale);
+        }
+    }
+}

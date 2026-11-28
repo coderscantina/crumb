@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Data;
 
+use App\Models\Client;
 use App\Models\Team;
 use App\Models\User;
 use App\Services\Auth\AuthorizationService;
@@ -28,6 +29,7 @@ class MeData extends Data
         public array $abilities,
         public ?TeamData $team,
         public array $teams,
+        public ?ClientRefData $client = null,
     ) {}
 
     public static function fromUser(User $user): self
@@ -43,6 +45,8 @@ class MeData extends Data
             abilities: app(AuthorizationService::class)->abilitiesFor($user),
             team: ($team = $teams->firstWhere('id', $current)) instanceof Team ? TeamData::fromModel($team) : null,
             teams: $teams->map(TeamData::fromModel(...))->values()->all(),
+            // A client's person: which client, with which rights (decision 0003).
+            client: ($client = Client::query()->find($user->clientIdIn($current))) instanceof Client ? ClientRefData::fromModel($client) : null,
         );
     }
 }

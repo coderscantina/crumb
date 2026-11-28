@@ -1,0 +1,74 @@
+{
+  "locale": "de",
+  "reviewed": false,
+  "status": "Ungeprüfter Entwurf aus Meilenstein 04, damit das Veröffentlichen eine Quelle hat. Kein Rechtstext. Meilenstein 08 ersetzt ihn durch den geprüften Text, der Mikes Freigabe braucht.",
+  "banner": {
+    "title": "Ihre Datenschutz-Einstellungen",
+    "description": "Wir verwenden Cookies und ähnliche Technologien. Einige sind für den Betrieb dieser Website nötig. Andere helfen uns zu verstehen, wie sie genutzt wird, zeigen eingebettete Inhalte oder messen Werbung, und wir setzen sie nur mit Ihrer Einwilligung ein. Sie können Ihre Wahl jederzeit ändern. Mehr in unserer {privacyPolicy}.",
+    "acceptAll": "Alle akzeptieren",
+    "rejectAll": "Alle ablehnen",
+    "settings": "Einstellungen",
+    "save": "Auswahl speichern",
+    "close": "Schließen",
+    "placeholder": "Dieser Inhalt von {service} ist blockiert, bis Sie zustimmen.",
+    "placeholderLoad": "Inhalt laden",
+    "privacyPolicy": "Datenschutzerklärung",
+    "imprint": "Impressum"
+  },
+  "categories": {
+    "necessary": {
+      "name": "Notwendig",
+      "description": "Für den Betrieb der Website nötig, etwa um Sie angemeldet zu halten oder diese Auswahl zu speichern. Sie lassen sich nicht abschalten."
+    },
+    "functional": {
+      "name": "Funktional",
+      "description": "Zusätzliche Funktionen wie eingebettete Karten, Videos oder Chat."
+    },
+    "analytics": {
+      "name": "Statistik",
+      "description": "Statistiken darüber, wie die Website genutzt wird, damit wir sie verbessern können."
+    },
+    "marketing": {
+      "name": "Marketing",
+      "description": "Messen und Personalisieren von Werbung, auch auf anderen Websites."
+    }
+  },
+  "services": {
+    "google-analytics": {
+      "description": "Misst, wie Besucher die Website nutzen: aufgerufene Seiten, Verweildauer und Herkunft."
+    },
+    "google-ads": {
+      "description": "Misst, welche Anzeigen zu einem Kauf oder einer Anmeldung geführt haben."
+    },
+    "meta-pixel": {
+      "description": "Misst die Wirkung von Anzeigen auf Facebook und Instagram und bildet Zielgruppen dafür."
+    },
+    "youtube": {
+      "description": "Spielt eingebettete Videos ab. YouTube kann Cookies setzen und das Ansehen verfolgen."
+    },
+    "vimeo": { "description": "Spielt eingebettete Videos ab." },
+    "google-maps": { "description": "Zeigt eingebettete Karten." },
+    "matomo": {
+      "description": "Misst, wie Besucher die Website nutzen. Vom Betreiber der Website selbst betrieben."
+    },
+    "hotjar": {
+      "description": "Zeichnet auf, wie Besucher Seiten nutzen, etwa Klicks und Scrollen, um sie zu verbessern."
+    },
+    "microsoft-clarity": {
+      "description": "Zeichnet auf, wie Besucher Seiten nutzen, etwa Klicks und Scrollen, um sie zu verbessern."
+    },
+    "linkedin-insight": {
+      "description": "Misst die Wirkung von Anzeigen auf LinkedIn und bildet Zielgruppen dafür."
+    },
+    "tiktok-pixel": {
+      "description": "Misst die Wirkung von Anzeigen auf TikTok und bildet Zielgruppen dafür."
+    },
+    "pinterest-tag": { "description": "Misst die Wirkung von Anzeigen auf Pinterest." },
+    "microsoft-ads": {
+      "description": "Misst, welche Anzeigen auf Bing zu einem Kauf oder einer Anmeldung geführt haben."
+    },
+    "hubspot": { "description": "Verfolgt Besuche und Formulare für Marketing und Vertrieb." },
+    "intercom": { "description": "Betreibt das Chatfenster und merkt sich Ihre Unterhaltung." },
+    "stripe": { "description": "Wickelt Zahlungen ab und verhindert Betrug." }
+  }
+}
