@@ -87,6 +87,10 @@ return [
         // Where tcf:sync reads vendor-list.json and purposes-<lang>.json.
         // Only the server reads it; browsers never load the GVL from IAB.
         'gvl_url' => rtrim((string) env('CRUMB_TCF_GVL_URL', 'https://vendor-list.consensu.org/v3'), '/'),
+        // IAB's list of registered CMPs: a TCF publish needs the CMP ID on it.
+        'cmp_list_url' => (string) env('CRUMB_TCF_CMP_LIST_URL', 'https://cmp-list.consensu.org/v2/cmp-list.json'),
+        // Google's ad tech providers for Additional Consent.
+        'atp_url' => (string) env('CRUMB_TCF_ATP_URL', 'https://storage.googleapis.com/tcfac/additional-consent-providers.csv'),
     ],
 
 ];

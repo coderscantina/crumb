@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace App\Actions\Tcf;
 
 use App\Models\Project;
+use App\Models\TcfList;
+use App\Models\TcfSuspension;
 use App\Models\TcfVendorList;
+use Illuminate\Support\Carbon;
 use RuntimeException;
+use stdClass;
 
 /**
  * The TCF part of a compiled project (docs/contracts/consent-model.md#tcf):
@@ -20,19 +24,79 @@ use RuntimeException;
  */
 final class CompileTcf
 {
+    /**
+     * The test CMP ID of tests and fixtures, the largest a TC string holds
+     * and on no IAB list (docs/tcf.md). Accepted only in local and testing.
+     */
+    public const int TEST_CMP_ID = 4095;
+
+    /** The purposes a publisher restriction may require consent for (0023). */
+    public const array RESTRICTABLE_PURPOSES = [2, 7, 9, 10];
+
     /** @var array<string, array<string, string>> locale => crumb's TCF labels */
     private array $labels = [];
 
     /**
-     * Null while TCF is off for the project, the translation key of what
-     * blocks a publish, or the compiled TCF part.
+     * Null while TCF is off for the project, or the operator suspended it
+     * (SuspendTcf), the translation key of what blocks a publish, or the
+     * compiled TCF part.
      */
     public function execute(Project $project): CompiledTcf|string|null
     {
         $settings = $project->tcfSetting;
-        $cmpId = config('crumb.tcf.cmp_id');
-        if ($cmpId === null || $settings === null || ! $settings->enabled) {
+        if (config('crumb.tcf.cmp_id') === null || $settings === null || ! $settings->enabled || TcfSuspension::activeFor($project) !== null) {
             return null;
+        }
+        if ($settings->publisher_country_code === null) {
+            return 'projects.problems.tcfCountry';
+        }
+
+        return $this->compile(
+            selected: array_map(intval(...), $settings->vendors),
+            country: $settings->publisher_country_code,
+            selectedAtps: array_map(intval(...), $settings->atps),
+            restrictions: array_map(intval(...), $settings->require_consent_purposes),
+            locales: $project->locales,
+        );
+    }
+
+    /**
+     * The TCF part of a published config compiled again from the newest
+     * Global Vendor List, with the vendor selection and the country it was
+     * published with: what a system publication on a new list writes
+     * (0023). Null when the config has no TCF part or the installation no
+     * CMP ID any more.
+     */
+    public function refresh(stdClass $config): CompiledTcf|string|null
+    {
+        $tcf = $config->tcf ?? null;
+        if (config('crumb.tcf.cmp_id') === null || ! $tcf instanceof stdClass) {
+            return null;
+        }
+
+        /** @var array<int, int> $vendors */
+        $vendors = $tcf->vendors;
+        /** @var array<int, int> $atps */
+        $atps = $tcf->atps ?? [];
+        /** @var array<int, int> $restrictions */
+        $restrictions = $tcf->requireConsentPurposes ?? [];
+        /** @var array<int, string> $locales */
+        $locales = $config->locales->available;
+
+        return $this->compile($vendors, $tcf->publisherCountryCode, $atps, $restrictions, $locales);
+    }
+
+    /**
+     * @param  array<int, int>  $selected  GVL vendor IDs
+     * @param  array<int, int>  $selectedAtps  Google ad tech provider IDs
+     * @param  array<int, int>  $restrictions  purposes flexible vendors must ask consent for
+     * @param  array<int, string>  $locales
+     */
+    private function compile(array $selected, string $country, array $selectedAtps, array $restrictions, array $locales): CompiledTcf|string
+    {
+        $cmp = self::cmpProblem((int) config('crumb.tcf.cmp_id'));
+        if ($cmp !== null) {
+            return $cmp;
         }
 
         $list = TcfVendorList::latest();
@@ -41,31 +105,81 @@ final class CompileTcf
         }
 
         $active = $list->activeVendors();
-        $vendors = array_values(array_filter(array_map(intval(...), $settings->vendors), fn (int $id): bool => isset($active[$id])));
+        $vendors = array_values(array_unique(array_filter($selected, fn (int $id): bool => isset($active[$id]))));
         sort($vendors);
         if ($vendors === []) {
             return 'projects.problems.tcfVendors';
         }
-        if ($settings->publisher_country_code === null) {
-            return 'projects.problems.tcfCountry';
-        }
 
-        $locales = [];
-        foreach ($project->locales as $locale) {
-            $locales[$locale] = $this->texts($list, $locale, array_map(fn (int $id): array => $active[$id], $vendors));
+        $atps = self::atps($list, $selectedAtps);
+        $restrictions = array_values(array_intersect(self::RESTRICTABLE_PURPOSES, $restrictions));
+        $texts = [];
+        foreach ($locales as $locale) {
+            $texts[$locale] = [
+                ...$this->texts($list, $locale, array_map(fn (int $id): array => $active[$id], $vendors)),
+                // Optional in the schema: present exactly when the config has atps.
+                ...($atps !== [] ? ['atps' => $atps] : []),
+            ];
         }
 
         return new CompiledTcf(
             config: [
-                'cmpId' => (int) $cmpId,
+                'cmpId' => (int) config('crumb.tcf.cmp_id'),
                 'cmpVersion' => (int) config('crumb.tcf.cmp_version'),
                 'gvlVersion' => $list->version,
                 'policyVersion' => $list->policy_version,
                 'vendors' => $vendors,
-                'publisherCountryCode' => $settings->publisher_country_code,
+                'publisherCountryCode' => $country,
+                // Optional in the schema, like atps: absent means none.
+                ...($restrictions !== [] ? ['requireConsentPurposes' => $restrictions] : []),
+                ...($atps !== [] ? ['atps' => array_column($atps, 'id')] : []),
             ],
-            locales: $locales,
+            locales: $texts,
         );
+    }
+
+    /**
+     * The selected ad tech providers Google's list still has and the GVL
+     * does not, with a web privacy URL, in ID order: the banner names each
+     * with its privacy link, which Google's AC spec requires.
+     *
+     * @param  array<int, int>  $selected
+     * @return array<int, array{id: int, name: string, privacyUrl: string}>
+     */
+    private static function atps(TcfVendorList $list, array $selected): array
+    {
+        $providers = TcfList::atps($list) ?? [];
+        $atps = [];
+        foreach (array_unique($selected) as $id) {
+            $url = self::web($providers[$id]['privacyUrl'] ?? null);
+            if ($url !== null) {
+                $atps[$id] = ['id' => $id, 'name' => $providers[$id]['name'], 'privacyUrl' => $url];
+            }
+        }
+        ksort($atps);
+
+        return array_values($atps);
+    }
+
+    /**
+     * What is wrong with the CMP ID by IAB's CMP list: not synced yet, not
+     * on it, or deleted from it (controls catalogue tech 5).
+     */
+    public static function cmpProblem(int $cmpId): ?string
+    {
+        if ($cmpId === self::TEST_CMP_ID && app()->environment(['local', 'testing'])) {
+            return null;
+        }
+
+        $cmps = TcfList::cmps();
+        $deleted = $cmps[$cmpId]['deletedDate'] ?? null;
+
+        return match (true) {
+            $cmps === null => 'projects.problems.tcfCmpList',
+            ! isset($cmps[$cmpId]) => 'projects.problems.tcfCmpUnlisted',
+            $deleted !== null && Carbon::parse($deleted)->isPast() => 'projects.problems.tcfCmpDeleted',
+            default => null,
+        };
     }
 
     /**
@@ -159,7 +273,18 @@ final class CompileTcf
             'cookieMaxAgeSeconds' => ($vendor['usesCookies'] ?? false) ? ($vendor['cookieMaxAgeSeconds'] ?? null) : null,
             'cookieRefresh' => (bool) ($vendor['cookieRefresh'] ?? false),
             'usesNonCookieAccess' => (bool) ($vendor['usesNonCookieAccess'] ?? false),
+            // Optional in the schema: absent where the GVL gives none or no web URL.
+            ...(($disclosure = self::web(self::trimmed($vendor['deviceStorageDisclosureUrl'] ?? null))) !== null ? ['deviceStorageDisclosureUrl' => $disclosure] : []),
         ];
+    }
+
+    /**
+     * A GVL string without the white space around it, Unicode spaces too:
+     * some vendors' URLs start with a non-breaking space.
+     */
+    private static function trimmed(mixed $value): ?string
+    {
+        return is_string($value) ? (string) preg_replace('/^[\s\x{00A0}\x{FEFF}]+|[\s\x{00A0}\x{FEFF}]+$/u', '', $value) : null;
     }
 
     /** The URL when it is an absolute http or https URL, else null. */
@@ -172,7 +297,8 @@ final class CompileTcf
 
     /**
      * crumb's own labels around the GVL texts, from locales/tcf/<locale>.json,
-     * English for a locale without its own file yet.
+     * with English for every label the locale lacks, or for all of them
+     * when it has no file yet: the runtime carries no fallback texts.
      *
      * @return array<string, string>
      */
@@ -183,7 +309,18 @@ final class CompileTcf
         }
 
         $directory = rtrim((string) config('crumb.locales_path'), '/').'/tcf/';
-        $file = is_file("{$directory}{$locale}.json") ? "{$directory}{$locale}.json" : "{$directory}en.json";
+        $english = self::labelsIn("{$directory}en.json");
+
+        return $this->labels[$locale] = $locale !== 'en' && is_file("{$directory}{$locale}.json")
+            ? [...$english, ...array_filter(self::labelsIn("{$directory}{$locale}.json"), fn (string $label): bool => trim($label) !== '')]
+            : $english;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private static function labelsIn(string $file): array
+    {
         $source = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
         if (! is_array($source) || ! is_array($source['labels'] ?? null)) {
             throw new RuntimeException("{$file} has no labels.");
@@ -192,6 +329,6 @@ final class CompileTcf
         /** @var array<string, string> $labels */
         $labels = $source['labels'];
 
-        return $this->labels[$locale] = $labels;
+        return $labels;
     }
 }

@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Data;
 
 use App\Data\Concerns\ServiceRules;
+use App\Enums\ServiceLoad;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -41,5 +43,7 @@ final class UpdateServiceArgs extends Data
         #[DataCollectionOf(ServiceStorageData::class)]
         public array $storage,
         public array $consentMode,
+        /** When it runs; `tcf` takes effect only with a TCF vendor (0023). Left out: kept. */
+        public ServiceLoad|Optional $load = new Optional,
     ) {}
 }

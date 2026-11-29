@@ -1,0 +1,36 @@
+{
+  "lastUpdated": "2026-11-26T16:00:22Z",
+  "cmps": {
+    "2": {
+      "id": 2,
+      "name": "AppConsent by SFBX® ",
+      "isCommercial": true,
+      "environments": ["Web", "Native App (Mobile)", "Native App (CTV)"]
+    },
+    "3": {
+      "id": 3,
+      "name": "LiveRamp",
+      "deletedDate": "2024-11-13T14:55:31.549Z",
+      "isCommercial": true,
+      "environments": ["Web", "Native App (Mobile)", "Native App (CTV)"]
+    },
+    "7": {
+      "id": 7,
+      "name": "Didomi",
+      "isCommercial": true,
+      "environments": ["Web", "Native App (Mobile)", "Native App (CTV)"]
+    },
+    "134": {
+      "id": 134,
+      "name": "Cookiebot",
+      "isCommercial": true,
+      "environments": ["Web"]
+    },
+    "529": {
+      "id": 529,
+      "name": "AnixeNet",
+      "isCommercial": true,
+      "environments": ["Native App (CTV)"]
+    }
+  }
+}

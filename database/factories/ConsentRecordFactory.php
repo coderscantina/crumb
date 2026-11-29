@@ -33,6 +33,7 @@ class ConsentRecordFactory extends Factory
             'region' => null,
             'gpc' => false,
             'tc_string' => null,
+            'ac_string' => null,
             'ip' => '203.0.113.0',
             'browser' => 'Firefox',
             'created_at' => now(),

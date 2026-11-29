@@ -27,6 +27,9 @@ final class Theme
 
     public const float MIN_CONTRAST = 4.5;
 
+    /** What the TCF controls catalogue asks of the primary buttons (CC pol 11). */
+    public const float TCF_BUTTON_CONTRAST = 5.0;
+
     /**
      * The CSS functions custom CSS may call. Anything else is refused, because
      * several functions besides url() fetch a resource: image-set(), image(),
@@ -128,6 +131,29 @@ final class Theme
         }
 
         return $errors;
+    }
+
+    /**
+     * The contrast of the two main buttons, light and dark, whichever is
+     * lower: their labels on the primary colour, or, outlined, the primary
+     * colour on the background. The runtime's own palette when no colour is set.
+     *
+     * @param  array{tokens?: array<string, mixed>}  $theme
+     */
+    public static function buttonContrast(array $theme): float
+    {
+        $tokens = self::tokens($theme);
+        /** @var array<string, string> $light */
+        $light = array_intersect_key($tokens, array_flip(self::COLORS));
+        /** @var array<string, string> $dark */
+        $dark = $tokens['dark'] ?? [];
+        $ratio = fn (array $colors, string $background, string $text): float => self::contrast($colors['primary'] ?? $colors['text'] ?? $text, $colors['background'] ?? $background);
+
+        return min(
+            $ratio($light, self::DEFAULT_BACKGROUND, self::DEFAULT_TEXT),
+            // Light colours without dark ones are drawn in both modes.
+            $dark === [] && $light !== [] ? INF : $ratio([...$light, ...$dark], self::DARK_BACKGROUND, self::DARK_TEXT),
+        );
     }
 
     /**

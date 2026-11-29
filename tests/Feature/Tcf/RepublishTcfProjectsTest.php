@@ -1,0 +1,160 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Tcf;
+
+use App\Actions\Publishing\Publish;
+use App\Actions\Tcf\RepublishTcfProjects;
+use App\Enums\ClientRights;
+use App\Enums\PublicationStatus;
+use App\Enums\SystemPublication;
+use App\Models\Project;
+use App\Models\Publication;
+use App\Models\Service;
+use App\Models\Team;
+use App\Models\User;
+use App\Support\CurrentTeam;
+use Illuminate\Contracts\Filesystem\Filesystem;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Kit\Reactive\Testing\InteractsWithReactive;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\PublishesProjects;
+use Tests\Concerns\SyncsVendorList;
+use Tests\TestCase;
+
+#[CoversClass(RepublishTcfProjects::class)]
+final class RepublishTcfProjectsTest extends TestCase
+{
+    use InteractsWithReactive;
+    use PublishesProjects;
+    use RefreshDatabase;
+    use SyncsVendorList;
+
+    private Filesystem $disk;
+
+    private Project $project;
+
+    private User $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->disk = $this->fakePublishing();
+        $this->admin = $this->createAndActAs(role: 'admin');
+        $this->syncVendorList();
+        $this->project = $this->tcfProject(ClientRights::Approve);
+    }
+
+    /** A published TCF project: vendors 8, 21 and 755, the ads service on 21. */
+    private function tcfProject(ClientRights $rights, ?Team $team = null): Project
+    {
+        $project = $this->projectFor($rights, $team);
+
+        return app(CurrentTeam::class)->run($project->team_id, function () use ($project): Project {
+            $project->update(['privacy_policy_url' => 'https://example.com/privacy', 'theme' => self::TCF_THEME]);
+            Service::factory()->in('marketing')->create(['project_id' => $project->id, 'key' => 'ads', 'tcf_vendor' => 21]);
+            $project->tcfSetting()->forceCreate(['team_id' => $project->team_id, 'enabled' => true, 'vendors' => [8, 21, 755], 'publisher_country_code' => 'AT']);
+            $this->publish($project);
+
+            return $project;
+        });
+    }
+
+    /** Published as the agency, and approved where the client approves. */
+    private function publish(Project $project): void
+    {
+        $publish = app(Publish::class);
+        $publication = $publish->request($project->refresh(), $this->admin);
+        if ($publication->status === PublicationStatus::Pending) {
+            $publish->approve($publication, $this->admin);
+        }
+    }
+
+    /**
+     * A new list from IAB, fetched once the cached one has expired.
+     *
+     * @param  array<string, mixed>  $changes
+     */
+    private function newList(array $changes): void
+    {
+        $this->travel(2)->hours();
+        $this->fakeIab(['vendorListVersion' => 173, ...$changes]);
+        $this->artisan('tcf:sync')->expectsOutputToContain('Stored Global Vendor List version 173')->assertSuccessful();
+    }
+
+    /** @return array<string, mixed> */
+    private function live(Project $project): array
+    {
+        $file = (string) $this->disk->get("p_{$project->key}.js");
+
+        return json_decode($this->configIn($file), true);
+    }
+
+    #[Test]
+    public function a_new_vendor_list_republishes_the_tcf_part_as_a_system_publication_without_approval(): void
+    {
+        // An unpublished edit, which the system publication leaves alone.
+        $this->project->update(['imprint_url' => 'https://example.com/imprint']);
+
+        $this->newList([]);
+
+        $live = $this->project->livePublication()->firstOrFail();
+        $this->assertSame([2, 1, SystemPublication::VendorList, null], [$live->config_version, $live->scope_version, $live->system, $live->requested_by]);
+        $config = $this->live($this->project);
+        $this->assertSame([2, 173, [8, 21, 755]], [$config['version'], $config['tcf']['gvlVersion'], $config['tcf']['vendors']]);
+        $this->assertSame([], $this->schemaErrors('Config', $this->configIn((string) $this->disk->get("p_{$this->project->key}.v2.js"))));
+        $english = json_decode((string) $this->disk->get("l/{$this->project->key}.v2/en.json"), true);
+        $this->assertArrayNotHasKey('imprint', $english['links'], 'the edit stays unpublished');
+        $this->assertSame([8, 21, 755], array_column($english['tcf']['vendors'], 'id'));
+
+        $history = $this->postJson('/rq/subscribe', ['query' => 'projects.publications', 'args' => ['projectId' => $this->project->id]])->assertOk()->json('result');
+        $this->assertSame(['vendor-list', null], array_column($history, 'system'));
+    }
+
+    #[Test]
+    public function a_new_policy_version_asks_again_and_a_vendor_that_left_the_list_leaves_its_services(): void
+    {
+        $vendors = $this->fixtureGvl('vendor-list.json')['vendors'];
+        $vendors['21']['deletedDate'] = '2026-11-01T00:00:00Z';
+
+        $this->newList(['tcfPolicyVersion' => 6, 'vendors' => $vendors]);
+
+        $live = $this->project->livePublication()->firstOrFail();
+        $this->assertSame([2, 2], [$live->config_version, $live->scope_version]);
+        $config = $this->live($this->project);
+        $this->assertSame([6, [8, 755]], [$config['tcf']['policyVersion'], $config['tcf']['vendors']]);
+        $this->assertSame([null], array_column($config['services'], 'tcfVendor'));
+    }
+
+    #[Test]
+    public function every_team_is_republished_and_a_waiting_request_moves_to_the_new_list(): void
+    {
+        $other = $this->tcfProject(ClientRights::Edit, Team::factory()->create());
+        $this->project->update(['imprint_url' => 'https://example.com/imprint']);
+        $pending = app(Publish::class)->request($this->project->refresh(), $this->admin);
+        $this->assertSame(PublicationStatus::Pending, $pending->status);
+
+        $this->newList([]);
+
+        $this->assertSame(173, $this->live($other)['tcf']['gvlVersion']);
+        $this->assertSame(SystemPublication::VendorList, Publication::query()->withoutTeamScope()->where('project_id', $other->id)->orderByDesc('config_version')->firstOrFail()->system);
+        $pending->refresh();
+        $this->assertSame([PublicationStatus::Pending, 173], [$pending->status, $pending->config->tcf->gvlVersion]);
+        $this->assertSame('https://example.com/imprint', $pending->locales->en->links->imprint, 'the request keeps what it asks for');
+    }
+
+    #[Test]
+    public function a_project_without_tcf_live_is_left_alone(): void
+    {
+        $this->project->tcfSetting()->update(['enabled' => false]);
+        $this->publish($this->project);
+        $this->assertSame(2, $this->project->livePublication()->value('config_version'));
+
+        $this->newList([]);
+
+        $this->assertSame(2, $this->project->livePublication()->value('config_version'));
+    }
+}

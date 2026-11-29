@@ -28,9 +28,13 @@ const PLACES = {
   'policy-default': ['policy', 'lucide:scale'],
   'policy-regions': ['policy', 'lucide:globe'],
   'policy-reask': ['policy', 'lucide:timer-reset'],
+  'policy-reask-accept': ['policy', 'lucide:timer-reset'],
+  'consent-mode': ['policy', 'lucide:scale'],
   'tcf-on': ['tcf', 'lucide:megaphone'],
   'tcf-off': ['tcf', 'lucide:megaphone-off'],
   'tcf-vendors': ['tcf', 'lucide:megaphone'],
+  'tcf-atps': ['tcf', 'lucide:megaphone'],
+  'tcf-restrictions': ['tcf', 'lucide:megaphone'],
 } as const satisfies Record<App.Enums.PublishChangeType, readonly [ProjectSection, string]>
 
 const FIXED_CATEGORIES = new Set(['necessary', 'functional', 'analytics', 'marketing'])
@@ -89,9 +93,13 @@ export function describeChange(change: Change, t: Translate) {
     },
     'policy-regions': { count: change.count },
     'policy-reask': { from: change.from, to: change.to },
+    'policy-reask-accept': { from: change.from, to: change.to },
+    'consent-mode': { from: change.from, to: change.to },
     'tcf-on': {},
     'tcf-off': {},
     'tcf-vendors': { count: change.count },
+    'tcf-atps': { count: change.count },
+    'tcf-restrictions': { from: change.from || '–', to: change.to || '–' },
   }
 
   // The preselected switch reads differently on and off, and so do the

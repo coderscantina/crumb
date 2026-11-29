@@ -6,11 +6,8 @@ namespace App\Actions\Tcf;
 
 use App\Models\TcfVendorList;
 use App\Support\LocaleSources;
-use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
 /**
@@ -32,7 +29,7 @@ final readonly class SyncVendorList
     /** Crumb locales whose IAB translation file has another name. */
     private const array TRANSLATION_FILES = ['pt' => 'pt-pt'];
 
-    public function __construct(private LocaleSources $sources) {}
+    public function __construct(private LocaleSources $sources, private CachedFetch $fetch) {}
 
     /**
      * The newly stored list, or null when TCF is off, the cached list is
@@ -40,17 +37,17 @@ final readonly class SyncVendorList
      */
     public function execute(): ?TcfVendorList
     {
-        if (config('crumb.tcf.cmp_id') === null || (int) Cache::get(self::FRESH_UNTIL, 0) > now()->getTimestamp()) {
+        if (config('crumb.tcf.cmp_id') === null || ! $this->fetch->due(self::FRESH_UNTIL)) {
             return null;
         }
 
-        $response = $this->get('vendor-list.json')->throw();
+        $response = $this->fetch->get(config('crumb.tcf.gvl_url').'/vendor-list.json')->throw();
         $document = $response->json();
         if (! is_array($document) || ! is_int($document['vendorListVersion'] ?? null) || ! is_int($document['tcfPolicyVersion'] ?? null) || ! is_array($document['vendors'] ?? null) || ! is_array($document['purposes'] ?? null)) {
             throw new RuntimeException('The Global Vendor List has an unexpected shape.');
         }
 
-        Cache::put(self::FRESH_UNTIL, now()->getTimestamp() + $this->maxAge($response));
+        $this->fetch->remember(self::FRESH_UNTIL, $response, self::DEFAULT_MAX_AGE);
 
         $latest = TcfVendorList::latest();
         if ($latest !== null && $latest->version >= $document['vendorListVersion']) {
@@ -62,7 +59,7 @@ final readonly class SyncVendorList
             if ($locale === 'en') {
                 continue;
             }
-            $translation = $this->get('purposes-'.(self::TRANSLATION_FILES[$locale] ?? $locale).'.json');
+            $translation = $this->fetch->get(config('crumb.tcf.gvl_url').'/purposes-'.(self::TRANSLATION_FILES[$locale] ?? $locale).'.json');
             $texts = $translation->successful() ? $translation->json() : null;
             if (is_array($texts)) {
                 $translations[$locale] = array_intersect_key($texts, array_flip(TcfVendorList::GROUPS));
@@ -82,18 +79,5 @@ final readonly class SyncVendorList
 
             return $list;
         });
-    }
-
-    private function get(string $file): Response
-    {
-        return Http::acceptJson()
-            ->withOptions(['decode_content' => 'gzip, deflate'])
-            ->timeout(30)
-            ->get(config('crumb.tcf.gvl_url').'/'.$file);
-    }
-
-    private function maxAge(Response $response): int
-    {
-        return preg_match('/max-age=(\d+)/', $response->header('Cache-Control'), $match) === 1 ? (int) $match[1] : self::DEFAULT_MAX_AGE;
     }
 }

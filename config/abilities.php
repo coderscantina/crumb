@@ -41,6 +41,9 @@ return [
         'locales.manage',
         // Scanner installations serve every team of the install: root only too.
         'scanners.manage',
+        // Suspending TCF for a publisher who misuses the CMP: the operator's
+        // duty to IAB, so root only (TCF Policy, docs/tcf.md).
+        'tcf.suspend',
         'consent.view',
         'consent.manage',
         // Hosted crumb: accepting the DPA on the team's behalf.

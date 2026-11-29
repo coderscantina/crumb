@@ -29,7 +29,7 @@ final class CrossTeamTcfTest extends TestCase
     use SyncsVendorList;
 
     /** Installation-wide data, the same for every team. */
-    private const array SHARED = ['tcfSettings.vendors'];
+    private const array SHARED = ['tcfSettings.vendors', 'tcfSettings.atps'];
 
     #[Test]
     public function an_admin_of_another_team_reaches_nothing_and_changes_nothing(): void
@@ -44,7 +44,7 @@ final class CrossTeamTcfTest extends TestCase
 
         $this->createAndActAs(role: 'admin');
 
-        $queries = ['tcfSettings.show' => ['projectId' => $project->id]];
+        $queries = ['tcfSettings.show' => ['projectId' => $project->id], 'tcfSettings.suggestions' => ['projectId' => $project->id]];
         $mutations = [
             'tcfSettings.update' => ['projectId' => $project->id, 'version' => 1, 'enabled' => true, 'vendors' => [8], 'publisherCountryCode' => 'AT', 'services' => [['id' => $service->id, 'tcfVendor' => 8]]],
         ];

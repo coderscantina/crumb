@@ -253,11 +253,17 @@ return new class extends Migration
             $table->json('locales');
             $table->string('privacy_policy_url', 2048)->nullable();
             $table->string('imprint_url', 2048)->nullable();
-            // The registrable domain whose subdomains share one consent (0021).
+            // The registrable domain whose subdomains share one consent (0021),
+            // and on TCF projects the page about that group of sites (0023).
             $table->string('cookie_domain', 253)->nullable();
+            $table->string('group_url', 2048)->nullable();
             $table->string('policy_default', 8)->default('opt-in');
             $table->json('policy_regions');
             $table->unsignedSmallInteger('reask_after_reject_days')->default(182);
+            // Null: the consent model's 365 days (0023).
+            $table->unsignedSmallInteger('reask_after_accept_days')->nullable();
+            // Google Consent Mode: basic or advanced (GoogleConsentMode, 0023).
+            $table->string('consent_mode', 8)->default('basic');
             $table->json('theme');
             $table->json('texts');
             $table->unsignedInteger('version')->default(1);
@@ -305,6 +311,8 @@ return new class extends Migration
             $table->json('storage');
             $table->json('consent_mode');
             $table->unsignedInteger('tcf_vendor')->nullable();
+            // When it runs (ServiceLoad): `tcf` only takes effect with a TCF vendor.
+            $table->string('load', 8)->default('category');
             $table->unsignedInteger('version')->default(1);
             $table->timestamps();
 
@@ -331,6 +339,8 @@ return new class extends Migration
         // written; `scope` is what scope_version is compared against. A
         // published row is the record of what visitors of that config
         // version were asked, which consent records point at by version.
+        // `system` says why crumb published by itself (SystemPublication),
+        // null for a publish a person asked for.
         Schema::create('publications', function (Blueprint $table) {
             $table->ulid('id')->primary();
             $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
@@ -342,6 +352,7 @@ return new class extends Migration
             $table->json('locales');
             $table->json('scope');
             $table->foreignUlid('requested_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('system', 16)->nullable();
             $table->foreignUlid('decided_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('decided_at')->nullable();
             $table->timestamp('published_at')->nullable();
@@ -420,6 +431,8 @@ return new class extends Migration
             $table->string('region', 8)->nullable();
             $table->boolean('gpc');
             $table->text('tc_string')->nullable();
+            // Google's Additional Consent string beside the TC string (0023).
+            $table->text('ac_string')->nullable();
             $table->string('ip', 39)->nullable();
             $table->string('browser', 24);
             $table->timestamp('created_at');
@@ -498,10 +511,27 @@ return new class extends Migration
             $table->timestamps();
         });
 
+        // The other lists tcf:sync keeps for the whole installation, one row
+        // each: `cmps` is IAB's CMP list (CMP ID => name and deletedDate),
+        // checked before a TCF publish, and `atps` Google's ad tech providers
+        // for Additional Consent (provider ID => name and privacy URL).
+        Schema::create('tcf_lists', function (Blueprint $table) {
+            $table->string('name', 8)->primary();
+            $table->timestamp('last_updated')->nullable();
+            $table->longText('entries');
+            $table->timestamps();
+        });
+
         // A project's TCF settings: whether it uses TCF, the GVL vendors the
         // publisher works with and the country whose law applies to the
         // publisher. TCF only reaches the published config when the
         // installation has a CMP ID (config crumb.tcf.cmp_id).
+        // `atps` are Google's ad tech providers for Additional Consent, none
+        // preselected. `require_consent_purposes` are the publisher
+        // restrictions: purposes of 2, 7, 9 and 10 for which flexible vendors
+        // must ask for consent instead of relying on legitimate interest. `resurface_link` says the agency confirmed that every page links to
+        // the settings (the cookie information embed or a footer link), which
+        // stands in for the settings button (0023).
         Schema::create('tcf_settings', function (Blueprint $table) {
             $table->ulid('id')->primary();
             $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
@@ -509,8 +539,27 @@ return new class extends Migration
             $table->boolean('enabled')->default(false);
             $table->json('vendors');
             $table->string('publisher_country_code', 2)->nullable();
+            $table->json('atps');
+            $table->json('require_consent_purposes');
+            $table->boolean('resurface_link')->default(false);
             $table->unsignedInteger('version')->default(1);
             $table->timestamps();
+        });
+
+        // The operator's switch for a publisher who misuses the CMP: TCF off
+        // for one project, or with `project_id` null for every project of the
+        // team, until it is lifted. Who and why stay on the row after that.
+        Schema::create('tcf_suspensions', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->nullable()->constrained('projects')->cascadeOnDelete();
+            $table->text('reason');
+            $table->foreignUlid('suspended_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamp('lifted_at')->nullable();
+            $table->foreignUlid('lifted_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamps();
+
+            $table->index(['team_id', 'lifted_at']);
         });
 
         // ---------------------------------------------------------------
@@ -651,7 +700,9 @@ return new class extends Migration
         Schema::dropIfExists('scans');
         Schema::dropIfExists('scan_settings');
         Schema::dropIfExists('scanner_installations');
+        Schema::dropIfExists('tcf_suspensions');
         Schema::dropIfExists('tcf_settings');
+        Schema::dropIfExists('tcf_lists');
         Schema::dropIfExists('tcf_vendor_lists');
         Schema::dropIfExists('consent_rollup_cursor');
         Schema::dropIfExists('consent_daily_stats');

@@ -34,6 +34,7 @@ use LogicException;
  * @property string|null $region
  * @property bool $gpc
  * @property string|null $tc_string
+ * @property string|null $ac_string Google's Additional Consent string, on TCF projects with ad tech providers
  * @property string|null $ip
  * @property string $browser
  * @property Carbon $created_at

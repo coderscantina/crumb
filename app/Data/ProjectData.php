@@ -6,6 +6,7 @@ namespace App\Data;
 
 use App\Enums\ClientRights;
 use App\Enums\ConsentMode;
+use App\Enums\GoogleConsentMode;
 use App\Models\Project;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
@@ -47,6 +48,9 @@ final class ProjectData extends Data
         #[DataCollectionOf(RegionModeData::class)]
         public array $policyRegions,
         public int $reaskAfterRejectDays,
+        public ?int $reaskAfterAcceptDays,
+        public GoogleConsentMode $consentMode,
+        public ?string $groupUrl,
         public string $layout,
         public string $position,
         public ThemeTokensData $tokens,
@@ -92,6 +96,9 @@ final class ProjectData extends Data
             policyDefault: $project->policy_default,
             policyRegions: $regions,
             reaskAfterRejectDays: $project->reask_after_reject_days,
+            reaskAfterAcceptDays: $project->reask_after_accept_days,
+            consentMode: $project->consent_mode,
+            groupUrl: $project->group_url,
             layout: $project->theme['layout'],
             position: $project->theme['position'],
             tokens: ThemeTokensData::from($project->theme['tokens'] ?? []),

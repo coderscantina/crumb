@@ -29,7 +29,7 @@ final class StaleTranslationsTest extends TestCase
     {
         $this->artisan('locales:check')
             ->expectsOutputToContain('27 locales, 66 texts each')
-            ->expectsOutputToContain('TCF labels: 27 locales, 13 labels each')
+            ->expectsOutputToContain('TCF labels: 27 locales, 26 labels each')
             ->doesntExpectOutputToContain('stale')
             ->assertSuccessful();
     }

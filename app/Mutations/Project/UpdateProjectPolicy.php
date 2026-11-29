@@ -14,11 +14,14 @@ use Illuminate\Validation\ValidationException;
 use Kit\Reactive\Attributes\ReactiveMutation;
 use Kit\Reactive\Mutation;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 
 /**
  * Sets a project's consent policy: the default mode, the mode per region,
- * and how many days after a reject the banner asks again. The EEA, the UK
- * and Switzerland stay opt-in whatever the default (decision 0006).
+ * how many days after a reject and after an accept the banner asks again,
+ * and Google Consent Mode, basic or advanced (0023). The EEA, the UK and
+ * Switzerland stay opt-in whatever the default (decision 0006), and a TCF
+ * project publishes opt-in everywhere.
  *
  * @extends Mutation<UpdateProjectPolicyArgs>
  */
@@ -55,6 +58,8 @@ final class UpdateProjectPolicy extends Mutation
             'policy_default' => $args->policyDefault,
             'policy_regions' => $regions,
             'reask_after_reject_days' => $args->reaskAfterRejectDays,
+            ...($args->reaskAfterAcceptDays instanceof Optional ? [] : ['reask_after_accept_days' => $args->reaskAfterAcceptDays]),
+            ...($args->consentMode instanceof Optional ? [] : ['consent_mode' => $args->consentMode]),
         ])->save();
 
         return ProjectData::fromModel($project->load(ProjectData::WITH));

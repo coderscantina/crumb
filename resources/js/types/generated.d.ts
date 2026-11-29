@@ -107,6 +107,7 @@ declare namespace App {
       region: string | null,
       gpc: boolean,
       tcString: string | null,
+      acString: string | null,
       ip: string | null,
       browser: string,
       recordedAt: string,
@@ -195,6 +196,11 @@ declare namespace App {
       storage: App.Data.ServiceStorageData[],
       consentMode: string[],
     };
+    export type CreateTcfSuspensionArgs = {
+      projectId: string | null,
+      teamId: string | null,
+      reason: string,
+    };
     export type DpaData = {
       version: string,
       text: string,
@@ -251,6 +257,9 @@ declare namespace App {
       expiresAt: string,
       status: string,
       createdAt: string,
+    };
+    export type LiftTcfSuspensionArgs = {
+      id: string,
     };
     export type ListConsentRecordArgs = {
       projectId: string,
@@ -455,6 +464,9 @@ declare namespace App {
       policyDefault: App.Enums.ConsentMode,
       policyRegions: App.Data.RegionModeData[],
       reaskAfterRejectDays: number,
+      reaskAfterAcceptDays: number | null,
+      consentMode: App.Enums.GoogleConsentMode,
+      groupUrl: string | null,
       layout: string,
       position: string,
       tokens: App.Data.ThemeTokensData,
@@ -506,6 +518,7 @@ declare namespace App {
       configVersion: number | null,
       scopeVersion: number | null,
       requestedBy: string | null,
+      system: App.Enums.SystemPublication | null,
       decidedBy: string | null,
       decidedAt: string | null,
       publishedAt: string | null,
@@ -679,6 +692,7 @@ declare namespace App {
       cookies: App.Data.ServiceCookieData[],
       storage: App.Data.ServiceStorageData[],
       consentMode: string[],
+      load: App.Enums.ServiceLoad,
       version: number,
     };
     export type ServiceStorageData = {
@@ -696,6 +710,11 @@ declare namespace App {
     export type SubscribeReportScanArgs = {
       projectId: string,
       scope: App.Enums.ScanReportScope,
+    };
+    export type TcfAtpData = {
+      id: number,
+      name: string,
+      privacyUrl: string,
     };
     export type TcfServiceData = {
       id: string,
@@ -715,12 +734,33 @@ declare namespace App {
       enabled: boolean,
       vendors: number[],
       publisherCountryCode: string | null,
+      atps: number[],
+      requireConsentPurposes: number[],
+      resurfaceLink: boolean,
+      vendorWarningAt: number,
+      suspendedAt: string | null,
       version: number,
       services: App.Data.TcfServiceData[],
+    };
+    export type TcfSuspensionData = {
+      id: string,
+      teamId: string,
+      teamName: string,
+      projectId: string | null,
+      projectName: string | null,
+      reason: string,
+      suspendedBy: string | null,
+      suspendedAt: string,
+      liftedAt: string | null,
     };
     export type TcfVendorData = {
       id: number,
       name: string,
+    };
+    export type TcfVendorSuggestionData = {
+      id: number,
+      name: string,
+      services: string[],
     };
     export type TeamData = {
       id: string,
@@ -799,6 +839,7 @@ declare namespace App {
       privacyPolicyUrl: string | null,
       imprintUrl: string | null,
       cookieDomain: string | null,
+      groupUrl?: string | null,
     };
     export type UpdateProjectPolicyArgs = {
       id: string,
@@ -806,6 +847,8 @@ declare namespace App {
       policyDefault: App.Enums.ConsentMode,
       policyRegions: App.Data.RegionModeData[],
       reaskAfterRejectDays: number,
+      reaskAfterAcceptDays?: number | null,
+      consentMode?: App.Enums.GoogleConsentMode,
     };
     export type UpdateProjectTextsArgs = {
       id: string,
@@ -839,6 +882,7 @@ declare namespace App {
       cookies: App.Data.ServiceCookieData[],
       storage: App.Data.ServiceStorageData[],
       consentMode: string[],
+      load?: App.Enums.ServiceLoad,
     };
     export type UpdateTcfSettingArgs = {
       projectId: string,
@@ -847,6 +891,9 @@ declare namespace App {
       vendors: number[],
       publisherCountryCode: string | null,
       services: App.Data.TcfServiceVendorArgs[],
+      resurfaceLink?: boolean,
+      atps?: number[],
+      requireConsentPurposes?: number[],
     };
     export type UpgradeData = {
       from: string,
@@ -906,15 +953,18 @@ declare namespace App {
     export type ConsentMode = 'opt-in' | 'opt-out';
     export type ConsentOutcome = 'accepted' | 'rejected' | 'partial';
     export type FindingType = 'cookie' | 'storage' | 'request';
+    export type GoogleConsentMode = 'basic' | 'advanced';
     export type MatchSource = 'service' | 'ocd' | 'ai';
     export type NotificationChannel = 'mail' | 'sms';
     export type NotificationStatus = 'unseen' | 'seen' | 'archived';
     export type ProjectCopyGroup = 'theme' | 'services' | 'scripts' | 'policy' | 'texts';
     export type PublicationStatus = 'pending' | 'published' | 'rejected' | 'superseded';
-    export type PublishChangeType = 'service-added' | 'service-removed' | 'service-moved' | 'service-changed' | 'category-added' | 'category-removed' | 'category-preselected' | 'script-added' | 'script-removed' | 'script-changed' | 'texts' | 'locale-added' | 'locale-removed' | 'default-locale' | 'links' | 'layout' | 'position' | 'look' | 'settings-button' | 'shared-consent' | 'policy-default' | 'policy-regions' | 'policy-reask' | 'tcf-on' | 'tcf-off' | 'tcf-vendors';
+    export type PublishChangeType = 'service-added' | 'service-removed' | 'service-moved' | 'service-changed' | 'category-added' | 'category-removed' | 'category-preselected' | 'script-added' | 'script-removed' | 'script-changed' | 'texts' | 'locale-added' | 'locale-removed' | 'default-locale' | 'links' | 'layout' | 'position' | 'look' | 'settings-button' | 'shared-consent' | 'policy-default' | 'policy-regions' | 'policy-reask' | 'policy-reask-accept' | 'consent-mode' | 'tcf-on' | 'tcf-off' | 'tcf-vendors' | 'tcf-atps' | 'tcf-restrictions';
     export type ScanDriver = 'playwright-worker' | 'cloudflare';
     export type ScanReportScope = 'none' | 'project' | 'client';
     export type ScanStatus = 'queued' | 'running' | 'done' | 'failed';
+    export type ServiceLoad = 'category' | 'tcf';
+    export type SystemPublication = 'vendor-list' | 'tcf-suspended';
     export type TranslationState = 'ai-draft' | 'checked';
   }
   namespace Services {
@@ -1242,9 +1292,17 @@ declare namespace Kit {
       args: App.Data.UpdateServiceArgs
       result: App.Data.ServiceData
     }
+    'tcfSettings.atps': {
+      args: Record<string, never>
+      result: Array<App.Data.TcfAtpData>
+    }
     'tcfSettings.show': {
       args: App.Data.ProjectArgs
       result: App.Data.TcfSettingData
+    }
+    'tcfSettings.suggestions': {
+      args: App.Data.ProjectArgs
+      result: Array<App.Data.TcfVendorSuggestionData>
     }
     'tcfSettings.update': {
       args: App.Data.UpdateTcfSettingArgs
@@ -1253,6 +1311,18 @@ declare namespace Kit {
     'tcfSettings.vendors': {
       args: Record<string, never>
       result: Array<App.Data.TcfVendorData>
+    }
+    'tcfSuspensions.create': {
+      args: App.Data.CreateTcfSuspensionArgs
+      result: App.Data.TcfSuspensionData
+    }
+    'tcfSuspensions.lift': {
+      args: App.Data.LiftTcfSuspensionArgs
+      result: App.Data.TcfSuspensionData
+    }
+    'tcfSuspensions.list': {
+      args: Record<string, never>
+      result: Array<App.Data.TcfSuspensionData>
     }
     'teams.onboarding': {
       args: Record<string, never>

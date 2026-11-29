@@ -12,11 +12,13 @@ use App\Enums\ClientRights;
 use App\Models\Project;
 use App\Models\Service;
 use App\Models\TcfVendorList;
+use App\Support\Theme;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Kit\Reactive\Testing\InteractsWithReactive;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\CopiesLocales;
 use Tests\Concerns\PublishesProjects;
 use Tests\Concerns\SyncsVendorList;
 use Tests\TestCase;
@@ -25,8 +27,10 @@ use Tests\TestCase;
 #[CoversClass(CompileProject::class)]
 #[CoversClass(Compiled::class)]
 #[CoversClass(WritePublication::class)]
+#[CoversClass(Theme::class)]
 final class TcfPublishTest extends TestCase
 {
+    use CopiesLocales;
     use InteractsWithReactive;
     use PublishesProjects;
     use RefreshDatabase;
@@ -44,7 +48,7 @@ final class TcfPublishTest extends TestCase
         $this->createAndActAs(role: 'admin');
         $this->syncVendorList();
         $this->project = $this->projectFor(ClientRights::Edit);
-        $this->project->update(['privacy_policy_url' => 'https://example.com/privacy']);
+        $this->project->update(['privacy_policy_url' => 'https://example.com/privacy', 'theme' => self::TCF_THEME]);
         Service::factory()->create(['project_id' => $this->project->id, 'key' => 'ga4']);
         $ads = Service::factory()->in('marketing')->create(['project_id' => $this->project->id, 'key' => 'ads']);
         $this->saveTcf([8, 21, 755], [['id' => $ads->id, 'tcfVendor' => 755]]);
@@ -102,9 +106,12 @@ final class TcfPublishTest extends TestCase
     {
         $this->publish();
 
+        // The `tcf` fixtures leave out the optional fields of 0023, compared below.
         foreach (['de', 'en'] as $locale) {
             $published = json_decode((string) $this->disk->get("l/{$this->project->key}.v1/{$locale}.json"), true);
             $fixture = json_decode((string) file_get_contents(base_path("packages/fixtures/locales/tcf/{$locale}.json")), true);
+            $published['tcf']['labels'] = array_intersect_key($published['tcf']['labels'], $fixture['tcf']['labels']);
+            $published['tcf']['vendors'] = array_map(fn (array $vendor): array => array_diff_key($vendor, ['deviceStorageDisclosureUrl' => true]), $published['tcf']['vendors']);
             $this->assertSame($fixture['tcf'], $published['tcf'], $locale);
         }
         $german = json_decode((string) $this->disk->get("l/{$this->project->key}.v1/de.json"), true);
@@ -129,6 +136,39 @@ final class TcfPublishTest extends TestCase
         $this->saveTcf([21, 52, 755], enabled: false);
         $this->assertSame([5, 3], $this->publish(), 'TCF turned off');
         $this->assertNull(json_decode($this->configIn((string) $this->disk->get("p_{$this->project->key}.v5.js")), true)['tcf']);
+    }
+
+    #[Test]
+    public function each_vendor_links_its_device_storage_disclosure_trimmed_and_refresh_is_kept(): void
+    {
+        $this->publish();
+
+        $vendors = json_decode((string) $this->disk->get("l/{$this->project->key}.v1/en.json"), true)['tcf']['vendors'];
+        $fixture = json_decode((string) file_get_contents(base_path('packages/fixtures/locales/tcf-google/en.json')), true)['tcf']['vendors'];
+        $this->assertSame(
+            array_column($fixture, 'deviceStorageDisclosureUrl', 'id'),
+            array_column($vendors, 'deviceStorageDisclosureUrl', 'id'),
+            'vendor 21 starts with a non-breaking space in the GVL',
+        );
+        $this->assertSame([8 => false, 21 => true, 755 => false], array_column($vendors, 'cookieRefresh', 'id'));
+    }
+
+    #[Test]
+    public function a_label_a_locale_lacks_is_filled_from_english(): void
+    {
+        $this->copyLocales();
+        $english = json_decode((string) file_get_contents("{$this->locales}/tcf/en.json"), true);
+        $english['labels']['specialPurposesNotice'] = 'You cannot object to special purposes.';
+        file_put_contents("{$this->locales}/tcf/en.json", json_encode($english));
+        $german = json_decode((string) file_get_contents("{$this->locales}/tcf/de.json"), true);
+        unset($german['labels']['specialPurposesNotice']);
+        file_put_contents("{$this->locales}/tcf/de.json", json_encode($german));
+
+        $this->publish();
+
+        $labels = json_decode((string) $this->disk->get("l/{$this->project->key}.v1/de.json"), true)['tcf']['labels'];
+        $this->assertSame('You cannot object to special purposes.', $labels['specialPurposesNotice']);
+        $this->assertSame(json_decode((string) file_get_contents(base_path('locales/tcf/de.json')), true)['labels']['intro'], $labels['intro'], 'its own labels stay');
     }
 
     #[Test]
@@ -164,15 +204,28 @@ final class TcfPublishTest extends TestCase
     }
 
     #[Test]
-    public function a_tcf_project_cannot_share_consent_across_subdomains(): void
+    public function a_tcf_project_shares_consent_across_subdomains_with_a_page_about_the_group(): void
     {
-        // The TC string is stored per origin, so a subdomain could keep an older TCF choice than the shared cookie.
+        // The group-scope notice links a page about the sites that share the TC string (0023).
         $this->project->update(['cookie_domain' => 'example.com']);
-
         $this->mutate('projects.publish', ['id' => $this->project->id])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['project' => 'Shared consent across subdomains does not work with TCF yet']);
+            ->assertJsonValidationErrors(['project' => 'TCF with consent shared across subdomains needs the page about the group of sites']);
         $this->assertSame([], $this->disk->allFiles());
+
+        $this->mutate('projects.update', [
+            'id' => $this->project->id, 'version' => $this->project->refresh()->version, 'name' => $this->project->name,
+            'domains' => ['www.example.com', 'shop.example.com'], 'defaultLocale' => 'en', 'locales' => ['en', 'de'],
+            'privacyPolicyUrl' => 'https://example.com/privacy', 'cookieDomain' => 'example.com', 'groupUrl' => 'https://example.com/our-sites',
+        ])->assertOk()->assertJsonPath('result.groupUrl', 'https://example.com/our-sites');
+        $this->publish();
+
+        $config = $this->configIn((string) $this->disk->get("p_{$this->project->key}.v1.js"));
+        $this->assertSame(['example.com', 8], [json_decode($config, true)['cookieDomain'], json_decode($config, true)['tcf']['vendors'][0]]);
+        $this->assertSame([], $this->schemaErrors('Config', $config));
+        $english = (string) $this->disk->get("l/{$this->project->key}.v1/en.json");
+        $this->assertSame('https://example.com/our-sites', json_decode($english, true)['links']['group']);
+        $this->assertSame([], $this->schemaErrors('LocaleFile', $english));
     }
 
     #[Test]
@@ -182,5 +235,56 @@ final class TcfPublishTest extends TestCase
 
         $this->mutate('projects.publish', ['id' => $this->project->id])->assertUnprocessable()->assertJsonValidationErrors('project');
         $this->assertSame([], $this->disk->allFiles());
+    }
+
+    #[Test]
+    public function a_tcf_project_is_opt_in_in_every_region_whatever_its_policy(): void
+    {
+        $this->project->update(['policy_default' => 'opt-out', 'policy_regions' => ['US-CA' => 'opt-out', 'BR' => 'opt-out']]);
+
+        $this->publish();
+        $policy = json_decode($this->configIn((string) $this->disk->get("p_{$this->project->key}.v1.js")), true)['policy'];
+        $this->assertSame(['default' => 'opt-in', 'regions' => ['BR' => 'opt-in', 'US-CA' => 'opt-in']], array_intersect_key($policy, ['default' => 0, 'regions' => 0]));
+
+        $this->saveTcf([8, 21, 755], enabled: false);
+        $this->publish();
+        $policy = json_decode($this->configIn((string) $this->disk->get("p_{$this->project->key}.v2.js")), true)['policy'];
+        $this->assertSame(['opt-out', ['BR' => 'opt-out', 'US-CA' => 'opt-out']], [$policy['default'], $policy['regions']], 'without TCF the policy is the project\'s');
+    }
+
+    #[Test]
+    public function the_banner_rules_of_tcf_are_publish_problems_the_review_shows(): void
+    {
+        $this->project->update(['theme' => ['layout' => 'box', 'position' => 'bottom-right', 'tokens' => ['primary' => '#2f7d6b'], 'css' => '.title { color: red; }']]);
+
+        $problems = $this->postJson('/rq/subscribe', ['query' => 'projects.preview', 'args' => ['projectId' => $this->project->id]])->assertOk()->json('result.problems');
+        $this->assertSame(['projects.problems.tcfLayout', 'projects.problems.tcfSettingsButton', 'projects.problems.tcfContrast', 'projects.problems.tcfCss'], $problems);
+        $this->mutate('projects.publish', ['id' => $this->project->id])->assertUnprocessable();
+
+        // #1f5c4f on white is 7.8:1; the agency confirms every page links to the settings.
+        $this->project->update(['theme' => ['layout' => 'modal', 'position' => 'center', 'tokens' => ['primary' => '#1f5c4f'], 'css' => '']]);
+        $this->mutate('tcfSettings.update', [
+            'projectId' => $this->project->id,
+            'version' => $this->project->tcfSetting()->value('version'),
+            'enabled' => true,
+            'vendors' => [8, 21, 755],
+            'publisherCountryCode' => 'AT',
+            'services' => [],
+            'resurfaceLink' => true,
+        ])->assertOk()->assertJsonPath('result.resurfaceLink', true);
+        $this->assertSame([1, 1], $this->publish());
+
+        $this->saveTcf([8, 21, 755]);
+        $this->assertTrue($this->project->tcfSetting()->value('resurface_link'), 'a save without it keeps it');
+    }
+
+    #[Test]
+    public function the_main_buttons_need_five_to_one_in_both_modes(): void
+    {
+        // #3d7f6f on white is 4.7:1, enough for the 4.5:1 of every theme, not for TCF.
+        $this->assertGreaterThan(4.5, Theme::buttonContrast(['tokens' => ['primary' => '#3d7f6f']]));
+        $this->assertLessThan(Theme::TCF_BUTTON_CONTRAST, Theme::buttonContrast(['tokens' => ['primary' => '#3d7f6f']]));
+        $this->assertGreaterThanOrEqual(Theme::TCF_BUTTON_CONTRAST, Theme::buttonContrast(['tokens' => []]), 'the runtime\'s own palette');
+        $this->assertLessThan(Theme::TCF_BUTTON_CONTRAST, Theme::buttonContrast(['tokens' => ['primary' => '#1f5c4f', 'dark' => ['primary' => '#2f6f60']]]), 'the dark primary on the dark default');
     }
 }

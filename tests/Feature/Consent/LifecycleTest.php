@@ -100,10 +100,10 @@ final class LifecycleTest extends TestCase
         $this->artisan('consent:export', ['team' => $team->id, '--output' => $file])->assertSuccessful();
         $rows = $this->readCsv($file);
 
-        $this->assertSame(['Recorded at (UTC)', 'Consent ID', 'Project', 'Config version', 'Mode', 'Region', 'GPC', 'Accepted', 'Rejected', 'TC string', 'Network', 'Browser'], $rows[0]);
+        $this->assertSame(['Recorded at (UTC)', 'Consent ID', 'Project', 'Config version', 'Mode', 'Region', 'GPC', 'Accepted', 'Rejected', 'TC string', 'AC string', 'Network', 'Browser'], $rows[0]);
         $this->assertSame([
-            ['2026-11-01 08:00:00', $first->consent_id, "Shop ({$project->key})", '1', 'opt-in', 'AT', 'no', 'analytics', 'marketing', '', '203.0.113.0', 'Firefox'],
-            ['2026-11-02 09:30:00', $second->consent_id, $gone->id, '1', 'opt-in', '', 'no', 'analytics functional marketing', '', 'CQAbc.IAAA', '203.0.113.0', 'Firefox'],
+            ['2026-11-01 08:00:00', $first->consent_id, "Shop ({$project->key})", '1', 'opt-in', 'AT', 'no', 'analytics', 'marketing', '', '', '203.0.113.0', 'Firefox'],
+            ['2026-11-02 09:30:00', $second->consent_id, $gone->id, '1', 'opt-in', '', 'no', 'analytics functional marketing', '', 'CQAbc.IAAA', '', '203.0.113.0', 'Firefox'],
         ], array_slice($rows, 1));
 
         // With the team gone its projects are too: every row names the project id.

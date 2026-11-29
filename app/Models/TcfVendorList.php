@@ -28,6 +28,7 @@ use Illuminate\Support\Carbon;
  *     cookieMaxAgeSeconds?: int|null,
  *     cookieRefresh?: bool,
  *     usesNonCookieAccess?: bool,
+ *     deviceStorageDisclosureUrl?: string,
  *     deletedDate?: string|null,
  * }
  * @phpstan-type Document array{
@@ -76,6 +77,22 @@ class TcfVendorList extends Model
             'document' => 'array',
             'translations' => 'array',
         ];
+    }
+
+    /** A company name with only its letters and digits, lowercase, to match names across lists. */
+    public static function comparable(string $name): string
+    {
+        return (string) preg_replace('/[^\p{L}\p{N}]+/u', '', mb_strtolower($name));
+    }
+
+    /**
+     * The active vendors' IDs by comparable name.
+     *
+     * @return array<string, int>
+     */
+    public function vendorsByName(): array
+    {
+        return array_flip(array_map(fn (array $vendor): string => self::comparable($vendor['name']), $this->activeVendors()));
     }
 
     /**

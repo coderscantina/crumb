@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\ConsentMode;
+use App\Enums\GoogleConsentMode;
 use App\Enums\PublicationStatus;
 use App\Enums\ScanStatus;
 use App\Models\Concerns\Auditable;
@@ -35,9 +36,12 @@ use Kit\Reactive\Concurrency\Versioned;
  * @property string|null $privacy_policy_url
  * @property string|null $imprint_url
  * @property string|null $cookie_domain the registrable domain whose subdomains share one consent (0021)
+ * @property string|null $group_url on TCF projects with a cookie domain, the page about that group of sites (0023)
  * @property ConsentMode $policy_default
  * @property array<string, string> $policy_regions region => mode
  * @property int $reask_after_reject_days
+ * @property int|null $reask_after_accept_days null: the consent model's 365 days
+ * @property GoogleConsentMode $consent_mode
  * @property array{layout: string, position: string, tokens: array<string, string>, css: string, settingsButton?: string} $theme
  * @property array<string, array<string, string>> $texts locale => text path => override
  * @property int $version
@@ -45,8 +49,8 @@ use Kit\Reactive\Concurrency\Versioned;
  * @property Carbon|null $updated_at
  */
 #[Fillable([
-    'client_id', 'name', 'domains', 'default_locale', 'locales', 'privacy_policy_url', 'imprint_url', 'cookie_domain',
-    'policy_default', 'policy_regions', 'reask_after_reject_days', 'theme', 'texts',
+    'client_id', 'name', 'domains', 'default_locale', 'locales', 'privacy_policy_url', 'imprint_url', 'cookie_domain', 'group_url',
+    'policy_default', 'policy_regions', 'reask_after_reject_days', 'reask_after_accept_days', 'consent_mode', 'theme', 'texts',
 ])]
 class Project extends Model
 {
@@ -70,6 +74,7 @@ class Project extends Model
         'policy_default' => 'opt-in',
         'policy_regions' => '{}',
         'reask_after_reject_days' => self::REASK_DAYS,
+        'consent_mode' => 'basic',
         'theme' => '{"layout":"box","position":"bottom-right","tokens":{},"css":""}',
         'texts' => '{}',
     ];
@@ -123,6 +128,8 @@ class Project extends Model
             'policy_default' => ConsentMode::class,
             'policy_regions' => 'array',
             'reask_after_reject_days' => 'integer',
+            'reask_after_accept_days' => 'integer',
+            'consent_mode' => GoogleConsentMode::class,
             'theme' => 'array',
             'texts' => 'array',
         ];

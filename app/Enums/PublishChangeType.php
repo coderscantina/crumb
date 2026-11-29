@@ -29,7 +29,7 @@ enum PublishChangeType: string
     case LocaleAdded = 'locale-added';
     case LocaleRemoved = 'locale-removed';
     case DefaultLocale = 'default-locale';
-    /** The privacy policy or imprint link. */
+    /** The privacy policy, imprint or group of sites link. */
     case Links = 'links';
     case Layout = 'layout';
     case Position = 'position';
@@ -43,8 +43,16 @@ enum PublishChangeType: string
     /** `count` regions whose mode differs. */
     case PolicyRegions = 'policy-regions';
     case PolicyReask = 'policy-reask';
+    /** Days after an accept before the banner asks again: `from` and `to`. */
+    case PolicyReaskAccept = 'policy-reask-accept';
+    /** Google Consent Mode, `basic` or `advanced`: `from` and `to`. */
+    case ConsentMode = 'consent-mode';
     case TcfOn = 'tcf-on';
     case TcfOff = 'tcf-off';
     /** `count` vendors added or removed. */
     case TcfVendors = 'tcf-vendors';
+    /** `count` of Google's ad tech providers added or removed. */
+    case TcfAtps = 'tcf-atps';
+    /** The purposes flexible vendors must ask consent for: `from` and `to`, comma separated. */
+    case TcfRestrictions = 'tcf-restrictions';
 }
