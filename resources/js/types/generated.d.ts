@@ -43,6 +43,22 @@ declare namespace App {
       changes: App.Data.AuditChangeData[],
       createdAt: string,
     };
+    export type BrandData = {
+      name: string,
+      logoUrl: string | null,
+      accent: string | null,
+      accentForeground: string | null,
+      supportEmail: string | null,
+      supportUrl: string | null,
+      whiteLabel: boolean,
+    };
+    export type BrandingData = {
+      name: string | null,
+      logoUrl: string | null,
+      accent: string | null,
+      supportEmail: string | null,
+      supportUrl: string | null,
+    };
     export type CatalogEntryData = {
       key: string,
       name: string,
@@ -242,6 +258,7 @@ declare namespace App {
       abilities: string[],
       team: App.Data.TeamData | null,
       teams: App.Data.TeamData[],
+      brand: App.Data.BrandData,
       client: App.Data.ClientRefData | null,
       dpaRequired: boolean,
     };
@@ -577,6 +594,12 @@ declare namespace App {
       checked: number,
       stale: number,
     };
+    export type UpdateBrandingArgs = {
+      name: string | null,
+      accent: string | null,
+      supportEmail: string | null,
+      supportUrl: string | null,
+    };
     export type UpdateCategoryArgs = {
       id: string,
       preselected: boolean,
@@ -742,6 +765,7 @@ declare namespace App {
       },
       echo: App.Support.EchoConfigPayload | null,
       analytics: App.Support.AnalyticsPayload | null,
+      brand: App.Data.BrandData,
     };
     namespace Export {
       export type ExportFormat = 'csv' | 'pdf';
@@ -805,6 +829,14 @@ declare namespace Kit {
     'audit.history': {
       args: App.Data.RecordArgs
       result: Array<App.Data.AuditEntryData>
+    }
+    'branding.show': {
+      args: Record<string, never>
+      result: App.Data.BrandingData
+    }
+    'branding.update': {
+      args: App.Data.UpdateBrandingArgs
+      result: App.Data.BrandingData
     }
     'categories.create': {
       args: App.Data.CreateCategoryArgs

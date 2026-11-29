@@ -138,6 +138,12 @@ const routes: RouteRecordRaw[] = [
     meta: { layout: 'app' },
   },
   {
+    path: '/branding',
+    name: 'branding',
+    component: () => import('~/pages/branding/Index.vue'),
+    meta: { layout: 'app' },
+  },
+  {
     path: '/webhooks',
     name: 'webhooks',
     component: () => import('~/pages/webhooks/Index.vue'),

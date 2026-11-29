@@ -41,6 +41,8 @@ return [
         'consent.manage',
         // Hosted crumb: accepting the DPA on the team's behalf.
         'dpa.accept',
+        // The team's white-label branding.
+        'branding.manage',
         // kit:abilities
     ],
 
@@ -65,6 +67,7 @@ return [
                 'consent.view',
                 'consent.manage',
                 'dpa.accept',
+                'branding.manage',
                 // kit:role:owner
             ],
         ],
@@ -86,6 +89,7 @@ return [
                 'projects.publish',
                 'consent.view',
                 'consent.manage',
+                'branding.manage',
                 // kit:role:admin
             ],
         ],

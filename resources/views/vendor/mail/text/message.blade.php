@@ -1,8 +1,9 @@
+@php($brand = app(\App\Support\MailBrand::class)->current())
 <x-mail::layout>
     {{-- Header --}}
     <x-slot:header>
         <x-mail::header :url="config('app.url')">
-            {{ config('app.name') }}
+            {{ $brand->name }}
         </x-mail::header>
     </x-slot:header>
 
@@ -21,7 +22,10 @@
     {{-- Footer --}}
     <x-slot:footer>
         <x-mail::footer>
-            © {{ date('Y') }} {{ config('app.name') }}. @lang('All rights reserved.')
+            © {{ date('Y') }} {{ $brand->name }}. @lang('All rights reserved.')
+@if ($brand->supportEmail || $brand->supportUrl)
+            {{ __('branding.mail_support') }} {{ $brand->supportEmail ?? $brand->supportUrl }}
+@endif
         </x-mail::footer>
     </x-slot:footer>
 </x-mail::layout>

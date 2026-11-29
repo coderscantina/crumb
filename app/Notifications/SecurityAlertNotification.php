@@ -7,6 +7,7 @@ namespace App\Notifications;
 use App\Models\SecurityEvent;
 use App\Notifications\Attributes\NotificationType;
 use App\Services\Sms\SmsMessage;
+use App\Support\MailBrand;
 use App\Support\UserAgent;
 use Illuminate\Notifications\Messages\MailMessage;
 
@@ -82,7 +83,7 @@ class SecurityAlertNotification extends AppNotification
 
     private function title(): string
     {
-        return __('notifications.security.title', ['app' => (string) config('app.name')]);
+        return __('notifications.security.title', ['app' => MailBrand::name()]);
     }
 
     private function body(): string

@@ -2,6 +2,7 @@ import { ApiClient } from '~/api/client'
 import { AccountResource } from '~/api/resources/account'
 import { AttachmentsResource } from '~/api/resources/attachments'
 import { AuthResource } from '~/api/resources/auth'
+import { BrandingsResource } from '~/api/resources/brandings'
 import { ConsentRecordsResource } from '~/api/resources/consent-records'
 import { HostedResource } from '~/api/resources/hosted'
 import { InvitesResource } from '~/api/resources/invites'
@@ -32,5 +33,6 @@ export const api = {
   translations: new TranslationsResource(client),
   consentRecords: new ConsentRecordsResource(client),
   hosted: new HostedResource(client),
+  brandings: new BrandingsResource(client),
   // kit:resources
 }

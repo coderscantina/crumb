@@ -9,6 +9,7 @@ import { useAuth } from '~/composables/useAuth'
 import { useSidebar } from '~/composables/useSidebar'
 import AppLayout from '~/layouts/AppLayout.vue'
 import { accountNavigationItems, navigationItems } from '~/lib/access-control'
+import { runtimeConfig } from '~/lib/runtime-config'
 
 const stub = { template: '<div />' }
 
@@ -49,6 +50,7 @@ const root: App.Data.MeData = {
   team: { id: 'team', name: 'Team' },
   teams: [{ id: 'team', name: 'Team' }],
   client: null,
+  brand: runtimeConfig.brand,
   dpaRequired: false,
 }
 

@@ -7,6 +7,7 @@ import { Toaster } from 'vue-sonner'
 import CommandPalette from '~/components/CommandPalette.vue'
 import ConfirmDialog from '~/components/ConfirmDialog.vue'
 import KeyboardShortcutsDialog from '~/components/KeyboardShortcutsDialog.vue'
+import { applyBrandAccent, useBrand } from '~/composables/useBrand'
 import AppLayout from '~/layouts/AppLayout.vue'
 import UnauthenticatedLayout from '~/layouts/UnauthenticatedLayout.vue'
 
@@ -22,6 +23,9 @@ const layout = computed(() =>
  * remount on every keystroke. Nested areas key their own `RouterView`.
  */
 const pageKey = computed(() => route.matched[0]?.path ?? route.path)
+
+const brand = useBrand()
+watchEffect(() => applyBrandAccent(brand.value))
 </script>
 
 <template>
