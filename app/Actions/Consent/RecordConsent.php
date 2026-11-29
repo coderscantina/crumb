@@ -90,6 +90,7 @@ final readonly class RecordConsent
             'region' => $beacon->region,
             'gpc' => $beacon->gpc,
             'tc_string' => $beacon->tcString,
+            'ac_string' => $beacon->acString ?? null,
             'ip' => $network,
             'browser' => UserAgent::family($userAgent),
             'created_at' => now(),
@@ -115,8 +116,7 @@ final readonly class RecordConsent
     /**
      * `$defs/Beacon` of docs/contracts/schema.v1.json, checked by hand: a
      * schema validator would cost more per beacon than the rest of the
-     * request. BeaconShapeTest keeps the two in step. The optional acString
-     * is checked, not recorded yet.
+     * request. BeaconShapeTest keeps the two in step.
      *
      * @phpstan-assert-if-true object{project: string, version: int, consentId: string, choices: stdClass, mode: string, region: string|null, gpc: bool, tcString: string|null, acString?: string|null} $beacon
      */

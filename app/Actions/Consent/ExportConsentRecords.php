@@ -131,6 +131,7 @@ final class ExportConsentRecords
                 implode(' ', array_keys(array_filter($record->choices))),
                 implode(' ', array_keys(array_filter($record->choices, fn (bool $accepted): bool => ! $accepted))),
                 $record->tc_string ?? '',
+                $record->ac_string ?? '',
                 $record->ip ?? '',
                 $record->browser,
             ];

@@ -65,6 +65,17 @@ final class BeaconTest extends TestCase
         ]);
     }
 
+    #[Test]
+    public function an_additional_consent_string_is_recorded_beside_the_tc_string(): void
+    {
+        $project = $this->publishedProject();
+
+        $this->sendBeacon($this->beaconFor($project, ['tcString' => 'CQAbc_-1.IAAA', 'acString' => '2~70.89~dv.108']))->assertNoContent();
+
+        $record = ConsentRecord::query()->withoutTeamScope()->sole();
+        $this->assertSame(['CQAbc_-1.IAAA', '2~70.89~dv.108'], [$record->tc_string, $record->ac_string]);
+    }
+
     /**
      * @return array<string, array{string, string}>
      */

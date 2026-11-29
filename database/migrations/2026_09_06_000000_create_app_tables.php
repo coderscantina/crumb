@@ -423,6 +423,8 @@ return new class extends Migration
             $table->string('region', 8)->nullable();
             $table->boolean('gpc');
             $table->text('tc_string')->nullable();
+            // Google's Additional Consent string beside the TC string (0023).
+            $table->text('ac_string')->nullable();
             $table->string('ip', 39)->nullable();
             $table->string('browser', 24);
             $table->timestamp('created_at');

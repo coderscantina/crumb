@@ -107,6 +107,7 @@ declare namespace App {
       region: string | null,
       gpc: boolean,
       tcString: string | null,
+      acString: string | null,
       ip: string | null,
       browser: string,
       recordedAt: string,

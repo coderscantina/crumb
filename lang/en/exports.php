@@ -41,6 +41,7 @@ return [
             'accepted' => 'Accepted',
             'rejected' => 'Rejected',
             'tcString' => 'TC string',
+            'acString' => 'AC string',
             'network' => 'Network',
             'browser' => 'Browser',
         ],
