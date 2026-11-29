@@ -4,6 +4,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { useAuth } from '~/composables/useAuth'
 import { rememberAppRoute, useNavigation } from '~/composables/useNavigation'
 import { navigationItems } from '~/lib/access-control'
+import { runtimeConfig } from '~/lib/runtime-config'
 import { projectSections } from '~/lib/project-sections'
 
 import { withSetup, type Harness } from '../support/harness'
@@ -29,6 +30,7 @@ const person = (abilities: string[], isRoot = false): App.Data.MeData => ({
   client: null,
   dpaRequired: false,
   upgrade: null,
+  brand: runtimeConfig.brand,
 })
 
 const root = person([], true)
