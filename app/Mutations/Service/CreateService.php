@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mutations\Service;
 
+use App\Actions\Projects\AddCatalogService;
 use App\Data\CreateServiceArgs;
 use App\Data\ServiceCookieData;
 use App\Data\ServiceData;
@@ -17,8 +18,10 @@ use Kit\Reactive\Mutation;
 use Spatie\LaravelData\Data;
 
 /**
- * Adds a service to a project, from the catalogue or by hand. Publishing it
- * changes the consent scope, so visitors are asked again.
+ * Adds a service to a project, from the catalogue or by hand. One from the
+ * catalogue keeps the entry's TCF vendor and, on a TCF project, its load
+ * mode (AddCatalogService::tcf). Publishing it changes the consent scope,
+ * so visitors are asked again.
  *
  * @extends Mutation<CreateServiceArgs>
  */
@@ -49,10 +52,11 @@ final class CreateService extends Mutation
             throw ValidationException::withMessages(['categoryId' => __('projects.services.category')]);
         }
 
-        $service = $project->services()->create([
+        $entry = $args->catalogKey !== null ? $this->catalog->find($args->catalogKey) : null;
+        $service = $project->services()->make([
             'category_id' => $args->categoryId,
             'key' => $args->key,
-            'catalog_key' => $args->catalogKey !== null && $this->catalog->find($args->catalogKey) !== null ? $args->catalogKey : null,
+            'catalog_key' => $entry !== null ? $args->catalogKey : null,
             'name' => $args->name,
             'vendor' => $args->vendor,
             'description' => $args->description,
@@ -62,6 +66,10 @@ final class CreateService extends Mutation
             'storage' => array_map(fn (ServiceStorageData $storage): array => $storage->toArray(), $args->storage),
             'consent_mode' => array_values($args->consentMode),
         ]);
+        if ($entry !== null) {
+            AddCatalogService::tcf($service, $project, $entry);
+        }
+        $service->save();
 
         return ServiceData::fromModel($service);
     }
