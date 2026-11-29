@@ -88,7 +88,7 @@ const delivered = computed(() =>
       />
     </span>
 
-    <span class="grid min-w-0 flex-1 gap-0.5">
+    <span class="grid min-w-0 flex-1 grid-cols-1 gap-0.5">
       <span class="flex items-baseline gap-2">
         <span
           class="min-w-0 flex-1 truncate text-sm text-primary"

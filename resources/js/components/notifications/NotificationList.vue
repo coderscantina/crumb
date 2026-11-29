@@ -64,7 +64,7 @@ const { t } = useI18n()
 
   <div
     v-else
-    class="grid gap-0.5 p-1"
+    class="grid grid-cols-1 gap-0.5 p-1"
   >
     <NotificationItem
       v-for="notification in notifications"

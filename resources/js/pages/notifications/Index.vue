@@ -55,7 +55,7 @@ const open = async (notification: App.Data.NotificationData) => {
 </script>
 
 <template>
-  <div class="grid gap-4">
+  <div class="grid grid-cols-1 gap-4">
     <PageActions>
       <Button
         v-if="summary.unseen.value > 0"
