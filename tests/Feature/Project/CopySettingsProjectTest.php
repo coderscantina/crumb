@@ -50,6 +50,7 @@ final class CopySettingsProjectTest extends TestCase
             ->assertJsonPath('result.defaultLocale', 'fr')
             ->assertJsonPath('result.policyDefault', 'opt-out')
             ->assertJsonPath('result.reaskAfterRejectDays', 30)
+            ->assertJsonPath('result.consentLifetimeDays', 180)
             ->assertJsonPath('result.layout', 'bar')
             ->assertJsonPath('result.texts', ['en' => ['banner.title' => 'Cookies, ours'], 'fr' => ['banner.title' => 'Nos cookies']])
             ->assertJsonPath('result.privacyPolicyUrl', null)
@@ -58,6 +59,7 @@ final class CopySettingsProjectTest extends TestCase
 
         $copy = Project::query()->findOrFail($id);
         $this->assertNotSame($source->key, $copy->key);
+        $this->assertSame([null, false], [$copy->cookie_domain, $copy->link_handoff]);
         $this->assertSame([...Category::FIXED, 'social'], $copy->categories()->pluck('key')->all());
         $this->assertSame('Social', $copy->categories()->where('key', 'social')->value('name'));
         $this->assertSame([1234], $copy->tcfSetting()->firstOrFail()->vendors);
@@ -133,6 +135,9 @@ final class CopySettingsProjectTest extends TestCase
             'default_locale' => 'fr',
             'policy_default' => 'opt-out',
             'reask_after_reject_days' => 30,
+            'consent_lifetime_days' => 180,
+            'cookie_domain' => 'source.example',
+            'link_handoff' => true,
             'theme' => ['layout' => 'bar', 'position' => 'bottom', 'tokens' => ['accent' => '#112233'], 'css' => ''],
             'texts' => ['en' => ['banner.title' => 'Cookies, ours'], 'fr' => ['banner.title' => 'Nos cookies']],
             'privacy_policy_url' => 'https://source.example/privacy',

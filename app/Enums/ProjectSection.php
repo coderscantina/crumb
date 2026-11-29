@@ -20,7 +20,7 @@ enum ProjectSection: string
 
     case Theme = 'theme';
 
-    /** Default mode, modes per region and the re-ask wait. */
+    /** Default mode, modes per region, the re-ask wait and the consent lifetime. */
     case Policy = 'policy';
 
     case Tcf = 'tcf';
@@ -33,11 +33,12 @@ enum ProjectSection: string
 
     /**
      * Project columns that identify the site and its client, never copied.
+     * The cookie domain and the link handoff name the site's own domains.
      * Any other fillable column no section names is a setting and travels
      * with every copy, so a new project setting is copied without touching
      * this file.
      */
-    public const array IDENTITY = ['client_id', 'name', 'domains'];
+    public const array IDENTITY = ['client_id', 'name', 'domains', 'cookie_domain', 'link_handoff'];
 
     /**
      * The `projects` columns this section owns.
@@ -49,7 +50,7 @@ enum ProjectSection: string
         return match ($this) {
             self::Texts => ['texts'],
             self::Theme => ['theme'],
-            self::Policy => ['policy_default', 'policy_regions', 'reask_after_reject_days'],
+            self::Policy => ['policy_default', 'policy_regions', 'reask_after_reject_days', 'consent_lifetime_days'],
             self::Locales => ['locales', 'default_locale'],
             self::Links => ['privacy_policy_url', 'imprint_url'],
             self::Services, self::Tcf => [],
