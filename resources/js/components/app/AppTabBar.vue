@@ -13,6 +13,10 @@ import { useI18n } from '~/plugins/i18n'
  * tab that opens the drawer with everything else. Hidden from `lg` up, where
  * the sidebar takes over.
  *
+ * A tab shows the item's short label where it has one, so a long name such
+ * as "Consent records" is not cut off at 360 px; the full name stays the
+ * tab's accessible name.
+ *
  * Sits above the home indicator through `pb-safe`, so on a notched phone the
  * tabs are never under the system gesture bar.
  */
@@ -40,6 +44,12 @@ const tabs = computed(() => items.value.slice(0, appConfig.mobile.tabBarItems))
           :to="{ name: item.routeName, params: item.params }"
           class="group/tab flex h-full min-w-0 flex-col items-center justify-center gap-1 px-1 text-2xs font-medium text-sidebar-muted transition-colors duration-200 ease-butter active:text-sidebar-accent-foreground aria-[current=page]:text-sidebar-accent-foreground"
           :aria-current="isNavigationItemActive(item, route.name) ? 'page' : undefined"
+          :aria-label="
+            item.shortLabelKey && t(item.shortLabelKey) !== t(item.labelKey)
+              ? t(item.labelKey)
+              : undefined
+          "
+          data-tab
         >
           <span
             class="grid h-7 w-12 place-items-center rounded-full transition-colors duration-200 ease-butter group-aria-[current=page]/tab:bg-sidebar-accent"
@@ -50,7 +60,7 @@ const tabs = computed(() => items.value.slice(0, appConfig.mobile.tabBarItems))
               aria-hidden="true"
             />
           </span>
-          <span class="max-w-full truncate">{{ t(item.labelKey) }}</span>
+          <span class="max-w-full truncate">{{ t(item.shortLabelKey ?? item.labelKey) }}</span>
         </RouterLink>
       </li>
       <li>

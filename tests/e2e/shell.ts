@@ -340,6 +340,40 @@ try {
   )
   await phone.close()
 
+  // Every tab of the phone's bar reads in full at 360 px, in English and German, in every place.
+  const cut: string[] = []
+  const names: string[] = []
+  for (const locale of ['en-GB', 'de-DE']) {
+    const context = await signedIn(browser, 'owner', 'light', 360, locale)
+    const tabsPage = await context.newPage()
+    for (const path of ['/', projectUrl.replace(app, ''), '/settings/profile']) {
+      await tabsPage.goto(`${app}${path}`)
+      const bar = tabsPage.locator(
+        'nav[aria-label="Quick navigation"], nav[aria-label="Schnellnavigation"]'
+      )
+      // The place's own tabs, with the page it opened marked, not the team's while the route resolves.
+      await bar.locator('[data-tab][aria-current="page"]').waitFor()
+      for (const tab of await bar.locator('a, button').all()) {
+        const label = tab.locator('span').last()
+        const [width, room] = await label.evaluate((span) => [span.scrollWidth, span.clientWidth])
+        const visible = (await label.innerText()).trim()
+        const name = (await tab.getAttribute('aria-label')) ?? visible
+        names.push(name === visible ? visible : `${visible} (${name})`)
+        if ((width ?? 0) > (room ?? 0)) cut.push(`${locale} ${path}: ${visible}`)
+      }
+    }
+    await context.close()
+  }
+  check(
+    cut.length === 0 &&
+      names.includes('Services') &&
+      names.includes('Dienste') &&
+      names.includes('Records (Consent records)') &&
+      names.includes('Nachweise (Einwilligungen)') &&
+      names.includes('Mitteilungen (Benachrichtigungen)'),
+    `no tab label is cut off at 360 px; long names keep their full accessible name (${cut.join(', ') || [...new Set(names)].join(', ')})`
+  )
+
   await owner.close()
 
   if (shots) await screenshots(browser, projectUrl)
@@ -356,12 +390,13 @@ async function signedIn(
   browser: Browser,
   role: string,
   colorScheme: 'light' | 'dark' = 'light',
-  width = 1280
+  width = 1280,
+  locale = 'en-GB'
 ): Promise<BrowserContext> {
   const context = await browser.newContext({
     colorScheme,
     viewport: { width, height: width < 500 ? 780 : 900 },
-    locale: 'en-GB',
+    locale,
   })
   const page = await context.newPage()
   await page.goto(`${app}/dev/login/${role}`)

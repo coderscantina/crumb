@@ -5,7 +5,7 @@ import { Skeleton } from '~/components/ui/skeleton'
 import { useAuth } from '~/composables/useAuth'
 import { useFormat } from '~/composables/useFormat'
 import { hasAbilityRequirement } from '~/lib/access-control'
-import { ATTENTION_REASONS } from '~/lib/attention'
+import { ATTENTION_REASONS, clientAttention } from '~/lib/attention'
 import { projectRoute } from '~/lib/project-routes'
 import { useReactiveQuery } from '~/lib/reactive'
 import { useI18n } from '~/plugins/i18n'
@@ -15,6 +15,9 @@ import { useI18n } from '~/plugins/i18n'
  * sentence and a link to the place it is dealt with: the scans, the publish
  * panel, the texts. A project with nothing to do is not listed, and the
  * panel says nothing more than that when the list is empty.
+ *
+ * A client's person sees what waits for them and the problems on their own
+ * sites, in their words; the agency's housekeeping stays out.
  */
 const props = defineProps<{ clientId?: string }>()
 
@@ -30,6 +33,7 @@ const attention = useReactiveQuery(
 
 const REASONS = ATTENTION_REASONS
 
+const forClient = computed(() => auth.me.value?.client != null)
 /** A client's person who approves reads the wait as theirs. */
 const approves = computed(() => auth.me.value?.client?.rights === 'approve')
 const checksTexts = computed(() => hasAbilityRequirement(auth.me.value, 'locales.manage'))
@@ -40,6 +44,7 @@ function sentence(issue: App.Data.AttentionIssueData) {
   if (issue.type === 'approval' && approves.value) {
     return t('dashboard.attention.types.approvalOwn', { time })
   }
+  if (forClient.value) return t(`dashboard.attention.client.${issue.type}`, { count, time })
   return t(`dashboard.attention.types.${issue.type}`, { count, time })
 }
 
@@ -49,7 +54,10 @@ const target = (project: App.Data.ProjectAttentionData, issue: App.Data.Attentio
     ? { name: 'translations' }
     : projectRoute(project.projectId, REASONS[issue.type].section)
 
-const projects = computed(() => attention.data.value ?? [])
+const projects = computed(() => {
+  const all = attention.data.value ?? []
+  return forClient.value ? clientAttention(all) : all
+})
 </script>
 
 <template>
@@ -81,7 +89,7 @@ const projects = computed(() => attention.data.value ?? [])
             size="16"
             aria-hidden="true"
           />
-          {{ t('dashboard.attention.none') }}
+          {{ forClient ? t('dashboard.attention.client.none') : t('dashboard.attention.none') }}
         </p>
         <ul
           v-else
@@ -91,6 +99,7 @@ const projects = computed(() => attention.data.value ?? [])
             v-for="project in projects"
             :key="project.projectId"
             class="grid gap-1"
+            :data-attention="project.projectName"
           >
             <p class="flex items-baseline gap-2 text-base">
               <RouterLink
@@ -99,7 +108,11 @@ const projects = computed(() => attention.data.value ?? [])
               >
                 {{ project.projectName }}
               </RouterLink>
-              <span class="shrink-0 truncate text-sm text-muted">{{ project.clientName }}</span>
+              <span
+                v-if="!forClient"
+                class="shrink-0 truncate text-sm text-muted"
+                >{{ project.clientName }}</span
+              >
             </p>
             <ul class="grid gap-0.5">
               <li
@@ -108,6 +121,7 @@ const projects = computed(() => attention.data.value ?? [])
               >
                 <RouterLink
                   :to="target(project, issue)"
+                  :data-issue="issue.type"
                   class="group flex items-start gap-2 rounded-sm text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   <Icon

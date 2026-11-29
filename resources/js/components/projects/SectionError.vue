@@ -18,7 +18,7 @@ const { t } = useI18n()
     :description="t('projects.loadError.description')"
   >
     <Button
-      variant="accent"
+      variant="default"
       @click="$emit('retry')"
     >
       {{ t('errorBoundary.retry') }}

@@ -16,6 +16,7 @@ import { useConsentStats, useStatsFormat } from '~/composables/useConsentStats'
 import { useOnboarding } from '~/composables/useOnboarding'
 import { usePageMeta } from '~/composables/usePageMeta'
 import { hasAbilityRequirement } from '~/lib/access-control'
+import { OUTLIER_MIN_CHOICES, pickOutlier } from '~/lib/consent-outlier'
 import { optInRate, rejectRate } from '~/lib/consent-stats'
 import { projectRoute } from '~/lib/project-routes'
 import { useReactiveQuery } from '~/lib/reactive'
@@ -57,27 +58,34 @@ const projects = useReactiveQuery(
   { list: true }
 )
 
-/** The rate tiles name the project that stands out and link to its statistics. */
+/**
+ * The rate tiles name the project that stands out and link to its
+ * statistics. Projects with too few choices in the period are left out, or
+ * the tiles say there are too few to compare.
+ */
 const details = computed(() => {
-  const rated = (projects.data.value ?? []).filter((project) => project.records > 0)
-  const lowest = rated.toSorted((a, b) => (optInRate(a) ?? 0) - (optInRate(b) ?? 0))[0]
   const records = { text: t('stats.tiles.records'), to: { name: 'consent' } }
-  if (!lowest || rated.length < 2) return { choices: records }
+  const outlier = pickOutlier(projects.data.value ?? [])
+  if (outlier === null) return { choices: records }
+  if (outlier === 'too-few') {
+    const tooFew = { text: t('stats.tiles.tooFew', { count: OUTLIER_MIN_CHOICES }) }
+    return { choices: records, optIn: tooFew, reject: tooFew }
+  }
 
-  const to = projectRoute(lowest.projectId, 'consent')
+  const to = projectRoute(outlier.projectId, 'consent')
   return {
     choices: records,
     optIn: {
       text: t('stats.tiles.lowest', {
-        project: lowest.projectName,
-        rate: format.wholePercent(optInRate(lowest) ?? 0),
+        project: outlier.projectName,
+        rate: format.wholePercent(optInRate(outlier) ?? 0),
       }),
       to,
     },
     reject: {
       text: t('stats.tiles.highest', {
-        project: lowest.projectName,
-        rate: format.wholePercent(rejectRate(lowest) ?? 0),
+        project: outlier.projectName,
+        rate: format.wholePercent(rejectRate(outlier) ?? 0),
       }),
       to,
     },

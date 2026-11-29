@@ -263,6 +263,14 @@ try {
       (await title.getByText('Datenschutz-Einstellungen').count()) === 1,
     'a changed text sits beside the other language, with the shipped text under it'
   )
+  // The live preview beside the texts reads the language being edited, unsaved texts included.
+  await preview.locator('[data-crumb-banner]').getByText('Cookies bei uns').waitFor()
+  const links = page.locator('[data-text="banner.description"] [data-text-links] [data-text-link]')
+  check(
+    (await links.count()) === 1 &&
+      (await links.first().textContent())?.includes('Datenschutzerklärung') === true,
+    'beside the texts the banner preview shows the unsaved title, and the description names where its links go'
+  )
   await page.getByRole('tab', { name: 'English' }).click()
   await page.getByLabel('Title', { exact: true }).fill('Cookies with us')
   await page.getByRole('tab', { name: 'German' }).click()
@@ -323,6 +331,40 @@ try {
   await result.getByRole('button', { name: 'Done' }).click()
   await page.locator('[data-publish-state="live"]').waitFor()
   check(true, 'a look, text and policy change publishes as version 2 without asking visitors again')
+
+  // A second site for the same client starts from this one: everything but the policy, copied once.
+  await page.goto(`${app}/projects`)
+  await page.getByRole('button', { name: 'New project' }).click()
+  const create = page.getByRole('dialog')
+  await create.getByRole('combobox', { name: 'Client' }).click()
+  await page.getByRole('option', { name: 'Praxis Dr. Sommer' }).click()
+  await create.getByLabel('Name').fill('Sommer Zahnpraxis')
+  await create.getByRole('combobox', { name: 'Start from' }).click()
+  await page.getByRole('option', { name: 'Sommer Kinderpraxis' }).click()
+  await create.locator('[data-copy="policy"]').click()
+  await create.getByRole('button', { name: 'New project' }).click()
+  await page.waitForURL(/\/projects\/[0-9a-z]{26}$/i)
+  const copied = page.url()
+  await status.getByText('Not published yet').waitFor()
+  await page.goto(`${copied}/services`)
+  await service('youtube').waitFor()
+  const copiedServices = await page.locator('[data-service]').count()
+  await page.goto(`${copied}/scripts`)
+  await page.locator('[data-script="google-analytics"]').getByText('G-1234ABCD56').waitFor()
+  const copiedScripts = await page.locator('[data-script]').count()
+  await page.goto(`${copied}/theme`)
+  await page.locator('[data-layout="bar"][aria-pressed="true"]').waitFor()
+  await page.goto(`${copied}/policy`)
+  await page.locator('[data-mode="opt-in"]').waitFor()
+  const copiedRegions = await page.locator('[data-region]').count()
+  await page.goto(`${copied}/texts`)
+  check(
+    copiedServices === 3 &&
+      copiedScripts === 2 &&
+      copiedRegions === 0 &&
+      (await page.getByLabel('Title', { exact: true }).inputValue()) === 'Cookies bei uns',
+    'a new project copies the services, scripts, look and texts it was given, and not the policy, into a draft'
+  )
 
   // A colleague saves the same setting first: the form says so and nothing is lost silently.
   await page.goto(`${draft}/settings`)
@@ -498,15 +540,54 @@ try {
   for (const section of SECTIONS) {
     await small.goto(section === 'overview' ? shop : `${shop}/${section}`)
     await settled(small)
-    const extra = await small.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
-    )
+    // The page, and anything of the section that reaches past the canvas's right edge,
+    // which the canvas would clip rather than scroll.
+    const extra = await small.evaluate(() => {
+      const main = document.querySelector('main')
+      const edge = main?.getBoundingClientRect().right ?? 0
+      // Visually hidden text is a 1 px clip; inside a scroller or a clipping box, that box decides.
+      const hidden = (element: Element) => {
+        const style = getComputedStyle(element)
+        return style.clipPath !== 'none' || style.clip !== 'auto'
+      }
+      const contains = (element: Element) =>
+        hidden(element) || getComputedStyle(element).overflowX !== 'visible'
+      let past = 0
+      for (const element of main?.querySelectorAll('*') ?? []) {
+        const box = element.getBoundingClientRect()
+        if (box.width === 0 || box.height === 0 || hidden(element)) continue
+        let parent = element.parentElement
+        // The title row's actions belong to the shell's page header, not to the section.
+        let inside = element.closest('#app-page-actions') !== null
+        while (parent && parent !== main) {
+          if (contains(parent)) inside = true
+          parent = parent.parentElement
+        }
+        if (!inside) past = Math.max(past, Math.round(box.right - edge))
+      }
+      return Math.max(
+        document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        past
+      )
+    })
     if (extra > 0) overflow.push(`${section} +${extra}px`)
   }
   check(
     overflow.length === 0,
     `no section scrolls sideways at 360 px (${overflow.join(', ') || 'none'})`
   )
+  // While editing the look on a phone the preview is one tap away in the save bar.
+  await small.goto(`${shop}/theme`)
+  await small.locator('[data-layout="modal"]').click()
+  await small.locator('[data-dirty="true"] [data-preview-open]').click()
+  const sheet = small.locator('[data-preview-sheet]')
+  await sheet.locator('[data-preview][data-drawn="true"]').waitFor()
+  check(
+    (await sheet.locator('iframe:not(.invisible)').count()) === 1,
+    'on a phone the save bar opens the banner preview while editing'
+  )
+  await small.keyboard.press('Escape')
+  await sheet.waitFor({ state: 'detached' })
   await phone.close()
   await owner.close()
 

@@ -175,6 +175,8 @@ declare namespace App {
       name: string,
       domains: string[],
       defaultLocale: string,
+      copyFrom: string | null,
+      copy: App.Enums.ProjectCopyGroup[],
     };
     export type CreateScannerInstallationArgs = {
       name: string,
@@ -907,6 +909,7 @@ declare namespace App {
     export type MatchSource = 'service' | 'ocd' | 'ai';
     export type NotificationChannel = 'mail' | 'sms';
     export type NotificationStatus = 'unseen' | 'seen' | 'archived';
+    export type ProjectCopyGroup = 'theme' | 'services' | 'scripts' | 'policy' | 'texts';
     export type PublicationStatus = 'pending' | 'published' | 'rejected' | 'superseded';
     export type PublishChangeType = 'service-added' | 'service-removed' | 'service-moved' | 'service-changed' | 'category-added' | 'category-removed' | 'category-preselected' | 'script-added' | 'script-removed' | 'script-changed' | 'texts' | 'locale-added' | 'locale-removed' | 'default-locale' | 'links' | 'layout' | 'position' | 'look' | 'settings-button' | 'shared-consent' | 'policy-default' | 'policy-regions' | 'policy-reask' | 'tcf-on' | 'tcf-off' | 'tcf-vendors';
     export type ScanDriver = 'playwright-worker' | 'cloudflare';

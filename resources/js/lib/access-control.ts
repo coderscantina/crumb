@@ -26,6 +26,8 @@ export interface RouteAccessRequirement {
 
 export interface NavigationItem {
   labelKey: string
+  /** A shorter label for the phone's tab bar, where `labelKey` would be cut off. The full label stays its accessible name. */
+  shortLabelKey?: string
   /** A key of `navigationIcons`, or an Iconify name. */
   icon: string
   routeName: AppRouteName
@@ -77,7 +79,12 @@ export const navigationItems: NavigationItem[] = [
   { labelKey: 'nav.dashboard', icon: 'home', routeName: 'dashboard' },
   { labelKey: 'nav.projects', icon: 'banner', routeName: 'projects' },
   { labelKey: 'nav.clients', icon: 'building', routeName: 'clients' },
-  { labelKey: 'nav.consent', icon: 'consent', routeName: 'consent' },
+  {
+    labelKey: 'nav.consent',
+    shortLabelKey: 'nav.short.consent',
+    icon: 'consent',
+    routeName: 'consent',
+  },
   { labelKey: 'nav.assistant', icon: 'sparkles', routeName: 'assistant' },
   // kit:nav
 ]
@@ -89,7 +96,12 @@ export const navigationItems: NavigationItem[] = [
 export const accountNavigationItems: NavigationItem[] = [
   { labelKey: 'nav.profile', icon: 'user', routeName: 'account-profile' },
   { labelKey: 'nav.security', icon: 'shield', routeName: 'account-security' },
-  { labelKey: 'nav.notifications', icon: 'bell', routeName: 'account-notifications' },
+  {
+    labelKey: 'nav.notifications',
+    shortLabelKey: 'nav.short.notifications',
+    icon: 'bell',
+    routeName: 'account-notifications',
+  },
   { labelKey: 'nav.data', icon: 'database', routeName: 'account-data' },
   { labelKey: 'nav.api', icon: 'key', routeName: 'account-api' },
 ]

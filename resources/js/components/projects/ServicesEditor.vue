@@ -109,6 +109,13 @@ const destroyService = async (row: App.Data.ServiceData, managed: boolean) => {
   }
 }
 
+/** The empty state names the title row's action instead of repeating its button. */
+const emptyDescription = computed(() =>
+  access.canEdit.value
+    ? `${t('projects.services.empty.description')} ${t('projects.services.empty.action')}`
+    : t('projects.services.empty.description')
+)
+
 const categoryName = (row: App.Data.CategoryData) => row.name ?? t(`projects.categories.${row.key}`)
 </script>
 
@@ -155,17 +162,9 @@ const categoryName = (row: App.Data.CategoryData) => row.name ?? t(`projects.cat
         v-if="total === 0"
         icon="lucide:blocks"
         :title="t('projects.services.empty.title')"
-        :description="t('projects.services.empty.description')"
-      >
-        <Button
-          v-if="access.canEdit.value"
-          variant="accent"
-          @click="add()"
-        >
-          <Icon name="lucide:plus" />
-          {{ t('projects.services.add') }}
-        </Button>
-      </EmptyState>
+        :description="emptyDescription"
+        data-empty
+      />
 
       <section
         v-for="{ category: group, services } in groups"

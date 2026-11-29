@@ -9,6 +9,8 @@ import { useI18n } from '~/plugins/i18n'
  * Once something is edited it stays in view at the bottom of the canvas, so
  * a long form never hides its save button, and it says when a colleague
  * changed the same settings in the meantime. Cmd or Ctrl with S saves.
+ * The default slot sits before Discard, for a button such as the phone's
+ * preview.
  */
 const props = defineProps<{
   dirty: boolean
@@ -66,6 +68,7 @@ useShortcut({
       }}
     </p>
     <div class="flex gap-2">
+      <slot />
       <Button
         type="button"
         variant="ghost"

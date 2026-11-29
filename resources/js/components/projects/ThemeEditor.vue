@@ -2,15 +2,13 @@
 import { type ConflictError, ValidationError } from '@kit/reactive-vue'
 
 import Icon from '~/components/Icon.vue'
-import BannerPreview from '~/components/projects/BannerPreview.vue'
 import EditorBar from '~/components/projects/EditorBar.vue'
+import PreviewPanel from '~/components/projects/PreviewPanel.vue'
+import PreviewSheet from '~/components/projects/PreviewSheet.vue'
 import ThemeColorField from '~/components/projects/ThemeColorField.vue'
-import { SelectField } from '~/components/ui/form'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
-import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { Textarea } from '~/components/ui/textarea'
-import { useColorMode } from '~/composables/useColorMode'
 import { useProjectAccess } from '~/composables/useProjectAccess'
 import { useUnsavedChanges } from '~/composables/useUnsavedChanges'
 import { useReactiveForm, useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
@@ -115,10 +113,6 @@ const pickLayout = (layout: Layout) => {
 
 const preview = useReactiveQuery('projects.preview', () => ({ projectId: props.project.id }))
 const locale = ref(props.project.defaultLocale)
-const layer = ref<'banner' | 'settings'>('banner')
-const width = ref<'full' | 'phone'>('full')
-const { isDark } = useColorMode()
-const scheme = ref<'light' | 'dark'>(isDark.value ? 'dark' : 'light')
 const guardrails = ref<string[]>([])
 // Without custom CSS a difference is the runtime's own layout, which this
 // theme cannot fix: it is shown, but only custom CSS that breaks the rule
@@ -230,10 +224,10 @@ const PICK =
 
 <template>
   <form
-    class="grid gap-3 xl:grid-cols-[minmax(0,23rem)_minmax(0,1fr)] xl:items-start"
+    class="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,23rem)_minmax(0,1fr)] xl:items-start"
     @submit.prevent="submit"
   >
-    <div class="grid content-start gap-3 max-xl:order-last">
+    <div class="grid min-w-0 grid-cols-1 content-start gap-3 max-xl:order-last">
       <section class="grid gap-5 rounded-panel border border-panel-border bg-panel p-4.5">
         <fieldset class="grid gap-2.5">
           <legend class="mb-2 text-base font-semibold text-primary select-none">
@@ -436,7 +430,6 @@ const PICK =
               <Input
                 :id="`token-${name}`"
                 :model-value="theme.tokens[name] ?? ''"
-                class="font-mono text-sm"
                 :placeholder="t('projects.theme.default')"
                 :readonly="!access.canEdit.value"
                 @update:model-value="(value) => setToken(name, value)"
@@ -531,97 +524,29 @@ const PICK =
         :label="t('projects.theme.save')"
         @save="submit"
         @reset="form.reset()"
-      />
+      >
+        <PreviewSheet
+          v-model:locale="locale"
+          class="xl:hidden"
+          :config="previewConfig"
+          :texts="previewTexts"
+          :error="preview.isError.value"
+          :locales="project.locales"
+          @guardrails="(problems) => (guardrails = problems)"
+          @retry="preview.refetch()"
+        />
+      </EditorBar>
     </div>
 
-    <div class="grid content-start gap-3 xl:sticky xl:top-shell-gutter">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <Tabs v-model="layer">
-          <TabsList :aria-label="t('projects.theme.previewLayer')">
-            <TabsTrigger value="banner">{{ t('projects.theme.firstLayer') }}</TabsTrigger>
-            <TabsTrigger value="settings">{{ t('projects.theme.settingsLayer') }}</TabsTrigger>
-          </TabsList>
-        </Tabs>
-        <div class="flex flex-wrap items-center gap-2">
-          <div
-            v-if="project.locales.length > 1"
-            class="w-40"
-          >
-            <label
-              for="theme-preview-locale"
-              class="sr-only"
-              >{{ t('projects.theme.previewLocale') }}</label
-            >
-            <SelectField
-              id="theme-preview-locale"
-              v-model="locale"
-              name="preview-locale"
-              :options="
-                project.locales.map((code) => ({
-                  value: code,
-                  label: t(`projects.locales.${code}`),
-                }))
-              "
-            />
-          </div>
-          <Tabs v-model="scheme">
-            <TabsList :aria-label="t('projects.theme.previewScheme')">
-              <TabsTrigger
-                value="light"
-                :aria-label="t('colorMode.light')"
-                :title="t('colorMode.light')"
-              >
-                <Icon name="lucide:sun" />
-              </TabsTrigger>
-              <TabsTrigger
-                value="dark"
-                :aria-label="t('colorMode.dark')"
-                :title="t('colorMode.dark')"
-              >
-                <Icon name="lucide:moon" />
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-          <Tabs v-model="width">
-            <TabsList :aria-label="t('projects.theme.previewWidth')">
-              <TabsTrigger
-                value="full"
-                :aria-label="t('projects.theme.desktop')"
-                :title="t('projects.theme.desktop')"
-              >
-                <Icon name="lucide:monitor" />
-              </TabsTrigger>
-              <TabsTrigger
-                value="phone"
-                :aria-label="t('projects.theme.phone')"
-                :title="t('projects.theme.phone')"
-              >
-                <Icon name="lucide:smartphone" />
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-        </div>
-      </div>
-      <BannerPreview
-        v-if="previewConfig && previewTexts"
-        :config="previewConfig"
-        :texts="previewTexts"
-        :layer="layer"
-        :width="width"
-        :scheme="scheme"
-        @guardrails="(problems) => (guardrails = problems)"
-      />
-      <div
-        v-else-if="preview.isError.value"
-        class="grid h-[min(35.5rem,70dvh)] place-items-center rounded-panel border border-panel-border bg-sidebar px-6 text-center text-muted"
-      >
-        {{ t('projects.theme.previewError') }}
-      </div>
-      <div
-        v-else
-        class="h-[calc(min(34rem,70dvh)+1.625rem)] animate-pulse rounded-panel border border-panel-border bg-sidebar motion-reduce:animate-none"
-        aria-busy="true"
-      />
-    </div>
+    <PreviewPanel
+      v-model:locale="locale"
+      class="xl:sticky xl:top-shell-gutter"
+      :config="previewConfig"
+      :texts="previewTexts"
+      :error="preview.isError.value"
+      :locales="project.locales"
+      @guardrails="(problems) => (guardrails = problems)"
+      @retry="preview.refetch()"
+    />
   </form>
 </template>

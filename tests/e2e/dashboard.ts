@@ -71,8 +71,20 @@ try {
   browser = await chromium.launch()
 
   // What the pages must show, read from the database: the last 30 UTC days.
-  const db = new Database(env.DB_DATABASE, { readonly: true })
+  const db = new Database(env.DB_DATABASE)
   const since = new Date(Date.now() - 29 * 86_400_000).toISOString().slice(0, 10)
+  const raw = db.query<{ n: number }, []>('select count(*) as n from consent_records').get()?.n
+  const rolled = db
+    .query<{ n: number }, []>(
+      "select sum(records) as n from consent_daily_stats where dimension = 'total'"
+    )
+    .get()?.n
+  // A project with a dozen choices, all rejected: too few to stand out as the lowest opt-in rate.
+  db.run(
+    `insert into consent_daily_stats (team_id, project_id, dimension, day, segment, records, accepted, rejected, gpc)
+     select team_id, id, 'total', ?, '', 12, 0, 12, 0 from projects where name = 'Sommer Kinderpraxis'`,
+    [new Date().toISOString().slice(0, 10)]
+  )
   const counted = (where: string) =>
     db
       .query<{ records: number; rejected: number }, [string]>(
@@ -87,12 +99,24 @@ try {
   const bikesId =
     db.query<{ id: string }, []>("select id from projects where name = 'Alpenrad Bikes'").get()
       ?.id ?? ''
-  const raw = db.query<{ n: number }, []>('select count(*) as n from consent_records').get()?.n
-  const rolled = db
-    .query<{ n: number }, []>(
-      "select sum(records) as n from consent_daily_stats where dimension = 'total'"
+  // Per project, for the outlier the rate tiles name: under 100 choices a project does not compete.
+  const perProject = db
+    .query<{ name: string; records: number; rejected: number }, [string]>(
+      `select p.name as name, coalesce(sum(s.records), 0) as records, coalesce(sum(s.rejected), 0) as rejected
+         from projects p left join consent_daily_stats s on s.project_id = p.id and s.dimension = 'total' and s.day >= ?
+        group by p.id`
     )
-    .get()?.n
+    .all(since)
+  const comparable = perProject
+    .filter((row) => row.records >= 100)
+    .toSorted((a, b) => a.rejected / a.records - b.rejected / b.records)
+  const outlier = comparable.at(-1)
+  const demoProjects = db
+    .query<{ name: string }, []>(
+      "select p.name as name from projects p join clients c on c.id = p.client_id where c.name = 'Demo client'"
+    )
+    .all()
+    .map((row) => row.name)
   db.close()
   check(
     raw === rolled && (raw ?? 0) > 0,
@@ -130,6 +154,25 @@ try {
     ) && attention.indexOf('Nordlicht Shop') < attention.indexOf('Alpenrad Magazin'),
     'the projects that need someone are listed with their reasons, the most urgent first'
   )
+  const tooFew = perProject.filter(
+    (row) =>
+      row.records > 0 &&
+      row.records < 100 &&
+      row.rejected / row.records > (outlier ? outlier.rejected / outlier.records : 0)
+  )
+  check(
+    outlier !== undefined &&
+      comparable.length >= 2 &&
+      dashboard.includes(`Lowest: ${outlier.name},`) &&
+      dashboard.includes(`Highest: ${outlier.name},`) &&
+      tooFew.length > 0 &&
+      tooFew.every((row) => !dashboard.includes(`Lowest: ${row.name},`)),
+    `the rate tiles name ${outlier?.name}, the lowest opt-in rate among projects with 100 choices or more (${comparable.length} of ${perProject.length}; left out: ${perProject
+      .filter((row) => row.records < 100)
+      .map((row) => `${row.name} ${row.records}`)
+      .join(', ')})`
+  )
+  const agencyIssues = await issues(page)
   check(
     (await text(page.getByRole('region', { name: 'Recently' }))).includes('Version 1 went live'),
     'the latest publishes and scans are listed'
@@ -192,7 +235,50 @@ try {
       !/Nordlicht|Praxis Sommer|Kinderpraxis/.test(own),
     `the client's dashboard shows their ${number.format(demoClient.records)} choices and no other client's project`
   )
+  // Needs attention, as the client's person reads it: what waits for them and problems on their sites.
+  const CLIENT_TYPES = ['violations', 'install', 'approval']
+  const clientIssues = await issues(theirs)
+  const expected = agencyIssues.filter(
+    ([project, type]) => demoProjects.includes(project ?? '') && CLIENT_TYPES.includes(type ?? '')
+  )
+  const hidden = agencyIssues.filter(
+    ([project, type]) => demoProjects.includes(project ?? '') && !CLIENT_TYPES.includes(type ?? '')
+  )
+  const ownAttention = await text(theirs.getByRole('region', { name: 'Needs attention' }))
+  check(
+    hidden.length > 0 &&
+      JSON.stringify(clientIssues) === JSON.stringify(expected) &&
+      !ownAttention.includes('Demo client') &&
+      !/Never scanned|unchecked texts|Not published yet|Changes are not live|Last scan/.test(
+        ownAttention
+      ),
+    `a client's person sees only what waits for them and problems on their sites (${expected
+      .map((pair) => pair.join(': '))
+      .join(', ')}; hidden: ${hidden.map((pair) => pair.join(': ')).join(', ')})`
+  )
   await client.close()
+
+  // Praxis Dr. Sommer's person: one project with real traffic and one with a dozen choices, nothing to compare.
+  const sommer = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    locale: 'en-GB',
+    timezoneId: 'UTC',
+  })
+  const sommerPage = await sommer.newPage()
+  await sommerPage.goto(`${app}/login`)
+  await sommerPage.getByLabel('Email').fill('client-3@crumb.test')
+  await sommerPage.getByLabel('Password').first().fill('password')
+  await sommerPage.getByRole('button', { name: 'Sign in' }).click()
+  await sommerPage.waitForURL(`${app}/`)
+  await settled(sommerPage)
+  const sommerText = await text(sommerPage)
+  check(
+    sommerText.includes('Too few choices to compare projects (under 100 each)') &&
+      !sommerText.includes('Lowest:') &&
+      !sommerText.includes('Highest:'),
+    'with only one project at 100 choices, the rate tiles say there are too few to compare'
+  )
+  await sommer.close()
 
   if (shots) await screenshots(browser, bikesId)
 } finally {
@@ -212,6 +298,18 @@ process.exit(problems.length ? 1 : 0)
 async function text(scope: Page | Locator): Promise<string> {
   const content = await ('goto' in scope ? scope.locator('main') : scope).innerText()
   return `${content.replace(/\s+/g, ' ')} `
+}
+
+/** The reasons under "Needs attention", as [project, reason type] pairs in order. */
+async function issues(page: Page): Promise<string[][]> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('[data-attention]')].flatMap((row) =>
+      [...row.querySelectorAll<HTMLElement>('[data-issue]')].map((issue) => [
+        row.dataset.attention ?? '',
+        issue.dataset.issue ?? '',
+      ])
+    )
+  )
 }
 
 /** Every panel has its data: no skeleton is left. */
