@@ -95,9 +95,9 @@ final class TcfSuspensionTest extends TestCase
             ->assertJsonPath('result.reason', 'Ads load before any choice (IAB ticket 123).')
             ->assertJsonPath('result.suspendedBy', $this->root->name);
 
-        // The ads service waits for its category again, a change of its load mode: visitors are asked again.
+        // The ads service waits for its category again, which does not ask visitors again on its own.
         $live = $this->project->livePublication()->firstOrFail();
-        $this->assertSame([2, 2, SystemPublication::TcfSuspended, $this->root->id], [$live->config_version, $live->scope_version, $live->system, $live->requested_by]);
+        $this->assertSame([2, 1, SystemPublication::TcfSuspended, $this->root->id], [$live->config_version, $live->scope_version, $live->system, $live->requested_by]);
         $config = $this->live($this->project);
         $this->assertNull($config['tcf']);
         $this->assertSame([['key' => 'ads', 'tcfVendor' => null]], array_map(fn (array $service): array => array_intersect_key($service, ['key' => 0, 'tcfVendor' => 0, 'load' => 0]), $config['services']));
