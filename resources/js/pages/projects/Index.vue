@@ -243,11 +243,11 @@ const empty = computed(() => {
       description: t('projects.list.empty.filteredHint'),
     }
   }
-  if (narrowed.value) {
-    return { title: t('projects.emptyClient', { client: narrowed.value.name }) }
-  }
+  // The title row holds the one "New project"; the hint names it.
   return {
-    title: t('projects.empty'),
+    title: narrowed.value
+      ? t('projects.emptyClient', { client: narrowed.value.name })
+      : t('projects.empty'),
     description: scope.canCreateProject.value ? t('projects.list.empty.hint') : undefined,
   }
 })
@@ -257,7 +257,7 @@ const empty = computed(() => {
   <div class="grid gap-4">
     <PageActions v-if="scope.canCreateProject.value">
       <Button
-        variant="accent"
+        variant="primary"
         @click="scope.creating.value = 'project'"
       >
         <Icon name="lucide:plus" />
