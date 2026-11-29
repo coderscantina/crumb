@@ -1,12 +1,13 @@
 /**
- * End to end: the app shell. The scope selector, a project as a place, the
+ * End to end: the app shell. The scope steps, a project as a place, the
  * settings area and the command palette, driven in Chromium.
  *
  *   bun run build && bun tests/e2e/shell.ts [--screenshots]
  *
  * Boots the app in shared-host mode on SQLite with the dev seed plus
- * tests/e2e/shell-seed.php, then checks: the selector filters by typing,
- * moves with the arrow keys, opens a project on Enter and closes on Escape;
+ * tests/e2e/shell-seed.php, then checks: the scope steps list the teams, the
+ * clients and the projects; the project step filters by typing, opens a
+ * project on Enter and closes on Escape;
  * the project and its section are in the URL and survive a reload, back and
  * forward; old `?tab=` and `/account` links still land; a member and a
  * client's person see only what their role allows; the palette finds a
@@ -73,22 +74,34 @@ try {
 
   const owner = await signedIn(browser, 'owner')
   const page = await owner.newPage()
-  const selector = page.getByRole('button', { name: /Switch team, client or project/ })
-  const search = page.getByPlaceholder('Find a client or project…')
+  const teamStep = page.getByRole('button', { name: /^Team:/ })
+  const clientStep = page.getByRole('button', { name: /^Client:/ })
+  const selector = page.getByRole('button', { name: /^Project:/ })
+  const search = page.getByPlaceholder('Find a project…')
   const sidebar = page.locator('#app-sidebar')
-
-  // The selector: type to filter, arrows, Enter, Escape.
-  await page.goto(`${app}/projects`)
-  await selector.click()
-  await search.waitFor()
   const options = page.getByRole('option')
+
+  // The scope steps: each its own list, the project step filters by typing.
+  await page.goto(`${app}/projects`)
+  await teamStep.click()
+  await options.filter({ hasText: 'Werkstatt Süd' }).waitFor()
+  await page.keyboard.press('Escape')
+  await clientStep.click()
   await options.filter({ hasText: 'Hafenkino' }).waitFor()
   check(
     (await options.filter({ hasText: 'Alpenrad Verleih' }).count()) === 1 &&
-      (await options.filter({ hasText: 'Hafenkino' }).count()) === 1 &&
+      (await options.filter({ hasText: 'Add client' }).count()) === 1,
+    'the team step lists the teams, the client step every client and Add client'
+  )
+  await page.keyboard.press('Escape')
+  await selector.click()
+  await search.waitFor()
+  await options.filter({ hasText: 'Buchungsportal' }).waitFor()
+  check(
+    (await options.filter({ hasText: 'Filialfinder' }).count()) === 1 &&
       (await options.filter({ hasText: 'New project' }).count()) === 1 &&
-      (await options.filter({ hasText: 'Werkstatt Süd' }).count()) === 1,
-    'the selector lists the teams, every client with its projects and the create actions'
+      (await options.filter({ hasText: 'Hafenkino' }).count()) === 0,
+    'the project step lists every project under its client and New project'
   )
   await page.keyboard.type('filial')
   await page.waitForTimeout(150)
@@ -103,21 +116,22 @@ try {
   await search.waitFor({ state: 'hidden' })
   // Focus comes back once the closing popover has left the DOM.
   await page.waitForFunction(
-    () => document.activeElement?.getAttribute('aria-label')?.startsWith('Switch team') === true
+    () => document.activeElement?.getAttribute('aria-label')?.startsWith('Project:') === true
   )
-  check(true, 'Escape closes the selector and returns focus to it')
+  check(true, 'Escape closes the project step and returns focus to it')
 
   await page.keyboard.press('Enter')
   await search.waitFor()
-  await page.keyboard.type('buchungs')
+  await page.keyboard.type('filial')
   await page.waitForTimeout(150)
   await page.keyboard.press('Enter')
   await page.waitForURL(/\/projects\/[0-9a-z]{26}$/i)
   const projectUrl = page.url()
   await sidebar.getByRole('link', { name: 'Services' }).waitFor()
   check(
-    (await selector.textContent())?.includes('Buchungsportal') === true,
-    'Enter opens the first hit, and the selector names the project'
+    (await selector.textContent())?.includes('Filialfinder') === true &&
+      (await clientStep.textContent())?.includes('Bäckerei Sonnleitner') === true,
+    'Enter opens the first hit, and the steps name its client and the project'
   )
 
   // A project is a place: sections are routes, in the sidebar.
@@ -143,21 +157,24 @@ try {
   // Switching project keeps the section.
   await selector.click()
   await search.waitFor()
-  await page.keyboard.type('demo')
-  await page.waitForTimeout(150)
-  // The client matches, so it leads; its projects follow by name.
-  await page.keyboard.press('ArrowDown')
+  // The open project's client narrows the list to its projects.
+  check(
+    (await options.allTextContents()).every((label) =>
+      /Filialfinder|Onlineshop|New project/.test(label)
+    ),
+    "the project step lists the open project's client only"
+  )
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
   await page.waitForURL(/\/projects\/[0-9a-z]{26}\/theme$/i)
   check(
-    (await selector.textContent())?.includes('Demo shop') === true,
+    (await selector.textContent())?.includes('Onlineshop') === true,
     'arrow keys pick a row, and choosing another project keeps the open section'
   )
   await selector.click()
   await search.waitFor()
   check(
-    (await page.getByRole('option').first().textContent())?.includes('Buchungsportal') === true,
+    (await page.getByRole('option').first().textContent())?.includes('Filialfinder') === true,
     'the project opened before is offered first, as recent'
   )
   await page.keyboard.press('Escape')
@@ -231,10 +248,10 @@ try {
   await page.waitForURL(/\/clients\?open=[0-9a-z]{26}$/i)
   check(true, 'the users list names the client of an invited person and leads back to it')
 
-  // A client in the selector narrows the projects list, in the URL.
+  // The client step narrows the projects list, in the URL.
   await page.goto(`${app}/projects`)
-  await selector.click()
-  await search.waitFor()
+  await clientStep.click()
+  await page.getByPlaceholder('Find a client…').waitFor()
   await page.getByRole('option', { name: 'Bäckerei Sonnleitner' }).click()
   await page.waitForURL(/\/projects\?client=[0-9a-z]{26}$/i)
   await page.getByRole('link', { name: 'Filialfinder' }).waitFor()
@@ -242,7 +259,7 @@ try {
   await page.getByRole('link', { name: 'Buchungsportal' }).waitFor({ state: 'detached' })
   check(
     (await page.getByRole('row').count()) === 3 &&
-      (await selector.textContent())?.includes('Bäckerei Sonnleitner') === true,
+      (await clientStep.textContent())?.includes('Bäckerei Sonnleitner') === true,
     'choosing a client lists its projects only, and the URL holds the client'
   )
 
@@ -261,8 +278,8 @@ try {
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   await page.getByText('Team saved.').waitFor()
   check(
-    (await selector.textContent())?.includes('Studio Nordlicht GmbH') === true,
-    'renaming the team shows in the selector at once'
+    (await teamStep.textContent())?.includes('Studio Nordlicht GmbH') === true,
+    'renaming the team shows in the team step at once'
   )
   await sidebar.getByRole('link', { name: 'Back to the app' }).click()
   await page.waitForURL(/\/projects\?client=/)
@@ -305,11 +322,12 @@ try {
   const client = await signedIn(browser, 'client')
   const clientPage = await client.newPage()
   await clientPage.goto(`${app}/projects`)
-  await clientPage.getByRole('button', { name: /Switch team, client or project/ }).click()
-  await clientPage.getByPlaceholder('Find a client or project…').waitFor()
+  await clientPage.getByRole('button', { name: /^Project:/ }).click()
+  await clientPage.getByPlaceholder('Find a project…').waitFor()
   const clientOptions = await clientPage.getByRole('option').allTextContents()
   check(
     clientOptions.some((label) => label.includes('Demo shop')) &&
+      (await clientPage.getByRole('button', { name: /^Client:/ }).count()) === 0 &&
       !clientOptions.some((label) =>
         /Sonnleitner|Alpenrad|Hafenkino|New project|Add client/.test(label)
       ),
@@ -425,8 +443,8 @@ async function screenshots(browser: Browser, projectUrl: string): Promise<void> 
       await settle(page)
       await shot('shell')
 
-      await page.getByRole('button', { name: /Switch team, client or project/ }).click()
-      await page.getByPlaceholder('Find a client or project…').waitFor()
+      await page.getByRole('button', { name: /^Project:/ }).click()
+      await page.getByPlaceholder('Find a project…').waitFor()
       await page.waitForTimeout(300)
       await shot('selector')
       await page.keyboard.type('son')

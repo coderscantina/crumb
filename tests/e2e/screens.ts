@@ -68,8 +68,7 @@ const browser = await chromium.launch()
 /** A view: where it is, and what to do there before the picture. */
 type View = [name: string, path: string, prepare?: (page: Page) => Promise<unknown>]
 
-const selector = (page: Page) =>
-  page.getByRole('button', { name: /Switch team, client or project/ }).click()
+const selector = (page: Page) => page.getByRole('button', { name: /^Project:/ }).click()
 
 const owner: View[] = [
   ['dashboard', '/'],
@@ -111,7 +110,7 @@ const owner: View[] = [
     '/projects',
     async (page) => {
       await selector(page)
-      await page.getByPlaceholder('Find a client or project…').fill('nord')
+      await page.getByPlaceholder('Find a project…').fill('nord')
     },
   ],
   ['palette', '/projects', (page) => page.keyboard.press('ControlOrMeta+k')],
