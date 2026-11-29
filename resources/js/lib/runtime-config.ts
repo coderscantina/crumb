@@ -24,4 +24,13 @@ export const runtimeConfig = {
   // retry-looping against a socket that is not there.
   echo: appConfig?.echo?.key ? appConfig.echo : null,
   analytics: appConfig?.analytics ?? null,
+  brand: appConfig?.brand ?? {
+    name: 'crumb',
+    logoUrl: null,
+    accent: null,
+    accentForeground: null,
+    supportEmail: null,
+    supportUrl: null,
+    whiteLabel: false,
+  },
 }

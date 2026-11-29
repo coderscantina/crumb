@@ -46,6 +46,7 @@ export const navigationIcons: Record<string, string> = {
   building: 'lucide:building-2',
   languages: 'lucide:languages',
   consent: 'lucide:file-check-2',
+  palette: 'lucide:palette',
 }
 
 /**
@@ -58,6 +59,7 @@ export const navigationItems: NavigationItem[] = [
   { labelKey: 'nav.clients', icon: 'building', routeName: 'clients' },
   { labelKey: 'nav.consent', icon: 'consent', routeName: 'consent' },
   { labelKey: 'nav.users', icon: 'users', routeName: 'users' },
+  { labelKey: 'nav.branding', icon: 'palette', routeName: 'branding' },
   { labelKey: 'nav.assistant', icon: 'sparkles', routeName: 'assistant' },
   { labelKey: 'nav.webhooks', icon: 'webhook', routeName: 'webhooks' },
   { labelKey: 'nav.translations', icon: 'languages', routeName: 'translations' },
@@ -101,6 +103,7 @@ export const routeAccessRequirements: Record<AppRouteName, RouteAccessRequiremen
   translations: { abilities: 'locales.manage' },
   translation: { abilities: 'locales.manage' },
   consent: { abilities: 'consent.view' },
+  branding: { abilities: 'branding.manage' },
   // kit:access
 }
 

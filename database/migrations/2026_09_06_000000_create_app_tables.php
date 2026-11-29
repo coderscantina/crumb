@@ -565,10 +565,26 @@ return new class extends Migration
 
             $table->unique(['team_id', 'version']);
         });
+
+        // How the admin looks for a team's people: the agency's name, logo,
+        // accent and support contact instead of the install's. No row, or a
+        // null column, falls back to the install brand (config crumb.brand).
+        // The logo is an attachment on this row.
+        Schema::create('brandings', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->unique()->constrained('teams')->cascadeOnDelete();
+            $table->string('name', 64)->nullable();
+            $table->foreignUlid('logo_attachment_id')->nullable()->constrained('attachments')->nullOnDelete();
+            $table->string('accent', 7)->nullable();
+            $table->string('support_email')->nullable();
+            $table->string('support_url', 2048)->nullable();
+            $table->timestamps();
+        });
     }
 
     public function down(): void
     {
+        Schema::dropIfExists('brandings');
         Schema::dropIfExists('dpa_acceptances');
         Schema::dropIfExists('signups');
         Schema::dropIfExists('scan_findings');

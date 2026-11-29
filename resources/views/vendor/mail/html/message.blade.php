@@ -1,8 +1,13 @@
+@php($brand = app(\App\Support\MailBrand::class)->current())
 <x-mail::layout>
-{{-- Header --}}
+{{-- Header: the team's or the install's brand, set per notification by App\Listeners\BrandNotification. --}}
 <x-slot:header>
 <x-mail::header :url="config('app.url')">
-{{ config('app.name') }}
+@if ($brand->logoUrl)
+<img src="{{ $brand->logoUrl }}" alt="{{ $brand->name }}" style="max-height: 48px; max-width: 240px;">
+@else
+{{ $brand->name }}
+@endif
 </x-mail::header>
 </x-slot:header>
 
@@ -21,7 +26,10 @@
 {{-- Footer --}}
 <x-slot:footer>
 <x-mail::footer>
-© {{ date('Y') }} {{ config('app.name') }}. {{ __('All rights reserved.') }}
+© {{ date('Y') }} {{ $brand->name }}. {{ __('All rights reserved.') }}
+@if ($brand->supportEmail || $brand->supportUrl)
+<br>{{ __('branding.mail_support') }} <a href="{{ $brand->supportEmail ? 'mailto:'.$brand->supportEmail : $brand->supportUrl }}">{{ $brand->supportEmail ?? $brand->supportUrl }}</a>
+@endif
 </x-mail::footer>
 </x-slot:footer>
 </x-mail::layout>

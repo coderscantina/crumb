@@ -122,6 +122,22 @@ The files in `public/crumb/` are served by the web server, not by PHP. On Apache
 - **IAB TCF**, for sites that sell programmatic ads: needs your own IAB CMP ID in `CRUMB_TCF_CMP_ID`. See [TCF](tcf.md).
 - **AI** drafts translations and explains scan findings: set `OPENROUTER_API_KEY`.
 
+## Your own brand
+
+crumb can carry your agency's brand instead of its own. Each team sets its name, logo, accent and support contact under Manage, Branding; owners and admins can change it, and client people see it in the admin and in every mail. The sign-in pages have no team yet, so they show the install brand. Running crumb for one agency, set it once in `.env`:
+
+```dotenv
+CRUMB_BRAND_NAME="Acme Agency"
+CRUMB_BRAND_LOGO_URL=https://acme.example/logo.png
+CRUMB_BRAND_ACCENT="#1d4ed8"
+```
+
+- `CRUMB_BRAND_NAME` replaces "crumb" on the sign-in pages, in the tab title and in mails. Empty falls back to `APP_NAME`.
+- `CRUMB_BRAND_LOGO_URL` is an absolute http(s) URL of a PNG, WebP or JPEG. Mail clients load it too, so it has to be public.
+- `CRUMB_BRAND_ACCENT` is `#rrggbb`. White or near-black text on it has to reach 4.5:1 contrast; a colour that does not is ignored and the default accent stays.
+
+A team's branding overrides these field by field.
+
 ## Upgrade
 
 1. Build the new version on your computer as in step 1.

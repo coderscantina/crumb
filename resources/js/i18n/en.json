@@ -36,7 +36,8 @@
     "clients": "Clients",
     "projects": "Projects",
     "translations": "Translations",
-    "consent": "Consent records"
+    "consent": "Consent records",
+    "branding": "Branding"
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -526,6 +527,11 @@
         "error": "Something went wrong."
       },
       "suggest": {
+        "error": "Something went wrong."
+      }
+    },
+    "branding": {
+      "update": {
         "error": "Something went wrong."
       }
     }
@@ -1479,6 +1485,37 @@
       "submit": "Accept and continue",
       "ownerOnly": "An owner of {team} has to accept the agreement before the team can continue.",
       "unavailable": "The agreement could not be loaded. Try again in a moment."
+    }
+  },
+  "branding": {
+    "title": "Branding",
+    "description": "What your team and your clients see in the admin and in mails. Empty fields keep the install's brand.",
+    "saved": "Branding saved.",
+    "logo": {
+      "title": "Logo",
+      "description": "Shown in the sidebar and at the top of mails, on a white tile.",
+      "upload": "Upload logo",
+      "replace": "Replace logo",
+      "current": "Current logo",
+      "hint": "PNG, WebP or JPEG, up to 512 KB and 2048 px. SVG is not accepted.",
+      "saved": "Logo updated.",
+      "failed": "The logo could not be saved."
+    },
+    "identity": {
+      "title": "Name and accent",
+      "description": "The name stands next to the logo and in the tab title. The accent colours buttons and highlights.",
+      "name": "Display name",
+      "accent": "Accent colour",
+      "accentHint": "#rrggbb. Text on it has to stay readable, so very mid-tone colours are refused.",
+      "accentDefault": "Default",
+      "accentPick": "Pick accent colour"
+    },
+    "support": {
+      "title": "Support contact",
+      "description": "Where your client people go with questions. Shown in their account menu and under every mail.",
+      "email": "Support email",
+      "url": "Support page",
+      "menu": "Contact support"
     }
   }
 }

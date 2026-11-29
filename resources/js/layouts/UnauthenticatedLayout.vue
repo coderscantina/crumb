@@ -1,15 +1,16 @@
 <script setup lang="ts">
+import AppBrandMark from '~/components/app/AppBrandMark.vue'
 import ErrorBoundary from '~/components/ErrorBoundary.vue'
 import Icon from '~/components/Icon.vue'
 import { Button } from '~/components/ui/button'
+import { useBrand } from '~/composables/useBrand'
 import { useColorMode } from '~/composables/useColorMode'
-import { appConfig } from '~/lib/app-config'
 import { useI18n } from '~/plugins/i18n'
 
 const { t } = useI18n()
 const { isDark, setMode } = useColorMode()
 
-const brand = appConfig.brand
+const brand = useBrand()
 
 /** Three lines, editable in `en.json`; a derived app never touches this file. */
 const points = ['auth.marketing.pointOne', 'auth.marketing.pointTwo', 'auth.marketing.pointThree']
@@ -31,17 +32,7 @@ const points = ['auth.marketing.pointOne', 'auth.marketing.pointTwo', 'auth.mark
       />
 
       <div class="relative flex items-center gap-2.5 text-lg font-semibold text-primary">
-        <component
-          :is="brand.logo"
-          v-if="brand.logo"
-          class="size-6"
-        />
-        <Icon
-          v-else
-          :name="brand.icon"
-          size="24"
-          class="text-accent"
-        />
+        <AppBrandMark class="size-6" />
         {{ brand.name }}
       </div>
 

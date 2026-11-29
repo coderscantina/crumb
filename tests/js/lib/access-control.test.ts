@@ -8,6 +8,7 @@ import {
   hasAbilityRequirement,
   navigationItems,
 } from '~/lib/access-control'
+import { runtimeConfig } from '~/lib/runtime-config'
 
 const me = (abilities: string[], isRoot = false): App.Data.MeData => ({
   user: {
@@ -27,6 +28,7 @@ const me = (abilities: string[], isRoot = false): App.Data.MeData => ({
   abilities,
   team: { id: 'team', name: 'Team' },
   teams: [{ id: 'team', name: 'Team' }],
+  brand: runtimeConfig.brand,
   client: null,
   dpaRequired: false,
 })

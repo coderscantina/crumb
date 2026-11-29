@@ -1,6 +1,7 @@
 import { computed, onScopeDispose, ref, toValue, watchEffect, type MaybeRefOrGetter } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { useBrand } from '~/composables/useBrand'
 import { navigationItems } from '~/lib/access-control'
 import { appConfig } from '~/lib/app-config'
 import { isClient } from '~/lib/env'
@@ -28,6 +29,7 @@ let owner: symbol | null = null
  */
 export function usePageMeta(source: MaybeRefOrGetter<PageMeta>): void {
   const token = Symbol('page-meta')
+  const brand = useBrand()
 
   watchEffect(() => {
     const meta = toValue(source)
@@ -36,14 +38,14 @@ export function usePageMeta(source: MaybeRefOrGetter<PageMeta>): void {
 
     // Set here, not in the header's read side: the auth pages have no header,
     // and a tab that says nothing but the brand name is a worse tab.
-    if (isClient) document.title = appConfig.titleTemplate(meta.title)
+    if (isClient) document.title = appConfig.titleTemplate(meta.title, brand.value.name)
   })
 
   onScopeDispose(() => {
     if (owner !== token) return
     current.value = null
     owner = null
-    if (isClient) document.title = appConfig.brand.name
+    if (isClient) document.title = brand.value.name
   })
 }
 

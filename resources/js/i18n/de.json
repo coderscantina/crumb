@@ -36,7 +36,8 @@
     "clients": "Kunden",
     "projects": "Projekte",
     "translations": "Übersetzungen",
-    "consent": "Einwilligungen"
+    "consent": "Einwilligungen",
+    "branding": "Branding"
   },
   "shell": {
     "skipToContent": "Zum Inhalt springen",
@@ -526,6 +527,11 @@
         "error": "Etwas ist schiefgelaufen."
       },
       "suggest": {
+        "error": "Etwas ist schiefgelaufen."
+      }
+    },
+    "branding": {
+      "update": {
         "error": "Etwas ist schiefgelaufen."
       }
     }
@@ -1479,6 +1485,37 @@
       "submit": "Annehmen und weiter",
       "ownerOnly": "Eine Inhaberin oder ein Inhaber von {team} muss den Vertrag annehmen, bevor das Team weitermachen kann.",
       "unavailable": "Der Vertrag konnte nicht geladen werden. Versuch es gleich noch einmal."
+    }
+  },
+  "branding": {
+    "title": "Branding",
+    "description": "Was dein Team und deine Kunden im Admin und in E-Mails sehen. Leere Felder behalten die Marke der Installation.",
+    "saved": "Branding gespeichert.",
+    "logo": {
+      "title": "Logo",
+      "description": "Erscheint in der Seitenleiste und oben in E-Mails, auf einer weißen Fläche.",
+      "upload": "Logo hochladen",
+      "replace": "Logo ersetzen",
+      "current": "Aktuelles Logo",
+      "hint": "PNG, WebP oder JPEG, bis 512 KB und 2048 px. SVG wird nicht angenommen.",
+      "saved": "Logo aktualisiert.",
+      "failed": "Das Logo konnte nicht gespeichert werden."
+    },
+    "identity": {
+      "title": "Name und Akzent",
+      "description": "Der Name steht neben dem Logo und im Tab-Titel. Der Akzent färbt Schaltflächen und Hervorhebungen.",
+      "name": "Anzeigename",
+      "accent": "Akzentfarbe",
+      "accentHint": "#rrggbb. Text darauf muss lesbar bleiben, daher werden sehr mittlere Töne abgelehnt.",
+      "accentDefault": "Standard",
+      "accentPick": "Akzentfarbe wählen"
+    },
+    "support": {
+      "title": "Support-Kontakt",
+      "description": "Wohin sich deine Kunden mit Fragen wenden. Steht in ihrem Kontomenü und unter jeder E-Mail.",
+      "email": "Support-E-Mail",
+      "url": "Support-Seite",
+      "menu": "Support kontaktieren"
     }
   }
 }

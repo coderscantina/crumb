@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { useAuth } from '~/composables/useAuth'
 import { useProjectAccess } from '~/composables/useProjectAccess'
+import { runtimeConfig } from '~/lib/runtime-config'
 
 import { withSetup } from '../support/harness'
 
@@ -24,6 +25,7 @@ const me = (client: App.Data.ClientRefData | null): App.Data.MeData => ({
   team: { id: 'team', name: 'Team' },
   teams: [{ id: 'team', name: 'Team' }],
   client,
+  brand: runtimeConfig.brand,
   dpaRequired: false,
 })
 
