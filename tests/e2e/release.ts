@@ -381,12 +381,15 @@ try {
   await admin.getByRole('combobox', { name: 'Client' }).click()
   await admin.getByRole('option', { name: 'Fixture client' }).click()
   const csv = await Bun.file(await (await exported(admin, 'CSV')).path()).text()
-  const rows = csv.replace('﻿', '').trim().split(/\r?\n/).slice(1).map(csvLine)
+  const [header = [], ...rows] = csv.replace('﻿', '').trim().split(/\r?\n/).map(csvLine)
+  // By name, not position: the export gains columns (the Additional Consent string came after 10).
+  const network = header.indexOf('Network')
+  const browserFamily = header.indexOf('Browser')
   check(
     rows.length === 2 &&
       rows[0]?.[1] === accepted.consentId &&
       rows[1]?.[1] === rejected.consentId &&
-      rows.every((row) => row[10] === '127.0.0.0' && row[11] === 'Chrome'),
+      rows.every((row) => row[network] === '127.0.0.0' && row[browserFamily] === 'Chrome'),
     `the CSV holds the two choices and nothing from the scan, with the /24 network and the browser family (${rows.length} rows)`
   )
   const pdf = await (await exported(admin, 'PDF')).path()
