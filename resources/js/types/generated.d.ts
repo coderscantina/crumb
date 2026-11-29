@@ -964,7 +964,7 @@ declare namespace App {
     export type ScanReportScope = 'none' | 'project' | 'client';
     export type ScanStatus = 'queued' | 'running' | 'done' | 'failed';
     export type ServiceLoad = 'category' | 'tcf';
-    export type SystemPublication = 'vendor-list' | 'tcf-suspended';
+    export type SystemPublication = 'vendor-list' | 'cmp-version' | 'tcf-republished' | 'tcf-suspended';
     export type TranslationState = 'ai-draft' | 'checked';
   }
   namespace Services {

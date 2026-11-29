@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Tcf;
 
 use App\Actions\Publishing\Publish;
+use App\Actions\Publishing\WritePublication;
 use App\Actions\Tcf\RepublishTcfProjects;
 use App\Enums\ClientRights;
 use App\Enums\PublicationStatus;
@@ -17,6 +18,7 @@ use App\Models\User;
 use App\Support\CurrentTeam;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\File;
 use Kit\Reactive\Testing\InteractsWithReactive;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -83,6 +85,18 @@ final class RepublishTcfProjectsTest extends TestCase
         $this->travel(2)->hours();
         $this->fakeIab(['vendorListVersion' => 173, ...$changes]);
         $this->artisan('tcf:sync')->expectsOutputToContain('Stored Global Vendor List version 173')->assertSuccessful();
+    }
+
+    /** A newer runtime build installed beside the one the project was published with; answers what a TCF project file runs. */
+    private function installNewRuntime(): string
+    {
+        $path = sys_get_temp_dir().'/crumb-runtime-'.bin2hex(random_bytes(4));
+        File::copyDirectory(base_path('tests/Fixtures/runtime'), $path);
+        File::put("{$path}/loader.js", '/* the next release */');
+        $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($path));
+        config(['crumb.runtime_path' => $path]);
+
+        return File::get("{$path}/tcf-stub.js")."\n/* the next release */";
     }
 
     /** @return array<string, mixed> */
@@ -156,5 +170,50 @@ final class RepublishTcfProjectsTest extends TestCase
         $this->newList([]);
 
         $this->assertSame(2, $this->project->livePublication()->value('config_version'));
+    }
+
+    #[Test]
+    public function a_new_vendor_list_keeps_the_runtime_the_live_version_was_published_with(): void
+    {
+        $published = WritePublication::runtimeOf($this->project, 1);
+        $this->installNewRuntime();
+
+        $this->newList([]);
+
+        $live = $this->project->livePublication()->firstOrFail();
+        $this->assertSame([2, SystemPublication::VendorList], [$live->config_version, $live->system]);
+        $this->assertNotNull($published);
+        $this->assertSame($published, WritePublication::runtimeOf($this->project, 2), 'the upgrade waits for a new CMP version');
+        $this->assertSame(173, $this->live($this->project)['tcf']['gvlVersion']);
+    }
+
+    #[Test]
+    public function a_raised_cmp_version_ships_the_installed_runtime_and_the_history_says_so(): void
+    {
+        $installed = $this->installNewRuntime();
+        config(['crumb.tcf.cmp_version' => 2]);
+
+        $this->travel(2)->hours();
+        $this->fakeIab(['vendorListVersion' => 173]);
+        $this->artisan('tcf:sync')
+            ->expectsOutputToContain("With the installed runtime, since CRUMB_TCF_CMP_VERSION changed: {$this->project->key}.")
+            ->assertSuccessful();
+
+        $live = $this->project->livePublication()->firstOrFail();
+        $this->assertSame([2, SystemPublication::CmpVersion], [$live->config_version, $live->system]);
+        $this->assertSame($installed, WritePublication::runtimeOf($this->project, 2));
+        $this->assertSame(2, $this->live($this->project)['tcf']['cmpVersion']);
+    }
+
+    #[Test]
+    public function a_project_whose_live_file_is_gone_is_named_and_left_as_it_is(): void
+    {
+        $this->disk->delete("p_{$this->project->key}.v1.js");
+
+        $this->travel(2)->hours();
+        $this->fakeIab(['vendorListVersion' => 173]);
+        $this->artisan('tcf:sync')->expectsOutputToContain("Not republished: {$this->project->key}")->assertFailed();
+
+        $this->assertSame(1, $this->project->livePublication()->value('config_version'));
     }
 }

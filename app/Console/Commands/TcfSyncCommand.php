@@ -66,6 +66,9 @@ class TcfSyncCommand extends Command
 
             $result = $republish->execute();
             $this->components->info('Republished '.count($result['published']).' TCF '.str('project')->plural(count($result['published'])).'.');
+            if ($result['installed'] !== []) {
+                $this->components->info('With the installed runtime, since CRUMB_TCF_CMP_VERSION changed: '.implode(', ', $result['installed']).'.');
+            }
             foreach ($result['skipped'] as $key => $problem) {
                 $failed = true;
                 $this->components->warn("Not republished: {$key}: ".__($problem));

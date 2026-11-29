@@ -89,10 +89,10 @@ Then publish every TCF project. The variables are in [TCF](tcf.md#turning-it-on)
 
 `CRUMB_TCF_CMP_VERSION` is the version number inside every TC string. crumb does not change it on its own. Keep a table next to your validator results that says which crumb release each number stands for, and which commit and runtime files that release had (`packages/runtime/dist/manifest.json`).
 
-Raise it by one in the same deployment as any crumb release that changes the TCF screens, texts, signals or `__tcfapi`: in practice a change under `packages/runtime/src` or `locales/tcf`, or to how the app compiles TCF. A new runtime reaches a live project only through a publish, and two things matter:
+Raise it by one in the same deployment as any crumb release that changes the TCF screens, texts, signals or `__tcfapi`: in practice a change under `packages/runtime/src` or `locales/tcf`, or to how the app compiles TCF. A new runtime reaches a live project only through a publish, and the CMP version decides which runtime a publish crumb makes by itself carries:
 
-- **A new Global Vendor List publishes it for you.** That system publication writes the project with whatever runtime is installed and the current CMP version. Upgrading production therefore ships the new banner to every TCF project with the next list, which can come any day, without anyone pressing publish. Validate the release on staging, and [tell Google](#before-a-material-change), before you upgrade production.
-- **To ship it at once, raise the version and publish each TCF project.** A runtime change alone changes nothing the admin compares, so it offers no publish. A new CMP version does, and by itself it needs no client approval. A project with other unpublished edits publishes those too, and waits for approval where the client has that right.
+- **A new Global Vendor List keeps each project's runtime** while `CRUMB_TCF_CMP_VERSION` is what the project was published with. Upgrading production therefore changes no banner until someone publishes or you raise the version. Validate the release on staging, and [tell Google](#before-a-material-change), before you raise it.
+- **Once you raised the version**, the next list publishes every TCF project with the installed runtime and the new version (`cmp-version` in the history). To ship it at once, run `php artisan tcf:republish` ([TCF](tcf.md#the-global-vendor-list)), with `--dry-run` first. A person's publish always uses the installed runtime: a new CMP version alone offers a publish in the admin and needs no client approval, but a project with other unpublished edits publishes those too, and waits for approval where the client has that right.
 
 ### 4. Terms and data processing agreement
 

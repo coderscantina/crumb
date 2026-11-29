@@ -41,6 +41,17 @@ The same command keeps two more lists in `tcf_lists`, each fetched once its own 
 
 Browsers never load the GVL: a publish compiles the selected vendors' declarations and the purpose texts into the project's locale files. When `tcf:sync` stores a new GVL version, every project whose live publication has TCF is republished at once as a system publication ([0023](decisions/0023-tcf-certification-choices.md)), so the list in use is always the current or the penultimate one (controls catalogue tech 6 and 7). Only the TCF part of the live publication is compiled again, with the vendors and country it was published with, so the project's unpublished edits stay unpublished and no client approves it; a request waiting for approval moves to the new list too. A vendor that left the list leaves its services. Adding a vendor or an ad tech provider, changing the publisher restrictions or a new TCF policy version asks visitors again; a new GVL version alone does not, which the spec leaves to the CMP. A project the command could not republish is named in its output.
 
+A new GVL keeps the runtime each project's live version was published with, which is the one validated under its CMP version: an upgrade of crumb does not reach visitors with the next list by itself. Once the operator raised `CRUMB_TCF_CMP_VERSION`, the next list publishes with the installed runtime and the new CMP version, the output names those projects and the history shows the publication as `cmp-version` instead of `vendor-list`. A project whose live project file is gone from the publish disk cannot keep its runtime and is named as not republished.
+
+To ship the installed runtime to every TCF project at once, for an urgent fix, republish them on purpose:
+
+```
+php artisan tcf:republish --dry-run   # the projects it would republish
+php artisan tcf:republish
+```
+
+It compiles the TCF part again the same way, needs no client approval, writes each publication as `tcf-republished` in the history and logs each project with its version, CMP version and GVL version. Raise `CRUMB_TCF_CMP_VERSION` first when the fix changes the TCF screens, texts, signals or `__tcfapi` ([the CMP version](google-certification.md#the-cmp-version)).
+
 crumb's own labels around the GVL texts are in `locales/tcf/<locale>.json`; a locale without that file, or a label a locale lacks, uses English.
 
 ## Suspending a publisher

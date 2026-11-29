@@ -32,6 +32,10 @@ use stdClass;
  * written twice, since browsers and CDNs keep it forever: a publish that
  * wrote files and then failed to commit leaves a gap, not a changed file.
  * The pointer goes last, so it never names a file that is not there yet.
+ *
+ * A system publication can keep the runtime an earlier version was published
+ * with (`runtimeOf`): its chunks are on the disk already, so only the config
+ * before it changes.
  */
 final readonly class WritePublication
 {
@@ -39,13 +43,16 @@ final readonly class WritePublication
 
     public function __construct(private RuntimeBuild $runtime) {}
 
-    public function execute(Project $project, Publication $publication, Compiled $compiled): Publication
+    /**
+     * @param  string|null  $runtimeSource  what follows the config in an earlier project file (`runtimeOf`), instead of the installed build
+     */
+    public function execute(Project $project, Publication $publication, Compiled $compiled, ?string $runtimeSource = null): Publication
     {
         $disk = Storage::disk((string) config('crumb.publish.disk'));
         $live = $project->livePublication()->first();
 
         $version = ($live->config_version ?? 0) + 1;
-        while ($disk->exists($this->projectFile($project, $version))) {
+        while ($disk->exists(self::projectFile($project, $version))) {
             $version++;
         }
 
@@ -58,24 +65,28 @@ final readonly class WritePublication
             $this->put($disk, "l/{$project->key}.v{$version}/{$locale}.json", Compiled::json($file), 'application/json; charset=utf-8', self::IMMUTABLE);
         }
 
-        $ui = $this->runtime->uiFile();
-        if (! $disk->exists($ui)) {
-            $this->put($disk, $ui, $this->runtime->ui(), 'text/javascript; charset=utf-8', self::IMMUTABLE);
-        }
-
-        // Every project's loader names it, and any page of the site may embed the cookie information.
-        $cookies = $this->runtime->cookiesFile();
-        if (! $disk->exists($cookies)) {
-            $this->put($disk, $cookies, $this->runtime->cookies(), 'text/javascript; charset=utf-8', self::IMMUTABLE);
-        }
-
         $tcf = isset($config->tcf);
-        if ($tcf && ! $disk->exists($this->runtime->tcfFile())) {
-            $this->put($disk, $this->runtime->tcfFile(), $this->runtime->tcf(), 'text/javascript; charset=utf-8', self::IMMUTABLE);
+        if ($runtimeSource === null) {
+            $ui = $this->runtime->uiFile();
+            if (! $disk->exists($ui)) {
+                $this->put($disk, $ui, $this->runtime->ui(), 'text/javascript; charset=utf-8', self::IMMUTABLE);
+            }
+
+            // Every project's loader names it, and any page of the site may embed the cookie information.
+            $cookies = $this->runtime->cookiesFile();
+            if (! $disk->exists($cookies)) {
+                $this->put($disk, $cookies, $this->runtime->cookies(), 'text/javascript; charset=utf-8', self::IMMUTABLE);
+            }
+
+            if ($tcf && ! $disk->exists($this->runtime->tcfFile())) {
+                $this->put($disk, $this->runtime->tcfFile(), $this->runtime->tcf(), 'text/javascript; charset=utf-8', self::IMMUTABLE);
+            }
+
+            $runtimeSource = ($tcf ? $this->runtime->tcfStub()."\n" : '').$this->runtime->loader();
         }
 
-        $source = self::projectSource($config, ($tcf ? $this->runtime->tcfStub()."\n" : '').$this->runtime->loader());
-        $this->put($disk, $this->projectFile($project, $version), $source, 'text/javascript; charset=utf-8', self::IMMUTABLE);
+        $source = self::projectSource($config, $runtimeSource);
+        $this->put($disk, self::projectFile($project, $version), $source, 'text/javascript; charset=utf-8', self::IMMUTABLE);
         // The pointer is the project file itself, not a redirect: a static
         // host or a bucket cannot redirect, and the tag that loads it must
         // run synchronously before any tag it controls.
@@ -99,7 +110,19 @@ final readonly class WritePublication
         return 'self.crumbConfig='.Compiled::json($config).";\n".$loader;
     }
 
-    private function projectFile(Project $project, int $version): string
+    /**
+     * The runtime version `$version` of the project was published with: what
+     * follows the config in its project file. Null when the file is gone.
+     */
+    public static function runtimeOf(Project $project, int $version): ?string
+    {
+        $source = Storage::disk((string) config('crumb.publish.disk'))->get(self::projectFile($project, $version));
+        $end = $source !== null && str_starts_with($source, 'self.crumbConfig=') ? strpos($source, ";\n") : false;
+
+        return $end !== false ? substr((string) $source, $end + 2) : null;
+    }
+
+    private static function projectFile(Project $project, int $version): string
     {
         return "p_{$project->key}.v{$version}.js";
     }
