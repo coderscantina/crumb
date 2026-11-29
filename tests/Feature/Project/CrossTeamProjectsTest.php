@@ -13,6 +13,7 @@ use App\Models\Service;
 use App\Models\Team;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Kit\Reactive\Registry\Catalog;
 use Kit\Reactive\Testing\InteractsWithReactive;
 use PHPUnit\Framework\Attributes\Test;
@@ -67,6 +68,8 @@ final class CrossTeamProjectsTest extends TestCase
             'projects.updateTheme' => ['id' => $project->id, 'version' => 1, 'layout' => 'bar', 'position' => 'top'],
             'projects.updateTexts' => ['id' => $project->id, 'version' => 1, 'locale' => 'en', 'texts' => []],
             'projects.delete' => ['id' => $project->id],
+            'projects.copySettings' => ['id' => $project->id, 'sourceId' => (string) Str::ulid(), 'sections' => ['theme']],
+            'projects.setTemplate' => ['id' => $project->id, 'template' => true],
             'projects.publish' => ['id' => $project->id],
             'projects.approve' => ['id' => $publication->id],
             'projects.reject' => ['id' => $publication->id],
@@ -110,5 +113,6 @@ final class CrossTeamProjectsTest extends TestCase
         $this->assertNotNull(Category::query()->withoutTeamScope()->find($category->id));
         $this->assertSame('pending', Publication::query()->withoutTeamScope()->find($publication->id)?->status->value);
         $this->assertSame(1, Client::query()->withoutTeamScope()->where('team_id', $teamB->id)->count());
+        $this->assertNull($teamB->fresh()?->template_project_id);
     }
 }

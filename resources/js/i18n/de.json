@@ -483,6 +483,14 @@
       "reject": {
         "error": "Das hat nicht geklappt: {error}",
         "success": "Abgelehnt"
+      },
+      "copySettings": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Einstellungen kopiert"
+      },
+      "setTemplate": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Vorlage gespeichert"
       }
     },
     "categories": {
@@ -1243,7 +1251,19 @@
       "deleteTitle": "Projekt löschen",
       "deleteHint": "Veröffentlichte Dateien bleiben online, bis das Tag von der Site entfernt ist.",
       "delete": "Projekt löschen",
-      "deleteConfirm": "{project} mit seinen Diensten und dem Verlauf löschen?"
+      "deleteConfirm": "{project} mit seinen Diensten und dem Verlauf löschen?",
+      "template": "Vorlage",
+      "templateHint": "Neue Projekte dieses Teams starten von der Vorlage. Ein Team hat eine.",
+      "useAsTemplate": "Als Vorlage für neue Projekte verwenden",
+      "copy": "Einstellungen kopieren",
+      "copyHint": "Ersetze Teile dieses Projekts durch die eines anderen Projekts. Live geht erst etwas, wenn du veröffentlichst.",
+      "copySource": "Aus Projekt",
+      "copySections": "Was kopiert wird",
+      "copyNoProjects": "Kein anderes Projekt in diesem Team.",
+      "copyTitle": "Einstellungen von {source} kopieren?",
+      "copyConfirm": "Das ersetzt Folgendes in {project}: {sections}.",
+      "copyScope": "Dienste, Kategorien und TCF-Anbieter sind das, wonach Besucher gefragt werden, daher fragt das Banner nach der nächsten Veröffentlichung alle Besucher erneut.",
+      "copyAction": "Ersetzen und kopieren"
     },
     "tcf": {
       "title": "IAB TCF",
@@ -1270,6 +1290,19 @@
       "noServices": "Dieses Projekt hat noch keine Dienste.",
       "noVendor": "Kein TCF-Anbieter",
       "save": "TCF-Einstellungen speichern"
+    },
+    "startFrom": "Ausgehend von",
+    "startFromNone": "Standardwerte",
+    "startFromHint": "Kopiert Dienste, Kategorien, Texte, Theme, Richtlinie, TCF und Sprachen. Name, Domains und Kunde gehören diesem Projekt.",
+    "copyLinks": "Auch die Links zu Datenschutzerklärung und Impressum kopieren",
+    "sections": {
+      "services": "Dienste und Kategorien",
+      "texts": "Bannertexte",
+      "theme": "Theme",
+      "policy": "Richtlinie",
+      "tcf": "TCF",
+      "locales": "Sprachen",
+      "links": "Links zu Datenschutzerklärung und Impressum"
     }
   },
   "translations": {

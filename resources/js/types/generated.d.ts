@@ -119,6 +119,11 @@ declare namespace App {
       since: string,
       categories: App.Data.CategoryStatData[],
     };
+    export type CopySettingsProjectArgs = {
+      id: string,
+      sourceId: string,
+      sections: App.Enums.ProjectSection[],
+    };
     export type CreateCategoryArgs = {
       projectId: string,
       key: string,
@@ -135,6 +140,8 @@ declare namespace App {
       name: string,
       domains: string[],
       defaultLocale: string,
+      sourceId: string | null,
+      copyLinks: boolean,
     };
     export type CreateServiceArgs = {
       projectId: string,
@@ -359,6 +366,7 @@ declare namespace App {
       pending: App.Data.PublicationData | null,
       installCheck: App.Data.InstallCheckData | null,
       pointerUrl: string,
+      isTemplate: boolean,
     };
     export type ProjectServicesData = {
       categories: App.Data.CategoryData[],
@@ -374,6 +382,7 @@ declare namespace App {
       liveVersion: number | null,
       publishedAt: string | null,
       awaitingApproval: boolean,
+      isTemplate: boolean,
     };
     export type PublicInviteData = {
       id: string,
@@ -500,6 +509,10 @@ declare namespace App {
       lastActiveAt: string,
       createdAt: string,
       current: boolean,
+    };
+    export type SetTemplateProjectArgs = {
+      id: string,
+      template: boolean,
     };
     export type TcfServiceData = {
       id: string,
@@ -690,6 +703,7 @@ declare namespace App {
     export type MatchSource = 'service' | 'ocd' | 'ai';
     export type NotificationChannel = 'mail' | 'sms';
     export type NotificationStatus = 'unseen' | 'seen' | 'archived';
+    export type ProjectSection = 'services' | 'texts' | 'theme' | 'policy' | 'tcf' | 'locales' | 'links';
     export type PublicationStatus = 'pending' | 'published' | 'rejected' | 'superseded';
     export type ScanDriver = 'playwright-worker' | 'cloudflare';
     export type ScanStatus = 'queued' | 'running' | 'done' | 'failed';
@@ -868,6 +882,10 @@ declare namespace Kit {
       args: App.Data.IdArgs
       result: App.Data.PublicationData
     }
+    'projects.copySettings': {
+      args: App.Data.CopySettingsProjectArgs
+      result: App.Data.ProjectData
+    }
     'projects.create': {
       args: App.Data.CreateProjectArgs
       result: App.Data.ProjectData
@@ -899,6 +917,10 @@ declare namespace Kit {
     'projects.services': {
       args: App.Data.ProjectArgs
       result: App.Data.ProjectServicesData
+    }
+    'projects.setTemplate': {
+      args: App.Data.SetTemplateProjectArgs
+      result: App.Data.ProjectData
     }
     'projects.show': {
       args: App.Data.ProjectArgs

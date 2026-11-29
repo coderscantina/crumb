@@ -3,6 +3,7 @@ import { ValidationError } from '@kit/reactive-vue'
 
 import FormField from '~/components/FormField.vue'
 import { Button } from '~/components/ui/button'
+import { Checkbox } from '~/components/ui/checkbox'
 import { Dialog, DialogContent, DialogHeaderCombined } from '~/components/ui/dialog'
 import { SelectField } from '~/components/ui/form'
 import { Label } from '~/components/ui/label'
@@ -11,7 +12,10 @@ import { lines } from '~/lib/lines'
 import { useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
 import { useI18n } from '~/plugins/i18n'
 
-/** Starts a project for a client. It opens on the new project's page. */
+/**
+ * Starts a project for a client, from the defaults or from another project's
+ * settings, the team's template preselected. It opens on the new project's page.
+ */
 const open = defineModel<boolean>('open', { default: false })
 
 const { t } = useI18n()
@@ -19,17 +23,36 @@ const router = useRouter()
 
 const clients = useReactiveQuery('clients.list', undefined, { enabled: open })
 const sources = useReactiveQuery('projects.textSources', undefined, { enabled: open })
+const projects = useReactiveQuery('projects.list', { clientId: null }, { enabled: open })
 
 const clientId = ref<string>('')
 const name = ref('')
 const domains = ref('')
 const defaultLocale = ref('de')
+/** The "Start from" option for the shipped defaults; a select item cannot be empty. */
+const DEFAULTS = 'defaults'
+
+const sourceId = ref(DEFAULTS)
+const copyLinks = ref(false)
+const preselect = ref(false)
 
 watch(open, (value) => {
   if (!value) return
   name.value = ''
   domains.value = ''
+  copyLinks.value = false
+  preselect.value = true
 })
+
+watch(
+  [() => projects.data.value, preselect],
+  ([list]) => {
+    if (!preselect.value || !list) return
+    preselect.value = false
+    sourceId.value = list.find((project) => project.isTemplate)?.id ?? DEFAULTS
+  },
+  { immediate: true }
+)
 
 watch(
   () => clients.data.value,
@@ -55,12 +78,16 @@ const fieldError = (field: string): string | undefined => {
   )
 }
 
+const fromProject = computed(() => sourceId.value !== DEFAULTS)
+
 const save = () =>
   create.mutate({
     clientId: clientId.value,
     name: name.value,
     domains: lines(domains.value),
     defaultLocale: defaultLocale.value,
+    sourceId: fromProject.value ? sourceId.value : null,
+    copyLinks: fromProject.value && copyLinks.value,
   })
 </script>
 
@@ -112,6 +139,29 @@ const save = () =>
           </p>
         </div>
         <SelectField
+          id="project-source"
+          v-model="sourceId"
+          name="sourceId"
+          :label="t('projects.startFrom')"
+          :description="fromProject ? t('projects.startFromHint') : undefined"
+          :options="[
+            { value: DEFAULTS, label: t('projects.startFromNone') },
+            ...(projects.data.value ?? []).map((project) => ({
+              value: project.id,
+              label: project.name,
+            })),
+          ]"
+          :error="fieldError('sourceId')"
+        />
+        <label
+          v-if="fromProject"
+          class="flex items-center gap-2 text-sm"
+        >
+          <Checkbox v-model="copyLinks" />
+          {{ t('projects.copyLinks') }}
+        </label>
+        <SelectField
+          v-if="!fromProject"
           id="project-locale"
           v-model="defaultLocale"
           name="defaultLocale"

@@ -78,6 +78,11 @@ class Project extends Model
             $project->key ??= self::newKey();
         });
 
+        static::deleted(function (self $project): void {
+            $team = Team::query()->where('template_project_id', $project->id)->first();
+            $team?->update(['template_project_id' => null]);
+        });
+
         // The invariant the config schema states: necessary is always among
         // the categories, so every project starts with the fixed four.
         static::created(function (self $project): void {

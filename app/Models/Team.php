@@ -16,8 +16,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @property string $id
  * @property string $name
+ * @property string|null $template_project_id the project new projects start from
  */
-#[Fillable(['name'])]
+#[Fillable(['name', 'template_project_id'])]
 class Team extends Model
 {
     /** @use HasFactory<TeamFactory> */

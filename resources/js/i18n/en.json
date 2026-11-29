@@ -483,6 +483,14 @@
       "reject": {
         "error": "That did not work: {error}",
         "success": "Declined"
+      },
+      "copySettings": {
+        "error": "That did not work: {error}",
+        "success": "Settings copied"
+      },
+      "setTemplate": {
+        "error": "That did not work: {error}",
+        "success": "Template saved"
       }
     },
     "categories": {
@@ -1243,7 +1251,19 @@
       "deleteTitle": "Delete project",
       "deleteHint": "Published files stay online until the tag is removed from the site.",
       "delete": "Delete project",
-      "deleteConfirm": "Delete {project} with its services and history?"
+      "deleteConfirm": "Delete {project} with its services and history?",
+      "template": "Template",
+      "templateHint": "New projects of this team start from the template. A team has one.",
+      "useAsTemplate": "Use as template for new projects",
+      "copy": "Copy settings",
+      "copyHint": "Replace parts of this project with another project's. Nothing goes live until you publish.",
+      "copySource": "From project",
+      "copySections": "What to copy",
+      "copyNoProjects": "No other project in this team.",
+      "copyTitle": "Copy settings from {source}?",
+      "copyConfirm": "This replaces the following of {project}: {sections}.",
+      "copyScope": "Services, categories and TCF vendors are what visitors are asked about, so the banner asks every visitor again after the next publish.",
+      "copyAction": "Replace and copy"
     },
     "tcf": {
       "title": "IAB TCF",
@@ -1270,6 +1290,19 @@
       "noServices": "This project has no services yet.",
       "noVendor": "No TCF vendor",
       "save": "Save TCF settings"
+    },
+    "startFrom": "Start from",
+    "startFromNone": "Defaults",
+    "startFromHint": "Copies services, categories, texts, theme, policy, TCF and languages. Name, domains and client are this project's own.",
+    "copyLinks": "Also copy the privacy policy and imprint links",
+    "sections": {
+      "services": "Services and categories",
+      "texts": "Banner texts",
+      "theme": "Theme",
+      "policy": "Policy",
+      "tcf": "TCF",
+      "locales": "Languages",
+      "links": "Privacy policy and imprint links"
     }
   },
   "translations": {
