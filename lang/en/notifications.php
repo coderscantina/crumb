@@ -52,6 +52,7 @@ return [
         'declined' => [
             'title' => 'Version :version of :project was declined',
             'body' => ':name declined version :version of :project. Nothing changed on the site.',
+            'reason' => ':name gave this reason:',
         ],
         'action' => 'Open the project',
     ],

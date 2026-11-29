@@ -623,6 +623,14 @@ try {
     (await approving.locator('pre code').first().textContent())?.includes('/crumb/p_') === true,
     'the install guide opens on request'
   )
+  check(
+    await request.evaluate((card) => {
+      const order = [...card.querySelectorAll('h3, button')].map((node) => node.textContent?.trim())
+      const changes = order.indexOf('What changes for visitors')
+      return changes >= 0 && changes < order.indexOf('Approve and publish')
+    }),
+    'what changes for visitors comes before approving, on screen and by keyboard'
+  )
   await request.getByRole('button', { name: 'Approve and publish' }).click()
   await approving.locator('[data-publish-state="live"]').getByText('Version 2').waitFor()
   check(true, 'their approval puts version 2 live')
@@ -658,6 +666,32 @@ try {
     await shown(approving.getByText('Version 3 of Alpenrad Magazin is live')),
     'and the client’s person reads about it in their inbox'
   )
+
+  // The client's person declines the next request and says why.
+  const again = await owner.newPage()
+  await again.goto(`${magazine}/settings`)
+  await again.getByLabel('Imprint').fill('https://magazin.alpenrad.example/impressum-neu')
+  await again.getByRole('button', { name: 'Save', exact: true }).click()
+  await again.getByText('Settings saved').waitFor()
+  await again.locator('[data-publish]').click()
+  await again.getByRole('dialog').getByRole('button', { name: 'Ask the client to approve' }).click()
+  await again.locator('[data-publish-result]').waitFor()
+  const reason = 'The imprint link is wrong. Please use /impressum.'
+  await approving.goto(magazine)
+  await approving.getByRole('button', { name: 'Decline', exact: true }).click()
+  const declining = approving.getByRole('dialog')
+  await declining.getByLabel('Reason (optional)').fill(reason)
+  await declining.getByRole('button', { name: 'Decline', exact: true }).click()
+  await declining.waitFor({ state: 'detached' })
+  await approving.locator('[data-decline-reason]').getByText(reason).waitFor()
+  check(true, 'a decline with a reason shows it in the publication history')
+  await drainQueue()
+  await again.goto(`${app}/notifications`)
+  check(
+    await shown(again.getByText(`Reason: ${reason}`)),
+    'and the person who asked reads it in their inbox'
+  )
+  await again.close()
   await client.close()
 
   // German, and a phone.
@@ -825,36 +859,45 @@ async function screenshots(
   await asking.locator('[data-publish-result]').waitFor()
   await agency.close()
 
+  // From lg up the canvas scrolls inside itself: grow the window to what it holds.
+  const capture = async (
+    page: Page,
+    name: string,
+    width: number,
+    height: number,
+    whole = true
+  ): Promise<void> => {
+    if (whole) {
+      const needed = await page.evaluate(() => {
+        let tallest = document.documentElement.scrollHeight
+        for (const element of document.querySelectorAll('*')) {
+          if (
+            element.scrollHeight > element.clientHeight + 4 &&
+            getComputedStyle(element).overflowY !== 'visible' &&
+            element.closest('[role="dialog"], [role="listbox"], ul, ol') === null
+          )
+            tallest = Math.max(tallest, element.scrollHeight + 140)
+        }
+        return tallest
+      })
+      await page.setViewportSize({ width, height: Math.min(Math.max(needed, height), 6000) })
+      await page.waitForTimeout(200)
+    }
+    await page.screenshot({
+      path: join(out, `${name}.png`),
+      fullPage: whole,
+    })
+    await page.setViewportSize({ width, height })
+  }
+
   for (const scheme of ['light', 'dark'] as const) {
     for (const width of [360, 768, 1280]) {
       const height = width < 500 ? 780 : 900
       const context = await signedIn(browser, 'owner', scheme, width)
       const page = await context.newPage()
 
-      // From lg up the canvas scrolls inside itself: grow the window to what it holds.
-      const shot = async (name: string, whole = true) => {
-        if (whole) {
-          const needed = await page.evaluate(() => {
-            let tallest = document.documentElement.scrollHeight
-            for (const element of document.querySelectorAll('*')) {
-              if (
-                element.scrollHeight > element.clientHeight + 4 &&
-                getComputedStyle(element).overflowY !== 'visible' &&
-                element.closest('[role="dialog"], [role="listbox"], ul, ol') === null
-              )
-                tallest = Math.max(tallest, element.scrollHeight + 140)
-            }
-            return tallest
-          })
-          await page.setViewportSize({ width, height: Math.min(Math.max(needed, height), 6000) })
-          await page.waitForTimeout(200)
-        }
-        await page.screenshot({
-          path: join(out, `${name}-${width}-${scheme}.png`),
-          fullPage: whole,
-        })
-        await page.setViewportSize({ width, height })
-      }
+      const shot = (name: string, whole = true) =>
+        capture(page, `${name}-${width}-${scheme}`, width, height, whole)
 
       for (const section of SECTIONS) {
         await page.goto(section === 'overview' ? urls.shop : `${urls.shop}/${section}`)
@@ -905,7 +948,14 @@ async function screenshots(
       const approving = await client.newPage()
       await approving.goto(urls.magazine)
       await settled(approving)
-      await approving.screenshot({ path: join(out, `overview-client-${width}-${scheme}.png`) })
+      await capture(approving, `overview-client-${width}-${scheme}`, width, height)
+      await approving.getByRole('button', { name: 'Decline', exact: true }).click()
+      const decline = approving.getByRole('dialog')
+      await decline.getByLabel('Reason (optional)').fill('The new colours do not match our brand.')
+      await approving.waitForTimeout(300)
+      await capture(approving, `decline-client-${width}-${scheme}`, width, height, false)
+      await approving.keyboard.press('Escape')
+      await decline.waitFor({ state: 'detached' })
       await client.close()
     }
   }

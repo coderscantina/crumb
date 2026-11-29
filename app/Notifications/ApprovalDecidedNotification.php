@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Notifications\Messages\MailMessage;
 
 /**
@@ -23,6 +24,16 @@ abstract class ApprovalDecidedNotification extends AppNotification
 
     /** `approved` or `declined`, the mail's translation keys. */
     abstract protected function outcome(): string;
+
+    /**
+     * Mail lines between the outcome and the button.
+     *
+     * @return array<int, string|Htmlable>
+     */
+    protected function details(): array
+    {
+        return [];
+    }
 
     /**
      * @return array<string, mixed>
@@ -45,6 +56,7 @@ abstract class ApprovalDecidedNotification extends AppNotification
         return (new MailMessage)
             ->subject(__("notifications.approvalDecided.{$outcome}.title", $values))
             ->line(__("notifications.approvalDecided.{$outcome}.body", $values))
+            ->lines($this->details())
             ->action(__('notifications.approvalDecided.action'), url("/projects/{$this->projectId}"));
     }
 }

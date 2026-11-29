@@ -27,6 +27,7 @@ final class PublicationData extends Data
         public ?SystemPublication $system,
         public ?string $decidedBy,
         public ?string $decidedAt,
+        public ?string $declineReason,
         public ?string $publishedAt,
         public string $createdAt,
     ) {}
@@ -42,6 +43,7 @@ final class PublicationData extends Data
             system: $publication->system,
             decidedBy: $publication->decider?->name,
             decidedAt: $publication->decided_at?->toIso8601String(),
+            declineReason: $publication->decline_reason,
             publishedAt: $publication->published_at?->toIso8601String(),
             createdAt: $publication->created_at?->toIso8601String() ?? '',
         );

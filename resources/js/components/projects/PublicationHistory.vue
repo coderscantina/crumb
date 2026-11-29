@@ -95,6 +95,13 @@ const rows = computed(() => {
             }}</span>
           </SimpleTooltip>
         </span>
+        <p
+          v-if="publication.declineReason"
+          class="mt-1 border-l-2 border-border pl-2.5 text-sm text-pretty break-words whitespace-pre-line text-primary"
+          data-decline-reason
+        >
+          {{ publication.declineReason }}
+        </p>
       </li>
     </ol>
   </StatPanel>

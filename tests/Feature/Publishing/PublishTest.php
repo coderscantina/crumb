@@ -294,19 +294,46 @@ final class PublishTest extends TestCase
         Notification::assertNotSentTo([$other, $this->admin], ApprovalRequestedNotification::class);
 
         $this->actingAs($approver);
-        $this->mutate('projects.reject', ['id' => $first])->assertOk();
+        $this->mutate('projects.reject', ['id' => $first, 'reason' => '   '])->assertOk()->assertJsonPath('result.declineReason', null);
         $this->actingAs($this->admin);
         $second = $this->mutate('projects.publish', ['id' => $project->id])->json('result.id');
         $this->actingAs($approver);
         $this->mutate('projects.approve', ['id' => $second])->assertOk();
 
         Notification::assertSentToTimes($this->admin, PublishDeclinedNotification::class, 1);
+        Notification::assertSentTo($this->admin, PublishDeclinedNotification::class, fn (PublishDeclinedNotification $notification): bool => ! array_key_exists('reason', $notification->toArray($this->admin)));
         Notification::assertSentTo($this->admin, PublishApprovedNotification::class, function (PublishApprovedNotification $notification) use ($approver, $project): bool {
             $this->assertSame(['projectId' => $project->id, 'project' => $project->name, 'version' => 1, 'name' => $approver->name], $notification->toArray($this->admin));
 
             return true;
         });
         Notification::assertNotSentTo($approver, PublishApprovedNotification::class);
+    }
+
+    #[Test]
+    public function a_decline_reason_is_kept_in_the_history_and_goes_to_who_asked(): void
+    {
+        Notification::fake();
+        $project = $this->projectFor(ClientRights::Approve);
+        $approver = $this->clientPerson($project->client);
+        $this->actingAs($this->admin);
+        $id = $this->mutate('projects.publish', ['id' => $project->id])->json('result.id');
+        $this->actingAs($approver);
+
+        $this->mutate('projects.reject', ['id' => $id, 'reason' => str_repeat('a', 1001)])->assertUnprocessable()->assertJsonValidationErrors('reason');
+        $reason = "The Maps entry is wrong, see [this](https://example.test).\n<b>Please</b> fix it.";
+        $this->mutate('projects.reject', ['id' => $id, 'reason' => " {$reason} "])->assertOk()->assertJsonPath('result.declineReason', $reason);
+        $this->postJson('/rq/subscribe', ['query' => 'projects.publications', 'args' => ['projectId' => $project->id]])->assertJsonPath('result.0.declineReason', $reason);
+
+        Notification::assertSentTo($this->admin, PublishDeclinedNotification::class, function (PublishDeclinedNotification $notification) use ($reason): bool {
+            $this->assertSame($reason, $notification->toArray($this->admin)['reason']);
+            $mail = $notification->toMail($this->admin);
+            $html = (string) $mail->render();
+            $this->assertStringContainsString('see [this](https://example.test). &lt;b&gt;Please&lt;/b&gt; fix it.', $html);
+            $this->assertStringNotContainsString('href="https://example.test"', $html);
+
+            return true;
+        });
     }
 
     #[Test]

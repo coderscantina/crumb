@@ -52,6 +52,7 @@ return [
         'declined' => [
             'title' => 'Version :version von :project wurde abgelehnt',
             'body' => ':name hat Version :version von :project abgelehnt. Auf der Website hat sich nichts geändert.',
+            'reason' => ':name hat diese Begründung angegeben:',
         ],
         'action' => 'Projekt öffnen',
     ],

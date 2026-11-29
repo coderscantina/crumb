@@ -50,8 +50,11 @@ const title = computed(() => {
   return te(key) ? t(key, props.notification.data) : props.notification.type
 })
 
+/** A row whose data carries a reason reads the copy that quotes it, where the type has one. */
 const body = computed(() => {
-  const key = `${messageKey.value}.body`
+  const withReason = `${messageKey.value}.bodyWithReason`
+  const key =
+    props.notification.data.reason && te(withReason) ? withReason : `${messageKey.value}.body`
 
   return te(key) ? t(key, props.notification.data) : ''
 })
@@ -103,7 +106,7 @@ const delivered = computed(() =>
 
       <span
         v-if="body"
-        class="text-xs text-pretty text-muted"
+        class="text-xs text-pretty break-words text-muted"
         :class="compact ? 'line-clamp-2' : ''"
       >
         {{ body }}

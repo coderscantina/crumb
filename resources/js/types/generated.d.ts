@@ -521,6 +521,7 @@ declare namespace App {
       system: App.Enums.SystemPublication | null,
       decidedBy: string | null,
       decidedAt: string | null,
+      declineReason: string | null,
       publishedAt: string | null,
       createdAt: string,
     };
@@ -547,6 +548,10 @@ declare namespace App {
     export type RegionModeData = {
       region: string,
       mode: App.Enums.ConsentMode,
+    };
+    export type RejectPublicationArgs = {
+      id: string,
+      reason: string | null,
     };
     export type ReportSubscriptionArgs = {
       projectId: string,
@@ -1210,7 +1215,7 @@ declare namespace Kit {
       result: App.Data.PublicationData
     }
     'projects.reject': {
-      args: App.Data.IdArgs
+      args: App.Data.RejectPublicationArgs
       result: App.Data.PublicationData
     }
     'projects.services': {

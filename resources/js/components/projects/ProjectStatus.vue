@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import Icon from '~/components/Icon.vue'
 import ChangeList from '~/components/projects/ChangeList.vue'
+import DeclineDialog from '~/components/projects/DeclineDialog.vue'
 import { Button } from '~/components/ui/button'
 import { Skeleton } from '~/components/ui/skeleton'
-import { useConfirm } from '~/composables/useConfirm'
 import { useFormat } from '~/composables/useFormat'
 import { useProjectPublish } from '~/composables/useProjectPublish'
 import { usePublishDialog } from '~/composables/usePublishDialog'
@@ -15,22 +15,24 @@ import { useI18n } from '~/plugins/i18n'
 /**
  * Where the banner stands and what waits: live, never published, changes
  * that are not live with what they do to visitors, or a publish with the
- * client. The client's people approve or decline here.
+ * client. The client's people approve or decline here, below what they are
+ * asked to approve.
  */
 const props = defineProps<{ project: App.Data.ProjectData }>()
 
 const { t } = useI18n()
 const { dateTime } = useFormat()
-const { confirm } = useConfirm()
 const { review } = usePublishDialog()
 const { access, preview, state, problems, changes, hasChanges, isLoading, isError, refetch } =
   useProjectPublish(() => props.project)
 
 const approve = useReactiveMutation('projects.approve')
-const reject = useReactiveMutation('projects.reject')
+const declining = ref(false)
 
 const pending = computed(() => props.project.pending)
 const nextVersion = computed(() => (props.project.liveVersion ?? 0) + 1)
+/** A publish waits and this person is the one to decide it. */
+const deciding = computed(() => props.project.pending !== null && access.canApprove.value)
 const requester = computed(() => pending.value?.requestedBy ?? t('projects.publish.someone'))
 
 const head = computed(() => {
@@ -93,18 +95,6 @@ const head = computed(() => {
 const listed = computed(() =>
   state.value === 'pending' ? (preview.value?.pendingChanges ?? []) : changes.value
 )
-
-const decline = async () => {
-  const request = pending.value
-  if (!request) return
-  const confirmed = await confirm({
-    title: t('projects.status.approve.declineTitle'),
-    message: t('projects.status.approve.declineConfirm'),
-    confirmLabel: t('projects.publish.reject'),
-    variant: 'destructive',
-  })
-  if (confirmed) reject.mutate({ id: request.id })
-}
 </script>
 
 <template>
@@ -126,28 +116,8 @@ const decline = async () => {
         </div>
       </div>
 
-      <div
-        v-if="state === 'pending' && access.canApprove.value && pending"
-        class="flex flex-wrap justify-end gap-2 max-sm:w-full"
-      >
-        <Button
-          variant="ghost"
-          :loading="reject.isPending.value"
-          @click="decline"
-        >
-          {{ t('projects.publish.reject') }}
-        </Button>
-        <Button
-          variant="accent"
-          :loading="approve.isPending.value"
-          @click="approve.mutate({ id: pending.id })"
-        >
-          <Icon name="lucide:check" />
-          {{ t('projects.publish.approve') }}
-        </Button>
-      </div>
       <Button
-        v-else-if="access.canPublish.value && (state === 'draft' || hasChanges)"
+        v-if="!deciding && access.canPublish.value && (state === 'draft' || hasChanges)"
         variant="accent"
         @click="review"
       >
@@ -192,7 +162,7 @@ const decline = async () => {
         <ChangeList
           v-if="listed.length > 0"
           :changes="listed"
-          :limit="state === 'pending' && access.canApprove.value ? undefined : 6"
+          :limit="deciding ? undefined : 6"
         />
         <p
           v-else
@@ -251,6 +221,29 @@ const decline = async () => {
           </RouterLink>
         </li>
       </ul>
+    </template>
+
+    <template v-if="deciding && pending">
+      <div class="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+        <Button
+          variant="ghost"
+          @click="declining = true"
+        >
+          {{ t('projects.publish.reject') }}
+        </Button>
+        <Button
+          variant="accent"
+          :loading="approve.isPending.value"
+          @click="approve.mutate({ id: pending.id })"
+        >
+          <Icon name="lucide:check" />
+          {{ t('projects.publish.approve') }}
+        </Button>
+      </div>
+      <DeclineDialog
+        v-model:open="declining"
+        :publication-id="pending.id"
+      />
     </template>
   </section>
 </template>
