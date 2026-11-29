@@ -6,6 +6,7 @@ namespace Tests\Feature\Publishing;
 
 use App\Actions\Publishing\Compiled;
 use App\Actions\Publishing\CompileProject;
+use App\Actions\Scanning\FindingMatcher;
 use App\Enums\ClientRights;
 use App\Models\Service;
 use App\Support\LocaleSources;
@@ -47,6 +48,29 @@ final class ShippedSourcesTest extends TestCase
             $this->assertEqualsCanonicalizing($catalog, array_keys($source['services']), "{$locale}.json describes other services than the catalogue");
             $this->assertStringContainsString('{privacyPolicy}', $source['banner']['description']);
             $this->assertStringContainsString('{service}', $source['banner']['placeholder']);
+        }
+    }
+
+    /**
+     * The runtime and the finding matcher take the first service whose host
+     * matches, so a host two catalogue services share would go to whichever
+     * comes first in a project.
+     */
+    #[Test]
+    public function no_two_catalogue_services_claim_the_same_host(): void
+    {
+        $hosts = [];
+        foreach (app(ServiceCatalog::class)->all() as $entry) {
+            foreach ($entry['hosts'] as $host) {
+                $hosts[] = [$entry['key'], $host];
+            }
+        }
+
+        foreach ($hosts as $i => [$key, $host]) {
+            foreach (array_slice($hosts, $i + 1) as [$otherKey, $other]) {
+                $overlap = FindingMatcher::matchesHost($host, ltrim($other, '*.')) || FindingMatcher::matchesHost($other, ltrim($host, '*.'));
+                $this->assertFalse($key !== $otherKey && $overlap, "{$key} ({$host}) and {$otherKey} ({$other}) claim the same host");
+            }
         }
     }
 

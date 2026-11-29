@@ -69,6 +69,171 @@
     },
     "hubspot": { "description": "Verfolgt Besuche und Formulare für Marketing und Vertrieb." },
     "intercom": { "description": "Betreibt das Chatfenster und merkt sich Ihre Unterhaltung." },
-    "stripe": { "description": "Wickelt Zahlungen ab und verhindert Betrug." }
+    "stripe": { "description": "Wickelt Zahlungen ab und verhindert Betrug." },
+    "google-tag-manager": {
+      "description": "Lädt andere Dienste auf der Website, etwa für Statistik und Werbung. Jeder davon ist einzeln aufgeführt."
+    },
+    "google-recaptcha": {
+      "description": "Schützt Formulare vor Spam und automatisiertem Missbrauch."
+    },
+    "google-fonts": {
+      "description": "Lädt Schriftarten von Servern von Google."
+    },
+    "google-adsense": {
+      "description": "Zeigt Anzeigen auf dieser Website und misst ihre Wirkung."
+    },
+    "google-floodlight": {
+      "description": "Misst, welche Anzeigen zu einem Kauf oder einer Anmeldung geführt haben."
+    },
+    "snapchat-pixel": {
+      "description": "Misst die Wirkung von Anzeigen auf Snapchat und bildet Zielgruppen dafür."
+    },
+    "x-pixel": {
+      "description": "Misst die Wirkung von Anzeigen auf X und bildet Zielgruppen dafür."
+    },
+    "reddit-pixel": {
+      "description": "Misst die Wirkung von Anzeigen auf Reddit und bildet Zielgruppen dafür."
+    },
+    "criteo": {
+      "description": "Zeigt personalisierte Anzeigen und misst ihre Wirkung."
+    },
+    "taboola": {
+      "description": "Zeigt personalisierte Anzeigen und misst ihre Wirkung."
+    },
+    "outbrain": {
+      "description": "Zeigt personalisierte Anzeigen und misst ihre Wirkung."
+    },
+    "amazon-ads": {
+      "description": "Misst die Wirkung von Anzeigen auf Amazon und bildet Zielgruppen dafür."
+    },
+    "adform": {
+      "description": "Zeigt personalisierte Anzeigen und misst ihre Wirkung."
+    },
+    "awin": {
+      "description": "Erfasst, welche Partner-Website zu einem Kauf geführt hat."
+    },
+    "plausible": {
+      "description": "Misst, wie Besucher die Website nutzen, ohne Cookies zu setzen."
+    },
+    "fathom": {
+      "description": "Misst, wie Besucher die Website nutzen, ohne Cookies zu setzen."
+    },
+    "piwik-pro": {
+      "description": "Misst, wie Besucher die Website nutzen: aufgerufene Seiten, Verweildauer und Herkunft."
+    },
+    "adobe-analytics": {
+      "description": "Misst, wie Besucher die Website nutzen: aufgerufene Seiten, Verweildauer und Herkunft."
+    },
+    "mixpanel": {
+      "description": "Misst, wie Besucher die Website nutzen: aufgerufene Seiten, Verweildauer und Herkunft."
+    },
+    "amplitude": {
+      "description": "Misst, wie Besucher die Website nutzen: aufgerufene Seiten, Verweildauer und Herkunft."
+    },
+    "heap": {
+      "description": "Misst, wie Besucher die Website nutzen: aufgerufene Seiten, Verweildauer und Herkunft."
+    },
+    "segment": {
+      "description": "Erfasst, wie Besucher die Website nutzen, und gibt die Daten an andere Dienste weiter."
+    },
+    "posthog": {
+      "description": "Misst, wie Besucher die Website nutzen: aufgerufene Seiten, Verweildauer und Herkunft."
+    },
+    "mouseflow": {
+      "description": "Zeichnet auf, wie Besucher Seiten nutzen, etwa Klicks und Scrollen, um sie zu verbessern."
+    },
+    "crazy-egg": {
+      "description": "Zeichnet auf, wie Besucher Seiten nutzen, etwa Klicks und Scrollen, um sie zu verbessern."
+    },
+    "lucky-orange": {
+      "description": "Zeichnet auf, wie Besucher Seiten nutzen, etwa Klicks und Scrollen, um sie zu verbessern."
+    },
+    "fullstory": {
+      "description": "Zeichnet auf, wie Besucher Seiten nutzen, etwa Klicks und Scrollen, um sie zu verbessern."
+    },
+    "zendesk-chat": {
+      "description": "Betreibt das Chatfenster und merkt sich Ihre Unterhaltung."
+    },
+    "tawk-to": {
+      "description": "Betreibt das Chatfenster und merkt sich Ihre Unterhaltung."
+    },
+    "crisp": {
+      "description": "Betreibt das Chatfenster und merkt sich Ihre Unterhaltung."
+    },
+    "drift": {
+      "description": "Betreibt das Chatfenster und merkt sich Ihre Unterhaltung."
+    },
+    "livechat": {
+      "description": "Betreibt das Chatfenster und merkt sich Ihre Unterhaltung."
+    },
+    "tidio": {
+      "description": "Betreibt das Chatfenster und merkt sich Ihre Unterhaltung."
+    },
+    "calendly": {
+      "description": "Zeigt einen eingebetteten Buchungskalender."
+    },
+    "typeform": {
+      "description": "Zeigt eingebettete Formulare und Umfragen."
+    },
+    "mailchimp": {
+      "description": "Verknüpft Besuche mit Newslettern und betreibt Anmeldeformulare."
+    },
+    "brevo": {
+      "description": "Verknüpft Besuche mit Newslettern und betreibt Anmeldeformulare."
+    },
+    "klaviyo": {
+      "description": "Verknüpft Besuche mit Newslettern und betreibt Anmeldeformulare."
+    },
+    "activecampaign": {
+      "description": "Verknüpft Besuche mit Newslettern und betreibt Anmeldeformulare."
+    },
+    "salesforce-pardot": {
+      "description": "Verfolgt Besuche und Formulare für Marketing und Vertrieb."
+    },
+    "trustpilot": {
+      "description": "Zeigt Bewertungen von Trustpilot."
+    },
+    "spotify": {
+      "description": "Spielt eingebettete Audioinhalte ab."
+    },
+    "soundcloud": {
+      "description": "Spielt eingebettete Audioinhalte ab."
+    },
+    "instagram-embed": {
+      "description": "Zeigt eingebettete Beiträge. Instagram kann Cookies setzen und verfolgen, was Sie ansehen."
+    },
+    "facebook-embed": {
+      "description": "Zeigt eingebettete Beiträge. Facebook kann Cookies setzen und verfolgen, was Sie ansehen."
+    },
+    "x-embed": {
+      "description": "Zeigt eingebettete Beiträge. X kann Cookies setzen und verfolgen, was Sie ansehen."
+    },
+    "linkedin-embed": {
+      "description": "Zeigt eingebettete Beiträge. LinkedIn kann Cookies setzen und verfolgen, was Sie ansehen."
+    },
+    "tiktok-embed": {
+      "description": "Zeigt eingebettete Beiträge. TikTok kann Cookies setzen und verfolgen, was Sie ansehen."
+    },
+    "wistia": {
+      "description": "Spielt eingebettete Videos ab."
+    },
+    "openstreetmap": {
+      "description": "Zeigt eingebettete Karten."
+    },
+    "mapbox": {
+      "description": "Zeigt eingebettete Karten."
+    },
+    "paypal": {
+      "description": "Wickelt Zahlungen ab und verhindert Betrug."
+    },
+    "klarna": {
+      "description": "Wickelt Zahlungen ab und verhindert Betrug."
+    },
+    "cloudflare-turnstile": {
+      "description": "Schützt Formulare vor Spam und automatisiertem Missbrauch."
+    },
+    "hcaptcha": {
+      "description": "Schützt Formulare vor Spam und automatisiertem Missbrauch."
+    }
   }
 }

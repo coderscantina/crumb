@@ -18,6 +18,19 @@ International License: https://creativecommons.org/licenses/by/4.0/
 crumb does not ship the database. `php artisan geo:download` fetches the current monthly file to
 storage/app/geo/ on each installation, where the region lookup reads it unchanged.
 
+svg-logos (via @iconify-json/logos 1.2.20)
+https://github.com/gilbarbara/logos
+By Gil Barbara and contributors. Dedicated to the public domain under CC0 1.0:
+https://creativecommons.org/publicdomain/zero/1.0/
+Service logos in resources/js/assets/services/ come from this set where it has the brand.
+
+Simple Icons 16.38.1
+https://simpleicons.org
+By Simple Icons contributors. Dedicated to the public domain under CC0 1.0:
+https://creativecommons.org/publicdomain/zero/1.0/
+The remaining service logos are its paths, filled with the brand colour from its data. Logos are
+trademarks of their owners and are shown only to identify the services.
+
 MaxMind DB Reader for PHP (maxmind-db/reader)
 https://github.com/maxmind/MaxMind-DB-Reader-php
 Copyright (c) MaxMind, Inc.

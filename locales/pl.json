@@ -81,6 +81,171 @@
     },
     "stripe": {
       "description": "Obsługuje płatności i zapobiega oszustwom."
+    },
+    "google-tag-manager": {
+      "description": "Wczytuje inne narzędzia w witrynie, na przykład do statystyk i reklam. Każde z nich jest wymienione osobno."
+    },
+    "google-recaptcha": {
+      "description": "Chroni formularze przed spamem i zautomatyzowanymi nadużyciami."
+    },
+    "google-fonts": {
+      "description": "Wczytuje czcionki z serwerów Google."
+    },
+    "google-adsense": {
+      "description": "Wyświetla reklamy w tej witrynie i mierzy ich skuteczność."
+    },
+    "google-floodlight": {
+      "description": "Mierzy, które reklamy doprowadziły do zakupu lub rejestracji."
+    },
+    "snapchat-pixel": {
+      "description": "Mierzy skuteczność reklam w serwisie Snapchat oraz tworzy dla nich grupy odbiorców."
+    },
+    "x-pixel": {
+      "description": "Mierzy skuteczność reklam w serwisie X oraz tworzy dla nich grupy odbiorców."
+    },
+    "reddit-pixel": {
+      "description": "Mierzy skuteczność reklam w serwisie Reddit oraz tworzy dla nich grupy odbiorców."
+    },
+    "criteo": {
+      "description": "Wyświetla spersonalizowane reklamy i mierzy ich skuteczność."
+    },
+    "taboola": {
+      "description": "Wyświetla spersonalizowane reklamy i mierzy ich skuteczność."
+    },
+    "outbrain": {
+      "description": "Wyświetla spersonalizowane reklamy i mierzy ich skuteczność."
+    },
+    "amazon-ads": {
+      "description": "Mierzy skuteczność reklam w serwisie Amazon oraz tworzy dla nich grupy odbiorców."
+    },
+    "adform": {
+      "description": "Wyświetla spersonalizowane reklamy i mierzy ich skuteczność."
+    },
+    "awin": {
+      "description": "Rejestruje, która witryna partnerska doprowadziła do zakupu."
+    },
+    "plausible": {
+      "description": "Mierzy, jak odwiedzający korzystają z witryny, bez zapisywania plików cookie."
+    },
+    "fathom": {
+      "description": "Mierzy, jak odwiedzający korzystają z witryny, bez zapisywania plików cookie."
+    },
+    "piwik-pro": {
+      "description": "Mierzy, jak odwiedzający korzystają ze strony: odwiedzane podstrony, czas wizyty i źródło wejścia."
+    },
+    "adobe-analytics": {
+      "description": "Mierzy, jak odwiedzający korzystają ze strony: odwiedzane podstrony, czas wizyty i źródło wejścia."
+    },
+    "mixpanel": {
+      "description": "Mierzy, jak odwiedzający korzystają ze strony: odwiedzane podstrony, czas wizyty i źródło wejścia."
+    },
+    "amplitude": {
+      "description": "Mierzy, jak odwiedzający korzystają ze strony: odwiedzane podstrony, czas wizyty i źródło wejścia."
+    },
+    "heap": {
+      "description": "Mierzy, jak odwiedzający korzystają ze strony: odwiedzane podstrony, czas wizyty i źródło wejścia."
+    },
+    "segment": {
+      "description": "Zbiera dane o tym, jak odwiedzający korzystają z witryny, i przekazuje je innym narzędziom."
+    },
+    "posthog": {
+      "description": "Mierzy, jak odwiedzający korzystają ze strony: odwiedzane podstrony, czas wizyty i źródło wejścia."
+    },
+    "mouseflow": {
+      "description": "Rejestruje, jak odwiedzający korzystają ze stron, na przykład kliknięcia i przewijanie, aby je ulepszać."
+    },
+    "crazy-egg": {
+      "description": "Rejestruje, jak odwiedzający korzystają ze stron, na przykład kliknięcia i przewijanie, aby je ulepszać."
+    },
+    "lucky-orange": {
+      "description": "Rejestruje, jak odwiedzający korzystają ze stron, na przykład kliknięcia i przewijanie, aby je ulepszać."
+    },
+    "fullstory": {
+      "description": "Rejestruje, jak odwiedzający korzystają ze stron, na przykład kliknięcia i przewijanie, aby je ulepszać."
+    },
+    "zendesk-chat": {
+      "description": "Obsługuje okno czatu i zapamiętuje Twoją rozmowę."
+    },
+    "tawk-to": {
+      "description": "Obsługuje okno czatu i zapamiętuje Twoją rozmowę."
+    },
+    "crisp": {
+      "description": "Obsługuje okno czatu i zapamiętuje Twoją rozmowę."
+    },
+    "drift": {
+      "description": "Obsługuje okno czatu i zapamiętuje Twoją rozmowę."
+    },
+    "livechat": {
+      "description": "Obsługuje okno czatu i zapamiętuje Twoją rozmowę."
+    },
+    "tidio": {
+      "description": "Obsługuje okno czatu i zapamiętuje Twoją rozmowę."
+    },
+    "calendly": {
+      "description": "Wyświetla osadzony kalendarz rezerwacji."
+    },
+    "typeform": {
+      "description": "Wyświetla osadzone formularze i ankiety."
+    },
+    "mailchimp": {
+      "description": "Łączy wizyty z newsletterami i obsługuje formularze zapisu."
+    },
+    "brevo": {
+      "description": "Łączy wizyty z newsletterami i obsługuje formularze zapisu."
+    },
+    "klaviyo": {
+      "description": "Łączy wizyty z newsletterami i obsługuje formularze zapisu."
+    },
+    "activecampaign": {
+      "description": "Łączy wizyty z newsletterami i obsługuje formularze zapisu."
+    },
+    "salesforce-pardot": {
+      "description": "Śledzi wizyty i formularze na potrzeby marketingu i sprzedaży."
+    },
+    "trustpilot": {
+      "description": "Wyświetla opinie z serwisu Trustpilot."
+    },
+    "spotify": {
+      "description": "Odtwarza osadzone nagrania audio."
+    },
+    "soundcloud": {
+      "description": "Odtwarza osadzone nagrania audio."
+    },
+    "instagram-embed": {
+      "description": "Wyświetla osadzone posty. Instagram może zapisywać pliki cookie i śledzić, co oglądasz."
+    },
+    "facebook-embed": {
+      "description": "Wyświetla osadzone posty. Facebook może zapisywać pliki cookie i śledzić, co oglądasz."
+    },
+    "x-embed": {
+      "description": "Wyświetla osadzone posty. X może zapisywać pliki cookie i śledzić, co oglądasz."
+    },
+    "linkedin-embed": {
+      "description": "Wyświetla osadzone posty. LinkedIn może zapisywać pliki cookie i śledzić, co oglądasz."
+    },
+    "tiktok-embed": {
+      "description": "Wyświetla osadzone posty. TikTok może zapisywać pliki cookie i śledzić, co oglądasz."
+    },
+    "wistia": {
+      "description": "Odtwarza osadzone filmy."
+    },
+    "openstreetmap": {
+      "description": "Wyświetla osadzone mapy."
+    },
+    "mapbox": {
+      "description": "Wyświetla osadzone mapy."
+    },
+    "paypal": {
+      "description": "Obsługuje płatności i zapobiega oszustwom."
+    },
+    "klarna": {
+      "description": "Obsługuje płatności i zapobiega oszustwom."
+    },
+    "cloudflare-turnstile": {
+      "description": "Chroni formularze przed spamem i zautomatyzowanymi nadużyciami."
+    },
+    "hcaptcha": {
+      "description": "Chroni formularze przed spamem i zautomatyzowanymi nadużyciami."
     }
   },
   "review": {
@@ -223,6 +388,226 @@
     "services.stripe.description": {
       "state": "ai-draft",
       "revision": "1fa74b5684b5"
+    },
+    "services.google-tag-manager.description": {
+      "state": "ai-draft",
+      "revision": "1b7fa2d10556"
+    },
+    "services.google-recaptcha.description": {
+      "state": "ai-draft",
+      "revision": "740becbaf910"
+    },
+    "services.google-fonts.description": {
+      "state": "ai-draft",
+      "revision": "f2eb3a9f5059"
+    },
+    "services.google-adsense.description": {
+      "state": "ai-draft",
+      "revision": "b0c441ef7853"
+    },
+    "services.google-floodlight.description": {
+      "state": "ai-draft",
+      "revision": "82242c5a9e4a"
+    },
+    "services.snapchat-pixel.description": {
+      "state": "ai-draft",
+      "revision": "8e8bd0adfedd"
+    },
+    "services.x-pixel.description": {
+      "state": "ai-draft",
+      "revision": "0c7127b2ce4b"
+    },
+    "services.reddit-pixel.description": {
+      "state": "ai-draft",
+      "revision": "32eb0a8f90bc"
+    },
+    "services.criteo.description": {
+      "state": "ai-draft",
+      "revision": "f078891fde0c"
+    },
+    "services.taboola.description": {
+      "state": "ai-draft",
+      "revision": "f078891fde0c"
+    },
+    "services.outbrain.description": {
+      "state": "ai-draft",
+      "revision": "f078891fde0c"
+    },
+    "services.amazon-ads.description": {
+      "state": "ai-draft",
+      "revision": "1b1abfe2d972"
+    },
+    "services.adform.description": {
+      "state": "ai-draft",
+      "revision": "f078891fde0c"
+    },
+    "services.awin.description": {
+      "state": "ai-draft",
+      "revision": "99a8038f3065"
+    },
+    "services.plausible.description": {
+      "state": "ai-draft",
+      "revision": "98989eab2eee"
+    },
+    "services.fathom.description": {
+      "state": "ai-draft",
+      "revision": "98989eab2eee"
+    },
+    "services.piwik-pro.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.adobe-analytics.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.mixpanel.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.amplitude.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.heap.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.segment.description": {
+      "state": "ai-draft",
+      "revision": "757d136811c2"
+    },
+    "services.posthog.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.mouseflow.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.crazy-egg.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.lucky-orange.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.fullstory.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.zendesk-chat.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.tawk-to.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.crisp.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.drift.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.livechat.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.tidio.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.calendly.description": {
+      "state": "ai-draft",
+      "revision": "3fd09621911b"
+    },
+    "services.typeform.description": {
+      "state": "ai-draft",
+      "revision": "e51db6373a67"
+    },
+    "services.mailchimp.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.brevo.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.klaviyo.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.activecampaign.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.salesforce-pardot.description": {
+      "state": "ai-draft",
+      "revision": "9c73e3b49410"
+    },
+    "services.trustpilot.description": {
+      "state": "ai-draft",
+      "revision": "873550a62347"
+    },
+    "services.spotify.description": {
+      "state": "ai-draft",
+      "revision": "4a0895b5ed08"
+    },
+    "services.soundcloud.description": {
+      "state": "ai-draft",
+      "revision": "4a0895b5ed08"
+    },
+    "services.instagram-embed.description": {
+      "state": "ai-draft",
+      "revision": "ebfa4c45622a"
+    },
+    "services.facebook-embed.description": {
+      "state": "ai-draft",
+      "revision": "2103629f8ba8"
+    },
+    "services.x-embed.description": {
+      "state": "ai-draft",
+      "revision": "8dc23dd0c15d"
+    },
+    "services.linkedin-embed.description": {
+      "state": "ai-draft",
+      "revision": "6370af028af9"
+    },
+    "services.tiktok-embed.description": {
+      "state": "ai-draft",
+      "revision": "65290e45df11"
+    },
+    "services.wistia.description": {
+      "state": "ai-draft",
+      "revision": "57ede7bada42"
+    },
+    "services.openstreetmap.description": {
+      "state": "ai-draft",
+      "revision": "44d26de830cd"
+    },
+    "services.mapbox.description": {
+      "state": "ai-draft",
+      "revision": "44d26de830cd"
+    },
+    "services.paypal.description": {
+      "state": "ai-draft",
+      "revision": "1fa74b5684b5"
+    },
+    "services.klarna.description": {
+      "state": "ai-draft",
+      "revision": "1fa74b5684b5"
+    },
+    "services.cloudflare-turnstile.description": {
+      "state": "ai-draft",
+      "revision": "740becbaf910"
+    },
+    "services.hcaptcha.description": {
+      "state": "ai-draft",
+      "revision": "740becbaf910"
     }
   }
 }
