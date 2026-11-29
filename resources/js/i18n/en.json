@@ -42,7 +42,11 @@
     "scanners": "Scanners",
     "settings": "Settings",
     "team": "Team details",
-    "backToApp": "Back to the app"
+    "backToApp": "Back to the app",
+    "short": {
+      "consent": "Records",
+      "notifications": "Notifications"
+    }
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -177,6 +181,12 @@
         "scan-missing": "Never scanned",
         "scan-stale": "Last scan {time}",
         "texts": "{count} language has unchecked texts | {count} languages have unchecked texts"
+      },
+      "client": {
+        "none": "Nothing waits for you right now.",
+        "violations": "The last scan found {count} cookie or request before visitors agreed | The last scan found {count} cookies or requests before visitors agreed",
+        "install": "The banner is missing on {count} of your domains | The banner is missing on {count} of your domains",
+        "approval": "A change waits for approval since {time}"
       }
     },
     "activity": {
@@ -263,7 +273,8 @@
       "gpcCount": "{count} with a signal",
       "export": "Export the records",
       "design": "Banner design",
-      "policy": "Consent policy"
+      "policy": "Consent policy",
+      "tooFew": "Too few choices to compare projects (under {count} each)"
     },
     "choices": {
       "title": "Choices over time",
@@ -1356,7 +1367,8 @@
       "loadError": "The services could not be loaded",
       "empty": {
         "title": "No services yet",
-        "description": "A service is one tool on the site that sets cookies or loads from another company: analytics, an ad pixel, a video player, a map. Visitors accept or reject services by category."
+        "description": "A service is one tool on the site that sets cookies or loads from another company: analytics, an ad pixel, a video player, a map. Visitors accept or reject services by category.",
+        "action": "Add service opens the catalogue of common tools, with their cookies and hosts filled in."
       },
       "count": "{count} service | {count} services",
       "loadedByCrumb": "crumb loads the tag",
@@ -1410,7 +1422,9 @@
       "shipped": "Shipped:",
       "noMatches": "No text matches \"{term}\".",
       "noneChanged": "Nothing changed in this language. All {total} texts are the shipped ones.",
-      "loadError": "The texts could not be loaded"
+      "loadError": "The texts could not be loaded",
+      "links": "Links to",
+      "linkUnset": "no address yet, see Project settings"
     },
     "theme": {
       "layout": "Layout",
@@ -1478,7 +1492,11 @@
       "pickColor": "pick a colour",
       "useDefault": "Use the default",
       "presetsHint": "Sets the button style and colour, light and dark. Every token can still be changed afterwards.",
-      "reset": "Reset"
+      "reset": "Reset",
+      "preview": "Preview",
+      "previewDrawing": "Loading the banner",
+      "previewFailed": "The banner did not load.",
+      "previewStale": "The last change did not load. This is the banner before it."
     },
     "policy": {
       "default": "How the banner asks",
@@ -1632,7 +1650,8 @@
       "editDescription": "The new value reaches visitors with the next publish.",
       "loadError": "The scripts could not be loaded",
       "empty": {
-        "title": "No managed scripts yet"
+        "title": "No managed scripts yet",
+        "action": "Add script picks a tag from the catalogue and asks for its ID."
       },
       "toServices": "All services",
       "missing": "This template is no longer shipped. The tag is not published.",
@@ -1870,6 +1889,25 @@
       },
       "optInShort": "opt-in",
       "unchecked": "{count} language unchecked | {count} languages unchecked"
+    },
+    "copy": {
+      "from": "Start from",
+      "none": "The defaults",
+      "hint": "Copied once into the new draft. Later changes in either project stay in that project.",
+      "groups": {
+        "theme": "Theme",
+        "services": "Services",
+        "scripts": "Scripts",
+        "policy": "Policy",
+        "texts": "Text changes"
+      },
+      "hints": {
+        "theme": "Layout, position, colours, shape and custom CSS.",
+        "services": "The categories and the services the site marks itself.",
+        "scripts": "The tags crumb loads, with their services and IDs.",
+        "policy": "Opt-in or opt-out, the region rules and when to ask again.",
+        "texts": "Changed banner texts, for the categories and services the new project has."
+      }
     }
   },
   "translations": {

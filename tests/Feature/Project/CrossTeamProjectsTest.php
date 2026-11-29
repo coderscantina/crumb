@@ -121,7 +121,9 @@ final class CrossTeamProjectsTest extends TestCase
         $this->postJson('/rq/subscribe', ['query' => 'projects.activity', 'args' => ['clientId' => $client->id]])->assertOk()->assertJsonCount(0, 'result');
         $this->postJson('/rq/subscribe', ['query' => 'projects.consent', 'args' => ['clientId' => $client->id]])->assertNotFound();
         $this->mutate('projects.create', ['clientId' => $client->id, 'name' => 'Into B', 'domains' => [], 'defaultLocale' => 'en'])->assertNotFound();
-        $this->mutate('clients.create', ['name' => 'Ours'])->assertOk();
+        $ours = $this->mutate('clients.create', ['name' => 'Ours'])->assertOk()->json('result.id');
+        // Their project cannot be the start of one of ours.
+        $this->mutate('projects.create', ['clientId' => $ours, 'name' => 'Copy', 'domains' => [], 'defaultLocale' => 'en', 'copyFrom' => $project->id, 'copy' => ['theme']])->assertNotFound();
 
         $this->assertSame([], $this->fakePublishing()->allFiles());
         Http::assertNothingSent();

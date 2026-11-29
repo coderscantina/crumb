@@ -34,6 +34,9 @@ return [
         'unknownParameter' => 'Die Vorlage kennt diesen Parameter nicht.',
         'category' => 'Dieses Projekt hat keine Kategorie :category für den Dienst. Lege den Dienst zuerst von Hand an.',
     ],
+    'copy' => [
+        'sameClient' => 'Kopiere nur aus einem Projekt desselben Kunden.',
+    ],
     'clients' => [
         'hasProjects' => 'Verschiebe oder lösche zuerst die Projekte dieses Kunden.',
     ],

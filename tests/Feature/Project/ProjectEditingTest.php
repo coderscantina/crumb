@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Project;
 
+use App\Actions\Projects\CopyProjectSettings;
 use App\Enums\ClientRights;
 use App\Models\Category;
 use App\Models\Client;
+use App\Models\ManagedScript;
 use App\Models\Project;
 use App\Models\Service;
 use App\Mutations\Category\CreateCategory;
@@ -38,6 +40,7 @@ use Tests\Concerns\PublishesProjects;
 use Tests\TestCase;
 
 #[CoversClass(CreateProject::class)]
+#[CoversClass(CopyProjectSettings::class)]
 #[CoversClass(UpdateProject::class)]
 #[CoversClass(DeleteProject::class)]
 #[CoversClass(UpdateProjectPolicy::class)]
@@ -89,6 +92,40 @@ final class ProjectEditingTest extends TestCase
         $this->mutate('projects.create', ['clientId' => $client->id, 'name' => 'Shop', 'domains' => ['https://shop.example.com/'], 'defaultLocale' => 'xx'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['domains.0', 'defaultLocale']);
+    }
+
+    #[Test]
+    public function a_new_project_copies_the_chosen_groups_from_a_project_of_the_same_client(): void
+    {
+        $from = Project::factory()->create([
+            'theme' => ['layout' => 'bar', 'position' => 'top', 'tokens' => ['primary' => '#0f6b5c'], 'css' => ''],
+            'policy_default' => 'opt-out',
+            'texts' => ['en' => ['banner.title' => 'Hello', 'services.matomo.description' => 'Counts', 'services.ga.description' => 'Tags']],
+        ]);
+        $custom = Category::factory()->create(['project_id' => $from->id, 'key' => 'social']);
+        Service::factory()->create(['project_id' => $from->id, 'category_id' => $custom->id, 'key' => 'matomo']);
+        $script = ManagedScript::factory()->create(['service_id' => Service::factory()->create(['project_id' => $from->id, 'key' => 'ga'])->id]);
+        $args = ['clientId' => $from->client_id, 'name' => 'Second shop', 'domains' => [], 'defaultLocale' => 'de', 'copyFrom' => $from->id];
+
+        $id = $this->mutate('projects.create', [...$args, 'copy' => ['theme', 'services', 'texts']])
+            ->assertOk()
+            ->assertJsonPath('result.layout', 'bar')
+            ->assertJsonPath('result.policyDefault', 'opt-in')
+            ->json('result.id');
+
+        $this->assertSame(['matomo'], Service::query()->where('project_id', $id)->pluck('key')->all());
+        $this->assertSame('social', Service::query()->where('project_id', $id)->firstOrFail()->category?->key);
+        $this->assertSame(['en' => ['banner.title' => 'Hello', 'services.matomo.description' => 'Counts']], Project::query()->findOrFail($id)->texts);
+        $this->assertSame(0, ManagedScript::query()->where('project_id', $id)->count());
+
+        $id = $this->mutate('projects.create', [...$args, 'copy' => ['scripts', 'policy']])->assertOk()->assertJsonPath('result.policyDefault', 'opt-out')->json('result.id');
+        $copied = ManagedScript::query()->where('project_id', $id)->firstOrFail();
+        $this->assertSame([$script->parameters, 'ga'], [$copied->parameters, $copied->service?->key]);
+        $this->assertNotSame($script->service_id, $copied->service_id);
+
+        $other = Project::factory()->create();
+        $this->mutate('projects.create', [...$args, 'copyFrom' => $other->id, 'copy' => ['theme']])->assertJsonValidationErrors('copyFrom');
+        $this->mutate('projects.create', [...$args, 'copy' => ['secrets']])->assertJsonValidationErrors('copy.0');
     }
 
     #[Test]

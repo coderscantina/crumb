@@ -42,7 +42,11 @@
     "scanners": "Scanner",
     "settings": "Einstellungen",
     "team": "Teamdetails",
-    "backToApp": "Zurück zur App"
+    "backToApp": "Zurück zur App",
+    "short": {
+      "consent": "Nachweise",
+      "notifications": "Mitteilungen"
+    }
   },
   "shell": {
     "skipToContent": "Zum Inhalt springen",
@@ -177,6 +181,12 @@
         "scan-missing": "Noch nie gescannt",
         "scan-stale": "Letzter Scan {time}",
         "texts": "{count} Sprache hat ungeprüfte Texte | {count} Sprachen haben ungeprüfte Texte"
+      },
+      "client": {
+        "none": "Gerade wartet nichts auf dich.",
+        "violations": "Der letzte Scan fand {count} Cookie oder Anfrage vor der Zustimmung | Der letzte Scan fand {count} Cookies oder Anfragen vor der Zustimmung",
+        "install": "Das Banner fehlt auf {count} deiner Domains | Das Banner fehlt auf {count} deiner Domains",
+        "approval": "Eine Änderung wartet seit {time} auf Freigabe"
       }
     },
     "activity": {
@@ -263,7 +273,8 @@
       "gpcCount": "{count} mit Signal",
       "export": "Nachweise exportieren",
       "design": "Banner-Gestaltung",
-      "policy": "Einwilligungsrichtlinie"
+      "policy": "Einwilligungsrichtlinie",
+      "tooFew": "Zu wenige Entscheidungen für einen Vergleich (unter {count} je Projekt)"
     },
     "choices": {
       "title": "Entscheidungen im Verlauf",
@@ -1356,7 +1367,8 @@
       "loadError": "Die Dienste konnten nicht geladen werden",
       "empty": {
         "title": "Noch keine Dienste",
-        "description": "Ein Dienst ist ein Werkzeug auf der Website, das Cookies setzt oder von einer anderen Firma lädt: Statistik, ein Werbe-Pixel, ein Videoplayer, eine Karte. Besucher akzeptieren oder lehnen Dienste nach Kategorie ab."
+        "description": "Ein Dienst ist ein Werkzeug auf der Website, das Cookies setzt oder von einer anderen Firma lädt: Statistik, ein Werbe-Pixel, ein Videoplayer, eine Karte. Besucher akzeptieren oder lehnen Dienste nach Kategorie ab.",
+        "action": "Dienst hinzufügen öffnet den Katalog gängiger Werkzeuge, mit ihren Cookies und Hosts."
       },
       "count": "{count} Dienst | {count} Dienste",
       "loadedByCrumb": "crumb lädt das Tag",
@@ -1410,7 +1422,9 @@
       "shipped": "Mitgeliefert:",
       "noMatches": "Kein Text passt zu „{term}“.",
       "noneChanged": "In dieser Sprache ist nichts geändert. Alle {total} Texte sind die mitgelieferten.",
-      "loadError": "Die Texte konnten nicht geladen werden"
+      "loadError": "Die Texte konnten nicht geladen werden",
+      "links": "Verlinkt",
+      "linkUnset": "noch keine Adresse, siehe Projekteinstellungen"
     },
     "theme": {
       "layout": "Layout",
@@ -1478,7 +1492,11 @@
       "pickColor": "Farbe wählen",
       "useDefault": "Standard verwenden",
       "presetsHint": "Setzt Stil und Farbe der Knöpfe, hell und dunkel. Jedes Token lässt sich danach noch ändern.",
-      "reset": "Zurücksetzen"
+      "reset": "Zurücksetzen",
+      "preview": "Vorschau",
+      "previewDrawing": "Das Banner wird geladen",
+      "previewFailed": "Das Banner wurde nicht geladen.",
+      "previewStale": "Die letzte Änderung wurde nicht geladen. Das ist das Banner davor."
     },
     "policy": {
       "default": "Wie das Banner fragt",
@@ -1632,7 +1650,8 @@
       "editDescription": "Der neue Wert erreicht Besucher mit der nächsten Veröffentlichung.",
       "loadError": "Die Skripte konnten nicht geladen werden",
       "empty": {
-        "title": "Noch keine verwalteten Skripte"
+        "title": "Noch keine verwalteten Skripte",
+        "action": "Skript hinzufügen wählt ein Tag aus dem Katalog und fragt nach seiner ID."
       },
       "toServices": "Alle Dienste",
       "missing": "Diese Vorlage wird nicht mehr mitgeliefert. Das Tag wird nicht veröffentlicht.",
@@ -1870,6 +1889,25 @@
       },
       "optInShort": "Opt-in",
       "unchecked": "{count} Sprache ungeprüft | {count} Sprachen ungeprüft"
+    },
+    "copy": {
+      "from": "Starten mit",
+      "none": "Den Standardwerten",
+      "hint": "Einmal in den neuen Entwurf kopiert. Spätere Änderungen bleiben im jeweiligen Projekt.",
+      "groups": {
+        "theme": "Gestaltung",
+        "services": "Dienste",
+        "scripts": "Skripte",
+        "policy": "Richtlinie",
+        "texts": "Geänderte Texte"
+      },
+      "hints": {
+        "theme": "Layout, Position, Farben, Form und eigenes CSS.",
+        "services": "Die Kategorien und die Dienste, die die Website selbst markiert.",
+        "scripts": "Die Tags, die crumb lädt, mit ihren Diensten und IDs.",
+        "policy": "Opt-in oder Opt-out, die Regeln je Region und wann erneut gefragt wird.",
+        "texts": "Geänderte Bannertexte, für die Kategorien und Dienste, die das neue Projekt hat."
+      }
     }
   },
   "translations": {
