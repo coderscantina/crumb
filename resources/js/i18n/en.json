@@ -856,7 +856,8 @@
         "label": "Version declined",
         "hint": "A client declined a version you sent them.",
         "title": "{name} declined version {version} of {project}",
-        "body": "Nothing changed on the site. Change the project and ask again."
+        "body": "Nothing changed on the site. Change the project and ask again.",
+        "bodyWithReason": "Nothing changed on the site. Reason: {reason}"
       },
       "publishing_published_without_approval": {
         "label": "Published without approval",
@@ -1886,7 +1887,9 @@
         "title": "{name} asks you to approve version {version}",
         "text": "Nothing changes on the site until you approve.",
         "declineTitle": "Decline this version?",
-        "declineConfirm": "Nothing goes live. The agency sees that you declined and can ask again."
+        "declineConfirm": "Nothing goes live. The agency sees that you declined and can ask again.",
+        "reasonLabel": "Reason (optional)",
+        "reasonHint": "It goes to the agency with your answer and stays in the project's history."
       }
     },
     "review": {

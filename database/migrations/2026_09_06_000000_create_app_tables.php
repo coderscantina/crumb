@@ -355,6 +355,8 @@ return new class extends Migration
             $table->string('system', 16)->nullable();
             $table->foreignUlid('decided_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('decided_at')->nullable();
+            // What the client's person wrote when they declined.
+            $table->string('decline_reason', 1000)->nullable();
             $table->timestamp('published_at')->nullable();
             $table->timestamps();
 

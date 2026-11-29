@@ -21,7 +21,7 @@ A TCF project's locale files carry the GVL texts and the selected vendors' decla
 
 The version `N` rises on every publish. A version whose project file already exists is skipped, never rewritten, because browsers and CDNs keep it forever. The scope version rises only when a category or service was added or a service moved to another category since the last publish; a text, theme or policy change keeps the visitors' choices. Each publish is a row in `publications` with the config and locale files exactly as written, so milestone 05 can show what visitors of a config version were asked.
 
-For a client with the `approve` right, an agency publish compiles the project into a pending row and writes nothing; one of the client's people approves it (the files are then written as compiled at request time) or declines it. A newer request supersedes a pending one.
+For a client with the `approve` right, an agency publish compiles the project into a pending row and writes nothing; one of the client's people approves it (the files are then written as compiled at request time) or declines it, with an optional reason of up to 1,000 characters that is kept on the declined row, shown in the history and quoted to the person who asked. A newer request supersedes a pending one.
 
 Two publishes are crumb's own, written without a request and without approval, and the history marks them with `system` ([0023](decisions/0023-tcf-certification-choices.md)): `vendor-list` when `tcf:sync` stores a new Global Vendor List and every live TCF project gets its TCF part compiled again, and `tcf-suspended` when the operator switches TCF off for a publisher. Both start from the live publication, so a project's unpublished edits stay unpublished ([TCF](tcf.md)).
 

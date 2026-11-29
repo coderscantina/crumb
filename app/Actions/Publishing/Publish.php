@@ -97,13 +97,14 @@ final readonly class Publish
         return $written;
     }
 
-    public function reject(Publication $publication, User $by): Publication
+    public function reject(Publication $publication, User $by, ?string $reason = null): Publication
     {
         $this->assertPending($publication);
 
         $publication->status = PublicationStatus::Rejected;
         $publication->decided_by = $by->id;
         $publication->decided_at = now();
+        $publication->decline_reason = $reason;
         $publication->save();
 
         $live = $publication->project->livePublication()->first();
@@ -141,7 +142,7 @@ final readonly class Publish
         $project = $publication->project;
         $notification = $approved
             ? new PublishApprovedNotification($project->id, $project->name, $version, $by->name)
-            : new PublishDeclinedNotification($project->id, $project->name, $version, $by->name);
+            : new PublishDeclinedNotification($project->id, $project->name, $version, $by->name, $publication->decline_reason);
         $requester->notify($notification->afterCommit());
     }
 

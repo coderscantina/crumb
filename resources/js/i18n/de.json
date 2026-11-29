@@ -856,7 +856,8 @@
         "label": "Version abgelehnt",
         "hint": "Ein Kunde hat eine Version abgelehnt, die du geschickt hast.",
         "title": "{name} hat Version {version} von {project} abgelehnt",
-        "body": "Auf der Website hat sich nichts geändert. Ändere das Projekt und frag erneut an."
+        "body": "Auf der Website hat sich nichts geändert. Ändere das Projekt und frag erneut an.",
+        "bodyWithReason": "Auf der Website hat sich nichts geändert. Begründung: {reason}"
       },
       "publishing_published_without_approval": {
         "label": "Ohne Freigabe veröffentlicht",
@@ -1886,7 +1887,9 @@
         "title": "{name} bittet um deine Freigabe für Version {version}",
         "text": "Auf der Website ändert sich nichts, bis du freigibst.",
         "declineTitle": "Diese Version ablehnen?",
-        "declineConfirm": "Nichts geht live. Die Agentur sieht die Ablehnung und kann erneut anfragen."
+        "declineConfirm": "Nichts geht live. Die Agentur sieht die Ablehnung und kann erneut anfragen.",
+        "reasonLabel": "Begründung (optional)",
+        "reasonHint": "Sie geht mit deiner Antwort an die Agentur und bleibt im Verlauf des Projekts."
       }
     },
     "review": {
