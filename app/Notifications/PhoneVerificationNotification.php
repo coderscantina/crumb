@@ -23,6 +23,8 @@ class PhoneVerificationNotification extends Notification
     public function __construct(
         private readonly string $phone,
         private readonly string $code,
+        /** Who the code is from: the brand of the team the person signed in to. */
+        private readonly string $brandName,
     ) {}
 
     /**
@@ -37,7 +39,7 @@ class PhoneVerificationNotification extends Notification
     {
         return new SmsMessage($this->phone, __('notifications.phone.code', [
             'code' => $this->code,
-            'app' => (string) config('app.name'),
+            'app' => $this->brandName,
         ]));
     }
 }
