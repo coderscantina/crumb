@@ -1670,7 +1670,6 @@
       "countryHint": "The country whose law applies to the publisher, usually where its business is registered.",
       "vendors": "Vendors",
       "vendorsHint": "The ad tech vendors the publisher works with. Only these are shown to visitors and can receive consent. Suggestions for this project's services come first; none is selected for you.",
-      "noVendors": "No vendors selected.",
       "search": "Search vendors by name or ID",
       "noMatches": "No vendor matches.",
       "more": "Showing {shown} of {total}. Search to narrow the list.",

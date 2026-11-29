@@ -1670,7 +1670,6 @@
       "countryHint": "Das Land, dessen Recht für den Publisher gilt, meist der Sitz des Unternehmens.",
       "vendors": "Anbieter",
       "vendorsHint": "Die Ad-Tech-Anbieter, mit denen der Publisher arbeitet. Nur diese werden Besuchern gezeigt und können eine Einwilligung erhalten. Vorschläge für die Dienste dieses Projekts stehen oben; gewählt wird keiner für dich.",
-      "noVendors": "Keine Anbieter gewählt.",
       "search": "Anbieter nach Name oder ID suchen",
       "noMatches": "Kein Anbieter passt.",
       "more": "{shown} von {total} angezeigt. Suche, um die Liste einzugrenzen.",
