@@ -39,7 +39,7 @@ The TCF certification fixtures carry the optional fields of 0023, which the `tcf
 | `tcf-shared-domain` | `cookieDomain` on a TCF project (group scope), `links.group`, the group-scope labels and the settings button |
 | `consent-mode-advanced` | The `opt-in-eu` project with `consentMode: "advanced"` |
 
-`beacons/tcf-google-accept.json` is Accept all on `tcf-google`. Its TC string was encoded by iabtcf-es 1.5.22 with the fixture GVL, in English: purposes 1, 2, 3, 4 and 7 by consent, 7 to 10 by legitimate interest, and restrictions of type 1 (require consent) for purpose 2 on vendors 8, 21 and 755 and for purpose 7 on 21 and 755, the vendors that declare those purposes flexible. iabtcf-es writes the purpose 2 vendors as the range 8 to 21 plus 755, since the GVL has no vendor between 8 and 21, so compare restrictions decoded and limited to the config's vendors. Its AC string is `2~70.89.108~dv.`. These configs are not deployed on a fixture host until the runtime implements their fields.
+`beacons/tcf-google-accept.json` is Accept all on `tcf-google`. Its TC string was encoded by iabtcf-es 1.5.22 with the fixture GVL, in English: purposes 1, 2, 3, 4 and 7 by consent, 7 to 10 by legitimate interest, and restrictions of type 1 (require consent) for purpose 2 on vendors 8, 21 and 755 and for purpose 7 on 21 and 755, the vendors that declare those purposes flexible. iabtcf-es writes the purpose 2 vendors as the range 8 to 21 plus 755, since the GVL has no vendor between 8 and 21, so compare restrictions decoded and limited to the config's vendors. Its AC string is `2~70.89.108~dv.`. They are served on hosts of their own, below.
 
 ## Deployments
 
@@ -52,7 +52,16 @@ A deployment is a site under a host with one config. URLs in fixtures carry no p
 | `blog-tcf.localhost` | blog | `tcf` | The same page, with the ads tag as a TCF vendor |
 | `managed.localhost` | managed | `managed-scripts` | Pages with nothing but the crumb snippet: GA4 and the Meta pixel are managed scripts of the config. `/privacy` embeds the cookie information |
 
-`www.shared.localhost` and `shop.shared.localhost` serve the shop site with the `shared-domain` config, whose consent is shared across `shared.localhost` ([0021](../../docs/decisions/0021-subdomain-consent.md)) and which shows the settings button. They are served like deployments but not scanned: a scan ignores crumb's own cookie, and `shop.localhost` already covers the page. Chromium accepts `Domain=shared.localhost` cookies on them without a resolver rule.
+Some hosts are served like deployments but not scanned (`unscannedHosts`): a scan ignores crumb's own cookie and has no pass for a reject, and the deployments above already cover their pages.
+
+| Host | Site | Config | What it tests |
+| --- | --- | --- | --- |
+| `www.shared.localhost`, `shop.shared.localhost` | shop | `shared-domain` | Consent shared across `shared.localhost` ([0021](../../docs/decisions/0021-subdomain-consent.md)), with the settings button |
+| `ads-tcf.localhost` | blog | `tcf-google` | Publisher restrictions, ad tech providers, the ads tag left to TCF (limited ads after a reject), every TCF label of 0023 |
+| `news.shared.localhost`, `tv.shared.localhost` | blog | `tcf-shared-domain` | A TCF project whose TC string is shared across `shared.localhost`, with the group-scope notice |
+| `advanced.localhost` | shop | `consent-mode-advanced` | Advanced Consent Mode: tags with Consent Mode signals run before a choice |
+
+Chromium accepts `Domain=shared.localhost` cookies without a resolver rule.
 
 All sites set a necessary `sid` cookie from the server. The managed site also writes the storage keys `cart` and `theme` its necessary service lists. The chat widget is on no config, so it fires before consent on the blog: the violation milestone 06 must flag. With no geo signal the runtime falls back to opt-in, so every expected result is an opt-in result.
 
@@ -69,7 +78,7 @@ await page.goto(server.url("http://shop.localhost/"));
 server.beacons; // what the runtime sent
 ```
 
-Without `publish`, the server inlines `src/runtime-stub.js`: a stand-in for the runtime that blocks by markup and by host, adds managed scripts once their service is accepted and offers `window.crumb.acceptAll()`. It exists so the expected results can be checked before milestone 03; the runtime replaces it by passing `publish`.
+Without `publish`, the server inlines `src/runtime-stub.js`: a stand-in for the runtime that blocks by markup and by host, adds managed scripts once their service is accepted and offers `window.crumb.acceptAll()`. On TCF configs, where only a click in the banner grants consent, it shows the first layer's two main choices instead and `referenceScan` clicks Accept all. It exists so the expected results can be checked before milestone 03; the runtime replaces it by passing `publish`.
 
 `referenceScan` runs a job the way the [scanner protocol](../../docs/contracts/scanner-protocol.md) describes. It is the check for these fixtures, not the scanner.
 
