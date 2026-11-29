@@ -98,7 +98,17 @@ final class ProjectEditingTest extends TestCase
     }
 
     #[Test]
-    public function a_new_project_copies_the_chosen_groups_from_a_project_of_the_same_client(): void
+    public function a_new_project_shows_the_settings_button_unless_it_copies_a_theme(): void
+    {
+        $from = Project::factory()->create();
+        $args = ['clientId' => $from->client_id, 'name' => 'Shop', 'domains' => [], 'defaultLocale' => 'de'];
+
+        $this->mutate('projects.create', $args)->assertOk()->assertJsonPath('result.settingsButton', 'bottom-left');
+        $this->mutate('projects.create', [...$args, 'copyFrom' => $from->id, 'copy' => ['theme']])->assertOk()->assertJsonPath('result.settingsButton', null);
+    }
+
+    #[Test]
+    public function a_new_project_copies_the_chosen_groups_from_another_project(): void
     {
         $from = Project::factory()->create([
             'theme' => ['layout' => 'bar', 'position' => 'top', 'tokens' => ['primary' => '#0f6b5c'], 'css' => ''],
@@ -126,8 +136,6 @@ final class ProjectEditingTest extends TestCase
         $this->assertSame([$script->parameters, 'ga'], [$copied->parameters, $copied->service?->key]);
         $this->assertNotSame($script->service_id, $copied->service_id);
 
-        $other = Project::factory()->create();
-        $this->mutate('projects.create', [...$args, 'copyFrom' => $other->id, 'copy' => ['theme']])->assertJsonValidationErrors('copyFrom');
         $this->mutate('projects.create', [...$args, 'copy' => ['secrets']])->assertJsonValidationErrors('copy.0');
     }
 

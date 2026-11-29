@@ -8,21 +8,21 @@ import { useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
 import { useI18n } from '~/plugins/i18n'
 
 /**
- * The team template switch and copying sections of another project's
- * settings onto this one. For the agency's people with edit rights only.
+ * The team template switch and replacing groups of this project's settings
+ * with another project's of the team. For the agency's people with edit
+ * rights only.
  */
 const props = defineProps<{ project: App.Data.ProjectData }>()
 
-const SECTIONS: App.Enums.ProjectSection[] = [
-  'services',
-  'texts',
+const GROUPS = [
   'theme',
+  'services',
+  'scripts',
   'policy',
-  'tcf',
-  'locales',
-  'links',
-]
-const SCOPE: App.Enums.ProjectSection[] = ['services', 'tcf']
+  'texts',
+] as const satisfies readonly App.Enums.ProjectCopyGroup[]
+/** The groups that hold what visitors are asked about. */
+const SCOPE: App.Enums.ProjectCopyGroup[] = ['services', 'scripts']
 
 const { t } = useI18n()
 const { confirm } = useConfirm()
@@ -31,17 +31,17 @@ const projects = useReactiveQuery('projects.list', { clientId: null })
 const others = computed(() =>
   (projects.data.value ?? [])
     .filter((project) => project.id !== props.project.id)
-    .map((project) => ({ value: project.id, label: project.name }))
+    .map((project) => ({ value: project.id, label: `${project.name} (${project.clientName})` }))
 )
 
 const sourceId = ref<string>()
-const sections = ref<App.Enums.ProjectSection[]>(SECTIONS.filter((key) => key !== 'links'))
+const groups = ref<App.Enums.ProjectCopyGroup[]>([...GROUPS])
 
-const toggleSection = (section: App.Enums.ProjectSection, on: boolean | 'indeterminate') => {
-  sections.value =
+const toggleGroup = (group: App.Enums.ProjectCopyGroup, on: boolean | 'indeterminate') => {
+  groups.value =
     on === true
-      ? SECTIONS.filter((key) => key === section || sections.value.includes(key))
-      : sections.value.filter((key) => key !== section)
+      ? GROUPS.filter((key) => key === group || groups.value.includes(key))
+      : groups.value.filter((key) => key !== group)
 }
 
 const template = useReactiveMutation('projects.setTemplate')
@@ -57,9 +57,9 @@ const run = async () => {
   const message = [
     t('projects.settings.copyConfirm', {
       project: props.project.name,
-      sections: sections.value.map((key) => t(`projects.sections.${key}`)).join(', '),
+      groups: groups.value.map((key) => t(`projects.copy.groups.${key}`)).join(', '),
     }),
-    sections.value.some((key) => SCOPE.includes(key)) ? t('projects.settings.copyScope') : '',
+    groups.value.some((key) => SCOPE.includes(key)) ? t('projects.settings.copyScope') : '',
   ]
     .filter(Boolean)
     .join(' ')
@@ -68,8 +68,7 @@ const run = async () => {
     message,
     confirmLabel: t('projects.settings.copyAction'),
   })
-  if (confirmed)
-    copy.mutate({ id: props.project.id, sourceId: source.value, sections: sections.value })
+  if (confirmed) copy.mutate({ id: props.project.id, sourceId: source.value, groups: groups.value })
 }
 </script>
 
@@ -101,25 +100,26 @@ const run = async () => {
       :empty-text="t('projects.settings.copyNoProjects')"
     />
     <fieldset class="grid gap-2">
-      <legend class="mb-2 text-sm font-medium">{{ t('projects.settings.copySections') }}</legend>
+      <legend class="mb-2 text-sm font-medium">{{ t('projects.settings.copyGroups') }}</legend>
       <div class="flex flex-wrap gap-x-5 gap-y-2">
         <label
-          v-for="section in SECTIONS"
-          :key="section"
+          v-for="group in GROUPS"
+          :key="group"
           class="flex items-center gap-2 text-sm"
         >
           <Checkbox
-            :model-value="sections.includes(section)"
-            @update:model-value="(on) => toggleSection(section, on)"
+            :model-value="groups.includes(group)"
+            :data-copy="group"
+            @update:model-value="(on) => toggleGroup(group, on)"
           />
-          {{ t(`projects.sections.${section}`) }}
+          {{ t(`projects.copy.groups.${group}`) }}
         </label>
       </div>
     </fieldset>
     <Button
       type="button"
       class="justify-self-start"
-      :disabled="!sourceId || sections.length === 0"
+      :disabled="!sourceId || groups.length === 0"
       :loading="copy.isPending.value"
       @click="run"
     >

@@ -12,14 +12,18 @@ use App\Models\Service;
 use Illuminate\Support\Collection;
 
 /**
- * Gives a new project what another project of the same client already has,
- * group by group. Everything is copied once; the two projects share nothing
- * afterwards, and nothing is published.
+ * Gives a project what another project of the same team has, group by
+ * group, replacing what it had in those groups. Everything is copied once;
+ * the two projects share nothing afterwards, and nothing is published.
+ * Identity (client, name, domains, key), the cookie domain (0021) and the
+ * links are the project's own and never copied.
  *
  * Services and scripts both bring the categories along (custom ones, the
  * preselection and the order), because a service needs its category. A
- * service a managed script runs with belongs to the scripts group. Text
- * overrides for a category or service the new project lacks are left out.
+ * service a managed script runs with belongs to the scripts group. The
+ * target's services of a copied group go first, and so do its custom
+ * categories the source lacks once no service uses them. Text overrides for
+ * a category or service the target lacks are left out.
  */
 final readonly class CopyProjectSettings
 {
@@ -40,7 +44,6 @@ final readonly class CopyProjectSettings
         }
 
         if ($copy(ProjectCopyGroup::Services) || $copy(ProjectCopyGroup::Scripts)) {
-            $categories = $this->copyCategories($from, $to);
             $scripts = ManagedScript::query()->where('project_id', $from->id)->get();
             $scripted = $scripts->pluck('service_id')->all();
 
@@ -48,6 +51,9 @@ final readonly class CopyProjectSettings
                 ->filter(fn (Service $service): bool => in_array($service->id, $scripted, true)
                     ? $copy(ProjectCopyGroup::Scripts)
                     : $copy(ProjectCopyGroup::Services));
+
+            $this->removeServices($to, $copy(ProjectCopyGroup::Services), $copy(ProjectCopyGroup::Scripts), $services->pluck('key')->all());
+            $categories = $this->copyCategories($from, $to);
 
             $copies = $services->mapWithKeys(fn (Service $service): array => [
                 $service->id => $this->copyService($service, $to, $categories),
@@ -64,6 +70,12 @@ final readonly class CopyProjectSettings
                 $copied->version = 1;
                 $copied->save();
             }
+
+            Category::query()->where('project_id', $to->id)
+                ->whereNotIn('key', [...Category::FIXED, ...$categories->pluck('key')->all()])
+                ->whereDoesntHave('services')
+                ->get()
+                ->each->delete();
         }
 
         if ($copy(ProjectCopyGroup::Texts)) {
@@ -71,6 +83,22 @@ final readonly class CopyProjectSettings
         }
 
         $to->save();
+    }
+
+    /**
+     * Deletes the target's plain services, its scripted ones (their scripts
+     * go with them), or both, and any service holding a key a copy takes.
+     *
+     * @param  array<int, string>  $keys  the keys of the services being copied
+     */
+    private function removeServices(Project $to, bool $plain, bool $scripted, array $keys): void
+    {
+        $withScript = ManagedScript::query()->where('project_id', $to->id)->pluck('service_id')->all();
+
+        Service::query()->where('project_id', $to->id)->get()
+            ->filter(fn (Service $service): bool => in_array($service->key, $keys, true)
+                || (in_array($service->id, $withScript, true) ? $scripted : $plain))
+            ->each->delete();
     }
 
     /**

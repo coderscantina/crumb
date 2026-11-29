@@ -16,9 +16,9 @@ import { useI18n } from '~/plugins/i18n'
  * Starts a project for a client. It opens on the new project's page.
  * `forClient` is the id of the client to start with, when the caller knows one.
  *
- * When the client already has projects, the new one can start from one of
- * them: its look, services, scripts, policy and text changes, picked per
- * group and copied once.
+ * When the team already has projects, the new one can start from one of
+ * them, of any client: its look, services, scripts, policy and text changes,
+ * picked per group and copied once. The team's template is preselected.
  */
 const props = defineProps<{ forClient?: string | null }>()
 const open = defineModel<boolean>('open', { default: false })
@@ -45,18 +45,25 @@ const GROUPS = [
 const copyFrom = ref(NONE)
 const copy = ref<App.Enums.ProjectCopyGroup[]>([...GROUPS])
 
-const siblings = useReactiveQuery('projects.list', () => ({ clientId: clientId.value || null }), {
-  enabled: computed(() => open.value && clientId.value !== ''),
-  list: true,
-})
+const projects = useReactiveQuery(
+  'projects.list',
+  { clientId: null },
+  { enabled: open, list: true }
+)
 const copyOptions = computed(() => [
   { value: NONE, label: t('projects.copy.none') },
-  ...(siblings.data.value ?? []).map((project) => ({ value: project.id, label: project.name })),
+  ...(projects.data.value ?? []).map((project) => ({
+    value: project.id,
+    label: project.isTemplate
+      ? t('projects.copy.template', { project: project.name })
+      : `${project.name} (${project.clientName})`,
+  })),
 ])
-
-watch(clientId, () => {
-  copyFrom.value = NONE
-})
+const templateId = computed(() => projects.data.value?.find((project) => project.isTemplate)?.id)
+const preselect = () => {
+  copyFrom.value = templateId.value ?? NONE
+}
+watch(templateId, preselect)
 
 const toggle = (group: App.Enums.ProjectCopyGroup, on: boolean | 'indeterminate') => {
   copy.value = on === true ? [...copy.value, group] : copy.value.filter((other) => other !== group)
@@ -66,7 +73,7 @@ watch(open, (value) => {
   if (!value) return
   name.value = ''
   domains.value = ''
-  copyFrom.value = NONE
+  preselect()
   copy.value = [...GROUPS]
   if (props.forClient) clientId.value = props.forClient
 })
@@ -169,7 +176,7 @@ const save = () =>
           "
           :error="fieldError('defaultLocale')"
         />
-        <template v-if="(siblings.data.value ?? []).length > 0">
+        <template v-if="(projects.data.value ?? []).length > 0">
           <SelectField
             id="project-copy-from"
             v-model="copyFrom"

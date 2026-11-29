@@ -4,6 +4,7 @@ import { type ConflictError, ValidationError } from '@kit/reactive-vue'
 import SettingsSection from '~/components/account/SettingsSection.vue'
 import FormField from '~/components/FormField.vue'
 import EditorBar from '~/components/projects/EditorBar.vue'
+import ProjectCopySettings from '~/components/projects/ProjectCopySettings.vue'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { Checkbox } from '~/components/ui/checkbox'
@@ -20,7 +21,7 @@ import { useI18n } from '~/plugins/i18n'
 
 /**
  * Name, domains, shared consent, languages and the links every banner
- * carries. With consent shared across subdomains a TCF banner also links
+ * carries, then the team template and copying another project's settings. With consent shared across subdomains a TCF banner also links
  * the page about the group of sites (0023), so that field shows there.
  */
 const props = defineProps<{ project: App.Data.ProjectData }>()
@@ -271,6 +272,11 @@ const destroy = async () => {
           @update:model-value="(url) => (settings.imprintUrl = url)"
         />
       </SettingsSection>
+
+      <ProjectCopySettings
+        v-if="access.isAgency.value && access.canEdit.value"
+        :project="project"
+      />
 
       <SettingsSection
         v-if="access.isAgency.value && access.canEdit.value"

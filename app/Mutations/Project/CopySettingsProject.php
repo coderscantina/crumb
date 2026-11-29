@@ -14,9 +14,10 @@ use Kit\Reactive\Mutation;
 use Spatie\LaravelData\Data;
 
 /**
- * Replaces sections of a project's settings with another project's of the
- * same team. Nothing is published; the project shows unpublished changes,
- * and a changed consent scope asks visitors again on the next publish.
+ * Replaces groups of a project's settings with another project's of the
+ * same team, any client. Nothing is published; the project shows
+ * unpublished changes, and a changed consent scope asks visitors again on
+ * the next publish.
  *
  * @extends Mutation<CopySettingsProjectArgs>
  */
@@ -40,7 +41,7 @@ final class CopySettingsProject extends Mutation
     {
         $project = $this->lock(Project::query()->findOrFail($args->id));
 
-        $this->copy->execute(Project::query()->findOrFail($args->sourceId), $project, $args->sections());
+        $this->copy->execute(Project::query()->findOrFail($args->sourceId), $project, $args->copyGroups());
 
         return ProjectData::fromModel($project->load(ProjectData::WITH));
     }
