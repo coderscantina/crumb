@@ -2191,14 +2191,20 @@
         "services": "Dienste",
         "scripts": "Skripte",
         "policy": "Richtlinie",
-        "texts": "Geänderte Texte"
+        "texts": "Geänderte Texte",
+        "locales": "Sprachen",
+        "tcf": "TCF",
+        "links": "Links"
       },
       "hints": {
         "theme": "Layout, Position, Farben, Form und eigenes CSS.",
         "services": "Die Kategorien und die Dienste, die die Website selbst markiert.",
         "scripts": "Die Tags, die crumb lädt, mit ihren Diensten und IDs.",
-        "policy": "Opt-in oder Opt-out, die Regeln je Region und wann erneut gefragt wird.",
-        "texts": "Geänderte Bannertexte, für die Kategorien und Dienste, die das neue Projekt hat."
+        "policy": "Opt-in oder Opt-out, die Regeln je Region, wann erneut gefragt wird und Google Consent Mode.",
+        "texts": "Geänderte Bannertexte, für die Kategorien und Dienste, die das neue Projekt hat.",
+        "locales": "Die Sprachen des Banners und die Standardsprache.",
+        "tcf": "Ob TCF an ist, die Anbieter, das Land des Publishers, Googles Ad-Tech-Anbieter und die Einschränkungen.",
+        "links": "Die Links zu Datenschutzerklärung und Impressum. Nur wählen, wenn beide Websites diese Seiten teilen."
       },
       "template": "{project} (Vorlage)"
     }

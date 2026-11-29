@@ -1074,7 +1074,7 @@ declare namespace App {
     export type MatchSource = 'service' | 'ocd' | 'ai';
     export type NotificationChannel = 'mail' | 'sms';
     export type NotificationStatus = 'unseen' | 'seen' | 'archived';
-    export type ProjectCopyGroup = 'theme' | 'services' | 'scripts' | 'policy' | 'texts';
+    export type ProjectCopyGroup = 'theme' | 'services' | 'scripts' | 'policy' | 'texts' | 'locales' | 'links' | 'tcf';
     export type PublicationStatus = 'pending' | 'published' | 'rejected' | 'superseded';
     export type PublishChangeType = 'service-added' | 'service-removed' | 'service-moved' | 'service-changed' | 'category-added' | 'category-removed' | 'category-preselected' | 'script-added' | 'script-removed' | 'script-changed' | 'texts' | 'locale-added' | 'locale-removed' | 'default-locale' | 'links' | 'layout' | 'position' | 'look' | 'settings-button' | 'shared-consent' | 'policy-default' | 'policy-regions' | 'policy-reask' | 'policy-reask-accept' | 'consent-mode' | 'tcf-on' | 'tcf-off' | 'tcf-vendors' | 'tcf-atps' | 'tcf-restrictions';
     export type ScanDriver = 'playwright-worker' | 'cloudflare';

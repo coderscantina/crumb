@@ -2191,14 +2191,20 @@
         "services": "Services",
         "scripts": "Scripts",
         "policy": "Policy",
-        "texts": "Text changes"
+        "texts": "Text changes",
+        "locales": "Languages",
+        "tcf": "TCF",
+        "links": "Links"
       },
       "hints": {
         "theme": "Layout, position, colours, shape and custom CSS.",
         "services": "The categories and the services the site marks itself.",
         "scripts": "The tags crumb loads, with their services and IDs.",
-        "policy": "Opt-in or opt-out, the region rules and when to ask again.",
-        "texts": "Changed banner texts, for the categories and services the new project has."
+        "policy": "Opt-in or opt-out, the region rules, when to ask again and Google Consent Mode.",
+        "texts": "Changed banner texts, for the categories and services the new project has.",
+        "locales": "The banner languages and the default language.",
+        "tcf": "Whether TCF is on, the vendors, the publisher country, Google's ad tech providers and the restrictions.",
+        "links": "The privacy policy and imprint links. Pick them only when both sites share these pages."
       },
       "template": "{project} (template)"
     }

@@ -20,7 +20,12 @@ const GROUPS = [
   'scripts',
   'policy',
   'texts',
+  'locales',
+  'tcf',
+  'links',
 ] as const satisfies readonly App.Enums.ProjectCopyGroup[]
+/** Picked only by hand: the links are usually the site's own. */
+const PICKED = GROUPS.filter((group) => group !== 'links')
 /** The groups that hold what visitors are asked about. */
 const SCOPE: App.Enums.ProjectCopyGroup[] = ['services', 'scripts']
 
@@ -35,7 +40,7 @@ const others = computed(() =>
 )
 
 const sourceId = ref<string>()
-const groups = ref<App.Enums.ProjectCopyGroup[]>([...GROUPS])
+const groups = ref<App.Enums.ProjectCopyGroup[]>([...PICKED])
 
 const toggleGroup = (group: App.Enums.ProjectCopyGroup, on: boolean | 'indeterminate') => {
   groups.value =

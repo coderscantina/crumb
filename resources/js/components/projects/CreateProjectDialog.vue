@@ -41,9 +41,14 @@ const GROUPS = [
   'scripts',
   'policy',
   'texts',
+  'locales',
+  'tcf',
+  'links',
 ] as const satisfies readonly App.Enums.ProjectCopyGroup[]
+/** Picked only by hand: the links are usually the site's own. */
+const PICKED = GROUPS.filter((group) => group !== 'links')
 const copyFrom = ref(NONE)
-const copy = ref<App.Enums.ProjectCopyGroup[]>([...GROUPS])
+const copy = ref<App.Enums.ProjectCopyGroup[]>([...PICKED])
 
 const projects = useReactiveQuery(
   'projects.list',
@@ -65,6 +70,9 @@ const preselect = () => {
 }
 watch(templateId, preselect)
 
+/** The copied languages bring their own default language. */
+const copiesLocales = computed(() => copyFrom.value !== NONE && copy.value.includes('locales'))
+
 const toggle = (group: App.Enums.ProjectCopyGroup, on: boolean | 'indeterminate') => {
   copy.value = on === true ? [...copy.value, group] : copy.value.filter((other) => other !== group)
 }
@@ -74,7 +82,7 @@ watch(open, (value) => {
   name.value = ''
   domains.value = ''
   preselect()
-  copy.value = [...GROUPS]
+  copy.value = [...PICKED]
   if (props.forClient) clientId.value = props.forClient
 })
 
@@ -164,6 +172,7 @@ const save = () =>
           </p>
         </div>
         <SelectField
+          v-if="!copiesLocales"
           id="project-locale"
           v-model="defaultLocale"
           name="defaultLocale"
