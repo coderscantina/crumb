@@ -46,22 +46,28 @@
   },
   "services": {
     "google-analytics": {
-      "description": "Misst, wie Besucher die Website nutzen: aufgerufene Seiten, Verweildauer und Herkunft."
+      "description": "Misst, wie Besucher die Website nutzen: aufgerufene Seiten, Verweildauer und Herkunft. Die Daten gehen an Google, das sie für die Personalisierung von Anzeigen nutzen kann, wenn die Website Analytics mit den Werbeprodukten von Google verknüpft."
     },
     "google-ads": {
-      "description": "Misst, welche Anzeigen zu einem Kauf oder einer Anmeldung geführt haben."
+      "description": "Misst, welche Anzeigen zu einem Kauf oder einer Anmeldung geführt haben. Die Daten gehen an Google, das sie zur Messung von Anzeigen und für die Personalisierung von Anzeigen nutzt."
+    },
+    "google-adsense": {
+      "description": "Zeigt Anzeigen auf der Website. Daten über Ihren Besuch gehen an Google, das sie nutzt, um Anzeigen auszuliefern und zu messen, und mit Ihrer Einwilligung für die Personalisierung von Anzeigen."
+    },
+    "google-ad-manager": {
+      "description": "Zeigt die Anzeigen der Website über Google Ad Manager. Daten über Ihren Besuch gehen an Google, das sie nutzt, um Anzeigen auszuliefern und zu messen, und mit Ihrer Einwilligung für die Personalisierung von Anzeigen."
     },
     "meta-pixel": {
       "description": "Misst die Wirkung von Anzeigen auf Facebook und Instagram und bildet Zielgruppen dafür."
     },
     "youtube": {
-      "description": "Spielt eingebettete Videos ab. YouTube kann Cookies setzen und verfolgen, was Sie ansehen."
+      "description": "Spielt eingebettete Videos ab. YouTube kann Cookies setzen und verfolgen, was Sie ansehen. Die Daten gehen an Google, das sie für die Personalisierung von Anzeigen nutzen kann."
     },
     "vimeo": {
       "description": "Spielt eingebettete Videos ab."
     },
     "google-maps": {
-      "description": "Zeigt eingebettete Karten."
+      "description": "Zeigt eingebettete Karten. Ihre IP-Adresse und wie Sie die Karte nutzen, gehen an Google."
     },
     "matomo": {
       "description": "Misst, wie Besucher die Website nutzen. Vom Betreiber der Website selbst betrieben."
@@ -94,7 +100,7 @@
       "description": "Wickelt Zahlungen ab und verhindert Betrug."
     },
     "google-tag-manager": {
-      "description": "Lädt die Tags, die der Betreiber der Website eingerichtet hat. Sie richten sich nach Ihrer Auswahl hier."
+      "description": "Lädt die Tags, die der Betreiber der Website eingerichtet hat. Sie richten sich nach Ihrer Auswahl hier. Beim Laden geht Ihre IP-Adresse an Google."
     },
     "plausible": {
       "description": "Misst, wie Besucher die Website nutzen, ohne Cookies."
@@ -118,7 +124,7 @@
       "description": "Betreibt das Chatfenster und merkt sich Ihre Unterhaltung."
     },
     "google-recaptcha": {
-      "description": "Schützt Formulare vor Spam und Missbrauch, indem es Menschen von Bots unterscheidet."
+      "description": "Schützt Formulare vor Spam und Missbrauch, indem es Menschen von Bots unterscheidet. Daten über Ihr Gerät und Ihre Nutzung der Seite gehen an Google."
     },
     "cloudflare-turnstile": {
       "description": "Schützt Formulare vor Spam und Missbrauch, indem es Menschen von Bots unterscheidet."

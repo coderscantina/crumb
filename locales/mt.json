@@ -46,22 +46,28 @@
   },
   "services": {
     "google-analytics": {
-      "description": "Ikejjel kif il-viżitaturi jużaw is-sit web: il-paġni li ntwerew, il-ħin li qattgħu u minn fejn ġew."
+      "description": "Ikejjel kif il-viżitaturi jużaw is-sit web: paġni mixtrija, il-ħin li jqattgħu u minn fejn ġew. Id-data tmur għand Google, li jista' juża hija għall-personalizzazzjoni tar-reklami meta s-sit jorbot Analytics mal-prodotti tar-reklamar ta' Google."
     },
     "google-ads": {
-      "description": "Ikejjel liema reklami wasslu għal xiri jew reġistrazzjoni."
+      "description": "Ikejjel liema reklami wasslu għal xiri jew reġistrazzjoni. Id-data tmur għand Google, li juża hija biex ikejjel ir-reklami u għall-personalizzazzjoni tar-reklami."
+    },
+    "google-adsense": {
+      "description": "Juri r-reklami fuq is-sit web. Id-data dwar iż-żjara tiegħek tmur għand Google, li juża hija biex juri u jkejjel ir-reklami u, bil-kunsens tiegħek, għall-personalizzazzjoni tar-reklami."
+    },
+    "google-ad-manager": {
+      "description": "Juri r-reklami tas-sit web permezz ta' Google Ad Manager. Id-data dwar iż-żjara tiegħek tmur għand Google, li juża hija biex juri u jkejjel ir-reklami u, bil-kunsens tiegħek, għall-personalizzazzjoni tar-reklami."
     },
     "meta-pixel": {
       "description": "Ikejjel l-effett tar-reklami fuq Facebook u Instagram u jibni udjenzi għalihom."
     },
     "youtube": {
-      "description": "Jdoqq vidjows inkorporati. YouTube jista' jpoġġi cookies u jsegwi x'tara."
+      "description": "Jdoqq vidjows inkorporati. YouTube jista' jpoġġi cookies u jsegwi x'tara. Id-data tmur għand Google, li jista' juża hija għall-personalizzazzjoni tar-reklami."
     },
     "vimeo": {
       "description": "Jdoqq vidjows inkorporati."
     },
     "google-maps": {
-      "description": "Juri mapep inkorporati."
+      "description": "Juri mapep inkorporati. L-indirizz IP tiegħek u kif tuża l-mappa jmorru għand Google."
     },
     "matomo": {
       "description": "Ikejjel kif il-viżitaturi jużaw is-sit web. Imħaddem mill-operatur tas-sit innifsu."
@@ -94,7 +100,7 @@
       "description": "Jipproċessa l-pagamenti u jipprevjeni l-frodi."
     },
     "google-tag-manager": {
-      "description": "Itella' t-tags li waqqaf l-operatur tas-sit web. Dawn isegwu l-għażliet li tagħmel hawn."
+      "description": "Iħaddem it-tags li stabbilixxa l-operatur tas-sit web. Isegwu l-għażliet li tagħmel hawn. It-tagħbija tagħhom tibgħat l-indirizz IP tiegħek lil Google."
     },
     "plausible": {
       "description": "Ikejjel kif il-viżitaturi jużaw is-sit web, mingħajr cookies."
@@ -118,7 +124,7 @@
       "description": "Iħaddem it-tieqa taċ-chat u jiftakar il-konversazzjoni tiegħek."
     },
     "google-recaptcha": {
-      "description": "Jipproteġi l-formoli mill-ispam u mill-abbuż billi jagħraf in-nies mill-bots."
+      "description": "Jipproteġi l-formoli mill-ispam u mill-abbuż billi jiddistingwi n-nies mill-bots. Id-data dwar l-apparat tiegħek u dwar kif tuża l-paġna tmur għand Google."
     },
     "cloudflare-turnstile": {
       "description": "Jipproteġi l-formoli mill-ispam u mill-abbuż billi jagħraf in-nies mill-bots."
@@ -271,11 +277,11 @@
     },
     "services.google-analytics.description": {
       "state": "ai-draft",
-      "revision": "b251c6676616"
+      "revision": "6b301ac4591c"
     },
     "services.google-ads.description": {
       "state": "ai-draft",
-      "revision": "82242c5a9e4a"
+      "revision": "9dbfec8153e9"
     },
     "services.meta-pixel.description": {
       "state": "ai-draft",
@@ -283,7 +289,7 @@
     },
     "services.youtube.description": {
       "state": "ai-draft",
-      "revision": "9ec0f00cc774"
+      "revision": "43d9a060a69e"
     },
     "services.vimeo.description": {
       "state": "ai-draft",
@@ -291,7 +297,7 @@
     },
     "services.google-maps.description": {
       "state": "ai-draft",
-      "revision": "44d26de830cd"
+      "revision": "cacdb2f9fc3d"
     },
     "services.matomo.description": {
       "state": "ai-draft",
@@ -335,7 +341,7 @@
     },
     "services.google-tag-manager.description": {
       "state": "ai-draft",
-      "revision": "cdabb80cda79"
+      "revision": "4459b1e6cc35"
     },
     "services.plausible.description": {
       "state": "ai-draft",
@@ -367,7 +373,7 @@
     },
     "services.google-recaptcha.description": {
       "state": "ai-draft",
-      "revision": "047ccadc1852"
+      "revision": "32aabbbf2b53"
     },
     "services.cloudflare-turnstile.description": {
       "state": "ai-draft",
@@ -404,6 +410,14 @@
     "services.outbrain.description": {
       "state": "ai-draft",
       "revision": "94638bc6bf79"
+    },
+    "services.google-adsense.description": {
+      "state": "ai-draft",
+      "revision": "f4ef78644ca4"
+    },
+    "services.google-ad-manager.description": {
+      "state": "ai-draft",
+      "revision": "0e426082b6c5"
     }
   }
 }

@@ -47,7 +47,7 @@ final class TranslationEditorTest extends TestCase
         $list = $this->getJson('/api/translations')->assertOk()->json();
 
         $this->assertSame(Translations::LOCALES, array_column($list, 'locale'));
-        $this->assertSame(['locale' => 'fr', 'source' => false, 'reviewed' => false, 'texts' => 64, 'drafts' => 64, 'checked' => 0, 'stale' => 0], $list[9]);
+        $this->assertSame(['locale' => 'fr', 'source' => false, 'reviewed' => false, 'texts' => 66, 'drafts' => 66, 'checked' => 0, 'stale' => 0], $list[9]);
         $this->assertTrue($list[3]['source']);
 
         $this->getJson('/api/translations/fr')
@@ -105,7 +105,7 @@ final class TranslationEditorTest extends TestCase
             ->assertJsonPath('entries.3.state', 'checked')
             ->assertJsonPath('entries.3.stale', false);
 
-        $this->assertSame(['drafts' => 62, 'checked' => 2, 'stale' => 0], array_intersect_key(
+        $this->assertSame(['drafts' => 64, 'checked' => 2, 'stale' => 0], array_intersect_key(
             $this->getJson('/api/translations')->json('9'),
             ['drafts' => 0, 'checked' => 0, 'stale' => 0],
         ));

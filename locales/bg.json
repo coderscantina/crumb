@@ -46,22 +46,28 @@
   },
   "services": {
     "google-analytics": {
-      "description": "Измерва как посетителите използват уебсайта: разгледани страници, прекарано време и откъде идват."
+      "description": "Измерва как посетителите използват уебсайта: прегледани страници, прекарано време и откъде идват. Данните отиват при Google, който може да ги използва за персонализиране на рекламите, когато сайтът свързва Analytics с рекламните продукти на Google."
     },
     "google-ads": {
-      "description": "Измерва кои реклами са довели до покупка или регистрация."
+      "description": "Измерва кои реклами са довели до покупка или регистрация. Данните отиват при Google, който ги използва за измерване на реклами и за персонализиране на рекламите."
+    },
+    "google-adsense": {
+      "description": "Показва реклами на уебсайта. Данни за посещението ви отиват при Google, който ги използва, за да показва и измерва реклами и, с вашето съгласие, за персонализиране на рекламите."
+    },
+    "google-ad-manager": {
+      "description": "Показва рекламите на уебсайта чрез Google Ad Manager. Данни за посещението ви отиват при Google, който ги използва, за да показва и измерва реклами и, с вашето съгласие, за персонализиране на рекламите."
     },
     "meta-pixel": {
       "description": "Измерва ефекта на рекламите във Facebook и Instagram и създава аудитории за тях."
     },
     "youtube": {
-      "description": "Възпроизвежда вградени видеоклипове. YouTube може да задава бисквитки и да проследява какво гледате."
+      "description": "Възпроизвежда вградени видеоклипове. YouTube може да задава бисквитки и да проследява какво гледате. Данните отиват при Google, който може да ги използва за персонализиране на рекламите."
     },
     "vimeo": {
       "description": "Възпроизвежда вградени видеоклипове."
     },
     "google-maps": {
-      "description": "Показва вградени карти."
+      "description": "Показва вградени карти. Вашият IP адрес и начинът, по който използвате картата, отиват при Google."
     },
     "matomo": {
       "description": "Измерва как посетителите използват уебсайта. Поддържа се от самия оператор на уебсайта."
@@ -94,7 +100,7 @@
       "description": "Обработва плащания и предотвратява измами."
     },
     "google-tag-manager": {
-      "description": "Зарежда таговете, настроени от оператора на уебсайта. Те следват избора, който правите тук."
+      "description": "Зарежда таговете, зададени от оператора на уебсайта. Те следват избора, който правите тук. Зареждането им изпраща вашия IP адрес на Google."
     },
     "plausible": {
       "description": "Измерва как посетителите използват уебсайта, без бисквитки."
@@ -118,7 +124,7 @@
       "description": "Поддържа прозореца за чат и запомня разговора ви."
     },
     "google-recaptcha": {
-      "description": "Защитава формулярите от спам и злоупотреби, като различава хората от ботовете."
+      "description": "Защитава формулярите от спам и злоупотреби, като различава хората от ботовете. Данни за вашето устройство и за начина, по който използвате страницата, отиват при Google."
     },
     "cloudflare-turnstile": {
       "description": "Защитава формулярите от спам и злоупотреби, като различава хората от ботовете."
@@ -271,11 +277,11 @@
     },
     "services.google-analytics.description": {
       "state": "ai-draft",
-      "revision": "b251c6676616"
+      "revision": "6b301ac4591c"
     },
     "services.google-ads.description": {
       "state": "ai-draft",
-      "revision": "82242c5a9e4a"
+      "revision": "9dbfec8153e9"
     },
     "services.meta-pixel.description": {
       "state": "ai-draft",
@@ -283,7 +289,7 @@
     },
     "services.youtube.description": {
       "state": "ai-draft",
-      "revision": "9ec0f00cc774"
+      "revision": "43d9a060a69e"
     },
     "services.vimeo.description": {
       "state": "ai-draft",
@@ -291,7 +297,7 @@
     },
     "services.google-maps.description": {
       "state": "ai-draft",
-      "revision": "44d26de830cd"
+      "revision": "cacdb2f9fc3d"
     },
     "services.matomo.description": {
       "state": "ai-draft",
@@ -335,7 +341,7 @@
     },
     "services.google-tag-manager.description": {
       "state": "ai-draft",
-      "revision": "cdabb80cda79"
+      "revision": "4459b1e6cc35"
     },
     "services.plausible.description": {
       "state": "ai-draft",
@@ -367,7 +373,7 @@
     },
     "services.google-recaptcha.description": {
       "state": "ai-draft",
-      "revision": "047ccadc1852"
+      "revision": "32aabbbf2b53"
     },
     "services.cloudflare-turnstile.description": {
       "state": "ai-draft",
@@ -404,6 +410,14 @@
     "services.outbrain.description": {
       "state": "ai-draft",
       "revision": "94638bc6bf79"
+    },
+    "services.google-adsense.description": {
+      "state": "ai-draft",
+      "revision": "f4ef78644ca4"
+    },
+    "services.google-ad-manager.description": {
+      "state": "ai-draft",
+      "revision": "0e426082b6c5"
     }
   }
 }

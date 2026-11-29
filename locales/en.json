@@ -46,22 +46,28 @@
   },
   "services": {
     "google-analytics": {
-      "description": "Measures how visitors use the website: pages viewed, time spent and where they came from."
+      "description": "Measures how visitors use the website: pages viewed, time spent and where they came from. The data goes to Google, which can use it for ads personalisation when the site links Analytics to Google's ad products."
     },
     "google-ads": {
-      "description": "Measures which ads led to a purchase or sign-up."
+      "description": "Measures which ads led to a purchase or sign-up. The data goes to Google, which uses it to measure ads and for ads personalisation."
+    },
+    "google-adsense": {
+      "description": "Shows ads on the website. Data about your visit goes to Google, which uses it to show and measure ads and, with your consent, for ads personalisation."
+    },
+    "google-ad-manager": {
+      "description": "Shows the website's ads through Google Ad Manager. Data about your visit goes to Google, which uses it to show and measure ads and, with your consent, for ads personalisation."
     },
     "meta-pixel": {
       "description": "Measures the effect of ads on Facebook and Instagram and builds audiences for them."
     },
     "youtube": {
-      "description": "Plays embedded videos. YouTube can set cookies and track what you watch."
+      "description": "Plays embedded videos. YouTube can set cookies and track what you watch. The data goes to Google, which can use it for ads personalisation."
     },
     "vimeo": {
       "description": "Plays embedded videos."
     },
     "google-maps": {
-      "description": "Shows embedded maps."
+      "description": "Shows embedded maps. Your IP address and how you use the map go to Google."
     },
     "matomo": {
       "description": "Measures how visitors use the website. Run by the website operator."
@@ -94,7 +100,7 @@
       "description": "Processes payments and prevents fraud."
     },
     "google-tag-manager": {
-      "description": "Loads the tags the website operator has set up. They follow the choices you make here."
+      "description": "Loads the tags the website operator has set up. They follow the choices you make here. Loading them sends your IP address to Google."
     },
     "plausible": {
       "description": "Measures how visitors use the website, without cookies."
@@ -118,7 +124,7 @@
       "description": "Runs the chat window and remembers your conversation."
     },
     "google-recaptcha": {
-      "description": "Protects forms against spam and abuse by telling people from bots."
+      "description": "Protects forms against spam and abuse by telling people from bots. Data about your device and how you use the page goes to Google."
     },
     "cloudflare-turnstile": {
       "description": "Protects forms against spam and abuse by telling people from bots."

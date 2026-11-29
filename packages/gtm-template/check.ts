@@ -205,6 +205,17 @@ const writable = rows('access_consent', 'consentTypes')
   .map((row) => row.consentType)
 for (const signal of SIGNALS)
   check(writable.includes(signal), `PERMISSIONS: no consent write on ${signal}`)
+const dataLayerKeys = permission('write_data_layer')?.instance.param.find(
+  (p) => p.key === 'keyPatterns'
+)?.value
+const writableKeys =
+  dataLayerKeys?.type === 2
+    ? dataLayerKeys.listItem.flatMap((item) => (item.type === 1 ? [item.string] : []))
+    : []
+for (const [, key] of code.matchAll(/gtagSet\('([^']+)'/g))
+  check(writableKeys.includes(key ?? ''), `PERMISSIONS: no data layer write on ${key}`)
+// 0023: advanced Consent Mode never passes ad click identifiers through URLs.
+check(!writableKeys.includes('url_passthrough'), 'PERMISSIONS: url_passthrough is writable')
 check(
   !required.includes('logToConsole') || permission('logging') !== undefined,
   'PERMISSIONS: logToConsole without logging'
@@ -214,6 +225,7 @@ for (const p of permissions) {
     logging: 'logToConsole',
     access_globals: 'callInWindow',
     access_consent: 'setDefaultConsentState',
+    write_data_layer: 'gtagSet',
   }
   check(
     required.includes(used[p.instance.key.publicId] ?? ''),

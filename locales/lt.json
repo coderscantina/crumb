@@ -46,22 +46,28 @@
   },
   "services": {
     "google-analytics": {
-      "description": "Matuoja, kaip lankytojai naudojasi svetaine: peržiūrėtus puslapius, praleistą laiką ir iš kur jie atėjo."
+      "description": "Matuoja, kaip lankytojai naudojasi svetaine: peržiūrėti puslapiai, praleistas laikas ir iš kur atėjo. Duomenys keliauja Google, kuri gali juos naudoti reklamos suasmeninimui, kai svetainė susieja Analytics su Google reklamos produktais."
     },
     "google-ads": {
-      "description": "Matuoja, kurios reklamos lėmė pirkimą ar registraciją."
+      "description": "Matuoja, kurios reklamos lėmė pirkimą ar registraciją. Duomenys keliauja Google, kuri juos naudoja reklamai matuoti ir reklamos suasmeninimui."
+    },
+    "google-adsense": {
+      "description": "Rodo reklamas svetainėje. Duomenys apie jūsų apsilankymą keliauja Google, kuri juos naudoja reklamoms rodyti ir matuoti, o jums sutikus, reklamos suasmeninimui."
+    },
+    "google-ad-manager": {
+      "description": "Rodo svetainės reklamas per Google Ad Manager. Duomenys apie jūsų apsilankymą keliauja Google, kuri juos naudoja reklamoms rodyti ir matuoti, o jums sutikus, reklamos suasmeninimui."
     },
     "meta-pixel": {
       "description": "Matuoja reklamų poveikį Facebook ir Instagram platformose ir kuria joms auditorijas."
     },
     "youtube": {
-      "description": "Leidžia įterptus vaizdo įrašus. YouTube gali nustatyti slapukus ir sekti, ką žiūrite."
+      "description": "Leidžia įterptus vaizdo įrašus. YouTube gali nustatyti slapukus ir sekti, ką žiūrite. Duomenys keliauja Google, kuri gali juos naudoti reklamos suasmeninimui."
     },
     "vimeo": {
       "description": "Leidžia įterptus vaizdo įrašus."
     },
     "google-maps": {
-      "description": "Rodo įterptus žemėlapius."
+      "description": "Rodo įterptus žemėlapius. Jūsų IP adresas ir tai, kaip naudojatės žemėlapiu, keliauja Google."
     },
     "matomo": {
       "description": "Matuoja, kaip lankytojai naudojasi svetaine. Ją valdo pats svetainės savininkas."
@@ -94,7 +100,7 @@
       "description": "Apdoroja mokėjimus ir užkerta kelią sukčiavimui."
     },
     "google-tag-manager": {
-      "description": "Įkelia žymas, kurias nustatė svetainės savininkas. Jos atitinka čia jūsų pasirinktus nustatymus."
+      "description": "Įkelia žymas, kurias nustatė svetainės valdytojas. Jos atsižvelgia į jūsų čia pasirinktus nustatymus. Jas įkeliant jūsų IP adresas siunčiamas Google."
     },
     "plausible": {
       "description": "Matuoja, kaip lankytojai naudojasi svetaine, be slapukų."
@@ -118,7 +124,7 @@
       "description": "Valdo pokalbių langą ir įsimena jūsų pokalbį."
     },
     "google-recaptcha": {
-      "description": "Apsaugo formas nuo šlamšto ir piktnaudžiavimo, atskirdama žmones nuo robotų."
+      "description": "Saugo formas nuo šlamšto ir piktnaudžiavimo, atskirdama žmones nuo robotų. Duomenys apie jūsų įrenginį ir tai, kaip naudojatės puslapiu, keliauja Google."
     },
     "cloudflare-turnstile": {
       "description": "Apsaugo formas nuo šlamšto ir piktnaudžiavimo, atskirdama žmones nuo robotų."
@@ -271,11 +277,11 @@
     },
     "services.google-analytics.description": {
       "state": "ai-draft",
-      "revision": "b251c6676616"
+      "revision": "6b301ac4591c"
     },
     "services.google-ads.description": {
       "state": "ai-draft",
-      "revision": "82242c5a9e4a"
+      "revision": "9dbfec8153e9"
     },
     "services.meta-pixel.description": {
       "state": "ai-draft",
@@ -283,7 +289,7 @@
     },
     "services.youtube.description": {
       "state": "ai-draft",
-      "revision": "9ec0f00cc774"
+      "revision": "43d9a060a69e"
     },
     "services.vimeo.description": {
       "state": "ai-draft",
@@ -291,7 +297,7 @@
     },
     "services.google-maps.description": {
       "state": "ai-draft",
-      "revision": "44d26de830cd"
+      "revision": "cacdb2f9fc3d"
     },
     "services.matomo.description": {
       "state": "ai-draft",
@@ -335,7 +341,7 @@
     },
     "services.google-tag-manager.description": {
       "state": "ai-draft",
-      "revision": "cdabb80cda79"
+      "revision": "4459b1e6cc35"
     },
     "services.plausible.description": {
       "state": "ai-draft",
@@ -367,7 +373,7 @@
     },
     "services.google-recaptcha.description": {
       "state": "ai-draft",
-      "revision": "047ccadc1852"
+      "revision": "32aabbbf2b53"
     },
     "services.cloudflare-turnstile.description": {
       "state": "ai-draft",
@@ -404,6 +410,14 @@
     "services.outbrain.description": {
       "state": "ai-draft",
       "revision": "94638bc6bf79"
+    },
+    "services.google-adsense.description": {
+      "state": "ai-draft",
+      "revision": "f4ef78644ca4"
+    },
+    "services.google-ad-manager.description": {
+      "state": "ai-draft",
+      "revision": "0e426082b6c5"
     }
   }
 }

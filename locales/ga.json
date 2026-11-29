@@ -46,22 +46,28 @@
   },
   "services": {
     "google-analytics": {
-      "description": "Tomhaiseann sé conas a úsáideann cuairteoirí an suíomh: leathanaigh a breathnaíodh orthu, an t-am a caitheadh agus cá as ar tháinig siad."
+      "description": "Tomhaiseann sé conas a úsáideann cuairteoirí an suíomh: leathanaigh a amharcadh, an t-am a caitheadh agus as a dtáinig siad. Téann na sonraí chuig Google, a fhéadfaidh iad a úsáid le haghaidh pearsanú fógraí nuair a nascann an suíomh Analytics le táirgí fógraíochta Google."
     },
     "google-ads": {
-      "description": "Tomhaiseann sé cé na fógraí a d'fhág ceannach nó clárú."
+      "description": "Tomhaiseann sé cé na fógraí a d'fhág ceannach nó clárú. Téann na sonraí chuig Google, a úsáideann iad chun fógraí a thomhas agus le haghaidh pearsanú fógraí."
+    },
+    "google-adsense": {
+      "description": "Taispeánann sé fógraí ar an suíomh. Téann sonraí faoi do chuairt chuig Google, a úsáideann iad chun fógraí a thaispeáint agus a thomhas agus, le do thoiliú, le haghaidh pearsanú fógraí."
+    },
+    "google-ad-manager": {
+      "description": "Taispeánann sé fógraí an tsuímh trí Google Ad Manager. Téann sonraí faoi do chuairt chuig Google, a úsáideann iad chun fógraí a thaispeáint agus a thomhas agus, le do thoiliú, le haghaidh pearsanú fógraí."
     },
     "meta-pixel": {
       "description": "Tomhaiseann sé éifeacht fógraí ar Facebook agus Instagram agus cruthaíonn sé lucht féachana dóibh."
     },
     "youtube": {
-      "description": "Seinneann sé físeáin leabaithe. Is féidir le YouTube fianáin a shocrú agus an méid a fhéachann tú air a rianú."
+      "description": "Seinneann sé físeáin leabaithe. Is féidir le YouTube fianáin a shocrú agus an méid a fhéachann tú air a rianú. Téann na sonraí chuig Google, a fhéadfaidh iad a úsáid le haghaidh pearsanú fógraí."
     },
     "vimeo": {
       "description": "Seinneann sé físeáin leabaithe."
     },
     "google-maps": {
-      "description": "Taispeánann sé léarscáileanna leabaithe."
+      "description": "Taispeánann sé léarscáileanna leabaithe. Téann do sheoladh IP agus an chaoi a n-úsáideann tú an léarscáil chuig Google."
     },
     "matomo": {
       "description": "Tomhaiseann sé conas a úsáideann cuairteoirí an suíomh. Is é oibreoir an tsuímh féin a ritheann é."
@@ -94,7 +100,7 @@
       "description": "Próiseálann sé íocaíochtaí agus cuireann sé cosc ar chalaois."
     },
     "google-tag-manager": {
-      "description": "Lódálann sé na clibeanna atá socraithe ag oibreoir an tsuímh. Leanann siad na roghanna a dhéanann tú anseo."
+      "description": "Luchtaíonn sé na clibeanna a leag oibreoir an tsuímh ar bun. Leanann siad na roghanna a dhéanann tú anseo. Seolann a luchtú do sheoladh IP chuig Google."
     },
     "plausible": {
       "description": "Tomhaiseann sé conas a úsáideann cuairteoirí an suíomh, gan fianáin."
@@ -118,7 +124,7 @@
       "description": "Ritheann sé an fhuinneog chomhrá agus meabhraíonn sé do chomhrá."
     },
     "google-recaptcha": {
-      "description": "Cosnaíonn sé foirmeacha ar thurscar agus ar mhí-úsáid trí dhaoine a aithint ó róbónna."
+      "description": "Cosnaíonn sé foirmeacha ar spam agus ar mhí-úsáid trí dhaoine a idirdhealú ó róbónna. Téann sonraí faoi do ghléas agus faoin gcaoi a n-úsáideann tú an leathanach chuig Google."
     },
     "cloudflare-turnstile": {
       "description": "Cosnaíonn sé foirmeacha ar thurscar agus ar mhí-úsáid trí dhaoine a aithint ó róbónna."
@@ -271,11 +277,11 @@
     },
     "services.google-analytics.description": {
       "state": "ai-draft",
-      "revision": "b251c6676616"
+      "revision": "6b301ac4591c"
     },
     "services.google-ads.description": {
       "state": "ai-draft",
-      "revision": "82242c5a9e4a"
+      "revision": "9dbfec8153e9"
     },
     "services.meta-pixel.description": {
       "state": "ai-draft",
@@ -283,7 +289,7 @@
     },
     "services.youtube.description": {
       "state": "ai-draft",
-      "revision": "9ec0f00cc774"
+      "revision": "43d9a060a69e"
     },
     "services.vimeo.description": {
       "state": "ai-draft",
@@ -291,7 +297,7 @@
     },
     "services.google-maps.description": {
       "state": "ai-draft",
-      "revision": "44d26de830cd"
+      "revision": "cacdb2f9fc3d"
     },
     "services.matomo.description": {
       "state": "ai-draft",
@@ -335,7 +341,7 @@
     },
     "services.google-tag-manager.description": {
       "state": "ai-draft",
-      "revision": "cdabb80cda79"
+      "revision": "4459b1e6cc35"
     },
     "services.plausible.description": {
       "state": "ai-draft",
@@ -367,7 +373,7 @@
     },
     "services.google-recaptcha.description": {
       "state": "ai-draft",
-      "revision": "047ccadc1852"
+      "revision": "32aabbbf2b53"
     },
     "services.cloudflare-turnstile.description": {
       "state": "ai-draft",
@@ -404,6 +410,14 @@
     "services.outbrain.description": {
       "state": "ai-draft",
       "revision": "94638bc6bf79"
+    },
+    "services.google-adsense.description": {
+      "state": "ai-draft",
+      "revision": "f4ef78644ca4"
+    },
+    "services.google-ad-manager.description": {
+      "state": "ai-draft",
+      "revision": "0e426082b6c5"
     }
   }
 }

@@ -3,7 +3,7 @@
   "name": "Google Analytics 4",
   "service": "google-analytics",
   "source": "https://developers.google.com/tag-platform/security/guides/consent",
-  "note": "Basic Consent Mode: the tag loads once its category is accepted, after crumb's consent update.",
+  "note": "Basic Consent Mode: the tag loads once its category is accepted, after crumb's consent update. Advanced: it loads at page start with analytics_storage denied and sends cookieless pings until the visitor allows it.",
   "parameters": [
     {
       "key": "measurementId",
