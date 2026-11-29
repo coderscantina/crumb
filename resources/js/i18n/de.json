@@ -421,6 +421,7 @@
       "overview": {
         "on": "Aktiv",
         "off": "Aus",
+        "passkey": "Aktiv, mit Passkey",
         "authenticator": "Authenticator-App",
         "devices": "{count} angemeldetes Gerät | {count} angemeldete Geräte"
       },

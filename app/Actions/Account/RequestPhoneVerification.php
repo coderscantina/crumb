@@ -7,6 +7,7 @@ namespace App\Actions\Account;
 use App\Models\PhoneVerification;
 use App\Models\User;
 use App\Notifications\PhoneVerificationNotification;
+use App\Support\Brand;
 use App\Support\FeatureGate;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -56,7 +57,7 @@ class RequestPhoneVerification
 
         // Addressed to the number under verification, not to the account's
         // route: the account has no SMS route yet, which is the point.
-        Notification::route('sms', $phone)->notify(new PhoneVerificationNotification($phone, $code));
+        Notification::route('sms', $phone)->notify(new PhoneVerificationNotification($phone, $code, Brand::forUser($user)->name));
 
         return $verification;
     }

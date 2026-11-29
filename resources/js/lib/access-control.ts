@@ -68,6 +68,7 @@ export const navigationIcons: Record<string, string> = {
   settings: 'lucide:settings',
   team: 'lucide:briefcase-business',
   suspend: 'lucide:shield-off',
+  palette: 'lucide:palette',
 }
 
 export const navigationIcon = (icon: string): string => navigationIcons[icon] ?? icon
@@ -127,6 +128,7 @@ export const settingsNavigation: NavigationGroup[] = [
       { labelKey: 'nav.team', icon: 'team', routeName: 'team-settings' },
       { labelKey: 'nav.users', icon: 'users', routeName: 'users' },
       { labelKey: 'nav.webhooks', icon: 'webhook', routeName: 'webhooks' },
+      { labelKey: 'nav.branding', icon: 'palette', routeName: 'branding' },
     ],
   },
   {
@@ -202,6 +204,7 @@ export const routeAccessRequirements: Record<AppRouteName, RouteAccessRequiremen
   'account-data': { abilities: 'app.access' },
   'account-api': { abilities: 'app.access' },
   webhooks: { abilities: 'webhooks.manage' },
+  branding: { abilities: 'branding.manage' },
   notifications: { abilities: 'app.access' },
   assistant: {
     // Two gates: the ability, and whether the installation has a provider

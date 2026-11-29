@@ -9,7 +9,8 @@ import { useI18n } from '~/plugins/i18n'
 
 /**
  * The state of the account in one row, before any form: is there a second
- * factor, how many browsers hold a session, is the address verified. Each
+ * factor (an authenticator app or a passkey, which signs in without the
+ * code), how many browsers hold a session, is the address verified. Each
  * tile links to the section that changes it, so a red tile is one tap from
  * green.
  */
@@ -21,7 +22,14 @@ const sessions = useQuery({
   queryFn: () => api.account.sessions(),
 })
 
-const twoFactor = computed(() => auth.user.value?.twoFactorEnabled ?? false)
+const passkeys = useQuery({
+  queryKey: queryKeys.passkeys(),
+  queryFn: () => api.auth.passkeys(),
+})
+
+const totp = computed(() => auth.user.value?.twoFactorEnabled ?? false)
+const hasPasskey = computed(() => (passkeys.data.value?.length ?? 0) > 0)
+const twoFactor = computed(() => totp.value || hasPasskey.value)
 const verified = computed(() => auth.user.value?.emailVerified ?? false)
 const deviceCount = computed(() => sessions.data.value?.length ?? null)
 
@@ -40,9 +48,16 @@ const tiles = computed<Tile[]>(() => [
     key: 'two-factor',
     icon: twoFactor.value ? 'lucide:shield-check' : 'lucide:shield-alert',
     label: t('account.security.twoFactor'),
-    value: twoFactor.value ? t('account.security.overview.on') : t('account.security.overview.off'),
+    value: totp.value
+      ? t('account.security.overview.on')
+      : hasPasskey.value
+        ? t('account.security.overview.passkey')
+        : t('account.security.overview.off'),
     tone: twoFactor.value ? 'good' : 'attention',
-    to: { name: 'account-security', hash: '#two-factor' },
+    to: {
+      name: 'account-security',
+      hash: !totp.value && hasPasskey.value ? '#passkeys' : '#two-factor',
+    },
   },
   {
     key: 'devices',

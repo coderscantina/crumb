@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu'
 import { useAuth } from '~/composables/useAuth'
+import { useBrand } from '~/composables/useBrand'
 import { type ColorMode, useColorMode } from '~/composables/useColorMode'
 import { useInstallPrompt } from '~/composables/useInstallPrompt'
 import { useShortcutHelp } from '~/composables/useShortcuts'
@@ -29,6 +30,14 @@ const router = useRouter()
 const { mode, isDark, setMode, colorModes } = useColorMode()
 const shortcutHelp = useShortcutHelp()
 const installPrompt = useInstallPrompt()
+const brand = useBrand()
+
+/** A client's people reach their agency here; the agency's own people know where support is. */
+const supportHref = computed(() => {
+  if (!auth.me.value?.client) return null
+  const { supportEmail, supportUrl } = brand.value
+  return supportEmail ? `mailto:${supportEmail}` : supportUrl
+})
 
 const features = appConfig.features
 
@@ -161,6 +170,20 @@ const logout = async () => {
         <Icon name="lucide:keyboard" />
         {{ t('shortcuts.title') }}
         <DropdownMenuShortcut>?</DropdownMenuShortcut>
+      </DropdownMenuItem>
+
+      <DropdownMenuItem
+        v-if="supportHref"
+        as-child
+      >
+        <a
+          :href="supportHref"
+          target="_blank"
+          rel="noopener"
+        >
+          <Icon name="lucide:life-buoy" />
+          {{ t('branding.support.menu') }}
+        </a>
       </DropdownMenuItem>
 
       <DropdownMenuItem

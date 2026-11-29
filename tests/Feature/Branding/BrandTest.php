@@ -10,6 +10,7 @@ use App\Models\Branding;
 use App\Models\Client;
 use App\Models\Role;
 use App\Models\User;
+use App\Notifications\ApprovalRequestedNotification;
 use App\Support\Brand;
 use App\Support\CurrentTeam;
 use App\Support\RuntimeConfigPayload;
@@ -101,6 +102,26 @@ final class BrandTest extends TestCase
         $this->assertInstanceOf(Email::class, $mail);
         $this->assertStringContainsString('Acme Agency', (string) $mail->getSubject());
         $this->assertStringContainsString('https://acme.test/help', (string) $mail->getHtmlBody());
+        $this->assertStringNotContainsString('crumb', strtolower((string) $mail->getHtmlBody()));
+    }
+
+    #[Test]
+    public function a_mail_to_a_client_person_wears_the_agency_brand(): void
+    {
+        app(CurrentTeam::class)->run($this->team(), fn () => Branding::query()->create([
+            'name' => 'Acme Agency',
+            'support_email' => 'help@acme.test',
+        ]));
+        $client = Client::factory()->create(['team_id' => $this->team()->id]);
+
+        $this->clientPerson($client)->notify(new ApprovalRequestedNotification('project-1', 'Shop', 2, 'Ada'));
+
+        $transport = Mail::mailer()->getSymfonyTransport();
+        $this->assertInstanceOf(ArrayTransport::class, $transport);
+        $mail = $transport->messages()->first()?->getOriginalMessage();
+        $this->assertInstanceOf(Email::class, $mail);
+        $this->assertStringContainsString('Acme Agency', (string) $mail->getHtmlBody());
+        $this->assertStringContainsString('help@acme.test', (string) $mail->getHtmlBody());
         $this->assertStringNotContainsString('crumb', strtolower((string) $mail->getHtmlBody()));
     }
 }

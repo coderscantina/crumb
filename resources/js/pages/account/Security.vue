@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PasskeysSection from '~/components/account/PasskeysSection.vue'
 import PasswordSection from '~/components/account/PasswordSection.vue'
 import SecurityActivitySection from '~/components/account/SecurityActivitySection.vue'
 import SecurityOverview from '~/components/account/SecurityOverview.vue'
@@ -26,6 +27,7 @@ usePageMeta(() => ({
     <SecurityOverview />
     <PasswordSection />
     <TwoFactorSection />
+    <PasskeysSection />
     <SessionsSection />
     <SecurityActivitySection />
   </SettingsPage>

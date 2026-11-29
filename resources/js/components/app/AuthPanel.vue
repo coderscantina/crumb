@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import Icon from '~/components/Icon.vue'
-import { appConfig } from '~/lib/app-config'
+import AppBrandMark from '~/components/app/AppBrandMark.vue'
+import { useBrand } from '~/composables/useBrand'
 
 defineProps<{
   title: string
@@ -9,7 +9,7 @@ defineProps<{
   hideBrand?: boolean
 }>()
 
-const brand = appConfig.brand
+const brand = useBrand()
 </script>
 
 <template>
@@ -20,19 +20,7 @@ const brand = appConfig.brand
         v-if="!hideBrand"
         class="mb-4 flex items-center gap-2 text-base font-semibold text-primary select-none lg:hidden"
       >
-        <component
-          :is="brand.logo"
-          v-if="brand.logo"
-          class="size-7"
-          aria-hidden="true"
-        />
-        <Icon
-          v-else
-          :name="brand.icon"
-          size="28"
-          class="text-accent"
-          aria-hidden="true"
-        />
+        <AppBrandMark class="size-7" />
         {{ brand.name }}
       </p>
       <h1 class="text-2xl font-semibold text-balance text-primary">{{ title }}</h1>

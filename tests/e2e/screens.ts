@@ -102,6 +102,7 @@ const owner: View[] = [
     (page) => page.getByRole('button', { name: 'Invite' }).click(),
   ],
   ['settings-webhooks', '/settings/webhooks'],
+  ['settings-branding', '/settings/branding'],
   ['not-found', '/nothing-here'],
   ['access-denied', '/settings/scanners'],
   ['selector', '/projects', selector],

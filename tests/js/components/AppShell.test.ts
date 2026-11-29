@@ -14,6 +14,7 @@ import {
   settingsNavigation,
   settingsNavigationItem,
 } from '~/lib/access-control'
+import { runtimeConfig } from '~/lib/runtime-config'
 
 const stub = { template: '<div />' }
 
@@ -71,6 +72,7 @@ const root: App.Data.MeData = {
   abilities: [],
   team: { id: 'team', name: 'Team' },
   teams: [{ id: 'team', name: 'Team' }],
+  brand: runtimeConfig.brand,
   client: null,
   dpaRequired: false,
   upgrade: null,
