@@ -169,15 +169,15 @@ final readonly class CompileProject
     }
 
     /**
-     * A tag from one of the catalogue's Google entries: advanced Consent
-     * Mode runs it before consent, which only Google tags answer with
-     * cookieless pings.
+     * A tag from a catalogue entry marked `google`: advanced Consent Mode
+     * runs it before consent, which only Google tags answer with cookieless
+     * pings. YouTube, Maps and reCAPTCHA are Google's but no such tags.
      */
     private function isGoogleTag(Service $service): bool
     {
         $entry = $service->catalog_key !== null ? $this->catalog->find($service->catalog_key) : null;
 
-        return $entry !== null && str_starts_with($entry['vendor'], 'Google');
+        return ($entry['google'] ?? false) === true;
     }
 
     /**

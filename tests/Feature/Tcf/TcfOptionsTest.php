@@ -136,19 +136,30 @@ final class TcfOptionsTest extends TestCase
     }
 
     #[Test]
-    public function an_ad_service_can_run_governed_by_tcf_which_asks_again(): void
+    public function an_ad_service_can_run_governed_by_tcf_which_asks_again_and_moving_back_does_not(): void
     {
-        $this->publish();
-        $this->mutate('services.update', [
+        $load = fn (string $load) => $this->mutate('services.update', [
             'id' => $this->ads->id, 'version' => $this->ads->refresh()->version, 'categoryId' => $this->ads->category_id,
             ...$this->ads->only(['name', 'vendor', 'description', 'hosts', 'cookies', 'storage']),
-            'privacyPolicyUrl' => $this->ads->privacy_policy_url, 'consentMode' => ['ad_storage'], 'load' => 'tcf',
-        ])->assertOk()->assertJsonPath('result.load', 'tcf');
+            'privacyPolicyUrl' => $this->ads->privacy_policy_url, 'consentMode' => ['ad_storage'], 'load' => $load,
+        ])->assertOk()->assertJsonPath('result.load', $load);
+        $summary = fn (array $changes): array => array_map(fn (array $change): array => [$change['type'], $change['key'], $change['asksAgain']], $changes);
+        $this->publish();
+        $load('tcf');
 
         [$config, $changes, $asksAgain] = $this->preview();
         $this->assertSame([755, 'tcf'], [$config['services'][0]['tcfVendor'], $config['services'][0]['load']]);
         $this->assertTrue($asksAgain);
-        $this->assertSame([['service-changed', 'ads', true]], array_map(fn (array $change): array => [$change['type'], $change['key'], $change['asksAgain']], $changes));
+        $this->assertSame([['service-changed', 'ads', true]], $summary($changes));
+
+        // Back to category gating runs it less, so the choices visitors made still hold.
+        $this->publish();
+        $load('category');
+        [$config, $changes, $asksAgain] = $this->preview();
+        $this->assertArrayNotHasKey('load', $config['services'][0]);
+        $this->assertFalse($asksAgain);
+        $this->assertSame([['service-changed', 'ads', false]], $summary($changes));
+        $load('tcf');
 
         // Without its vendor it cannot be governed by TCF.
         $this->saveTcf(['services' => [['id' => $this->ads->id, 'tcfVendor' => null]]]);
@@ -167,6 +178,9 @@ final class TcfOptionsTest extends TestCase
         $this->updatePolicy(['consentMode' => 'advanced']);
         $this->assertSame('advanced', $this->project->refresh()->consent_mode->value);
         $this->assertSame(['projects.problems.consentModeAdvanced'], app(CompileProject::class)->execute($this->project)->problems, 'ads is not from the catalogue');
+
+        $this->ads->update(['catalog_key' => 'youtube']);
+        $this->assertSame(['projects.problems.consentModeAdvanced'], app(CompileProject::class)->execute($this->project)->problems, 'YouTube is Google\'s but not marked a Google tag');
 
         $this->ads->update(['catalog_key' => 'google-ads']);
         [$config, $changes] = $this->preview();
