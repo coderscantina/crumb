@@ -191,6 +191,24 @@ describe("keyboard only", () => {
     expect(await page.evaluate(() => (window as unknown as { crumb: { state(): { consentId: string | null } } }).crumb.state().consentId)).not.toBeNull();
   });
 
+  test("floating button: reached by Tab with a visible focus ring, opens settings, gets focus back, passes axe", async () => {
+    const server = await serve({ edit: (config) => ({ ...config, theme: { ...config.theme, floatingButton: "bottom-right" } }) });
+    servers.push(server);
+    const page = await open(browser, server.url("http://shop.localhost/"), { reducedMotion: "reduce" });
+    pages.push(page);
+    await banner(page).getByRole("button", { name: "Reject all" }).click();
+    const floating = page.getByRole("button", { name: "Cookie settings" });
+    await floating.waitFor();
+    expect(await floating.evaluate((button) => getComputedStyle(button).animationName)).toBe("none");
+    await tabTo(page, "Cookie settings");
+    expect(await floating.evaluate((button) => getComputedStyle(button).outlineStyle)).toBe("solid");
+    await page.keyboard.press("Enter");
+    await page.getByRole("dialog").waitFor();
+    await page.keyboard.press("Escape");
+    expect(await focused(page)).toBe("Cookie settings");
+    expect(await violations(page)).toEqual([]);
+  });
+
   test("a click-to-load placeholder works by keyboard", async () => {
     const page = await visit("http://blog.localhost/post", "box", "bottom-right");
     await page.frameLocator("iframe").getByRole("button", { name: "Load content" }).focus();
