@@ -12,6 +12,7 @@ export type ProjectSection =
   | 'theme'
   | 'policy'
   | 'tcf'
+  | 'experiment'
   | 'consent'
   | 'settings'
 

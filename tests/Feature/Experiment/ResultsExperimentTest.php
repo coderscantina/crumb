@@ -98,6 +98,29 @@ final class ResultsExperimentTest extends TestCase
     }
 
     #[Test]
+    public function an_earlier_experiment_keeps_its_results_and_its_trail(): void
+    {
+        $first = $this->running();
+        $this->answers(3, 'b', ['functional' => true, 'analytics' => true, 'marketing' => true]);
+        $this->mutate('experiments.stop', ['id' => $first->id])->assertOk();
+        $this->mutate('experiments.save', ['projectId' => $this->project->id, 'split' => 20, 'layout' => 'box', 'position' => 'bottom-left', 'tokens' => [], 'texts' => []])->assertOk();
+        $second = Experiment::query()->whereKeyNot($first->id)->sole();
+        $this->mutate('experiments.start', ['id' => $second->id])->assertOk();
+
+        $latest = $this->subscribe()->assertOk()->json('result');
+        $this->assertSame([$second->id, $first->id], array_column($latest['experiments'], 'id'));
+        $this->assertSame($second->id, $latest['results']['id']);
+
+        $earlier = $this->postJson('/rq/subscribe', ['query' => 'experiments.results', 'args' => ['projectId' => $this->project->id, 'experimentId' => $first->id]])
+            ->assertOk()
+            ->json('result');
+        $this->assertSame([$first->id, 'stopped', 3], [$earlier['results']['id'], $earlier['results']['status'], $earlier['results']['variants'][1]['answers']]);
+
+        $name = auth()->user()?->name;
+        $this->assertSame([['started', $name], ['stopped', $name]], array_map(fn (array $step): array => [$step['step'], $step['actorName']], $earlier['experiments'][1]['trail']));
+    }
+
+    #[Test]
     public function a_difference_is_called_once_each_variant_has_a_hundred_answers(): void
     {
         $this->running();

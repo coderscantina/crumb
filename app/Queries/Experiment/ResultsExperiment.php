@@ -6,8 +6,9 @@ namespace App\Queries\Experiment;
 
 use App\Actions\Consent\RollUpConsentRecords;
 use App\Data\ExperimentCategoryData;
+use App\Data\ExperimentResultsArgs;
+use App\Data\ExperimentRunData;
 use App\Data\ExperimentStatsData;
-use App\Data\ProjectArgs;
 use App\Data\ProjectExperimentStatsData;
 use App\Data\VariantStatData;
 use App\Models\Category;
@@ -23,8 +24,9 @@ use Kit\Reactive\Query;
 use Spatie\LaravelData\Data;
 
 /**
- * The results of a project's latest banner experiment that started, over
- * its whole run (decision 0024): the first answers, records with a variant,
+ * The results of one banner experiment of a project, the latest that
+ * started unless `experimentId` names an earlier one, over its whole run
+ * (decision 0024): the first answers, records with a variant,
  * of the config versions that ran it. Read from the records, not the daily
  * rollup, which knows no variants; grouped by variant and choices, so the
  * database returns one row per distinct answer and the counting happens
@@ -34,7 +36,7 @@ use Spatie\LaravelData\Data;
  * again whenever `consent:rollup` counts the project's new records, like the
  * statistics, and when the experiment or a publication changes.
  *
- * @extends Query<ProjectArgs>
+ * @extends Query<ExperimentResultsArgs>
  */
 #[ReactiveQuery('experiments.results', result: ProjectExperimentStatsData::class)]
 final class ResultsExperiment extends Query
@@ -47,7 +49,7 @@ final class ResultsExperiment extends Query
 
     public static function args(): string
     {
-        return ProjectArgs::class;
+        return ExperimentResultsArgs::class;
     }
 
     public function authorize(Authenticatable $user, Data $args): void
@@ -70,11 +72,19 @@ final class ResultsExperiment extends Query
 
     public function handle(Data $args): ProjectExperimentStatsData
     {
-        $experiment = Experiment::query()->where('project_id', $args->projectId)->whereNotNull('started_at')->latest('started_at')->orderByDesc('id')->first();
+        $started = Experiment::query()
+            ->with('auditEntries.actor')
+            ->where('project_id', $args->projectId)
+            ->whereNotNull('started_at')
+            ->latest('started_at')
+            ->orderByDesc('id')
+            ->get();
+        $experiment = $args->experimentId === null ? $started->first() : $started->firstWhere('id', $args->experimentId);
 
         return new ProjectExperimentStatsData(
             projectId: $args->projectId,
             results: $experiment === null ? null : $this->results($experiment),
+            experiments: $started->map(ExperimentRunData::fromModel(...))->all(),
         );
     }
 

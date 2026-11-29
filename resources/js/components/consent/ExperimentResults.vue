@@ -1,23 +1,57 @@
 <script setup lang="ts">
+import ExperimentTrail from '~/components/projects/ExperimentTrail.vue'
 import { Badge } from '~/components/ui/badge'
+import { SelectField } from '~/components/ui/form'
 import { useFormat } from '~/composables/useFormat'
 import { useReactiveQuery } from '~/lib/reactive'
 import { useI18n } from '~/plugins/i18n'
 
 /**
- * The results of a project's latest banner experiment, per variant, over its
- * whole run: first answers, how many accepted or rejected all, opt-in per
- * category, and whether each difference is significant. Renders nothing
- * before an experiment started.
+ * The results of a project's banner experiment, per variant, over its whole
+ * run: first answers, how many accepted or rejected all, opt-in per
+ * category, and whether each difference is significant. The latest one
+ * shows first; earlier ones are picked from a list. Renders nothing before
+ * an experiment started.
  */
 const props = defineProps<{ projectId: string }>()
 
 const { t, te } = useI18n()
 const { number, date } = useFormat()
 
-const state = useReactiveQuery('experiments.results', () => ({ projectId: props.projectId }))
+/** Null follows the latest experiment, so a new one shows once it starts. */
+const picked = ref<string | null>(null)
+watch(
+  () => props.projectId,
+  () => {
+    picked.value = null
+  }
+)
+
+const state = useReactiveQuery('experiments.results', () => ({
+  projectId: props.projectId,
+  experimentId: picked.value,
+}))
 
 const experiment = computed(() => state.data.value?.results ?? null)
+const runs = computed(() => state.data.value?.experiments ?? [])
+const run = computed(() => runs.value.find((candidate) => candidate.id === experiment.value?.id))
+
+const runLabel = (candidate: App.Data.ExperimentRunData): string => {
+  const from = date(candidate.startedAt, { dateStyle: 'medium' })
+  const period = candidate.stoppedAt
+    ? t('experiments.results.ran', { from, to: date(candidate.stoppedAt, { dateStyle: 'medium' }) })
+    : t('experiments.results.since', { date: from })
+  return `${period} · ${t(`experiments.status.${candidate.status}`)}`
+}
+const runOptions = computed(() =>
+  runs.value.map((candidate) => ({ value: candidate.id, label: runLabel(candidate) }))
+)
+const selected = computed({
+  get: () => experiment.value?.id ?? '',
+  set: (id: string) => {
+    picked.value = id === runs.value[0]?.id ? null : id
+  },
+})
 
 const rate = (part: number, whole: number): string =>
   whole === 0 ? '–' : `${number(Math.round((part / whole) * 100))}%`
@@ -96,10 +130,28 @@ const answered = computed(
       <h3 class="text-sm font-medium text-primary select-none">
         {{ t('experiments.results.title') }}
       </h3>
-      <p class="text-sm text-muted">
+      <p
+        v-if="runs.length < 2"
+        class="text-sm text-muted"
+      >
         {{ t(`experiments.status.${experiment.status}`) }} · {{ period }}
       </p>
     </header>
+
+    <SelectField
+      v-if="runs.length > 1"
+      id="experiment-results-pick"
+      v-model="selected"
+      name="experimentId"
+      class="max-w-sm"
+      :label="t('experiments.results.pick')"
+      :options="runOptions"
+    />
+
+    <ExperimentTrail
+      v-if="run"
+      :trail="run.trail"
+    />
 
     <p
       v-if="!answered"

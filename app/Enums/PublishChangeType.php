@@ -55,4 +55,8 @@ enum PublishChangeType: string
     case TcfAtps = 'tcf-atps';
     /** The purposes flexible vendors must ask consent for: `from` and `to`, comma separated. */
     case TcfRestrictions = 'tcf-restrictions';
+    /** A banner experiment starts showing variant b to `count` percent of new visitors (0024). */
+    case ExperimentStarted = 'experiment-started';
+    /** A banner experiment ends; everyone sees the main banner. */
+    case ExperimentStopped = 'experiment-stopped';
 }

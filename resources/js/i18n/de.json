@@ -1973,6 +1973,8 @@
       "tcf-vendors": "{count} TCF-Anbieter kommt dazu oder entfällt | {count} TCF-Anbieter kommen dazu oder entfallen",
       "tcf-atps": "{count} Google-Werbepartner kommt dazu oder entfällt | {count} Google-Werbepartner kommen dazu oder entfallen",
       "tcf-restrictions": "Zwecke, die Einwilligung statt berechtigtem Interesse brauchen, wechseln von {from} zu {to}",
+      "experiment-started": "Ein Experiment beginnt: {split} % der neuen Besucher sehen Variante b",
+      "experiment-stopped": "Das Experiment endet: alle Besucher sehen das Hauptbanner",
       "details": "Vorher und nachher zeigen",
       "before": "Vorher",
       "after": "Nachher",
@@ -2714,7 +2716,13 @@
       "a": "Hauptbanner",
       "b": "Variante b"
     },
+    "trail": {
+      "started": "Gestartet von {name} am {date}",
+      "stopped": "Beendet von {name} am {date}",
+      "applied": "Übernommen von {name} am {date}"
+    },
     "results": {
+      "pick": "Experiment",
       "title": "Ergebnisse des Experiments",
       "since": "seit {date}",
       "ran": "{from} bis {to}",

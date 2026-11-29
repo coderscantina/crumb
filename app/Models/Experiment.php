@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\ExperimentStatus;
+use App\Models\Concerns\Auditable;
 use App\Models\Concerns\BelongsToTeam;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,7 +16,8 @@ use Illuminate\Support\Carbon;
  * to `split` percent of new visitors while it runs. Variant b differs in
  * layout, position, tokens and first-layer texts; its custom CSS is always
  * the project's own. Once started it no longer changes, so its results
- * compare one fixed design with the main banner.
+ * compare one fixed design with the main banner. Auditable, so its start,
+ * stop and apply keep who and when (ExperimentStepData).
  *
  * @property string $id
  * @property string $team_id
@@ -32,6 +34,7 @@ use Illuminate\Support\Carbon;
 #[Fillable(['project_id', 'split', 'theme', 'texts'])]
 class Experiment extends Model
 {
+    use Auditable;
     use BelongsToTeam;
 
     /** The first-layer texts variant b may override. */

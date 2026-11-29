@@ -117,7 +117,8 @@ final class ExperimentsTest extends TestCase
         $this->mutate('experiments.stop', ['id' => $id])->assertOk()->assertJsonPath('result.status', 'stopped');
         $this->mutate('experiments.stop', ['id' => $id])->assertUnprocessable();
 
-        $this->mutate('experiments.apply', ['id' => $id])->assertOk()->assertJsonPath('result.status', 'applied');
+        $this->mutate('experiments.apply', ['id' => $id])->assertOk()->assertJsonPath('result.status', 'applied')
+            ->assertJsonPath('result.trail.*.step', ['started', 'stopped', 'applied']);
         $this->mutate('experiments.apply', ['id' => $id])->assertUnprocessable();
 
         $project = $this->project->fresh();
