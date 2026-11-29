@@ -86,10 +86,10 @@
   "auth": {
     "logout": "Abmelden",
     "marketing": {
-      "headline": "Alles, was dein Team braucht, auf einem Bildschirm.",
-      "pointOne": "Live-Daten: Was sich am Server ändert, ändert sich im Browser.",
-      "pointTwo": "Rollen und Rechte ab dem ersten Commit.",
-      "pointThree": "Tastatur zuerst, hell und dunkel, auf jeder Bildschirmgröße.",
+      "headline": "Die Cookie-Einwilligung deiner Agentur, selbst gehostet.",
+      "pointOne": "Cookie-Banner für alle deine Kunden, auf deinem eigenen Hosting.",
+      "pointTwo": "Scans, die zeigen, was eine Website vor der Einwilligung setzt.",
+      "pointThree": "Einwilligungsnachweise, die du exportierst, wenn jemand fragt.",
       "footer": "Mit der Anmeldung stimmst du den Nutzungsbedingungen zu.",
       "banner": {
         "title": "Cookies auf dieser Site",

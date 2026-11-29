@@ -86,10 +86,10 @@
   "auth": {
     "logout": "Sign out",
     "marketing": {
-      "headline": "Everything your team needs, on one screen.",
-      "pointOne": "Live data: what changes on the server changes in the browser.",
-      "pointTwo": "Roles and abilities from the first commit.",
-      "pointThree": "Keyboard-first, light and dark, on every screen size.",
+      "headline": "Your agency's cookie consent, self-hosted.",
+      "pointOne": "Cookie banners for all your clients, on your own hosting.",
+      "pointTwo": "Scans that show what a site sets before consent.",
+      "pointThree": "Consent records you can export when someone asks.",
       "footer": "By signing in you agree to the terms of service.",
       "banner": {
         "title": "Cookies on this site",
