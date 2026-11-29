@@ -10,9 +10,9 @@ A project is identified everywhere by its public key, twelve lowercase letters a
 | --- | --- | --- |
 | `l/<key>.v<N>/<locale>.json` | One `$defs/LocaleFile` per locale of the project | `public, max-age=31536000, immutable`, plus `Access-Control-Allow-Origin: *` |
 | `crumb-ui.<hash>.js` | The runtime's UI chunk, copied from `packages/runtime/dist` when missing | `public, max-age=31536000, immutable` |
-| `crumb-tcf.<hash>.js` | The TCF module, copied the same way, once a TCF project is published | `public, max-age=31536000, immutable` |
+| `crumb-tcf.<hash>.js` | The TCF layers, copied the same way, once a TCF project is published. The runtime loads it with the first layer that shows | `public, max-age=31536000, immutable` |
 | `crumb-cookies.<hash>.js` | The cookie information a privacy policy page embeds, copied the same way with every publish | `public, max-age=31536000, immutable` |
-| `p_<key>.v<N>.js` | `self.crumbConfig=<config>;` followed by the runtime's loader; on TCF projects the `__tcfapi` stub goes between them | `public, max-age=31536000, immutable` |
+| `p_<key>.v<N>.js` | `self.crumbConfig=<config>;` followed by the runtime's loader; on TCF projects the TCF core, with `__tcfapi` itself and no stub, goes between them | `public, max-age=31536000, immutable` |
 | `p_<key>.js` | The pointer sites embed: the same content as `p_<key>.v<N>.js` | `public, max-age=300` (`CRUMB_POINTER_MAX_AGE`) |
 
 The pointer is a copy, not a redirect: a bucket or a shared host cannot redirect per project, and the tag must load synchronously before the tags it controls. A host that can redirect (nginx, a CloudFront function) may answer `p_<key>.js` with a 302 to the versioned file instead, as the fixture server does; an edge function that knows the country answers it with `self.crumbRegion="AT";` followed by the project file.

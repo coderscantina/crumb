@@ -10,8 +10,10 @@ use RuntimeException;
  * The banner runtime as `bun run build` in packages/runtime wrote it: the
  * loader every project file ends with, the UI chunk and the cookie
  * information chunk published beside the project files, and for TCF projects
- * the TCF chunk beside them and the __tcfapi stub inlined before the loader
- * (packages/runtime/README.md, publishing).
+ * the TCF core inlined into the project file before the loader and the TCF
+ * layers chunk beside it (packages/runtime/README.md, publishing). The
+ * manifest keys and method names `tcf` and `tcfStub` mean the layers and the
+ * core.
  *
  * @phpstan-type Manifest array{loader: string, ui: string, tcf: string, cookies: string, tcfStub: string}
  */
@@ -36,7 +38,7 @@ final class RuntimeBuild
         return $this->read($this->uiFile());
     }
 
-    /** `crumb-tcf.<hash>.js`, the TCF module; the hash changes with its content. */
+    /** `crumb-tcf.<hash>.js`, the TCF layers; the hash changes with its content. */
     public function tcfFile(): string
     {
         return $this->manifest()['tcf'];
@@ -58,7 +60,7 @@ final class RuntimeBuild
         return $this->read($this->cookiesFile());
     }
 
-    /** The __tcfapi stub a TCF project's file runs before the loader. */
+    /** The TCF core, `__tcfapi` itself, which a TCF project's file runs before the loader. The name predates it: there is no stub. */
     public function tcfStub(): string
     {
         return $this->read($this->manifest()['tcfStub']);

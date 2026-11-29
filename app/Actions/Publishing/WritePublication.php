@@ -18,12 +18,13 @@ use stdClass;
  *
  *   l/<key>.v<N>/<locale>.json   texts, CORS-readable, cached forever
  *   crumb-ui.<hash>.js           the runtime's UI chunk, cached forever
- *   crumb-tcf.<hash>.js          the TCF module, on TCF projects, cached forever
+ *   crumb-tcf.<hash>.js          the TCF layers, on TCF projects, cached forever
  *   crumb-cookies.<hash>.js      the cookie information a privacy policy page
  *                                embeds, cached forever
  *   p_<key>.v<N>.js              the config inlined before the loader (and on
- *                                TCF projects the __tcfapi stub between them),
- *                                cached forever
+ *                                TCF projects the TCF core, which is
+ *                                __tcfapi itself, between them), cached
+ *                                forever
  *   p_<key>.js                   the pointer sites embed, short-lived
  *
  * The version is always raised; the scope version only when visitors must be

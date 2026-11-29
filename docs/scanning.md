@@ -4,7 +4,7 @@ How an install scans its projects' sites ([0008](decisions/0008-scanner-drivers.
 
 ## What a scan does
 
-A scan of a project loads each of its pages in a fresh browser context twice: once without consent, and once after `window.crumb.acceptAll()` and a reload. It records every cookie (never a value), the page origin's storage keys and every third-party host. Requests to the config's consent endpoint are aborted, so a scan never becomes a consent record; the `/region` lookup stays allowed.
+A scan of a project loads each of its pages in a fresh browser context twice: once without consent, and once after accepting everything and reloading. Accepting is a call to `window.crumb.acceptAll()`, except on a TCF project: there only a click in the banner grants consent, so the scanner clicks the first layer's real Accept all button ([0023](decisions/0023-tcf-certification-choices.md)). If that banner does not show within 15 seconds, the page's accept-all pass is an error. Both drivers run the same page scan. It records every cookie (never a value), the page origin's storage keys and every third-party host. Requests to the config's consent endpoint are aborted, so a scan never becomes a consent record; the `/region` lookup stays allowed.
 
 The pages are fixed when a driver claims the scan: the pages of the sitemaps the start URLs' `robots.txt` names (or `/sitemap.xml`, one level of sitemap index), then the start URLs, at most 50 (`CRUMB_SCANNER_MAX_PAGES`), always keeping the start URLs. A project's start URLs default to `https://<domain>/` for each domain; the Scans tab sets others, which must be on the project's domains.
 
@@ -18,7 +18,7 @@ The app keeps one finding per cookie (name and domain), storage key or third-par
 2. the pinned Open Cookie Database, `resources/data/open-cookie-database.json` (cookies and storage keys only; its domain column is too irregular for hosts);
 3. an AI suggestion (`scans.suggest`), asked for by a person, stored as a suggestion and never applied on its own.
 
-A **violation** is a finding from the no-consent pass that is not a necessary service's. A scan with violations notifies the team's own people who manage projects (`scans.violations`, mail by default); the client's people see them on the project. "Add as service" opens the service dialog prefilled from the finding. "Explain" (`scans.explain`) streams a plain-language summary for clients. Both AI features hide without `OPENROUTER_API_KEY`; OpenRouter then sees scan findings, never consent records ([0012](decisions/0012-ai-usage.md)).
+A **violation** is a finding from the no-consent pass that is not a necessary service's. On a project with advanced Consent Mode that includes what Google tags contact before a choice ([Consent Mode](google-certification.md#consent-mode-basic-and-advanced)). A scan with violations notifies the team's own people who manage projects (`scans.violations`, mail by default); the client's people see them on the project. "Add as service" opens the service dialog prefilled from the finding. "Explain" (`scans.explain`) streams a plain-language summary for clients. Both AI features hide without `OPENROUTER_API_KEY`; OpenRouter then sees scan findings, never consent records ([0012](decisions/0012-ai-usage.md)).
 
 ## Reports
 
