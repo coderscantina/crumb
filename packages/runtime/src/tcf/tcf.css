@@ -70,6 +70,54 @@
   font-weight: 600;
 }
 
+/* The first layer's controls in one row under the notice. */
+.tcf .links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--crumb-spacing);
+  margin-top: 4px;
+}
+
+/* The first layer's purposes and features, one per line. The commas between them stay in the text but not on screen. */
+.tcf .list > span {
+  display: list-item;
+  margin-left: 18px;
+  list-style: disc;
+}
+
+.tcf .list > i,
+.tcf [hidden] {
+  display: none;
+}
+
+/* The partner search, floated to the right of the Partners heading that follows it. */
+.tcf .search {
+  float: right;
+  width: min(220px, 55%);
+  min-height: 44px;
+  margin-top: calc(var(--crumb-spacing) * 1.25 - 11px);
+  padding: 0 10px;
+  font: 14px var(--crumb-font);
+  color: var(--crumb-text);
+  background: var(--crumb-background);
+  border: 1px solid var(--crumb-track);
+  border-radius: var(--crumb-radius);
+}
+
+.tcf .search::placeholder {
+  color: var(--crumb-muted);
+}
+
+/* Its top sits 11 px above the heading's, so a jump to the heading shows the whole search. */
+.tcf .search + h3 {
+  line-height: 22px;
+  scroll-margin-top: 12px;
+}
+
+.tcf .search ~ .categories {
+  clear: both;
+}
+
 .tcf a,
 .tcf button {
   color: var(--crumb-secondary);
@@ -189,36 +237,27 @@
   }
 }
 
+/* Forced colours drop box shadows and backgrounds, so both states would be the same empty outline. The switch keeps
+   its own drawing in system colours instead: an outlined track with a small thumb, or a Highlight track. */
 @media (forced-colors: active) {
   .tcf [role="switch"] {
-    border: 2px solid ButtonText;
+    forced-color-adjust: none;
+    outline-color: CanvasText;
+    background: Canvas;
+    box-shadow: inset 0 0 0 2px CanvasText;
   }
-}
 
-/* The TCF text makes the layers long. ui.ts moves everything above the choices into .body, which scrolls on its own,
-   so the choices row stays in view as the dialog's footer and never covers a link or switch that has focus. Only an
-   open layer that is showing: guard.css hides a closed one and the first layer under the settings layer. */
-dialog[open]:has(> .body):not(:has(~ .settings[open])) {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  padding: 0;
-}
+  .tcf [role="switch"]::after {
+    background: CanvasText;
+  }
 
-.layer > .body {
-  all: unset;
-  display: block;
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: auto;
-  padding: calc(var(--crumb-spacing) * 1.25) calc(var(--crumb-spacing) * 1.25) 12px;
-}
+  .tcf [role="switch"]:checked {
+    background: Highlight;
+  }
 
-.layer:has(> .body) > .actions {
-  flex: none;
-  margin: 0;
-  padding: 12px calc(var(--crumb-spacing) * 1.25) calc(var(--crumb-spacing) * 1.25);
-  border-top: 1px solid var(--crumb-border);
+  .tcf [role="switch"]:checked::after {
+    background: HighlightText;
+  }
 }
 
 /* Appendix B C(g): 5:1 for the labels of the two main choices. ui.ts sets data-contrast where the theme's pair has

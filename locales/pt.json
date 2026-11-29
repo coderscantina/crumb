@@ -1,7 +1,7 @@
 {
   "locale": "pt",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5).",
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5).",
   "banner": {
     "title": "Definições de privacidade",
     "description": "Utilizamos cookies e tecnologias semelhantes. Alguns são necessários para o funcionamento deste website. Com o seu consentimento, nós e fornecedores terceiros utilizamo-los também para conteúdos incorporados, para analisar a utilização do website e para publicidade. O seu consentimento é voluntário: pode recusar com a mesma facilidade com que aceita e alterar ou retirar a sua escolha a qualquer momento. Mais informações na nossa {privacyPolicy}.",
@@ -24,7 +24,9 @@
     "consentDate": "Escolhido em",
     "consentNone": "Ainda não fez uma escolha.",
     "consentAllowed": "Categorias permitidas",
-    "consentChange": "Alterar as escolhas de cookies"
+    "consentChange": "Alterar as escolhas de cookies",
+    "cookieChoices": "As suas escolhas de cookies",
+    "cookieChoicesDescription": "Memoriza as suas escolhas no banner de cookies, para que o site não volte a perguntar em cada página e carregue apenas o que permitiu."
   },
   "categories": {
     "necessary": {
@@ -242,6 +244,14 @@
     "banner.consentChange": {
       "state": "ai-draft",
       "revision": "adbf0877f10a"
+    },
+    "banner.cookieChoices": {
+      "state": "ai-draft",
+      "revision": "1688511a2db0"
+    },
+    "banner.cookieChoicesDescription": {
+      "state": "ai-draft",
+      "revision": "708dfb4ece0c"
     },
     "categories.necessary.name": {
       "state": "ai-draft",

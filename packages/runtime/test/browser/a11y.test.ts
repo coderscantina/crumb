@@ -359,6 +359,57 @@ describe("switches", () => {
   }
 });
 
+describe("forced colours", () => {
+  test("on and off switches differ: a Highlight track, or a CanvasText outline with a small thumb", async () => {
+    const server = await serve({ edit: (config) => ({ ...config, theme: { ...config.theme, layout: "box", position: "bottom-right" } }) });
+    servers.push(server);
+    const page = await open(browser, server.url("http://shop.localhost/"), { forcedColors: "active" });
+    pages.push(page);
+    await banner(page).getByRole("button", { name: "Settings" }).click();
+    const settings = page.locator("dialog.settings");
+    await settings.getByRole("switch", { name: "Analytics" }).check();
+    const look = (name: string) =>
+      settings.getByRole("switch", { name }).evaluate((input) => [getComputedStyle(input).backgroundColor, getComputedStyle(input, "::after").backgroundColor, getComputedStyle(input, "::after").width]);
+    const [onTrack, onThumb, onSize] = await look("Analytics");
+    const [offTrack, offThumb, offSize] = await look("Marketing");
+
+    expect(onTrack).not.toBe(offTrack);
+    expect(onThumb).not.toBe(offThumb);
+    expect([offSize, onSize]).toEqual(["12px", "20px"]);
+  });
+});
+
+describe("settings layer on a phone", () => {
+  for (const width of [320, 360]) {
+    test(`${width}x640: the choices stay in view as the footer and no focused element is under them`, async () => {
+      const page = await visit("http://shop.localhost/", "box", "bottom-right");
+      await page.setViewportSize({ width, height: 640 });
+      await banner(page).getByRole("button", { name: "Settings" }).click();
+      const settings = page.locator("dialog.settings");
+      // Open services make the body taller than the dialog.
+      await settings.locator("details").evaluateAll((all) => all.forEach((details) => ((details as HTMLDetailsElement).open = true)));
+      const save = await settings.getByRole("button", { name: "Save choices" }).boundingBox();
+      expect((save?.y ?? Infinity) + (save?.height ?? 0)).toBeLessThanOrEqual(640);
+      expect(await settings.locator(".body").evaluate((body) => body.scrollHeight > body.clientHeight)).toBe(true);
+
+      const problems: string[] = [];
+      for (let stop = 0; stop < 30; stop++) {
+        await page.keyboard.press("Tab");
+        const problem = await page.evaluate(() => {
+          const root = document.querySelector("[data-crumb-banner]")?.shadowRoot;
+          const element = root?.activeElement;
+          const box = element?.getClientRects()[0];
+          if (!root || !element || !box) return "";
+          const hit = root.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+          return hit && element.contains(hit) ? "" : `${element.textContent || element.getAttribute("name")} is under ${hit?.outerHTML.slice(0, 60)}`;
+        });
+        if (problem) problems.push(problem);
+      }
+      expect(problems).toEqual([]);
+    });
+  }
+});
+
 describe("keyboard only", () => {
   test("box: reach the banner first, change a category in settings, save", async () => {
     const page = await visit("http://shop.localhost/", "box", "bottom-right");

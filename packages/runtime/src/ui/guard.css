@@ -45,6 +45,24 @@ dialog.layer:not([open]),
   display: none;
 }
 
+/* A dialog scrolls everything above the choices in .body (index.ts), so the choices row stays in view as its footer
+   and never covers a link or switch that has focus. Only an open layer that is showing, as above. */
+dialog.layer[open]:not(:has(~ .settings[open])) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+
+.layer > .body {
+  all: unset;
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: calc(var(--crumb-spacing) * 1.25) calc(var(--crumb-spacing) * 1.25) 12px;
+}
+
 /* Nothing else in the banner gets a stacking order of its own, so the row's z-index puts it above every overlay. */
 .layer *,
 .layer ::before,
@@ -63,6 +81,12 @@ dialog.layer:not([open]),
   align-items: center;
   gap: 8px;
   margin-top: var(--crumb-spacing);
+}
+
+dialog > .actions {
+  margin: 0;
+  padding: 12px calc(var(--crumb-spacing) * 1.25) calc(var(--crumb-spacing) * 1.25);
+  border-top: 1px solid var(--crumb-border);
 }
 
 /* Reject all and Accept all stay equal: they split the row evenly and stretch to the taller label. A long word breaks

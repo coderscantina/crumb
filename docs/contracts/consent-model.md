@@ -105,7 +105,7 @@ The control plane renders the entries from script templates (`resources/catalog/
 
 ### Cookie information labels
 
-`banner` in a locale file also carries the labels of the cookie information ([site markup](#site-markup)): `cookieName`, `cookieType`, `cookieRetention`, `cookieSession`, `cookiePersistent`, `cookieProvider`, `consentId`, `consentDate`, `consentNone`, `consentAllowed` (the categories the current choice allows) and `consentChange` (the button that opens the settings layer, also the name of the settings button). They were added in schema 1 as optional fields. The runtime falls back to English where a locale file lacks one.
+`banner` in a locale file also carries the labels of the cookie information ([site markup](#site-markup)): `cookieName`, `cookieType`, `cookieRetention`, `cookieSession`, `cookiePersistent`, `cookieProvider`, `consentId`, `consentDate`, `consentNone`, `consentAllowed` (the categories the current choice allows) `consentChange` (the button that opens the settings layer, also the name of the settings button), and `cookieChoices` and `cookieChoicesDescription` (the heading and text of crumb's own cookies, listed first under the necessary category). They were added in schema 1 as optional fields. The runtime falls back to English where a locale file lacks one.
 
 ## Site markup
 

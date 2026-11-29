@@ -1,7 +1,7 @@
 {
   "locale": "de",
   "reviewed": false,
-  "status": "Quelltext, entworfen in Meilenstein 08 am 2026-11-28. Noch nicht anwaltlich geprüft. Ändert sich nur mit Mikes Freigabe; ein geänderter Text markiert seine Übersetzungen als veraltet. The cookie information labels and 18 more service descriptions were added on 2026-11-28 and await Mike's approval.",
+  "status": "Quelltext, entworfen in Meilenstein 08 am 2026-11-28. Noch nicht anwaltlich geprüft. Ändert sich nur mit Mikes Freigabe; ein geänderter Text markiert seine Übersetzungen als veraltet. The cookie information labels and 18 more service descriptions were added on 2026-11-28 and await Mike's approval. The labels cookieChoices and cookieChoicesDescription were added on 2026-11-29 and await Mike's approval.",
   "banner": {
     "title": "Datenschutz-Einstellungen",
     "description": "Wir verwenden Cookies und ähnliche Technologien. Einige sind für den Betrieb dieser Website notwendig. Mit Ihrer Einwilligung nutzen wir und Drittanbieter sie auch für eingebettete Inhalte, zur Analyse der Nutzung und für Werbung. Ihre Einwilligung ist freiwillig: Sie können ebenso einfach ablehnen wie zustimmen und Ihre Wahl jederzeit ändern oder widerrufen. Mehr in unserer {privacyPolicy}.",
@@ -24,7 +24,9 @@
     "consentDate": "Gewählt am",
     "consentNone": "Sie haben noch keine Auswahl getroffen.",
     "consentAllowed": "Erlaubte Kategorien",
-    "consentChange": "Cookie-Auswahl ändern"
+    "consentChange": "Cookie-Auswahl ändern",
+    "cookieChoices": "Ihre Cookie-Auswahl",
+    "cookieChoicesDescription": "Speichert Ihre Auswahl im Cookie-Banner, damit die Website nicht auf jeder Seite erneut fragt und nur lädt, was Sie erlaubt haben."
   },
   "categories": {
     "necessary": {

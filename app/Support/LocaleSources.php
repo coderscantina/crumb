@@ -28,14 +28,16 @@ final class LocaleSources
 {
     /**
      * The banner texts every locale file carries, in LocaleFile order. The
-     * last eleven label the cookie information a privacy policy page embeds;
-     * consentChange also names the settings button.
+     * last thirteen label the cookie information a privacy policy page embeds;
+     * consentChange also names the settings button, cookieChoices and its
+     * description head crumb's own cookies under the necessary category.
      */
     public const array BANNER_KEYS = [
         'title', 'description', 'acceptAll', 'rejectAll', 'settings', 'save', 'close',
         'placeholder', 'placeholderLoad', 'privacyPolicy', 'imprint',
         'cookieName', 'cookieType', 'cookieRetention', 'cookieSession', 'cookiePersistent', 'cookieProvider',
         'consentId', 'consentDate', 'consentNone', 'consentAllowed', 'consentChange',
+        'cookieChoices', 'cookieChoicesDescription',
     ];
 
     /** @var array<string, Source>|null */

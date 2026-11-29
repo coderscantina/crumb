@@ -1,7 +1,7 @@
 {
   "locale": "sv",
   "reviewed": false,
-  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest. The groupIntro label for shared consent is an AI draft of 2026-11-29 by Claude (claude-opus-5-5), unchecked like the rest.",
+  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest. The groupIntro label for shared consent is an AI draft of 2026-11-29 by Claude (claude-opus-5-5), unchecked like the rest. The vendorSearch label is an AI draft of 2026-11-29 by Claude (claude-opus-5-5), unchecked like the rest.",
   "labels": {
     "intro": "Vi och våra {vendors} partner lagrar och läser information på din enhet, till exempel cookies, och behandlar personuppgifter, till exempel unika identifierare och surfdata, för ändamålen nedan. Vissa partner stöder sig på sitt berättigade intresse i stället för ditt samtycke; det kan du invända mot i inställningarna. Dina val gäller bara den här webbplatsen och du kan när som helst ändra dem i inställningarna.",
     "purposes": "Ändamål",
@@ -29,7 +29,8 @@
     "storageDisclosure": "Detaljer om lagring på enheten",
     "additionalConsent": "Annonspartner utanför IAB-ramverket",
     "additionalConsentIntro": "Googles annonspartner utanför IAB Transparency and Consent Framework: {providers}. Om du godkänner alla samtycker du även till dem; i inställningarna kan du välja var och en.",
-    "google": "Den här webbplatsen delar data med Google. Google använder dem för att visa annonser, även personanpassade, och för att mäta dem, och kan kombinera dem med andra data som Google har om dig."
+    "google": "Den här webbplatsen delar data med Google. Google använder dem för att visa annonser, även personanpassade, och för att mäta dem, och kan kombinera dem med andra data som Google har om dig.",
+    "vendorSearch": "Sök partner"
   },
   "review": {
     "labels.intro": {
@@ -139,6 +140,10 @@
     "labels.google": {
       "state": "ai-draft",
       "revision": "e10022eb4658"
+    },
+    "labels.vendorSearch": {
+      "state": "ai-draft",
+      "revision": "36d53a19fdd6"
     }
   }
 }

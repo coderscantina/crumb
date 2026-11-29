@@ -1,7 +1,7 @@
 {
   "locale": "sv",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5).",
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5).",
   "banner": {
     "title": "Integritetsinställningar",
     "description": "Vi använder cookies och liknande tekniker. Vissa behövs för att webbplatsen ska fungera. Med ditt samtycke använder vi och tredjepartsleverantörer dem också för inbäddat innehåll, för att analysera hur webbplatsen används och för annonsering. Ditt samtycke är frivilligt: du kan avvisa lika enkelt som du godkänner, och ändra eller återkalla ditt val när som helst. Mer i vår {privacyPolicy}.",
@@ -24,7 +24,9 @@
     "consentDate": "Valt den",
     "consentNone": "Du har inte gjort något val än.",
     "consentAllowed": "Tillåtna kategorier",
-    "consentChange": "Ändra cookieval"
+    "consentChange": "Ändra cookieval",
+    "cookieChoices": "Dina cookieval",
+    "cookieChoicesDescription": "Kommer ihåg dina val i cookiebannern, så att webbplatsen inte frågar igen på varje sida och bara läser in det du har tillåtit."
   },
   "categories": {
     "necessary": {
@@ -242,6 +244,14 @@
     "banner.consentChange": {
       "state": "ai-draft",
       "revision": "adbf0877f10a"
+    },
+    "banner.cookieChoices": {
+      "state": "ai-draft",
+      "revision": "1688511a2db0"
+    },
+    "banner.cookieChoicesDescription": {
+      "state": "ai-draft",
+      "revision": "708dfb4ece0c"
     },
     "categories.necessary.name": {
       "state": "ai-draft",

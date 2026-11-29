@@ -1,7 +1,7 @@
 {
   "locale": "et",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5).",
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5).",
   "banner": {
     "title": "Privaatsusseaded",
     "description": "Kasutame küpsiseid ja sarnaseid tehnoloogiaid. Mõned neist on vajalikud selle veebisaidi toimimiseks. Teie nõusolekul kasutame neid koos kolmandatest osapooltest teenusepakkujatega ka manustatud sisu jaoks, veebisaidi kasutuse analüüsimiseks ja reklaamiks. Nõusolek on vabatahtlik: saate keelduda sama lihtsalt kui nõustuda ning oma valikut igal ajal muuta või tagasi võtta. Lisateave: {privacyPolicy}.",
@@ -24,7 +24,9 @@
     "consentDate": "Valitud",
     "consentNone": "Te ei ole veel valikut teinud.",
     "consentAllowed": "Lubatud kategooriad",
-    "consentChange": "Muuda küpsiste valikut"
+    "consentChange": "Muuda küpsiste valikut",
+    "cookieChoices": "Teie küpsiste valik",
+    "cookieChoicesDescription": "Jätab meelde teie valikud küpsiste bänneris, et veebisait ei küsiks igal lehel uuesti ja laadiks ainult seda, mida lubasite."
   },
   "categories": {
     "necessary": {
@@ -242,6 +244,14 @@
     "banner.consentChange": {
       "state": "ai-draft",
       "revision": "adbf0877f10a"
+    },
+    "banner.cookieChoices": {
+      "state": "ai-draft",
+      "revision": "1688511a2db0"
+    },
+    "banner.cookieChoicesDescription": {
+      "state": "ai-draft",
+      "revision": "708dfb4ece0c"
     },
     "categories.necessary.name": {
       "state": "ai-draft",
