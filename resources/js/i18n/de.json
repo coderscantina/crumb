@@ -47,7 +47,8 @@
       "consent": "Nachweise",
       "notifications": "Mitteilungen"
     },
-    "tcfSuspensions": "TCF-Sperren"
+    "tcfSuspensions": "TCF-Sperren",
+    "branding": "Branding"
   },
   "shell": {
     "skipToContent": "Zum Inhalt springen",
@@ -119,7 +120,9 @@
       "totpTitle": "Zwei-Faktor-Code",
       "totpDescription": "Gib den sechsstelligen Code aus deiner Authenticator-App ein.",
       "totpBack": "Anderes Konto verwenden",
-      "verified": "Deine E-Mail-Adresse ist bestätigt. Du kannst dich jetzt anmelden."
+      "verified": "Deine E-Mail-Adresse ist bestätigt. Du kannst dich jetzt anmelden.",
+      "passkey": "Mit Passkey anmelden",
+      "or": "oder"
     },
     "register": {
       "title": "Konto erstellen",
@@ -420,6 +423,31 @@
         "off": "Aus",
         "authenticator": "Authenticator-App",
         "devices": "{count} angemeldetes Gerät | {count} angemeldete Geräte"
+      },
+      "passkeys": {
+        "title": "Passkeys",
+        "description": "Melde dich mit Fingerabdruck, Gesicht oder Geräte-PIN statt mit dem Passwort an. Mit einem Passkey entfällt auch der Zwei-Faktor-Code.",
+        "add": "Passkey hinzufügen",
+        "addDescription": "Benenne ihn nach dem Gerät oder Passwortmanager, der ihn speichert. Danach fragt dein Browser nach einer Bestätigung.",
+        "name": "Name",
+        "nameHint": "Zum Beispiel MacBook, iPhone oder 1Password.",
+        "renameTitle": "Passkey umbenennen",
+        "renameNamed": "{name} umbenennen",
+        "removeNamed": "{name} entfernen",
+        "removeTitle": "Passkey entfernen",
+        "removeConfirm": "{name} entfernen? Er funktioniert dann für dieses Konto nicht mehr. Lösch ihn auch auf dem Gerät oder im Passwortmanager.",
+        "empty": "Noch keine Passkeys.",
+        "synced": "Synchronisiert",
+        "addedOn": "Hinzugefügt {date}",
+        "lastUsed": "Zuletzt benutzt {when}",
+        "neverUsed": "Noch nie benutzt",
+        "added": "Passkey hinzugefügt.",
+        "renamed": "Passkey umbenannt.",
+        "removed": "Passkey entfernt.",
+        "unsupported": "Dieser Browser unterstützt keine Passkeys.",
+        "duplicate": "Auf diesem Gerät gibt es schon einen Passkey für dein Konto.",
+        "failed": "Der Passkey wurde nicht erstellt. Versuch es noch einmal.",
+        "error": "Der Passkey konnte nicht geändert werden: {error}"
       }
     },
     "export": {
@@ -645,6 +673,14 @@
       "reject": {
         "error": "Das hat nicht geklappt: {error}",
         "success": "Abgelehnt"
+      },
+      "copySettings": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Einstellungen kopiert"
+      },
+      "setTemplate": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Vorlage gespeichert"
       }
     },
     "categories": {
@@ -726,6 +762,29 @@
       "lift": {
         "error": "Etwas ist schiefgelaufen.",
         "success": "Sperre aufgehoben."
+      }
+    },
+    "branding": {
+      "update": {
+        "error": "Etwas ist schiefgelaufen."
+      }
+    },
+    "experiments": {
+      "save": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Entwurf gespeichert"
+      },
+      "start": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Experiment gestartet"
+      },
+      "stop": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Experiment beendet"
+      },
+      "apply": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Variante b übernommen"
       }
     }
   },
@@ -966,7 +1025,10 @@
       "sessionRevoked": "Gerät abgemeldet",
       "dataExported": "Daten exportiert",
       "tokenCreated": "Zugangstoken erstellt",
-      "tokenRevoked": "Zugangstoken widerrufen"
+      "tokenRevoked": "Zugangstoken widerrufen",
+      "passkeyAdded": "Passkey hinzugefügt",
+      "passkeyRemoved": "Passkey entfernt",
+      "signedInPasskey": "Mit Passkey angemeldet"
     }
   },
   "sessions": {
@@ -1459,7 +1521,8 @@
         "tcf": "Nach jeder Auswahl laden, gesteuert über TCF",
         "tcfHint": "Läuft, sobald der Besucher gewählt hat, auch nach einer Ablehnung, und liest am TC-String ab, was er darf. Ein Werbe-Tag wie AdSense liefert ohne Einwilligung dann eingeschränkte Anzeigen aus: keine Werbe-Cookies, kein Profil, keine Personalisierung. Nach einer Änderung werden Besucher erneut gefragt.",
         "tcfShort": "Lädt nach jeder Auswahl, gesteuert über TCF"
-      }
+      },
+      "customHint": "Von Hand ausfüllen"
     },
     "texts": {
       "banner": "Banner",
@@ -1517,7 +1580,8 @@
         "someDrafts": "{count} mitgelieferter Text dieser Sprache ist ein KI-Entwurf, den niemand geprüft hat. Er wird als ungeprüft gekennzeichnet veröffentlicht; ein hier eingetragener Text ersetzt ihn. | {count} mitgelieferte Texte dieser Sprache sind KI-Entwürfe, die niemand geprüft hat. Sie werden als ungeprüft gekennzeichnet veröffentlicht; ein hier eingetragener Text ersetzt einen davon.",
         "field": "KI-Entwurf",
         "tab": "Enthält ungeprüfte KI-Entwürfe"
-      }
+      },
+      "unreviewed": "Mitgelieferter Text ist ein ungeprüfter Entwurf"
     },
     "theme": {
       "layout": "Layout",
@@ -1670,7 +1734,19 @@
       "onlyDefault": "Nur die Standardsprache",
       "default": "Standard",
       "groupUrlHint": "Die Websites unter {domain} teilen eine Einwilligung. Eine Seite, die sie aufzählt und auf die TCF-Banner verlinken.",
-      "groupUrlTcf": "Die Websites unter {domain} teilen eine Einwilligung, deshalb muss das TCF-Banner auf eine Seite verlinken, die sie aufzählt. Für TCF erforderlich."
+      "groupUrlTcf": "Die Websites unter {domain} teilen eine Einwilligung, deshalb muss das TCF-Banner auf eine Seite verlinken, die sie aufzählt. Für TCF erforderlich.",
+      "template": "Vorlage",
+      "templateHint": "Neue Projekte dieses Teams starten von der Vorlage. Ein Team hat eine.",
+      "useAsTemplate": "Als Vorlage für neue Projekte verwenden",
+      "copy": "Einstellungen kopieren",
+      "copyHint": "Ersetze Teile dieses Projekts durch die eines anderen Projekts. Live geht erst etwas, wenn du veröffentlichst.",
+      "copySource": "Aus Projekt",
+      "copySections": "Was kopiert wird",
+      "copyNoProjects": "Kein anderes Projekt in diesem Team.",
+      "copyTitle": "Einstellungen von {source} kopieren?",
+      "copyConfirm": "Das ersetzt Folgendes in {project}: {sections}.",
+      "copyScope": "Dienste, Kategorien und TCF-Anbieter sind das, wonach Besucher gefragt werden, daher fragt das Banner nach der nächsten Veröffentlichung alle Besucher erneut.",
+      "copyAction": "Ersetzen und kopieren"
     },
     "tcf": {
       "title": "IAB TCF",
@@ -1775,7 +1851,9 @@
         "drafts": "KI-Entwurf, von niemandem geprüft, in {count} Sprache | KI-Entwurf, von niemandem geprüft, in {count} Sprachen",
         "source": "Quelltext, wartet auf eine rechtliche Prüfung",
         "checked": "Von einer Person geprüft, in {count} Sprache | Von einer Person geprüft, in {count} Sprachen"
-      }
+      },
+      "off": "TCF ist für diese Installation aus. Es braucht eine IAB-CMP-ID in CRUMB_TCF_CMP_ID; bis dahin wird nichts von TCF veröffentlicht.",
+      "noVendors": "Keine Anbieter gewählt."
     },
     "sections": {
       "overview": "Übersicht",
@@ -1787,7 +1865,9 @@
       "tcf": "TCF",
       "scans": "Scans",
       "consent": "Einwilligungen",
-      "settings": "Projekteinstellungen"
+      "settings": "Projekteinstellungen",
+      "locales": "Sprachen",
+      "links": "Links zu Datenschutzerklärung und Impressum"
     },
     "groups": {
       "banner": "Banner",
@@ -1815,7 +1895,8 @@
       "consent": "Einwilligungen",
       "tcf": "TCF",
       "scans": "Scans",
-      "scripts": "Skripte"
+      "scripts": "Skripte",
+      "experiment": "Experiment"
     },
     "cookieEmbed": {
       "title": "Cookie-Informationen für die Datenschutzerklärung",
@@ -2119,7 +2200,11 @@
         "policy": "Opt-in oder Opt-out, die Regeln je Region und wann erneut gefragt wird.",
         "texts": "Geänderte Bannertexte, für die Kategorien und Dienste, die das neue Projekt hat."
       }
-    }
+    },
+    "startFrom": "Ausgehend von",
+    "startFromNone": "Standardwerte",
+    "startFromHint": "Kopiert Dienste, Kategorien, Texte, Theme, Richtlinie, TCF und Sprachen. Name, Domains und Kunde gehören diesem Projekt.",
+    "copyLinks": "Auch die Links zu Datenschutzerklärung und Impressum kopieren"
   },
   "translations": {
     "title": "Übersetzungen",
@@ -2446,7 +2531,18 @@
     "noMatch": "Nichts passt zu „{term}“.",
     "failed": "Kunden und Projekte konnten nicht geladen werden.",
     "noTeam": "Kein Team",
-    "more": "{count} weiterer Kunde. Tippe, um ihn zu finden. | {count} weitere Kunden. Tippe, um einen zu finden."
+    "more": "{count} weiterer Kunde. Tippe, um ihn zu finden. | {count} weitere Kunden. Tippe, um einen zu finden.",
+    "label": "Bereich",
+    "client": "Kunde",
+    "project": "Projekt",
+    "allClients": "Alle Kunden",
+    "findClient": "Kunden suchen…",
+    "manageClients": "Kunden verwalten",
+    "projectCount": "{count} Projekt | {count} Projekte",
+    "pickProject": "Projekt wählen",
+    "findProject": "Projekt suchen…",
+    "allProjects": "Alle Projekte",
+    "search": "Suchen…"
   },
   "team": {
     "title": "Teamdetails",
@@ -2552,5 +2648,88 @@
     "liftConfirm": "TCF kann für {target} zurückkommen. Jetzt wird nichts veröffentlicht: Die nächste Veröffentlichung jedes Projekts bringt TCF zurück.",
     "empty": "Noch kein Publisher gesperrt",
     "emptyHint": "Eine Sperre schaltet TCF für ein Projekt oder ein Team sofort ab und bleibt hier festgehalten."
+  },
+  "branding": {
+    "title": "Branding",
+    "description": "Was dein Team und deine Kunden im Admin und in E-Mails sehen. Leere Felder behalten die Marke der Installation.",
+    "saved": "Branding gespeichert.",
+    "logo": {
+      "title": "Logo",
+      "description": "Erscheint in der Seitenleiste und oben in E-Mails, auf einer weißen Fläche.",
+      "upload": "Logo hochladen",
+      "replace": "Logo ersetzen",
+      "current": "Aktuelles Logo",
+      "hint": "PNG, WebP oder JPEG, bis 512 KB und 2048 px. SVG wird nicht angenommen.",
+      "saved": "Logo aktualisiert.",
+      "failed": "Das Logo konnte nicht gespeichert werden."
+    },
+    "identity": {
+      "title": "Name und Akzent",
+      "description": "Der Name steht neben dem Logo und im Tab-Titel. Der Akzent färbt Schaltflächen und Hervorhebungen.",
+      "name": "Anzeigename",
+      "accent": "Akzentfarbe",
+      "accentHint": "#rrggbb. Text darauf muss lesbar bleiben, daher werden sehr mittlere Töne abgelehnt.",
+      "accentDefault": "Standard",
+      "accentPick": "Akzentfarbe wählen"
+    },
+    "support": {
+      "title": "Support-Kontakt",
+      "description": "Wohin sich deine Kunden mit Fragen wenden. Steht in ihrem Kontomenü und unter jeder E-Mail.",
+      "email": "Support-E-Mail",
+      "url": "Support-Seite",
+      "menu": "Support kontaktieren"
+    }
+  },
+  "experiments": {
+    "title": "Banner-Experiment",
+    "intro": "Teste eine Variante deines Banners gegen das aktuelle und vergleiche, wie neue Besucher antworten. Variante b kann Layout, Position, Farben und die Texte der ersten Ebene ändern.",
+    "honesty": "Beide Designs müssen ehrlich sein. Alle ablehnen und Alle akzeptieren bleiben auf der ersten Ebene beider Varianten gleichwertig, und Variante b durchläuft dieselben Prüfungen für Kontrast, Fokus und Layout wie das Hauptbanner. Nutze ein Experiment, um ein klareres Banner zu finden, nie eines, das Alle ablehnen versteckt oder schwächt.",
+    "publishNote": "Starten, Beenden und Übernehmen wirken mit der nächsten Veröffentlichung. Wer schon entschieden hat, wird nicht erneut gefragt und sieht weiter dieselbe Variante.",
+    "none": "Noch kein Experiment.",
+    "new": "Neues Experiment",
+    "status": {
+      "draft": "Entwurf",
+      "running": "Läuft",
+      "stopped": "Beendet",
+      "applied": "Übernommen"
+    },
+    "split": "Besucher mit Variante b",
+    "splitHint": "Prozent der neuen Besucher, 10 bis 90. Die anderen sehen das Hauptbanner.",
+    "splitSummary": "{split} % der neuen Besucher sehen Variante b.",
+    "look": "Layout und Farben",
+    "lookHint": "Vom Hauptbanner übernommen. Ein leeres Feld nutzt den Standard der Runtime; eigenes CSS ist immer das des Hauptbanners.",
+    "texts": "Texte der ersten Ebene",
+    "textsHint": "Ein leeres Feld nutzt den Text des Hauptbanners.",
+    "save": "Entwurf speichern",
+    "start": "Starten",
+    "startTitle": "Experiment starten?",
+    "startConfirm": "Sobald es läuft, ändert sich Variante b nicht mehr. Neue Besucher sehen sie ab der nächsten Veröffentlichung.",
+    "stop": "Beenden",
+    "stopTitle": "Experiment beenden?",
+    "stopConfirm": "Ab der nächsten Veröffentlichung sehen alle das Hauptbanner. Die Ergebnisse bleiben.",
+    "discard": "Entwurf verwerfen",
+    "apply": "Variante b übernehmen",
+    "applyTitle": "Variante b übernehmen?",
+    "applyConfirm": "Layout, Farben und Texte von Variante b werden zum Hauptbanner und das Experiment endet. Veröffentliche, damit Besucher es sehen.",
+    "variants": {
+      "a": "Hauptbanner",
+      "b": "Variante b"
+    },
+    "results": {
+      "title": "Ergebnisse des Experiments",
+      "since": "seit {date}",
+      "ran": "{from} bis {to}",
+      "answers": "Antworten",
+      "acceptAll": "Alle akzeptieren",
+      "rejectAll": "Alle ablehnen",
+      "custom": "Eigene Auswahl",
+      "difference": "Unterschied",
+      "notEnough": "Noch zu wenig Daten",
+      "notEnoughHint": "Ein Unterschied wird bewertet, sobald jede Variante {minimum} Antworten hat.",
+      "significant": "Signifikant",
+      "similar": "Kein klarer Unterschied",
+      "caveat": "Gezählt werden die ersten Antworten neuer Besucher. Wer ohne Entscheidung geht, wird nicht gezählt, daher gibt es keine Anzeigezahl. Signifikant heißt: Zwei-Stichproben-z-Test für Anteile mit 95 %.",
+      "empty": "Noch keine Antworten. Variante b erreicht Besucher nach der nächsten Veröffentlichung."
+    }
   }
 }

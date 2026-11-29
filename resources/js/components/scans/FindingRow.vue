@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import Icon from '~/components/Icon.vue'
+import ServiceLogo from '~/components/projects/ServiceLogo.vue'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { useI18n } from '~/plugins/i18n'
@@ -51,10 +52,18 @@ const loadedBy = computed(() =>
       </p>
       <p
         v-if="finding.serviceName"
-        class="text-sm text-primary"
+        class="flex items-center gap-x-2 text-sm text-primary"
       >
-        {{ t('scans.finding.service', { service: finding.serviceName }) }}
-        <span class="text-muted">· {{ t(`projects.categories.${finding.category}`) }}</span>
+        <ServiceLogo
+          :logo-key="finding.serviceCatalogKey"
+          :name="finding.serviceName"
+          size="sm"
+          optional
+        />
+        <span>
+          {{ t('scans.finding.service', { service: finding.serviceName }) }}
+          <span class="text-muted">· {{ t(`projects.categories.${finding.category}`) }}</span>
+        </span>
       </p>
       <p
         v-else-if="known"

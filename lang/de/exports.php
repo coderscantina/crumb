@@ -44,6 +44,7 @@ return [
             'acString' => 'AC-String',
             'network' => 'Netzwerk',
             'browser' => 'Browser',
+            'variant' => 'Experiment-Variante',
         ],
         'yes' => 'ja',
         'no' => 'nein',

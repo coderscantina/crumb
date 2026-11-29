@@ -18,6 +18,17 @@ window.__APP_CONFIG__ = {
     sms: false,
   },
   echo: null,
+  brand: {
+    name: 'crumb',
+    logoUrl: null,
+    accent: null,
+    accentForeground: null,
+    accentDark: null,
+    accentDarkForeground: null,
+    supportEmail: null,
+    supportUrl: null,
+    whiteLabel: false,
+  },
   analytics: null,
 }
 

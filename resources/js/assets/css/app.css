@@ -215,9 +215,6 @@
      vertically. Reading length is set by the horizontal padding; breathing
      room between blocks is not. */
   --shell-gutter-x: 2rem;
-  /* How wide the page's content runs before it centres in the canvas. The
-     title row's content shares it, so the two line up. */
-  --container-shell: 72rem;
   /* The page title row at the top of the canvas. */
   --shell-title-height: 4rem;
   /* Top-bar controls and the sidebar's jump field. */
@@ -916,7 +913,6 @@ html[data-accent='cyan'].dark {
   /* A page opts out of the canvas padding by marking its root, instead of the
      shell exporting a second "bleed" layout wrapper for pages to nest in. */
   [data-page-body]:has(> [data-bleed]) {
-    max-width: none;
     padding: 0;
   }
 }

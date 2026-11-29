@@ -16,6 +16,7 @@ use App\Http\Controllers\Account\SecurityActivityController;
 use App\Http\Controllers\Account\SessionController;
 use App\Http\Controllers\Account\UserController;
 use App\Http\Controllers\Ai\AiStreamController;
+use App\Http\Controllers\Brandings\LogoBrandingController;
 use App\Http\Controllers\ConsentRecords\ExportConsentRecordController;
 use App\Http\Controllers\Install\UpgradeController;
 use App\Http\Controllers\Locales\TranslationController;
@@ -127,8 +128,16 @@ Route::prefix('api')->name('api.')->middleware('web')->group(function (): void {
         // New code on a zip install: an owner runs the waiting migrations (decision 0014).
         Route::post('upgrade', UpgradeController::class)->middleware('throttle:sensitive')->name('upgrade');
         Route::post('teams/update', UpdateTeamController::class)->name('teams.update');
+        Route::post('brandings/logo', [LogoBrandingController::class, 'store'])->name('brandings.logo');
+        Route::delete('brandings/logo', [LogoBrandingController::class, 'destroy'])->name('brandings.logo.destroy');
         // kit:api
     });
+
+    // A team logo, signed rather than session-gated: mail clients load it.
+    Route::get('brandings/logo/{logo}', [LogoBrandingController::class, 'show'])
+        ->middleware(['signed', 'throttle:public'])
+        ->whereUlid('logo')
+        ->name('brandings.logo.show');
 
     // Token-gated, session-free: the confirmation link is opened wherever the
     // mailbox is, which is often not the browser that asked for the change.

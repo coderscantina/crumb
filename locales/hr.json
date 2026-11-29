@@ -154,6 +154,123 @@
     },
     "outbrain": {
       "description": "Mjeri učinak oglasa i na drugim web-stranicama prikazuje vam oglase koji odgovaraju vašim interesima."
+    },
+    "google-fonts": {
+      "description": "Učitava fontove s Googleovih poslužitelja."
+    },
+    "google-floodlight": {
+      "description": "Mjeri koji su oglasi doveli do kupnje ili registracije."
+    },
+    "snapchat-pixel": {
+      "description": "Mjeri učinak oglasa na platformi Snapchat i stvara publiku za njih."
+    },
+    "amazon-ads": {
+      "description": "Mjeri učinak oglasa na platformi Amazon i stvara publiku za njih."
+    },
+    "adform": {
+      "description": "Prikazuje personalizirane oglase i mjeri njihov učinak."
+    },
+    "awin": {
+      "description": "Bilježi koje je partnersko web-mjesto dovelo do kupnje."
+    },
+    "piwik-pro": {
+      "description": "Mjeri kako posjetitelji koriste web-stranicu: pregledane stranice, vrijeme posjeta i odakle su došli."
+    },
+    "mixpanel": {
+      "description": "Mjeri kako posjetitelji koriste web-stranicu: pregledane stranice, vrijeme posjeta i odakle su došli."
+    },
+    "amplitude": {
+      "description": "Mjeri kako posjetitelji koriste web-stranicu: pregledane stranice, vrijeme posjeta i odakle su došli."
+    },
+    "heap": {
+      "description": "Mjeri kako posjetitelji koriste web-stranicu: pregledane stranice, vrijeme posjeta i odakle su došli."
+    },
+    "segment": {
+      "description": "Prikuplja podatke o tome kako posjetitelji koriste web-mjesto i prosljeđuje ih drugim alatima."
+    },
+    "posthog": {
+      "description": "Mjeri kako posjetitelji koriste web-stranicu: pregledane stranice, vrijeme posjeta i odakle su došli."
+    },
+    "crazy-egg": {
+      "description": "Bilježi kako posjetitelji koriste stranice, na primjer klikove i pomicanje, kako bi ih poboljšao."
+    },
+    "lucky-orange": {
+      "description": "Bilježi kako posjetitelji koriste stranice, na primjer klikove i pomicanje, kako bi ih poboljšao."
+    },
+    "fullstory": {
+      "description": "Bilježi kako posjetitelji koriste stranice, na primjer klikove i pomicanje, kako bi ih poboljšao."
+    },
+    "zendesk-chat": {
+      "description": "Pokreće prozor za chat i pamti vaš razgovor."
+    },
+    "tawk-to": {
+      "description": "Pokreće prozor za chat i pamti vaš razgovor."
+    },
+    "drift": {
+      "description": "Pokreće prozor za chat i pamti vaš razgovor."
+    },
+    "livechat": {
+      "description": "Pokreće prozor za chat i pamti vaš razgovor."
+    },
+    "tidio": {
+      "description": "Pokreće prozor za chat i pamti vaš razgovor."
+    },
+    "mailchimp": {
+      "description": "Povezuje posjete s biltenima i upravlja obrascima za prijavu."
+    },
+    "brevo": {
+      "description": "Povezuje posjete s biltenima i upravlja obrascima za prijavu."
+    },
+    "klaviyo": {
+      "description": "Povezuje posjete s biltenima i upravlja obrascima za prijavu."
+    },
+    "activecampaign": {
+      "description": "Povezuje posjete s biltenima i upravlja obrascima za prijavu."
+    },
+    "salesforce-pardot": {
+      "description": "Prati posjete i obrasce za marketing i prodaju."
+    },
+    "trustpilot": {
+      "description": "Prikazuje recenzije s usluge Trustpilot."
+    },
+    "spotify": {
+      "description": "Reproducira ugrađeni zvuk."
+    },
+    "soundcloud": {
+      "description": "Reproducira ugrađeni zvuk."
+    },
+    "instagram-embed": {
+      "description": "Prikazuje ugrađene objave. Instagram može postaviti kolačiće i pratiti što gledate."
+    },
+    "facebook-embed": {
+      "description": "Prikazuje ugrađene objave. Facebook može postaviti kolačiće i pratiti što gledate."
+    },
+    "x-embed": {
+      "description": "Prikazuje ugrađene objave. X može postaviti kolačiće i pratiti što gledate."
+    },
+    "linkedin-embed": {
+      "description": "Prikazuje ugrađene objave. LinkedIn može postaviti kolačiće i pratiti što gledate."
+    },
+    "tiktok-embed": {
+      "description": "Prikazuje ugrađene objave. TikTok može postaviti kolačiće i pratiti što gledate."
+    },
+    "wistia": {
+      "description": "Reproducira ugrađene videozapise."
+    },
+    "openstreetmap": {
+      "description": "Prikazuje ugrađene karte."
+    },
+    "mapbox": {
+      "description": "Prikazuje ugrađene karte."
+    },
+    "paypal": {
+      "description": "Obrađuje plaćanja i sprječava prijevare."
+    },
+    "klarna": {
+      "description": "Obrađuje plaćanja i sprječava prijevare."
+    },
+    "hcaptcha": {
+      "description": "Štiti obrasce od neželjene pošte i automatizirane zlouporabe."
     }
   },
   "review": {
@@ -428,6 +545,162 @@
     "services.google-ad-manager.description": {
       "state": "ai-draft",
       "revision": "0e426082b6c5"
+    },
+    "services.google-fonts.description": {
+      "state": "ai-draft",
+      "revision": "f2eb3a9f5059"
+    },
+    "services.google-floodlight.description": {
+      "state": "ai-draft",
+      "revision": "82242c5a9e4a"
+    },
+    "services.snapchat-pixel.description": {
+      "state": "ai-draft",
+      "revision": "8e8bd0adfedd"
+    },
+    "services.amazon-ads.description": {
+      "state": "ai-draft",
+      "revision": "1b1abfe2d972"
+    },
+    "services.adform.description": {
+      "state": "ai-draft",
+      "revision": "f078891fde0c"
+    },
+    "services.awin.description": {
+      "state": "ai-draft",
+      "revision": "99a8038f3065"
+    },
+    "services.piwik-pro.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.mixpanel.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.amplitude.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.heap.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.segment.description": {
+      "state": "ai-draft",
+      "revision": "757d136811c2"
+    },
+    "services.posthog.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.crazy-egg.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.lucky-orange.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.fullstory.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.zendesk-chat.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.tawk-to.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.drift.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.livechat.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.tidio.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.mailchimp.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.brevo.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.klaviyo.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.activecampaign.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.salesforce-pardot.description": {
+      "state": "ai-draft",
+      "revision": "9c73e3b49410"
+    },
+    "services.trustpilot.description": {
+      "state": "ai-draft",
+      "revision": "873550a62347"
+    },
+    "services.spotify.description": {
+      "state": "ai-draft",
+      "revision": "4a0895b5ed08"
+    },
+    "services.soundcloud.description": {
+      "state": "ai-draft",
+      "revision": "4a0895b5ed08"
+    },
+    "services.instagram-embed.description": {
+      "state": "ai-draft",
+      "revision": "ebfa4c45622a"
+    },
+    "services.facebook-embed.description": {
+      "state": "ai-draft",
+      "revision": "2103629f8ba8"
+    },
+    "services.x-embed.description": {
+      "state": "ai-draft",
+      "revision": "8dc23dd0c15d"
+    },
+    "services.linkedin-embed.description": {
+      "state": "ai-draft",
+      "revision": "6370af028af9"
+    },
+    "services.tiktok-embed.description": {
+      "state": "ai-draft",
+      "revision": "65290e45df11"
+    },
+    "services.wistia.description": {
+      "state": "ai-draft",
+      "revision": "57ede7bada42"
+    },
+    "services.openstreetmap.description": {
+      "state": "ai-draft",
+      "revision": "44d26de830cd"
+    },
+    "services.mapbox.description": {
+      "state": "ai-draft",
+      "revision": "44d26de830cd"
+    },
+    "services.paypal.description": {
+      "state": "ai-draft",
+      "revision": "1fa74b5684b5"
+    },
+    "services.klarna.description": {
+      "state": "ai-draft",
+      "revision": "1fa74b5684b5"
+    },
+    "services.hcaptcha.description": {
+      "state": "ai-draft",
+      "revision": "740becbaf910"
     }
   }
 }

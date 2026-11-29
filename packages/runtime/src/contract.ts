@@ -75,6 +75,10 @@ export type Region = string;
  * Random v4 UUID generated in the browser and kept in the consent state.
  */
 export type ConsentId = string;
+/**
+ * The experiment variant whose first layer the visitor answered: a is the main banner, b the experiment's variant. The beacon carries it only on a visitor's first choice while the config runs an experiment.
+ */
+export type Variant = "a" | "b";
 export type Ulid = string;
 export type ScanPass = "no-consent" | "accept-all";
 export type Driver = "playwright-worker" | "cloudflare";
@@ -126,6 +130,7 @@ export interface Config {
    * Google Consent Mode implementation. basic: a service runs only once it is allowed, as every service does. advanced: every service that lists Consent Mode signals runs from the start of the page view, whatever its category and load mode, with its signals denied until it is allowed, so Google tags send cookieless pings before a choice and after a reject; ads_data_redaction is set to true with the default. Optional, added in schema 1 (0023): absent means basic.
    */
   consentMode?: "basic" | "advanced";
+  experiment?: Experiment;
 }
 export interface Policy {
   default: Mode;
@@ -303,6 +308,24 @@ export interface ManagedScript {
     [k: string]: string;
   };
 }
+/**
+ * Present while the project runs a banner experiment, absent otherwise: variant b against the main banner (variant a). The runtime picks the variant from a hash of the experiment id and the consent ID, so it needs no storage of its own. theme is variant b's, with the main banner's custom CSS; its texts are full locale files at <locales.base><locale>.b.json.
+ */
+export interface Experiment {
+  /**
+   * The experiment's ULID, lowercase as the control plane stores it.
+   */
+  id: string;
+  /**
+   * The first config version that ran this experiment. A visitor whose stored choice is older keeps the main banner.
+   */
+  since: number;
+  /**
+   * Percent of visitors shown variant b.
+   */
+  split: number;
+  theme: Theme;
+}
 export interface ThemeColors1 {
   background?: Color;
   text?: Color;
@@ -338,6 +361,7 @@ export interface Beacon {
    * Google's Additional Consent v2 string, 2~<consented ATP IDs>~dv.<disclosed ATP IDs not consented>, IDs joined by dots, on TCF projects with atps, else null or absent. Only beside a TC string. Optional, added in schema 1 (0023).
    */
   acString?: string | null;
+  variant?: Variant;
 }
 /**
  * One entry per non-necessary category of the config: true when accepted.

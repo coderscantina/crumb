@@ -85,6 +85,11 @@ class Project extends Model
             $project->key ??= self::newKey();
         });
 
+        static::deleted(function (self $project): void {
+            $team = Team::query()->where('template_project_id', $project->id)->first();
+            $team?->update(['template_project_id' => null]);
+        });
+
         // The invariant the config schema states: necessary is always among
         // the categories, so every project starts with the fixed four.
         static::created(function (self $project): void {
@@ -211,6 +216,26 @@ class Project extends Model
     public function lastScan(): HasOne
     {
         return $this->hasOne(Scan::class)->ofMany(['id' => 'max'], fn ($query) => $query->whereIn('status', [ScanStatus::Done, ScanStatus::Failed]));
+    }
+
+    /**
+     * The latest banner experiment, whatever its status.
+     *
+     * @return HasOne<Experiment, $this>
+     */
+    public function experiment(): HasOne
+    {
+        return $this->hasOne(Experiment::class)->latestOfMany();
+    }
+
+    /**
+     * The experiment the next publish runs: started and not stopped.
+     *
+     * @return HasOne<Experiment, $this>
+     */
+    public function runningExperiment(): HasOne
+    {
+        return $this->hasOne(Experiment::class)->whereNotNull('started_at')->whereNull('stopped_at');
     }
 
     /**

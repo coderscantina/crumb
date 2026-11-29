@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Models\Invite;
+use App\Models\Passkey;
 use App\Models\User;
 use App\Support\CurrentTeam;
 use App\Support\TeamPartition;
@@ -21,6 +22,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Kit\Reactive\Contracts\Partition;
+use Laravel\Passkeys\Passkeys;
 use Laravel\Sanctum\PersonalAccessToken;
 use Laravel\Sanctum\Sanctum;
 
@@ -32,6 +34,11 @@ class AppServiceProvider extends ServiceProvider
         // instances between them, so a team never leaks into the next one.
         $this->app->scoped(CurrentTeam::class);
         $this->app->bind(Partition::class, TeamPartition::class);
+
+        // crumb runs the passkey ceremonies on its own routes (routes/auth.php)
+        // so they share the sign-in path, the step-up and the rate limits.
+        Passkeys::ignoreRoutes();
+        Passkeys::usePasskeyModel(Passkey::class);
     }
 
     public function boot(): void

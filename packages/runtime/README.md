@@ -66,6 +66,7 @@ On a TCF project `acceptAll()` and `accept()` grant nothing: they open the banne
 - The banner asks again after a scope change, after a reject (any category declined) once `reaskAfterRejectDays` have passed, and after a choice that accepted every category once `reaskAfterAcceptDays` have passed, 365 when absent.
 - Revoking a category deletes the first-party cookies and storage keys its services list and, if one of their scripts already ran and may no longer run, reloads the page.
 - The beacon goes to `endpoint` with `navigator.sendBeacon` as a JSON string, so the request is `text/plain` and needs no CORS preflight.
+- Banner experiments: with `experiment` in the config, the consent ID is created when the loader starts (stored only with the choice) and FNV-1a over the experiment id and the consent ID picks variant a or b by `split`. Variant b uses `experiment.theme` and loads `<locales.base><locale>.b.json`. A stored choice older than `experiment.since` keeps the main banner. The first choice after the banner was shown sends `variant` in the beacon. `src/experiment.ts` has the pick.
 
 ## Cookie information
 

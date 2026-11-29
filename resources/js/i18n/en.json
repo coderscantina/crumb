@@ -47,7 +47,8 @@
       "consent": "Records",
       "notifications": "Notifications"
     },
-    "tcfSuspensions": "TCF suspensions"
+    "tcfSuspensions": "TCF suspensions",
+    "branding": "Branding"
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -119,7 +120,9 @@
       "totpTitle": "Two-factor code",
       "totpDescription": "Enter the six-digit code from your authenticator app.",
       "totpBack": "Use a different account",
-      "verified": "Your email address is verified. You can sign in now."
+      "verified": "Your email address is verified. You can sign in now.",
+      "passkey": "Sign in with a passkey",
+      "or": "or"
     },
     "register": {
       "title": "Create your account",
@@ -420,6 +423,31 @@
         "off": "Off",
         "authenticator": "Authenticator app",
         "devices": "{count} signed-in device | {count} signed-in devices"
+      },
+      "passkeys": {
+        "title": "Passkeys",
+        "description": "Sign in with your fingerprint, face or device PIN instead of a password. A passkey also skips the two-factor code.",
+        "add": "Add a passkey",
+        "addDescription": "Name it after the device or password manager that keeps it. Your browser asks you to confirm next.",
+        "name": "Name",
+        "nameHint": "For example MacBook, iPhone or 1Password.",
+        "renameTitle": "Rename passkey",
+        "renameNamed": "Rename {name}",
+        "removeNamed": "Remove {name}",
+        "removeTitle": "Remove passkey",
+        "removeConfirm": "Remove {name}? It stops working for this account. Delete it from the device or password manager too.",
+        "empty": "No passkeys yet.",
+        "synced": "Synced",
+        "addedOn": "Added {date}",
+        "lastUsed": "Last used {when}",
+        "neverUsed": "Never used",
+        "added": "Passkey added.",
+        "renamed": "Passkey renamed.",
+        "removed": "Passkey removed.",
+        "unsupported": "This browser does not support passkeys.",
+        "duplicate": "This device already holds a passkey for your account.",
+        "failed": "The passkey was not created. Try again.",
+        "error": "Could not change the passkey: {error}"
       }
     },
     "export": {
@@ -645,6 +673,14 @@
       "reject": {
         "error": "That did not work: {error}",
         "success": "Declined"
+      },
+      "copySettings": {
+        "error": "That did not work: {error}",
+        "success": "Settings copied"
+      },
+      "setTemplate": {
+        "error": "That did not work: {error}",
+        "success": "Template saved"
       }
     },
     "categories": {
@@ -726,6 +762,29 @@
       "lift": {
         "error": "Something went wrong.",
         "success": "Suspension lifted."
+      }
+    },
+    "branding": {
+      "update": {
+        "error": "Something went wrong."
+      }
+    },
+    "experiments": {
+      "save": {
+        "error": "That did not work: {error}",
+        "success": "Draft saved"
+      },
+      "start": {
+        "error": "That did not work: {error}",
+        "success": "Experiment started"
+      },
+      "stop": {
+        "error": "That did not work: {error}",
+        "success": "Experiment stopped"
+      },
+      "apply": {
+        "error": "That did not work: {error}",
+        "success": "Variant b applied"
       }
     }
   },
@@ -966,7 +1025,10 @@
       "sessionRevoked": "Device signed out",
       "dataExported": "Data exported",
       "tokenCreated": "Access token created",
-      "tokenRevoked": "Access token revoked"
+      "tokenRevoked": "Access token revoked",
+      "passkeyAdded": "Passkey added",
+      "passkeyRemoved": "Passkey removed",
+      "signedInPasskey": "Signed in with a passkey"
     }
   },
   "sessions": {
@@ -1459,7 +1521,8 @@
         "tcf": "Load after any choice, governed by TCF",
         "tcfHint": "Runs once the visitor has chosen, also after a reject, and reads from the TC string what it may do. An ad tag such as AdSense then serves limited ads without consent: no ad cookies, no profile, no personalisation. Visitors are asked again after a change.",
         "tcfShort": "Loads after any choice, governed by TCF"
-      }
+      },
+      "customHint": "Fill in by hand"
     },
     "texts": {
       "banner": "Banner",
@@ -1517,7 +1580,8 @@
         "someDrafts": "{count} shipped text in this language is an AI draft nobody checked. It publishes labelled unreviewed; a text typed here replaces it. | {count} shipped texts in this language are AI drafts nobody checked. They publish labelled unreviewed; a text typed here replaces one.",
         "field": "AI draft",
         "tab": "Ships AI drafts nobody checked"
-      }
+      },
+      "unreviewed": "Shipped text is an unreviewed draft"
     },
     "theme": {
       "layout": "Layout",
@@ -1670,7 +1734,19 @@
       "onlyDefault": "Only the default",
       "default": "Default",
       "groupUrlHint": "The sites under {domain} share one consent. A page that lists them, which TCF banners link to.",
-      "groupUrlTcf": "The sites under {domain} share one consent, so the TCF banner must link a page that lists them. Required for TCF."
+      "groupUrlTcf": "The sites under {domain} share one consent, so the TCF banner must link a page that lists them. Required for TCF.",
+      "template": "Template",
+      "templateHint": "New projects of this team start from the template. A team has one.",
+      "useAsTemplate": "Use as template for new projects",
+      "copy": "Copy settings",
+      "copyHint": "Replace parts of this project with another project's. Nothing goes live until you publish.",
+      "copySource": "From project",
+      "copySections": "What to copy",
+      "copyNoProjects": "No other project in this team.",
+      "copyTitle": "Copy settings from {source}?",
+      "copyConfirm": "This replaces the following of {project}: {sections}.",
+      "copyScope": "Services, categories and TCF vendors are what visitors are asked about, so the banner asks every visitor again after the next publish.",
+      "copyAction": "Replace and copy"
     },
     "tcf": {
       "title": "IAB TCF",
@@ -1775,7 +1851,9 @@
         "drafts": "AI draft nobody checked, in {count} language | AI draft nobody checked, in {count} languages",
         "source": "Source text, waiting for a legal review",
         "checked": "Checked by a person, in {count} language | Checked by a person, in {count} languages"
-      }
+      },
+      "off": "TCF is off for this installation. It needs an IAB CMP ID in CRUMB_TCF_CMP_ID; until then nothing of TCF is published.",
+      "noVendors": "No vendors selected."
     },
     "sections": {
       "overview": "Overview",
@@ -1787,7 +1865,9 @@
       "tcf": "TCF",
       "scans": "Scans",
       "consent": "Consent",
-      "settings": "Project settings"
+      "settings": "Project settings",
+      "locales": "Languages",
+      "links": "Privacy policy and imprint links"
     },
     "groups": {
       "banner": "Banner",
@@ -1815,7 +1895,8 @@
       "consent": "Consent",
       "tcf": "TCF",
       "scans": "Scans",
-      "scripts": "Scripts"
+      "scripts": "Scripts",
+      "experiment": "Experiment"
     },
     "cookieEmbed": {
       "title": "Cookie information for the privacy policy",
@@ -2119,7 +2200,11 @@
         "policy": "Opt-in or opt-out, the region rules and when to ask again.",
         "texts": "Changed banner texts, for the categories and services the new project has."
       }
-    }
+    },
+    "startFrom": "Start from",
+    "startFromNone": "Defaults",
+    "startFromHint": "Copies services, categories, texts, theme, policy, TCF and languages. Name, domains and client are this project's own.",
+    "copyLinks": "Also copy the privacy policy and imprint links"
   },
   "translations": {
     "title": "Translations",
@@ -2446,7 +2531,18 @@
     "noMatch": "Nothing matches \"{term}\".",
     "failed": "Clients and projects could not be loaded.",
     "noTeam": "No team",
-    "more": "{count} more client. Type to find it. | {count} more clients. Type to find one."
+    "more": "{count} more client. Type to find it. | {count} more clients. Type to find one.",
+    "label": "Scope",
+    "client": "Client",
+    "project": "Project",
+    "allClients": "All clients",
+    "findClient": "Find a client…",
+    "manageClients": "Manage clients",
+    "projectCount": "{count} project | {count} projects",
+    "pickProject": "Pick a project",
+    "findProject": "Find a project…",
+    "allProjects": "All projects",
+    "search": "Search…"
   },
   "team": {
     "title": "Team details",
@@ -2552,5 +2648,88 @@
     "liftConfirm": "TCF can come back for {target}. Nothing is published now: the next publish of each project brings TCF back.",
     "empty": "No publisher has been suspended",
     "emptyHint": "A suspension turns TCF off at once for a project or a team, and stays on record here."
+  },
+  "branding": {
+    "title": "Branding",
+    "description": "What your team and your clients see in the admin and in mails. Empty fields keep the install's brand.",
+    "saved": "Branding saved.",
+    "logo": {
+      "title": "Logo",
+      "description": "Shown in the sidebar and at the top of mails, on a white tile.",
+      "upload": "Upload logo",
+      "replace": "Replace logo",
+      "current": "Current logo",
+      "hint": "PNG, WebP or JPEG, up to 512 KB and 2048 px. SVG is not accepted.",
+      "saved": "Logo updated.",
+      "failed": "The logo could not be saved."
+    },
+    "identity": {
+      "title": "Name and accent",
+      "description": "The name stands next to the logo and in the tab title. The accent colours buttons and highlights.",
+      "name": "Display name",
+      "accent": "Accent colour",
+      "accentHint": "#rrggbb. Text on it has to stay readable, so very mid-tone colours are refused.",
+      "accentDefault": "Default",
+      "accentPick": "Pick accent colour"
+    },
+    "support": {
+      "title": "Support contact",
+      "description": "Where your client people go with questions. Shown in their account menu and under every mail.",
+      "email": "Support email",
+      "url": "Support page",
+      "menu": "Contact support"
+    }
+  },
+  "experiments": {
+    "title": "Banner experiment",
+    "intro": "Test one variant of your banner against the current one and compare how new visitors answer. Variant b can change the layout, position, colours and first-layer texts.",
+    "honesty": "Both designs must be honest. Reject all and Accept all stay equal on the first layer of both, and variant b passes the same contrast, focus and layout checks as the main banner. Use an experiment to find a clearer banner, never one that hides or weakens Reject all.",
+    "publishNote": "Starting, stopping and applying take effect with the next publish. Nobody who already chose is asked again, and visitors keep the variant they answered.",
+    "none": "No experiment yet.",
+    "new": "New experiment",
+    "status": {
+      "draft": "Draft",
+      "running": "Running",
+      "stopped": "Stopped",
+      "applied": "Applied"
+    },
+    "split": "Visitors on variant b",
+    "splitHint": "Percent of new visitors, 10 to 90. The others see the main banner.",
+    "splitSummary": "{split}% of new visitors see variant b.",
+    "look": "Layout and colours",
+    "lookHint": "Prefilled from the main banner. An empty field uses the runtime's default; custom CSS is always the main banner's.",
+    "texts": "First-layer texts",
+    "textsHint": "An empty field uses the main banner's text.",
+    "save": "Save draft",
+    "start": "Start",
+    "startTitle": "Start the experiment?",
+    "startConfirm": "Variant b no longer changes once it runs. New visitors see it from the next publish on.",
+    "stop": "Stop",
+    "stopTitle": "Stop the experiment?",
+    "stopConfirm": "From the next publish on everyone sees the main banner. The results stay.",
+    "discard": "Discard draft",
+    "apply": "Apply variant b",
+    "applyTitle": "Apply variant b?",
+    "applyConfirm": "Variant b's layout, colours and texts become the main banner and the experiment ends. Publish to show it to visitors.",
+    "variants": {
+      "a": "Main banner",
+      "b": "Variant b"
+    },
+    "results": {
+      "title": "Experiment results",
+      "since": "since {date}",
+      "ran": "{from} to {to}",
+      "answers": "Answers",
+      "acceptAll": "Accept all",
+      "rejectAll": "Reject all",
+      "custom": "Own choice",
+      "difference": "Difference",
+      "notEnough": "Not enough data yet",
+      "notEnoughHint": "A difference is judged once each variant has {minimum} answers.",
+      "significant": "Significant",
+      "similar": "No clear difference",
+      "caveat": "Counts are first answers of new visitors. Visitors who left without choosing are not counted, so there is no shown count. Significant means a two-proportion z-test at 95%.",
+      "empty": "No answers yet. Variant b reaches visitors after the next publish."
+    }
   }
 }

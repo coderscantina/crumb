@@ -55,6 +55,8 @@ MAIL_FROM_ADDRESS=crumb@example.com
 
 `openssl rand -hex 24` makes a good password, key or secret. `APP_KEY` may stay unset: the container generates one on first boot and keeps it on the storage volume. Back that volume up.
 
+Passkeys are bound to the host in `APP_URL` and need HTTPS and a host name, not an IP address. Settle the host before people add passkeys: after a move to another host they have to add them again.
+
 Create `deploy/compose.crumb.yml` beside it. It keeps published banners on the storage volume, lets Caddy serve them with their cache headers, and adds the scanner:
 
 ```yaml
@@ -66,6 +68,9 @@ services:
       SMS_DRIVER: 'null'
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       CRUMB_TCF_CMP_ID: ${CRUMB_TCF_CMP_ID:-}
+      CRUMB_BRAND_NAME: ${CRUMB_BRAND_NAME:-}
+      CRUMB_BRAND_LOGO_URL: ${CRUMB_BRAND_LOGO_URL:-}
+      CRUMB_BRAND_ACCENT: ${CRUMB_BRAND_ACCENT:-}
 
   caddy:
     image: caddy:2.10
@@ -160,6 +165,22 @@ The worker loads your clients' pages in Chromium. Run it on a network that canno
 - **Region lookup**: `docker compose … exec app php artisan geo:download` fetches the free DB-IP database (about 130 MB) to the storage volume; the scheduler renews it monthly. See [consent records](consent-records.md).
 - **IAB TCF**: set `CRUMB_TCF_CMP_ID` in `deploy/.env` to your own IAB CMP ID. See [TCF](tcf.md). Publishers in the EEA who use Google AdSense, Ad Manager or AdMob need a Google-certified CMP, and crumb is not certified yet.
 - **AI** for translation drafts and scan explanations: set `OPENROUTER_API_KEY` in `deploy/.env`.
+
+## Your own brand
+
+crumb can carry your agency's brand instead of its own. Each team sets its name, logo, accent and support contact under Manage, Branding; owners and admins can change it, and client people see it in the admin and in every mail. The sign-in pages have no team yet, so they show the install brand. Running crumb for one agency, set it once in `deploy/.env`; `compose.crumb.yml` above passes it to the app:
+
+```dotenv
+CRUMB_BRAND_NAME="Acme Agency"
+CRUMB_BRAND_LOGO_URL=https://acme.example/logo.png
+CRUMB_BRAND_ACCENT="#1d4ed8"
+```
+
+- `CRUMB_BRAND_NAME` replaces "crumb" on the sign-in pages, in the tab title and in mails. Empty falls back to `APP_NAME`.
+- `CRUMB_BRAND_LOGO_URL` is an absolute http(s) URL of a PNG, WebP or JPEG. Mail clients load it too, so it has to be public.
+- `CRUMB_BRAND_ACCENT` is `#rrggbb`. White or near-black text on it has to reach 4.5:1 contrast; a colour that does not is ignored and the default accent stays.
+
+A team's branding overrides these field by field.
 
 ## Upgrade
 

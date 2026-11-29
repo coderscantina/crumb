@@ -37,7 +37,7 @@ final readonly class CompileProject
 
     public function execute(Project $project): Compiled
     {
-        $project->loadMissing(['categories', 'services.category', 'managedScripts.service', 'tcfSetting']);
+        $project->loadMissing(['categories', 'services.category', 'managedScripts.service', 'tcfSetting', 'runningExperiment']);
         $categories = $project->categories;
         $services = $project->services;
         $tcf = $this->compileTcf->execute($project);
@@ -111,6 +111,18 @@ final readonly class CompileProject
             }
         }
 
+        // Decision 0024. `since` is stamped by WritePublication.
+        $experiment = $project->runningExperiment;
+        if ($experiment !== null) {
+            $theme = $experiment->themeFor($project);
+            $config['experiment'] = [
+                'id' => $experiment->id,
+                'since' => 1,
+                'split' => $experiment->split,
+                'theme' => [...$theme, 'tokens' => (object) collect($theme['tokens'])->sortKeys()->all()],
+            ];
+        }
+
         if ($tcf !== null) {
             $problems = [...$problems, ...self::tcfProblems($project)];
             if ($services->contains(fn (Service $service): bool => $service->load === ServiceLoad::Tcf && ! $governedByTcf($service))) {
@@ -125,13 +137,22 @@ final readonly class CompileProject
         }
 
         foreach ($project->locales as $locale) {
-            $locales[$locale] = $this->localeFile($project, $locale);
-            if ($tcf !== null) {
-                $locales[$locale]['tcf'] = $tcf->locales[$locale];
+            // Variant b's texts are its first-layer overrides on top of the
+            // project's, published as <locale>.b.json.
+            $files = [$locale => []];
+            if ($experiment !== null) {
+                $files["{$locale}.b"] = $experiment->texts[$locale] ?? [];
             }
 
-            if ($project->imprint_url === null && str_contains($locales[$locale]['banner']['description'], '{imprint}')) {
-                $problems[] = 'projects.problems.imprint';
+            foreach ($files as $name => $variant) {
+                $locales[$name] = $this->localeFile($project, $locale, $variant);
+                if ($tcf !== null) {
+                    $locales[$name]['tcf'] = $tcf->locales[$locale];
+                }
+
+                if ($project->imprint_url === null && str_contains($locales[$name]['banner']['description'], '{imprint}')) {
+                    $problems[] = 'projects.problems.imprint';
+                }
             }
         }
 
@@ -202,10 +223,10 @@ final readonly class CompileProject
     /**
      * @return array{schema: int, locale: string, reviewed: bool, banner: array<string, string>, links: object, categories: object, services: object, tcf?: array<string, mixed>}
      */
-    private function localeFile(Project $project, string $locale): array
+    private function localeFile(Project $project, string $locale, array $variant = []): array
     {
         $source = $this->sources->get($locale);
-        $overrides = $project->texts[$locale] ?? [];
+        $overrides = [...$project->texts[$locale] ?? [], ...$variant];
         $text = fn (string $path, ?string $shipped): ?string => ($overrides[$path] ?? '') !== '' ? $overrides[$path] : $shipped;
 
         $banner = [];

@@ -57,6 +57,9 @@ final class BeaconShapeTest extends TestCase
             'a project key with capitals' => ['project' => 'FxShop'],
             'a project key that is too short' => ['project' => 'abc'],
             'an extra field' => ['ip' => '203.0.113.7'],
+            'an experiment variant' => ['variant' => 'b'],
+            'an unknown variant' => ['variant' => 'c'],
+            'a variant that is null' => ['variant' => null],
         ];
         foreach ($variants as $name => $overrides) {
             $cases[$name] = [(string) json_encode([...(array) json_decode(self::VALID, true), ...$overrides])];

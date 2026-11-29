@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use App\Support\MailBrand;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -28,7 +29,7 @@ class EmailChangeRequestedNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject(__('auth.email_change_notice_subject', ['app' => (string) config('app.name')]))
+            ->subject(__('auth.email_change_notice_subject', ['app' => MailBrand::name()]))
             ->line(__('auth.email_change_notice_line', ['email' => $this->newEmail]))
             ->line(__('auth.email_change_notice_warning'));
     }

@@ -16,6 +16,17 @@ declare(strict_types=1);
 
 return [
 
+    // The install's brand: what the sign-in pages, the mails and every team
+    // without its own branding show. For a self-hoster who runs crumb for one
+    // agency. A team's branding overrides it field by field.
+    'brand' => [
+        'name' => env('CRUMB_BRAND_NAME') ?: env('APP_NAME', 'crumb'),
+        // An absolute https URL of a PNG, WebP or JPEG; empty shows the crumb mark.
+        'logo_url' => env('CRUMB_BRAND_LOGO_URL'),
+        // #rrggbb; it must keep text on it at 4.5:1, or the default stays.
+        'accent' => env('CRUMB_BRAND_ACCENT'),
+    ],
+
     'publish' => [
         // A filesystem disk from config/filesystems.php.
         'disk' => env('CRUMB_PUBLISH_DISK', 'crumb'),

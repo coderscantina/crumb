@@ -16,7 +16,8 @@ use stdClass;
  * Writes a publication's files to the publish disk and makes it the live
  * version (decision 0004, packages/runtime/README.md):
  *
- *   l/<key>.v<N>/<locale>.json   texts, CORS-readable, cached forever
+ *   l/<key>.v<N>/<locale>.json   texts, CORS-readable, cached forever; during
+ *                                a banner experiment also <locale>.b.json
  *   crumb-ui.<hash>.js           the runtime's UI chunk, cached forever
  *   crumb-tcf.<hash>.js          the TCF layers, on TCF projects, cached forever
  *   crumb-cookies.<hash>.js      the cookie information a privacy policy page
@@ -60,6 +61,12 @@ final readonly class WritePublication
         $base = Project::publishUrl()."/l/{$project->key}.v{$version}/";
         $config = Compiled::stamp($compiled->config, $version, $scopeVersion, $base);
 
+        // An experiment runs from its first published version on; visitors
+        // who chose before that keep the main banner (decision 0024).
+        if (isset($config->experiment)) {
+            $config->experiment->since = $live?->experiment_id === $config->experiment->id ? $live->config->experiment->since : $version;
+        }
+
         /** @var stdClass $file */
         foreach ((array) $compiled->locales as $locale => $file) {
             $this->put($disk, "l/{$project->key}.v{$version}/{$locale}.json", Compiled::json($file), 'application/json; charset=utf-8', self::IMMUTABLE);
@@ -98,6 +105,7 @@ final readonly class WritePublication
         $publication->config = $config;
         $publication->locales = $compiled->locales;
         $publication->scope = $compiled->scope;
+        $publication->experiment_id = $config->experiment->id ?? null;
         $publication->published_at = now();
         $publication->save();
 

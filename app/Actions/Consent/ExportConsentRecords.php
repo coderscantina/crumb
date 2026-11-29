@@ -134,6 +134,7 @@ final class ExportConsentRecords
                 $record->ac_string ?? '',
                 $record->ip ?? '',
                 $record->browser,
+                $record->variant ?? '',
             ];
         }
     }

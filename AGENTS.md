@@ -47,11 +47,12 @@ The app in shared-host mode on SQLite with PHP's built-in server: no Docker, Red
 - Build: `composer install && bun install && bun run build`. Once per checkout: `cp .env.example .env && php artisan key:generate`.
 - Data: the dev seed (`database/seeders/DevSeeder.php`) in `.demo/db.sqlite`: team "Dev team", client "Demo client" (approves before publish) and one verified account per role. No projects; create one in the admin, or see `bun tests/e2e/publish.ts` for a scripted one in its own temp install.
 - Demo data for the dashboard, after the load below: `php artisan db:seed --class=DemoSeeder` adds three clients, six projects in different states (live, waiting for approval, changed, scan violations, banner missing, draft) and 60,000 generated consent records over 180 days. `DEMO_RECORDS` and `DEMO_DAYS` change the amount. Local only; it refuses to run in production.
-- Environment, set in the shell so `.env` stays untouched: `APP_ENV=local APP_DEBUG=true APP_URL=http://127.0.0.1:8790 CRUMB_MODE=shared DB_CONNECTION=sqlite DB_DATABASE=$PWD/.demo/db.sqlite MAIL_MAILER=log PHP_CLI_SERVER_WORKERS=1`. Mail goes to `storage/logs/laravel.log`; with no OpenRouter key, AI is off; nothing else leaves the machine.
+- Environment, set in the shell so `.env` stays untouched: `APP_ENV=local APP_DEBUG=true APP_URL=http://localhost:8790 CRUMB_MODE=shared DB_CONNECTION=sqlite DB_DATABASE=$PWD/.demo/db.sqlite MAIL_MAILER=log PHP_CLI_SERVER_WORKERS=1`. Mail goes to `storage/logs/laravel.log`; with no OpenRouter key, AI is off; nothing else leaves the machine.
 - Load: `mkdir -p .demo && : > .demo/db.sqlite && php artisan migrate:fresh --seed --force`.
-- Serve: `cd public && php -S 127.0.0.1:8790 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php`. Published banners land in `public/crumb/` (gitignored) and are served from `http://127.0.0.1:8790/crumb/`. Queued mail and notifications wait for `php artisan schedule:run`, which plays cron.
+- Serve: `cd public && php -S 127.0.0.1:8790 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php`. Published banners land in `public/crumb/` (gitignored) and are served from `http://localhost:8790/crumb/`. Queued mail and notifications wait for `php artisan schedule:run`, which plays cron.
 - Port: 8790.
-- Logins: `http://127.0.0.1:8790/dev/login/<role>` for `owner`, `admin`, `member` or `client`, or `<role>@crumb.test` with the password `password`. The demo data adds `client-2@crumb.test` and `client-3@crumb.test` for its other two clients.
+- Open the app on `localhost`, not `127.0.0.1`: passkeys are bound to `APP_URL`'s host and refuse an IP address.
+- Logins: `http://localhost:8790/dev/login/<role>` for `owner`, `admin`, `member` or `client`, or `<role>@crumb.test` with the password `password`. The demo data adds `client-2@crumb.test` and `client-3@crumb.test` for its other two clients.
 
 ## Gotchas
 

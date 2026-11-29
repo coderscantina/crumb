@@ -38,6 +38,7 @@ use LogicException;
  * @property string|null $ip
  * @property string $browser
  * @property Carbon $created_at
+ * @property string|null $variant `a` or `b` on a first answer during a banner experiment
  */
 class ConsentRecord extends Model
 {

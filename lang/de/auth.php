@@ -26,6 +26,9 @@ return [
     'totp_not_enabled' => 'Die Zwei-Faktor-Authentifizierung ist nicht aktiv.',
     'totp_setup_expired' => 'Die Einrichtung ist abgelaufen. Bitte neu starten.',
     'totp_disabled' => 'Die Zwei-Faktor-Authentifizierung wurde deaktiviert.',
+    'passkey_expired' => 'Die Passkey-Anfrage ist abgelaufen. Versuch es noch einmal.',
+    'passkey_failed' => 'Dieser Passkey konnte nicht bestätigt werden.',
+    'passkey_invalid' => 'Der Passkey konnte nicht hinzugefügt werden. Versuch es noch einmal.',
 
     'last_owner' => 'Der letzte Owner kann nicht entfernt oder herabgestuft werden.',
 
