@@ -29,6 +29,10 @@ None.
 
 ## Next
 
-1. After the merge into `main`: the first release (`bin/release`, draft GitHub release with the shared-host zip).
-2. The AWS apply, in its own session.
-3. Follow-ups in the milestone index's known gaps.
+1. Merge `cr1-polish` (pre-round-2 layout fixes) when it reports back.
+2. TCF certification readiness ([0022](decisions/0022-google-cmp-certification.md), [0023](decisions/0023-tcf-certification-choices.md), [gap analysis](../evidence/compliance/google-cmp-gap.md)), in phases:
+   - W0 contract (`tcf-w0-contract`, running): optional schema fields, fixtures, a fixture CMP ID that is no real CMP, the traceability table in docs/tcf.md.
+   - After W0, in parallel: runtime TCF (signal integrity, module split into core and UI, disclosures, Additional Consent string, re-consent, opt-in everywhere, API cannot grant, shared-domain TC string, limited ads, advanced Consent Mode), control plane (GVL auto-republish, CMP list guard, forced opt-in, standard texts, ATP sync, restrictions, publish problems), Google tags (catalogue links, AdSense and Google Publisher Tag templates).
+   - Then: admin (TCF editor, ATP picker, status panel, suspension switch), validation harness (every controls catalogue check, the IAB CMP Validator extension in Chromium), operator docs and runbooks.
+3. Council round 2 (Sol and Opus) on UX, design, parity, user centricity and compliance, until every axis is 9.
+4. After the merge into `main`: the first release.
