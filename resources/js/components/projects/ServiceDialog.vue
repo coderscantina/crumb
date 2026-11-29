@@ -3,6 +3,7 @@ import { type ConflictError, ValidationError } from '@kit/reactive-vue'
 
 import FormField from '~/components/FormField.vue'
 import Icon from '~/components/Icon.vue'
+import ServiceLogo from '~/components/projects/ServiceLogo.vue'
 import { Button } from '~/components/ui/button'
 import { Checkbox } from '~/components/ui/checkbox'
 import { Dialog, DialogContent, DialogHeaderCombined } from '~/components/ui/dialog'
@@ -87,9 +88,15 @@ watch(open, (value) => {
   fill(props.service ?? props.draft ?? null)
 })
 
+/** The catalogue as tiles, after one for a service written by hand (key `''`). */
+const pickerEntries = computed(() => [
+  { key: '', name: t('projects.services.custom'), vendor: t('projects.services.customHint') },
+  ...(catalog.data.value ?? []),
+])
+
 watch(picked, (key) => {
   const entry = catalog.data.value?.find((candidate) => candidate.key === key)
-  if (entry) fill(entry, entry.key)
+  fill(entry ?? props.draft ?? null, entry?.key ?? null)
 })
 
 const close = () => {
@@ -150,20 +157,42 @@ const save = () => {
         class="grid gap-4"
         @submit.prevent="save"
       >
-        <SelectField
+        <fieldset
           v-if="!service"
-          id="service-catalog"
-          v-model="picked"
-          name="catalog"
-          :label="t('projects.services.catalog')"
-          :placeholder="t('projects.services.custom')"
-          :options="
-            (catalog.data.value ?? []).map((entry) => ({
-              value: entry.key,
-              label: `${entry.name} · ${entry.vendor}`,
-            }))
-          "
-        />
+          class="grid gap-2"
+        >
+          <legend class="mb-2 text-sm font-medium text-primary">
+            {{ t('projects.services.catalog') }}
+          </legend>
+          <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <button
+              v-for="entry in pickerEntries"
+              :key="entry.key"
+              type="button"
+              class="flex min-w-0 cursor-pointer items-center gap-2.5 rounded-control border border-border px-2.5 py-2 text-left transition-colors duration-200 ease-butter hover:bg-fill/60 aria-pressed:border-accent aria-pressed:bg-fill"
+              :aria-pressed="picked === entry.key"
+              :title="`${entry.name} · ${entry.vendor}`"
+              @click="picked = entry.key"
+            >
+              <ServiceLogo
+                v-if="entry.key"
+                :logo-key="entry.key"
+                :name="entry.name"
+              />
+              <span
+                v-else
+                class="inline-flex size-8 shrink-0 items-center justify-center rounded-control border border-dashed border-border text-muted"
+                aria-hidden="true"
+              >
+                <Icon name="lucide:pencil-line" />
+              </span>
+              <span class="grid min-w-0">
+                <span class="truncate text-sm font-medium text-primary">{{ entry.name }}</span>
+                <span class="truncate text-xs text-muted">{{ entry.vendor }}</span>
+              </span>
+            </button>
+          </div>
+        </fieldset>
 
         <div class="grid gap-4 sm:grid-cols-2">
           <FormField

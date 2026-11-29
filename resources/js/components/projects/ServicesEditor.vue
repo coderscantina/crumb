@@ -2,6 +2,7 @@
 import Icon from '~/components/Icon.vue'
 import CategoryDialog from '~/components/projects/CategoryDialog.vue'
 import ServiceDialog from '~/components/projects/ServiceDialog.vue'
+import ServiceLogo from '~/components/projects/ServiceLogo.vue'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { Skeleton } from '~/components/ui/skeleton'
@@ -164,16 +165,22 @@ const categoryName = (row: App.Data.CategoryData) => row.name ?? t(`projects.cat
           :key="row.id"
           class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5"
         >
-          <div class="grid min-w-0 gap-0.5">
-            <p class="flex min-w-0 items-center gap-2">
-              <span class="truncate font-medium text-primary">{{ row.name }}</span>
-              <code class="font-mono text-xs text-muted">{{ row.key }}</code>
-            </p>
-            <p class="truncate text-sm text-muted">
-              {{ row.vendor }} ·
-              {{ t('projects.services.hostCount', { count: row.hosts.length }) }},
-              {{ t('projects.services.cookieCount', { count: row.cookies.length }) }}
-            </p>
+          <div class="flex min-w-0 items-center gap-3">
+            <ServiceLogo
+              :logo-key="row.catalogKey ?? row.key"
+              :name="row.name"
+            />
+            <div class="grid min-w-0 gap-0.5">
+              <p class="flex min-w-0 items-center gap-2">
+                <span class="truncate font-medium text-primary">{{ row.name }}</span>
+                <code class="font-mono text-xs text-muted">{{ row.key }}</code>
+              </p>
+              <p class="truncate text-sm text-muted">
+                {{ row.vendor }} ·
+                {{ t('projects.services.hostCount', { count: row.hosts.length }) }},
+                {{ t('projects.services.cookieCount', { count: row.cookies.length }) }}
+              </p>
+            </div>
           </div>
           <div
             v-if="access.canEdit.value"
