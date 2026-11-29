@@ -47,6 +47,9 @@ Settled on 2026-11-28: shared-host zip with web installer ([0014](../decisions/0
 
 ## Known gaps
 
+- Council round 1: `bun tests/e2e/scan.ts` fails about one run in four when the machine is busy: the worker misses the YouTube iframe's cookies on the blog's accept-all pass. The scanner protocol settles 2 s after load, and under load the unblocked iframe finishes later. Waiting for network idle (with the 2 s as a floor) would fix it; that is a scanner protocol change.
+- Council round 1: a scan report link cannot be revoked before its 30 days run out, short of rotating `APP_KEY`, which kills every link.
+- Council round 1: TCF and shared subdomain consent are refused together, because the TC string is stored per subdomain.
 - 01: the fixture scan runs in Chromium only, and the Cloudflare driver cannot reach `*.localhost`. Milestone 06 needs a tunnel or a public fixture host for that driver.
 - 01: `beacons/tcf-accept.json` carries a TC string with the right shape only. Milestone 07 replaces it with an encoded one.
 - 01: the fixture server sends no region signal, so fixture scans exercise opt-in only. Milestone 03 tests opt-out and GPC directly; an expected opt-out scan result is not a fixture yet.
