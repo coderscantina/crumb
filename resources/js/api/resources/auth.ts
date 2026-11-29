@@ -1,3 +1,10 @@
+import type {
+  AuthenticationResponseJSON,
+  PublicKeyCredentialCreationOptionsJSON,
+  PublicKeyCredentialRequestOptionsJSON,
+  RegistrationResponseJSON,
+} from '@simplewebauthn/browser'
+
 import { BaseResource } from '~/api/resources/base-resource'
 
 export interface LoginPayload {
@@ -72,5 +79,36 @@ export class AuthResource extends BaseResource {
 
   twoFactorBackupCodes(): Promise<{ backup_codes: string[] }> {
     return this.client.post(`${this.basePath}/2fa/backup-codes`)
+  }
+
+  passkeyLoginOptions(): Promise<{ options: PublicKeyCredentialRequestOptionsJSON }> {
+    return this.client.post(`${this.basePath}/passkeys/login/options`)
+  }
+
+  passkeyLogin(
+    credential: AuthenticationResponseJSON,
+    remember = false
+  ): Promise<{ message: string }> {
+    return this.client.post(`${this.basePath}/passkeys/login`, { credential, remember })
+  }
+
+  passkeys(): Promise<App.Data.PasskeyData[]> {
+    return this.client.get(`${this.basePath}/passkeys`)
+  }
+
+  passkeyOptions(): Promise<{ options: PublicKeyCredentialCreationOptionsJSON }> {
+    return this.client.post(`${this.basePath}/passkeys/options`)
+  }
+
+  addPasskey(name: string, credential: RegistrationResponseJSON): Promise<App.Data.PasskeyData> {
+    return this.client.post(`${this.basePath}/passkeys`, { name, credential })
+  }
+
+  renamePasskey(id: string, name: string): Promise<App.Data.PasskeyData> {
+    return this.client.patch(`${this.basePath}/passkeys/${encodeURIComponent(id)}`, { name })
+  }
+
+  removePasskey(id: string): Promise<void> {
+    return this.client.delete(`${this.basePath}/passkeys/${encodeURIComponent(id)}`)
   }
 }

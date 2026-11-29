@@ -26,6 +26,9 @@ return [
     'totp_not_enabled' => 'Two-factor authentication is not enabled.',
     'totp_setup_expired' => 'The setup has expired. Start again.',
     'totp_disabled' => 'Two-factor authentication has been disabled.',
+    'passkey_expired' => 'The passkey request expired. Try again.',
+    'passkey_failed' => 'That passkey could not be verified.',
+    'passkey_invalid' => 'The passkey could not be added. Try again.',
 
     'last_owner' => 'The last owner cannot be removed or demoted.',
 

@@ -16,6 +16,7 @@ return [
         'two_factor_disabled' => 'Die Zwei-Faktor-Anmeldung wurde ausgeschaltet.',
         'backup_codes_regenerated' => 'Deine Backup-Codes wurden ersetzt.',
         'token_created' => 'Für dein Konto wurde ein API-Zugangstoken erstellt.',
+        'passkey_added' => 'Deinem Konto wurde ein Passkey hinzugefügt.',
     ],
 
     'security' => [

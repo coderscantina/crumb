@@ -114,7 +114,9 @@
       "totpTitle": "Zwei-Faktor-Code",
       "totpDescription": "Gib den sechsstelligen Code aus deiner Authenticator-App ein.",
       "totpBack": "Anderes Konto verwenden",
-      "verified": "Deine E-Mail-Adresse ist bestätigt. Du kannst dich jetzt anmelden."
+      "verified": "Deine E-Mail-Adresse ist bestätigt. Du kannst dich jetzt anmelden.",
+      "passkey": "Mit Passkey anmelden",
+      "or": "oder"
     },
     "register": {
       "title": "Konto erstellen",
@@ -280,6 +282,31 @@
         "off": "Aus",
         "authenticator": "Authenticator-App",
         "devices": "{count} angemeldetes Gerät | {count} angemeldete Geräte"
+      },
+      "passkeys": {
+        "title": "Passkeys",
+        "description": "Melde dich mit Fingerabdruck, Gesicht oder Geräte-PIN statt mit dem Passwort an. Mit einem Passkey entfällt auch der Zwei-Faktor-Code.",
+        "add": "Passkey hinzufügen",
+        "addDescription": "Benenne ihn nach dem Gerät oder Passwortmanager, der ihn speichert. Danach fragt dein Browser nach einer Bestätigung.",
+        "name": "Name",
+        "nameHint": "Zum Beispiel MacBook, iPhone oder 1Password.",
+        "renameTitle": "Passkey umbenennen",
+        "renameNamed": "{name} umbenennen",
+        "removeNamed": "{name} entfernen",
+        "removeTitle": "Passkey entfernen",
+        "removeConfirm": "{name} entfernen? Er funktioniert dann für dieses Konto nicht mehr. Lösch ihn auch auf dem Gerät oder im Passwortmanager.",
+        "empty": "Noch keine Passkeys.",
+        "synced": "Synchronisiert",
+        "addedOn": "Hinzugefügt {date}",
+        "lastUsed": "Zuletzt benutzt {when}",
+        "neverUsed": "Noch nie benutzt",
+        "added": "Passkey hinzugefügt.",
+        "renamed": "Passkey umbenannt.",
+        "removed": "Passkey entfernt.",
+        "unsupported": "Dieser Browser unterstützt keine Passkeys.",
+        "duplicate": "Auf diesem Gerät gibt es schon einen Passkey für dein Konto.",
+        "failed": "Der Passkey wurde nicht erstellt. Versuch es noch einmal.",
+        "error": "Der Passkey konnte nicht geändert werden: {error}"
       }
     },
     "export": {
@@ -749,7 +776,10 @@
       "sessionRevoked": "Gerät abgemeldet",
       "dataExported": "Daten exportiert",
       "tokenCreated": "Zugangstoken erstellt",
-      "tokenRevoked": "Zugangstoken widerrufen"
+      "tokenRevoked": "Zugangstoken widerrufen",
+      "passkeyAdded": "Passkey hinzugefügt",
+      "passkeyRemoved": "Passkey entfernt",
+      "signedInPasskey": "Mit Passkey angemeldet"
     }
   },
   "sessions": {

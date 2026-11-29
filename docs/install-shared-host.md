@@ -69,6 +69,7 @@ LOG_STACK=single
 
 - Mail must work: the first account confirms its address by mail, and invites go out by mail.
 - `SMS_DRIVER=null` turns the SMS channel off. Leave it unless you add an SMS provider.
+- Passkeys are bound to the host in `APP_URL` and need HTTPS and a host name, not an IP address. Settle the host before people add passkeys: after a move to another host they have to add them again.
 - Leave `CRUMB_PUBLISH_URL` and `CRUMB_CONSENT_ENDPOINT` unset. Banners are then served from `https://crumb.example.com/crumb/` and send consent to `https://crumb.example.com/api/consent`. [Publishing](publishing.md) lists the other settings.
 
 Then generate the app key, which also encrypts the scanner secrets:

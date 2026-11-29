@@ -55,6 +55,8 @@ MAIL_FROM_ADDRESS=crumb@example.com
 
 `openssl rand -hex 24` makes a good password, key or secret. `APP_KEY` may stay unset: the container generates one on first boot and keeps it on the storage volume. Back that volume up.
 
+Passkeys are bound to the host in `APP_URL` and need HTTPS and a host name, not an IP address. Settle the host before people add passkeys: after a move to another host they have to add them again.
+
 Create `deploy/compose.crumb.yml` beside it. It keeps published banners on the storage volume, lets Caddy serve them with their cache headers, and adds the scanner:
 
 ```yaml

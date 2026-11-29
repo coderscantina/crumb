@@ -35,6 +35,8 @@ const EVENTS: Record<string, { icon: string; label: string }> = {
   data_exported: { icon: 'lucide:download', label: 'security.events.dataExported' },
   token_created: { icon: 'lucide:key-round', label: 'security.events.tokenCreated' },
   token_revoked: { icon: 'lucide:key-round', label: 'security.events.tokenRevoked' },
+  passkey_added: { icon: 'lucide:fingerprint', label: 'security.events.passkeyAdded' },
+  passkey_removed: { icon: 'lucide:fingerprint', label: 'security.events.passkeyRemoved' },
 }
 
 const page = ref(1)
@@ -54,7 +56,11 @@ const hasMore = computed(() => {
 
 const icon = (event: string): string => EVENTS[event]?.icon ?? 'lucide:activity'
 
-const label = (event: string): string => {
+const label = ({ event, context }: App.Data.SecurityEventData): string => {
+  if (event === 'signed_in' && context?.method === 'passkey') {
+    return t('security.events.signedInPasskey')
+  }
+
   const known = EVENTS[event]
 
   return known ? t(known.label) : event
@@ -103,7 +109,7 @@ const label = (event: string): string => {
         </span>
         <div class="grid min-w-0 flex-1 gap-0.5 pt-1">
           <div class="flex items-baseline justify-between gap-3">
-            <span class="truncate font-medium text-primary">{{ label(event.event) }}</span>
+            <span class="truncate font-medium text-primary">{{ label(event) }}</span>
             <time
               class="shrink-0 text-xs text-muted"
               :datetime="event.createdAt"
