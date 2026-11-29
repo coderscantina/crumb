@@ -677,6 +677,13 @@
       },
       "suggest": {
         "error": "Etwas ist schiefgelaufen."
+      },
+      "shareReport": {
+        "error": "Etwas ist schiefgelaufen."
+      },
+      "subscribeReport": {
+        "error": "Etwas ist schiefgelaufen.",
+        "success": "Wöchentlicher Bericht aktualisiert."
       }
     },
     "scannerInstallations": {
@@ -834,6 +841,12 @@
         "hint": "Eine Version ging live, die nichts ändert, das Besucher bemerken würden.",
         "title": "Version {version} von {project} ist live",
         "body": "Sie ändert nichts, das Besucher bemerken würden, deshalb hat sie nicht auf deine Freigabe gewartet."
+      },
+      "scans_report": {
+        "label": "Wöchentlicher Scan-Bericht",
+        "hint": "Der letzte Scan der Projekte, denen du folgst, jeden Montag.",
+        "title": "Dein wöchentlicher Scan-Bericht",
+        "body": "{count} Projekt gescannt, {violations} mit etwas vor der Einwilligung. | {count} Projekte gescannt, {violations} mit etwas vor der Einwilligung."
       }
     }
   },
@@ -2005,7 +2018,10 @@
       "accepted": "Angenommen",
       "rejected": "Abgelehnt",
       "mode": "Modus",
-      "network": "Netzwerk"
+      "network": "Netzwerk",
+      "consentId": "Einwilligungs-ID",
+      "version": "Version",
+      "tcString": "TC-String"
     },
     "modes": {
       "opt-in": "Opt-in",
@@ -2019,6 +2035,31 @@
       "rate": "{rate} % angenommen",
       "counts": "{accepted} angenommen · {rejected} abgelehnt",
       "none": "Keine Entscheidungen in diesem Zeitraum"
+    },
+    "descriptionClient": "Was Besucher gewählt haben, als Nachweis für dich",
+    "records": {
+      "title": "Neueste Einträge",
+      "description": "Jede Wahl so, wie sie gespeichert wurde, die neueste zuerst. Tage in UTC.",
+      "outcome": "Wahl",
+      "allOutcomes": "Jede Wahl",
+      "outcomes": {
+        "accepted": "Alles akzeptiert",
+        "rejected": "Alles abgelehnt",
+        "partial": "Pro Kategorie gewählt"
+      },
+      "region": "Region",
+      "allRegions": "Jede Region",
+      "noRegion": "Ohne Region",
+      "noProjects": "Noch keine Projekte",
+      "noProject": "Wähle zuerst ein Projekt.",
+      "empty": "Für dieses Projekt gibt es noch keine Einträge",
+      "emptyFiltered": "Kein Eintrag passt zu diesen Filtern",
+      "showAll": "Alle anzeigen",
+      "pages": "Seiten der Einträge",
+      "range": "Einträge {from} bis {to}",
+      "newer": "Neuere",
+      "older": "Ältere",
+      "all": "Alle"
     }
   },
   "scans": {
@@ -2055,7 +2096,8 @@
     "violations": {
       "title": "{count} Eintrag vor der Einwilligung gesetzt | {count} Einträge vor der Einwilligung gesetzt",
       "description": "Bevor Besucher wählen, dürfen nur notwendige Dienste Cookies setzen, Speicher nutzen oder von fremden Hosts laden. Tragen Sie ein, was die Website braucht, als notwendigen Dienst ein und lassen Sie den Rest auf die Einwilligung warten.",
-      "none": "Nichts vor der Einwilligung gesetzt"
+      "none": "Nichts vor der Einwilligung gesetzt",
+      "missing": "Die Details zu diesen Funden wurden nicht gespeichert und lassen sich nicht auflisten. Der nächste Scan listet sie wieder auf."
     },
     "uncovered": {
       "title": "In keinem Dienst ({count})",
@@ -2105,7 +2147,44 @@
     },
     "edit": "Bearbeiten",
     "loadError": "Die Scans konnten nicht geladen werden",
-    "schedule": "Zeitplan"
+    "schedule": "Zeitplan",
+    "findingsError": "Die Funde dieses Scans konnten nicht geladen werden",
+    "findingsOf": "Scan vom {date}, {pages} Seite | Scan vom {date}, {pages} Seiten",
+    "report": {
+      "title": "Scan-Bericht",
+      "pageTitle": "Scan-Bericht für {project}",
+      "ran": "Gescannt am {date}, {pages} Seite abgedeckt | Gescannt am {date}, {pages} Seiten abgedeckt",
+      "error": "Der Bericht konnte nicht geladen werden",
+      "refused": {
+        "title": "Dieser Link öffnet den Bericht nicht mehr",
+        "description": "Bericht-Links laufen nach 30 Tagen ab, und ein veränderter Link öffnet gar nicht. Bitte die Person, die ihn geschickt hat, um einen neuen."
+      },
+      "changes": {
+        "title": "Seit dem Scan davor",
+        "first": "Das ist der erste abgeschlossene Scan des Projekts, es gibt also nichts zu vergleichen.",
+        "since": "Verglichen mit dem Scan vom {date}.",
+        "violations": "Vor der Einwilligung gesetzt: damals {before}, jetzt {now}.",
+        "none": "Nichts ist dazugekommen und nichts ist weggefallen.",
+        "appeared": "Neu",
+        "gone": "Weg"
+      },
+      "uncovered": "Auf der Website gesehen, aber im Banner noch nicht abgefragt.",
+      "pages": "Abgedeckte Seiten ({count})",
+      "footer": "Dieser Bericht zeigt den Scan, wie er war. Sein Link öffnet sich bis {date} ohne Anmeldung.",
+      "share": "Bericht teilen",
+      "shareTitle": "Diesen Bericht teilen",
+      "shareDescription": "Wer den Link hat, kann den Bericht dieses Scans bis {date} ohne Anmeldung lesen. Er öffnet nichts anderes.",
+      "link": "Link",
+      "open": "Öffnen",
+      "done": "Fertig",
+      "weekly": {
+        "label": "Wöchentlicher Bericht per E-Mail",
+        "hint": "An dich, mit einem Link zu jedem neuesten Bericht, auch ohne Befund.",
+        "none": "Aus",
+        "project": "Für dieses Projekt",
+        "client": "Für jedes Projekt von {client}"
+      }
+    }
   },
   "hosted": {
     "fields": {

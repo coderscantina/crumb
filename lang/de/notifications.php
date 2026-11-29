@@ -62,6 +62,16 @@ return [
         'action' => 'Projekt öffnen',
     ],
 
+    'scanReport' => [
+        'title' => 'Dein wöchentlicher Scan-Bericht',
+        'intro' => 'Der letzte Scan jedes Projekts, dem du folgst:',
+        'clean' => ':project: nichts vor der Einwilligung gesetzt.',
+        'violations' => '{1} :project: :count Eintrag vor der Einwilligung gesetzt.|[2,*] :project: :count Einträge vor der Einwilligung gesetzt.',
+        'never' => ':project: noch nicht gescannt.',
+        'open' => 'Bericht öffnen',
+        'outro' => 'Jeder Bericht öffnet sich 30 Tage lang ohne Anmeldung, du kannst ihn also weitergeben. Ändern oder abbestellen kannst du diese E-Mail bei den Scans des Projekts.',
+    ],
+
     'phone' => [
         'code' => ':code ist dein Bestätigungscode für :app.',
         'invalid' => 'Gib die Nummer international an, mit Pluszeichen und Ländervorwahl.',

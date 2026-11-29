@@ -62,6 +62,16 @@ return [
         'action' => 'Open the project',
     ],
 
+    'scanReport' => [
+        'title' => 'Your weekly scan report',
+        'intro' => 'The latest scan of each project you follow:',
+        'clean' => ':project: nothing set before consent.',
+        'violations' => '{1} :project: :count thing set before consent.|[2,*] :project: :count things set before consent.',
+        'never' => ':project: not scanned yet.',
+        'open' => 'Open the report',
+        'outro' => 'Each report opens without signing in for 30 days, so you can pass it on. Change or stop this email on the project\'s scans.',
+    ],
+
     'phone' => [
         'code' => ':code is your :app verification code.',
         'invalid' => 'Enter the number in international format, starting with a plus and the country code.',

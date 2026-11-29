@@ -8,7 +8,7 @@ A scan of a project loads each of its pages in a fresh browser context twice: on
 
 The pages are fixed when a driver claims the scan: the pages of the sitemaps the start URLs' `robots.txt` names (or `/sitemap.xml`, one level of sitemap index), then the start URLs, at most 50 (`CRUMB_SCANNER_MAX_PAGES`), always keeping the start URLs. A project's start URLs default to `https://<domain>/` for each domain; the Scans tab sets others, which must be on the project's domains.
 
-Every published project with weekly scanning on (the default) is scanned once a week: `scans:schedule` runs hourly from the scheduler and queues the ones that are due. "Scan now" on the Scans tab queues one at once. A project has at most one queued or running scan.
+Every published project with weekly scanning on (the default) is scanned once a week: `scans:schedule` runs hourly from the scheduler and queues the ones that are due. "Scan now" in the title row of a project's Scans queues one at once. A project has at most one queued or running scan.
 
 ## Findings
 
@@ -19,6 +19,14 @@ The app keeps one finding per cookie (name and domain), storage key or third-par
 3. an AI suggestion (`scans.suggest`), asked for by a person, stored as a suggestion and never applied on its own.
 
 A **violation** is a finding from the no-consent pass that is not a necessary service's. A scan with violations notifies the team's own people who manage projects (`scans.violations`, mail by default); the client's people see them on the project. "Add as service" opens the service dialog prefilled from the finding. "Explain" (`scans.explain`) streams a plain-language summary for clients. Both AI features hide without `OPENROUTER_API_KEY`; OpenRouter then sees scan findings, never consent records ([0012](decisions/0012-ai-usage.md)).
+
+## Reports
+
+A finished scan has a report a client can read without an account: the project, when the scan ran, the pages it covered, its findings matched against the services as they are now, and what appeared or went away since the project's finished scan before it. It names none of the agency's people.
+
+- **Share report** above a scan's findings (for whoever may change the project) makes a link to `/reports/scans/<scan>?expires=…&signature=…`. The page passes the expiry and signature on to `GET /api/scan-reports/<scan>`, which Laravel's `signed` middleware checks against `APP_KEY`. The signature covers the scan id and the expiry, so a link opens that one report for 30 days (`App\Actions\Scanning\ScanReportLink::DAYS`) and nothing else; a changed or expired link answers 403. There is no way to revoke a single link before it expires short of rotating `APP_KEY`.
+- **Weekly report by email** in a project's Schedule panel is a per-person opt-in: off, this project, or every project of its client (`scan_report_subscriptions`). Every role that sees the project may opt in, a client's person included. `scans:reports` runs Monday at 07:00 from the scheduler and sends each subscriber one `scans.report` notification with the latest finished scan of every project they follow and may still see, clean ones included, each with a fresh 30-day link. A project not scanned yet is listed as such.
+- The violation alert (`scans.violations`) is unchanged.
 
 ## Driver: the worker (default)
 
@@ -47,6 +55,6 @@ Cloudflare's browsers load pages from the internet, so they cannot reach `*.loca
 ## Checks
 
 - `tests/Feature/ScannerInstallation` runs in `bin/gate`: root lists, connects and revokes workers; an owner without root can do neither; a revoked token is refused.
-- `tests/Feature/Scan` runs in `bin/gate`: claims, signatures, tampering and replays, matching, sitemaps, the Cloudflare driver against faked responses, scheduling with a moved clock, the AI actions with the fake model, and cross-team and cross-client cases for every query, mutation and AI action.
+- `tests/Feature/Scan` runs in `bin/gate`: claims, signatures, tampering and replays, matching, sitemaps, the Cloudflare driver against faked responses, scheduling with a moved clock, the AI actions with the fake model, report links (another scan, a moved expiry, a changed signature, an expired link), the weekly report, and cross-team and cross-client cases for every query, mutation and AI action.
 - `bun run check` in `packages/scanner` runs the worker against every fixture deployment with the real runtime.
-- `bun tests/e2e/scan.ts` (after `bun run build`) runs both drivers through the app against the fixture sites.
+- `bun tests/e2e/scan.ts` (after `bun run build`) runs both drivers through the app against the fixture sites, then shares a report, opens it signed out, refuses a changed link and follows the link in the weekly email.

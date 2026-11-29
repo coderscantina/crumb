@@ -677,6 +677,13 @@
       },
       "suggest": {
         "error": "Something went wrong."
+      },
+      "shareReport": {
+        "error": "Something went wrong."
+      },
+      "subscribeReport": {
+        "error": "Something went wrong.",
+        "success": "Weekly report updated."
       }
     },
     "scannerInstallations": {
@@ -834,6 +841,12 @@
         "hint": "A version went live that changes nothing a visitor would notice.",
         "title": "Version {version} of {project} is live",
         "body": "It changes nothing a visitor would notice, so it did not wait for your approval."
+      },
+      "scans_report": {
+        "label": "Weekly scan report",
+        "hint": "The latest scan of the projects you follow, every Monday.",
+        "title": "Your weekly scan report",
+        "body": "{count} project scanned, {violations} with something set before consent. | {count} projects scanned, {violations} with something set before consent."
       }
     }
   },
@@ -2005,7 +2018,10 @@
       "accepted": "Accepted",
       "rejected": "Rejected",
       "mode": "Mode",
-      "network": "Network"
+      "network": "Network",
+      "consentId": "Consent ID",
+      "version": "Version",
+      "tcString": "TC string"
     },
     "modes": {
       "opt-in": "Opt-in",
@@ -2019,6 +2035,31 @@
       "rate": "{rate}% accepted",
       "counts": "{accepted} accepted · {rejected} rejected",
       "none": "No choices in this period"
+    },
+    "descriptionClient": "What visitors chose, as proof for you",
+    "records": {
+      "title": "Latest records",
+      "description": "Each choice as it was stored, newest first. Days are in UTC.",
+      "outcome": "Choice",
+      "allOutcomes": "Every choice",
+      "outcomes": {
+        "accepted": "Accepted all",
+        "rejected": "Rejected all",
+        "partial": "Chose per category"
+      },
+      "region": "Region",
+      "allRegions": "Every region",
+      "noRegion": "No region",
+      "noProjects": "No projects yet",
+      "noProject": "Pick a project first.",
+      "empty": "No records for this project yet",
+      "emptyFiltered": "No record matches these filters",
+      "showAll": "Show all",
+      "pages": "Pages of records",
+      "range": "Records {from} to {to}",
+      "newer": "Newer",
+      "older": "Older",
+      "all": "All"
     }
   },
   "scans": {
@@ -2055,7 +2096,8 @@
     "violations": {
       "title": "{count} thing set before consent | {count} things set before consent",
       "description": "Before a visitor chooses, only necessary services may set cookies, use storage or load from other companies. Add what the site needs as a necessary service and let the rest wait for consent.",
-      "none": "Nothing set before consent"
+      "none": "Nothing set before consent",
+      "missing": "The details of these findings were not kept, so they cannot be listed. The next scan lists them again."
     },
     "uncovered": {
       "title": "Not in any service ({count})",
@@ -2105,7 +2147,44 @@
     },
     "edit": "Edit",
     "loadError": "The scans could not be loaded",
-    "schedule": "Schedule"
+    "schedule": "Schedule",
+    "findingsError": "The findings of this scan could not be loaded",
+    "findingsOf": "Scan of {date}, {pages} page | Scan of {date}, {pages} pages",
+    "report": {
+      "title": "Scan report",
+      "pageTitle": "Scan report for {project}",
+      "ran": "Scanned on {date}, {pages} page covered | Scanned on {date}, {pages} pages covered",
+      "error": "The report could not be loaded",
+      "refused": {
+        "title": "This link no longer opens the report",
+        "description": "Report links expire after 30 days, and a changed link does not open at all. Ask whoever sent it for a new one."
+      },
+      "changes": {
+        "title": "Since the scan before",
+        "first": "This is the first finished scan of the project, so there is nothing to compare with.",
+        "since": "Compared with the scan of {date}.",
+        "violations": "Set before consent: {before} then, {now} now.",
+        "none": "Nothing appeared and nothing went away.",
+        "appeared": "New",
+        "gone": "Gone"
+      },
+      "uncovered": "Seen on the site but not yet asked about in the banner.",
+      "pages": "Pages covered ({count})",
+      "footer": "This report shows the scan as it was. Its link opens without signing in until {date}.",
+      "share": "Share report",
+      "shareTitle": "Share this report",
+      "shareDescription": "Anyone with the link can read this scan's report without signing in, until {date}. It opens nothing else.",
+      "link": "Link",
+      "open": "Open",
+      "done": "Done",
+      "weekly": {
+        "label": "Weekly report by email",
+        "hint": "To you, with a link to each latest report, clean ones included.",
+        "none": "Off",
+        "project": "For this project",
+        "client": "For every project of {client}"
+      }
+    }
   },
   "hosted": {
     "fields": {

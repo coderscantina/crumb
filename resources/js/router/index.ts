@@ -7,8 +7,11 @@ import { projectSectionRouteName, projectSections } from '~/lib/project-sections
 
 declare module 'vue-router' {
   interface RouteMeta {
-    /** Resolved by app.vue: `app` (sidebar shell) or `unauthenticated`. */
-    layout?: 'app' | 'unauthenticated'
+    /**
+     * Resolved by app.vue: `app` (sidebar shell), `unauthenticated`, or
+     * `document` (a page that stands alone, such as a shared report).
+     */
+    layout?: 'app' | 'unauthenticated' | 'document'
     /** Only for signed-out visitors; signed-in users bounce to the dashboard. */
     guest?: boolean
     /** Reachable with or without a session. */
@@ -125,6 +128,13 @@ const routes: RouteRecordRaw[] = [
     name: 'upgrade',
     component: () => import('~/pages/install/Upgrade.vue'),
     meta: { layout: 'unauthenticated' },
+  },
+  {
+    // A scan report sent to a client: the signed link is the credential.
+    path: '/reports/scans/:scan',
+    name: 'scan-report',
+    component: () => import('~/pages/reports/ScanReport.vue'),
+    meta: { layout: 'document', public: true },
   },
   {
     path: '/access-denied',

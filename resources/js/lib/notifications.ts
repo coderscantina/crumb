@@ -57,6 +57,12 @@ export const notificationPresentation: Record<string, NotificationPresentation> 
     tone: 'default',
     to: toProjectOverview,
   },
+  'scans.report': {
+    icon: 'lucide:file-search',
+    tone: 'default',
+    // The signed report links stay in the email; the inbox leads to the projects.
+    to: { name: 'projects' },
+  },
   'people.invite_accepted': {
     icon: 'lucide:user-round-check',
     tone: 'default',

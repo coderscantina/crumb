@@ -2,6 +2,7 @@
 import SettingsSection from '~/components/account/SettingsSection.vue'
 import ConsentExport from '~/components/consent/ConsentExport.vue'
 import ConsentLookup from '~/components/consent/ConsentLookup.vue'
+import ConsentRecordsList from '~/components/consent/ConsentRecordsList.vue'
 import RetentionSettings from '~/components/consent/RetentionSettings.vue'
 import { SelectField } from '~/components/ui/form'
 import { useAuth } from '~/composables/useAuth'
@@ -11,16 +12,20 @@ import { useReactiveQuery } from '~/lib/reactive'
 import { useI18n } from '~/plugins/i18n'
 
 /**
- * The team's consent records: find what one visitor chose, export a
- * client's records as proof, and how long they are kept. A project's own
+ * The team's consent records: browse a project's latest records, find what
+ * one visitor chose, export a client's records as proof, and how long they
+ * are kept. A project's own
  * numbers and export are on its consent tab.
  */
 const { t } = useI18n()
 const auth = useAuth()
 
-usePageMeta(() => ({ title: t('consent.title'), description: t('consent.description') }))
-
 const ownClient = computed(() => auth.me.value?.client ?? null)
+
+usePageMeta(() => ({
+  title: t('consent.title'),
+  description: t(ownClient.value ? 'consent.descriptionClient' : 'consent.description'),
+}))
 const seesClients = computed(() => hasAbilityRequirement(auth.me.value, 'clients.view'))
 const clients = useReactiveQuery('clients.list', undefined, {
   list: true,
@@ -44,6 +49,10 @@ const scope = computed(() => {
 
 <template>
   <div class="divide-y divide-border">
+    <div class="pb-8">
+      <ConsentRecordsList />
+    </div>
+
     <SettingsSection
       id="lookup"
       :title="t('consent.lookup.title')"

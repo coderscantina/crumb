@@ -9,7 +9,6 @@ use App\Data\FindingData;
 use App\Data\ScanArgs;
 use App\Data\ScanData;
 use App\Data\ScanFindingsData;
-use App\Enums\FindingType;
 use App\Models\Scan;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Kit\Reactive\Attributes\ReactiveQuery;
@@ -54,20 +53,7 @@ final class ListFindings extends Query
     public function handle(Data $args): ScanFindingsData
     {
         $scan = Scan::query()->with(['project', 'requester', 'findings'])->findOrFail($args->scanId);
-        $matcher = FindingMatcher::for($scan->project);
-        $order = [FindingType::Cookie->value => 0, FindingType::Storage->value => 1, FindingType::Request->value => 2];
 
-        $findings = $scan->findings
-            ->map(fn ($finding): FindingData => FindingData::fromModel($finding, $matcher))
-            ->sortBy([
-                fn (FindingData $a, FindingData $b): int => $b->violation <=> $a->violation,
-                fn (FindingData $a, FindingData $b): int => ($a->serviceKey !== null) <=> ($b->serviceKey !== null),
-                fn (FindingData $a, FindingData $b): int => $order[$a->type->value] <=> $order[$b->type->value],
-                fn (FindingData $a, FindingData $b): int => strcmp($a->name, $b->name),
-            ])
-            ->values()
-            ->all();
-
-        return new ScanFindingsData(scan: ScanData::fromModel($scan), projectId: $scan->project_id, findings: $findings);
+        return new ScanFindingsData(scan: ScanData::fromModel($scan), projectId: $scan->project_id, findings: FindingData::ofScan($scan, FindingMatcher::for($scan->project)));
     }
 }

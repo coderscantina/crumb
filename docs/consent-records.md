@@ -65,10 +65,10 @@ php artisan consent:rollup --rebuild   # empty the statistics and count every re
 
 ## Admin
 
-- **Consent records** page: look up a consent ID (every record under it, oldest first), export a client's records, set the team's retention.
+- **Consent records** page: a project's latest records, newest first, 25 to a page, with the export's columns, narrowed by a range of UTC days, the outcome (accepted all, rejected all, chose per category, read off the choices like the statistics) and the region; its Export takes the same filters. Then look up a consent ID (every record under it, oldest first), export a client's records, set the team's retention. The list counts no total: a large project would pay for the count on every page, so it says whether an older page follows.
 - **Dashboard**: choices over time split into accepted all, by category and rejected all, the opt-in rate against the period before, acceptance per category, regions, browsers and modes, the projects with the most choices, the projects that need someone and the latest publishes and scans. The agency sees every client; a client's person sees their own client's projects.
 - **Consent** tab on a project: the same statistics for that project over 7, 30, 90 or 365 days, a year of choices per day, and the project's export.
-- Exports are CSV or PDF, oldest first, optionally for a range of UTC days (`GET /api/consent-records/export?format=csv|pdf&projectId=…|clientId=…&from=YYYY-MM-DD&to=YYYY-MM-DD`). A CSV carries up to 25,000 records, a PDF up to 1,000 (dompdf needs about 0.1 MB per record, and a shared host often allows 128 MB); a longer export says so (`X-Export-Truncated`) and the admin shows a warning.
+- Exports are CSV or PDF, oldest first, optionally for a range of UTC days, an outcome and a region (`GET /api/consent-records/export?format=csv|pdf&projectId=…|clientId=…&from=YYYY-MM-DD&to=YYYY-MM-DD&outcome=accepted|rejected|partial&region=DE|US-CA|none`). The labelled Export button offers both formats. A CSV carries up to 25,000 records, a PDF up to 1,000 (dompdf needs about 0.1 MB per record, and a shared host often allows 128 MB); a longer export says so (`X-Export-Truncated`) and the admin shows a warning.
 - Abilities: `consent.view` for every role, `consent.manage` (retention) for owners and admins. A client's person sees and exports their own client's records only.
 - Consent records never reach the AI layer.
 
@@ -76,5 +76,5 @@ php artisan consent:rollup --rebuild   # empty the statistics and count every re
 
 - `tests/Feature/Consent/`: the endpoint over HTTP, the schema agreement, the region lookup against a small database written by `tests/Support/TinyMmdb.php`, the download with faked responses, the purge and the rollup under a controlled clock, lookup, statistics, retention, exports and the cross-team and cross-client cases. All in `bin/gate`.
 - `bun tests/e2e/dashboard.ts [--screenshots]` after `bun run build`: the dashboard and a project's statistics on the demo data, every figure compared with the database, for the agency and for a client's person.
-- `bun tests/e2e/consent.ts [--screenshots]` after `bun run build`: a published project on the fixture shop in Chromium, the records the real runtime's beacons create, the lookup, the statistics after a rollup and both exports in the admin.
+- `bun tests/e2e/consent.ts [--screenshots]` after `bun run build`: a published project on the fixture shop in Chromium, the records the real runtime's beacons create, the lookup, the records list with a filter and its export, a client's person's list, the statistics after a rollup and both exports in the admin.
 - `bun tests/load/consent.ts --endpoint <url>/api/consent --keys <key,…> --rate 50 --seconds 60` (or `--concurrency 16 --requests 5000`, or `--region`): a generated workload against a running install, with p50, p95 and p99.

@@ -215,6 +215,50 @@ try {
     'the project shows 2 choices and half of them opted in for one accept and one reject'
   )
 
+  // The latest records of the project, newest first, narrowed like an export.
+  await admin.goto(`${app}/consent`)
+  const latest = admin.getByRole('table', { name: 'Latest records' })
+  await latest.locator('[data-record]').nth(1).waitFor()
+  const listed = await latest.locator('[data-record]').allInnerTexts()
+  check(
+    listed.length === 2 &&
+      (listed[0] ?? '').includes(rejected.consentId) &&
+      (listed[1] ?? '').includes(accepted.consentId) &&
+      listed.every((row) => row.includes('127.0.0.0') && row.includes('Chrome')),
+    `the records list shows both records newest first with network and browser (${listed.length} rows)`
+  )
+  await admin.getByRole('combobox', { name: 'Choice' }).click()
+  await admin.getByRole('option', { name: 'Rejected all' }).click()
+  await admin.waitForURL(/outcome=rejected/)
+  await latest.locator('[data-record]').filter({ hasNotText: accepted.consentId }).first().waitFor()
+  const narrowed = await latest.locator('[data-record]').allInnerTexts()
+  check(
+    narrowed.length === 1 && (narrowed[0] ?? '').includes(rejected.consentId),
+    `"Rejected all" leaves the one rejecting visitor (${narrowed.length} rows)`
+  )
+  const listCsv = (await Bun.file(await (await exported(admin, 'CSV', '#records')).path()).text())
+    .replace('﻿', '')
+    .trim()
+    .split(/\r?\n/)
+    .slice(1)
+    .map(csvLine)
+  check(
+    listCsv.length === 1 && listCsv[0]?.[1] === rejected.consentId,
+    `the list's Export carries its filters (${listCsv.length} rows)`
+  )
+  const clientPage = await client.newPage()
+  await clientPage.goto(`${app}/consent`)
+  const clientList = clientPage.getByRole('table', { name: 'Latest records' })
+  await clientList.locator('[data-record]').nth(1).waitFor()
+  check(
+    (await clientList.locator('[data-record]').count()) === 2 &&
+      (await clientPage
+        .getByText('What visitors chose, as proof for you', { exact: true })
+        .count()) === 1,
+    "a client's person browses their own project's records, under a subtitle written for them"
+  )
+  await clientPage.close()
+
   // Acceptance 3: the client's exports open and match the stored records.
   await admin.goto(`${app}/consent`)
   await admin.getByRole('combobox', { name: 'Client' }).click()
@@ -303,9 +347,10 @@ function csvLine(line: string): string[] {
   )
 }
 
-async function exported(page: Page, format: 'CSV' | 'PDF'): Promise<Download> {
+/** Downloads from the labelled Export button in a section: the client export unless told otherwise. */
+async function exported(page: Page, format: 'CSV' | 'PDF', section = '#export'): Promise<Download> {
   const download = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Export' }).first().click()
+  await page.locator(section).getByRole('button', { name: 'Export' }).click()
   await page.getByRole('menuitem', { name: format }).click()
   return download
 }
