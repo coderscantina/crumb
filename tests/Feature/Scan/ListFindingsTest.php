@@ -29,7 +29,7 @@ final class ListFindingsTest extends TestCase
     {
         $this->createAndActAs(role: 'member');
         $project = $this->projectFor(ClientRights::ReadOnly);
-        $this->serviceOn($project, 'analytics', ['key' => 'ga4', 'cookies' => [['name' => '_ga*', 'retentionDays' => 730]], 'hosts' => ['*.tags.example']]);
+        $this->serviceOn($project, 'analytics', ['key' => 'ga4', 'catalog_key' => 'google-analytics', 'cookies' => [['name' => '_ga*', 'retentionDays' => 730]], 'hosts' => ['*.tags.example']]);
         $this->serviceOn($project, 'necessary', ['key' => 'session', 'cookies' => [['name' => 'sid', 'retentionDays' => null]], 'hosts' => []]);
         $scan = $this->scanOf($project, ScanStatus::Done);
         $this->findingOf($scan, ['name' => '_ga_X1', 'before_consent' => false]);
@@ -44,7 +44,7 @@ final class ListFindingsTest extends TestCase
 
         $this->assertSame(['chat_uid', 'eu.tags.example'], array_column(array_filter($findings, fn (array $f): bool => $f['violation']), 'name'));
         $this->assertSame(['chat_uid', 'eu.tags.example'], [$findings[0]['name'], $findings[1]['name']]);
-        $this->assertSame(['service', 'ga4', 'analytics'], [$byName['_ga_X1']['source'], $byName['_ga_X1']['serviceKey'], $byName['_ga_X1']['category']]);
+        $this->assertSame(['service', 'ga4', 'google-analytics', 'analytics'], [$byName['_ga_X1']['source'], $byName['_ga_X1']['serviceKey'], $byName['_ga_X1']['serviceCatalogKey'], $byName['_ga_X1']['category']]);
         $this->assertFalse($byName['sid']['violation']);
         $this->assertSame(['ocd', 'Meta'], [$byName['_fbp']['source'], $byName['_fbp']['vendor']]);
         $this->assertSame(['ai', 'Chat Co', null], [$byName['chat_uid']['source'], $byName['chat_uid']['vendor'], $byName['chat_uid']['serviceKey']]);

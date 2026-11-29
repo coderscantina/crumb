@@ -4,13 +4,24 @@
  * dark mode, looked up by catalogue key in
  * `assets/services/<key>.svg`. A service from outside the catalogue gets its
  * initial instead, or nothing with `optional`, where a letter would be noise.
+ * `sm` is a 20px tile for inline use, `md` the 32px default.
  */
-const props = defineProps<{
-  logoKey: string | null
-  name: string
-  optional?: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    logoKey: string | null
+    name: string
+    optional?: boolean
+    size?: 'sm' | 'md'
+  }>(),
+  { size: 'md' }
+)
 
+const sizes = {
+  sm: { tile: 'size-5', logo: 'p-0.5', initial: 'text-xs' },
+  md: { tile: 'size-8', logo: 'p-1.5', initial: 'text-sm' },
+} as const
+
+const classes = computed(() => sizes[props.size])
 const url = computed(() => (props.logoKey ? logoUrl(props.logoKey) : null))
 const initial = computed(() => props.name.trim().charAt(0).toUpperCase() || '?')
 </script>
@@ -33,8 +44,8 @@ export const logoUrl = (key: string): string | null => byKey.get(key) ?? null
 <template>
   <span
     v-if="url || !optional"
-    class="inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-control border border-border"
-    :class="url ? 'bg-white p-1.5' : 'bg-fill'"
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-control border border-border"
+    :class="[classes.tile, url ? ['bg-white', classes.logo] : 'bg-fill']"
     aria-hidden="true"
   >
     <img
@@ -46,7 +57,8 @@ export const logoUrl = (key: string): string | null => byKey.get(key) ?? null
     />
     <span
       v-else
-      class="text-sm font-semibold text-muted"
+      class="font-semibold text-muted"
+      :class="classes.initial"
       >{{ initial }}</span
     >
   </span>
