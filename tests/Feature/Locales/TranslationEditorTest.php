@@ -47,7 +47,8 @@ final class TranslationEditorTest extends TestCase
         $list = $this->getJson('/api/translations')->assertOk()->json();
 
         $this->assertSame(Translations::LOCALES, array_column($list, 'locale'));
-        $this->assertSame(['locale' => 'fr', 'source' => false, 'reviewed' => false, 'texts' => $texts = count(app(Translations::class)->paths()), 'drafts' => $texts, 'checked' => 0, 'stale' => 0], $list[9]);
+        $texts = count(app(Translations::class)->paths());
+        $this->assertSame(['locale' => 'fr', 'source' => false, 'reviewed' => false, 'texts' => $texts, 'drafts' => $texts, 'checked' => 0, 'stale' => 0], $list[9]);
         $this->assertTrue($list[3]['source']);
 
         $this->getJson('/api/translations/fr')

@@ -4,6 +4,7 @@ import Icon from '~/components/Icon.vue'
 import AddServiceDialog from '~/components/projects/AddServiceDialog.vue'
 import ManagedScriptDialog from '~/components/projects/ManagedScriptDialog.vue'
 import SectionError from '~/components/projects/SectionError.vue'
+import ServiceLogo from '~/components/projects/ServiceLogo.vue'
 import { Button } from '~/components/ui/button'
 import { EmptyState } from '~/components/ui/empty-state'
 import { Skeleton } from '~/components/ui/skeleton'
@@ -42,6 +43,7 @@ const rows = computed(() =>
     return {
       script,
       name: template?.name ?? script.template,
+      logoKey: template?.service ?? service?.catalogKey ?? null,
       // A template the catalogue no longer ships is not published.
       missing: templates.data.value !== undefined && template === undefined,
       category: category ? (category.name ?? t(`projects.categories.${category.key}`)) : '',
@@ -136,34 +138,40 @@ const destroy = async (script: App.Data.ManagedScriptData, name: string) => {
           class="flex items-start justify-between gap-x-4 gap-y-1 py-3 pr-3 pl-4.5"
           :data-script="row.script.template"
         >
-          <div class="grid min-w-0 gap-1">
-            <p class="truncate font-medium text-primary">{{ row.name }}</p>
-            <p
-              v-if="row.missing"
-              class="text-sm text-destructive"
-            >
-              {{ t('projects.scripts.missing') }}
-            </p>
-            <p
-              v-else
-              class="text-sm text-muted"
-            >
-              {{
-                row.necessary
-                  ? t('projects.scripts.loadsAlways')
-                  : t('projects.scripts.loadsAfter', { category: row.category })
-              }}
-            </p>
-            <p
-              v-for="parameter in row.parameters"
-              :key="parameter.label"
-              class="text-sm text-muted"
-            >
-              {{ parameter.label }}
-              <code class="ml-1 font-mono text-sm break-all text-primary select-text">{{
-                parameter.value
-              }}</code>
-            </p>
+          <div class="flex min-w-0 items-start gap-3">
+            <ServiceLogo
+              :logo-key="row.logoKey"
+              :name="row.name"
+            />
+            <div class="grid min-w-0 gap-1">
+              <p class="truncate font-medium text-primary">{{ row.name }}</p>
+              <p
+                v-if="row.missing"
+                class="text-sm text-destructive"
+              >
+                {{ t('projects.scripts.missing') }}
+              </p>
+              <p
+                v-else
+                class="text-sm text-muted"
+              >
+                {{
+                  row.necessary
+                    ? t('projects.scripts.loadsAlways')
+                    : t('projects.scripts.loadsAfter', { category: row.category })
+                }}
+              </p>
+              <p
+                v-for="parameter in row.parameters"
+                :key="parameter.label"
+                class="text-sm text-muted"
+              >
+                {{ parameter.label }}
+                <code class="ml-1 font-mono text-sm break-all text-primary select-text">{{
+                  parameter.value
+                }}</code>
+              </p>
+            </div>
           </div>
           <div
             v-if="access.canEdit.value"

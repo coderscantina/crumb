@@ -4,6 +4,7 @@ import { ValidationError } from '@kit/reactive-vue'
 import Icon from '~/components/Icon.vue'
 import CodeSnippet from '~/components/projects/CodeSnippet.vue'
 import ScriptParameters from '~/components/projects/ScriptParameters.vue'
+import ServiceLogo from '~/components/projects/ServiceLogo.vue'
 import ServicePlacement from '~/components/projects/ServicePlacement.vue'
 import { Button } from '~/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '~/components/ui/dialog'
@@ -381,6 +382,10 @@ const customize = () => {
             @mousemove="row.done || (active = index)"
             @click="row.done || pick(row.entry)"
           >
+            <ServiceLogo
+              :logo-key="row.entry.key"
+              :name="row.entry.name"
+            />
             <span class="grid min-w-0 flex-1">
               <span
                 class="truncate font-medium"
@@ -463,6 +468,10 @@ const customize = () => {
           >
             <Icon name="lucide:arrow-left" />
           </Button>
+          <ServiceLogo
+            :logo-key="picked.key"
+            :name="picked.name"
+          />
           <div class="grid min-w-0 gap-1">
             <DialogTitle>{{ picked.name }}</DialogTitle>
             <DialogDescription>{{ picked.vendor }} · {{ picked.description }}</DialogDescription>

@@ -67,11 +67,19 @@ const loadedBy = computed(() =>
       </p>
       <p
         v-else-if="known"
-        class="text-sm text-primary"
+        class="flex items-center gap-x-2 text-sm text-primary"
         data-known
       >
-        {{ t('scans.finding.known', { service: known.name }) }}
-        <span class="text-muted">· {{ t(`projects.categories.${known.category}`) }}</span>
+        <ServiceLogo
+          :logo-key="known.key"
+          :name="known.name"
+          size="sm"
+          optional
+        />
+        <span>
+          {{ t('scans.finding.known', { service: known.name }) }}
+          <span class="text-muted">· {{ t(`projects.categories.${known.category}`) }}</span>
+        </span>
       </p>
       <p
         v-else-if="finding.source"
