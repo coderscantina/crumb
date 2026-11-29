@@ -81,6 +81,171 @@
     },
     "stripe": {
       "description": "Apstrādā maksājumus un novērš krāpšanu."
+    },
+    "google-tag-manager": {
+      "description": "Ielādē vietnē citus rīkus, piemēram, statistikai un reklāmām. Katrs no tiem ir norādīts atsevišķi."
+    },
+    "google-recaptcha": {
+      "description": "Aizsargā veidlapas pret surogātpastu un automatizētu ļaunprātīgu izmantošanu."
+    },
+    "google-fonts": {
+      "description": "Ielādē fontus no Google serveriem."
+    },
+    "google-adsense": {
+      "description": "Rāda reklāmas šajā vietnē un mēra to ietekmi."
+    },
+    "google-floodlight": {
+      "description": "Mēra, kuras reklāmas noveda pie pirkuma vai reģistrācijas."
+    },
+    "snapchat-pixel": {
+      "description": "Mēra reklāmu ietekmi platformā Snapchat un veido tām mērķauditorijas."
+    },
+    "x-pixel": {
+      "description": "Mēra reklāmu ietekmi platformā X un veido tām mērķauditorijas."
+    },
+    "reddit-pixel": {
+      "description": "Mēra reklāmu ietekmi platformā Reddit un veido tām mērķauditorijas."
+    },
+    "criteo": {
+      "description": "Rāda personalizētas reklāmas un mēra to ietekmi."
+    },
+    "taboola": {
+      "description": "Rāda personalizētas reklāmas un mēra to ietekmi."
+    },
+    "outbrain": {
+      "description": "Rāda personalizētas reklāmas un mēra to ietekmi."
+    },
+    "amazon-ads": {
+      "description": "Mēra reklāmu ietekmi platformā Amazon un veido tām mērķauditorijas."
+    },
+    "adform": {
+      "description": "Rāda personalizētas reklāmas un mēra to ietekmi."
+    },
+    "awin": {
+      "description": "Reģistrē, kura partnera vietne noveda pie pirkuma."
+    },
+    "plausible": {
+      "description": "Mēra, kā apmeklētāji izmanto vietni, neiestatot sīkdatnes."
+    },
+    "fathom": {
+      "description": "Mēra, kā apmeklētāji izmanto vietni, neiestatot sīkdatnes."
+    },
+    "piwik-pro": {
+      "description": "Mēra, kā apmeklētāji izmanto vietni: skatītās lapas, pavadīto laiku un no kurienes viņi ieradās."
+    },
+    "adobe-analytics": {
+      "description": "Mēra, kā apmeklētāji izmanto vietni: skatītās lapas, pavadīto laiku un no kurienes viņi ieradās."
+    },
+    "mixpanel": {
+      "description": "Mēra, kā apmeklētāji izmanto vietni: skatītās lapas, pavadīto laiku un no kurienes viņi ieradās."
+    },
+    "amplitude": {
+      "description": "Mēra, kā apmeklētāji izmanto vietni: skatītās lapas, pavadīto laiku un no kurienes viņi ieradās."
+    },
+    "heap": {
+      "description": "Mēra, kā apmeklētāji izmanto vietni: skatītās lapas, pavadīto laiku un no kurienes viņi ieradās."
+    },
+    "segment": {
+      "description": "Apkopo datus par to, kā apmeklētāji izmanto vietni, un nodod tos citiem rīkiem."
+    },
+    "posthog": {
+      "description": "Mēra, kā apmeklētāji izmanto vietni: skatītās lapas, pavadīto laiku un no kurienes viņi ieradās."
+    },
+    "mouseflow": {
+      "description": "Ieraksta, kā apmeklētāji izmanto lapas, piemēram, klikšķus un ritināšanu, lai tās uzlabotu."
+    },
+    "crazy-egg": {
+      "description": "Ieraksta, kā apmeklētāji izmanto lapas, piemēram, klikšķus un ritināšanu, lai tās uzlabotu."
+    },
+    "lucky-orange": {
+      "description": "Ieraksta, kā apmeklētāji izmanto lapas, piemēram, klikšķus un ritināšanu, lai tās uzlabotu."
+    },
+    "fullstory": {
+      "description": "Ieraksta, kā apmeklētāji izmanto lapas, piemēram, klikšķus un ritināšanu, lai tās uzlabotu."
+    },
+    "zendesk-chat": {
+      "description": "Nodrošina tērzēšanas logu un atceras jūsu sarunu."
+    },
+    "tawk-to": {
+      "description": "Nodrošina tērzēšanas logu un atceras jūsu sarunu."
+    },
+    "crisp": {
+      "description": "Nodrošina tērzēšanas logu un atceras jūsu sarunu."
+    },
+    "drift": {
+      "description": "Nodrošina tērzēšanas logu un atceras jūsu sarunu."
+    },
+    "livechat": {
+      "description": "Nodrošina tērzēšanas logu un atceras jūsu sarunu."
+    },
+    "tidio": {
+      "description": "Nodrošina tērzēšanas logu un atceras jūsu sarunu."
+    },
+    "calendly": {
+      "description": "Rāda iegultu rezervēšanas kalendāru."
+    },
+    "typeform": {
+      "description": "Rāda iegultas veidlapas un aptaujas."
+    },
+    "mailchimp": {
+      "description": "Saista apmeklējumus ar jaunumu vēstulēm un uztur pierakstīšanās veidlapas."
+    },
+    "brevo": {
+      "description": "Saista apmeklējumus ar jaunumu vēstulēm un uztur pierakstīšanās veidlapas."
+    },
+    "klaviyo": {
+      "description": "Saista apmeklējumus ar jaunumu vēstulēm un uztur pierakstīšanās veidlapas."
+    },
+    "activecampaign": {
+      "description": "Saista apmeklējumus ar jaunumu vēstulēm un uztur pierakstīšanās veidlapas."
+    },
+    "salesforce-pardot": {
+      "description": "Seko apmeklējumiem un veidlapām mārketinga un pārdošanas vajadzībām."
+    },
+    "trustpilot": {
+      "description": "Rāda atsauksmes no Trustpilot."
+    },
+    "spotify": {
+      "description": "Atskaņo iegultu audio saturu."
+    },
+    "soundcloud": {
+      "description": "Atskaņo iegultu audio saturu."
+    },
+    "instagram-embed": {
+      "description": "Rāda iegultas ziņas. Instagram var iestatīt sīkdatnes un izsekot, ko jūs skatāties."
+    },
+    "facebook-embed": {
+      "description": "Rāda iegultas ziņas. Facebook var iestatīt sīkdatnes un izsekot, ko jūs skatāties."
+    },
+    "x-embed": {
+      "description": "Rāda iegultas ziņas. X var iestatīt sīkdatnes un izsekot, ko jūs skatāties."
+    },
+    "linkedin-embed": {
+      "description": "Rāda iegultas ziņas. LinkedIn var iestatīt sīkdatnes un izsekot, ko jūs skatāties."
+    },
+    "tiktok-embed": {
+      "description": "Rāda iegultas ziņas. TikTok var iestatīt sīkdatnes un izsekot, ko jūs skatāties."
+    },
+    "wistia": {
+      "description": "Atskaņo iegultus video."
+    },
+    "openstreetmap": {
+      "description": "Rāda iegultas kartes."
+    },
+    "mapbox": {
+      "description": "Rāda iegultas kartes."
+    },
+    "paypal": {
+      "description": "Apstrādā maksājumus un novērš krāpšanu."
+    },
+    "klarna": {
+      "description": "Apstrādā maksājumus un novērš krāpšanu."
+    },
+    "cloudflare-turnstile": {
+      "description": "Aizsargā veidlapas pret surogātpastu un automatizētu ļaunprātīgu izmantošanu."
+    },
+    "hcaptcha": {
+      "description": "Aizsargā veidlapas pret surogātpastu un automatizētu ļaunprātīgu izmantošanu."
     }
   },
   "review": {
@@ -223,6 +388,226 @@
     "services.stripe.description": {
       "state": "ai-draft",
       "revision": "1fa74b5684b5"
+    },
+    "services.google-tag-manager.description": {
+      "state": "ai-draft",
+      "revision": "1b7fa2d10556"
+    },
+    "services.google-recaptcha.description": {
+      "state": "ai-draft",
+      "revision": "740becbaf910"
+    },
+    "services.google-fonts.description": {
+      "state": "ai-draft",
+      "revision": "f2eb3a9f5059"
+    },
+    "services.google-adsense.description": {
+      "state": "ai-draft",
+      "revision": "b0c441ef7853"
+    },
+    "services.google-floodlight.description": {
+      "state": "ai-draft",
+      "revision": "82242c5a9e4a"
+    },
+    "services.snapchat-pixel.description": {
+      "state": "ai-draft",
+      "revision": "8e8bd0adfedd"
+    },
+    "services.x-pixel.description": {
+      "state": "ai-draft",
+      "revision": "0c7127b2ce4b"
+    },
+    "services.reddit-pixel.description": {
+      "state": "ai-draft",
+      "revision": "32eb0a8f90bc"
+    },
+    "services.criteo.description": {
+      "state": "ai-draft",
+      "revision": "f078891fde0c"
+    },
+    "services.taboola.description": {
+      "state": "ai-draft",
+      "revision": "f078891fde0c"
+    },
+    "services.outbrain.description": {
+      "state": "ai-draft",
+      "revision": "f078891fde0c"
+    },
+    "services.amazon-ads.description": {
+      "state": "ai-draft",
+      "revision": "1b1abfe2d972"
+    },
+    "services.adform.description": {
+      "state": "ai-draft",
+      "revision": "f078891fde0c"
+    },
+    "services.awin.description": {
+      "state": "ai-draft",
+      "revision": "99a8038f3065"
+    },
+    "services.plausible.description": {
+      "state": "ai-draft",
+      "revision": "98989eab2eee"
+    },
+    "services.fathom.description": {
+      "state": "ai-draft",
+      "revision": "98989eab2eee"
+    },
+    "services.piwik-pro.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.adobe-analytics.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.mixpanel.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.amplitude.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.heap.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.segment.description": {
+      "state": "ai-draft",
+      "revision": "757d136811c2"
+    },
+    "services.posthog.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.mouseflow.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.crazy-egg.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.lucky-orange.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.fullstory.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.zendesk-chat.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.tawk-to.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.crisp.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.drift.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.livechat.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.tidio.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.calendly.description": {
+      "state": "ai-draft",
+      "revision": "3fd09621911b"
+    },
+    "services.typeform.description": {
+      "state": "ai-draft",
+      "revision": "e51db6373a67"
+    },
+    "services.mailchimp.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.brevo.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.klaviyo.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.activecampaign.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.salesforce-pardot.description": {
+      "state": "ai-draft",
+      "revision": "9c73e3b49410"
+    },
+    "services.trustpilot.description": {
+      "state": "ai-draft",
+      "revision": "873550a62347"
+    },
+    "services.spotify.description": {
+      "state": "ai-draft",
+      "revision": "4a0895b5ed08"
+    },
+    "services.soundcloud.description": {
+      "state": "ai-draft",
+      "revision": "4a0895b5ed08"
+    },
+    "services.instagram-embed.description": {
+      "state": "ai-draft",
+      "revision": "ebfa4c45622a"
+    },
+    "services.facebook-embed.description": {
+      "state": "ai-draft",
+      "revision": "2103629f8ba8"
+    },
+    "services.x-embed.description": {
+      "state": "ai-draft",
+      "revision": "8dc23dd0c15d"
+    },
+    "services.linkedin-embed.description": {
+      "state": "ai-draft",
+      "revision": "6370af028af9"
+    },
+    "services.tiktok-embed.description": {
+      "state": "ai-draft",
+      "revision": "65290e45df11"
+    },
+    "services.wistia.description": {
+      "state": "ai-draft",
+      "revision": "57ede7bada42"
+    },
+    "services.openstreetmap.description": {
+      "state": "ai-draft",
+      "revision": "44d26de830cd"
+    },
+    "services.mapbox.description": {
+      "state": "ai-draft",
+      "revision": "44d26de830cd"
+    },
+    "services.paypal.description": {
+      "state": "ai-draft",
+      "revision": "1fa74b5684b5"
+    },
+    "services.klarna.description": {
+      "state": "ai-draft",
+      "revision": "1fa74b5684b5"
+    },
+    "services.cloudflare-turnstile.description": {
+      "state": "ai-draft",
+      "revision": "740becbaf910"
+    },
+    "services.hcaptcha.description": {
+      "state": "ai-draft",
+      "revision": "740becbaf910"
     }
   }
 }

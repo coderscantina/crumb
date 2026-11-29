@@ -15,7 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One thing a scan found, matched against the project's services as they
  * are now. `source` says where `category`, `vendor` and `description` came
  * from: the matching service, the Open Cookie Database or an AI suggestion,
- * which nobody has confirmed. `violation` is set before consent and not a
+ * which nobody has confirmed. `serviceCatalogKey` is the matching service's
+ * catalogue entry, if it came from one. `violation` is set before consent and not a
  * necessary service's.
  */
 #[TypeScript]
@@ -41,6 +42,7 @@ final class FindingData extends Data
         public array $initiators,
         public ?MatchSource $source,
         public ?string $serviceKey,
+        public ?string $serviceCatalogKey,
         public ?string $serviceName,
         public ?string $category,
         public ?string $vendor,
@@ -79,6 +81,7 @@ final class FindingData extends Data
             initiators: $finding->details['initiators'] ?? [],
             source: $source,
             serviceKey: $service?->key,
+            serviceCatalogKey: $service?->catalog_key,
             serviceName: $service?->name,
             category: $about['category'] ?? null,
             vendor: ($about['vendor'] ?? '') ?: null,

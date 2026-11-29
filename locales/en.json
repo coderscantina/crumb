@@ -65,6 +65,171 @@
     "microsoft-ads": { "description": "Measures which ads on Bing led to a purchase or sign-up." },
     "hubspot": { "description": "Tracks visits and forms for marketing and sales follow-up." },
     "intercom": { "description": "Runs the chat window and remembers your conversation." },
-    "stripe": { "description": "Processes payments and prevents fraud." }
+    "stripe": { "description": "Processes payments and prevents fraud." },
+    "google-tag-manager": {
+      "description": "Loads other tools on the website, such as analytics and ads. Each of them is listed on its own."
+    },
+    "google-recaptcha": {
+      "description": "Protects forms against spam and automated abuse."
+    },
+    "google-fonts": {
+      "description": "Loads fonts from Google servers."
+    },
+    "google-adsense": {
+      "description": "Shows ads on this website and measures their effect."
+    },
+    "google-floodlight": {
+      "description": "Measures which ads led to a purchase or sign-up."
+    },
+    "snapchat-pixel": {
+      "description": "Measures the effect of ads on Snapchat and builds audiences for them."
+    },
+    "x-pixel": {
+      "description": "Measures the effect of ads on X and builds audiences for them."
+    },
+    "reddit-pixel": {
+      "description": "Measures the effect of ads on Reddit and builds audiences for them."
+    },
+    "criteo": {
+      "description": "Shows personalised ads and measures their effect."
+    },
+    "taboola": {
+      "description": "Shows personalised ads and measures their effect."
+    },
+    "outbrain": {
+      "description": "Shows personalised ads and measures their effect."
+    },
+    "amazon-ads": {
+      "description": "Measures the effect of ads on Amazon and builds audiences for them."
+    },
+    "adform": {
+      "description": "Shows personalised ads and measures their effect."
+    },
+    "awin": {
+      "description": "Records which partner website referred a purchase."
+    },
+    "plausible": {
+      "description": "Measures how visitors use the website without setting cookies."
+    },
+    "fathom": {
+      "description": "Measures how visitors use the website without setting cookies."
+    },
+    "piwik-pro": {
+      "description": "Measures how visitors use the website: pages viewed, time spent and where they came from."
+    },
+    "adobe-analytics": {
+      "description": "Measures how visitors use the website: pages viewed, time spent and where they came from."
+    },
+    "mixpanel": {
+      "description": "Measures how visitors use the website: pages viewed, time spent and where they came from."
+    },
+    "amplitude": {
+      "description": "Measures how visitors use the website: pages viewed, time spent and where they came from."
+    },
+    "heap": {
+      "description": "Measures how visitors use the website: pages viewed, time spent and where they came from."
+    },
+    "segment": {
+      "description": "Collects how visitors use the website and passes the data on to other tools."
+    },
+    "posthog": {
+      "description": "Measures how visitors use the website: pages viewed, time spent and where they came from."
+    },
+    "mouseflow": {
+      "description": "Records how visitors use pages, such as clicks and scrolling, to improve them."
+    },
+    "crazy-egg": {
+      "description": "Records how visitors use pages, such as clicks and scrolling, to improve them."
+    },
+    "lucky-orange": {
+      "description": "Records how visitors use pages, such as clicks and scrolling, to improve them."
+    },
+    "fullstory": {
+      "description": "Records how visitors use pages, such as clicks and scrolling, to improve them."
+    },
+    "zendesk-chat": {
+      "description": "Runs the chat window and remembers your conversation."
+    },
+    "tawk-to": {
+      "description": "Runs the chat window and remembers your conversation."
+    },
+    "crisp": {
+      "description": "Runs the chat window and remembers your conversation."
+    },
+    "drift": {
+      "description": "Runs the chat window and remembers your conversation."
+    },
+    "livechat": {
+      "description": "Runs the chat window and remembers your conversation."
+    },
+    "tidio": {
+      "description": "Runs the chat window and remembers your conversation."
+    },
+    "calendly": {
+      "description": "Shows an embedded booking calendar."
+    },
+    "typeform": {
+      "description": "Shows embedded forms and surveys."
+    },
+    "mailchimp": {
+      "description": "Links visits to newsletters and runs sign-up forms."
+    },
+    "brevo": {
+      "description": "Links visits to newsletters and runs sign-up forms."
+    },
+    "klaviyo": {
+      "description": "Links visits to newsletters and runs sign-up forms."
+    },
+    "activecampaign": {
+      "description": "Links visits to newsletters and runs sign-up forms."
+    },
+    "salesforce-pardot": {
+      "description": "Tracks visits and forms for marketing and sales follow-up."
+    },
+    "trustpilot": {
+      "description": "Shows reviews from Trustpilot."
+    },
+    "spotify": {
+      "description": "Plays embedded audio."
+    },
+    "soundcloud": {
+      "description": "Plays embedded audio."
+    },
+    "instagram-embed": {
+      "description": "Shows embedded posts. Instagram can set cookies and track what you view."
+    },
+    "facebook-embed": {
+      "description": "Shows embedded posts. Facebook can set cookies and track what you view."
+    },
+    "x-embed": {
+      "description": "Shows embedded posts. X can set cookies and track what you view."
+    },
+    "linkedin-embed": {
+      "description": "Shows embedded posts. LinkedIn can set cookies and track what you view."
+    },
+    "tiktok-embed": {
+      "description": "Shows embedded posts. TikTok can set cookies and track what you view."
+    },
+    "wistia": {
+      "description": "Plays embedded videos."
+    },
+    "openstreetmap": {
+      "description": "Shows embedded maps."
+    },
+    "mapbox": {
+      "description": "Shows embedded maps."
+    },
+    "paypal": {
+      "description": "Processes payments and prevents fraud."
+    },
+    "klarna": {
+      "description": "Processes payments and prevents fraud."
+    },
+    "cloudflare-turnstile": {
+      "description": "Protects forms against spam and automated abuse."
+    },
+    "hcaptcha": {
+      "description": "Protects forms against spam and automated abuse."
+    }
   }
 }

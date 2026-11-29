@@ -178,6 +178,7 @@ declare namespace App {
       initiators: string[],
       source: App.Enums.MatchSource | null,
       serviceKey: string | null,
+      serviceCatalogKey: string | null,
       serviceName: string | null,
       category: string | null,
       vendor: string | null,
