@@ -6,7 +6,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
 import AxeBuilder from "@axe-core/playwright";
 import { type Browser, chromium, type Locator, type Page } from "playwright";
-import type { Config } from "../../src/contract.ts";
+import type { Config, LocaleFile } from "../../src/contract.ts";
 import { banner } from "./harness.ts";
 import { cleanup, settingsLayer, until, visit } from "./tcf-harness.ts";
 
@@ -21,6 +21,18 @@ afterAll(() => browser.close());
 const ADS = "http://ads-tcf.localhost/";
 const BLOG = "http://blog-tcf.localhost/";
 const first = (page: Page) => banner(page).locator(".tcf");
+/** The TCF labels of milestone 07, which the schema requires; every other label and field is optional (0023). */
+const MILESTONE_07 = ["intro", "purposes", "specialPurposes", "features", "specialFeatures", "vendors", "consent", "legitimateInterest", "retention", "cookies", "otherStorage", "dataCategories", "legIntClaim"];
+/** Serves the locale files without the optional TCF labels and fields of 0023, as an older publish has them. */
+const milestone07 = (page: Page) =>
+  page.route("**/l/**/*.json", async (route) => {
+    const response = await route.fetch();
+    const file = (await response.json()) as LocaleFile;
+    if (!file.tcf) return route.fulfill({ response });
+    const { standardTexts: _, ...tcf } = file.tcf;
+    const labels = Object.fromEntries(Object.entries(tcf.labels).filter(([key]) => MILESTONE_07.includes(key))) as typeof tcf.labels;
+    await route.fulfill({ response, json: { ...file, tcf: { ...tcf, labels } } });
+  });
 const section = (page: Page) => settingsLayer(page).locator(".tcf");
 /** The settings layer, opened through the first layer's link to the vendor list. */
 async function openSettings(page: Page): Promise<Locator> {
@@ -153,6 +165,9 @@ describe("settings layer", () => {
     expect(await purpose.locator("details").first().locator("> p").textContent()).toStartWith("Cookies, device or similar online identifiers");
     expect(await purpose.locator("details").first().locator("li").textContent()).toStartWith("Most purposes explained in this notice rely on the storage or accessing of information");
 
+    expect(await section(page).locator('h3:text-is("Features") + ul + .text').textContent()).toBe(
+      "These means of processing can be used solely in pursuit of one or several purposes for which you are given a choice in this notice.",
+    );
     const features = group(page, "Features");
     expect(await features.locator("> li > details > summary").allTextContents()).toEqual(["Match and combine data from other data sources", "Link different devices", "Identify devices based on information transmitted automatically"]);
     expect(await features.locator("> li").first().locator("details > p").textContent()).toStartWith("Information about your activity on this service may be matched and combined");
@@ -284,7 +299,7 @@ describe("settings layer", () => {
   });
 
   test("a locale file without the labels of 0023 shows the layers without those lines", async () => {
-    const { page } = await visit(browser, BLOG);
+    const { page } = await visit(browser, BLOG, { before: milestone07 });
     await until(page, "cmpuishown");
     expect(await first(page).locator("button").allTextContents()).toEqual(["Partners (3)"]);
     expect(await first(page).locator(".text").count()).toBe(5);
@@ -376,15 +391,15 @@ describe("custom CSS", () => {
 
 describe("accessibility", () => {
   const hosts = [
-    ["every disclosure of 0023", ADS],
-    ["the labels of milestone 07 only", BLOG],
-    ["group scope", "http://news.shared.localhost/"],
+    ["every disclosure of 0023", ADS, undefined],
+    ["the labels of milestone 07 only", BLOG, milestone07],
+    ["group scope", "http://news.shared.localhost/", undefined],
   ] as const;
-  for (const [name, url] of hosts) {
+  for (const [name, url, before] of hosts) {
     for (const colorScheme of ["light", "dark"] as const) {
       test(`axe finds no WCAG 2.2 AA violation in the TCF first layer and settings layer, ${name}, ${colorScheme}, details open`, async () => {
         // Default tokens, so the layers follow the colour scheme; the fixtures fix a dark palette.
-        const { page } = await visit(browser, url, { context: { colorScheme }, serve: { edit: theme({ tokens: {} }) } });
+        const { page } = await visit(browser, url, { context: { colorScheme }, serve: { edit: theme({ tokens: {} }) }, before });
         const check = async () => {
           await page.waitForTimeout(400);
           await page.evaluate(() => document.querySelector("[data-crumb-banner]")?.shadowRoot?.querySelectorAll("details").forEach((details) => (details.open = true)));

@@ -75,7 +75,21 @@
       "cookies": "Cookies bis zu {days} Tage",
       "otherStorage": "Nutzt auch anderen Speicher auf Ihrem Gerät",
       "dataCategories": "Verwendete Daten",
-      "legIntClaim": "Erklärung zum berechtigten Interesse"
+      "legIntClaim": "Erklärung zum berechtigten Interesse",
+      "storage": "Ihre Auswahl wird bis zu {days} Tage auf Ihrem Gerät gespeichert: in einem Cookie namens crumb und, für die Partner, als TC-String im lokalen Speicher oder in einem Cookie namens crumb-tcf.",
+      "resurface": "Sie können Ihre Auswahl jederzeit über die Cookie-Schaltfläche am unteren Rand jeder Seite ändern oder widerrufen.",
+      "specialPurposesNotice": "Ihre Auswahl zu Partnern betrifft nur Zwecke und besondere Funktionen. Sie können nicht widersprechen, dass Partner personenbezogene Daten für besondere Zwecke verarbeiten, und besondere Funktionen können unabhängig von Ihrer Auswahl dazu genutzt werden, Sicherheit zu gewährleisten, Betrug zu verhindern und aufzudecken und Fehler zu beheben.",
+      "legitimateInterestLink": "Berechtigten Interessen widersprechen",
+      "groupScope": "Diese Website bedeutet hier {domain} und alle ihre Subdomains: Ihre Auswahl gilt für alle zusammen.",
+      "groupInfo": "Websites, die diese Auswahl teilen",
+      "groupIntro": "Wir und unsere {vendors} Partner speichern Informationen auf Ihrem Gerät oder greifen darauf zu, etwa Cookies, und verarbeiten personenbezogene Daten wie eindeutige Kennungen und Browserdaten für die unten genannten Zwecke. Einige Partner stützen sich statt auf Ihre Einwilligung auf ihr berechtigtes Interesse; dem können Sie in den Einstellungen widersprechen. Ihre Auswahl gilt für {domain} und alle Subdomains, und Sie können sie jederzeit in den Einstellungen auf jeder dieser Websites ändern.",
+      "consentVendors": "Partner, die um Ihre Einwilligung bitten: {count}",
+      "legitimateInterestVendors": "Partner, die sich auf berechtigtes Interesse stützen: {count}",
+      "cookieRefresh": "bei jedem Besuch erneuert",
+      "storageDisclosure": "Details zur Gerätespeicherung",
+      "additionalConsent": "Werbepartner außerhalb des IAB-Rahmenwerks",
+      "additionalConsentIntro": "Werbepartner von Google außerhalb des IAB Transparency and Consent Framework: {providers}. Wenn Sie alle akzeptieren, willigen Sie auch für diese ein; in den Einstellungen können Sie jeden einzeln wählen.",
+      "google": "Diese Website gibt Daten an Google weiter. Google nutzt sie, um Werbung anzuzeigen, auch personalisierte, und um sie zu messen, und kann sie mit anderen Daten verbinden, die Google über Sie hat."
     },
     "purposes": {
       "1": {
@@ -274,6 +288,9 @@
         "illustrations": []
       }
     },
+    "standardTexts": {
+      "features": "Diese Verarbeitungen können ausschließlich zur Verfolgung eines oder mehrerer Zwecke verwendet werden, für die Ihnen in diesem Hinweis eine Auswahlmöglichkeit gegeben wird."
+    },
     "vendors": [
       {
         "id": 8,
@@ -294,7 +311,8 @@
         "legIntClaimUrl": "https://www.emerse.com/privacy-policy/",
         "cookieMaxAgeSeconds": 2592000,
         "cookieRefresh": false,
-        "usesNonCookieAccess": false
+        "usesNonCookieAccess": false,
+        "deviceStorageDisclosureUrl": "https://s3.eu-west-1.amazonaws.com/cors.emerse.com/gdpr-tcf.json"
       },
       {
         "id": 21,
@@ -318,7 +336,8 @@
         "legIntClaimUrl": "https://www.thetradedesk.com/us/privacy",
         "cookieMaxAgeSeconds": 313536000,
         "cookieRefresh": true,
-        "usesNonCookieAccess": true
+        "usesNonCookieAccess": true,
+        "deviceStorageDisclosureUrl": "https://ttd-misc-public-assets.s3.us-west-2.amazonaws.com/deviceStorageDisclosureURL.json"
       },
       {
         "id": 755,
@@ -344,7 +363,8 @@
         "legIntClaimUrl": "https://policies.google.com/privacy#europeanrequirements",
         "cookieMaxAgeSeconds": 34190000,
         "cookieRefresh": false,
-        "usesNonCookieAccess": true
+        "usesNonCookieAccess": true,
+        "deviceStorageDisclosureUrl": "https://www.gstatic.com/iabtcf/deviceStorageDisclosure.json"
       }
     ]
   }
