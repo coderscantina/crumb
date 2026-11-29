@@ -22,6 +22,7 @@
     "legitimateInterestLink": "Berechtigten Interessen widersprechen",
     "groupScope": "Diese Website bedeutet hier {domain} und alle ihre Subdomains: Ihre Auswahl gilt für alle zusammen.",
     "groupInfo": "Websites, die diese Auswahl teilen",
+    "groupIntro": "Wir und unsere {vendors} Partner speichern Informationen auf Ihrem Gerät oder greifen darauf zu, etwa Cookies, und verarbeiten personenbezogene Daten wie eindeutige Kennungen und Browserdaten für die unten genannten Zwecke. Einige Partner stützen sich statt auf Ihre Einwilligung auf ihr berechtigtes Interesse; dem können Sie in den Einstellungen widersprechen. Ihre Auswahl gilt für {domain} und alle Subdomains, und Sie können sie jederzeit in den Einstellungen auf jeder dieser Websites ändern.",
     "consentVendors": "Partner, die um Ihre Einwilligung bitten: {count}",
     "legitimateInterestVendors": "Partner, die sich auf berechtigtes Interesse stützen: {count}",
     "cookieRefresh": "bei jedem Besuch erneuert",

@@ -1,7 +1,7 @@
 {
   "locale": "nl",
   "reviewed": false,
-  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest.",
+  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest. The groupIntro label for shared consent is an AI draft of 2026-11-29 by Claude (claude-opus-5-5), unchecked like the rest.",
   "labels": {
     "intro": "Wij en onze {vendors} partners slaan informatie op uw apparaat op of lezen die uit, zoals cookies, en verwerken persoonsgegevens, zoals unieke identificatoren en surfgegevens, voor de doeleinden hieronder. Sommige partners baseren zich op hun gerechtvaardigd belang in plaats van op uw toestemming; daartegen kunt u in de instellingen bezwaar maken. Uw keuzes gelden alleen voor deze website en u kunt ze altijd wijzigen in de instellingen.",
     "purposes": "Doeleinden",
@@ -22,6 +22,7 @@
     "legitimateInterestLink": "Bezwaar maken tegen gerechtvaardigde belangen",
     "groupScope": "Hier betekent deze website {domain} en alle subdomeinen ervan: uw keuzes gelden voor allemaal.",
     "groupInfo": "Sites die deze keuzes delen",
+    "groupIntro": "Wij en onze {vendors} partners slaan informatie op uw apparaat op of lezen die uit, zoals cookies, en verwerken persoonsgegevens, zoals unieke identificatoren en surfgegevens, voor de doeleinden hieronder. Sommige partners baseren zich op hun gerechtvaardigd belang in plaats van op uw toestemming; daartegen kunt u in de instellingen bezwaar maken. Uw keuzes gelden voor {domain} en alle subdomeinen ervan en u kunt ze altijd wijzigen in de instellingen op elk van deze websites.",
     "consentVendors": "Partners die om uw toestemming vragen: {count}",
     "legitimateInterestVendors": "Partners die zich beroepen op gerechtvaardigd belang: {count}",
     "cookieRefresh": "bij elk bezoek vernieuwd",
@@ -106,6 +107,10 @@
     "labels.groupInfo": {
       "state": "ai-draft",
       "revision": "e533f6b055ac"
+    },
+    "labels.groupIntro": {
+      "state": "ai-draft",
+      "revision": "1da9d205a3d2"
     },
     "labels.consentVendors": {
       "state": "ai-draft",

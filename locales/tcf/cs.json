@@ -1,7 +1,7 @@
 {
   "locale": "cs",
   "reviewed": false,
-  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest.",
+  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest. The groupIntro label for shared consent is an AI draft of 2026-11-29 by Claude (claude-opus-5-5), unchecked like the rest.",
   "labels": {
     "intro": "My a naši partneři ({vendors}) ukládáme informace ve vašem zařízení nebo k nim přistupujeme, například cookies, a zpracováváme osobní údaje, například jedinečné identifikátory a údaje o procházení, pro níže uvedené účely. Někteří partneři se místo vašeho souhlasu opírají o svůj oprávněný zájem; proti tomu můžete v nastavení vznést námitku. Vaše volba platí jen pro tento web a můžete ji kdykoli změnit v nastavení.",
     "purposes": "Účely",
@@ -22,6 +22,7 @@
     "legitimateInterestLink": "Vznést námitku proti oprávněným zájmům",
     "groupScope": "Tento web zde znamená {domain} a všechny jeho subdomény: vaše volby platí pro všechny.",
     "groupInfo": "Weby, které tyto volby sdílejí",
+    "groupIntro": "My a naši partneři ({vendors}) ukládáme informace ve vašem zařízení nebo k nim přistupujeme, například cookies, a zpracováváme osobní údaje, například jedinečné identifikátory a údaje o procházení, pro níže uvedené účely. Někteří partneři se místo vašeho souhlasu opírají o svůj oprávněný zájem; proti tomu můžete v nastavení vznést námitku. Vaše volba platí pro {domain} a všechny jeho subdomény a můžete ji kdykoli změnit v nastavení na kterémkoli z těchto webů.",
     "consentVendors": "Partneři žádající o váš souhlas: {count}",
     "legitimateInterestVendors": "Partneři opírající se o oprávněný zájem: {count}",
     "cookieRefresh": "obnovuje se při každé návštěvě",
@@ -106,6 +107,10 @@
     "labels.groupInfo": {
       "state": "ai-draft",
       "revision": "e533f6b055ac"
+    },
+    "labels.groupIntro": {
+      "state": "ai-draft",
+      "revision": "1da9d205a3d2"
     },
     "labels.consentVendors": {
       "state": "ai-draft",

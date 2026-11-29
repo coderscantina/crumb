@@ -526,6 +526,10 @@ export interface TcfTexts {
      */
     groupInfo?: string;
     /**
+     * First layer text on projects with cookieDomain, in place of intro: its scope sentence names the group of sites instead of this website only. {vendors} is replaced by the number of vendors, {domain} by cookieDomain; the link to links.group follows it. Optional, added in schema 1 (0023).
+     */
+    groupIntro?: string;
+    /**
      * Per purpose: how many vendors ask for consent. {count} is replaced by the number; opens those vendors. Optional, added in schema 1 (0023).
      */
     consentVendors?: string;
@@ -571,6 +575,15 @@ export interface TcfTexts {
    */
   features: {
     [k: string]: TcfText;
+  };
+  /**
+   * The GVL's standardTexts, translated by IAB Europe where a translation exists. Absent when the GVL has none. Optional, added in schema 1 (0023).
+   */
+  standardTexts?: {
+    /**
+     * IAB's standard text shown with the features: they serve only purposes the visitor has a choice about.
+     */
+    features: string;
   };
   /**
    * GVL special features by ID.
@@ -720,6 +733,10 @@ export interface TcfTexts1 {
      */
     groupInfo?: string;
     /**
+     * First layer text on projects with cookieDomain, in place of intro: its scope sentence names the group of sites instead of this website only. {vendors} is replaced by the number of vendors, {domain} by cookieDomain; the link to links.group follows it. Optional, added in schema 1 (0023).
+     */
+    groupIntro?: string;
+    /**
      * Per purpose: how many vendors ask for consent. {count} is replaced by the number; opens those vendors. Optional, added in schema 1 (0023).
      */
     consentVendors?: string;
@@ -765,6 +782,15 @@ export interface TcfTexts1 {
    */
   features: {
     [k: string]: TcfText;
+  };
+  /**
+   * The GVL's standardTexts, translated by IAB Europe where a translation exists. Absent when the GVL has none. Optional, added in schema 1 (0023).
+   */
+  standardTexts?: {
+    /**
+     * IAB's standard text shown with the features: they serve only purposes the visitor has a choice about.
+     */
+    features: string;
   };
   /**
    * GVL special features by ID.

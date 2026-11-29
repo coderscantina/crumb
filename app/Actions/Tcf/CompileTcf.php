@@ -184,7 +184,7 @@ final class CompileTcf
 
     /**
      * `$defs/TcfTexts` in one locale: IAB's translation where it has one,
-     * the GVL's English otherwise.
+     * the GVL's English otherwise, for the standard texts too.
      *
      * @param  array<int, Vendor>  $vendors
      * @return array<string, mixed>
@@ -200,6 +200,12 @@ final class CompileTcf
                 $entries[(string) $id] = $this->text($translation[$group][$id] ?? null, $english);
             }
             $texts[$group] = (object) $entries;
+        }
+
+        // Optional in the schema: the GVL's standard text shown with the features.
+        $features = trim((string) (($translation['standardTexts']['features'] ?? null) ?: ($list->document['standardTexts']['features'] ?? '')));
+        if ($features !== '') {
+            $texts['standardTexts'] = ['features' => $features];
         }
 
         $texts['vendors'] = array_values(array_filter(array_map(fn (array $vendor): ?array => $this->vendor($vendor, $locale), $vendors)));

@@ -1,7 +1,7 @@
 {
   "locale": "es",
   "reviewed": false,
-  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest.",
+  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest. The groupIntro label for shared consent is an AI draft of 2026-11-29 by Claude (claude-opus-5-5), unchecked like the rest.",
   "labels": {
     "intro": "Nosotros y nuestros {vendors} socios almacenamos información en su dispositivo o accedemos a ella, como las cookies, y tratamos datos personales, como identificadores únicos y datos de navegación, para los fines que se indican a continuación. Algunos socios se basan en su interés legítimo en lugar de en su consentimiento; puede oponerse a ello en la configuración. Su elección solo se aplica a este sitio web y puede cambiarla en cualquier momento en la configuración.",
     "purposes": "Finalidades",
@@ -22,6 +22,7 @@
     "legitimateInterestLink": "Oponerse a los intereses legítimos",
     "groupScope": "Aquí, este sitio web significa {domain} y todos sus subdominios: sus elecciones se aplican a todos ellos.",
     "groupInfo": "Sitios que comparten estas elecciones",
+    "groupIntro": "Nosotros y nuestros {vendors} socios almacenamos información en su dispositivo o accedemos a ella, como las cookies, y tratamos datos personales, como identificadores únicos y datos de navegación, para los fines que se indican a continuación. Algunos socios se basan en su interés legítimo en lugar de en su consentimiento; puede oponerse a ello en la configuración. Su elección se aplica a {domain} y a todos sus subdominios, y puede cambiarla en cualquier momento en la configuración de cualquiera de estos sitios web.",
     "consentVendors": "Socios que piden su consentimiento: {count}",
     "legitimateInterestVendors": "Socios que se basan en el interés legítimo: {count}",
     "cookieRefresh": "se renueva en cada visita",
@@ -106,6 +107,10 @@
     "labels.groupInfo": {
       "state": "ai-draft",
       "revision": "e533f6b055ac"
+    },
+    "labels.groupIntro": {
+      "state": "ai-draft",
+      "revision": "1da9d205a3d2"
     },
     "labels.consentVendors": {
       "state": "ai-draft",

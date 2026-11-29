@@ -1,7 +1,7 @@
 {
   "locale": "tr",
   "reviewed": false,
-  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-29 by Claude (claude-opus-5-5) after the amendment to decision 0009. No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest.",
+  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-29 by Claude (claude-opus-5-5) after the amendment to decision 0009. No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest. The groupIntro label for shared consent is an AI draft of 2026-11-29 by Claude (claude-opus-5-5), unchecked like the rest.",
   "labels": {
     "intro": "Biz ve {vendors} iş ortağımız, aşağıdaki amaçlar için cihazınızda çerezler gibi bilgileri saklar, bunlara erişir ve benzersiz tanımlayıcılar ile tarama verileri gibi kişisel verileri işleriz. Bazı iş ortakları onayınız yerine meşru menfaatlerine dayanır; buna ayarlardan itiraz edebilirsiniz. Seçimleriniz yalnızca bu web sitesi için geçerlidir ve bunları istediğiniz zaman ayarlardan değiştirebilirsiniz.",
     "purposes": "Amaçlar",
@@ -22,6 +22,7 @@
     "legitimateInterestLink": "Meşru menfaatlere itiraz et",
     "groupScope": "Burada bu web sitesi, {domain} ve tüm alt alan adları anlamına gelir: seçimleriniz hepsi için geçerlidir.",
     "groupInfo": "Bu seçimleri paylaşan siteler",
+    "groupIntro": "Biz ve {vendors} iş ortağımız, aşağıdaki amaçlar için cihazınızda çerezler gibi bilgileri saklar, bunlara erişir ve benzersiz tanımlayıcılar ile tarama verileri gibi kişisel verileri işleriz. Bazı iş ortakları onayınız yerine meşru menfaatlerine dayanır; buna ayarlardan itiraz edebilirsiniz. Seçimleriniz {domain} ve tüm alt alan adları için geçerlidir ve bunları istediğiniz zaman bu web sitelerinin herhangi birinin ayarlarından değiştirebilirsiniz.",
     "consentVendors": "Onayınızı isteyen iş ortakları: {count}",
     "legitimateInterestVendors": "Meşru menfaate dayanan iş ortakları: {count}",
     "cookieRefresh": "her ziyarette yenilenir",
@@ -106,6 +107,10 @@
     "labels.groupInfo": {
       "state": "ai-draft",
       "revision": "e533f6b055ac"
+    },
+    "labels.groupIntro": {
+      "state": "ai-draft",
+      "revision": "1da9d205a3d2"
     },
     "labels.consentVendors": {
       "state": "ai-draft",

@@ -1,7 +1,7 @@
 {
   "locale": "it",
   "reviewed": false,
-  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest.",
+  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest. The groupIntro label for shared consent is an AI draft of 2026-11-29 by Claude (claude-opus-5-5), unchecked like the rest.",
   "labels": {
     "intro": "Noi e i nostri {vendors} partner archiviamo informazioni sul suo dispositivo o vi accediamo, come i cookie, e trattiamo dati personali, come identificatori univoci e dati di navigazione, per le finalità indicate di seguito. Alcuni partner si basano sul proprio legittimo interesse anziché sul suo consenso; può opporsi nelle impostazioni. Le sue scelte valgono solo per questo sito web e può modificarle in qualsiasi momento nelle impostazioni.",
     "purposes": "Finalità",
@@ -22,6 +22,7 @@
     "legitimateInterestLink": "Opporsi ai legittimi interessi",
     "groupScope": "Qui, questo sito web indica {domain} e tutti i suoi sottodomini: le sue scelte valgono per tutti.",
     "groupInfo": "Siti che condividono queste scelte",
+    "groupIntro": "Noi e i nostri {vendors} partner archiviamo informazioni sul suo dispositivo o vi accediamo, come i cookie, e trattiamo dati personali, come identificatori univoci e dati di navigazione, per le finalità indicate di seguito. Alcuni partner si basano sul proprio legittimo interesse anziché sul suo consenso; può opporsi nelle impostazioni. Le sue scelte valgono per {domain} e tutti i suoi sottodomini e può modificarle in qualsiasi momento nelle impostazioni di ciascuno di questi siti web.",
     "consentVendors": "Partner che chiedono il suo consenso: {count}",
     "legitimateInterestVendors": "Partner che si basano sul legittimo interesse: {count}",
     "cookieRefresh": "rinnovato a ogni visita",
@@ -106,6 +107,10 @@
     "labels.groupInfo": {
       "state": "ai-draft",
       "revision": "e533f6b055ac"
+    },
+    "labels.groupIntro": {
+      "state": "ai-draft",
+      "revision": "1da9d205a3d2"
     },
     "labels.consentVendors": {
       "state": "ai-draft",

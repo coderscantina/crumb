@@ -1,7 +1,7 @@
 {
   "locale": "pt",
   "reviewed": false,
-  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest.",
+  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest. The groupIntro label for shared consent is an AI draft of 2026-11-29 by Claude (claude-opus-5-5), unchecked like the rest.",
   "labels": {
     "intro": "Nós e os nossos {vendors} parceiros armazenamos informações no seu dispositivo ou acedemos a elas, como cookies, e tratamos dados pessoais, como identificadores únicos e dados de navegação, para as finalidades abaixo. Alguns parceiros baseiam-se no seu interesse legítimo em vez do seu consentimento; pode opor-se a isso nas definições. As suas escolhas aplicam-se apenas a este sítio web e pode alterá-las a qualquer momento nas definições.",
     "purposes": "Finalidades",
@@ -22,6 +22,7 @@
     "legitimateInterestLink": "Opor-se aos interesses legítimos",
     "groupScope": "Aqui, este sítio web significa {domain} e todos os seus subdomínios: as suas escolhas aplicam-se a todos eles.",
     "groupInfo": "Sítios que partilham estas escolhas",
+    "groupIntro": "Nós e os nossos {vendors} parceiros armazenamos informações no seu dispositivo ou acedemos a elas, como cookies, e tratamos dados pessoais, como identificadores únicos e dados de navegação, para as finalidades abaixo. Alguns parceiros baseiam-se no seu interesse legítimo em vez do seu consentimento; pode opor-se a isso nas definições. As suas escolhas aplicam-se a {domain} e a todos os seus subdomínios e pode alterá-las a qualquer momento nas definições de qualquer um destes sítios web.",
     "consentVendors": "Parceiros que pedem o seu consentimento: {count}",
     "legitimateInterestVendors": "Parceiros que se baseiam no interesse legítimo: {count}",
     "cookieRefresh": "renovado a cada visita",
@@ -106,6 +107,10 @@
     "labels.groupInfo": {
       "state": "ai-draft",
       "revision": "e533f6b055ac"
+    },
+    "labels.groupIntro": {
+      "state": "ai-draft",
+      "revision": "1da9d205a3d2"
     },
     "labels.consentVendors": {
       "state": "ai-draft",

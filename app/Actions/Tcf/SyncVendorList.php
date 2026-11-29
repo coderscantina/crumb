@@ -62,7 +62,7 @@ final readonly class SyncVendorList
             $translation = $this->fetch->get(config('crumb.tcf.gvl_url').'/purposes-'.(self::TRANSLATION_FILES[$locale] ?? $locale).'.json');
             $texts = $translation->successful() ? $translation->json() : null;
             if (is_array($texts)) {
-                $translations[$locale] = array_intersect_key($texts, array_flip(TcfVendorList::GROUPS));
+                $translations[$locale] = array_intersect_key($texts, array_flip([...TcfVendorList::GROUPS, 'standardTexts']));
             }
         }
 

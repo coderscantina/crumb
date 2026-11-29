@@ -114,5 +114,8 @@
     }
   },
   "dataCategories": {},
+  "standardTexts": {
+    "features": "Diese Verarbeitungen können ausschließlich zur Verfolgung eines oder mehrerer Zwecke verwendet werden, für die Ihnen in diesem Hinweis eine Auswahlmöglichkeit gegeben wird."
+  },
   "stacks": {}
 }

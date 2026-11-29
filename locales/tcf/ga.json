@@ -1,7 +1,7 @@
 {
   "locale": "ga",
   "reviewed": false,
-  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest.",
+  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest. The groupIntro label for shared consent is an AI draft of 2026-11-29 by Claude (claude-opus-5-5), unchecked like the rest.",
   "labels": {
     "intro": "Stóráilimid féin agus ár gcomhpháirtithe ({vendors}) faisnéis ar do ghléas nó faighimid rochtain uirthi, mar shampla fianáin, agus próiseálaimid sonraí pearsanta, mar shampla aitheantóirí uathúla agus sonraí brabhsála, chun na gcuspóirí thíos. Bíonn roinnt comhpháirtithe ag brath ar a leas dlisteanach in ionad do thoilithe; is féidir leat agóid a dhéanamh i gcoinne sin sna socruithe. Ní bhaineann do roghanna ach leis an suíomh gréasáin seo, agus is féidir leat iad a athrú am ar bith sna socruithe.",
     "purposes": "Cuspóirí",
@@ -22,6 +22,7 @@
     "legitimateInterestLink": "Agóid a dhéanamh i gcoinne leasanna dlisteanacha",
     "groupScope": "Anseo, ciallaíonn an suíomh gréasáin seo {domain} agus a fhofhearainn uile: baineann do roghanna leo go léir.",
     "groupInfo": "Suíomhanna a roinneann na roghanna seo",
+    "groupIntro": "Stóráilimid féin agus ár gcomhpháirtithe ({vendors}) faisnéis ar do ghléas nó faighimid rochtain uirthi, mar shampla fianáin, agus próiseálaimid sonraí pearsanta, mar shampla aitheantóirí uathúla agus sonraí brabhsála, chun na gcuspóirí thíos. Bíonn roinnt comhpháirtithe ag brath ar a leas dlisteanach in ionad do thoilithe; is féidir leat agóid a dhéanamh i gcoinne sin sna socruithe. Baineann do roghanna le {domain} agus lena fhofhearainn uile, agus is féidir leat iad a athrú am ar bith sna socruithe ar aon cheann de na suíomhanna gréasáin seo.",
     "consentVendors": "Comhpháirtithe a iarrann do thoiliú: {count}",
     "legitimateInterestVendors": "Comhpháirtithe a bhraitheann ar leas dlisteanach: {count}",
     "cookieRefresh": "athnuaite ag gach cuairt",
@@ -106,6 +107,10 @@
     "labels.groupInfo": {
       "state": "ai-draft",
       "revision": "e533f6b055ac"
+    },
+    "labels.groupIntro": {
+      "state": "ai-draft",
+      "revision": "1da9d205a3d2"
     },
     "labels.consentVendors": {
       "state": "ai-draft",

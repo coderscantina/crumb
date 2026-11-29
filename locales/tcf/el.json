@@ -1,7 +1,7 @@
 {
   "locale": "el",
   "reviewed": false,
-  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest.",
+  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest. The groupIntro label for shared consent is an AI draft of 2026-11-29 by Claude (claude-opus-5-5), unchecked like the rest.",
   "labels": {
     "intro": "Εμείς και οι {vendors} συνεργάτες μας αποθηκεύουμε πληροφορίες στη συσκευή σας ή έχουμε πρόσβαση σε αυτές, όπως cookies, και επεξεργαζόμαστε δεδομένα προσωπικού χαρακτήρα, όπως μοναδικά αναγνωριστικά και δεδομένα περιήγησης, για τους παρακάτω σκοπούς. Ορισμένοι συνεργάτες βασίζονται στο έννομο συμφέρον τους αντί για τη συγκατάθεσή σας· μπορείτε να αντιταχθείτε σε αυτό στις ρυθμίσεις. Οι επιλογές σας ισχύουν μόνο για αυτόν τον ιστότοπο και μπορείτε να τις αλλάξετε ανά πάσα στιγμή στις ρυθμίσεις.",
     "purposes": "Σκοποί",
@@ -22,6 +22,7 @@
     "legitimateInterestLink": "Αντίταξη σε έννομα συμφέροντα",
     "groupScope": "Εδώ, αυτός ο ιστότοπος σημαίνει το {domain} και όλους τους υποτομείς του: οι επιλογές σας ισχύουν για όλους.",
     "groupInfo": "Ιστότοποι που μοιράζονται αυτές τις επιλογές",
+    "groupIntro": "Εμείς και οι {vendors} συνεργάτες μας αποθηκεύουμε πληροφορίες στη συσκευή σας ή έχουμε πρόσβαση σε αυτές, όπως cookies, και επεξεργαζόμαστε δεδομένα προσωπικού χαρακτήρα, όπως μοναδικά αναγνωριστικά και δεδομένα περιήγησης, για τους παρακάτω σκοπούς. Ορισμένοι συνεργάτες βασίζονται στο έννομο συμφέρον τους αντί για τη συγκατάθεσή σας· μπορείτε να αντιταχθείτε σε αυτό στις ρυθμίσεις. Οι επιλογές σας ισχύουν για το {domain} και όλους τους υποτομείς του και μπορείτε να τις αλλάξετε ανά πάσα στιγμή στις ρυθμίσεις οποιουδήποτε από αυτούς τους ιστοτόπους.",
     "consentVendors": "Συνεργάτες που ζητούν τη συγκατάθεσή σας: {count}",
     "legitimateInterestVendors": "Συνεργάτες που βασίζονται σε έννομο συμφέρον: {count}",
     "cookieRefresh": "ανανεώνεται σε κάθε επίσκεψη",
@@ -106,6 +107,10 @@
     "labels.groupInfo": {
       "state": "ai-draft",
       "revision": "e533f6b055ac"
+    },
+    "labels.groupIntro": {
+      "state": "ai-draft",
+      "revision": "1da9d205a3d2"
     },
     "labels.consentVendors": {
       "state": "ai-draft",

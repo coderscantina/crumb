@@ -1,7 +1,7 @@
 {
   "locale": "et",
   "reviewed": false,
-  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest.",
+  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest. The groupIntro label for shared consent is an AI draft of 2026-11-29 by Claude (claude-opus-5-5), unchecked like the rest.",
   "labels": {
     "intro": "Meie ja meie {vendors} partnerit salvestame teie seadmesse teavet või pääseme sellele juurde, näiteks küpsistele, ja töötleme isikuandmeid, näiteks kordumatuid tunnuseid ja sirvimisandmeid, allpool nimetatud eesmärkidel. Mõned partnerid tuginevad teie nõusoleku asemel oma õigustatud huvile; sellele saate seadetes vastuväite esitada. Teie valik kehtib ainult sellel veebisaidil ja saate seda seadetes igal ajal muuta.",
     "purposes": "Eesmärgid",
@@ -22,6 +22,7 @@
     "legitimateInterestLink": "Esita vastuväide õigustatud huvidele",
     "groupScope": "Siin tähendab see veebisait domeeni {domain} ja kõiki selle alamdomeene: teie valikud kehtivad neile kõigile.",
     "groupInfo": "Saidid, mis neid valikuid jagavad",
+    "groupIntro": "Meie ja meie {vendors} partnerit salvestame teie seadmesse teavet või pääseme sellele juurde, näiteks küpsistele, ja töötleme isikuandmeid, näiteks kordumatuid tunnuseid ja sirvimisandmeid, allpool nimetatud eesmärkidel. Mõned partnerid tuginevad teie nõusoleku asemel oma õigustatud huvile; sellele saate seadetes vastuväite esitada. Teie valik kehtib domeenil {domain} ja kõigil selle alamdomeenidel ning saate seda igal ajal muuta ükskõik millise neist veebisaitidest seadetes.",
     "consentVendors": "Partnerid, kes küsivad teie nõusolekut: {count}",
     "legitimateInterestVendors": "Partnerid, kes tuginevad õigustatud huvile: {count}",
     "cookieRefresh": "uuendatakse igal külastusel",
@@ -106,6 +107,10 @@
     "labels.groupInfo": {
       "state": "ai-draft",
       "revision": "e533f6b055ac"
+    },
+    "labels.groupIntro": {
+      "state": "ai-draft",
+      "revision": "1da9d205a3d2"
     },
     "labels.consentVendors": {
       "state": "ai-draft",

@@ -1,7 +1,7 @@
 {
   "locale": "hu",
   "reviewed": false,
-  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest.",
+  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest. The groupIntro label for shared consent is an AI draft of 2026-11-29 by Claude (claude-opus-5-5), unchecked like the rest.",
   "labels": {
     "intro": "Mi és {vendors} partnerünk információkat tárolunk az Ön eszközén vagy hozzáférünk azokhoz, például sütikhez, és személyes adatokat kezelünk, például egyedi azonosítókat és böngészési adatokat, az alább felsorolt célokra. Egyes partnerek az Ön hozzájárulása helyett jogos érdekükre hivatkoznak; ez ellen a beállításokban tiltakozhat. Az Ön választása csak erre a weboldalra vonatkozik, és bármikor módosíthatja a beállításokban.",
     "purposes": "Célok",
@@ -22,6 +22,7 @@
     "legitimateInterestLink": "Tiltakozás a jogos érdekek ellen",
     "groupScope": "Itt ez a weboldal a(z) {domain} tartományt és minden altartományát jelenti: választásai mindegyikre érvényesek.",
     "groupInfo": "Weboldalak, amelyek osztoznak ezeken a választásokon",
+    "groupIntro": "Mi és {vendors} partnerünk információkat tárolunk az Ön eszközén vagy hozzáférünk azokhoz, például sütikhez, és személyes adatokat kezelünk, például egyedi azonosítókat és böngészési adatokat, az alább felsorolt célokra. Egyes partnerek az Ön hozzájárulása helyett jogos érdekükre hivatkoznak; ez ellen a beállításokban tiltakozhat. Az Ön választása a(z) {domain} tartományra és minden altartományára vonatkozik, és bármikor módosíthatja bármelyik ilyen weboldal beállításaiban.",
     "consentVendors": "Az Ön hozzájárulását kérő partnerek: {count}",
     "legitimateInterestVendors": "Jogos érdekre hivatkozó partnerek: {count}",
     "cookieRefresh": "minden látogatáskor megújul",
@@ -106,6 +107,10 @@
     "labels.groupInfo": {
       "state": "ai-draft",
       "revision": "e533f6b055ac"
+    },
+    "labels.groupIntro": {
+      "state": "ai-draft",
+      "revision": "1da9d205a3d2"
     },
     "labels.consentVendors": {
       "state": "ai-draft",
