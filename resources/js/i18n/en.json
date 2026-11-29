@@ -716,6 +716,14 @@
       "delete": {
         "error": "That did not work: {error}"
       }
+    },
+    "tcfSuspensions": {
+      "create": {
+        "error": "Something went wrong."
+      },
+      "lift": {
+        "error": "Something went wrong."
+      }
     }
   },
   "ai": {

@@ -7,6 +7,7 @@ namespace App\Data;
 use App\Models\Project;
 use App\Models\Service;
 use App\Models\TcfSetting;
+use App\Models\TcfSuspension;
 use App\Models\TcfVendorList;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
@@ -42,6 +43,8 @@ final class TcfSettingData extends Data
         public array $requireConsentPurposes,
         public bool $resurfaceLink,
         public int $vendorWarningAt,
+        /** Since when the operator keeps TCF off for the project (SuspendTcf), null while it is not suspended. */
+        public ?string $suspendedAt,
         public int $version,
         #[DataCollectionOf(TcfServiceData::class)]
         public array $services,
@@ -72,6 +75,7 @@ final class TcfSettingData extends Data
             requireConsentPurposes: array_values(array_map(intval(...), $setting->require_consent_purposes ?? [])),
             resurfaceLink: $setting->resurface_link ?? false,
             vendorWarningAt: self::VENDOR_WARNING_AT,
+            suspendedAt: TcfSuspension::activeFor($project)?->created_at?->toIso8601String(),
             version: $setting->version ?? 0,
             services: $project->services->map(fn (Service $service): TcfServiceData => new TcfServiceData(
                 id: $service->id,

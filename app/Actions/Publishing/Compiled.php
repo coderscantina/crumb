@@ -36,8 +36,8 @@ final readonly class Compiled
      * was added, a service was added or moved to another category, or on a
      * TCF project a vendor or an ad tech provider was added, the publisher
      * restrictions changed or the TCF policy version changed. Otherwise a
-     * removal changes nothing for them (consent model, terms). A service
-     * that runs governed by TCF counts as in another category.
+     * removal changes nothing for them. A service whose load mode changes
+     * counts as moved to another category (consent model, terms).
      *
      * @param  array{categories?: array<int, string>, services?: array<string, string>, tcf?: TcfScope|null}|null  $before
      */

@@ -63,6 +63,7 @@ return [
         'noVendorList' => 'Es wurde noch keine Global Vendor List synchronisiert: php artisan tcf:sync ausführen.',
         'unknownVendors' => 'Nicht in der aktuellen Global Vendor List: :ids.',
         'unknownAtps' => 'Nicht auf Googles Liste der Werbepartner außerhalb der Global Vendor List: :ids.',
+        'lifted' => 'Diese Sperre wurde schon aufgehoben.',
         'noVendors' => 'Wähle mindestens einen Anbieter.',
         'country' => 'Wähle das Land, dessen Recht für den Publisher gilt.',
         'service' => 'Dieser Dienst gehört nicht zu diesem Projekt.',

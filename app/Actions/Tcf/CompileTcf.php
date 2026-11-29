@@ -6,6 +6,7 @@ namespace App\Actions\Tcf;
 
 use App\Models\Project;
 use App\Models\TcfList;
+use App\Models\TcfSuspension;
 use App\Models\TcfVendorList;
 use Illuminate\Support\Carbon;
 use RuntimeException;
@@ -36,13 +37,14 @@ final class CompileTcf
     private array $labels = [];
 
     /**
-     * Null while TCF is off for the project, the translation key of what
-     * blocks a publish, or the compiled TCF part.
+     * Null while TCF is off for the project, or the operator suspended it
+     * (SuspendTcf), the translation key of what blocks a publish, or the
+     * compiled TCF part.
      */
     public function execute(Project $project): CompiledTcf|string|null
     {
         $settings = $project->tcfSetting;
-        if (config('crumb.tcf.cmp_id') === null || $settings === null || ! $settings->enabled) {
+        if (config('crumb.tcf.cmp_id') === null || $settings === null || ! $settings->enabled || TcfSuspension::activeFor($project) !== null) {
             return null;
         }
         if ($settings->publisher_country_code === null) {

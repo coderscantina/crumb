@@ -94,7 +94,7 @@ final readonly class DescribeChanges
             } elseif ($old['category'] !== $service['category']) {
                 $changes[] = new PublishChangeData(Type::ServiceMoved, (string) $key, $name, from: $old['category'], to: $service['category'], asksAgain: true);
             } elseif (self::canonical($old) !== self::canonical($service) || self::canonical($this->about($oldTexts, (string) $key)) !== self::canonical($this->about($newTexts, (string) $key))) {
-                // Running governed by TCF, or no longer, changes what visitors were told.
+                // A change of its load mode changes the consent scope (consent model, terms).
                 $changes[] = new PublishChangeData(Type::ServiceChanged, (string) $key, $name, asksAgain: ($old['load'] ?? 'category') !== ($service['load'] ?? 'category'));
             }
         }

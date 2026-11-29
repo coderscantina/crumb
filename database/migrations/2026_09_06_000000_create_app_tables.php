@@ -546,6 +546,22 @@ return new class extends Migration
             $table->timestamps();
         });
 
+        // The operator's switch for a publisher who misuses the CMP: TCF off
+        // for one project, or with `project_id` null for every project of the
+        // team, until it is lifted. Who and why stay on the row after that.
+        Schema::create('tcf_suspensions', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->nullable()->constrained('projects')->cascadeOnDelete();
+            $table->text('reason');
+            $table->foreignUlid('suspended_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamp('lifted_at')->nullable();
+            $table->foreignUlid('lifted_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamps();
+
+            $table->index(['team_id', 'lifted_at']);
+        });
+
         // ---------------------------------------------------------------
         // Milestone 06, the cookie scanner (docs/contracts/scanner-protocol.md).
         // ---------------------------------------------------------------
@@ -684,6 +700,7 @@ return new class extends Migration
         Schema::dropIfExists('scans');
         Schema::dropIfExists('scan_settings');
         Schema::dropIfExists('scanner_installations');
+        Schema::dropIfExists('tcf_suspensions');
         Schema::dropIfExists('tcf_settings');
         Schema::dropIfExists('tcf_lists');
         Schema::dropIfExists('tcf_vendor_lists');

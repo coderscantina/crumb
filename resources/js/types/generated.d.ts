@@ -196,6 +196,11 @@ declare namespace App {
       storage: App.Data.ServiceStorageData[],
       consentMode: string[],
     };
+    export type CreateTcfSuspensionArgs = {
+      projectId: string | null,
+      teamId: string | null,
+      reason: string,
+    };
     export type DpaData = {
       version: string,
       text: string,
@@ -252,6 +257,9 @@ declare namespace App {
       expiresAt: string,
       status: string,
       createdAt: string,
+    };
+    export type LiftTcfSuspensionArgs = {
+      id: string,
     };
     export type ListConsentRecordArgs = {
       projectId: string,
@@ -730,8 +738,20 @@ declare namespace App {
       requireConsentPurposes: number[],
       resurfaceLink: boolean,
       vendorWarningAt: number,
+      suspendedAt: string | null,
       version: number,
       services: App.Data.TcfServiceData[],
+    };
+    export type TcfSuspensionData = {
+      id: string,
+      teamId: string,
+      teamName: string,
+      projectId: string | null,
+      projectName: string | null,
+      reason: string,
+      suspendedBy: string | null,
+      suspendedAt: string,
+      liftedAt: string | null,
     };
     export type TcfVendorData = {
       id: number,
@@ -1291,6 +1311,18 @@ declare namespace Kit {
     'tcfSettings.vendors': {
       args: Record<string, never>
       result: Array<App.Data.TcfVendorData>
+    }
+    'tcfSuspensions.create': {
+      args: App.Data.CreateTcfSuspensionArgs
+      result: App.Data.TcfSuspensionData
+    }
+    'tcfSuspensions.lift': {
+      args: App.Data.LiftTcfSuspensionArgs
+      result: App.Data.TcfSuspensionData
+    }
+    'tcfSuspensions.list': {
+      args: Record<string, never>
+      result: Array<App.Data.TcfSuspensionData>
     }
     'teams.onboarding': {
       args: Record<string, never>

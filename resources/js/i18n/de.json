@@ -716,6 +716,14 @@
       "delete": {
         "error": "Das hat nicht geklappt: {error}"
       }
+    },
+    "tcfSuspensions": {
+      "create": {
+        "error": "Etwas ist schiefgelaufen."
+      },
+      "lift": {
+        "error": "Etwas ist schiefgelaufen."
+      }
     }
   },
   "ai": {
