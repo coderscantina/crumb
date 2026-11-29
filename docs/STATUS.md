@@ -13,7 +13,7 @@ Updated 2026-11-29. Read by agents at the start of a thread; rewrite it before h
 
   Green on it: `bin/gate`, `bin/smoke-shared-host`, the fixtures, runtime and scanner checks, and `bun tests/e2e/{tcf-validate,onboarding,screens,shell,project,publish,managed,consent,dashboard,scan,hosted,release,locales,installer}.ts` and `locales.ts --tcf`. Waiting for Mike to push `main`.
 
-- `t3/agency-wave-follow-ups` (this worktree, `~/.t3/worktrees/crumb/t3-agency-wave-follow-u-cbc88848c8135bad`), five commits on `main` (`aa2e433`), not merged: copy groups for languages, TCF and links plus `reaskAfterAcceptDays` and `consentMode` in policy (`a72805b`); `*.zopim.com` in the `zendesk` entry (`9dc7390`); passkeys in the people table's badge and the brand as the authenticator issuer (`8789480`); a readable Snap logo (`b527f7b`); earlier experiment results, a start, stop and apply trail and experiment lines in the publish review (`f2551ae`). Green on it: `bin/gate`, `bun tests/e2e/project.ts` and `screens.ts`.
+- The agency wave follow-ups (2026-11-29, merged from `t3/agency-wave-follow-ups`): copy groups for languages, TCF and links plus `reaskAfterAcceptDays` and `consentMode` in policy; `*.zopim.com` in the `zendesk` entry; passkeys in the people table's badge and the brand as the authenticator issuer; a readable Snap logo; earlier experiment results, a start, stop and apply trail and experiment lines in the publish review; the sign-in pages' headline and three lines in Mike's wording. Green on it: `bin/gate`, `bun tests/e2e/project.ts` and `screens.ts`.
 
 ## Uncommitted work
 
@@ -38,10 +38,8 @@ None. Outside Git: the integration worktree's `.demo/seed-project.ts` now writes
 - Approving the rewritten DE and EN descriptions of the Google services (commit `988637b`).
 - Proposed records [0019](decisions/0019-consent-statistics-rollup.md) (statistics rollup) and [0020](decisions/0020-managed-scripts-and-cookie-information.md) (managed scripts and cookie information). Recommended: adopt both.
 - The design rules the UX wave wrote into [design.md](design.md) as proposed, and the other open decisions in the [milestone index](milestones/README.md#open-decisions), among them notifications for pending approvals and the installer setup code.
-- The sign-in page's three lines are still the starter kit's ("Everything your team needs, on one screen."), against the design rule that they say what crumb is. They need Mike's wording.
 - Assumptions of the agency wave: copying settings and the team template reach every project of the team, not only the client's; UET's `ad_storage` follows the visitor's categories on TCF projects too; the published config gains an optional `uet` field (schema 1); the `microsoft-ads` script template no longer sends its own consent lines.
 - Assumptions of the follow-ups: the Links copy group starts unticked; copying TCF leaves out `resurface_link` (the agency's confirmation that every page links to the settings) and removes the target's TCF settings when the source has none; auditing experiments also sends `experiments.*` events to webhooks.
-- Merging `t3/agency-wave-follow-ups` into `main`. Recommended: yes.
 - Filling the 19 `[MIKE: ...]` blanks in `resources/legal/dpa/2026-11-draft.md` before the first hosted invite.
 - The AWS apply of milestone 09, step by step, Mike's yes before every IAM step and every change to a shared resource ([evidence/m09-hosted-deploy.md](../evidence/m09-hosted-deploy.md)).
 
