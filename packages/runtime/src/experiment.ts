@@ -1,14 +1,34 @@
-import type { Experiment, Variant } from "./contract.ts";
-import type { Stored } from "./state.ts";
-
 /**
- * The banner variant a visitor sees in a running experiment, from the consent ID alone: FNV-1a over the experiment id
- * and the consent ID, read as a share of 2^32. The same visitor keeps the same variant for one experiment, and each
- * experiment splits visitors anew. A visitor whose stored choice predates the experiment keeps the main banner.
+ * A banner experiment (decision 0024). Only the project file of a project that runs one has this, between the config
+ * (and the TCF core) and the loader, so other projects carry none of it. It picks the consent ID of a visitor without
+ * a stored choice and with it the variant, before the loader reads the config. Variant b swaps in its theme and its
+ * locale files at `<locales.base>b/<locale>.json`. The loader takes the consent ID and the variant from
+ * `__crumbExperiment`.
  */
-export function assign(experiment: Experiment, stored: Stored | null, consentId: string): Variant | undefined {
-  if (stored && stored.version < experiment.since) return undefined;
-  let hash = 2166136261;
-  for (const char of experiment.id + consentId) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
-  return hash >>> 0 < experiment.split * 42949673 ? "b" : "a";
+import type { Mode, Variant } from "./contract.ts";
+import { read, uuid } from "./state.ts";
+import type { CrumbGlobals } from "./types.ts";
+import { assign } from "./variant.ts";
+
+const globals = self as typeof self & CrumbGlobals;
+const config = globals.crumbConfig;
+const experiment = config?.experiment;
+if (config && experiment && !globals.crumb) {
+  const stored = read(config.cookieDomain);
+  const id = stored?.id ?? uuid();
+  const variant = assign(experiment, stored, id);
+  if (variant === "b") {
+    config.theme = experiment.theme;
+    config.locales.base += "b/";
+  }
+  // Only a visitor without a stored choice answers the variant they first saw. Opt-out with GPC rejects without a banner.
+  let answering = stored ? undefined : variant;
+  globals.__crumbExperiment = {
+    id,
+    variant: (mode: Mode, gpc: boolean): Variant | undefined => {
+      const answered = mode === "opt-out" && gpc ? undefined : answering;
+      answering = undefined;
+      return answered;
+    },
+  };
 }

@@ -28,6 +28,9 @@ use App\Support\Theme;
  */
 final readonly class CompileProject
 {
+    /** The catalogue key and the script template key of Microsoft Advertising UET. */
+    private const string UET = 'microsoft-ads';
+
     public function __construct(
         private LocaleSources $sources,
         private CompileTcf $compileTcf,
@@ -111,6 +114,12 @@ final readonly class CompileProject
             }
         }
 
+        // Optional too: with it the project file runs Microsoft UET Consent Mode.
+        $uet = $this->uetServices($project);
+        if ($uet !== []) {
+            $config['uet'] = $uet;
+        }
+
         // Decision 0024. `since` is stamped by WritePublication.
         $experiment = $project->runningExperiment;
         if ($experiment !== null) {
@@ -138,10 +147,10 @@ final readonly class CompileProject
 
         foreach ($project->locales as $locale) {
             // Variant b's texts are its first-layer overrides on top of the
-            // project's, published as <locale>.b.json.
+            // project's, published as b/<locale>.json.
             $files = [$locale => []];
             if ($experiment !== null) {
-                $files["{$locale}.b"] = $experiment->texts[$locale] ?? [];
+                $files["b/{$locale}"] = $experiment->texts[$locale] ?? [];
             }
 
             foreach ($files as $name => $variant) {
@@ -202,6 +211,24 @@ final readonly class CompileProject
     }
 
     /**
+     * Keys of the services that run Microsoft UET: one loading from
+     * bat.bing.com, the catalogue's Microsoft Advertising entry, or one with
+     * its managed script.
+     *
+     * @return list<string>
+     */
+    private function uetServices(Project $project): array
+    {
+        $scripted = $project->managedScripts->where('template', self::UET)->pluck('service_id')->all();
+
+        return $project->services
+            ->filter(fn (Service $service): bool => $service->catalog_key === self::UET
+                || in_array($service->id, $scripted, true)
+                || array_intersect($service->hosts, ['bat.bing.com', '*.bing.com']) !== [])
+            ->pluck('key')->values()->all();
+    }
+
+    /**
      * The project's managed scripts as `$defs/ManagedScript` entries, in the
      * order they were added. A script whose template is no longer shipped,
      * or whose stored parameters no longer fit it, is left out rather than
@@ -221,6 +248,7 @@ final readonly class CompileProject
     }
 
     /**
+     * @param  array<string, string>  $variant  variant b's first-layer overrides, on top of the project's
      * @return array{schema: int, locale: string, reviewed: bool, banner: array<string, string>, links: object, categories: object, services: object, tcf?: array<string, mixed>}
      */
     private function localeFile(Project $project, string $locale, array $variant = []): array

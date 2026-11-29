@@ -6,6 +6,7 @@ import ConsentCategoriesPanel from '~/components/consent/ConsentCategoriesPanel.
 import ConsentChartPanel from '~/components/consent/ConsentChartPanel.vue'
 import ConsentExport from '~/components/consent/ConsentExport.vue'
 import ConsentTiles from '~/components/consent/ConsentTiles.vue'
+import ExperimentResults from '~/components/consent/ExperimentResults.vue'
 import StatsFreshness from '~/components/consent/StatsFreshness.vue'
 import StatsPeriodPicker from '~/components/consent/StatsPeriodPicker.vue'
 import StatPanel from '~/components/stats/StatPanel.vue'
@@ -15,7 +16,8 @@ import { useI18n } from '~/plugins/i18n'
 
 /**
  * A project's consent statistics: the dashboard's figures for this one
- * banner, a year of choices as a calendar, and the records as a file.
+ * banner, the results of its latest banner experiment, a year of choices as
+ * a calendar, and the records as a file.
  * Mounted as the project's consent section (lib/project-sections.ts).
  */
 const props = defineProps<{ project: App.Data.ProjectData }>()
@@ -52,6 +54,7 @@ const details = computed(() => ({
       />
       <ConsentBreakdownPanel :stats="stats" />
     </div>
+    <ExperimentResults :project-id="projectId" />
     <ConsentCalendarPanel :scope="scope" />
     <div class="grid gap-3 lg:grid-cols-3">
       <ConsentCategoriesPanel

@@ -1864,6 +1864,7 @@
       "theme": "Theme",
       "policy": "Policy",
       "tcf": "TCF",
+      "experiment": "Experiment",
       "scans": "Scans",
       "consent": "Consent",
       "settings": "Project settings"

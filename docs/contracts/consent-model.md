@@ -48,7 +48,7 @@ A choice that declined any category counts as a reject, every other choice as an
 
 ## Published config
 
-One file per project and version, `p_<projectKey>.v<version>.js`, which is the runtime loader with this config inlined, plus a pointer `p_<projectKey>.js` with a short cache time that loads the current version. An abridged example; `$defs/Config` has every field:
+One file per project and version, `p_<projectKey>.v<version>.js`, which is the runtime loader with this config inlined (and the TCF core, the experiment code or the UET code where the config needs them), plus a pointer `p_<projectKey>.js` with a short cache time that loads the current version. An abridged example; `$defs/Config` has every field:
 
 ```json
 {
@@ -87,6 +87,20 @@ Every service lists the `hosts` its scripts and iframes come from, so the runtim
 ### Consent Mode
 
 `consentMode` is `basic` (the default when absent) or `advanced` ([0023](../decisions/0023-tcf-certification-choices.md)). Basic is how every service runs: not before it is allowed. Advanced changes what a service's `consentMode` signals mean: every service that lists any signal runs from the start of the page view, whatever its category and `load`, with the signals denied until the service is allowed, so Google tags send cookieless pings before a choice and after a reject. With advanced the runtime pushes `ads_data_redaction: true` with the Consent Mode default; there is no field for it. `url_passthrough` is not part of the contract. Off by default; added in schema 1 as an optional field. The runtime (W1) implements it, the project editor (W5) offers it with the plain explanation 0023 asks for, the control plane (W2) refuses it while a service that is not a Google tag lists Consent Mode signals. A Google tag is a service added from a catalogue entry marked `google: true` (`resources/catalog/services.json`: Google Analytics 4, Google Ads, Google Tag Manager, AdSense and Ad Manager); Google's other services, such as YouTube or Maps, are not.
+
+### Microsoft UET
+
+`uet` lists the keys of the services that run Microsoft UET: one with a `bat.bing.com` host, one added from the catalogue's `microsoft-ads` entry, or the service of a `microsoft-ads` managed script. The control plane (W2) sets it from those; a project without such a service has no `uet`. With it the project file carries the UET code after the loader, which pushes `window.uetq.push('consent', 'default', {ad_storage: 'denied'})` before any UET tag reads its queue, then `update` with `ad_storage` `granted` while the visitor's categories allow one of the listed services and `denied` otherwise: right away when a stored choice grants it, and after every change. UET reads no other signal. It is the same rule Google Consent Mode follows, kept apart because UET services list no Google signals. The `microsoft-ads` script template pushes no consent of its own. Added in schema 1 as an optional field; without it a project file has no UET code. It does not change the consent scope.
+
+### Banner experiments
+
+`experiment` is present while the project runs a banner experiment ([0024](../decisions/0024-banner-experiments.md), `$defs/Experiment`):
+
+```json
+"experiment": { "id": "01jdx7q3m4n5p6r7s8t9v0w1x2", "since": 43, "split": 30, "theme": { "layout": "bar", "position": "bottom", "tokens": {}, "css": "", "settingsButton": "bottom-left" } }
+```
+
+`id` is the experiment's ULID, `split` the percent of visitors on variant b (10 to 90), `since` the first config version that ran it, and `theme` variant b's theme with the main banner's custom CSS and settings button. Variant b's texts are full locale files at `<locales.base>b/<locale>.json`. With it the project file carries the experiment code between the config and the loader (after the TCF core on TCF projects). It gives a visitor without a stored choice their consent ID before the banner shows, stored only with the choice, and picks the variant from FNV-1a over the experiment id and the consent ID: no cookie, storage or request of its own. Variant b replaces `theme` and points `locales.base` at its files before the loader reads the config. A visitor whose stored choice is older than `since` keeps the main banner. Added in schema 1 as an optional field; without it a project file has no experiment code. Starting, stopping or changing an experiment never changes the consent scope.
 
 ### Managed scripts
 
@@ -175,8 +189,10 @@ Sent with `navigator.sendBeacon` after each choice to the config's `endpoint`, a
 
 On TCF projects with ad tech providers the beacon also carries `acString`, the Additional Consent v2 string. The schema only accepts one beside a TC string, in the form `2~<IDs>~dv.<IDs>`. Added in schema 1 as an optional field: absent or null without ad tech providers. The runtime (W4) sends it, the endpoint (W4) records it.
 
+During a banner experiment the beacon carries `variant`, `a` or `b`, on the first choice of a visitor who had no stored choice: the variant whose banner they answered. Later changes, returning visitors and the GPC reject in an opt-out region, which shows no banner, carry none. The endpoint refuses a `variant` for a config version that ran no experiment. Added in schema 1 as an optional field.
+
 The server records a beacon only for a published config version of the project, with choices for that version's categories, and answers `204`; the runtime ignores the answer. It adds the timestamp, the truncated IP and the browser family. The consent ID is generated in the browser and stored in the consent state, so a visitor can quote it in a data request.
 
 ## Consent records
 
-Append-only rows: consent ID, project, config version, choices, mode, region, GPC flag, TC string and AC string when present, timestamp, IP truncated to /24 or /48, browser family. Retention defaults to 3 years after the record, set per team from 1 to 120 months. Records outlive their project and team and are deleted only when the team's retention runs out ([0016](../decisions/0016-consent-record-lifecycle.md)). Exports per client as CSV and PDF; records of a deleted team are exported by the operator only, as CSV. The endpoint accepts 60 beacons a minute per visitor network (/24 or /48) and project, and 1,200 per project; both are configurable.
+Append-only rows: consent ID, project, config version, choices, mode, region, GPC flag, TC string and AC string when present, timestamp, IP truncated to /24 or /48, browser family, and the experiment variant on a first answer during a banner experiment. The variant is exported and purged with the record. Retention defaults to 3 years after the record, set per team from 1 to 120 months. Records outlive their project and team and are deleted only when the team's retention runs out ([0016](../decisions/0016-consent-record-lifecycle.md)). Exports per client as CSV and PDF; records of a deleted team are exported by the operator only, as CSV. The endpoint accepts 60 beacons a minute per visitor network (/24 or /48) and project, and 1,200 per project; both are configurable.

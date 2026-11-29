@@ -72,6 +72,12 @@ export const projectSections: ProjectSection[] = [
     component: () => import('~/components/projects/TcfEditor.vue'),
   },
   {
+    name: 'experiment',
+    icon: 'lucide:split',
+    group: 'banner',
+    component: () => import('~/components/projects/ExperimentEditor.vue'),
+  },
+  {
     name: 'scans',
     icon: 'lucide:scan-search',
     group: 'monitor',

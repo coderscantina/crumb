@@ -1,4 +1,4 @@
-import type { Choices, Config, LocaleFile, Mode, Region, Service, TcfConfig } from "./contract.ts";
+import type { Choices, Config, LocaleFile, Mode, Region, Service, TcfConfig, Variant } from "./contract.ts";
 import type { TcfApi } from "./tcf/api.ts";
 
 /** What `crumb.state()` returns and `crumb:change` events carry. */
@@ -132,6 +132,14 @@ export interface CookiesHost {
 
 export type CookiesFactory = (host: CookiesHost) => void;
 
+/** What a banner experiment's code, which its project file runs before the loader, hands the loader (decision 0024). */
+export interface RunningExperiment {
+  /** The consent ID a visitor without a stored choice gets with it, picked early because it picks the variant. */
+  id: string;
+  /** The variant a beacon carries: on the first choice of a visitor who had none and saw a banner, once. */
+  variant(mode: Mode, gpc: boolean): Variant | undefined;
+}
+
 /** Globals the published project file and the UI chunk use. */
 export interface CrumbGlobals {
   /** Inlined by the published project file before the loader. */
@@ -142,6 +150,8 @@ export interface CrumbGlobals {
   __crumbUi?: UiFactory;
   /** Set by the TCF core, which a TCF project's file runs before the loader. */
   __crumbTcf?: TcfFactory;
+  /** Set by the experiment code, which the file of a project running a banner experiment runs before the loader. */
+  __crumbExperiment?: RunningExperiment;
   /** Set by the TCF layers' chunk when it has loaded. */
   __crumbTcfUi?: TcfUiFactory;
   /** Set by the cookie information chunk when it has loaded. */
@@ -150,4 +160,6 @@ export interface CrumbGlobals {
   __tcfapi?: TcfApi;
   crumb?: CrumbApi;
   dataLayer?: unknown[];
+  /** Microsoft UET's queue, which the UET code pushes its Consent Mode to. */
+  uetq?: { push(...command: unknown[]): unknown };
 }

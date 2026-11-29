@@ -366,4 +366,24 @@ final class PublishTest extends TestCase
         Notification::assertSentToTimes($approver, PublishedWithoutApprovalNotification::class, 1);
         Notification::assertSentToTimes($approver, ApprovalRequestedNotification::class, 2);
     }
+
+    #[Test]
+    public function only_a_project_with_microsoft_uet_services_gets_the_uet_code_after_the_loader(): void
+    {
+        $runtime = base_path('tests/Fixtures/runtime/');
+        $project = $this->projectFor(ClientRights::ReadOnly);
+        $this->mutate('projects.publish', ['id' => $project->id])->assertOk();
+        $this->assertStringEndsWith(";\n".file_get_contents("{$runtime}loader.js"), (string) $this->disk->get("p_{$project->key}.v1.js"));
+        $this->assertArrayNotHasKey('uet', json_decode($this->configIn((string) $this->disk->get("p_{$project->key}.v1.js")), true));
+
+        $this->mutate('managedScripts.create', ['projectId' => $project->id, 'template' => 'microsoft-ads', 'parameters' => ['tagId' => '12345678']])->assertOk();
+        Service::factory()->create(['project_id' => $project->id, 'key' => 'own-uet', 'hosts' => ['bat.bing.com']]);
+        Service::factory()->create(['project_id' => $project->id, 'key' => 'other', 'hosts' => ['tags.localhost']]);
+        $this->mutate('projects.publish', ['id' => $project->id])->assertOk();
+
+        $file = (string) $this->disk->get("p_{$project->key}.v2.js");
+        $this->assertStringEndsWith(";\n".file_get_contents("{$runtime}loader.js")."\n".file_get_contents("{$runtime}uet.js"), $file);
+        $this->assertSame([], $this->schemaErrors('Config', $this->configIn($file)));
+        $this->assertEqualsCanonicalizing(['microsoft-ads', 'own-uet'], json_decode($this->configIn($file), true)['uet']);
+    }
 }

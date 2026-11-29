@@ -12,12 +12,12 @@ A project is identified everywhere by its public key, twelve lowercase letters a
 | `crumb-ui.<hash>.js` | The runtime's UI chunk, copied from `packages/runtime/dist` when missing | `public, max-age=31536000, immutable` |
 | `crumb-tcf.<hash>.js` | The TCF layers, copied the same way, once a TCF project is published. The runtime loads it with the first layer that shows | `public, max-age=31536000, immutable` |
 | `crumb-cookies.<hash>.js` | The cookie information a privacy policy page embeds, copied the same way with every publish | `public, max-age=31536000, immutable` |
-| `p_<key>.v<N>.js` | `self.crumbConfig=<config>;` followed by the runtime's loader; on TCF projects the TCF core, with `__tcfapi` itself and no stub, goes between them | `public, max-age=31536000, immutable` |
+| `p_<key>.v<N>.js` | `self.crumbConfig=<config>;` followed by the runtime's loader; on TCF projects the TCF core, with `__tcfapi` itself and no stub, goes between them, and so does the experiment code while a banner experiment runs; with Microsoft UET services the UET code follows the loader | `public, max-age=31536000, immutable` |
 | `p_<key>.js` | The pointer sites embed: the same content as `p_<key>.v<N>.js` | `public, max-age=300` (`CRUMB_POINTER_MAX_AGE`) |
 
 The pointer is a copy, not a redirect: a bucket or a shared host cannot redirect per project, and the tag must load synchronously before the tags it controls. A host that can redirect (nginx, a CloudFront function) may answer `p_<key>.js` with a 302 to the versioned file instead, as the fixture server does; an edge function that knows the country answers it with `self.crumbRegion="AT";` followed by the project file.
 
-While a banner experiment runs, every locale also gets `l/<key>.v<N>/<locale>.b.json`, variant b's texts, with the same headers, and the config carries `experiment` ([0017](decisions/0017-banner-experiments.md)). The publication row keeps the `experiment_id`. Starting or stopping an experiment changes the version, never the scope version.
+While a banner experiment runs, every locale also gets `l/<key>.v<N>/b/<locale>.json`, variant b's texts, with the same headers, and the config carries `experiment` ([0024](decisions/0024-banner-experiments.md)). The publication row keeps the `experiment_id`. Starting or stopping an experiment changes the version, never the scope version.
 
 A TCF project's locale files carry the GVL texts and the selected vendors' declarations ([consent model](contracts/consent-model.md#tcf), [TCF](tcf.md)).
 

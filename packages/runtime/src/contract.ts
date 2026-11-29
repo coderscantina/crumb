@@ -131,6 +131,12 @@ export interface Config {
    */
   consentMode?: "basic" | "advanced";
   experiment?: Experiment;
+  /**
+   * Keys of the services in this config that run Microsoft UET: a bat.bing.com host, the microsoft-ads catalogue entry or its managed script. With it the project file runs Microsoft UET Consent Mode: ad_storage denied by default, granted while the visitor's categories allow one of these services. Optional, added in schema 1: absent means no UET code.
+   *
+   * @minItems 1
+   */
+  uet?: [string, ...string[]];
 }
 export interface Policy {
   default: Mode;
@@ -309,7 +315,7 @@ export interface ManagedScript {
   };
 }
 /**
- * Present while the project runs a banner experiment, absent otherwise: variant b against the main banner (variant a). The runtime picks the variant from a hash of the experiment id and the consent ID, so it needs no storage of its own. theme is variant b's, with the main banner's custom CSS; its texts are full locale files at <locales.base><locale>.b.json.
+ * Present while the project runs a banner experiment, absent otherwise: variant b against the main banner (variant a). The runtime picks the variant from a hash of the experiment id and the consent ID, so it needs no storage of its own. theme is variant b's, with the main banner's custom CSS; its texts are full locale files at <locales.base>b/<locale>.json. The project file of a config with it runs the experiment code before the loader; other projects carry none of it.
  */
 export interface Experiment {
   /**

@@ -43,7 +43,7 @@ final class ExperimentPublishTest extends TestCase
         $this->createAndActAs(role: 'admin');
         $this->project = $this->projectFor(ClientRights::ReadOnly);
         $this->project->update([
-            'theme' => ['layout' => 'box', 'position' => 'bottom-right', 'tokens' => [], 'css' => '.title { letter-spacing: 0; }', 'floatingButton' => 'bottom-left'],
+            'theme' => ['layout' => 'box', 'position' => 'bottom-right', 'tokens' => [], 'css' => '.title { letter-spacing: 0; }', 'settingsButton' => 'bottom-left'],
             'texts' => ['de' => ['banner.title' => 'Datenschutz']],
         ]);
     }
@@ -87,24 +87,29 @@ final class ExperimentPublishTest extends TestCase
             'since' => 3,
             'split' => 30,
             // Variant b keeps the main banner's custom CSS and its way back to the settings.
-            'theme' => ['layout' => 'bar', 'position' => 'top', 'tokens' => ['radius' => '0'], 'css' => '.title { letter-spacing: 0; }', 'floatingButton' => 'bottom-left'],
+            'theme' => ['layout' => 'bar', 'position' => 'top', 'tokens' => ['radius' => '0'], 'css' => '.title { letter-spacing: 0; }', 'settingsButton' => 'bottom-left'],
         ], $this->config(4)['experiment']);
         $this->assertSame([], $this->schemaErrors('Config', $this->configIn((string) $this->disk->get("p_{$this->project->key}.v4.js"))));
+        // The experiment code runs before the loader, only while the experiment runs.
+        $runtime = base_path('tests/Fixtures/runtime/');
+        $withExperiment = ";\n".file_get_contents("{$runtime}experiment.js")."\n".file_get_contents("{$runtime}loader.js");
+        $this->assertStringEndsWith($withExperiment, (string) $this->disk->get("p_{$this->project->key}.v4.js"));
 
         $main = json_decode((string) $this->disk->get("l/{$this->project->key}.v4/de.json"), true);
-        $variant = json_decode((string) $this->disk->get("l/{$this->project->key}.v4/de.b.json"), true);
-        $this->assertSame([], $this->schemaErrors('LocaleFile', (string) $this->disk->get("l/{$this->project->key}.v4/de.b.json")));
+        $variant = json_decode((string) $this->disk->get("l/{$this->project->key}.v4/b/de.json"), true);
+        $this->assertSame([], $this->schemaErrors('LocaleFile', (string) $this->disk->get("l/{$this->project->key}.v4/b/de.json")));
         $this->assertSame(['Datenschutz', 'Datenschutz'], [$main['banner']['title'], $variant['banner']['title']]);
         $this->assertSame('Wir würden gern Besuche zählen.', $variant['banner']['description']);
         $this->assertNotSame($variant['banner']['description'], $main['banner']['description']);
         // Without overrides in a locale, variant b's file is the main one.
-        $this->assertSame($this->disk->get("l/{$this->project->key}.v4/en.json"), $this->disk->get("l/{$this->project->key}.v4/en.b.json"));
+        $this->assertSame($this->disk->get("l/{$this->project->key}.v4/en.json"), $this->disk->get("l/{$this->project->key}.v4/b/en.json"));
 
         $this->mutate('experiments.stop', ['id' => $experiment->id])->assertOk();
         $stopped = $this->publish();
         $this->assertNull($stopped->experiment_id);
         $this->assertSame(1, $stopped->scope_version);
         $this->assertArrayNotHasKey('experiment', $this->config(5));
-        $this->assertFalse($this->disk->exists("l/{$this->project->key}.v5/de.b.json"));
+        $this->assertFalse($this->disk->exists("l/{$this->project->key}.v5/b/de.json"));
+        $this->assertStringNotContainsString((string) file_get_contents("{$runtime}experiment.js"), (string) $this->disk->get("p_{$this->project->key}.v5.js"));
     }
 }

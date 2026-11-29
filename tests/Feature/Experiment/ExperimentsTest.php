@@ -40,7 +40,10 @@ final class ExperimentsTest extends TestCase
 
         $this->createAndActAs(role: 'admin');
         $this->project = $this->projectFor(ClientRights::Edit);
-        $this->project->update(['texts' => ['en' => ['banner.title' => 'Cookies', 'banner.save' => 'Keep']]]);
+        $this->project->update([
+            'theme' => [...$this->project->theme, 'settingsButton' => 'bottom-left'],
+            'texts' => ['en' => ['banner.title' => 'Cookies', 'banner.save' => 'Keep']],
+        ]);
     }
 
     /**
@@ -118,8 +121,8 @@ final class ExperimentsTest extends TestCase
         $this->mutate('experiments.apply', ['id' => $id])->assertUnprocessable();
 
         $project = $this->project->fresh();
-        // Applying keeps the project's floating button, which variant b never edits.
-        $this->assertSame(['layout' => 'bar', 'position' => 'bottom', 'tokens' => ['primary' => '#0f6b5c'], 'css' => '', 'floatingButton' => 'bottom-left'], $project?->theme);
+        // Applying keeps the project's settings button, which variant b never edits.
+        $this->assertSame(['layout' => 'bar', 'position' => 'bottom', 'tokens' => ['primary' => '#0f6b5c'], 'css' => '', 'settingsButton' => 'bottom-left'], $project?->theme);
         $this->assertSame(['en' => ['banner.title' => 'Cookies', 'banner.save' => 'Keep', 'banner.description' => 'We would like to measure visits.']], $project->texts);
 
         // The next one starts as a new draft; the applied one keeps its results.
@@ -152,6 +155,7 @@ final class ExperimentsTest extends TestCase
 
         $operations = [
             'experiments.show' => ['projectId' => $theirs->id],
+            'experiments.results' => ['projectId' => $theirs->id],
             'experiments.save' => $this->args(['projectId' => $theirs->id]),
             'experiments.start' => ['id' => $experiment->id],
             'experiments.stop' => ['id' => $experiment->id],
@@ -161,8 +165,10 @@ final class ExperimentsTest extends TestCase
         $ours = array_filter([...array_keys($catalog->queries()), ...array_keys($catalog->mutations())], fn (string $name): bool => str_starts_with($name, 'experiments.'));
         $this->assertEqualsCanonicalizing(array_values($ours), array_keys($operations), 'every operation has a cross-team case');
 
-        $this->postJson('/rq/subscribe', ['query' => 'experiments.show', 'args' => $operations['experiments.show']])->assertNotFound();
-        foreach (array_slice($operations, 1) as $name => $args) {
+        foreach (['experiments.show', 'experiments.results'] as $query) {
+            $this->postJson('/rq/subscribe', ['query' => $query, 'args' => $operations[$query]])->assertNotFound();
+        }
+        foreach (array_slice($operations, 2) as $name => $args) {
             $this->mutate($name, $args)->assertNotFound();
         }
 

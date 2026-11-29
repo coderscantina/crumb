@@ -237,6 +237,11 @@ declare namespace App {
       locale: string,
       paths: string[],
     };
+    export type ExperimentCategoryData = {
+      key: string,
+      name: string | null,
+      significant: boolean | null,
+    };
     export type ExperimentData = {
       id: string,
       projectId: string,
@@ -258,7 +263,7 @@ declare namespace App {
       minimum: number,
       variants: App.Data.VariantStatData[],
       acceptAll: boolean | null,
-      categories: Record<string, boolean | null>,
+      categories: App.Data.ExperimentCategoryData[],
     };
     export type FindingData = {
       id: string,
@@ -544,6 +549,10 @@ declare namespace App {
     export type ProjectExperimentData = {
       projectId: string,
       experiment: App.Data.ExperimentData | null,
+    };
+    export type ProjectExperimentStatsData = {
+      projectId: string,
+      results: App.Data.ExperimentStatsData | null,
     };
     export type ProjectServicesData = {
       categories: App.Data.CategoryData[],
@@ -1018,7 +1027,8 @@ declare namespace App {
       acceptedAll: number,
       rejectedAll: number,
       custom: number,
-      categories: unknown[],
+      answered: Record<string, number>,
+      accepted: Record<string, number>,
     };
     export type WebhookArgs = {
       id: string,
@@ -1235,6 +1245,10 @@ declare namespace Kit {
     'experiments.apply': {
       args: App.Data.IdArgs
       result: App.Data.ExperimentData
+    }
+    'experiments.results': {
+      args: App.Data.ProjectArgs
+      result: App.Data.ProjectExperimentStatsData
     }
     'experiments.save': {
       args: App.Data.SaveExperimentArgs

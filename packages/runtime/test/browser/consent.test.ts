@@ -438,7 +438,7 @@ describe("experiments", () => {
     if (stored) await context.addCookies([{ name: "crumb", value: stored, url: server.url("http://shop.localhost/") }]);
     const texts: LocaleFile = await readFixture("LocaleFile", "locales/opt-in-eu/en.json");
     const variantTexts: string[] = [];
-    await context.route("**/l/fxshop.v3/en.b.json", (route) => {
+    await context.route("**/l/fxshop.v3/b/en.json", (route) => {
       variantTexts.push(route.request().url());
       return route.fulfill({ json: { ...texts, banner: { ...texts.banner, title: "Variant b" } }, headers: { "access-control-allow-origin": "*" } });
     });
@@ -474,5 +474,32 @@ describe("experiments", () => {
     expect(server.beacons).toHaveLength(1);
     expect(server.beacons[0]?.body).not.toHaveProperty("variant");
     expect(variantTexts).toEqual([]);
+  });
+});
+
+describe("Microsoft UET Consent Mode", () => {
+  const edit = (config: Config): Config => (config.project === "fxshop" ? { ...config, uet: ["meta-pixel"] } : config);
+  const uetq = (page: Page) => page.evaluate(() => (window as unknown as { uetq?: unknown[] }).uetq);
+  const denied = ["consent", "default", { ad_storage: "denied" }];
+
+  test("denies ad_storage by default and mirrors the UET service's category on every choice", async () => {
+    const { server, page } = await visit("http://shop.localhost/", { edit });
+    await banner(page).waitFor();
+    expect(await uetq(page)).toEqual(denied);
+
+    await banner(page).getByRole("button", { name: "Reject all" }).click();
+    expect(await uetq(page)).toEqual([...denied, "consent", "update", { ad_storage: "denied" }]);
+    await page.evaluate(() => (window as unknown as { crumb: { accept(categories: string[]): void } }).crumb.accept(["marketing"]));
+    expect((await uetq(page))?.slice(-3)).toEqual(["consent", "update", { ad_storage: "granted" }]);
+
+    // A returning visitor whose choice allows it gets the update right after the default.
+    await page.goto(server.url("http://shop.localhost/product"), { waitUntil: "load" });
+    expect(await uetq(page)).toEqual([...denied, "consent", "update", { ad_storage: "granted" }]);
+  });
+
+  test("a project without UET services gets no UET code", async () => {
+    const { page } = await visit("http://shop.localhost/");
+    await banner(page).waitFor();
+    expect(await uetq(page)).toBeUndefined();
   });
 });

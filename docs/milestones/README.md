@@ -45,6 +45,8 @@ Waiting for Mike.
 
 Settled on 2026-11-28: shared-host zip with web installer ([0014](../decisions/0014-shared-host-package.md)); tightened targets ([0015](../decisions/0015-performance-targets.md)); texts ship labelled unreviewed ([0009](../decisions/0009-locales-and-review.md) amendment); no fair-use limits, invites create teams, Mike's own DPA ([0013](../decisions/0013-hosted-signup-and-dpa.md) amendment); GPC as reject all ([0006](../decisions/0006-consent-modes-and-geo.md) amendment); strict TCF semantics ([0007](../decisions/0007-tcf-in-v1.md) amendment); records outlive deletion, per-network rate limit, retention and visibility as built ([0016](../decisions/0016-consent-record-lifecycle.md)); no npm ([0017](../decisions/0017-no-npm-runtime.md)); hosted at `consent.coderscantina.com` ([0018](../decisions/0018-hosted-domain.md)); banner look: Mike rated Ink, Outline and Accent 9 of 10 each, so Ink stays the default and all three ship as theme editor presets ([design](../design.md)).
 
+Settled on 2026-11-29: banner experiments ([0024](../decisions/0024-banner-experiments.md)), adopted by Mike: one variant b against the main banner inside the same guardrails, the variant on a visitor's first answer in the consent record, results read from the records with a z-test at 95 %, and the experiment code only in the files of projects that run one.
+
 ## Known gaps
 
 - Council round 1: `bun tests/e2e/scan.ts` fails about one run in four when the machine is busy: the worker misses the YouTube iframe's cookies on the blog's accept-all pass. The scanner protocol settles 2 s after load, and under load the unblocked iframe finishes later. Waiting for network idle (with the 2 s as a floor) would fix it; that is a scanner protocol change.

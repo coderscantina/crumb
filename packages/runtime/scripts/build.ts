@@ -7,6 +7,10 @@
  *                          on pages with a data-crumb-cookies element.
  *   tcf-core.js            the TCF core: the CMP API, the TC string and Consent Mode's ad signals. A TCF project's
  *                          file has it between the config and the loader, so no request is needed for it.
+ *   experiment.js          a banner experiment's variant pick (decision 0024), inlined before the loader into the
+ *                          file of a project that runs one.
+ *   uet.js                 Microsoft UET Consent Mode, inlined after the loader into the file of a project with
+ *                          UET services.
  *   manifest.json          the file names, for the publisher. `tcfStub` names the file a TCF project's file gets
  *                          before the loader, which is the core, and `tcf` the file published beside it.
  */
@@ -22,6 +26,10 @@ export interface Build {
   cookies: { file: string; code: string };
   /** The TCF core, inlined into a TCF project's file. */
   core: string;
+  /** Inlined into the file of a project that runs a banner experiment. */
+  experiment: string;
+  /** Inlined into the file of a project with Microsoft UET services. */
+  uet: string;
 }
 
 export async function build(): Promise<Build> {
@@ -53,12 +61,19 @@ export async function build(): Promise<Build> {
     tcf: { file: tcfFile, code: tcf },
     cookies: { file: cookiesFile, code: cookies },
     core: await bundle("src/tcf/index.ts", {}),
+    experiment: await bundle("src/experiment.ts", {}),
+    uet: await bundle("src/uet.ts", {}),
   };
 }
 
-/** The versioned project file the control plane publishes: the config inlined before the loader, and on TCF projects the TCF core between them. */
-export function projectFile(config: Config, { loader, core }: Pick<Build, "loader" | "core">): string {
-  return `self.crumbConfig=${JSON.stringify(config)};\n${config.tcf ? `${core}\n` : ""}${loader}`;
+/**
+ * The versioned project file the control plane publishes: the config inlined before the loader, between them the
+ * TCF core on TCF projects and the experiment code during a banner experiment, and the UET code after the loader on
+ * projects with UET services.
+ */
+export function projectFile(config: Config, { loader, core, experiment, uet }: Pick<Build, "loader" | "core" | "experiment" | "uet">): string {
+  const before = [config.tcf && core, config.experiment && experiment].filter(Boolean).join("\n");
+  return `self.crumbConfig=${JSON.stringify(config)};\n${before && `${before}\n`}${loader}${config.uet ? `\n${uet}` : ""}`;
 }
 
 function hashed(name: string, code: string): string {
@@ -87,7 +102,7 @@ async function minifyCss(entry: string): Promise<string> {
 }
 
 if (import.meta.main) {
-  const { loader, ui, tcf, cookies, core } = await build();
+  const { loader, ui, tcf, cookies, core, experiment, uet } = await build();
   await rm(at("dist"), { recursive: true, force: true });
   await mkdir(at("dist"));
   await Bun.write(at("dist/loader.js"), loader);
@@ -95,7 +110,9 @@ if (import.meta.main) {
   await Bun.write(at(`dist/${tcf.file}`), tcf.code);
   await Bun.write(at(`dist/${cookies.file}`), cookies.code);
   await Bun.write(at("dist/tcf-core.js"), core);
-  const manifest = { loader: "loader.js", ui: ui.file, tcf: tcf.file, cookies: cookies.file, tcfStub: "tcf-core.js" };
+  await Bun.write(at("dist/experiment.js"), experiment);
+  await Bun.write(at("dist/uet.js"), uet);
+  const manifest = { loader: "loader.js", ui: ui.file, tcf: tcf.file, cookies: cookies.file, tcfStub: "tcf-core.js", experiment: "experiment.js", uet: "uet.js" };
   await Bun.write(at("dist/manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
   const gz = (code: string) => Bun.gzipSync(code, { level: 9 }).length;
   console.log(`loader.js ${loader.length} B, ${gz(loader)} B gzipped`);
@@ -103,4 +120,6 @@ if (import.meta.main) {
   console.log(`${tcf.file} ${tcf.code.length} B, ${gz(tcf.code)} B gzipped`);
   console.log(`${cookies.file} ${cookies.code.length} B, ${gz(cookies.code)} B gzipped`);
   console.log(`tcf-core.js ${core.length} B, ${gz(core)} B gzipped`);
+  console.log(`experiment.js ${experiment.length} B, ${gz(experiment)} B gzipped`);
+  console.log(`uet.js ${uet.length} B, ${gz(uet)} B gzipped`);
 }

@@ -3,7 +3,8 @@
  * It reads the inlined config and the stored choice, sets Consent Mode v2 defaults before any Google tag,
  * blocks what may not run yet, adds managed scripts once they may run, and loads the UI chunk only when there is
  * something to show and the cookie information chunk only on pages that embed it. On TCF projects the TCF core runs
- * before it in the same file; the TCF layers load with the banner.
+ * before it in the same file, and so does the experiment code during a banner experiment; the TCF layers load with
+ * the banner. On projects with Microsoft UET the UET code follows it.
  */
 import type { Choices, Config, Locale, LocaleFile, Mode, Service } from "./contract.ts";
 import { createBlocker } from "./blocking.ts";
@@ -22,6 +23,8 @@ function start(config: Config): void {
   const gpc = (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
   const now = (): number => Math.floor(Date.now() / 1000);
   const days = keepDays(config.policy);
+  // During a banner experiment its code, before the loader, picked the consent ID and the variant (0024).
+  const experiment = globals.__crumbExperiment;
 
   let loadedTexts: Promise<LocaleFile> | undefined;
   const texts = (): Promise<LocaleFile> =>
@@ -116,13 +119,13 @@ function start(config: Config): void {
   function accept(categories: string[], saved = false): void {
     const before = accepted;
     accepted = optional.filter(({ key }) => categories.includes(key)).map(({ key }) => key);
-    stored = { id: stored?.id ?? uuid(), scope: config.scopeVersion, version: config.version, at: now(), accepted };
+    stored = { id: stored?.id ?? experiment?.id ?? uuid(), scope: config.scopeVersion, version: config.version, at: now(), accepted };
     asking = false;
     write(stored, days, config.cookieDomain);
     // The TCF core reads the visitor's TCF switches before their layer closes.
     const strings = tcf && tcf.choose(accepted, saved);
     ui?.close();
-    const beacon = { project: config.project, version: config.version, consentId: stored.id, choices: choices(), mode, region, gpc };
+    const beacon = { project: config.project, version: config.version, consentId: stored.id, choices: choices(), mode, region, gpc, variant: experiment?.variant(mode, gpc) };
     const send = (tcf: { tcString: string | null; acString?: string }): unknown => navigator.sendBeacon(config.endpoint, JSON.stringify({ ...beacon, ...tcf }));
     if (strings) strings.then(send, console.error);
     else send({ tcString: null });

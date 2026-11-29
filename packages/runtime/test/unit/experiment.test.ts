@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { Experiment } from "../../src/contract.ts";
-import { assign } from "../../src/experiment.ts";
+import { assign } from "../../src/variant.ts";
 import { type Stored, uuid } from "../../src/state.ts";
 
 const experiment: Experiment = {
