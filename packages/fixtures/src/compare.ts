@@ -71,7 +71,7 @@ export function withoutPort(url: string): string {
 }
 
 function withoutOwnState(cookies: FoundCookie[]): FoundCookie[] {
-  return cookies.filter((cookie) => cookie.name !== OWN_STATE_NAME);
+  return cookies.filter((cookie) => cookie.name !== OWN_STATE_NAME && cookie.name !== OWN_TCF_STATE_NAME);
 }
 
 function cookieKey(cookie: FoundCookie): string {

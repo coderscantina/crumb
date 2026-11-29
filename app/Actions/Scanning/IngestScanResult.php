@@ -28,8 +28,8 @@ use Illuminate\Support\Facades\Notification;
  */
 final readonly class IngestScanResult
 {
-    /** crumb's own state, which is never a finding (scanner protocol). */
-    public const string OWN_STATE = 'crumb';
+    /** crumb's own state, the choice and on TCF projects the TC string, which is never a finding (scanner protocol). */
+    public const array OWN_STATE = ['crumb', 'crumb-tcf'];
 
     public function __construct(
         private OpenCookieDatabase $ocd,
@@ -105,7 +105,7 @@ final readonly class IngestScanResult
 
         foreach ($pages as $page) {
             foreach ($page['cookies'] as $cookie) {
-                if ($cookie['name'] !== self::OWN_STATE) {
+                if (! in_array($cookie['name'], self::OWN_STATE, true)) {
                     $add(FindingType::Cookie, $cookie['name'], $cookie['domain'], $page, [
                         'path' => $cookie['path'], 'lifetime' => $cookie['lifetime'], 'httpOnly' => $cookie['httpOnly'],
                         'secure' => $cookie['secure'], 'sameSite' => $cookie['sameSite'],
@@ -113,7 +113,7 @@ final readonly class IngestScanResult
                 }
             }
             foreach ($page['storage'] as $item) {
-                if ($item['key'] !== self::OWN_STATE) {
+                if (! in_array($item['key'], self::OWN_STATE, true)) {
                     $add(FindingType::Storage, $item['key'], $item['type'], $page, []);
                 }
             }
