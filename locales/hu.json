@@ -13,7 +13,8 @@
     "placeholder": "Ez a(z) {service} tartalom le van tiltva. Ha betölti, kapcsolódik a szolgáltatóhoz, amely sütiket helyezhet el, és adatokat kaphat, például az Ön IP-címét.",
     "placeholderLoad": "Tartalom betöltése",
     "privacyPolicy": "adatvédelmi tájékoztató",
-    "imprint": "impresszum"
+    "imprint": "impresszum",
+    "cookieSettings": "Sütibeállítások"
   },
   "categories": {
     "necessary": {
@@ -292,6 +293,10 @@
     "banner.imprint": {
       "state": "ai-draft",
       "revision": "7d70c87ea9ec"
+    },
+    "banner.cookieSettings": {
+      "state": "ai-draft",
+      "revision": "1eb3cb8d4590"
     },
     "categories.necessary.name": {
       "state": "ai-draft",

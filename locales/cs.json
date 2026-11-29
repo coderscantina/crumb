@@ -13,7 +13,8 @@
     "placeholder": "Tento obsah ze služby {service} je zablokován. Jeho načtením se připojíte k poskytovateli, který může ukládat soubory cookie a získat údaje, jako je vaše IP adresa.",
     "placeholderLoad": "Načíst obsah",
     "privacyPolicy": "zásady ochrany osobních údajů",
-    "imprint": "právní informace"
+    "imprint": "právní informace",
+    "cookieSettings": "Nastavení cookies"
   },
   "categories": {
     "necessary": {
@@ -292,6 +293,10 @@
     "banner.imprint": {
       "state": "ai-draft",
       "revision": "7d70c87ea9ec"
+    },
+    "banner.cookieSettings": {
+      "state": "ai-draft",
+      "revision": "1eb3cb8d4590"
     },
     "categories.necessary.name": {
       "state": "ai-draft",

@@ -13,7 +13,8 @@
     "placeholder": "Treść z serwisu {service} jest zablokowana. Jej wczytanie połączy Cię z dostawcą, który może zapisywać pliki cookie i otrzymywać dane, takie jak Twój adres IP.",
     "placeholderLoad": "Wczytaj treść",
     "privacyPolicy": "polityka prywatności",
-    "imprint": "informacje prawne"
+    "imprint": "informacje prawne",
+    "cookieSettings": "Ustawienia plików cookie"
   },
   "categories": {
     "necessary": {
@@ -292,6 +293,10 @@
     "banner.imprint": {
       "state": "ai-draft",
       "revision": "7d70c87ea9ec"
+    },
+    "banner.cookieSettings": {
+      "state": "ai-draft",
+      "revision": "1eb3cb8d4590"
     },
     "categories.necessary.name": {
       "state": "ai-draft",

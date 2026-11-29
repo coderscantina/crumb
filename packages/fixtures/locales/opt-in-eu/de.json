@@ -12,7 +12,8 @@
     "close": "Schließen",
     "placeholder": "{service} lädt Inhalte eines Drittanbieters.",
     "placeholderLoad": "Inhalt laden",
-    "privacyPolicy": "Datenschutzerklärung"
+    "privacyPolicy": "Datenschutzerklärung",
+    "cookieSettings": "Cookie-Einstellungen"
   },
   "links": {
     "privacyPolicy": "http://crumb.localhost/fixture/privacy"

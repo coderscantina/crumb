@@ -17,7 +17,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * Sets a project's consent policy: the default mode, the mode per region,
- * and how many days after a reject the banner asks again. The EEA, the UK
+ * how many days after a reject the banner asks again, and how many days
+ * any choice holds. The EEA, the UK
  * and Switzerland stay opt-in whatever the default (decision 0006).
  *
  * @extends Mutation<UpdateProjectPolicyArgs>
@@ -55,6 +56,7 @@ final class UpdateProjectPolicy extends Mutation
             'policy_default' => $args->policyDefault,
             'policy_regions' => $regions,
             'reask_after_reject_days' => $args->reaskAfterRejectDays,
+            'consent_lifetime_days' => $args->consentLifetimeDays,
         ])->save();
 
         return ProjectData::fromModel($project->load(ProjectData::WITH));

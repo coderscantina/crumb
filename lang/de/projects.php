@@ -11,6 +11,9 @@ return [
         'cssLoads' => 'Eigenes CSS darf nichts nachladen (gefunden: ":found").',
         'cssMotion' => 'Eigenes CSS darf nichts animieren: Das Banner zeigt keine Bewegung, wenn Besucher weniger davon wollen.',
     ],
+    'sharing' => [
+        'cookieDomain' => 'Gib eine übergeordnete Domain einer Domain des Projekts an, etwa example.com. Eine öffentliche Endung wie co.uk geht nicht.',
+    ],
     'policy' => [
         'optInOnly' => 'Der EWR, das Vereinigte Königreich und die Schweiz brauchen Opt-in (Entscheidung 0006).',
         'defaultOptOut' => 'Mit Opt-out als Standard braucht es Opt-in für EEA, UK und CH.',

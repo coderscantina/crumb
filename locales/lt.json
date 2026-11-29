@@ -13,7 +13,8 @@
     "placeholder": "Šis {service} turinys užblokuotas. Jį įkėlę prisijungsite prie paslaugos teikėjo, kuris gali nustatyti slapukus ir gauti duomenis, pavyzdžiui, jūsų IP adresą.",
     "placeholderLoad": "Įkelti turinį",
     "privacyPolicy": "privatumo politika",
-    "imprint": "teisinė informacija"
+    "imprint": "teisinė informacija",
+    "cookieSettings": "Slapukų nustatymai"
   },
   "categories": {
     "necessary": {
@@ -292,6 +293,10 @@
     "banner.imprint": {
       "state": "ai-draft",
       "revision": "7d70c87ea9ec"
+    },
+    "banner.cookieSettings": {
+      "state": "ai-draft",
+      "revision": "1eb3cb8d4590"
     },
     "categories.necessary.name": {
       "state": "ai-draft",

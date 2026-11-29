@@ -35,6 +35,7 @@ const BANNER = [
   'placeholderLoad',
   'privacyPolicy',
   'imprint',
+  'cookieSettings',
 ] as const
 const LONG = new Set(['description', 'placeholder'])
 

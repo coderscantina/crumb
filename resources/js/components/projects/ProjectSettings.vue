@@ -17,7 +17,10 @@ import { useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
 import { sameJson } from '~/lib/same-json'
 import { useI18n } from '~/plugins/i18n'
 
-/** Name, domains, languages and the two links every banner carries. */
+/**
+ * Name, domains, languages, the two links every banner carries, and how one
+ * choice is shared across the domains (decision 0016).
+ */
 const props = defineProps<{ project: App.Data.ProjectData }>()
 
 const { t } = useI18n()
@@ -33,6 +36,8 @@ type Settings = {
   locales: string[]
   privacyPolicyUrl: string
   imprintUrl: string
+  cookieDomain: string
+  linkHandoff: boolean
 }
 
 const fromProject = (project: App.Data.ProjectData): Settings => ({
@@ -42,6 +47,8 @@ const fromProject = (project: App.Data.ProjectData): Settings => ({
   locales: [...project.locales],
   privacyPolicyUrl: project.privacyPolicyUrl ?? '',
   imprintUrl: project.imprintUrl ?? '',
+  cookieDomain: project.cookieDomain ?? '',
+  linkHandoff: project.linkHandoff,
 })
 
 const settings = ref<Settings>(fromProject(props.project))
@@ -90,6 +97,8 @@ const submit = () =>
     locales: settings.value.locales,
     privacyPolicyUrl: settings.value.privacyPolicyUrl || null,
     imprintUrl: settings.value.imprintUrl || null,
+    cookieDomain: settings.value.cookieDomain.trim().toLowerCase() || null,
+    linkHandoff: settings.value.linkHandoff,
   })
 
 const destroy = async () => {
@@ -194,6 +203,31 @@ const destroy = async () => {
         v-if="access.isAgency.value && access.canEdit.value"
         :project="project"
       />
+
+      <SettingsSection
+        :title="t('projects.settings.sharing')"
+        :description="t('projects.settings.sharingHint')"
+      >
+        <FormField
+          id="settings-cookie-domain"
+          v-model="settings.cookieDomain"
+          :label="t('projects.fields.cookieDomain')"
+          :description="t('projects.settings.cookieDomainHint')"
+          :error="fieldError('cookieDomain')"
+          :readonly="!access.canEdit.value"
+        />
+        <label class="flex items-start gap-2 text-sm">
+          <Checkbox
+            v-model="settings.linkHandoff"
+            class="mt-0.5"
+            :disabled="!access.canEdit.value"
+          />
+          <span class="grid gap-0.5">
+            <span class="font-medium text-primary">{{ t('projects.fields.linkHandoff') }}</span>
+            <span class="text-muted">{{ t('projects.settings.linkHandoffHint') }}</span>
+          </span>
+        </label>
+      </SettingsSection>
 
       <SettingsSection
         v-if="access.isAgency.value && access.canEdit.value"

@@ -13,6 +13,7 @@ const SIGNALS = [
 
 /**
  * Pushes Google Consent Mode v2 signals to the dataLayer: granted when an allowed service lists the signal.
+ * Projects with ad services also get Microsoft UET's consent mode in its own queue.
  * `default` runs before any Google tag, `update` after each change. On TCF projects the ad signals stay denied here;
  * the TCF module grants them from the visitor's TCF choices.
  */
@@ -24,4 +25,14 @@ export function consentMode(command: "default" | "update", config: Config, allow
     layer.push(arguments);
   }
   gtag("consent", command, Object.fromEntries(SIGNALS.map((signal) => [signal, granted.has(signal) && !(config.tcf && signal.startsWith("ad_")) ? "granted" : "denied"])));
+  // Microsoft UET consent mode reads only ad_storage. It follows the categories, also on TCF projects.
+  if (config.services.some(uet)) {
+    const uetq = ((self as CrumbGlobals).uetq ??= []);
+    uetq.push("consent", command, { ad_storage: config.services.some((service) => uet(service) && allows(service)) ? "granted" : "denied" });
+  }
+}
+
+/** A service that loads Microsoft UET, or any service that stores ad cookies. */
+function uet(service: Service): boolean {
+  return service.consentMode.includes("ad_storage") || service.hosts.includes("bat.bing.com");
 }

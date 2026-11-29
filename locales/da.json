@@ -13,7 +13,8 @@
     "placeholder": "Dette indhold fra {service} er blokeret. Hvis du indlæser det, forbinder du dig til udbyderen, som kan sætte cookies og modtage data som din IP-adresse.",
     "placeholderLoad": "Indlæs indhold",
     "privacyPolicy": "privatlivspolitik",
-    "imprint": "juridiske oplysninger"
+    "imprint": "juridiske oplysninger",
+    "cookieSettings": "Cookieindstillinger"
   },
   "categories": {
     "necessary": {
@@ -292,6 +293,10 @@
     "banner.imprint": {
       "state": "ai-draft",
       "revision": "7d70c87ea9ec"
+    },
+    "banner.cookieSettings": {
+      "state": "ai-draft",
+      "revision": "1eb3cb8d4590"
     },
     "categories.necessary.name": {
       "state": "ai-draft",

@@ -15,8 +15,8 @@ import { sameJson } from '~/lib/same-json'
 import { useI18n } from '~/plugins/i18n'
 
 /**
- * Layout, position, tokens and custom CSS, with the real banner beside
- * them. The server enforces contrast and what custom CSS may do; the
+ * Layout, position, the floating button, tokens and custom CSS, with the
+ * real banner beside them. The server enforces contrast and what custom CSS may do; the
  * preview checks that custom CSS keeps Reject all and Accept all equal, and
  * saving waits until it does. A theme change never asks visitors again.
  */
@@ -31,15 +31,23 @@ const POSITIONS: Record<string, string[]> = {
   modal: ['center'],
   inline: ['center'],
 }
+const FLOATING = ['off', 'bottom-left', 'bottom-right'] as const
 const COLORS = ['background', 'text', 'primary', 'secondary', 'border'] as const
 const OTHER = ['font', 'radius', 'spacing', 'shadow'] as const
 
 type Tokens = App.Data.ThemeTokensData
-type Theme = { layout: string; position: string; tokens: Tokens; css: string }
+type Theme = {
+  layout: string
+  position: string
+  floatingButton: (typeof FLOATING)[number]
+  tokens: Tokens
+  css: string
+}
 
 const fromProject = (project: App.Data.ProjectData): Theme => ({
   layout: project.layout,
   position: project.position,
+  floatingButton: FLOATING.find((position) => position === project.floatingButton) ?? 'off',
   tokens: { ...project.tokens },
   css: project.css,
 })
@@ -117,6 +125,7 @@ const submit = () =>
     version: props.project.version,
     layout: theme.value.layout,
     position: theme.value.position,
+    floatingButton: theme.value.floatingButton === 'off' ? null : theme.value.floatingButton,
     tokens: theme.value.tokens,
     css: theme.value.css,
   })
@@ -153,6 +162,25 @@ const submit = () =>
             (POSITIONS[theme.layout] ?? []).map((position) => ({
               value: position,
               label: t(`projects.theme.positions.${position}`),
+            }))
+          "
+        />
+        <SelectField
+          id="theme-floating"
+          v-model="theme.floatingButton"
+          class="sm:col-span-2 xl:col-span-1"
+          name="floatingButton"
+          :label="t('projects.theme.floatingButton')"
+          :description="t('projects.theme.floatingHint')"
+          :error="fieldError('floatingButton')"
+          :disabled="!access.canEdit.value"
+          :options="
+            FLOATING.map((position) => ({
+              value: position,
+              label:
+                position === 'off'
+                  ? t('projects.theme.floatingOff')
+                  : t(`projects.theme.positions.${position}`),
             }))
           "
         />

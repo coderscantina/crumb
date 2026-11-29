@@ -13,7 +13,8 @@
     "placeholder": "Deze inhoud van {service} is geblokkeerd. Als u deze laadt, maakt u verbinding met de aanbieder, die cookies kan plaatsen en gegevens zoals uw IP-adres kan ontvangen.",
     "placeholderLoad": "Inhoud laden",
     "privacyPolicy": "privacyverklaring",
-    "imprint": "juridische informatie"
+    "imprint": "juridische informatie",
+    "cookieSettings": "Cookie-instellingen"
   },
   "categories": {
     "necessary": {
@@ -292,6 +293,10 @@
     "banner.imprint": {
       "state": "ai-draft",
       "revision": "7d70c87ea9ec"
+    },
+    "banner.cookieSettings": {
+      "state": "ai-draft",
+      "revision": "1eb3cb8d4590"
     },
     "categories.necessary.name": {
       "state": "ai-draft",

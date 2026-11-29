@@ -1,9 +1,14 @@
 /**
  * The banner UI chunk. Loaded by the loader only when there is something to show: the banner for a visitor
- * without a valid choice, the settings layer, or click-to-load placeholders for blocked iframes.
+ * without a valid choice, the settings layer, click-to-load placeholders for blocked iframes, or the floating button.
  */
 import type { ThemeTokens } from "../contract.ts";
 import type { CrumbGlobals, Ui, UiFactory } from "../types.ts";
+
+/** A cookie outline, drawn in the button's text colour. */
+const ICON =
+  '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+  '<path d="M21 12.5A9 9 0 1 1 11.5 3a3 3 0 0 0 4 3.5 3 3 0 0 0 5.5 6z"/><path d="M8 9.5h.01M15.5 15h.01M9.5 15.5h.01M12.5 11.5h.01"/></svg>';
 
 /** Opens a modal dialog with focus on the dialog itself, so no link or choice starts out focused. */
 function open(dialog: HTMLDialogElement): void {
@@ -23,6 +28,7 @@ const createUi: UiFactory = (host) => {
   const shadow = root.attachShadow({ mode: "open" });
   shadow.append(h("style", {}, __BANNER_CSS__ + css));
   let first: HTMLElement | undefined;
+  let floating: HTMLButtonElement | undefined;
 
   const mount = (): void => {
     if (!root.isConnected) document.body.prepend(root);
@@ -30,9 +36,10 @@ const createUi: UiFactory = (host) => {
 
   const close = (): void => {
     for (const dialog of shadow.querySelectorAll("dialog")) dialog.close();
-    shadow.replaceChildren(shadow.firstChild ?? "");
+    // Everything after the style goes, except the floating button, which keeps focus when a dialog hands it back.
+    for (const element of Array.from(shadow.children).slice(1)) if (element !== floating) element.remove();
     first = undefined;
-    root.remove();
+    if (!floating) root.remove();
   };
 
   const button = (label: string, className: string, action: () => void): HTMLButtonElement => {
@@ -184,9 +191,24 @@ const createUi: UiFactory = (host) => {
     );
   };
 
+  /** Fixed in a corner, so it never moves the page. Named by its label, since it shows only an icon. */
+  const showButton = (): void => {
+    const position = config.theme.floatingButton;
+    if (floating || !position) return;
+    const label = texts.banner.cookieSettings ?? texts.banner.settings;
+    floating = button("", "floating", showSettings);
+    floating.innerHTML = ICON;
+    for (const [name, value] of Object.entries({ "aria-label": label, title: label, lang: texts.locale, "data-position": position })) {
+      floating.setAttribute(name, value);
+    }
+    mount();
+    shadow.append(floating);
+  };
+
   return {
     show: (settings) => (settings ? showSettings() : showFirst()),
     close,
+    button: showButton,
     placeholder,
   } satisfies Ui;
 };

@@ -24,7 +24,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .layer {
+  .layer,
+  .floating {
     animation: crumb-in 160ms ease-out;
   }
 }
@@ -207,6 +208,31 @@ button {
   text-underline-offset: 3px;
 }
 
+/* The button that reopens the settings layer after a choice. Below the layers, so an open dialog covers it. */
+.floating {
+  position: fixed;
+  z-index: 2147483645;
+  bottom: calc(var(--crumb-spacing) * 0.75);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  color: var(--crumb-text);
+  background: var(--crumb-background);
+  border: 1px solid var(--crumb-border);
+  box-shadow: var(--crumb-shadow);
+}
+
+.floating:hover {
+  background: color-mix(in srgb, var(--crumb-text) 8%, var(--crumb-background));
+}
+
+/* It sits on the site's own background, so the ring gets a gap in the banner background to contrast with any page. */
+.floating:focus-visible {
+  outline-color: var(--crumb-text);
+  box-shadow: 0 0 0 4px var(--crumb-background), var(--crumb-shadow);
+}
+
 .close {
   flex: none;
   width: 44px;
@@ -322,6 +348,7 @@ summary {
 
 @media (forced-colors: active) {
   .button,
+  .floating,
   [role="switch"] {
     border: 2px solid ButtonText;
   }

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { Config } from "../../src/contract.ts";
-import { asks, parse, serialize, type Stored, uuid } from "../../src/state.ts";
+import { asks, newest, parse, serialize, type Stored, uuid, within } from "../../src/state.ts";
 import { readFixture } from "../../../fixtures/src/index.ts";
 
 const fixture: Config = await readFixture("Config", "configs/opt-in-eu.json");
@@ -30,9 +30,13 @@ describe("asks", () => {
     expect(asks({ ...accepted, scope: fixture.scopeVersion - 1 }, fixture, at)).toBe(true);
   });
 
-  test("keeps an accept until the scope changes", () => {
-    expect(asks(accepted, fixture, at + 3650 * day)).toBe(false);
+  test("keeps an accept until the scope changes or the consent lifetime has passed", () => {
     expect(asks({ ...accepted, version: fixture.version - 1 }, fixture, at)).toBe(false);
+    expect(asks(accepted, fixture, at + 365 * day - 1)).toBe(false);
+    expect(asks(accepted, fixture, at + 365 * day)).toBe(true);
+    const short: Config = { ...fixture, policy: { ...fixture.policy, consentLifetimeDays: 30 } };
+    expect(asks(accepted, short, at + 30 * day - 1)).toBe(false);
+    expect(asks(accepted, short, at + 30 * day)).toBe(true);
   });
 
   test("asks again once the re-ask wait after a reject has passed", () => {
@@ -41,6 +45,18 @@ describe("asks", () => {
     expect(asks(rejected, fixture, at + wait)).toBe(true);
     expect(asks({ ...rejected, accepted: ["analytics"] }, fixture, at + wait)).toBe(true);
   });
+});
+
+test("within matches a domain and its subdomains only", () => {
+  expect(within("example.com", "example.com")).toBe(true);
+  expect(within("shop.example.com", "example.com")).toBe(true);
+  expect(within("badexample.com", "example.com")).toBe(false);
+  expect(within("example.com.evil.test", "example.com")).toBe(false);
+});
+
+test("newest picks the later choice", () => {
+  expect(newest(null, rejected, { ...accepted, at: at + 1 }, null)).toEqual({ ...accepted, at: at + 1 });
+  expect(newest(null, null)).toBeNull();
 });
 
 test("uuid is a random v4 UUID", () => {

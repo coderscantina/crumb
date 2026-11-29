@@ -11,6 +11,14 @@ crumb ships the cookie catalogue (cookie names, vendors, categories, retention) 
 matching scan findings, taken from revision 7786335566460016f07a50705a92fc781c976f6f.
 Changes: converted to crumb's matching format; no entries edited.
 
+Public Suffix List
+https://publicsuffix.org
+Maintained by the Public Suffix List project and contributors.
+Licensed under the Mozilla Public License, Version 2.0: https://mozilla.org/MPL/2.0/
+crumb ships the list unchanged as resources/data/public-suffix-list.dat, version
+2026-11-29_08-21-45_UTC (commit a41d76414645d0089818616ea680f45238f35c83), to refuse a shared
+consent cookie domain that browsers would refuse.
+
 DB-IP Lite (IP to City Lite)
 https://db-ip.com
 IP Geolocation by DB-IP (https://db-ip.com), licensed under the Creative Commons Attribution 4.0

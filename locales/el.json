@@ -13,7 +13,8 @@
     "placeholder": "Αυτό το περιεχόμενο από {service} είναι αποκλεισμένο. Αν το φορτώσετε, συνδέεστε με τον πάροχο, ο οποίος μπορεί να ορίσει cookies και να λάβει δεδομένα όπως τη διεύθυνση IP σας.",
     "placeholderLoad": "Φόρτωση περιεχομένου",
     "privacyPolicy": "πολιτική απορρήτου",
-    "imprint": "νομικές πληροφορίες"
+    "imprint": "νομικές πληροφορίες",
+    "cookieSettings": "Ρυθμίσεις cookies"
   },
   "categories": {
     "necessary": {
@@ -292,6 +293,10 @@
     "banner.imprint": {
       "state": "ai-draft",
       "revision": "7d70c87ea9ec"
+    },
+    "banner.cookieSettings": {
+      "state": "ai-draft",
+      "revision": "1eb3cb8d4590"
     },
     "categories.necessary.name": {
       "state": "ai-draft",
