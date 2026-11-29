@@ -4,8 +4,8 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { useAuth } from '~/composables/useAuth'
 import { rememberAppRoute, useNavigation } from '~/composables/useNavigation'
 import { navigationItems } from '~/lib/access-control'
-import { runtimeConfig } from '~/lib/runtime-config'
 import { projectSections } from '~/lib/project-sections'
+import { runtimeConfig } from '~/lib/runtime-config'
 
 import { withSetup, type Harness } from '../support/harness'
 
