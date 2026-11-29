@@ -4,14 +4,14 @@ Updated 2026-11-29. Read by agents at the start of a thread; rewrite it before h
 
 ## Branches
 
-- `main` (pushed to [coderscantina/crumb](https://github.com/coderscantina/crumb)) holds milestones 01 to 08, the repo side of 09 and the local part of 10. CI's Tests workflow is green on it.
-- `integration` is `main` plus everything since, not merged into `main` or pushed:
+- `main` holds everything below, merged from `integration` on 2026-11-29 (`cdae05a`). Only milestones 01 to 08, the repo side of 09 and the local part of 10 are pushed to [coderscantina/crumb](https://github.com/coderscantina/crumb), where CI's Tests workflow is green.
+- `integration` is fully contained in `main`. What it brought:
   - the release wave: decisions 0014 to 0018 and amendments, consent records outliving deletion with a per-network rate limit, fair-use limits removed, the runtime Reject/Accept guardrail and the 4/5/5 KB budgets, the single-host edge at `consent.coderscantina.com`, TCF labels in 24 locales, the hosted DPA draft, the shared-host zip with its web installer, the Scanners page, the banner look presets;
   - the UX overhaul: scope selector and project sections as routes ([shell](../evidence/ux/shell.md)), dashboard and statistics on a daily rollup ([dashboard](../evidence/ux/dashboard.md)), managed scripts with 33 templates and the cookie information embed ([managed scripts](managed-scripts.md)), the polished project workspace with a publish review ([project](../evidence/ux/project.md)), onboarding, lists, settings, sign-in and shell polish ([app](../evidence/ux/app.md));
   - council round 2 fixes: TCF strings outside the current and penultimate vendor list ask again, a Google legitimate interest objection denies `ad_user_data`, a fixed choices footer in both settings layers, switches visible in forced colours, the TCF first layer led by its notice with a partner search, crumb's own cookies in the cookie information, the client sees the changes before approving and can give a reason when declining, unchecked AI drafts shown per language in Texts, TCF and the publish review, and the TCF section set up from what it needs;
   - the agency wave (2026-11-29, merged from `t3/polish-on-integration`): the scope as three steps (team, client, project) and full-width content; 72 catalogue services with logos in the services list, the add-service list, managed scripts and scan findings; project templates (copy settings into a project, a team template, start from any project of the team) and the settings button on for new projects; passkey sign-in (`laravel/passkeys` 0.3); a white-label admin (Branding under settings, team brand in the shell and mails, install brand from `CRUMB_BRAND_*`); banner experiments ([0024](decisions/0024-banner-experiments.md), adopted) with their code only in projects that run one; Microsoft UET consent only in projects that use UET.
 
-  Green on it: `bin/gate`, `bin/smoke-shared-host`, the fixtures, runtime and scanner checks, and `bun tests/e2e/{tcf-validate,onboarding,screens,shell,project,publish,managed,consent,dashboard,scan,hosted,release,locales,installer}.ts` and `locales.ts --tcf`. Waiting for Mike to merge it into `main` and push.
+  Green on it: `bin/gate`, `bin/smoke-shared-host`, the fixtures, runtime and scanner checks, and `bun tests/e2e/{tcf-validate,onboarding,screens,shell,project,publish,managed,consent,dashboard,scan,hosted,release,locales,installer}.ts` and `locales.ts --tcf`. Waiting for Mike to push `main`.
 
 ## Uncommitted work
 
@@ -28,7 +28,7 @@ None.
 
 ## Waiting on Mike
 
-- Merging `integration` into `main` and pushing. Recommended: yes.
+- Pushing `main`, which runs CI on everything since milestone 10's local part. Recommended: yes, after reviewing the demo.
 - Approving the new EN and DE texts `cookieChoices`, `cookieChoicesDescription` and `vendorSearch` (locales/en.json, de.json, tcf); the other 25 locales carry AI drafts.
 - A client's decline reason is free text kept on the publication and visible to everyone who sees the project history.
 - Per-service choices in the standard banner (both reviewers mark it needed for 9 on parity): category defaults stay, a visitor may override single services, and the overrides go into tag gating, withdrawal and the consent record. Recommended: yes, as an opt-in project setting.
