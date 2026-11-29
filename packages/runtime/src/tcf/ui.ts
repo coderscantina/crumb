@@ -89,6 +89,20 @@ const createTcfUi: TcfUiFactory = (core) => {
     layer.setAttribute("data-contrast", luminance(getComputedStyle(layer).backgroundColor) < 0.18 ? "light" : "dark");
   };
 
+  /**
+   * Once the section is in its layer: everything above the choices moves into one region that scrolls, so the choices
+   * row is the dialog's footer and covers no link or switch that takes focus (see tcf.css).
+   */
+  const frame = (section: HTMLElement): Element | null => {
+    const layer = section.closest(".layer");
+    const actions = layer?.querySelector(":scope > .actions");
+    if (!layer || !actions) return null;
+    const body = h("div", { class: "body" });
+    while (layer.firstChild && layer.firstChild !== actions) body.append(layer.firstChild);
+    layer.prepend(body);
+    return layer;
+  };
+
   return {
     css: __TCF_CSS__,
 
@@ -105,9 +119,12 @@ const createTcfUi: TcfUiFactory = (core) => {
         const button = h("button", { type: "button", class: className }, label);
         button.onclick = () => {
           settings();
-          const found = panel?.querySelector<HTMLElement>(target);
-          found?.scrollIntoView();
-          found?.focus();
+          // After the settings layer's frame (see `frame`), which moves its content.
+          queueMicrotask(() => {
+            const found = panel?.querySelector<HTMLElement>(target);
+            found?.scrollIntoView();
+            found?.focus();
+          });
         };
         return [button];
       };
@@ -130,7 +147,7 @@ const createTcfUi: TcfUiFactory = (core) => {
         ...(offered.some((key) => key[0] === "l") ? jump(labels.legitimateInterestLink, "[data-tcf^=l]") : []),
         ...(atps.length ? jump(labels.additionalConsent && `${labels.additionalConsent} (${atps.length})`, "#crumb-tcf-atps") : []),
       );
-      queueMicrotask(() => contrast(section.closest(".layer")));
+      queueMicrotask(() => contrast(frame(section)));
       return section;
     },
 
@@ -239,7 +256,7 @@ const createTcfUi: TcfUiFactory = (core) => {
       // Once the section is in its dialog: a layer that closes while no other is open leaves no TCF layer on screen.
       // Capturing, so it runs before the banner takes the dialog out of the page.
       queueMicrotask(() => {
-        contrast(section.closest(".layer"));
+        contrast(frame(section));
         section.closest("dialog")?.addEventListener("close", ({ currentTarget }) => (currentTarget as Element).parentNode?.querySelector("dialog[open]") || core.hidden(), true);
       });
       return section;
