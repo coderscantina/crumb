@@ -16,6 +16,7 @@ return [
         'two_factor_disabled' => 'Two-factor authentication was turned off.',
         'backup_codes_regenerated' => 'Your two-factor backup codes were replaced.',
         'token_created' => 'An API access token was created for your account.',
+        'passkey_added' => 'A passkey was added to your account.',
     ],
 
     'security' => [

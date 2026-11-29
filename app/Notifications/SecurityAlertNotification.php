@@ -41,6 +41,7 @@ class SecurityAlertNotification extends AppNotification
         SecurityEvent::TWO_FACTOR_DISABLED,
         SecurityEvent::BACKUP_CODES_REGENERATED,
         SecurityEvent::TOKEN_CREATED,
+        SecurityEvent::PASSKEY_ADDED,
     ];
 
     private readonly string $device;

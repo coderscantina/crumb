@@ -20,12 +20,15 @@ class CompleteSignIn
         private readonly SecurityLog $securityLog,
     ) {}
 
-    public function execute(Request $request, User $user): void
+    /**
+     * @param  array<string, mixed>  $context  what the trail keeps about how, such as `['method' => 'passkey']`
+     */
+    public function execute(Request $request, User $user, array $context = []): void
     {
         $user->last_login_at = now();
         $user->save();
 
-        $this->securityLog->record($user, SecurityEvent::SIGNED_IN);
+        $this->securityLog->record($user, SecurityEvent::SIGNED_IN, $context);
 
         $request->session()->regenerate();
     }

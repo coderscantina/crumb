@@ -142,6 +142,21 @@ return new class extends Migration
             $table->timestamps();
         });
 
+        // A passkey: the public key of a WebAuthn credential and what the
+        // last ceremony left on it (sign count, backup flags), as the
+        // webauthn library serializes it. `credential_id` is the base64url
+        // id the browser sends, unique across accounts so one credential can
+        // never sign in to two of them.
+        Schema::create('passkeys', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('user_id')->index()->constrained('users')->cascadeOnDelete();
+            $table->string('name', 64);
+            $table->string('credential_id')->unique();
+            $table->json('credential');
+            $table->timestamp('last_used_at')->nullable();
+            $table->timestamps();
+        });
+
         // What changed on an Auditable row, by whom, written in the same
         // transaction as the change so a rolled-back write leaves no entry.
         // `changes` maps a field to its before and after; a hidden or
@@ -594,6 +609,7 @@ return new class extends Migration
         Schema::dropIfExists('webhook_endpoints');
         Schema::dropIfExists('attachments');
         Schema::dropIfExists('audit_entries');
+        Schema::dropIfExists('passkeys');
         Schema::dropIfExists('personal_access_tokens');
         Schema::dropIfExists('phone_verifications');
         Schema::dropIfExists('notification_preferences');

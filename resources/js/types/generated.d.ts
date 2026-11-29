@@ -276,6 +276,14 @@ declare namespace App {
       required: string[],
       enabled: string[],
     };
+    export type PasskeyData = {
+      id: string,
+      name: string,
+      authenticator: string | null,
+      synced: boolean,
+      lastUsedAt: string | null,
+      createdAt: string,
+    };
     export type PeoplePageData = {
       data: App.Data.PersonData[],
       current_page: number,
