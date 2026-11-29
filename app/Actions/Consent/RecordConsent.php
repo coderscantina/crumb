@@ -115,14 +115,18 @@ final readonly class RecordConsent
     /**
      * `$defs/Beacon` of docs/contracts/schema.v1.json, checked by hand: a
      * schema validator would cost more per beacon than the rest of the
-     * request. BeaconShapeTest keeps the two in step.
+     * request. BeaconShapeTest keeps the two in step. The optional acString
+     * is checked, not recorded yet.
      *
-     * @phpstan-assert-if-true object{project: string, version: int, consentId: string, choices: stdClass, mode: string, region: string|null, gpc: bool, tcString: string|null} $beacon
+     * @phpstan-assert-if-true object{project: string, version: int, consentId: string, choices: stdClass, mode: string, region: string|null, gpc: bool, tcString: string|null, acString?: string|null} $beacon
      */
     public static function isBeacon(stdClass $beacon): bool
     {
         $fields = get_object_vars($beacon);
         $required = ['project', 'version', 'consentId', 'choices', 'mode', 'region', 'gpc', 'tcString'];
+
+        $acString = $fields['acString'] ?? null;
+        unset($fields['acString']);
 
         if (array_diff($required, array_keys($fields)) !== [] || count($fields) !== count($required)) {
             return false;
@@ -144,6 +148,7 @@ final readonly class RecordConsent
             && in_array($beacon->mode, ['opt-in', 'opt-out'], true)
             && ($beacon->region === null || (is_string($beacon->region) && preg_match('/^([A-Z]{2}|EEA|US-[A-Z]{2})$/', $beacon->region) === 1))
             && is_bool($beacon->gpc)
-            && ($beacon->tcString === null || (is_string($beacon->tcString) && preg_match('/^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$/', $beacon->tcString) === 1));
+            && ($beacon->tcString === null || (is_string($beacon->tcString) && preg_match('/^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$/', $beacon->tcString) === 1))
+            && ($acString === null || (is_string($acString) && is_string($beacon->tcString) && preg_match('/^2~([1-9][0-9]*(\.[1-9][0-9]*)*)?~dv\.([1-9][0-9]*(\.[1-9][0-9]*)*)?$/', $acString) === 1));
     }
 }

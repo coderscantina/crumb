@@ -96,7 +96,9 @@ const env = {
   // The editor is shot as a maintainer sees it; the script never saves.
   CRUMB_LOCALES_EDITABLE: 'true',
   PHP_CLI_SERVER_WORKERS: '1',
-  ...(tcf ? { CRUMB_TCF_CMP_ID: '2', CRUMB_TCF_GVL_URL: `http://127.0.0.1:${SITE_PORT}/gvl` } : {}),
+  ...(tcf
+    ? { CRUMB_TCF_CMP_ID: '4095', CRUMB_TCF_GVL_URL: `http://127.0.0.1:${SITE_PORT}/gvl` }
+    : {}),
 }
 
 const problems: string[] = []

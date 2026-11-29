@@ -38,7 +38,7 @@ function reference(tcString: string): TcModel {
 /** The fixture choices: Accept all on the TCF fixture, for vendors 8, 21 and 755 of the fixture GVL. */
 const acceptAll: TcModel = {
   updated: day(new Date("2026-11-28T09:30:00Z")),
-  cmpId: 2,
+  cmpId: 4095,
   cmpVersion: 1,
   consentScreen: 1,
   consentLanguage: "de",

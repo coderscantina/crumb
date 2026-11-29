@@ -84,7 +84,7 @@ final class TcfPublishTest extends TestCase
 
         $file = (string) $this->disk->get("p_{$this->project->key}.v1.js");
         $config = json_decode($this->configIn($file), true);
-        $this->assertSame(['cmpId' => 2, 'cmpVersion' => 1, 'gvlVersion' => 172, 'policyVersion' => 5, 'vendors' => [8, 21, 755], 'publisherCountryCode' => 'AT'], $config['tcf']);
+        $this->assertSame(['cmpId' => self::TEST_CMP_ID, 'cmpVersion' => 1, 'gvlVersion' => 172, 'policyVersion' => 5, 'vendors' => [8, 21, 755], 'publisherCountryCode' => 'AT'], $config['tcf']);
         $this->assertSame(['ga4' => null, 'ads' => 755], array_column($config['services'], 'tcfVendor', 'key'));
 
         $runtime = base_path('tests/Fixtures/runtime/');

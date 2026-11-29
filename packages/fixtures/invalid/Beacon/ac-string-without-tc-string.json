@@ -1,0 +1,15 @@
+{
+  "project": "fxtcfgoogle",
+  "version": 1,
+  "consentId": "7c6b5a49-3827-4165-a4b3-c2d1e0f9a8b7",
+  "choices": {
+    "functional": true,
+    "analytics": true,
+    "marketing": true
+  },
+  "mode": "opt-in",
+  "region": "AT",
+  "gpc": false,
+  "tcString": null,
+  "acString": "2~~dv.70.89.108"
+}
