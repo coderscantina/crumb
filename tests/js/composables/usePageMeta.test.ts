@@ -65,16 +65,6 @@ describe('usePageMeta', () => {
     reader.unmount()
   })
 
-  it('falls back to a single crumb when the page declares none', async () => {
-    const reader = await readMeta()
-    const wrapper = mount(page('Reports'))
-
-    expect(reader.meta.breadcrumbs.value).toEqual([{ label: 'Reports' }])
-
-    wrapper.unmount()
-    reader.unmount()
-  })
-
   it('follows a reactive title', async () => {
     const reader = await readMeta()
     const title = ref('Loading…')

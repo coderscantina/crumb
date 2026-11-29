@@ -21,16 +21,20 @@ import { useReactiveQuery } from '~/lib/reactive'
 import { useI18n } from '~/plugins/i18n'
 
 /**
- * Every banner the agency runs, or a client's own when one of its people
- * signs in. A row opens the project.
+ * Every banner the agency runs, one client's with `?client=`, or a client's
+ * own when one of its people signs in. A row opens the project.
  */
 const { t } = useI18n()
 const auth = useAuth()
+const route = useRoute()
 
 usePageMeta(() => ({ title: t('projects.title'), description: t('projects.description') }))
 
 const client = computed(() => auth.me.value?.client ?? null)
-const projects = useReactiveQuery('projects.list', () => ({ clientId: client.value?.id ?? null }), {
+const clientId = computed(
+  () => client.value?.id ?? (typeof route.query.client === 'string' ? route.query.client : null)
+)
+const projects = useReactiveQuery('projects.list', () => ({ clientId: clientId.value }), {
   list: true,
 })
 const items = computed(() => projects.data.value ?? [])
@@ -56,7 +60,7 @@ const creating = ref(false)
       <TableHeader>
         <TableRow>
           <TableHead>{{ t('projects.fields.name') }}</TableHead>
-          <TableHead v-if="!client">{{ t('projects.fields.client') }}</TableHead>
+          <TableHead v-if="!clientId">{{ t('projects.fields.client') }}</TableHead>
           <TableHead>{{ t('projects.fields.domains') }}</TableHead>
           <TableHead>{{ t('projects.fields.state') }}</TableHead>
         </TableRow>
@@ -88,7 +92,7 @@ const creating = ref(false)
             </RouterLink>
           </TableCell>
           <TableCell
-            v-if="!client"
+            v-if="!clientId"
             :label="t('projects.fields.client')"
           >
             {{ project.clientName }}

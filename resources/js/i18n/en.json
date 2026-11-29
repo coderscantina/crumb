@@ -50,6 +50,20 @@
     "team": "Team",
     "teamSwitchError": "Could not switch teams: {error}"
   },
+  "scope": {
+    "label": "Scope",
+    "team": "Team",
+    "client": "Client",
+    "project": "Project",
+    "allClients": "All clients",
+    "findClient": "Find a client…",
+    "manageClients": "Manage clients",
+    "projectCount": "{count} project | {count} projects",
+    "pickProject": "Pick a project",
+    "findProject": "Find a project…",
+    "allProjects": "All projects",
+    "search": "Search…"
+  },
   "colorMode": {
     "label": "Theme",
     "light": "Light",

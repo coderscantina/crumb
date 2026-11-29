@@ -1,24 +1,16 @@
 import { computed, onScopeDispose, ref, toValue, watchEffect, type MaybeRefOrGetter } from 'vue'
-import { useRoute, type RouteLocationRaw } from 'vue-router'
+import { useRoute } from 'vue-router'
 
 import { navigationItems } from '~/lib/access-control'
 import { appConfig } from '~/lib/app-config'
 import { isClient } from '~/lib/env'
 import { useI18n } from '~/plugins/i18n'
 
-export interface Breadcrumb {
-  label: string
-  /** Omit on the last crumb: the page you are on is not a link. */
-  to?: RouteLocationRaw
-}
-
 export interface PageMeta {
   /** Header title and, through `appConfig.titleTemplate`, the document title. */
   title: string
   /** One line under the title. Skip it rather than restating the title. */
   description?: string
-  /** Overrides the trail derived from the route's nav item. */
-  breadcrumbs?: Breadcrumb[]
 }
 
 /**
@@ -55,7 +47,7 @@ export function usePageMeta(source: MaybeRefOrGetter<PageMeta>): void {
   })
 }
 
-/** The header's read side: the current title and the trail to show for it. */
+/** The header's read side: the current title and its one-line context. */
 export function useCurrentPageMeta() {
   const route = useRoute()
   const { t } = useI18n()
@@ -63,34 +55,11 @@ export function useCurrentPageMeta() {
   const navItem = computed(() => navigationItems.find((entry) => entry.routeName === route.name))
   const navLabel = computed(() => (navItem.value ? t(navItem.value.labelKey) : null))
 
-  /** The sidebar group the page sits in, the way `useNavigation` places it. */
-  const sectionLabel = computed(() => {
-    const routeName = navItem.value?.routeName
-    if (!routeName) return null
-
-    const { sections, overflowSection } = appConfig.sidebar
-    const listed = sections.findIndex((section) => section.items.includes(routeName))
-    const index =
-      listed === -1 ? Math.min(Math.max(overflowSection, 0), sections.length - 1) : listed
-    const labelKey = sections[index]?.labelKey
-    return labelKey ? t(labelKey) : null
-  })
-
   const title = computed(() => current.value?.title ?? navLabel.value ?? '')
-
-  /** A page that names no trail sits under its sidebar group, when the group has a heading. */
-  const breadcrumbs = computed<Breadcrumb[]>(() => {
-    if (current.value?.breadcrumbs) return current.value.breadcrumbs
-    if (!title.value) return []
-    return sectionLabel.value
-      ? [{ label: sectionLabel.value }, { label: title.value }]
-      : [{ label: title.value }]
-  })
 
   return {
     meta: computed(() => current.value),
     title,
     description: computed(() => current.value?.description ?? null),
-    breadcrumbs,
   }
 }

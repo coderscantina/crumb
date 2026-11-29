@@ -36,7 +36,6 @@ const inbox = useNotificationInbox(status)
 
 usePageMeta(() => ({
   title: t('notifications.title'),
-  breadcrumbs: [{ label: t('notifications.title') }],
 }))
 
 const archiveAll = async () => {

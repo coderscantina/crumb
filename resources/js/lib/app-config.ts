@@ -78,8 +78,6 @@ export interface ShellFeatures {
   accentPicker: boolean
   /** Language switch in the user menu. Off when only one locale ships. */
   localeSwitch: boolean
-  /** Breadcrumb trail in the header. */
-  breadcrumbs: boolean
   /** `/` focuses the page's first search field. */
   pageSearchShortcut: boolean
 }
@@ -134,7 +132,6 @@ export const appConfig = defineAppConfig({
     colorModeToggle: true,
     accentPicker: true,
     localeSwitch: true,
-    breadcrumbs: true,
     pageSearchShortcut: true,
   },
   density: 'comfortable',

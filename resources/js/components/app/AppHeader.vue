@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppBrand from '~/components/app/AppBrand.vue'
-import AppBreadcrumbs from '~/components/app/AppBreadcrumbs.vue'
+import AppScopeSwitcher from '~/components/app/AppScopeSwitcher.vue'
 import AppUserMenu from '~/components/app/AppUserMenu.vue'
 import Icon from '~/components/Icon.vue'
 import NotificationBell from '~/components/notifications/NotificationBell.vue'
@@ -11,7 +11,7 @@ import { useI18n } from '~/plugins/i18n'
 
 /**
  * The top bar: a row of the frame above the canvas, with no edge of its own.
- * It carries the breadcrumb trail, the bell and the account menu. The palette
+ * It carries the team, client and project scope, the bell and the account menu. The palette
  * trigger lives in the sidebar; a phone has no sidebar, so it gets an icon here.
  */
 const { t } = useI18n()
@@ -33,10 +33,7 @@ const features = appConfig.features
         class="lg:hidden"
       />
 
-      <AppBreadcrumbs
-        v-if="features.breadcrumbs"
-        class="hidden min-w-0 sm:block"
-      />
+      <AppScopeSwitcher class="max-sm:hidden" />
 
       <div class="ml-auto flex items-center gap-1.5">
         <Button

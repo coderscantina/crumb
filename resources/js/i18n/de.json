@@ -50,6 +50,20 @@
     "team": "Team",
     "teamSwitchError": "Team konnte nicht gewechselt werden: {error}"
   },
+  "scope": {
+    "label": "Bereich",
+    "team": "Team",
+    "client": "Kunde",
+    "project": "Projekt",
+    "allClients": "Alle Kunden",
+    "findClient": "Kunden suchen…",
+    "manageClients": "Kunden verwalten",
+    "projectCount": "{count} Projekt | {count} Projekte",
+    "pickProject": "Projekt wählen",
+    "findProject": "Projekt suchen…",
+    "allProjects": "Alle Projekte",
+    "search": "Suchen…"
+  },
   "colorMode": {
     "label": "Erscheinungsbild",
     "light": "Hell",

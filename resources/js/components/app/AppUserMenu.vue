@@ -68,7 +68,8 @@ const install = async () => {
 }
 
 /**
- * A team switch reloads the app: every cached list, live query and roster
+ * The top bar switches teams from `sm` up; the phone hides it, so the menu
+ * does there. A team switch reloads the app: every cached list, live query and roster
  * belongs to the team being left, and a fresh start is the one way to be
  * sure none of it is shown in the next one.
  */
@@ -128,7 +129,7 @@ const logout = async () => {
 
       <template v-if="(auth.me.value?.teams.length ?? 0) > 1">
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
+          <DropdownMenuSubTrigger class="sm:hidden">
             <Icon name="lucide:building-2" />
             <span class="truncate">{{ auth.me.value?.team?.name ?? t('shell.team') }}</span>
           </DropdownMenuSubTrigger>
@@ -147,7 +148,7 @@ const logout = async () => {
             </DropdownMenuRadioGroup>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
-        <DropdownMenuSeparator />
+        <DropdownMenuSeparator class="sm:hidden" />
       </template>
 
       <DropdownMenuGroup>
