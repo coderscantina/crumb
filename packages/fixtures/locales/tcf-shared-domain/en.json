@@ -77,9 +77,9 @@
       "otherStorage": "Also uses other storage on your device",
       "dataCategories": "Data used",
       "legIntClaim": "Legitimate interest claim",
-      "groupScope": "Your choices apply to {domain} and all its subdomains.",
+      "groupScope": "Here, this website means {domain} and all its subdomains: your choices apply to all of them.",
       "groupInfo": "Sites that share these choices",
-      "storage": "Your choices are stored on your device for up to {days} days: in a cookie named crumb and, for the partners, as a TC string in local storage.",
+      "storage": "Your choices are stored on your device for up to {days} days: in a cookie named crumb and, for the partners, as a TC string in local storage or in a cookie named crumb-tcf.",
       "resurface": "You can change or withdraw your choices at any time with the cookie button at the bottom of every page."
     },
     "purposes": {
