@@ -6,11 +6,14 @@ namespace Tests\Feature\Project;
 
 use App\Actions\Projects\CopyProjectSettings;
 use App\Enums\ClientRights;
+use App\Enums\GoogleConsentMode;
+use App\Enums\ProjectCopyGroup;
 use App\Models\Category;
 use App\Models\Client;
 use App\Models\ManagedScript;
 use App\Models\Project;
 use App\Models\Service;
+use App\Models\TcfSetting;
 use App\Models\Team;
 use App\Mutations\Project\CopySettingsProject;
 use App\Mutations\Project\CreateProject;
@@ -63,7 +66,7 @@ final class CopySettingsProjectTest extends TestCase
         $this->assertSame($marketing, $target->categories()->where('key', 'marketing')->value('id'), 'categories map by key');
 
         $this->mutate('projects.copySettings', ['id' => $target->id, 'sourceId' => $target->id, 'groups' => ['theme']])->assertUnprocessable();
-        $this->mutate('projects.copySettings', ['id' => $target->id, 'sourceId' => $source->id, 'groups' => ['links']])->assertUnprocessable();
+        $this->mutate('projects.copySettings', ['id' => $target->id, 'sourceId' => $source->id, 'groups' => ['identity']])->assertUnprocessable();
     }
 
     #[Test]
@@ -103,11 +106,11 @@ final class CopySettingsProjectTest extends TestCase
     }
 
     #[Test]
-    public function the_cookie_domain_the_identity_and_the_links_are_never_copied(): void
+    public function the_cookie_domain_and_the_identity_are_never_copied(): void
     {
         $source = $this->source();
-        $target = Project::factory()->create(['cookie_domain' => 'target.example', 'domains' => ['www.target.example'], 'privacy_policy_url' => 'https://target.example/privacy']);
-        $all = ['theme', 'services', 'scripts', 'policy', 'texts'];
+        $target = Project::factory()->create(['cookie_domain' => 'target.example', 'domains' => ['www.target.example']]);
+        $all = array_column(ProjectCopyGroup::cases(), 'value');
 
         $this->mutate('projects.copySettings', ['id' => $target->id, 'sourceId' => $source->id, 'groups' => $all])->assertOk();
         $copy = $this->mutate('projects.create', ['clientId' => $source->client_id, 'name' => 'Third', 'domains' => [], 'defaultLocale' => 'de', 'copyFrom' => $source->id, 'copy' => $all])
@@ -115,18 +118,48 @@ final class CopySettingsProjectTest extends TestCase
             ->json('result.id');
 
         $target->refresh();
-        $this->assertSame(['target.example', ['www.target.example'], 'https://target.example/privacy'], [$target->cookie_domain, $target->domains, $target->privacy_policy_url]);
+        $this->assertSame(['target.example', ['www.target.example']], [$target->cookie_domain, $target->domains]);
         $this->assertNotSame($source->name, $target->name);
         $this->assertNull(Project::query()->findOrFail($copy)->cookie_domain);
     }
 
-    /** A project with a look, a policy, texts, a custom category and a service in it. */
+    #[Test]
+    public function links_languages_tcf_and_the_newer_policy_fields_copy_with_their_groups(): void
+    {
+        $source = $this->source();
+        TcfSetting::query()->create(['project_id' => $source->id, 'enabled' => true, 'vendors' => [755], 'publisher_country_code' => 'AT', 'atps' => [89], 'require_consent_purposes' => [2], 'resurface_link' => true]);
+        $target = Project::factory()->create(['privacy_policy_url' => 'https://target.example/privacy']);
+
+        $this->mutate('projects.copySettings', ['id' => $target->id, 'sourceId' => $source->id, 'groups' => ['theme']])->assertOk();
+        $this->assertSame('https://target.example/privacy', $target->fresh()?->privacy_policy_url, 'links only with their group');
+
+        $this->mutate('projects.copySettings', ['id' => $target->id, 'sourceId' => $source->id, 'groups' => ['links', 'locales', 'tcf', 'policy']])->assertOk();
+
+        $target->refresh();
+        $this->assertSame(
+            ['https://source.example/privacy', 'https://source.example/imprint', ['de', 'en'], 'en', 90, GoogleConsentMode::Advanced],
+            [$target->privacy_policy_url, $target->imprint_url, $target->locales, $target->default_locale, $target->reask_after_accept_days, $target->consent_mode],
+        );
+        $tcf = TcfSetting::query()->where('project_id', $target->id)->firstOrFail();
+        $this->assertSame([true, [755], 'AT', [89], [2]], [$tcf->enabled, $tcf->vendors, $tcf->publisher_country_code, $tcf->atps, $tcf->require_consent_purposes]);
+        $this->assertFalse($tcf->resurface_link, 'the target confirms its own pages');
+
+        $this->mutate('projects.copySettings', ['id' => $target->id, 'sourceId' => Project::factory()->create()->id, 'groups' => ['tcf']])->assertOk();
+        $this->assertFalse(TcfSetting::query()->where('project_id', $target->id)->exists(), 'a source without TCF settings removes them');
+    }
+
+    /** A project with a look, a policy, links, two languages, texts, a custom category and a service in it. */
     private function source(): Project
     {
         $source = Project::factory()->create([
             'policy_default' => 'opt-out',
             'cookie_domain' => 'source.example',
             'privacy_policy_url' => 'https://source.example/privacy',
+            'imprint_url' => 'https://source.example/imprint',
+            'locales' => ['de', 'en'],
+            'default_locale' => 'en',
+            'reask_after_accept_days' => 90,
+            'consent_mode' => 'advanced',
             'theme' => ['layout' => 'bar', 'position' => 'bottom', 'tokens' => [], 'css' => ''],
             'texts' => ['en' => ['banner.title' => 'Cookies, ours']],
         ]);

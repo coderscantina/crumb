@@ -7,6 +7,7 @@ namespace Tests\Feature\Publishing;
 use App\Actions\Publishing\DescribeChanges;
 use App\Enums\ClientRights;
 use App\Models\Category;
+use App\Models\Experiment;
 use App\Models\Project;
 use App\Models\Service;
 use App\Models\User;
@@ -114,6 +115,24 @@ final class PublishChangesTest extends TestCase
         $this->assertSame(['182', '90'], [$changes['policy-reask:']['from'], $changes['policy-reask:']['to']]);
         $this->assertSame([null, 'bottom-right'], [$changes['settings-button:']['from'], $changes['settings-button:']['to']]);
         $this->assertSame([null, 'example.com', false], [$changes['shared-consent:']['from'], $changes['shared-consent:']['to'], $changes['shared-consent:']['asksAgain']]);
+    }
+
+    #[Test]
+    public function the_review_says_when_a_publish_starts_or_ends_an_experiment(): void
+    {
+        $project = $this->projectFor(ClientRights::ReadOnly);
+        $this->mutate('projects.publish', ['id' => $project->id])->assertOk();
+        $this->mutate('experiments.save', ['projectId' => $project->id, 'split' => 30, 'layout' => 'bar', 'position' => 'top', 'tokens' => [], 'texts' => []])->assertOk();
+        $experiment = Experiment::query()->sole();
+        $this->mutate('experiments.start', ['id' => $experiment->id])->assertOk();
+
+        $started = $this->preview($project)['changes'];
+        $this->assertSame([['experiment-started', 30, false]], array_map(fn (array $change): array => [$change['type'], $change['count'], $change['asksAgain']], $started));
+
+        $this->mutate('projects.publish', ['id' => $project->id])->assertOk();
+        $this->mutate('experiments.stop', ['id' => $experiment->id])->assertOk();
+
+        $this->assertSame(['experiment-stopped'], array_column($this->preview($project)['changes'], 'type'));
     }
 
     #[Test]

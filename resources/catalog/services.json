@@ -464,7 +464,7 @@
       "vendor": "Zendesk, Inc.",
       "category": "functional",
       "privacyPolicyUrl": "https://www.zendesk.com/company/agreements-and-terms/privacy-notice/",
-      "hosts": ["static.zdassets.com"],
+      "hosts": ["static.zdassets.com", "*.zopim.com"],
       "cookies": [
         {
           "name": "__zlcmid",

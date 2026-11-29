@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Account;
 
 use App\Models\Invite;
+use App\Models\Passkey;
 use App\Models\Role;
 use App\Models\User;
 use App\Queries\People\ListPeople;
@@ -98,6 +99,19 @@ final class PeopleTest extends TestCase
         $this->assertSame(['user', 'invite', 'user'], array_column($rows['data'], 'kind'));
         $this->assertSame(['active', 'pending', 'active'], array_column($rows['data'], 'state'));
         $this->assertSame(3, $rows['total']);
+    }
+
+    #[Test]
+    public function a_passkey_shows_on_the_row_next_to_the_authenticator_app(): void
+    {
+        $this->createAndActAs(role: 'owner');
+        $zoe = User::factory()->create(['name' => 'Zoe']);
+        $this->assignRole($zoe, 'member');
+        Passkey::query()->forceCreate(['user_id' => $zoe->id, 'name' => 'Laptop', 'credential_id' => 'abc', 'credential' => []]);
+
+        $rows = $this->indexBy($this->people()->assertOk()->json('result.data'), 'name');
+
+        $this->assertSame([true, false], [$rows['Zoe']['hasPasskey'], $rows['Zoe']['twoFactorEnabled']]);
     }
 
     #[Test]

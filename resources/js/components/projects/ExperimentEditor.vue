@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ExperimentResults from '~/components/consent/ExperimentResults.vue'
 import ExperimentForm from '~/components/projects/ExperimentForm.vue'
+import ExperimentTrail from '~/components/projects/ExperimentTrail.vue'
 import { Alert } from '~/components/ui/alert'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
@@ -14,7 +15,8 @@ import { useI18n } from '~/plugins/i18n'
 
 /**
  * A project's banner experiment (decision 0024): variant b against the
- * main banner, its start, stop and apply, and its results. Everything here
+ * main banner, its start, stop and apply with who did them, and its
+ * results, earlier experiments' included. Everything here
  * reaches visitors with the next publish, like any other banner change.
  */
 const props = defineProps<{ project: App.Data.ProjectData }>()
@@ -33,12 +35,8 @@ const editing = computed(
 const ended = computed(
   () => experiment.value === null || ['stopped', 'applied'].includes(experiment.value.status)
 )
-const showsResults = computed(
-  () =>
-    hasAbilityRequirement(auth.me.value, 'consent.view') &&
-    experiment.value !== null &&
-    experiment.value.status !== 'draft'
-)
+/** Results render once any experiment started, so earlier ones stay visible next to a new draft. */
+const showsResults = computed(() => hasAbilityRequirement(auth.me.value, 'consent.view'))
 
 const start = useReactiveMutation('experiments.start')
 const stop = useReactiveMutation('experiments.stop')
@@ -153,6 +151,11 @@ const act = async (
           </template>
         </div>
       </div>
+
+      <ExperimentTrail
+        v-if="experiment && !creating"
+        :trail="experiment.trail"
+      />
 
       <ExperimentForm
         v-if="editing"

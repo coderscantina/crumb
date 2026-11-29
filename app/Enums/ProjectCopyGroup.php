@@ -16,8 +16,14 @@ enum ProjectCopyGroup: string
     case Services = 'services';
     /** Managed scripts with the services they run with. */
     case Scripts = 'scripts';
-    /** Opt-in or opt-out, the region rules and the re-ask wait. */
+    /** Opt-in or opt-out, the region rules, both re-ask waits and Google Consent Mode. */
     case Policy = 'policy';
     /** The text overrides, for the categories and services the new project has. */
     case Texts = 'texts';
+    /** The banner's languages and its default language. */
+    case Locales = 'locales';
+    /** The privacy policy and imprint links. Off unless picked: they are usually the site's own. */
+    case Links = 'links';
+    /** The TCF settings, without the confirmation that every page links to the settings. */
+    case Tcf = 'tcf';
 }

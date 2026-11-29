@@ -13,7 +13,7 @@ use stdClass;
  * What differs between two publishes of a project, as the list a person
  * reads before publishing or approving: services, the tags crumb loads,
  * categories, texts per language, links, shared consent, the look, the
- * policy and TCF. Both
+ * policy, TCF and a banner experiment starting or ending. Both
  * sides are a config with its locale files (`$defs/Config`,
  * `$defs/LocaleFile`), compiled or as a publication row keeps them.
  *
@@ -52,6 +52,27 @@ final readonly class DescribeChanges
                 ? [new PublishChangeData(Type::ConsentMode, from: $before['consentMode'] ?? 'basic', to: $after['consentMode'] ?? 'basic')]
                 : []),
             ...$this->tcf($before['tcf'] ?? null, $after['tcf'] ?? null),
+            ...$this->experiment($before['experiment'] ?? null, $after['experiment'] ?? null),
+        ];
+    }
+
+    /**
+     * An experiment ends when the published one is gone or replaced, and
+     * starts when the new config runs one the old did not.
+     *
+     * @param  Document|null  $before
+     * @param  Document|null  $after
+     * @return array<int, PublishChangeData>
+     */
+    private function experiment(?array $before, ?array $after): array
+    {
+        if (($before['id'] ?? null) === ($after['id'] ?? null)) {
+            return [];
+        }
+
+        return [
+            ...($before === null ? [] : [new PublishChangeData(Type::ExperimentStopped)]),
+            ...($after === null ? [] : [new PublishChangeData(Type::ExperimentStarted, count: $after['split'])]),
         ];
     }
 

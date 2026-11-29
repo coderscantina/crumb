@@ -86,10 +86,10 @@
   "auth": {
     "logout": "Sign out",
     "marketing": {
-      "headline": "Everything your team needs, on one screen.",
-      "pointOne": "Live data: what changes on the server changes in the browser.",
-      "pointTwo": "Roles and abilities from the first commit.",
-      "pointThree": "Keyboard-first, light and dark, on every screen size.",
+      "headline": "Your agency's cookie consent, self-hosted.",
+      "pointOne": "Cookie banners for all your clients, on your own hosting.",
+      "pointTwo": "Scans that show what a site sets before consent.",
+      "pointThree": "Consent records you can export when someone asks.",
       "footer": "By signing in you agree to the terms of service.",
       "banner": {
         "title": "Cookies on this site",
@@ -533,6 +533,7 @@
     "removeConfirm": "Remove {name} from this team? Their account and their other teams stay.",
     "removeTitle": "Remove from team",
     "twoFactorOn": "Two-factor authentication is on",
+    "passkeyOn": "Signs in with a passkey",
     "invitedPerson": "Invited, not signed up yet",
     "expires": "Expires {when}",
     "searchPlaceholder": "Search by name or email…",
@@ -1972,6 +1973,8 @@
       "tcf-vendors": "{count} TCF vendor is added or removed | {count} TCF vendors are added or removed",
       "tcf-atps": "{count} Google ad tech provider is added or removed | {count} Google ad tech providers are added or removed",
       "tcf-restrictions": "Purposes that need consent instead of legitimate interest change from {from} to {to}",
+      "experiment-started": "An experiment starts: {split}% of new visitors see variant b",
+      "experiment-stopped": "The experiment ends: every visitor sees the main banner",
       "details": "Show before and after",
       "before": "Before",
       "after": "After",
@@ -2191,14 +2194,20 @@
         "services": "Services",
         "scripts": "Scripts",
         "policy": "Policy",
-        "texts": "Text changes"
+        "texts": "Text changes",
+        "locales": "Languages",
+        "tcf": "TCF",
+        "links": "Links"
       },
       "hints": {
         "theme": "Layout, position, colours, shape and custom CSS.",
         "services": "The categories and the services the site marks itself.",
         "scripts": "The tags crumb loads, with their services and IDs.",
-        "policy": "Opt-in or opt-out, the region rules and when to ask again.",
-        "texts": "Changed banner texts, for the categories and services the new project has."
+        "policy": "Opt-in or opt-out, the region rules, when to ask again and Google Consent Mode.",
+        "texts": "Changed banner texts, for the categories and services the new project has.",
+        "locales": "The banner languages and the default language.",
+        "tcf": "Whether TCF is on, the vendors, the publisher country, Google's ad tech providers and the restrictions.",
+        "links": "The privacy policy and imprint links. Pick them only when both sites share these pages."
       },
       "template": "{project} (template)"
     }
@@ -2707,7 +2716,13 @@
       "a": "Main banner",
       "b": "Variant b"
     },
+    "trail": {
+      "started": "Started by {name} on {date}",
+      "stopped": "Stopped by {name} on {date}",
+      "applied": "Applied by {name} on {date}"
+    },
     "results": {
+      "pick": "Experiment",
       "title": "Experiment results",
       "since": "since {date}",
       "ran": "{from} to {to}",

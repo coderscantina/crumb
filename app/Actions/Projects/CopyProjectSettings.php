@@ -9,14 +9,16 @@ use App\Models\Category;
 use App\Models\ManagedScript;
 use App\Models\Project;
 use App\Models\Service;
+use App\Models\TcfSetting;
 use Illuminate\Support\Collection;
 
 /**
  * Gives a project what another project of the same team has, group by
  * group, replacing what it had in those groups. Everything is copied once;
  * the two projects share nothing afterwards, and nothing is published.
- * Identity (client, name, domains, key), the cookie domain (0021) and the
- * links are the project's own and never copied.
+ * Identity (client, name, domains, key), the cookie domain and the group
+ * page (0021, 0023) are the project's own and never copied. TCF leaves out
+ * `resurface_link`: it confirms something about the target's own pages.
  *
  * Services and scripts both bring the categories along (custom ones, the
  * preselection and the order), because a service needs its category. A
@@ -41,6 +43,19 @@ final readonly class CopyProjectSettings
             $to->policy_default = $from->policy_default;
             $to->policy_regions = $from->policy_regions;
             $to->reask_after_reject_days = $from->reask_after_reject_days;
+            $to->reask_after_accept_days = $from->reask_after_accept_days;
+            $to->consent_mode = $from->consent_mode;
+        }
+        if ($copy(ProjectCopyGroup::Locales)) {
+            $to->locales = $from->locales;
+            $to->default_locale = $from->default_locale;
+        }
+        if ($copy(ProjectCopyGroup::Links)) {
+            $to->privacy_policy_url = $from->privacy_policy_url;
+            $to->imprint_url = $from->imprint_url;
+        }
+        if ($copy(ProjectCopyGroup::Tcf)) {
+            $this->copyTcf($from, $to);
         }
 
         if ($copy(ProjectCopyGroup::Services) || $copy(ProjectCopyGroup::Scripts)) {
@@ -83,6 +98,27 @@ final readonly class CopyProjectSettings
         }
 
         $to->save();
+    }
+
+    /** Replaces the target's TCF settings with the source's, or removes them when the source has none. */
+    private function copyTcf(Project $from, Project $to): void
+    {
+        $source = TcfSetting::query()->where('project_id', $from->id)->first();
+        $target = TcfSetting::query()->where('project_id', $to->id)->first();
+
+        if ($source === null) {
+            $target?->delete();
+
+            return;
+        }
+
+        ($target ?? new TcfSetting(['project_id' => $to->id]))->fill([
+            'enabled' => $source->enabled,
+            'vendors' => $source->vendors,
+            'publisher_country_code' => $source->publisher_country_code,
+            'atps' => $source->atps,
+            'require_consent_purposes' => $source->require_consent_purposes,
+        ])->save();
     }
 
     /**
