@@ -44,7 +44,7 @@ const confirmRevoke = async (installation: App.Data.ScannerInstallationData) => 
   <div class="grid gap-5">
     <PageActions>
       <Button
-        variant="accent"
+        variant="primary"
         @click="connecting = true"
       >
         <Icon name="lucide:plus" />

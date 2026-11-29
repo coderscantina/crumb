@@ -272,7 +272,7 @@ const empty = computed(() => {
       :title="t('projects.listError')"
     >
       <Button
-        variant="accent"
+        variant="default"
         @click="projects.refetch()"
       >
         {{ t('errorBoundary.retry') }}

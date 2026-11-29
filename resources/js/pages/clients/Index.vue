@@ -91,7 +91,7 @@ const people = (client: App.Data.ClientData) =>
   <div class="grid gap-4">
     <PageActions v-if="scope.canCreateClient.value">
       <Button
-        variant="accent"
+        variant="primary"
         @click="scope.creating.value = 'client'"
       >
         <Icon name="lucide:plus" />
@@ -106,7 +106,7 @@ const people = (client: App.Data.ClientData) =>
       :title="t('clients.listError')"
     >
       <Button
-        variant="accent"
+        variant="default"
         @click="clients.refetch()"
       >
         {{ t('errorBoundary.retry') }}

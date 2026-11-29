@@ -65,7 +65,7 @@ const statusDot = (status: string) =>
   <div class="grid gap-5">
     <PageActions>
       <Button
-        variant="accent"
+        variant="primary"
         @click="openDialog(null)"
       >
         <Icon name="lucide:plus" />

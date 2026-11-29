@@ -210,7 +210,7 @@ const onInvited = async (email: string) => {
       />
       <Button
         v-if="canInvite"
-        variant="accent"
+        variant="primary"
         @click="inviteOpen = true"
       >
         <Icon name="lucide:user-plus" />
