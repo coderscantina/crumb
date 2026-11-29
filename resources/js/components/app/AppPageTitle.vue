@@ -15,9 +15,7 @@ const { title, description } = useCurrentPageMeta()
     v-if="title"
     class="border-b border-border px-shell-gutter-x"
   >
-    <div
-      class="mx-auto flex min-h-shell-title max-w-shell flex-wrap items-center gap-x-3 gap-y-2 py-3"
-    >
+    <div class="flex min-h-shell-title flex-wrap items-center gap-x-3 gap-y-2 py-3">
       <h1 class="min-w-0 truncate text-lg font-semibold text-primary">{{ title }}</h1>
       <template v-if="description">
         <span
