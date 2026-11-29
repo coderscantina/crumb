@@ -63,13 +63,18 @@ class Experiment extends Model
     }
 
     /**
-     * Variant b's full theme (`$defs/Theme`) with the project's custom CSS.
+     * Variant b's full theme (`$defs/Theme`) with the project's custom CSS and
+     * floating button, so variant b's visitors can reopen their settings too.
      *
-     * @return array{layout: string, position: string, tokens: array<string, string>, css: string}
+     * @return array{layout: string, position: string, tokens: array<string, string>, css: string, floatingButton?: string}
      */
     public function themeFor(Project $project): array
     {
-        return [...$this->theme, 'css' => $project->theme['css']];
+        return [
+            ...$this->theme,
+            'css' => $project->theme['css'],
+            ...array_filter(['floatingButton' => $project->theme['floatingButton'] ?? null]),
+        ];
     }
 
     /**

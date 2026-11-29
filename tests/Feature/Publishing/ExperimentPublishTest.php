@@ -43,7 +43,7 @@ final class ExperimentPublishTest extends TestCase
         $this->createAndActAs(role: 'admin');
         $this->project = $this->projectFor(ClientRights::ReadOnly);
         $this->project->update([
-            'theme' => ['layout' => 'box', 'position' => 'bottom-right', 'tokens' => [], 'css' => '.title { letter-spacing: 0; }'],
+            'theme' => ['layout' => 'box', 'position' => 'bottom-right', 'tokens' => [], 'css' => '.title { letter-spacing: 0; }', 'floatingButton' => 'bottom-left'],
             'texts' => ['de' => ['banner.title' => 'Datenschutz']],
         ]);
     }
@@ -86,7 +86,8 @@ final class ExperimentPublishTest extends TestCase
             'id' => $experiment->id,
             'since' => 3,
             'split' => 30,
-            'theme' => ['layout' => 'bar', 'position' => 'top', 'tokens' => ['radius' => '0'], 'css' => '.title { letter-spacing: 0; }'],
+            // Variant b keeps the main banner's custom CSS and its way back to the settings.
+            'theme' => ['layout' => 'bar', 'position' => 'top', 'tokens' => ['radius' => '0'], 'css' => '.title { letter-spacing: 0; }', 'floatingButton' => 'bottom-left'],
         ], $this->config(4)['experiment']);
         $this->assertSame([], $this->schemaErrors('Config', $this->configIn((string) $this->disk->get("p_{$this->project->key}.v4.js"))));
 
