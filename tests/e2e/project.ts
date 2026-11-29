@@ -457,12 +457,12 @@ try {
   const request = approving.locator('[data-publish-state="pending"]')
   await request.getByText('asks you to approve version 2').waitFor()
   check(
-    (await request.getByText('The privacy policy or imprint link changes').count()) === 1 &&
+    (await request.getByText('The privacy policy, imprint or group of sites link changes').count()) === 1 &&
       (await approving.locator('[data-add-service]').count()) === 0,
     'the client’s person is led to the request and reads what it changes'
   )
   await request
-    .locator('li', { hasText: 'The privacy policy or imprint link changes' })
+    .locator('li', { hasText: 'The privacy policy, imprint or group of sites link changes' })
     .getByText('Show before and after')
     .click()
   check(
