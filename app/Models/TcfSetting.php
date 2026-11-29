@@ -21,9 +21,10 @@ use Kit\Reactive\Concurrency\Versioned;
  * @property bool $enabled
  * @property array<int, int> $vendors
  * @property string|null $publisher_country_code
+ * @property bool $resurface_link every page links to the settings, so no settings button is needed (0023)
  * @property int $version
  */
-#[Fillable(['project_id', 'enabled', 'vendors', 'publisher_country_code'])]
+#[Fillable(['project_id', 'enabled', 'vendors', 'publisher_country_code', 'resurface_link'])]
 class TcfSetting extends Model
 {
     use Auditable;
@@ -36,6 +37,7 @@ class TcfSetting extends Model
     protected $attributes = [
         'enabled' => false,
         'vendors' => '[]',
+        'resurface_link' => false,
     ];
 
     /**
@@ -43,7 +45,7 @@ class TcfSetting extends Model
      */
     protected function casts(): array
     {
-        return ['enabled' => 'boolean', 'vendors' => 'array'];
+        return ['enabled' => 'boolean', 'vendors' => 'array', 'resurface_link' => 'boolean'];
     }
 
     /**

@@ -32,6 +32,7 @@ final class TcfSettingData extends Data
         public bool $enabled,
         public array $vendors,
         public ?string $publisherCountryCode,
+        public bool $resurfaceLink,
         public int $version,
         #[DataCollectionOf(TcfServiceData::class)]
         public array $services,
@@ -58,6 +59,7 @@ final class TcfSettingData extends Data
             enabled: $setting->enabled ?? false,
             vendors: array_values(array_map(intval(...), $setting->vendors ?? [])),
             publisherCountryCode: $setting?->publisher_country_code,
+            resurfaceLink: $setting->resurface_link ?? false,
             version: $setting->version ?? 0,
             services: $project->services->map(fn (Service $service): TcfServiceData => new TcfServiceData(
                 id: $service->id,

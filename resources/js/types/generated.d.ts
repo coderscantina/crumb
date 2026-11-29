@@ -716,6 +716,7 @@ declare namespace App {
       enabled: boolean,
       vendors: number[],
       publisherCountryCode: string | null,
+      resurfaceLink: boolean,
       version: number,
       services: App.Data.TcfServiceData[],
     };
@@ -848,6 +849,7 @@ declare namespace App {
       vendors: number[],
       publisherCountryCode: string | null,
       services: App.Data.TcfServiceVendorArgs[],
+      resurfaceLink?: boolean,
     };
     export type UpgradeData = {
       from: string,

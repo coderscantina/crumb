@@ -54,7 +54,7 @@ final class RepublishTcfProjectsTest extends TestCase
         $project = $this->projectFor($rights, $team);
 
         return app(CurrentTeam::class)->run($project->team_id, function () use ($project): Project {
-            $project->update(['privacy_policy_url' => 'https://example.com/privacy']);
+            $project->update(['privacy_policy_url' => 'https://example.com/privacy', 'theme' => self::TCF_THEME]);
             Service::factory()->in('marketing')->create(['project_id' => $project->id, 'key' => 'ads', 'tcf_vendor' => 21]);
             $project->tcfSetting()->forceCreate(['team_id' => $project->team_id, 'enabled' => true, 'vendors' => [8, 21, 755], 'publisher_country_code' => 'AT']);
             $this->publish($project);

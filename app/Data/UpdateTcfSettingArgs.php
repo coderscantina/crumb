@@ -8,11 +8,13 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Regex;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The arguments `tcfSettings.update` takes. `version` is the one the form
- * read, 0 while the project has no saved TCF settings.
+ * read, 0 while the project has no saved TCF settings. A setting left out
+ * keeps its saved value.
  */
 #[TypeScript]
 final class UpdateTcfSettingArgs extends Data
@@ -31,6 +33,8 @@ final class UpdateTcfSettingArgs extends Data
         public ?string $publisherCountryCode,
         #[DataCollectionOf(TcfServiceVendorArgs::class)]
         public array $services,
+        /** Every page links to the settings, so no settings button is needed. */
+        public bool|Optional $resurfaceLink = new Optional,
     ) {}
 
     /**

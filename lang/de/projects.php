@@ -50,6 +50,10 @@ return [
         'tcfCmpList' => 'TCF ist an, aber die CMP-Liste von IAB wurde noch nicht synchronisiert: php artisan tcf:sync ausführen.',
         'tcfCmpUnlisted' => 'Die CMP-ID der Installation steht nicht auf der CMP-Liste von IAB: prüfe CRUMB_TCF_CMP_ID.',
         'tcfCmpDeleted' => 'IAB hat die CMP-ID der Installation von seiner CMP-Liste gelöscht: TCF lässt sich damit nicht veröffentlichen.',
+        'tcfLayout' => 'TCF braucht das Modal-Layout, das die Seite bis zur Entscheidung abdeckt: Ändere es in der Gestaltung.',
+        'tcfSettingsButton' => 'TCF braucht auf jeder Seite einen Weg zurück zu den Einstellungen: Schalte in der Gestaltung den Einstellungs-Button ein oder bestätige im TCF-Tab, dass jede Seite darauf verlinkt.',
+        'tcfContrast' => 'TCF braucht für die Hauptbuttons einen Kontrast von mindestens 5:1: Wähle in der Gestaltung eine kräftigere Hauptfarbe.',
+        'tcfCss' => 'TCF-Projekte können kein eigenes CSS verwenden, weil es verbergen könnte, was Besucher sehen müssen: Leere es in der Gestaltung.',
         'sharedTcf' => 'Eine gemeinsame Einwilligung für Subdomains geht noch nicht mit TCF: Leere in den Einstellungen die gemeinsame Einwilligungs-Domain oder schalte TCF aus.',
     ],
     'tcf' => [

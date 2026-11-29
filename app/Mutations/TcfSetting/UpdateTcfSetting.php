@@ -16,6 +16,7 @@ use Kit\Reactive\Attributes\ReactiveMutation;
 use Kit\Reactive\Concurrency\VersionConflict;
 use Kit\Reactive\Mutation;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 
 /**
  * Saves a project's TCF settings and which GVL vendor each of its services
@@ -63,6 +64,7 @@ final class UpdateTcfSetting extends Mutation
             'enabled' => $args->enabled,
             'vendors' => $vendors,
             'publisher_country_code' => $args->publisherCountryCode,
+            ...self::given(['resurface_link' => $args->resurfaceLink]),
         ])->save();
 
         $chosen = collect($args->services)->mapWithKeys(fn (TcfServiceVendorArgs $service): array => [$service->id => $service->tcfVendor]);
@@ -78,6 +80,17 @@ final class UpdateTcfSetting extends Mutation
         }
 
         return TcfSettingData::fromProject($project->setRelation('tcfSetting', $setting));
+    }
+
+    /**
+     * The settings the request gave, without the ones it left out.
+     *
+     * @param  array<string, mixed>  $values
+     * @return array<string, mixed>
+     */
+    private static function given(array $values): array
+    {
+        return array_filter($values, fn (mixed $value): bool => ! $value instanceof Optional);
     }
 
     /**

@@ -25,6 +25,9 @@ trait SyncsVendorList
 
     protected const string CMP_LIST_URL = 'https://cmp-list.iab.test/v2/cmp-list.json';
 
+    /** A look a TCF project may publish with: a modal and the settings button (0023). */
+    protected const array TCF_THEME = ['layout' => 'modal', 'position' => 'center', 'tokens' => [], 'css' => '', 'settingsButton' => 'bottom-left'];
+
     protected function enableTcf(): void
     {
         config([

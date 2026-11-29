@@ -177,6 +177,8 @@ function setup(): string {
         ]);
       }
       if (${tcf}) {
+        // TCF publishes only as a modal with the settings button (0023).
+        $project->update(['theme' => ['layout' => 'modal', 'position' => 'center', 'tokens' => [], 'css' => '', 'settingsButton' => 'bottom-left']]);
         App\\Models\\TcfSetting::query()->create([
           'project_id' => $project->id, 'enabled' => true, 'publisher_country_code' => 'AT',
           'vendors' => array_map(intval(...), array_keys(App\\Models\\TcfVendorList::latest()->activeVendors())),

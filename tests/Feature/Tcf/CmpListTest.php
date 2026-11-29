@@ -37,7 +37,7 @@ final class CmpListTest extends TestCase
         $this->createAndActAs(role: 'admin');
         $this->syncVendorList();
         $this->project = $this->projectFor(ClientRights::Edit);
-        $this->project->update(['privacy_policy_url' => 'https://example.com/privacy']);
+        $this->project->update(['privacy_policy_url' => 'https://example.com/privacy', 'theme' => self::TCF_THEME]);
         $this->project->tcfSetting()->forceCreate(['team_id' => $this->project->team_id, 'enabled' => true, 'vendors' => [755], 'publisher_country_code' => 'AT']);
     }
 

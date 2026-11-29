@@ -516,6 +516,9 @@ return new class extends Migration
         // publisher works with and the country whose law applies to the
         // publisher. TCF only reaches the published config when the
         // installation has a CMP ID (config crumb.tcf.cmp_id).
+        // `resurface_link` says the agency confirmed that every page links to
+        // the settings (the cookie information embed or a footer link), which
+        // stands in for the settings button (0023).
         Schema::create('tcf_settings', function (Blueprint $table) {
             $table->ulid('id')->primary();
             $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
@@ -523,6 +526,7 @@ return new class extends Migration
             $table->boolean('enabled')->default(false);
             $table->json('vendors');
             $table->string('publisher_country_code', 2)->nullable();
+            $table->boolean('resurface_link')->default(false);
             $table->unsignedInteger('version')->default(1);
             $table->timestamps();
         });

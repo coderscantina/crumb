@@ -6,6 +6,7 @@ namespace App\Actions\Publishing;
 
 use App\Actions\Tcf\CompiledTcf;
 use App\Actions\Tcf\CompileTcf;
+use App\Enums\ConsentMode;
 use App\Models\Category;
 use App\Models\ManagedScript;
 use App\Models\Project;
@@ -46,8 +47,9 @@ final readonly class CompileProject
             'scopeVersion' => 1,
             'endpoint' => (string) config('crumb.endpoint'),
             'policy' => [
-                'default' => $project->policy_default->value,
-                'regions' => (object) collect($project->policy_regions)->sortKeys()->all(),
+                // TCF traffic never uses opt-out behaviour (0023): every region is opt-in.
+                'default' => $tcf !== null ? ConsentMode::OptIn->value : $project->policy_default->value,
+                'regions' => (object) collect($project->policy_regions)->map(fn (string $mode): string => $tcf !== null ? ConsentMode::OptIn->value : $mode)->sortKeys()->all(),
                 'reaskAfterRejectDays' => $project->reask_after_reject_days,
             ],
             'categories' => $categories->map(fn (Category $category): array => [
@@ -95,6 +97,10 @@ final readonly class CompileProject
             }
         }
 
+        if ($tcf !== null) {
+            $problems = [...$problems, ...self::tcfProblems($project)];
+        }
+
         $locales = [];
 
         if ($project->privacy_policy_url === null) {
@@ -122,6 +128,25 @@ final readonly class CompileProject
             ],
             problems: array_values(array_unique($problems)),
         );
+    }
+
+    /**
+     * What a TCF project's banner must do that others need not, as publish
+     * problems rather than silent changes, so the review names them: a modal
+     * covering the page (controls catalogue pol 1), a way back to the
+     * settings from every page (pol 31), primary buttons at 5:1 (pol 11),
+     * and no custom CSS, which could hide what the catalogue audits.
+     *
+     * @return array<int, string>
+     */
+    private static function tcfProblems(Project $project): array
+    {
+        return array_keys(array_filter([
+            'projects.problems.tcfLayout' => $project->theme['layout'] !== 'modal',
+            'projects.problems.tcfSettingsButton' => ! isset($project->theme['settingsButton']) && ! ($project->tcfSetting->resurface_link ?? false),
+            'projects.problems.tcfContrast' => Theme::buttonContrast($project->theme) < Theme::TCF_BUTTON_CONTRAST,
+            'projects.problems.tcfCss' => trim($project->theme['css']) !== '',
+        ]));
     }
 
     /**

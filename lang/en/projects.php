@@ -50,6 +50,10 @@ return [
         'tcfCmpList' => 'TCF is on, but IAB\'s CMP list has not been synced yet: run php artisan tcf:sync.',
         'tcfCmpUnlisted' => 'The installation\'s CMP ID is not on IAB\'s CMP list: check CRUMB_TCF_CMP_ID.',
         'tcfCmpDeleted' => 'IAB has deleted the installation\'s CMP ID from its CMP list: TCF cannot be published with it.',
+        'tcfLayout' => 'TCF needs the modal layout, which covers the page until the visitor chooses: change it in the theme.',
+        'tcfSettingsButton' => 'TCF needs a way back to the settings on every page: turn on the settings button in the theme, or confirm in the TCF tab that every page links to them.',
+        'tcfContrast' => 'TCF needs a contrast of at least 5:1 for the main buttons: pick a stronger primary colour in the theme.',
+        'tcfCss' => 'TCF projects cannot use custom CSS, which could hide what visitors must see: empty it in the theme.',
         'sharedTcf' => 'Shared consent across subdomains does not work with TCF yet: empty the shared consent domain in the settings, or turn TCF off.',
     ],
     'tcf' => [
