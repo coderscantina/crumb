@@ -7,7 +7,8 @@ declare(strict_types=1);
  * (DemoSeeder): the project "Nordlicht Shop" gets services, managed
  * scripts, text overrides, a look that is not live yet, and findings for
  * its latest scan, so every section of a project has something to show.
- * The fixture Global Vendor List is stored too, for the TCF section.
+ * The fixture Global Vendor List is stored too, for the TCF section, with
+ * three of Google's ad tech providers from tests/Fixtures/tcf.
  * Run with `php artisan tinker --execute="require '<this file>';"`.
  */
 
@@ -17,6 +18,7 @@ use App\Enums\ScanDriver;
 use App\Enums\ScanStatus;
 use App\Models\Project;
 use App\Models\Scan;
+use App\Models\TcfList;
 use App\Models\TcfVendorList;
 use App\Models\Team;
 use App\Support\CurrentTeam;
@@ -123,4 +125,9 @@ TcfVendorList::query()->firstOrCreate(['version' => $list['vendorListVersion']],
     'last_updated' => $list['lastUpdated'],
     'document' => $list,
     'translations' => [],
+]);
+TcfList::store(TcfList::ATPS, now(), [
+    20 => ['name' => 'Eacnur', 'privacyUrl' => 'https://eacnur.org/es/politica-privacidad'],
+    43 => ['name' => 'AdPredictive', 'privacyUrl' => 'https://adpredictive.com/privacy'],
+    70 => ['name' => 'Akamai', 'privacyUrl' => 'http://www.akamai.com/compliance/privacy'],
 ]);
