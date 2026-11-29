@@ -110,17 +110,13 @@ const destroy = async (script: App.Data.ManagedScriptData, name: string) => {
       v-else-if="rows.length === 0"
       icon="lucide:file-code-2"
       :title="t('projects.scripts.empty.title')"
-      :description="t('projects.scripts.intro')"
-    >
-      <Button
-        v-if="access.canEdit.value"
-        variant="accent"
-        @click="adding = true"
-      >
-        <Icon name="lucide:plus" />
-        {{ t('projects.scripts.add') }}
-      </Button>
-    </EmptyState>
+      :description="
+        access.canEdit.value
+          ? `${t('projects.scripts.intro')} ${t('projects.scripts.empty.action')}`
+          : t('projects.scripts.intro')
+      "
+      data-empty
+    />
 
     <template v-else>
       <p class="max-w-3xl text-pretty text-muted">
