@@ -20,11 +20,13 @@ the edges under a sticky top bar.
   (`nav-active`): black in light mode, white in dark. Hover only tints the
   row. The collapsed rail keeps the brand mark, the jump field as an icon and
   the expand button at the bottom.
-- **Top bar.** The scope selector (team, client, project), the way back up
-  from a page below another page, the notification bell and the account menu.
-  A phone adds the brand and a search button, because it has no sidebar.
-- **Content width.** The page and its title row run at most `max-w-shell`
-  (72rem) and centre in the canvas. A `data-bleed` page takes the full width.
+- **Top bar.** The scope in three steps, Team / Client / Project, the way back
+  up from a page below another page, the notification bell and the account
+  menu. A narrow bar shows only the project step. A phone adds the brand and a
+  search button, because it has no sidebar.
+- **Content width.** The page and its title row run the full width of the
+  canvas, inside the gutter; there is no centred max width. A `data-bleed`
+  page drops the gutter too. Forms keep their own field widths.
 - **Page title row.** The first row of the canvas: the page title, a bullet and
   its description, and the page's actions at the right end, with a hairline
   below. From `sm` up it is one row: the description truncates before it would
@@ -53,15 +55,25 @@ returns it, with `back` as the way out.
 
 ### The scope selector
 
-`components/app/AppScopeSelector.vue`, on `composables/useScope.ts`. One
-control for team, client and project: type to filter, arrows to move, Enter
-to go, Escape to close. It lists recent projects (this browser, per team),
-the person's teams, every client with its projects, and "New project" and
-"Add client" where the person may create. A client's person gets their own
-client and its projects, because that is all `projects.list` answers them.
+`components/app/AppScopeSelector.vue`, on `composables/useScope.ts`. Three
+steps, Team / Client / Project, each a searchable list
+(`components/app/AppScopeStep.vue`): type to filter, arrows to move, Enter to
+go, Escape to close. A step with nothing chosen reads as a muted prompt.
 
-It draws at most 60 rows of clients and projects (`capScopeTree` in
-`lib/scope.ts`) and says how many clients that leaves out; typing reaches all
+- **Team** shows the team's initial on the accent and opens only when the
+  person has more than one team.
+- **Client** lists the team's clients, "All clients" once one is chosen, and
+  "Add client" where the person may. A client's person sees their client as a
+  plain label.
+- **Project** lists recent projects (this browser, per team), then every
+  project under its client, or only the chosen client's projects, and "New
+  project" where the person may. A client's person gets their own client's
+  projects, because that is all `projects.list` answers them.
+
+Below 36rem of bar only the project step shows.
+
+A list draws at most 60 rows (`capScopeTree` in `lib/scope.ts` for the
+project step) and says how many clients that leaves out; typing reaches all
 of them. With 400 clients and 1,200 projects, drawing every row took 841 ms to
 open and the capped list 113 ms (one run each, Chromium on an M1 Pro).
 

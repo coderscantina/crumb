@@ -2513,12 +2513,8 @@
     "nothing": "The database is up to date."
   },
   "scope": {
-    "trigger": "Switch team, client or project. Current: {scope}",
-    "placeholder": "Find a client or project…",
     "recent": "Recent",
     "team": "Team",
-    "clients": "Clients and projects",
-    "switch": "Switch",
     "current": "Current",
     "noProjects": "No projects",
     "noClients": "No clients yet. Add the first one to start a project.",
@@ -2532,12 +2528,11 @@
     "project": "Project",
     "allClients": "All clients",
     "findClient": "Find a client…",
-    "manageClients": "Manage clients",
     "projectCount": "{count} project | {count} projects",
     "pickProject": "Pick a project",
     "findProject": "Find a project…",
-    "allProjects": "All projects",
-    "search": "Search…"
+    "pickClient": "Pick a client",
+    "findTeam": "Find a team…"
   },
   "team": {
     "title": "Team details",

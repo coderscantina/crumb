@@ -19,9 +19,7 @@ const { title, description } = useCurrentPageMeta()
     <!-- One line from `sm` up: the description gives way first and truncates,
          so a long one never pushes the actions onto a second row. Actions that
          do not fit beside the title take rows of their own. -->
-    <div
-      class="mx-auto flex min-h-shell-title max-w-shell flex-wrap items-center gap-x-3 gap-y-2 py-3"
-    >
+    <div class="flex min-h-shell-title flex-wrap items-center gap-x-3 gap-y-2 py-3">
       <h1 class="min-w-0 shrink-0 truncate text-lg font-semibold text-primary max-sm:shrink">
         {{ title }}
       </h1>

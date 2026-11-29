@@ -2513,12 +2513,8 @@
     "nothing": "Die Datenbank ist aktuell."
   },
   "scope": {
-    "trigger": "Team, Kunde oder Projekt wechseln. Aktuell: {scope}",
-    "placeholder": "Kunde oder Projekt finden…",
     "recent": "Zuletzt geöffnet",
     "team": "Team",
-    "clients": "Kunden und Projekte",
-    "switch": "Wechseln",
     "current": "Aktuell",
     "noProjects": "Keine Projekte",
     "noClients": "Noch keine Kunden. Lege den ersten an, um ein Projekt zu starten.",
@@ -2532,12 +2528,11 @@
     "project": "Projekt",
     "allClients": "Alle Kunden",
     "findClient": "Kunden suchen…",
-    "manageClients": "Kunden verwalten",
     "projectCount": "{count} Projekt | {count} Projekte",
     "pickProject": "Projekt wählen",
     "findProject": "Projekt suchen…",
-    "allProjects": "Alle Projekte",
-    "search": "Suchen…"
+    "pickClient": "Kunden wählen",
+    "findTeam": "Team suchen…"
   },
   "team": {
     "title": "Teamdetails",
