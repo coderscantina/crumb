@@ -693,6 +693,7 @@ declare namespace App {
       storage: App.Data.ServiceStorageData[],
       consentMode: string[],
       load: App.Enums.ServiceLoad,
+      tcfVendor: number | null,
       version: number,
     };
     export type ServiceStorageData = {
@@ -729,6 +730,7 @@ declare namespace App {
     export type TcfSettingData = {
       projectId: string,
       cmpId: number | null,
+      cmpListed: 'listed' | 'deleted' | 'unlisted' | 'test' | 'unsynced',
       gvlVersion: number | null,
       gvlUpdatedAt: string | null,
       enabled: boolean,
@@ -752,6 +754,13 @@ declare namespace App {
       suspendedBy: string | null,
       suspendedAt: string,
       liftedAt: string | null,
+    };
+    export type TcfSuspensionTargetData = {
+      projectId: string,
+      projectName: string,
+      domains: string[],
+      teamId: string,
+      teamName: string,
     };
     export type TcfVendorData = {
       id: number,
@@ -1323,6 +1332,10 @@ declare namespace Kit {
     'tcfSuspensions.list': {
       args: Record<string, never>
       result: Array<App.Data.TcfSuspensionData>
+    }
+    'tcfSuspensions.targets': {
+      args: Record<string, never>
+      result: Array<App.Data.TcfSuspensionTargetData>
     }
     'teams.onboarding': {
       args: Record<string, never>
