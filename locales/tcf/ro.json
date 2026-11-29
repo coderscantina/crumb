@@ -1,7 +1,7 @@
 {
   "locale": "ro",
   "reviewed": false,
-  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest.",
+  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest. The groupIntro label for shared consent is an AI draft of 2026-11-29 by Claude (claude-opus-5-5), unchecked like the rest.",
   "labels": {
     "intro": "Noi și partenerii noștri ({vendors}) stocăm informații pe dispozitivul dumneavoastră sau le accesăm, de exemplu cookie-uri, și prelucrăm date cu caracter personal, de exemplu identificatori unici și date de navigare, în scopurile de mai jos. Unii parteneri se bazează pe interesul lor legitim în loc de consimțământul dumneavoastră; vă puteți opune acestui lucru în setări. Alegerile dumneavoastră se aplică doar acestui site și le puteți modifica oricând în setări.",
     "purposes": "Scopuri",
@@ -22,6 +22,7 @@
     "legitimateInterestLink": "Opoziție față de interesele legitime",
     "groupScope": "Aici, acest site înseamnă {domain} și toate subdomeniile sale: alegerile dumneavoastră se aplică tuturor.",
     "groupInfo": "Site-uri care împart aceste alegeri",
+    "groupIntro": "Noi și partenerii noștri ({vendors}) stocăm informații pe dispozitivul dumneavoastră sau le accesăm, de exemplu cookie-uri, și prelucrăm date cu caracter personal, de exemplu identificatori unici și date de navigare, în scopurile de mai jos. Unii parteneri se bazează pe interesul lor legitim în loc de consimțământul dumneavoastră; vă puteți opune acestui lucru în setări. Alegerile dumneavoastră se aplică pentru {domain} și toate subdomeniile sale și le puteți modifica oricând în setările oricăruia dintre aceste site-uri.",
     "consentVendors": "Parteneri care vă cer consimțământul: {count}",
     "legitimateInterestVendors": "Parteneri care se bazează pe interesul legitim: {count}",
     "cookieRefresh": "reînnoit la fiecare vizită",
@@ -106,6 +107,10 @@
     "labels.groupInfo": {
       "state": "ai-draft",
       "revision": "e533f6b055ac"
+    },
+    "labels.groupIntro": {
+      "state": "ai-draft",
+      "revision": "1da9d205a3d2"
     },
     "labels.consentVendors": {
       "state": "ai-draft",

@@ -1,7 +1,7 @@
 {
   "locale": "fi",
   "reviewed": false,
-  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest.",
+  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest. The groupIntro label for shared consent is an AI draft of 2026-11-29 by Claude (claude-opus-5-5), unchecked like the rest.",
   "labels": {
     "intro": "Me ja {vendors} kumppaniamme tallennamme tietoja laitteellesi tai luemme niitä, esimerkiksi evästeitä, ja käsittelemme henkilötietoja, kuten yksilöiviä tunnisteita ja selaustietoja, alla mainittuihin tarkoituksiin. Osa kumppaneista käyttää suostumuksesi sijaan perusteena oikeutettua etuaan; voit vastustaa tätä asetuksissa. Valintasi koskevat vain tätä verkkosivustoa, ja voit muuttaa niitä milloin tahansa asetuksissa.",
     "purposes": "Käyttötarkoitukset",
@@ -22,6 +22,7 @@
     "legitimateInterestLink": "Vastusta oikeutettuja etuja",
     "groupScope": "Tässä tämä verkkosivusto tarkoittaa verkkotunnusta {domain} ja kaikkia sen aliverkkotunnuksia: valintasi koskevat niitä kaikkia.",
     "groupInfo": "Verkkosivustot, jotka jakavat nämä valinnat",
+    "groupIntro": "Me ja {vendors} kumppaniamme tallennamme tietoja laitteellesi tai luemme niitä, esimerkiksi evästeitä, ja käsittelemme henkilötietoja, kuten yksilöiviä tunnisteita ja selaustietoja, alla mainittuihin tarkoituksiin. Osa kumppaneista käyttää suostumuksesi sijaan perusteena oikeutettua etuaan; voit vastustaa tätä asetuksissa. Valintasi koskevat verkkotunnusta {domain} ja kaikkia sen aliverkkotunnuksia, ja voit muuttaa niitä milloin tahansa minkä tahansa näistä verkkosivustoista asetuksissa.",
     "consentVendors": "Kumppanit, jotka pyytävät suostumustasi: {count}",
     "legitimateInterestVendors": "Kumppanit, jotka vetoavat oikeutettuun etuun: {count}",
     "cookieRefresh": "uusitaan jokaisella käynnillä",
@@ -106,6 +107,10 @@
     "labels.groupInfo": {
       "state": "ai-draft",
       "revision": "e533f6b055ac"
+    },
+    "labels.groupIntro": {
+      "state": "ai-draft",
+      "revision": "1da9d205a3d2"
     },
     "labels.consentVendors": {
       "state": "ai-draft",

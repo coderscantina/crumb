@@ -1025,6 +1025,11 @@
               "minLength": 1,
               "description": "Text of the link to links.group. Optional, added in schema 1 (0023)."
             },
+            "groupIntro": {
+              "type": "string",
+              "minLength": 1,
+              "description": "First layer text on projects with cookieDomain, in place of intro: its scope sentence names the group of sites instead of this website only. {vendors} is replaced by the number of vendors, {domain} by cookieDomain; the link to links.group follows it. Optional, added in schema 1 (0023)."
+            },
             "consentVendors": {
               "type": "string",
               "minLength": 1,
@@ -1091,6 +1096,19 @@
             "$ref": "#/$defs/TcfText"
           },
           "description": "GVL features by ID."
+        },
+        "standardTexts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["features"],
+          "description": "The GVL's standardTexts, translated by IAB Europe where a translation exists. Absent when the GVL has none. Optional, added in schema 1 (0023).",
+          "properties": {
+            "features": {
+              "type": "string",
+              "minLength": 1,
+              "description": "IAB's standard text shown with the features: they serve only purposes the visitor has a choice about."
+            }
+          }
         },
         "specialFeatures": {
           "type": "object",

@@ -36,8 +36,10 @@ final readonly class Compiled
      * was added, a service was added or moved to another category, or on a
      * TCF project a vendor or an ad tech provider was added, the publisher
      * restrictions changed or the TCF policy version changed. Otherwise a
-     * removal changes nothing for them. A service whose load mode changes
-     * counts as moved to another category (consent model, terms).
+     * removal changes nothing for them. A service that moves to `load: tcf`
+     * counts as moved to another category, since it then runs after a
+     * reject too; moving back to category gating does not (consent model,
+     * terms).
      *
      * @param  array{categories?: array<int, string>, services?: array<string, string>, tcf?: TcfScope|null}|null  $before
      */
@@ -52,7 +54,8 @@ final readonly class Compiled
         }
 
         foreach ($this->scope['services'] as $service => $category) {
-            if (($before['services'][$service] ?? null) !== $category) {
+            $previous = $before['services'][$service] ?? null;
+            if (! in_array($previous, [$category, $category.self::TCF_LOAD], true)) {
                 return true;
             }
         }

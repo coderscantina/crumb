@@ -37,6 +37,7 @@ final class SyncVendorListTest extends TestCase
         $this->assertSame([1, 2, 8, 21, 52, 755], array_keys($list->activeVendors()));
         $this->assertSame(['de'], array_keys($list->translations), 'English is the list itself');
         $this->assertSame('Informationen auf einem Gerät speichern und/oder abrufen', $list->translations['de']['purposes'][1]['name'] ?? null);
+        $this->assertStringStartsWith('Diese Verarbeitungen', $list->translations['de']['standardTexts']['features'] ?? '');
         Http::assertSentCount($this->requestsPerSync());
         Http::assertSent(fn (Request $request): bool => $request->url() === self::GVL_URL.'/vendor-list.json');
     }

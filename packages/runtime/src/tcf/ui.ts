@@ -63,13 +63,11 @@ const createTcfUi: TcfUiFactory = (core) => {
   const text = (...content: (Node | string)[]) => h("p", { class: "text" }, ...content);
   const note = (label: string | undefined, ...more: (Node | string)[]) => (label ? [text(label, ...more)] : []);
   const link = (href: string, label: string) => h("a", { href }, label);
+  const domain = config.cookieDomain;
+  /** The link to the page about the group of sites that share consent. */
+  const groupLink = ({ links, tcf: data }: LocaleFile) => (links?.group ? [" ", link(links.group, data?.labels.groupInfo ?? new URL(links.group).host)] : []);
   /** The group-scope notice of a project that shares consent across a domain, with its link to the page about the group. */
-  const scope = ({ links, tcf: data }: LocaleFile) => {
-    const { groupScope, groupInfo } = data?.labels ?? {};
-    return config.cookieDomain
-      ? note(groupScope?.replace("{domain}", config.cookieDomain), ...(links?.group ? [" ", link(links.group, groupInfo ?? new URL(links.group).host)] : []))
-      : [];
-  };
+  const scope = (texts: LocaleFile) => (domain ? note(texts.tcf?.labels.groupScope?.replace("{domain}", domain), ...groupLink(texts)) : []);
 
   /**
    * Appendix B C(g) asks 5:1 for the labels of the two main choices. A theme whose pair has less gets them in black
@@ -114,11 +112,13 @@ const createTcfUi: TcfUiFactory = (core) => {
         return [button];
       };
       const google = vendors.find((vendor) => vendor.id === GOOGLE);
+      // Shared consent has its own scope sentence in place of "this website only", followed by the group's page.
+      const group = domain && labels.groupIntro;
       const section = h(
         "div",
         { class: "tcf" },
-        text(labels.intro.replace("{vendors}", String(vendors.length))),
-        ...scope(texts),
+        text((group || labels.intro).replace("{vendors}", String(vendors.length)).replace("{domain}", domain ?? ""), ...(group ? groupLink(texts) : [])),
+        ...(group ? [] : scope(texts)),
         ...names(labels.purposes, purposes, used.purposes),
         ...names(labels.specialPurposes, specialPurposes, used.specialPurposes),
         ...names(labels.features, features, used.features),
@@ -148,8 +148,8 @@ const createTcfUi: TcfUiFactory = (core) => {
       /** A purpose, feature or data category with IAB's standard description and illustrations. */
       const about = (item: TcfText) =>
         more(item.name, h("p", {}, item.description), ...(item.illustrations.length ? [h("ul", {}, ...item.illustrations.map((illustration) => h("li", {}, illustration)))] : []));
-      const group = (heading: string, items: HTMLElement[], id?: string) =>
-        items.length ? [h("h3", id ? { id, tabindex: "-1" } : {}, heading), h("ul", { class: "categories" }, ...items)] : [];
+      const group = (heading: string, items: HTMLElement[], id?: string, after?: string) =>
+        items.length ? [h("h3", id ? { id, tabindex: "-1" } : {}, heading), h("ul", { class: "categories" }, ...items), ...note(after)] : [];
       const entries = (items: Record<string, TcfText>, ids: number[], extra?: (id: number, name: string) => HTMLElement[]) =>
         ids.flatMap((id) => {
           const item = items[id];
@@ -189,7 +189,7 @@ const createTcfUi: TcfUiFactory = (core) => {
         ),
         ...group(labels.specialFeatures, entries(data.specialFeatures, used.specialFeatures, (id, name) => toggle(`f${id}`, labels.consent, name))),
         ...group(labels.specialPurposes, entries(data.specialPurposes, used.specialPurposes)),
-        ...group(labels.features, entries(data.features, used.features)),
+        ...group(labels.features, entries(data.features, used.features), undefined, data.standardTexts?.features),
         ...group(labels.dataCategories, entries(data.dataCategories, used.dataCategories)),
         ...group(
           labels.vendors,

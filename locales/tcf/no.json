@@ -1,7 +1,7 @@
 {
   "locale": "no",
   "reviewed": false,
-  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-29 by Claude (claude-opus-5-5) after the amendment to decision 0009. No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest.",
+  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-29 by Claude (claude-opus-5-5) after the amendment to decision 0009. No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest. The groupIntro label for shared consent is an AI draft of 2026-11-29 by Claude (claude-opus-5-5), unchecked like the rest.",
   "labels": {
     "intro": "Vi og våre {vendors} partnere lagrer og får tilgang til informasjon på enheten din, for eksempel informasjonskapsler, og behandler personopplysninger, for eksempel unike identifikatorer og nettleserdata, for formålene nedenfor. Noen partnere bygger på sin berettigede interesse i stedet for samtykket ditt; det kan du protestere mot i innstillingene. Valgene dine gjelder bare dette nettstedet, og du kan når som helst endre dem i innstillingene.",
     "purposes": "Formål",
@@ -22,6 +22,7 @@
     "legitimateInterestLink": "Protester mot berettigede interesser",
     "groupScope": "Her betyr dette nettstedet {domain} og alle underdomenene: valgene dine gjelder for alle.",
     "groupInfo": "Nettsteder som deler disse valgene",
+    "groupIntro": "Vi og våre {vendors} partnere lagrer og får tilgang til informasjon på enheten din, for eksempel informasjonskapsler, og behandler personopplysninger, for eksempel unike identifikatorer og nettleserdata, for formålene nedenfor. Noen partnere bygger på sin berettigede interesse i stedet for samtykket ditt; det kan du protestere mot i innstillingene. Valgene dine gjelder {domain} og alle underdomenene, og du kan når som helst endre dem i innstillingene på hvert av disse nettstedene.",
     "consentVendors": "Partnere som ber om samtykket ditt: {count}",
     "legitimateInterestVendors": "Partnere som støtter seg på berettiget interesse: {count}",
     "cookieRefresh": "fornyes ved hvert besøk",
@@ -106,6 +107,10 @@
     "labels.groupInfo": {
       "state": "ai-draft",
       "revision": "e533f6b055ac"
+    },
+    "labels.groupIntro": {
+      "state": "ai-draft",
+      "revision": "1da9d205a3d2"
     },
     "labels.consentVendors": {
       "state": "ai-draft",

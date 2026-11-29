@@ -618,12 +618,16 @@ describe("shared consent", () => {
     expect(server.beacons.map((beacon) => beacon.valid)).toEqual([true, true]);
   });
 
-  test("E3, CC pol 8, CC pol 22: the first layer and the legitimate interest controls name the group's scope and link to the page about the group", async () => {
+  test("E3, C2, CC pol 8, CC pol 22: the first layer's scope sentence and the legitimate interest controls name the group and link to the page about the group", async () => {
     const { page } = await visit(browser, NEWS);
     await until(page, "cmpuishown");
     const notice = "Here, this website means shared.localhost and all its subdomains: your choices apply to all of them.";
     const first = banner(page).locator(".tcf");
-    expect(await first.getByText(notice).count()).toBe(1);
+    const intro = await first.locator(".text").first().textContent();
+    expect(intro).toStartWith("We and our 3 partners store and access information on your device");
+    expect(intro).toContain("Your choices apply to shared.localhost and all its subdomains, and you can change them at any time in the settings on any of these websites. Sites that share these choices");
+    expect(intro).not.toContain("this website only");
+    expect(await first.getByText(notice).count()).toBe(0);
     expect(await first.getByRole("link", { name: "Sites that share these choices" }).getAttribute("href")).toMatch(/^http:\/\/crumb\.localhost:\d+\/fixture\/group$/);
 
     await banner(page).getByRole("button", { name: /^Partners \(3\)$/ }).click();

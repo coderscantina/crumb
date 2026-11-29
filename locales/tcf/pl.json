@@ -1,7 +1,7 @@
 {
   "locale": "pl",
   "reviewed": false,
-  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest.",
+  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest. The groupIntro label for shared consent is an AI draft of 2026-11-29 by Claude (claude-opus-5-5), unchecked like the rest.",
   "labels": {
     "intro": "My i nasi partnerzy ({vendors}) przechowujemy informacje na Twoim urządzeniu lub uzyskujemy do nich dostęp, na przykład pliki cookie, oraz przetwarzamy dane osobowe, na przykład unikalne identyfikatory i dane o przeglądaniu, w celach opisanych poniżej. Niektórzy partnerzy powołują się na swój prawnie uzasadniony interes zamiast na Twoją zgodę; możesz się temu sprzeciwić w ustawieniach. Twoje wybory dotyczą tylko tej witryny i możesz je w każdej chwili zmienić w ustawieniach.",
     "purposes": "Cele",
@@ -22,6 +22,7 @@
     "legitimateInterestLink": "Sprzeciw wobec prawnie uzasadnionych interesów",
     "groupScope": "Tutaj ta witryna oznacza {domain} i wszystkie jej subdomeny: Twoje wybory dotyczą ich wszystkich.",
     "groupInfo": "Witryny, które współdzielą te wybory",
+    "groupIntro": "My i nasi partnerzy ({vendors}) przechowujemy informacje na Twoim urządzeniu lub uzyskujemy do nich dostęp, na przykład pliki cookie, oraz przetwarzamy dane osobowe, na przykład unikalne identyfikatory i dane o przeglądaniu, w celach opisanych poniżej. Niektórzy partnerzy powołują się na swój prawnie uzasadniony interes zamiast na Twoją zgodę; możesz się temu sprzeciwić w ustawieniach. Twoje wybory dotyczą {domain} i wszystkich jej subdomen i możesz je w każdej chwili zmienić w ustawieniach na każdej z tych witryn.",
     "consentVendors": "Partnerzy proszący o Twoją zgodę: {count}",
     "legitimateInterestVendors": "Partnerzy powołujący się na prawnie uzasadniony interes: {count}",
     "cookieRefresh": "odnawiany przy każdej wizycie",
@@ -106,6 +107,10 @@
     "labels.groupInfo": {
       "state": "ai-draft",
       "revision": "e533f6b055ac"
+    },
+    "labels.groupIntro": {
+      "state": "ai-draft",
+      "revision": "1da9d205a3d2"
     },
     "labels.consentVendors": {
       "state": "ai-draft",

@@ -10,11 +10,14 @@ use Illuminate\Container\Attributes\Singleton;
  * Common services an agency adds with one click, from
  * resources/catalog/services.json. Their descriptions live in the locale
  * sources under `services.<key>`, so every shipped locale describes them.
+ * `google` marks Google's own tags, which answer Consent Mode with
+ * cookieless pings (advanced Consent Mode runs only those before consent).
  *
  * @phpstan-type Entry array{
  *     key: string,
  *     name: string,
  *     vendor: string,
+ *     google?: bool,
  *     category: string,
  *     privacyPolicyUrl: string,
  *     hosts: array<int, string>,

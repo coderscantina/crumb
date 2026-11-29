@@ -22,6 +22,7 @@
     "legitimateInterestLink": "Object to legitimate interests",
     "groupScope": "Here, this website means {domain} and all its subdomains: your choices apply to all of them.",
     "groupInfo": "Sites that share these choices",
+    "groupIntro": "We and our {vendors} partners store and access information on your device, such as cookies, and process personal data, such as unique identifiers and browsing data, for the purposes below. Some partners rely on their legitimate interest instead of your consent; you can object to that in the settings. Your choices apply to {domain} and all its subdomains, and you can change them at any time in the settings on any of these websites.",
     "consentVendors": "Partners asking for your consent: {count}",
     "legitimateInterestVendors": "Partners relying on legitimate interest: {count}",
     "cookieRefresh": "renewed on each visit",

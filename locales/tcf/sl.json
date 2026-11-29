@@ -1,7 +1,7 @@
 {
   "locale": "sl",
   "reviewed": false,
-  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest.",
+  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest. The groupIntro label for shared consent is an AI draft of 2026-11-29 by Claude (claude-opus-5-5), unchecked like the rest.",
   "labels": {
     "intro": "Mi in naši partnerji ({vendors}) shranjujemo informacije v vaši napravi ali dostopamo do njih, na primer piškotke, in obdelujemo osebne podatke, na primer enolične identifikatorje in podatke o brskanju, za spodaj navedene namene. Nekateri partnerji se namesto na vašo privolitev opirajo na svoj zakoniti interes; temu lahko v nastavitvah ugovarjate. Vaša izbira velja samo za to spletno mesto in jo lahko kadar koli spremenite v nastavitvah.",
     "purposes": "Nameni",
@@ -22,6 +22,7 @@
     "legitimateInterestLink": "Ugovor zakonitim interesom",
     "groupScope": "Tukaj to spletno mesto pomeni {domain} in vse njegove poddomene: vaše izbire veljajo za vse.",
     "groupInfo": "Spletna mesta, ki si delijo te izbire",
+    "groupIntro": "Mi in naši partnerji ({vendors}) shranjujemo informacije v vaši napravi ali dostopamo do njih, na primer piškotke, in obdelujemo osebne podatke, na primer enolične identifikatorje in podatke o brskanju, za spodaj navedene namene. Nekateri partnerji se namesto na vašo privolitev opirajo na svoj zakoniti interes; temu lahko v nastavitvah ugovarjate. Vaša izbira velja za {domain} in vse njegove poddomene in jo lahko kadar koli spremenite v nastavitvah na katerem koli od teh spletnih mest.",
     "consentVendors": "Partnerji, ki prosijo za vašo privolitev: {count}",
     "legitimateInterestVendors": "Partnerji, ki se sklicujejo na zakoniti interes: {count}",
     "cookieRefresh": "obnovi se ob vsakem obisku",
@@ -106,6 +107,10 @@
     "labels.groupInfo": {
       "state": "ai-draft",
       "revision": "e533f6b055ac"
+    },
+    "labels.groupIntro": {
+      "state": "ai-draft",
+      "revision": "1da9d205a3d2"
     },
     "labels.consentVendors": {
       "state": "ai-draft",

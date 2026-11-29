@@ -106,17 +106,15 @@ final class TcfPublishTest extends TestCase
     {
         $this->publish();
 
-        // The `tcf` fixtures leave out the optional fields of 0023, compared below.
         foreach (['de', 'en'] as $locale) {
             $published = json_decode((string) $this->disk->get("l/{$this->project->key}.v1/{$locale}.json"), true);
             $fixture = json_decode((string) file_get_contents(base_path("packages/fixtures/locales/tcf/{$locale}.json")), true);
-            $published['tcf']['labels'] = array_intersect_key($published['tcf']['labels'], $fixture['tcf']['labels']);
-            $published['tcf']['vendors'] = array_map(fn (array $vendor): array => array_diff_key($vendor, ['deviceStorageDisclosureUrl' => true]), $published['tcf']['vendors']);
             $this->assertSame($fixture['tcf'], $published['tcf'], $locale);
         }
         $german = json_decode((string) $this->disk->get("l/{$this->project->key}.v1/de.json"), true);
         $this->assertSame('Informationen auf einem Gerät speichern und/oder abrufen', $german['tcf']['purposes']['1']['name'], 'IAB\'s translation');
         $this->assertSame('Use limited data to select content', $german['tcf']['purposes']['11']['name'], 'English where the translation has none');
+        $this->assertStringStartsWith('Diese Verarbeitungen können ausschließlich', $german['tcf']['standardTexts']['features'], 'IAB\'s translation of the features text');
     }
 
     #[Test]
