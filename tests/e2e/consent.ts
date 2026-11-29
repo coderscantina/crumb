@@ -65,6 +65,7 @@ type StoredRecord = {
   ac_string: string | null
   ip: string | null
   browser: string
+  variant: string | null
   created_at: string
 }
 
@@ -146,7 +147,7 @@ try {
   const db = new Database(env.DB_DATABASE, { readonly: true })
   const stored = db
     .query<StoredRecord, []>(
-      'select consent_id, config_version, choices, mode, region, gpc, tc_string, ac_string, ip, browser, created_at from consent_records order by id'
+      'select consent_id, config_version, choices, mode, region, gpc, tc_string, ac_string, ip, browser, variant, created_at from consent_records order by id'
     )
     .all()
   const columns = db
@@ -279,7 +280,8 @@ try {
           row[1] === stored[index]?.consent_id &&
           row[10] === (stored[index]?.ac_string ?? '') &&
           row[11] === stored[index]?.ip &&
-          row[12] === stored[index]?.browser
+          row[12] === stored[index]?.browser &&
+          row[13] === (stored[index]?.variant ?? '')
       ),
     `the CSV holds the ${stored.length} stored records, in order`
   )
