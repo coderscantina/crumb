@@ -26,7 +26,7 @@ Pages come from the project's sitemaps, then the start URLs, capped at 50 per pr
 Every page gets a fresh browser context per pass, so each finding belongs to exactly one page and results don't depend on page order.
 
 1. **no-consent**: load the page, no interaction. Everything set here except crumb's own state and `necessary` services is a **violation**.
-2. **accept-all**: load the page, call `window.crumb.acceptAll()`, then load the page again.
+2. **accept-all**: load the page, accept everything, then load the page again. Accepting is a call to `window.crumb.acceptAll()`. On a TCF project, where the public API cannot grant consent, it is a click on the real Accept all button on the banner's first layer ([0023](../decisions/0023-tcf-certification-choices.md)). A page where crumb is not running, or a TCF page whose banner does not show, is an error for that page and pass.
 
 A load means the `load` event, then 2 seconds to settle, so tags injected after load are caught. Then record:
 
