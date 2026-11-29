@@ -1324,7 +1324,13 @@
       "short": "Veröffentlichen",
       "reviewRequest": "Anfrage prüfen",
       "live": "Live auf den Sites",
-      "pending": "{name} hat am {when} eine Veröffentlichung angefragt. Sie geht live, sobald der Kunde freigibt."
+      "pending": "{name} hat am {when} eine Veröffentlichung angefragt. Sie geht live, sobald der Kunde freigibt.",
+      "drafts": {
+        "texts": "{count} Sprache enthält Bannertexte, die eine KI entworfen und niemand geprüft hat: {languages}. Sie werden als ungeprüft gekennzeichnet veröffentlicht; die Veröffentlichung wird dadurch nicht blockiert. | {count} Sprachen enthalten Bannertexte, die eine KI entworfen und niemand geprüft hat: {languages}. Sie werden als ungeprüft gekennzeichnet veröffentlicht; die Veröffentlichung wird dadurch nicht blockiert.",
+        "tcf": "Die TCF-Beschriftungen in {count} Sprache sind ein KI-Entwurf, den niemand geprüft hat: {languages}. | Die TCF-Beschriftungen in {count} Sprachen sind ein KI-Entwurf, den niemand geprüft hat: {languages}.",
+        "more": "{languages} und {count} weitere",
+        "open": "Ansehen"
+      }
     },
     "embed": {
       "hint": "Als Erstes im <head> jeder Seite, vor jedem Tag, das es steuert.",
@@ -1461,7 +1467,6 @@
       "services": "Dienste",
       "name": "{of}: Name",
       "description": "{of}: Beschreibung",
-      "unreviewed": "Mitgelieferter Text ist ein ungeprüfter Entwurf",
       "save": "Texte speichern",
       "keys": {
         "title": "Titel",
@@ -1501,7 +1506,15 @@
       "noneChanged": "In dieser Sprache ist nichts geändert. Alle {total} Texte sind die mitgelieferten.",
       "loadError": "Die Texte konnten nicht geladen werden",
       "links": "Verlinkt",
-      "linkUnset": "noch keine Adresse, siehe Projekteinstellungen"
+      "linkUnset": "noch keine Adresse, siehe Projekteinstellungen",
+      "review": {
+        "source": "Das ist der Quelltext. Er wartet noch auf eine rechtliche Prüfung.",
+        "checked": "Eine Person hat jeden mitgelieferten Text dieser Sprache mit der Quelle abgeglichen. Keine rechtliche Prüfung.",
+        "allDrafts": "Jeder mitgelieferte Text dieser Sprache ist ein KI-Entwurf, den niemand geprüft hat. Er wird als ungeprüft gekennzeichnet veröffentlicht; ein hier eingetragener Text ersetzt ihn.",
+        "someDrafts": "{count} mitgelieferter Text dieser Sprache ist ein KI-Entwurf, den niemand geprüft hat. Er wird als ungeprüft gekennzeichnet veröffentlicht; ein hier eingetragener Text ersetzt ihn. | {count} mitgelieferte Texte dieser Sprache sind KI-Entwürfe, die niemand geprüft hat. Sie werden als ungeprüft gekennzeichnet veröffentlicht; ein hier eingetragener Text ersetzt einen davon.",
+        "field": "KI-Entwurf",
+        "tab": "Enthält ungeprüfte KI-Entwürfe"
+      }
     },
     "theme": {
       "layout": "Layout",
@@ -1658,27 +1671,25 @@
     },
     "tcf": {
       "title": "IAB TCF",
-      "description": "Für Websites, die programmatische Werbung verkaufen. Das Banner zeigt dann die Zwecke und Anbieter der IAB Global Vendor List und beantwortet __tcfapi mit einem TC-String.",
-      "off": "IAB TCF ist für Websites, die programmatische Werbung verkaufen. Wer diese crumb-Installation betreibt, schaltet es mit einer IAB-CMP-ID ein (CRUMB_TCF_CMP_ID). Bis dahin wird nichts von TCF veröffentlicht, und Websites ohne solche Werbung fehlt nichts.",
-      "cmpId": "CMP-ID",
-      "gvl": "Global Vendor List",
+      "description": "Für Websites, die programmatische Werbung verkaufen. Das Banner zeigt dann die Werbezwecke von IAB und die Werbeanbieter, mit denen der Publisher arbeitet, und gibt die Wahl jedes Besuchers im Standardformat von IAB an diese Anbieter weiter.",
+      "cmpId": "IAB-Registrierung (CMP-ID)",
+      "gvl": "Anbieterliste von IAB",
       "gvlVersion": "Version {version}, aktualisiert am {date}",
       "noGvl": "Noch nicht synchronisiert. php artisan tcf:sync ausführen.",
       "enabled": "TCF in diesem Projekt verwenden",
       "enabledHint": "Besucher werden erneut gefragt, wenn TCF eingeschaltet oder ein Anbieter hinzugefügt wird.",
       "country": "Land des Publishers",
       "countryHint": "Das Land, dessen Recht für den Publisher gilt, meist der Sitz des Unternehmens.",
-      "vendors": "Anbieter",
-      "vendorsHint": "Die Ad-Tech-Anbieter, mit denen der Publisher arbeitet. Nur diese werden Besuchern gezeigt und können eine Einwilligung erhalten. Vorschläge für die Dienste dieses Projekts stehen oben; gewählt wird keiner für dich.",
+      "vendors": "Werbeanbieter",
+      "vendorsHint": "Die Werbeanbieter, mit denen der Publisher arbeitet. Nur diese werden Besuchern gezeigt und können eine Einwilligung erhalten. Die Liste zeigt zuerst die für dieses Projekt vorgeschlagenen und die gewählten Anbieter; jeden anderen Anbieter der IAB-Liste findest du über die Suche. Gewählt wird keiner für dich.",
       "search": "Anbieter nach Name oder ID suchen",
       "noMatches": "Kein Anbieter passt.",
       "more": "{shown} von {total} angezeigt. Suche, um die Liste einzugrenzen.",
       "services": "Dienste",
-      "servicesHint": "Der Anbieter, zu dem jeder Dienst gehört. Ein Dienst läuft weiterhin nur, wenn seine Kategorie akzeptiert ist; sein Anbieter liest dann die TCF-Auswahl.",
+      "servicesHint": "Der Werbeanbieter, zu dem jeder Dienst gehört. Ein Dienst läuft weiterhin nur, wenn seine Kategorie akzeptiert ist; sein Anbieter liest dann die TCF-Auswahl des Besuchers.",
       "noServices": "Dieses Projekt hat noch keine Dienste.",
-      "noVendor": "Kein TCF-Anbieter",
+      "noVendor": "Kein Werbeanbieter",
       "save": "TCF-Einstellungen speichern",
-      "offTitle": "TCF ist für diese Installation aus",
       "loadError": "Die TCF-Einstellungen konnten nicht geladen werden",
       "countryPlaceholder": "Land wählen",
       "selectedCount": "{selected} von {total} gewählt",
@@ -1690,16 +1701,16 @@
       "nonePicked": "Noch nichts gewählt.",
       "notSelected": "{vendor} (nicht gewählt)",
       "tooManyVendors": "{count} Anbieter sind gewählt. Mehr als {limit} können Besucher kaum abwägen: Behalte die, mit denen der Publisher arbeitet.",
-      "resurface": "Jede Seite verlinkt die Cookie-Einstellungen",
-      "resurfaceHint": "TCF braucht auf jeder Seite einen Weg zurück zu den Einstellungen, und der Einstellungs-Button ist aus. Bestätige das, wenn jede Seite auf die Einstellungen verlinkt, etwa über die Cookie-Informationen oder einen Link im Footer.",
-      "resurfaceTheme": "Lieber den Einstellungs-Button verwenden",
+      "resurface": "Die Seiten verlinken die Cookie-Einstellungen selbst",
+      "resurfaceHint": "TCF braucht auf jeder Seite einen Weg zurück zu den Cookie-Einstellungen, und der schwebende Einstellungs-Button ist aus. Schalte das nur ein, wenn jede Seite einen eigenen Link zu den Einstellungen hat, etwa im Footer oder in den Cookie-Informationen.",
+      "resurfaceTheme": "Lieber den Einstellungs-Button einschalten",
       "status": {
         "title": "Status",
         "gvlAge": "IAB hat sie {when} aktualisiert.",
         "gvlStale": "IAB hat sie {when} aktualisiert. IAB veröffentlicht jede Woche eine neue Liste, tcf:sync läuft also womöglich nicht mehr.",
         "cmp": {
           "listed": "Auf der CMP-Liste von IAB.",
-          "test": "Die Test-ID: Sie wird nur mit APP_ENV local oder testing veröffentlicht, nie im Betrieb.",
+          "test": "Eine Test-ID. Banner mit ihr werden nur auf einer Testinstallation veröffentlicht, nie auf einer Live-Website; Einzelheiten stehen in der TCF-Anleitung der crumb-Dokumentation.",
           "unsynced": "Die CMP-Liste von IAB ist noch nicht synchronisiert: php artisan tcf:sync ausführen.",
           "unlisted": "Nicht auf der CMP-Liste von IAB: TCF wird nicht veröffentlicht, bis IAB sie führt.",
           "deleted": "IAB hat sie von seiner CMP-Liste gelöscht: Mit ihr lässt sich TCF nicht veröffentlichen."
@@ -1709,7 +1720,7 @@
         "suspendedHint": "Wer diese Installation betreibt, hat TCF für dieses Projekt abgeschaltet. Das Banner läuft ohne TCF, bis die Sperre aufgehoben und das Projekt erneut veröffentlicht ist."
       },
       "restrictions": {
-        "title": "Publisher-Beschränkungen",
+        "title": "Einwilligung statt berechtigtem Interesse",
         "hint": "Anbieter dürfen diese Zwecke auf berechtigtes Interesse stützen, dem Besucher widersprechen müssen. Schalte einen ein, um stattdessen nach einer Einwilligung zu fragen, bei jedem Anbieter, der beides zulässt. Nach einer Änderung werden Besucher erneut gefragt.",
         "switch": "Einwilligung statt berechtigtem Interesse",
         "purposes": {
@@ -1733,10 +1744,34 @@
       },
       "atps": {
         "title": "Ad-Tech-Anbieter von Google",
-        "hint": "Unternehmen, mit denen die Werbeprodukte von Google arbeiten und die nicht auf der Anbieterliste von IAB stehen. Besucher werden über das Additional Consent von Google nach ihnen gefragt, neben dem TC-String, und das Banner nennt jeden mit seiner Datenschutzerklärung. Wähle die, die die Google-Anzeigen des Publishers nutzen; gewählt wird keiner für dich.",
+        "hint": "Unternehmen, mit denen die Werbeprodukte von Google arbeiten und die nicht auf der Anbieterliste von IAB stehen. Besucher werden über Googles eigene Einwilligungsliste (Additional Consent) zu ihnen gefragt, neben der IAB-Auswahl, und das Banner nennt jedes mit seiner Datenschutzerklärung. Wähle die, die die Google-Werbung des Publishers nutzt; gewählt wird keiner für dich.",
         "search": "Anbieter nach Name oder ID suchen",
         "privacy": "Datenschutzerklärung",
         "none": "Die Liste der Ad-Tech-Anbieter von Google ist noch nicht synchronisiert. php artisan tcf:sync ausführen."
+      },
+      "offInstall": "TCF ist aus: Diese crumb-Installation hat noch keine bei IAB registrierte CMP-ID, also kann kein Projekt TCF nutzen. Websites ohne programmatische Werbung brauchen nichts davon.",
+      "offProject": "TCF ist für dieses Projekt aus. Websites ohne programmatische Werbung brauchen nichts davon.",
+      "setUp": "TCF einrichten",
+      "foundByScan": "Vom letzten Scan auf der Website gefunden",
+      "featuredMore": "Über die Suche findest du jeden der {count} anderen Anbieter der IAB-Liste.",
+      "featuredNone": "Noch nichts vorgeschlagen oder gewählt. Durchsuche die {total} Anbieter der IAB-Liste nach Name oder ID.",
+      "needs": {
+        "title": "Was du brauchst",
+        "cmp": "Eine bei IAB registrierte CMP-ID auf dieser Installation",
+        "cmpSet": "CMP-ID {id}",
+        "cmpMissing": "Wer diese crumb-Installation betreibt, registriert sich bei IAB und trägt die ID ein. Wie, steht in der TCF-Anleitung der crumb-Dokumentation.",
+        "country": "Das Land des Publishers",
+        "countryMissing": "Du wählst es beim Einrichten von TCF.",
+        "vendors": "Die Werbeanbieter, mit denen der Publisher arbeitet",
+        "vendorsSuggested": "{count} vorgeschlagen aus den Diensten und Scans dieses Projekts. Du wählst sie beim Einrichten von TCF.",
+        "vendorsMissing": "Du wählst sie beim Einrichten von TCF aus der Anbieterliste von IAB."
+      },
+      "languages": {
+        "title": "Sprachen der TCF-Beschriftungen",
+        "hint": "Die Zwecke und ihre Beschreibungen sind die Übersetzungen von IAB. crumb ergänzt die Beschriftungen drumherum: die Einleitung, Überschriften, Schalter und Angaben zu Anbietern.",
+        "drafts": "KI-Entwurf, von niemandem geprüft, in {count} Sprache | KI-Entwurf, von niemandem geprüft, in {count} Sprachen",
+        "source": "Quelltext, wartet auf eine rechtliche Prüfung",
+        "checked": "Von einer Person geprüft, in {count} Sprache | Von einer Person geprüft, in {count} Sprachen"
       }
     },
     "sections": {

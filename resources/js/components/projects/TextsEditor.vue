@@ -21,6 +21,7 @@ import { Textarea } from '~/components/ui/textarea'
 import { useProjectAccess } from '~/composables/useProjectAccess'
 import { useUnsavedChanges } from '~/composables/useUnsavedChanges'
 import { splitLinks, type TextLink, withTexts } from '~/lib/banner-texts'
+import { shippedDrafts } from '~/lib/locale-drafts'
 import { useReactiveForm, useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
 import { sameJson } from '~/lib/same-json'
 import { useI18n } from '~/plugins/i18n'
@@ -37,6 +38,11 @@ import { useI18n } from '~/plugins/i18n'
  * texts: beside the texts from 1280 px, behind a Preview button in the save
  * bar below. `{privacyPolicy}` and `{imprint}` read as chips that say where
  * the link goes.
+ *
+ * Each language says who stands behind its shipped texts: the DE and EN
+ * source waits for a legal review, a translation may still be an AI draft
+ * nobody checked. A tab with drafts carries a mark, and where only some
+ * texts of a language are drafts, those fields say so.
  */
 const props = defineProps<{ project: App.Data.ProjectData }>()
 
@@ -239,6 +245,45 @@ const linksIn = (text: string): TextLink[] => [
 ]
 
 const total = computed(() => groups.value.reduce((sum, group) => sum + group.fields.length, 0))
+
+/** The paths each language would ship as an unchecked AI draft, with the unsaved overrides. */
+const drafts = computed(
+  () =>
+    new Map(
+      props.project.locales.map((code) => [
+        code,
+        new Set(
+          shippedDrafts(sourceOf(code), overrides(code), services.data.value?.services ?? [])
+        ),
+      ])
+    )
+)
+const draftsIn = (code: string) => drafts.value.get(code) ?? new Set<string>()
+
+/** Who stands behind the shipped texts of the language being edited. */
+const review = computed(() => {
+  const source = sourceOf(locale.value)
+  if (!source) return null
+  const count = draftsIn(locale.value).size
+  if (source.locale === 'de' || source.locale === 'en')
+    return source.reviewed
+      ? null
+      : ({ tone: 'warning', text: t('projects.texts.review.source') } as const)
+  if (count === 0) return { tone: 'muted', text: t('projects.texts.review.checked') } as const
+  return {
+    tone: 'warning',
+    text:
+      count >= total.value
+        ? t('projects.texts.review.allDrafts')
+        : t('projects.texts.review.someDrafts', { count }),
+  } as const
+})
+
+/** Marks single fields only when a language mixes drafts and checked texts. */
+const marksFields = computed(() => {
+  const count = draftsIn(locale.value).size
+  return count > 0 && count < total.value
+})
 const changed = (code: string) => Object.keys(overrides(code)).length
 
 /** The languages whose overrides differ from what is stored. */
@@ -316,17 +361,34 @@ const localeOptions = computed(() => [
                 :title="t('projects.texts.changedCount', { count: changed(code) })"
                 >{{ changed(code) }}</span
               >
+              <Icon
+                v-if="draftsIn(code).size > 0"
+                name="lucide:sparkles"
+                class="size-3.5 text-warning"
+                role="img"
+                :aria-label="t('projects.texts.review.tab')"
+                :title="t('projects.texts.review.tab')"
+                data-locale-drafts
+              />
             </TabsTrigger>
           </TabsList>
         </Tabs>
-        <Badge
-          v-if="sourceOf(locale) && !sourceOf(locale)?.reviewed"
-          variant="warning"
-          size="sm"
-        >
-          {{ t('projects.texts.unreviewed') }}
-        </Badge>
       </div>
+
+      <p
+        v-if="review"
+        class="flex items-start gap-2 text-sm text-pretty"
+        :class="review.tone === 'warning' ? 'text-primary' : 'text-muted'"
+        data-locale-review
+      >
+        <Icon
+          :name="review.tone === 'warning' ? 'lucide:sparkles' : 'lucide:check'"
+          class="mt-0.5 shrink-0"
+          :class="review.tone === 'warning' ? 'text-warning' : ''"
+          aria-hidden="true"
+        />
+        {{ review.text }}
+      </p>
 
       <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div
@@ -422,6 +484,14 @@ const localeOptions = computed(() => [
               <div class="grid min-w-0 grid-cols-1 content-start gap-1.5">
                 <div class="flex min-h-6 items-center gap-2">
                   <Label :for="`text-${field.path}`">{{ field.label }}</Label>
+                  <Badge
+                    v-if="marksFields && field.value === '' && draftsIn(locale).has(field.path)"
+                    variant="warning"
+                    size="sm"
+                    data-text-draft
+                  >
+                    {{ t('projects.texts.review.field') }}
+                  </Badge>
                   <template v-if="field.value !== ''">
                     <Badge
                       variant="surface"
