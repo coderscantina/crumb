@@ -161,9 +161,6 @@
     "google-floodlight": {
       "description": "Mittaa, mitkä mainokset johtivat ostoon tai rekisteröitymiseen."
     },
-    "snapchat-pixel": {
-      "description": "Mittaa mainosten vaikutusta Snapchat-palvelussa ja muodostaa niille kohdeyleisöjä."
-    },
     "amazon-ads": {
       "description": "Mittaa mainosten vaikutusta Amazon-palvelussa ja muodostaa niille kohdeyleisöjä."
     },
@@ -199,12 +196,6 @@
     },
     "fullstory": {
       "description": "Tallentaa, miten kävijät käyttävät sivuja, kuten klikkaukset ja vierityksen, jotta niitä voidaan parantaa."
-    },
-    "zendesk-chat": {
-      "description": "Ylläpitää chat-ikkunaa ja muistaa keskustelusi."
-    },
-    "tawk-to": {
-      "description": "Ylläpitää chat-ikkunaa ja muistaa keskustelusi."
     },
     "drift": {
       "description": "Ylläpitää chat-ikkunaa ja muistaa keskustelusi."
@@ -554,10 +545,6 @@
       "state": "ai-draft",
       "revision": "82242c5a9e4a"
     },
-    "services.snapchat-pixel.description": {
-      "state": "ai-draft",
-      "revision": "8e8bd0adfedd"
-    },
     "services.amazon-ads.description": {
       "state": "ai-draft",
       "revision": "1b1abfe2d972"
@@ -605,14 +592,6 @@
     "services.fullstory.description": {
       "state": "ai-draft",
       "revision": "60bf64499951"
-    },
-    "services.zendesk-chat.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
-    },
-    "services.tawk-to.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
     },
     "services.drift.description": {
       "state": "ai-draft",

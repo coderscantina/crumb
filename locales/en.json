@@ -161,9 +161,6 @@
     "google-floodlight": {
       "description": "Measures which ads led to a purchase or sign-up."
     },
-    "snapchat-pixel": {
-      "description": "Measures the effect of ads on Snapchat and builds audiences for them."
-    },
     "amazon-ads": {
       "description": "Measures the effect of ads on Amazon and builds audiences for them."
     },
@@ -199,12 +196,6 @@
     },
     "fullstory": {
       "description": "Records how visitors use pages, such as clicks and scrolling, to improve them."
-    },
-    "zendesk-chat": {
-      "description": "Runs the chat window and remembers your conversation."
-    },
-    "tawk-to": {
-      "description": "Runs the chat window and remembers your conversation."
     },
     "drift": {
       "description": "Runs the chat window and remembers your conversation."

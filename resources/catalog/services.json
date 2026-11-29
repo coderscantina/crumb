@@ -660,30 +660,6 @@
       "consentMode": ["ad_storage", "ad_user_data", "ad_personalization"]
     },
     {
-      "key": "snapchat-pixel",
-      "name": "Snap Pixel",
-      "vendor": "Snap B.V.",
-      "category": "marketing",
-      "privacyPolicyUrl": "https://values.snap.com/privacy/privacy-policy",
-      "hosts": ["sc-static.net", "tr.snapchat.com"],
-      "cookies": [
-        {
-          "name": "_scid",
-          "retentionDays": 365
-        },
-        {
-          "name": "_scid_r",
-          "retentionDays": 395
-        },
-        {
-          "name": "_schn",
-          "retentionDays": 1
-        }
-      ],
-      "storage": [],
-      "consentMode": []
-    },
-    {
       "key": "amazon-ads",
       "name": "Amazon Ads",
       "vendor": "Amazon Europe Core S.à r.l.",
@@ -958,46 +934,6 @@
       "privacyPolicyUrl": "https://www.fullstory.com/legal/privacy-policy/",
       "hosts": ["*.fullstory.com"],
       "cookies": [],
-      "storage": [],
-      "consentMode": []
-    },
-    {
-      "key": "zendesk-chat",
-      "name": "Zendesk messaging",
-      "vendor": "Zendesk, Inc.",
-      "category": "functional",
-      "privacyPolicyUrl": "https://www.zendesk.com/company/agreements-and-terms/privacy-notice/",
-      "hosts": ["*.zdassets.com", "*.zopim.com"],
-      "cookies": [],
-      "storage": [
-        {
-          "type": "local",
-          "key": "ZD-*"
-        }
-      ],
-      "consentMode": []
-    },
-    {
-      "key": "tawk-to",
-      "name": "tawk.to",
-      "vendor": "tawk.to inc.",
-      "category": "functional",
-      "privacyPolicyUrl": "https://www.tawk.to/privacy-policy/",
-      "hosts": ["*.tawk.to"],
-      "cookies": [
-        {
-          "name": "__tawkuuid",
-          "retentionDays": 3650
-        },
-        {
-          "name": "TawkConnectionTime",
-          "retentionDays": null
-        },
-        {
-          "name": "TawkCookie",
-          "retentionDays": null
-        }
-      ],
       "storage": [],
       "consentMode": []
     },

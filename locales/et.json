@@ -161,9 +161,6 @@
     "google-floodlight": {
       "description": "Mõõdab, millised reklaamid viisid ostu või registreerumiseni."
     },
-    "snapchat-pixel": {
-      "description": "Mõõdab reklaamide mõju platvormil Snapchat ja loob nende jaoks sihtrühmi."
-    },
     "amazon-ads": {
       "description": "Mõõdab reklaamide mõju platvormil Amazon ja loob nende jaoks sihtrühmi."
     },
@@ -199,12 +196,6 @@
     },
     "fullstory": {
       "description": "Salvestab, kuidas külastajad lehti kasutavad, näiteks klikid ja kerimise, et neid parandada."
-    },
-    "zendesk-chat": {
-      "description": "Haldab vestlusakent ja jätab teie vestluse meelde."
-    },
-    "tawk-to": {
-      "description": "Haldab vestlusakent ja jätab teie vestluse meelde."
     },
     "drift": {
       "description": "Haldab vestlusakent ja jätab teie vestluse meelde."
@@ -554,10 +545,6 @@
       "state": "ai-draft",
       "revision": "82242c5a9e4a"
     },
-    "services.snapchat-pixel.description": {
-      "state": "ai-draft",
-      "revision": "8e8bd0adfedd"
-    },
     "services.amazon-ads.description": {
       "state": "ai-draft",
       "revision": "1b1abfe2d972"
@@ -605,14 +592,6 @@
     "services.fullstory.description": {
       "state": "ai-draft",
       "revision": "60bf64499951"
-    },
-    "services.zendesk-chat.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
-    },
-    "services.tawk-to.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
     },
     "services.drift.description": {
       "state": "ai-draft",

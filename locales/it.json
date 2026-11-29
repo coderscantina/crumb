@@ -161,9 +161,6 @@
     "google-floodlight": {
       "description": "Misura quali annunci hanno portato a un acquisto o a una registrazione."
     },
-    "snapchat-pixel": {
-      "description": "Misura l'effetto degli annunci su Snapchat e crea segmenti di pubblico per essi."
-    },
     "amazon-ads": {
       "description": "Misura l'effetto degli annunci su Amazon e crea segmenti di pubblico per essi."
     },
@@ -199,12 +196,6 @@
     },
     "fullstory": {
       "description": "Registra come i visitatori utilizzano le pagine, ad esempio clic e scorrimento, per migliorarle."
-    },
-    "zendesk-chat": {
-      "description": "Gestisce la finestra di chat e ricorda la tua conversazione."
-    },
-    "tawk-to": {
-      "description": "Gestisce la finestra di chat e ricorda la tua conversazione."
     },
     "drift": {
       "description": "Gestisce la finestra di chat e ricorda la tua conversazione."
@@ -554,10 +545,6 @@
       "state": "ai-draft",
       "revision": "82242c5a9e4a"
     },
-    "services.snapchat-pixel.description": {
-      "state": "ai-draft",
-      "revision": "8e8bd0adfedd"
-    },
     "services.amazon-ads.description": {
       "state": "ai-draft",
       "revision": "1b1abfe2d972"
@@ -605,14 +592,6 @@
     "services.fullstory.description": {
       "state": "ai-draft",
       "revision": "60bf64499951"
-    },
-    "services.zendesk-chat.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
-    },
-    "services.tawk-to.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
     },
     "services.drift.description": {
       "state": "ai-draft",

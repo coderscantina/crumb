@@ -161,9 +161,6 @@
     "google-floodlight": {
       "description": "Meet welke advertenties tot een aankoop of aanmelding hebben geleid."
     },
-    "snapchat-pixel": {
-      "description": "Meet het effect van advertenties op Snapchat en bouwt doelgroepen daarvoor op."
-    },
     "amazon-ads": {
       "description": "Meet het effect van advertenties op Amazon en bouwt doelgroepen daarvoor op."
     },
@@ -199,12 +196,6 @@
     },
     "fullstory": {
       "description": "Legt vast hoe bezoekers pagina's gebruiken, zoals klikken en scrollen, om ze te verbeteren."
-    },
-    "zendesk-chat": {
-      "description": "Verzorgt het chatvenster en onthoudt uw gesprek."
-    },
-    "tawk-to": {
-      "description": "Verzorgt het chatvenster en onthoudt uw gesprek."
     },
     "drift": {
       "description": "Verzorgt het chatvenster en onthoudt uw gesprek."
@@ -554,10 +545,6 @@
       "state": "ai-draft",
       "revision": "82242c5a9e4a"
     },
-    "services.snapchat-pixel.description": {
-      "state": "ai-draft",
-      "revision": "8e8bd0adfedd"
-    },
     "services.amazon-ads.description": {
       "state": "ai-draft",
       "revision": "1b1abfe2d972"
@@ -605,14 +592,6 @@
     "services.fullstory.description": {
       "state": "ai-draft",
       "revision": "60bf64499951"
-    },
-    "services.zendesk-chat.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
-    },
-    "services.tawk-to.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
     },
     "services.drift.description": {
       "state": "ai-draft",

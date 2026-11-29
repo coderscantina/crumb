@@ -161,9 +161,6 @@
     "google-floodlight": {
       "description": "Meri, kateri oglasi so vodili do nakupa ali prijave."
     },
-    "snapchat-pixel": {
-      "description": "Meri učinek oglasov na platformi Snapchat ter ustvarja ciljne skupine zanje."
-    },
     "amazon-ads": {
       "description": "Meri učinek oglasov na platformi Amazon ter ustvarja ciljne skupine zanje."
     },
@@ -199,12 +196,6 @@
     },
     "fullstory": {
       "description": "Beleži, kako obiskovalci uporabljajo strani, na primer klike in pomikanje, da bi jih izboljšali."
-    },
-    "zendesk-chat": {
-      "description": "Upravlja okno za klepet in si zapomni vaš pogovor."
-    },
-    "tawk-to": {
-      "description": "Upravlja okno za klepet in si zapomni vaš pogovor."
     },
     "drift": {
       "description": "Upravlja okno za klepet in si zapomni vaš pogovor."
@@ -554,10 +545,6 @@
       "state": "ai-draft",
       "revision": "82242c5a9e4a"
     },
-    "services.snapchat-pixel.description": {
-      "state": "ai-draft",
-      "revision": "8e8bd0adfedd"
-    },
     "services.amazon-ads.description": {
       "state": "ai-draft",
       "revision": "1b1abfe2d972"
@@ -605,14 +592,6 @@
     "services.fullstory.description": {
       "state": "ai-draft",
       "revision": "60bf64499951"
-    },
-    "services.zendesk-chat.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
-    },
-    "services.tawk-to.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
     },
     "services.drift.description": {
       "state": "ai-draft",

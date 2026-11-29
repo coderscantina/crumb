@@ -161,9 +161,6 @@
     "google-floodlight": {
       "description": "Ikejjel liema reklami wasslu għal xiri jew reġistrazzjoni."
     },
-    "snapchat-pixel": {
-      "description": "Ikejjel l-effett tar-reklami fuq Snapchat u jibni udjenzi għalihom."
-    },
     "amazon-ads": {
       "description": "Ikejjel l-effett tar-reklami fuq Amazon u jibni udjenzi għalihom."
     },
@@ -199,12 +196,6 @@
     },
     "fullstory": {
       "description": "Jirreġistra kif il-viżitaturi jużaw il-paġni, bħal klikks u scrolling, biex jitjiebu."
-    },
-    "zendesk-chat": {
-      "description": "Iħaddem it-tieqa taċ-chat u jiftakar il-konversazzjoni tiegħek."
-    },
-    "tawk-to": {
-      "description": "Iħaddem it-tieqa taċ-chat u jiftakar il-konversazzjoni tiegħek."
     },
     "drift": {
       "description": "Iħaddem it-tieqa taċ-chat u jiftakar il-konversazzjoni tiegħek."
@@ -554,10 +545,6 @@
       "state": "ai-draft",
       "revision": "82242c5a9e4a"
     },
-    "services.snapchat-pixel.description": {
-      "state": "ai-draft",
-      "revision": "8e8bd0adfedd"
-    },
     "services.amazon-ads.description": {
       "state": "ai-draft",
       "revision": "1b1abfe2d972"
@@ -605,14 +592,6 @@
     "services.fullstory.description": {
       "state": "ai-draft",
       "revision": "60bf64499951"
-    },
-    "services.zendesk-chat.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
-    },
-    "services.tawk-to.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
     },
     "services.drift.description": {
       "state": "ai-draft",

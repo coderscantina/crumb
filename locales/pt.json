@@ -161,9 +161,6 @@
     "google-floodlight": {
       "description": "Mede que anúncios levaram a uma compra ou a um registo."
     },
-    "snapchat-pixel": {
-      "description": "Mede o efeito dos anúncios em Snapchat e cria públicos para eles."
-    },
     "amazon-ads": {
       "description": "Mede o efeito dos anúncios em Amazon e cria públicos para eles."
     },
@@ -199,12 +196,6 @@
     },
     "fullstory": {
       "description": "Regista como os visitantes utilizam as páginas, por exemplo cliques e deslocamento, para as melhorar."
-    },
-    "zendesk-chat": {
-      "description": "Gere a janela de chat e memoriza a sua conversa."
-    },
-    "tawk-to": {
-      "description": "Gere a janela de chat e memoriza a sua conversa."
     },
     "drift": {
       "description": "Gere a janela de chat e memoriza a sua conversa."
@@ -554,10 +545,6 @@
       "state": "ai-draft",
       "revision": "82242c5a9e4a"
     },
-    "services.snapchat-pixel.description": {
-      "state": "ai-draft",
-      "revision": "8e8bd0adfedd"
-    },
     "services.amazon-ads.description": {
       "state": "ai-draft",
       "revision": "1b1abfe2d972"
@@ -605,14 +592,6 @@
     "services.fullstory.description": {
       "state": "ai-draft",
       "revision": "60bf64499951"
-    },
-    "services.zendesk-chat.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
-    },
-    "services.tawk-to.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
     },
     "services.drift.description": {
       "state": "ai-draft",

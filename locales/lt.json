@@ -161,9 +161,6 @@
     "google-floodlight": {
       "description": "Matuoja, kurios reklamos lėmė pirkimą ar registraciją."
     },
-    "snapchat-pixel": {
-      "description": "Matuoja reklamų poveikį Snapchat platformoje ir kuria joms auditorijas."
-    },
     "amazon-ads": {
       "description": "Matuoja reklamų poveikį Amazon platformoje ir kuria joms auditorijas."
     },
@@ -199,12 +196,6 @@
     },
     "fullstory": {
       "description": "Įrašo, kaip lankytojai naudojasi puslapiais, pavyzdžiui, paspaudimus ir slinkimą, kad juos patobulintų."
-    },
-    "zendesk-chat": {
-      "description": "Valdo pokalbių langą ir įsimena jūsų pokalbį."
-    },
-    "tawk-to": {
-      "description": "Valdo pokalbių langą ir įsimena jūsų pokalbį."
     },
     "drift": {
       "description": "Valdo pokalbių langą ir įsimena jūsų pokalbį."
@@ -554,10 +545,6 @@
       "state": "ai-draft",
       "revision": "82242c5a9e4a"
     },
-    "services.snapchat-pixel.description": {
-      "state": "ai-draft",
-      "revision": "8e8bd0adfedd"
-    },
     "services.amazon-ads.description": {
       "state": "ai-draft",
       "revision": "1b1abfe2d972"
@@ -605,14 +592,6 @@
     "services.fullstory.description": {
       "state": "ai-draft",
       "revision": "60bf64499951"
-    },
-    "services.zendesk-chat.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
-    },
-    "services.tawk-to.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
     },
     "services.drift.description": {
       "state": "ai-draft",

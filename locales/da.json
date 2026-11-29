@@ -161,9 +161,6 @@
     "google-floodlight": {
       "description": "Måler, hvilke annoncer der førte til et køb eller en tilmelding."
     },
-    "snapchat-pixel": {
-      "description": "Måler effekten af annoncer på Snapchat og opbygger målgrupper til dem."
-    },
     "amazon-ads": {
       "description": "Måler effekten af annoncer på Amazon og opbygger målgrupper til dem."
     },
@@ -199,12 +196,6 @@
     },
     "fullstory": {
       "description": "Registrerer, hvordan besøgende bruger sider, for eksempel klik og scrolling, for at forbedre dem."
-    },
-    "zendesk-chat": {
-      "description": "Driver chatvinduet og husker din samtale."
-    },
-    "tawk-to": {
-      "description": "Driver chatvinduet og husker din samtale."
     },
     "drift": {
       "description": "Driver chatvinduet og husker din samtale."
@@ -554,10 +545,6 @@
       "state": "ai-draft",
       "revision": "82242c5a9e4a"
     },
-    "services.snapchat-pixel.description": {
-      "state": "ai-draft",
-      "revision": "8e8bd0adfedd"
-    },
     "services.amazon-ads.description": {
       "state": "ai-draft",
       "revision": "1b1abfe2d972"
@@ -605,14 +592,6 @@
     "services.fullstory.description": {
       "state": "ai-draft",
       "revision": "60bf64499951"
-    },
-    "services.zendesk-chat.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
-    },
-    "services.tawk-to.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
     },
     "services.drift.description": {
       "state": "ai-draft",

@@ -161,9 +161,6 @@
     "google-floodlight": {
       "description": "Măsoară ce reclame au dus la o achiziție sau o înregistrare."
     },
-    "snapchat-pixel": {
-      "description": "Măsoară efectul reclamelor pe Snapchat și creează audiențe pentru acestea."
-    },
     "amazon-ads": {
       "description": "Măsoară efectul reclamelor pe Amazon și creează audiențe pentru acestea."
     },
@@ -199,12 +196,6 @@
     },
     "fullstory": {
       "description": "Înregistrează modul în care vizitatorii folosesc paginile, de exemplu clicurile și derularea, pentru a le îmbunătăți."
-    },
-    "zendesk-chat": {
-      "description": "Gestionează fereastra de chat și reține conversația dumneavoastră."
-    },
-    "tawk-to": {
-      "description": "Gestionează fereastra de chat și reține conversația dumneavoastră."
     },
     "drift": {
       "description": "Gestionează fereastra de chat și reține conversația dumneavoastră."
@@ -554,10 +545,6 @@
       "state": "ai-draft",
       "revision": "82242c5a9e4a"
     },
-    "services.snapchat-pixel.description": {
-      "state": "ai-draft",
-      "revision": "8e8bd0adfedd"
-    },
     "services.amazon-ads.description": {
       "state": "ai-draft",
       "revision": "1b1abfe2d972"
@@ -605,14 +592,6 @@
     "services.fullstory.description": {
       "state": "ai-draft",
       "revision": "60bf64499951"
-    },
-    "services.zendesk-chat.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
-    },
-    "services.tawk-to.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
     },
     "services.drift.description": {
       "state": "ai-draft",
