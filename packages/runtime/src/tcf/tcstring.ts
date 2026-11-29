@@ -1,7 +1,7 @@
 /**
- * TC strings of TCF 2.3: the core segment and the mandatory disclosed vendors segment, as the "Consent string and
- * vendor list formats v2" spec lays them out. crumb writes no publisher restrictions and no publisher TC segment,
- * and always writes IsServiceSpecific 1, UseNonStandardTexts 0 and PurposeOneTreatment 0.
+ * TC strings of TCF 2.3: the core segment with its publisher restrictions and the mandatory disclosed vendors segment,
+ * as the "Consent string and vendor list formats v2" spec lays them out. crumb writes no publisher TC segment, and
+ * always writes IsServiceSpecific 1, UseNonStandardTexts 0 and PurposeOneTreatment 0.
  */
 
 /** What a TC string says. IDs are 1-based; lists hold the IDs whose bit is set. */
@@ -22,7 +22,16 @@ export interface TcModel {
   publisherCC: string;
   vendorConsents: number[];
   vendorLegitimateInterests: number[];
+  /** Publisher restrictions. crumb writes type 1 only: these vendors need consent for the purpose. */
+  restrictions: Restriction[];
   disclosedVendors: number[];
+}
+
+/** One publisher restriction: 0 forbids the purpose, 1 requires consent, 2 requires legitimate interest. */
+export interface Restriction {
+  purpose: number;
+  type: number;
+  vendors: number[];
 }
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
@@ -51,7 +60,8 @@ export function encode(model: TcModel): string {
     letters(model.publisherCC) +
     vendors(model.vendorConsents) +
     vendors(model.vendorLegitimateInterests) +
-    int(0, 12);
+    int(model.restrictions.length, 12) +
+    model.restrictions.map(({ purpose, type, vendors }) => int(purpose, 6) + int(type, 2) + ranges(vendors)).join("");
   return `${base64(core)}.${base64("001" + vendors(model.disclosedVendors))}`;
 }
 
@@ -70,9 +80,7 @@ export function decode(tcString: string): TcModel {
     for (let id = 1; id <= length; id++) if (read(1)) ids.push(id);
     return ids;
   };
-  const readVendors = (): number[] => {
-    const max = read(16);
-    if (!read(1)) return readField(max);
+  const readRanges = (): number[] => {
     const ids: number[] = [];
     for (let entries = read(12); entries > 0; entries--) {
       const range = read(1);
@@ -80,6 +88,10 @@ export function decode(tcString: string): TcModel {
       for (let id = first, last = range ? read(16) : first; id <= last; id++) ids.push(id);
     }
     return ids;
+  };
+  const readVendors = (): number[] => {
+    const max = read(16);
+    return read(1) ? readRanges() : readField(max);
   };
 
   bits = unbase64(core);
@@ -100,8 +112,10 @@ export function decode(tcString: string): TcModel {
     publisherCC: (read(1), readLetters().toUpperCase()),
     vendorConsents: readVendors(),
     vendorLegitimateInterests: readVendors(),
+    restrictions: [],
     disclosedVendors: [],
   };
+  for (let entries = read(12); entries > 0; entries--) model.restrictions.push({ purpose: read(6), type: read(2), vendors: readRanges() });
   for (const segment of segments) {
     bits = unbase64(segment);
     at = 0;
@@ -124,19 +138,26 @@ function field(ids: number[], length: number): string {
   return bits;
 }
 
+function sort(ids: number[]): number[] {
+  return [...new Set(ids)].sort((a, b) => a - b);
+}
+
+/** NumEntries, then one entry per run of consecutive IDs. */
+function ranges(ids: number[]): string {
+  const runs: [number, number][] = [];
+  for (const id of sort(ids)) {
+    const last = runs.at(-1);
+    if (last && last[1] === id - 1) last[1] = id;
+    else runs.push([id, id]);
+  }
+  return int(runs.length, 12) + runs.map(([first, last]) => (first === last ? "0" + int(first, 16) : "1" + int(first, 16) + int(last, 16))).join("");
+}
+
 /** MaxVendorId, then a bit field or range entries, whichever is shorter. */
 function vendors(ids: number[]): string {
-  const sorted = [...new Set(ids)].sort((a, b) => a - b);
-  const max = sorted.at(-1) ?? 0;
-  const ranges: [number, number][] = [];
-  for (const id of sorted) {
-    const last = ranges.at(-1);
-    if (last && last[1] === id - 1) last[1] = id;
-    else ranges.push([id, id]);
-  }
-  const range =
-    int(ranges.length, 12) + ranges.map(([first, last]) => (first === last ? "0" + int(first, 16) : "1" + int(first, 16) + int(last, 16))).join("");
-  return int(max, 16) + (range.length < max ? "1" + range : "0" + field(sorted, max));
+  const max = sort(ids).at(-1) ?? 0;
+  const range = ranges(ids);
+  return int(max, 16) + (range.length < max ? "1" + range : "0" + field(ids, max));
 }
 
 /** Base64url without padding characters, the bits padded with zeros to whole 24-bit groups as iabtcf-es does. */
