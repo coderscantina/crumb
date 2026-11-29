@@ -73,15 +73,9 @@ class TcfList extends Model
             return $atps;
         }
 
-        $listed = array_flip(array_map(fn (array $vendor): string => self::comparable($vendor['name']), $gvl->activeVendors()));
+        $listed = $gvl->vendorsByName();
 
-        return array_filter($atps, fn (array $atp): bool => ! isset($listed[self::comparable($atp['name'])]));
-    }
-
-    /** A company name with only its letters and digits, lowercase. */
-    private static function comparable(string $name): string
-    {
-        return (string) preg_replace('/[^\p{L}\p{N}]+/u', '', mb_strtolower($name));
+        return array_filter($atps, fn (array $atp): bool => ! isset($listed[TcfVendorList::comparable($atp['name'])]));
     }
 
     /**

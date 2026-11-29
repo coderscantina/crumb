@@ -79,6 +79,22 @@ class TcfVendorList extends Model
         ];
     }
 
+    /** A company name with only its letters and digits, lowercase, to match names across lists. */
+    public static function comparable(string $name): string
+    {
+        return (string) preg_replace('/[^\p{L}\p{N}]+/u', '', mb_strtolower($name));
+    }
+
+    /**
+     * The active vendors' IDs by comparable name.
+     *
+     * @return array<string, int>
+     */
+    public function vendorsByName(): array
+    {
+        return array_flip(array_map(fn (array $vendor): string => self::comparable($vendor['name']), $this->activeVendors()));
+    }
+
     /**
      * The vendors a project may select: listed and not deleted, by ID.
      *

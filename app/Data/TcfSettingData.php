@@ -15,11 +15,15 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * A project's TCF settings for the TCF tab, with what the installation
  * offers: whether it has a CMP ID and which Global Vendor List it holds.
- * `version` is 0 until the settings were first saved.
+ * `version` is 0 until the settings were first saved; nothing is selected
+ * before (0023). `vendorWarningAt` is the selection size above which the
+ * editor warns that visitors can hardly weigh that many vendors.
  */
 #[TypeScript]
 final class TcfSettingData extends Data
 {
+    public const int VENDOR_WARNING_AT = 100;
+
     /**
      * @param  array<int, int>  $vendors
      * @param  array<int, int>  $atps  Google's ad tech providers for Additional Consent
@@ -37,6 +41,7 @@ final class TcfSettingData extends Data
         public array $atps,
         public array $requireConsentPurposes,
         public bool $resurfaceLink,
+        public int $vendorWarningAt,
         public int $version,
         #[DataCollectionOf(TcfServiceData::class)]
         public array $services,
@@ -66,6 +71,7 @@ final class TcfSettingData extends Data
             atps: array_values(array_map(intval(...), $setting->atps ?? [])),
             requireConsentPurposes: array_values(array_map(intval(...), $setting->require_consent_purposes ?? [])),
             resurfaceLink: $setting->resurface_link ?? false,
+            vendorWarningAt: self::VENDOR_WARNING_AT,
             version: $setting->version ?? 0,
             services: $project->services->map(fn (Service $service): TcfServiceData => new TcfServiceData(
                 id: $service->id,

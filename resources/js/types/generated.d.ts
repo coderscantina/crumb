@@ -729,12 +729,18 @@ declare namespace App {
       atps: number[],
       requireConsentPurposes: number[],
       resurfaceLink: boolean,
+      vendorWarningAt: number,
       version: number,
       services: App.Data.TcfServiceData[],
     };
     export type TcfVendorData = {
       id: number,
       name: string,
+    };
+    export type TcfVendorSuggestionData = {
+      id: number,
+      name: string,
+      services: string[],
     };
     export type TeamData = {
       id: string,
@@ -1273,6 +1279,10 @@ declare namespace Kit {
     'tcfSettings.show': {
       args: App.Data.ProjectArgs
       result: App.Data.TcfSettingData
+    }
+    'tcfSettings.suggestions': {
+      args: App.Data.ProjectArgs
+      result: Array<App.Data.TcfVendorSuggestionData>
     }
     'tcfSettings.update': {
       args: App.Data.UpdateTcfSettingArgs
