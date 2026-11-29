@@ -28,6 +28,8 @@ const value = defineModel<string | null>({ required: true })
 const { t } = useI18n()
 
 const hex = computed(() => (/^#[0-9a-f]{6}$/i.test(value.value ?? '') ? value.value : null))
+/** A hex value reads in monospace; "Default" and the empty field in the body font. */
+const mono = computed(() => (value.value || props.placeholder).startsWith('#'))
 </script>
 
 <template>
@@ -58,7 +60,7 @@ const hex = computed(() => (/^#[0-9a-f]{6}$/i.test(value.value ?? '') ? value.va
         <InputGroupInput
           :id="id"
           :model-value="value ?? ''"
-          class="font-mono text-sm"
+          :class="{ 'font-mono text-sm': mono }"
           :placeholder="placeholder"
           :readonly="readonly"
           :aria-invalid="error ? true : undefined"
