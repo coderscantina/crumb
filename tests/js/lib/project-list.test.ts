@@ -21,6 +21,7 @@ const project = (
   liveVersion: 1,
   publishedAt: null,
   awaitingApproval: false,
+  isTemplate: false,
   ...overrides,
 })
 

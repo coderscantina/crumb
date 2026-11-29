@@ -177,7 +177,7 @@ declare namespace App {
     export type CopySettingsProjectArgs = {
       id: string,
       sourceId: string,
-      sections: App.Enums.ProjectSection[],
+      groups: App.Enums.ProjectCopyGroup[],
     };
     export type CreateCategoryArgs = {
       projectId: string,
@@ -1065,7 +1065,6 @@ declare namespace App {
     export type NotificationChannel = 'mail' | 'sms';
     export type NotificationStatus = 'unseen' | 'seen' | 'archived';
     export type ProjectCopyGroup = 'theme' | 'services' | 'scripts' | 'policy' | 'texts';
-    export type ProjectSection = 'services' | 'texts' | 'theme' | 'policy' | 'tcf' | 'locales' | 'links';
     export type PublicationStatus = 'pending' | 'published' | 'rejected' | 'superseded';
     export type PublishChangeType = 'service-added' | 'service-removed' | 'service-moved' | 'service-changed' | 'category-added' | 'category-removed' | 'category-preselected' | 'script-added' | 'script-removed' | 'script-changed' | 'texts' | 'locale-added' | 'locale-removed' | 'default-locale' | 'links' | 'layout' | 'position' | 'look' | 'settings-button' | 'shared-consent' | 'policy-default' | 'policy-regions' | 'policy-reask' | 'policy-reask-accept' | 'consent-mode' | 'tcf-on' | 'tcf-off' | 'tcf-vendors' | 'tcf-atps' | 'tcf-restrictions';
     export type ScanDriver = 'playwright-worker' | 'cloudflare';

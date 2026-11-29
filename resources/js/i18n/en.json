@@ -1736,16 +1736,16 @@
       "groupUrlHint": "The sites under {domain} share one consent. A page that lists them, which TCF banners link to.",
       "groupUrlTcf": "The sites under {domain} share one consent, so the TCF banner must link a page that lists them. Required for TCF.",
       "template": "Template",
-      "templateHint": "New projects of this team start from the template. A team has one.",
+      "templateHint": "New projects of the team start from the template, whatever their client. A team has one.",
       "useAsTemplate": "Use as template for new projects",
       "copy": "Copy settings",
       "copyHint": "Replace parts of this project with another project's. Nothing goes live until you publish.",
       "copySource": "From project",
-      "copySections": "What to copy",
+      "copyGroups": "What to copy",
       "copyNoProjects": "No other project in this team.",
       "copyTitle": "Copy settings from {source}?",
-      "copyConfirm": "This replaces the following of {project}: {sections}.",
-      "copyScope": "Services, categories and TCF vendors are what visitors are asked about, so the banner asks every visitor again after the next publish.",
+      "copyConfirm": "This replaces the following of {project}: {groups}.",
+      "copyScope": "Services and categories are what visitors are asked about. When they change, the banner asks every visitor again after the next publish.",
       "copyAction": "Replace and copy"
     },
     "tcf": {
@@ -1865,9 +1865,7 @@
       "tcf": "TCF",
       "scans": "Scans",
       "consent": "Consent",
-      "settings": "Project settings",
-      "locales": "Languages",
-      "links": "Privacy policy and imprint links"
+      "settings": "Project settings"
     },
     "groups": {
       "banner": "Banner",
@@ -2199,12 +2197,9 @@
         "scripts": "The tags crumb loads, with their services and IDs.",
         "policy": "Opt-in or opt-out, the region rules and when to ask again.",
         "texts": "Changed banner texts, for the categories and services the new project has."
-      }
-    },
-    "startFrom": "Start from",
-    "startFromNone": "Defaults",
-    "startFromHint": "Copies services, categories, texts, theme, policy, TCF and languages. Name, domains and client are this project's own.",
-    "copyLinks": "Also copy the privacy policy and imprint links"
+      },
+      "template": "{project} (template)"
+    }
   },
   "translations": {
     "title": "Translations",

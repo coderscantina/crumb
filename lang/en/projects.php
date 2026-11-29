@@ -35,9 +35,6 @@ return [
         'unknownParameter' => 'The template has no such parameter.',
         'category' => 'This project has no :category category for the service. Add the service by hand first.',
     ],
-    'copy' => [
-        'sameClient' => 'Copy only from a project of the same client.',
-    ],
     'clients' => [
         'hasProjects' => 'Move or delete this client\'s projects first.',
     ],

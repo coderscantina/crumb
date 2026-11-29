@@ -4,35 +4,35 @@ declare(strict_types=1);
 
 namespace App\Data;
 
-use App\Enums\ProjectSection;
-use Illuminate\Validation\Rule;
+use App\Enums\ProjectCopyGroup;
+use Illuminate\Validation\Rules\Enum;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-/** The arguments `projects.copySettings` takes: copy these sections of `sourceId` onto `id`. */
+/** The arguments `projects.copySettings` takes: replace these groups of `id` with `sourceId`'s. */
 #[TypeScript]
 final class CopySettingsProjectArgs extends Data
 {
     /**
-     * @param  array<int, string>  $sections  ProjectSection values
+     * @param  array<int, string>  $groups  values of ProjectCopyGroup
      */
     public function __construct(
         #[Ulid]
         public string $id,
         #[Ulid]
         public string $sourceId,
-        #[LiteralTypeScriptType('App.Enums.ProjectSection[]')]
-        public array $sections,
+        #[LiteralTypeScriptType('App.Enums.ProjectCopyGroup[]')]
+        public array $groups,
     ) {}
 
     /**
-     * @return array<int, ProjectSection>
+     * @return array<int, ProjectCopyGroup>
      */
-    public function sections(): array
+    public function copyGroups(): array
     {
-        return array_map(ProjectSection::from(...), $this->sections);
+        return array_map(ProjectCopyGroup::from(...), $this->groups);
     }
 
     /**
@@ -42,8 +42,8 @@ final class CopySettingsProjectArgs extends Data
     {
         return [
             'sourceId' => ['different:id'],
-            'sections' => ['required', 'array', 'min:1'],
-            'sections.*' => ['distinct', Rule::enum(ProjectSection::class)],
+            'groups' => ['required', 'array', 'min:1'],
+            'groups.*' => ['distinct', new Enum(ProjectCopyGroup::class)],
         ];
     }
 }

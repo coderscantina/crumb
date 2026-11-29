@@ -17,7 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The arguments `projects.create` takes. Every shipped locale starts
- * available. `copyFrom` names a project of the same client whose `copy`
+ * available. `copyFrom` names a project of the team, any client, whose `copy`
  * groups the new project starts with, copied once and not linked.
  */
 #[TypeScript]

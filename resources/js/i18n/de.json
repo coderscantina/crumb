@@ -1736,16 +1736,16 @@
       "groupUrlHint": "Die Websites unter {domain} teilen eine Einwilligung. Eine Seite, die sie aufzählt und auf die TCF-Banner verlinken.",
       "groupUrlTcf": "Die Websites unter {domain} teilen eine Einwilligung, deshalb muss das TCF-Banner auf eine Seite verlinken, die sie aufzählt. Für TCF erforderlich.",
       "template": "Vorlage",
-      "templateHint": "Neue Projekte dieses Teams starten von der Vorlage. Ein Team hat eine.",
+      "templateHint": "Neue Projekte des Teams starten von der Vorlage, egal für welchen Kunden. Ein Team hat eine.",
       "useAsTemplate": "Als Vorlage für neue Projekte verwenden",
       "copy": "Einstellungen kopieren",
       "copyHint": "Ersetze Teile dieses Projekts durch die eines anderen Projekts. Live geht erst etwas, wenn du veröffentlichst.",
       "copySource": "Aus Projekt",
-      "copySections": "Was kopiert wird",
+      "copyGroups": "Was kopiert wird",
       "copyNoProjects": "Kein anderes Projekt in diesem Team.",
       "copyTitle": "Einstellungen von {source} kopieren?",
-      "copyConfirm": "Das ersetzt Folgendes in {project}: {sections}.",
-      "copyScope": "Dienste, Kategorien und TCF-Anbieter sind das, wonach Besucher gefragt werden, daher fragt das Banner nach der nächsten Veröffentlichung alle Besucher erneut.",
+      "copyConfirm": "Das ersetzt Folgendes in {project}: {groups}.",
+      "copyScope": "Dienste und Kategorien sind das, wonach Besucher gefragt werden. Ändern sie sich, fragt das Banner nach der nächsten Veröffentlichung alle Besucher erneut.",
       "copyAction": "Ersetzen und kopieren"
     },
     "tcf": {
@@ -1865,9 +1865,7 @@
       "tcf": "TCF",
       "scans": "Scans",
       "consent": "Einwilligungen",
-      "settings": "Projekteinstellungen",
-      "locales": "Sprachen",
-      "links": "Links zu Datenschutzerklärung und Impressum"
+      "settings": "Projekteinstellungen"
     },
     "groups": {
       "banner": "Banner",
@@ -2199,12 +2197,9 @@
         "scripts": "Die Tags, die crumb lädt, mit ihren Diensten und IDs.",
         "policy": "Opt-in oder Opt-out, die Regeln je Region und wann erneut gefragt wird.",
         "texts": "Geänderte Bannertexte, für die Kategorien und Dienste, die das neue Projekt hat."
-      }
-    },
-    "startFrom": "Ausgehend von",
-    "startFromNone": "Standardwerte",
-    "startFromHint": "Kopiert Dienste, Kategorien, Texte, Theme, Richtlinie, TCF und Sprachen. Name, Domains und Kunde gehören diesem Projekt.",
-    "copyLinks": "Auch die Links zu Datenschutzerklärung und Impressum kopieren"
+      },
+      "template": "{project} (Vorlage)"
+    }
   },
   "translations": {
     "title": "Übersetzungen",
