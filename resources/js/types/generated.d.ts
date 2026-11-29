@@ -506,6 +506,7 @@ declare namespace App {
       configVersion: number | null,
       scopeVersion: number | null,
       requestedBy: string | null,
+      system: App.Enums.SystemPublication | null,
       decidedBy: string | null,
       decidedAt: string | null,
       publishedAt: string | null,
@@ -915,6 +916,7 @@ declare namespace App {
     export type ScanDriver = 'playwright-worker' | 'cloudflare';
     export type ScanReportScope = 'none' | 'project' | 'client';
     export type ScanStatus = 'queued' | 'running' | 'done' | 'failed';
+    export type SystemPublication = 'vendor-list' | 'tcf-suspended';
     export type TranslationState = 'ai-draft' | 'checked';
   }
   namespace Services {

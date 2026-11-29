@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\PublicationStatus;
+use App\Enums\SystemPublication;
 use App\Models\Concerns\BelongsToTeam;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,6 +28,7 @@ use stdClass;
  * @property stdClass $locales locale => `$defs/LocaleFile`
  * @property array{categories: array<int, string>, services: array<string, string>, tcf?: array{vendors: array<int, int>, policyVersion: int}|null} $scope
  * @property string|null $requested_by
+ * @property SystemPublication|null $system why crumb published by itself, null when a person asked
  * @property string|null $decided_by
  * @property Carbon|null $decided_at
  * @property Carbon|null $published_at
@@ -44,6 +46,7 @@ class Publication extends Model
     {
         return [
             'status' => PublicationStatus::class,
+            'system' => SystemPublication::class,
             'config_version' => 'integer',
             'scope_version' => 'integer',
             'config' => 'object',

@@ -331,6 +331,8 @@ return new class extends Migration
         // written; `scope` is what scope_version is compared against. A
         // published row is the record of what visitors of that config
         // version were asked, which consent records point at by version.
+        // `system` says why crumb published by itself (SystemPublication),
+        // null for a publish a person asked for.
         Schema::create('publications', function (Blueprint $table) {
             $table->ulid('id')->primary();
             $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
@@ -342,6 +344,7 @@ return new class extends Migration
             $table->json('locales');
             $table->json('scope');
             $table->foreignUlid('requested_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('system', 16)->nullable();
             $table->foreignUlid('decided_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('decided_at')->nullable();
             $table->timestamp('published_at')->nullable();

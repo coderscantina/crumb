@@ -7,6 +7,7 @@ namespace App\Actions\Tcf;
 use App\Models\Project;
 use App\Models\TcfVendorList;
 use RuntimeException;
+use stdClass;
 
 /**
  * The TCF part of a compiled project (docs/contracts/consent-model.md#tcf):
@@ -30,41 +31,71 @@ final class CompileTcf
     public function execute(Project $project): CompiledTcf|string|null
     {
         $settings = $project->tcfSetting;
-        $cmpId = config('crumb.tcf.cmp_id');
-        if ($cmpId === null || $settings === null || ! $settings->enabled) {
+        if (config('crumb.tcf.cmp_id') === null || $settings === null || ! $settings->enabled) {
+            return null;
+        }
+        if ($settings->publisher_country_code === null) {
+            return 'projects.problems.tcfCountry';
+        }
+
+        return $this->compile(array_map(intval(...), $settings->vendors), $settings->publisher_country_code, $project->locales);
+    }
+
+    /**
+     * The TCF part of a published config compiled again from the newest
+     * Global Vendor List, with the vendor selection and the country it was
+     * published with: what a system publication on a new list writes
+     * (0023). Null when the config has no TCF part or the installation no
+     * CMP ID any more.
+     */
+    public function refresh(stdClass $config): CompiledTcf|string|null
+    {
+        $tcf = $config->tcf ?? null;
+        if (config('crumb.tcf.cmp_id') === null || ! $tcf instanceof stdClass) {
             return null;
         }
 
+        /** @var array<int, int> $vendors */
+        $vendors = $tcf->vendors;
+        /** @var array<int, string> $locales */
+        $locales = $config->locales->available;
+
+        return $this->compile($vendors, $tcf->publisherCountryCode, $locales);
+    }
+
+    /**
+     * @param  array<int, int>  $selected
+     * @param  array<int, string>  $locales
+     */
+    private function compile(array $selected, string $country, array $locales): CompiledTcf|string
+    {
         $list = TcfVendorList::latest();
         if ($list === null) {
             return 'projects.problems.tcfVendorList';
         }
 
         $active = $list->activeVendors();
-        $vendors = array_values(array_filter(array_map(intval(...), $settings->vendors), fn (int $id): bool => isset($active[$id])));
+        $vendors = array_values(array_unique(array_filter($selected, fn (int $id): bool => isset($active[$id]))));
         sort($vendors);
         if ($vendors === []) {
             return 'projects.problems.tcfVendors';
         }
-        if ($settings->publisher_country_code === null) {
-            return 'projects.problems.tcfCountry';
-        }
 
-        $locales = [];
-        foreach ($project->locales as $locale) {
-            $locales[$locale] = $this->texts($list, $locale, array_map(fn (int $id): array => $active[$id], $vendors));
+        $texts = [];
+        foreach ($locales as $locale) {
+            $texts[$locale] = $this->texts($list, $locale, array_map(fn (int $id): array => $active[$id], $vendors));
         }
 
         return new CompiledTcf(
             config: [
-                'cmpId' => (int) $cmpId,
+                'cmpId' => (int) config('crumb.tcf.cmp_id'),
                 'cmpVersion' => (int) config('crumb.tcf.cmp_version'),
                 'gvlVersion' => $list->version,
                 'policyVersion' => $list->policy_version,
                 'vendors' => $vendors,
-                'publisherCountryCode' => $settings->publisher_country_code,
+                'publisherCountryCode' => $country,
             ],
-            locales: $locales,
+            locales: $texts,
         );
     }
 
