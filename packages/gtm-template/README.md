@@ -26,7 +26,7 @@ On TCF projects (the page has `__tcfapi`), the template sets the ad signals' den
 
 ### Basic and advanced Consent Mode
 
-Tick "Advanced Consent Mode" when the crumb project uses advanced Consent Mode. The checkbox only sets `ads_data_redaction`; whether a tag fires before a choice is the container's setting:
+The template follows the crumb project: when its Consent Mode is advanced (`crumb.state().consentMode`), the template sets `ads_data_redaction` itself. Tick "Advanced Consent Mode" to force it when the page has no crumb state yet. The checkbox only sets `ads_data_redaction`; whether a tag fires before a choice is the container's setting:
 
 - Basic: give every Google tag "Require additional consent for tag to fire" with the signals it needs, so it waits for the update after a choice.
 - Advanced: Google tags keep only their built-in consent checks, fire on page load with the signals denied and send cookieless pings until the visitor allows them. Every other tag still needs "Require additional consent".

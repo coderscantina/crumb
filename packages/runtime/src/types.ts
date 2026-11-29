@@ -10,6 +10,8 @@ export interface ConsentState {
   mode: Mode;
   region: Region | null;
   gpc: boolean;
+  /** The project's Consent Mode, for Tag Manager templates that follow it. */
+  consentMode: "basic" | "advanced";
 }
 
 /** `window.crumb`, the public API. */

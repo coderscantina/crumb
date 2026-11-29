@@ -42,7 +42,7 @@ window.crumb.acceptAll();
 window.crumb.rejectAll();
 window.crumb.accept(["analytics"]); // exactly these categories, the rest rejected
 window.crumb.open(); // the settings layer
-window.crumb.state(); // { consentId, choices, mode, region, gpc }
+window.crumb.state(); // { consentId, choices, mode, region, gpc, consentMode }
 addEventListener("crumb:change", (event) => event.detail); // the same state after every change
 window.crumb.onChange((state) => state); // the same, for callers without window events (the Tag Manager template)
 ```

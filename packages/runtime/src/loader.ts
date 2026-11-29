@@ -50,7 +50,14 @@ function start(config: Config): void {
   const runs = (service: Service): boolean =>
     consents(service) || (service.load === "tcf" && !asking) || (config.consentMode === "advanced" && service.consentMode.length > 0);
   const choices = (): Choices => Object.fromEntries(optional.map(({ key }) => [key, accepted.includes(key)]));
-  const state = (): ConsentState => ({ consentId: stored?.id ?? null, choices: choices(), mode, region, gpc });
+  const state = (): ConsentState => ({
+    consentId: stored?.id ?? null,
+    choices: choices(),
+    mode,
+    region,
+    gpc,
+    consentMode: config.consentMode ?? "basic",
+  });
   const changed = (): void => {
     consentMode("update", config, consents);
     blocker.release();

@@ -306,10 +306,6 @@ SIGNALS.forEach((signal) => {
 });
 setDefaultConsentState(defaults);
 
-// Advanced Consent Mode: Google tags run before a choice with their signals denied, so ad click
-// identifiers are redacted while ad_storage is denied. crumb never sets url_passthrough.
-if (data.advanced === true) gtagSet('ads_data_redaction', true);
-
 // On TCF projects crumb's TCF module grants the ad signals from the TCF choices, so they are left to it.
 const tcf = getType(copyFromWindow('__tcfapi')) === 'function';
 
@@ -331,6 +327,13 @@ const onChange = (state) => {
 };
 
 const state = callInWindow('crumb.state');
+
+// Advanced Consent Mode, as the crumb project says or as the tag forces: Google tags run before a choice with
+// their signals denied, so ad click identifiers are redacted while ad_storage is denied. crumb never sets url_passthrough.
+if (data.advanced === true || (isState(state) && state.consentMode === 'advanced')) {
+  gtagSet('ads_data_redaction', true);
+}
+
 if (isState(state)) {
   // A returning visitor, or a region where crumb preselects categories.
   const signals = signalsFor(state);
@@ -1103,6 +1106,30 @@ scenarios:
     mock('callInWindow', (path) => path === 'crumb.state' ? state({}) : undefined);
     runCode(mockData);
     assertApi('setDefaultConsentState').wasCalledWith(denied);
+    assertApi('gtagSet').wasCalledWith('ads_data_redaction', true);
+    assertApi('updateConsentState').wasNotCalled();
+    assertApi('gtmOnSuccess').wasCalled();
+- name: The project's advanced Consent Mode sets ads_data_redaction without the checkbox
+  code: |-
+    const mockData = {
+      ad_storage: 'marketing',
+      ad_user_data: 'marketing',
+      ad_personalization: 'marketing',
+      analytics_storage: 'analytics',
+      functionality_storage: 'functional',
+      personalization_storage: 'functional',
+      security_storage: 'necessary',
+    };
+    const state = {
+      consentId: null,
+      choices: { functional: false, analytics: false, marketing: false },
+      mode: 'opt-in',
+      region: null,
+      gpc: false,
+      consentMode: 'advanced',
+    };
+    mock('callInWindow', (path) => path === 'crumb.state' ? state : undefined);
+    runCode(mockData);
     assertApi('gtagSet').wasCalledWith('ads_data_redaction', true);
     assertApi('updateConsentState').wasNotCalled();
     assertApi('gtmOnSuccess').wasCalled();
