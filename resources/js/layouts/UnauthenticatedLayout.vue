@@ -1,16 +1,18 @@
 <script setup lang="ts">
+import AppBrandMark from '~/components/app/AppBrandMark.vue'
 import ErrorBoundary from '~/components/ErrorBoundary.vue'
 import Icon from '~/components/Icon.vue'
 import { Button } from '~/components/ui/button'
+import { useBrand } from '~/composables/useBrand'
 import { useColorMode } from '~/composables/useColorMode'
-import { appConfig } from '~/lib/app-config'
 import { useI18n } from '~/plugins/i18n'
 
 const { t } = useI18n()
 const route = useRoute()
 const { isDark, setMode } = useColorMode()
 
-const brand = appConfig.brand
+/** The install brand when one is set; the three lines and the banner stay crumb's either way. */
+const brand = useBrand()
 
 /** What crumb is, in three lines. The copy lives under `auth.marketing` in the message files. */
 const points = ['auth.marketing.pointOne', 'auth.marketing.pointTwo', 'auth.marketing.pointThree']
@@ -25,17 +27,7 @@ const points = ['auth.marketing.pointOne', 'auth.marketing.pointTwo', 'auth.mark
       aria-hidden="true"
     >
       <div class="flex items-center gap-2.5 text-lg font-semibold text-primary">
-        <component
-          :is="brand.logo"
-          v-if="brand.logo"
-          class="size-7"
-        />
-        <Icon
-          v-else
-          :name="brand.icon"
-          size="24"
-          class="text-accent"
-        />
+        <AppBrandMark class="size-7" />
         {{ brand.name }}
       </div>
 
