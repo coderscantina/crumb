@@ -7,23 +7,21 @@ namespace App\Data;
 use App\Enums\ExperimentStatus;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
-use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A banner experiment's results over its whole run, per variant. Counts are
  * first answers: visitors who left without choosing are not known, so there
- * is no shown count. `acceptAll` and `categories` (by key) say whether the
- * difference between the variants' rates is significant at 95 % in a
- * two-proportion z-test; null while a variant has fewer than `minimum`
- * answers.
+ * is no shown count. `acceptAll` and each category say whether the variants'
+ * rates differ at 95 % in a two-proportion z-test; null while a variant has
+ * fewer than `minimum` answers.
  */
 #[TypeScript]
 final class ExperimentStatsData extends Data
 {
     /**
      * @param  array<int, VariantStatData>  $variants  a, then b
-     * @param  array<string, bool|null>  $categories
+     * @param  array<int, ExperimentCategoryData>  $categories  in the banner's order
      */
     public function __construct(
         public string $id,
@@ -35,7 +33,7 @@ final class ExperimentStatsData extends Data
         #[DataCollectionOf(VariantStatData::class)]
         public array $variants,
         public ?bool $acceptAll,
-        #[LiteralTypeScriptType('Record<string, boolean | null>')]
+        #[DataCollectionOf(ExperimentCategoryData::class)]
         public array $categories,
     ) {}
 }

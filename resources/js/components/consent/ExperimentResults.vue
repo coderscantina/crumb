@@ -15,15 +15,9 @@ const props = defineProps<{ projectId: string }>()
 const { t, te } = useI18n()
 const { number, date } = useFormat()
 
-const stats = useReactiveQuery(
-  'consentRecords.stats',
-  () => ({ projectId: props.projectId, days: 30 }),
-  {
-    list: true,
-  }
-)
+const state = useReactiveQuery('experiments.results', () => ({ projectId: props.projectId }))
 
-const experiment = computed(() => stats.data.value?.experiment ?? null)
+const experiment = computed(() => state.data.value?.results ?? null)
 
 const rate = (part: number, whole: number): string =>
   whole === 0 ? '–' : `${number(Math.round((part / whole) * 100))}%`
@@ -35,7 +29,7 @@ const verdict = (significant: boolean | null) =>
       ? { label: t('experiments.results.significant'), variant: 'info' as const }
       : { label: t('experiments.results.similar'), variant: 'secondary' as const }
 
-const label = (category: App.Data.CategoryStatData) =>
+const label = (category: App.Data.ExperimentCategoryData) =>
   te(`projects.categories.${category.key}`)
     ? t(`projects.categories.${category.key}`)
     : (category.name ?? category.key)
@@ -67,16 +61,13 @@ const rows = computed(() => {
       b: rate(b.custom, b.answers),
       verdict: null,
     },
-    ...a.categories.map((category, index) => {
-      const other = b.categories[index]
-      return {
-        key: `category-${category.key}`,
-        label: label(category),
-        a: rate(category.accepted, category.accepted + category.rejected),
-        b: other ? rate(other.accepted, other.accepted + other.rejected) : '–',
-        verdict: verdict(current.categories[category.key] ?? null),
-      }
-    }),
+    ...current.categories.map((category) => ({
+      key: `category-${category.key}`,
+      label: label(category),
+      a: rate(a.accepted[category.key] ?? 0, a.answered[category.key] ?? 0),
+      b: rate(b.accepted[category.key] ?? 0, b.answered[category.key] ?? 0),
+      verdict: verdict(category.significant),
+    })),
   ]
 })
 
@@ -186,7 +177,8 @@ const answered = computed(
     <p
       v-if="
         answered &&
-        (experiment.acceptAll === null || Object.values(experiment.categories).includes(null))
+        (experiment.acceptAll === null ||
+          experiment.categories.some((category) => category.significant === null))
       "
       class="text-xs text-muted"
     >

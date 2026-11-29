@@ -155,6 +155,7 @@ final class ExperimentsTest extends TestCase
 
         $operations = [
             'experiments.show' => ['projectId' => $theirs->id],
+            'experiments.results' => ['projectId' => $theirs->id],
             'experiments.save' => $this->args(['projectId' => $theirs->id]),
             'experiments.start' => ['id' => $experiment->id],
             'experiments.stop' => ['id' => $experiment->id],
@@ -164,8 +165,10 @@ final class ExperimentsTest extends TestCase
         $ours = array_filter([...array_keys($catalog->queries()), ...array_keys($catalog->mutations())], fn (string $name): bool => str_starts_with($name, 'experiments.'));
         $this->assertEqualsCanonicalizing(array_values($ours), array_keys($operations), 'every operation has a cross-team case');
 
-        $this->postJson('/rq/subscribe', ['query' => 'experiments.show', 'args' => $operations['experiments.show']])->assertNotFound();
-        foreach (array_slice($operations, 1) as $name => $args) {
+        foreach (['experiments.show', 'experiments.results'] as $query) {
+            $this->postJson('/rq/subscribe', ['query' => $query, 'args' => $operations[$query]])->assertNotFound();
+        }
+        foreach (array_slice($operations, 2) as $name => $args) {
             $this->mutate($name, $args)->assertNotFound();
         }
 

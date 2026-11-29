@@ -463,6 +463,9 @@ return new class extends Migration
             $table->index('consent_id');
             $table->index(['project_id', 'created_at']);
             $table->index(['team_id', 'created_at']);
+            // A banner experiment's results read the answers with a variant
+            // of the versions that ran it.
+            $table->index(['project_id', 'config_version', 'variant']);
             // `consent:rollup` reads the records of a time window across
             // every team.
             $table->index('created_at');

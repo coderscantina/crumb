@@ -98,6 +98,12 @@ const set = (values: Record<string, string | null | undefined>): Record<string, 
     )
   )
 
+/** The tokens that are set, as the published config carries them, the dark colours nested. */
+const setTokens = ({ dark, ...tokens }: App.Data.ThemeTokensData) => {
+  const colors = set(dark ?? {})
+  return { ...set(tokens), ...(Object.keys(colors).length > 0 && { dark: colors }) }
+}
+
 const main = computed(() => preview.data.value?.locales[locale.value] ?? null)
 
 const previewConfig = computed(() => {
@@ -108,7 +114,7 @@ const previewConfig = computed(() => {
     theme: {
       layout: draft.value.layout,
       position: draft.value.position,
-      tokens: set(draft.value.tokens),
+      tokens: setTokens(draft.value.tokens),
       css: props.project.css,
     },
   } as typeof config
