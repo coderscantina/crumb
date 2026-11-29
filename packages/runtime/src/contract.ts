@@ -119,9 +119,13 @@ export interface Config {
    */
   scripts?: ManagedScript[];
   /**
-   * The registrable domain whose subdomains share one consent, such as example.com: the runtime writes its crumb cookie with Domain=<cookieDomain> and does not use its localStorage mirror. Where a browser refuses that cookie, on a page outside the domain or for a public suffix, the page's host keeps its own. Optional, added in schema 1 (0021): without it the cookie belongs to the page's host alone.
+   * The registrable domain whose subdomains share one consent, such as example.com: the runtime writes its crumb cookie with Domain=<cookieDomain> and does not use its localStorage mirror. Where a browser refuses that cookie, on a page outside the domain or for a public suffix, the page's host keeps its own. On a TCF project it also makes the TC string group-specific: it moves into the shared cookie and the banner shows the group-scope notice (0023). Optional, added in schema 1 (0021): without it the cookie belongs to the page's host alone.
    */
   cookieDomain?: string;
+  /**
+   * Google Consent Mode implementation. basic: a service runs only once it is allowed, as every service does. advanced: every service that lists Consent Mode signals runs from the start of the page view, whatever its category and load mode, with its signals denied until it is allowed, so Google tags send cookieless pings before a choice and after a reject; ads_data_redaction is set to true with the default. Optional, added in schema 1 (0023): absent means basic.
+   */
+  consentMode?: "basic" | "advanced";
 }
 export interface Policy {
   default: Mode;
@@ -135,6 +139,10 @@ export interface Policy {
    * Days after a reject before the banner asks again.
    */
   reaskAfterRejectDays: number;
+  /**
+   * Days after a choice that accepted every category before the banner asks again: 6 to 13 months, the 13 months being the TCF cap. Optional, added in schema 1 (0023): absent means 365.
+   */
+  reaskAfterAcceptDays?: number;
 }
 export interface Category {
   /**
@@ -169,6 +177,10 @@ export interface Service {
    * IAB Global Vendor List ID.
    */
   tcfVendor: number | null;
+  /**
+   * When the service runs. category: once its category is accepted. tcf: after any choice, accept or reject, with the vendor reading its TCF signals from __tcfapi, so an ad tag can serve limited ads after a reject; only for services with a tcfVendor on TCF projects. Optional, added in schema 1 (0023): absent means category.
+   */
+  load?: "category" | "tcf";
 }
 export interface ServiceCookie {
   /**
@@ -255,6 +267,18 @@ export interface TcfConfig {
    */
   vendors: number[];
   publisherCountryCode: string;
+  /**
+   * Publisher restrictions in the simple form of 0023: for each of these purposes, every selected vendor that declares it flexible must use consent instead of legitimate interest (restriction type 1 in the TC string). Optional, added in schema 1: absent means no restrictions.
+   *
+   * @minItems 1
+   */
+  requireConsentPurposes?: [2 | 7 | 9 | 10, ...(2 | 7 | 9 | 10)[]];
+  /**
+   * Google ad tech provider IDs for Additional Consent v2, from Google's provider list and none the GVL lists, in ID order. Their names and privacy URLs are in LocaleFile.tcf.atps. Optional, added in schema 1 (0023): absent means no Additional Consent string.
+   *
+   * @minItems 1
+   */
+  atps?: [number, ...number[]];
 }
 /**
  * One script element the runtime adds to <head> once its service is allowed, and never before. The control plane renders it from a script template and the project's parameters. It has either src or inline.
@@ -310,6 +334,10 @@ export interface Beacon {
    * The TC string on TCF projects, else null.
    */
   tcString: string | null;
+  /**
+   * Google's Additional Consent v2 string, 2~<consented ATP IDs>~dv.<disclosed ATP IDs not consented>, IDs joined by dots, on TCF projects with atps, else null or absent. Only beside a TC string. Optional, added in schema 1 (0023).
+   */
+  acString?: string | null;
 }
 /**
  * One entry per non-necessary category of the config: true when accepted.
@@ -402,6 +430,10 @@ export interface LocaleFile {
   links?: {
     privacyPolicy?: string;
     imprint?: string;
+    /**
+     * TCF projects with cookieDomain: the page with information about the group of sites that share the TC string, linked from the group-scope notice (TCF Policy Appendix B C(b)(VII), D(c)(II)). Optional, added in schema 1 (0023).
+     */
+    group?: string;
   };
   /**
    * One entry per category of the config.
@@ -469,6 +501,58 @@ export interface TcfTexts {
      * Text of the link to a vendor's legitimate interest claim.
      */
     legIntClaim: string;
+    /**
+     * How and how long crumb stores the TC string and the choices on the device (TCF Policy Appendix B D(c)(VII)). {days} is replaced by the longest storage duration in days. Optional, added in schema 1 (0023).
+     */
+    storage?: string;
+    /**
+     * First layer: how to open the settings again to change or withdraw the choices (Appendix B C(b)(VIII)). Optional, added in schema 1 (0023).
+     */
+    resurface?: string;
+    /**
+     * The notice of TCF Policy Appendix B(f): vendor choices cover purposes and special features only, special purposes cannot be objected to, and special features may be used for special purpose 1 regardless of the choice. Optional, added in schema 1 (0023).
+     */
+    specialPurposesNotice?: string;
+    /**
+     * First layer: text of the link that opens the legitimate interest controls. Optional, added in schema 1 (0023).
+     */
+    legitimateInterestLink?: string;
+    /**
+     * First layer and legitimate interest controls on projects with cookieDomain: the choices apply to the group of sites. {domain} is replaced by cookieDomain; the link to links.group follows it. Optional, added in schema 1 (0023).
+     */
+    groupScope?: string;
+    /**
+     * Text of the link to links.group. Optional, added in schema 1 (0023).
+     */
+    groupInfo?: string;
+    /**
+     * Per purpose: how many vendors ask for consent. {count} is replaced by the number; opens those vendors. Optional, added in schema 1 (0023).
+     */
+    consentVendors?: string;
+    /**
+     * Per purpose: how many vendors rely on legitimate interest. {count} is replaced by the number; opens those vendors. Optional, added in schema 1 (0023).
+     */
+    legitimateInterestVendors?: string;
+    /**
+     * Shown after a vendor's cookie lifetime when the vendor refreshes its cookies (cookieRefresh). Optional, added in schema 1 (0023).
+     */
+    cookieRefresh?: string;
+    /**
+     * Text of the link to a vendor's device storage disclosure (deviceStorageDisclosureUrl). Optional, added in schema 1 (0023).
+     */
+    storageDisclosure?: string;
+    /**
+     * Heading of the Additional Consent section, which lists Google's ad tech providers apart from the TCF vendors. Optional, added in schema 1 (0023).
+     */
+    additionalConsent?: string;
+    /**
+     * Intro of the Additional Consent section. {providers} is replaced by the number of providers; also counted on the first layer. Optional, added in schema 1 (0023).
+     */
+    additionalConsentIntro?: string;
+    /**
+     * Shown when Google (vendor 755) is selected: how Google uses the data, with ads personalisation named, and the link to Google's privacy page (the vendor's privacyUrl). Optional, added in schema 1 (0023).
+     */
+    google?: string;
   };
   /**
    * GVL purposes by ID.
@@ -504,6 +588,10 @@ export interface TcfTexts {
    * The selected vendors that are in the GVL and not deleted, in ID order.
    */
   vendors: TcfVendor[];
+  /**
+   * Google's ad tech providers of the config's tcf.atps, in ID order, as Google's provider list names them. Present exactly when the config has atps. Optional, added in schema 1 (0023).
+   */
+  atps?: TcfAtp[];
 }
 export interface TcfText {
   name: string;
@@ -552,6 +640,18 @@ export interface TcfVendor {
   cookieMaxAgeSeconds: number | null;
   cookieRefresh: boolean;
   usesNonCookieAccess: boolean;
+  /**
+   * The GVL's link to the vendor's device storage disclosure, a JSON file of what it stores, for how long and on which domains. Optional, added in schema 1 (0023): absent where the GVL gives none.
+   */
+  deviceStorageDisclosureUrl?: string;
+}
+/**
+ * One Google ad tech provider for Additional Consent.
+ */
+export interface TcfAtp {
+  id: number;
+  name: string;
+  privacyUrl: string;
 }
 /**
  * The TCF layer of a locale file. Purpose, feature and data category texts are the GVL's, translated by IAB Europe where a translation exists; the labels are crumb's.
@@ -595,6 +695,58 @@ export interface TcfTexts1 {
      * Text of the link to a vendor's legitimate interest claim.
      */
     legIntClaim: string;
+    /**
+     * How and how long crumb stores the TC string and the choices on the device (TCF Policy Appendix B D(c)(VII)). {days} is replaced by the longest storage duration in days. Optional, added in schema 1 (0023).
+     */
+    storage?: string;
+    /**
+     * First layer: how to open the settings again to change or withdraw the choices (Appendix B C(b)(VIII)). Optional, added in schema 1 (0023).
+     */
+    resurface?: string;
+    /**
+     * The notice of TCF Policy Appendix B(f): vendor choices cover purposes and special features only, special purposes cannot be objected to, and special features may be used for special purpose 1 regardless of the choice. Optional, added in schema 1 (0023).
+     */
+    specialPurposesNotice?: string;
+    /**
+     * First layer: text of the link that opens the legitimate interest controls. Optional, added in schema 1 (0023).
+     */
+    legitimateInterestLink?: string;
+    /**
+     * First layer and legitimate interest controls on projects with cookieDomain: the choices apply to the group of sites. {domain} is replaced by cookieDomain; the link to links.group follows it. Optional, added in schema 1 (0023).
+     */
+    groupScope?: string;
+    /**
+     * Text of the link to links.group. Optional, added in schema 1 (0023).
+     */
+    groupInfo?: string;
+    /**
+     * Per purpose: how many vendors ask for consent. {count} is replaced by the number; opens those vendors. Optional, added in schema 1 (0023).
+     */
+    consentVendors?: string;
+    /**
+     * Per purpose: how many vendors rely on legitimate interest. {count} is replaced by the number; opens those vendors. Optional, added in schema 1 (0023).
+     */
+    legitimateInterestVendors?: string;
+    /**
+     * Shown after a vendor's cookie lifetime when the vendor refreshes its cookies (cookieRefresh). Optional, added in schema 1 (0023).
+     */
+    cookieRefresh?: string;
+    /**
+     * Text of the link to a vendor's device storage disclosure (deviceStorageDisclosureUrl). Optional, added in schema 1 (0023).
+     */
+    storageDisclosure?: string;
+    /**
+     * Heading of the Additional Consent section, which lists Google's ad tech providers apart from the TCF vendors. Optional, added in schema 1 (0023).
+     */
+    additionalConsent?: string;
+    /**
+     * Intro of the Additional Consent section. {providers} is replaced by the number of providers; also counted on the first layer. Optional, added in schema 1 (0023).
+     */
+    additionalConsentIntro?: string;
+    /**
+     * Shown when Google (vendor 755) is selected: how Google uses the data, with ads personalisation named, and the link to Google's privacy page (the vendor's privacyUrl). Optional, added in schema 1 (0023).
+     */
+    google?: string;
   };
   /**
    * GVL purposes by ID.
@@ -630,6 +782,10 @@ export interface TcfTexts1 {
    * The selected vendors that are in the GVL and not deleted, in ID order.
    */
   vendors: TcfVendor[];
+  /**
+   * Google's ad tech providers of the config's tcf.atps, in ID order, as Google's provider list names them. Present exactly when the config has atps. Optional, added in schema 1 (0023).
+   */
+  atps?: TcfAtp[];
 }
 /**
  * Returned by GET /api/scanner/jobs to a worker, or handed to the Cloudflare driver.

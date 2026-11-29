@@ -14,7 +14,7 @@ The formats are defined in [schema.v1.json](schema.v1.json) as `$defs/Config`, `
 - **Service**: one vendor integration on a site, such as Google Analytics or YouTube. It belongs to exactly one category, lists its cookies and storage keys, its vendor, purposes, retention and privacy policy URL, and optionally its Consent Mode v2 signals and TCF vendor ID.
 - **Policy**: the project's consent mode per region. A default mode plus region overrides.
 - **Config version**: a monotonically increasing integer per project, raised on every publish.
-- **Consent scope**: the set of categories and services a visitor was asked about. A publish that adds a service, adds a category, or moves a service to another category changes the scope. A text or theme change does not.
+- **Consent scope**: the set of categories and services a visitor was asked about. A publish that adds a service, adds a category, or moves a service to another category changes the scope. So does a change of a service's `load`, of the TCF vendors, policy version, publisher restrictions or ad tech providers. A text or theme change does not, and neither does `consentMode` or a re-ask wait.
 - **Consent state**: what the visitor chose, stored by the runtime in a first-party cookie `crumb` (and mirrored to localStorage) after the choice.
 
 ## Modes
@@ -41,7 +41,10 @@ A region's mode is its own override, then its country's, then its group's (`EEA`
 The runtime asks again when:
 
 - the stored state's config version has a different consent scope from the current config (the published config lists the scope version separately from the config version), or
-- the visitor rejected and the policy's re-ask wait has passed. Default 6 months, set per project, so a change in law is a config change.
+- the visitor rejected and the policy's re-ask wait has passed. Default 6 months, set per project, so a change in law is a config change, or
+- the visitor accepted every category and `policy.reaskAfterAcceptDays` have passed since the choice: 183 to 396 days (6 to 13 months), 365 when absent ([0023](../decisions/0023-tcf-certification-choices.md)). The 396 days are also the TCF cap: the TCF spec asks CMPs to remind visitors of their choices at least every 13 months. Added in schema 1 as an optional field. The runtime (W1) implements it; the project editor (W5) sets it and the control plane (W2) publishes it.
+
+A choice that declined any category counts as a reject, every other choice as an accept, so every stored choice has exactly one wait.
 
 ## Published config
 
@@ -71,9 +74,19 @@ Texts are not inlined. Each locale is its own static file at `<locales.base><loc
 
 ### Shared consent
 
-`cookieDomain` names the registrable domain whose subdomains share one consent ([0021](../decisions/0021-subdomain-consent.md)), for example `example.com` for `www.`, `shop.` and `blog.example.com`. The runtime writes its `crumb` cookie with `Domain=<cookieDomain>` and does not use its localStorage mirror, which belongs to one origin. Where a browser refuses that cookie, on a page outside that domain or for a public suffix, it keeps a cookie for the page's host, as without the field. The control plane only publishes a domain every project domain is under, and refuses it on TCF projects: their TC string is stored per origin, so a subdomain could hold an older TCF choice than the shared cookie. Added in schema 1 as an optional field; without it consent belongs to each host.
+`cookieDomain` names the registrable domain whose subdomains share one consent ([0021](../decisions/0021-subdomain-consent.md)), for example `example.com` for `www.`, `shop.` and `blog.example.com`. The runtime writes its `crumb` cookie with `Domain=<cookieDomain>` and does not use its localStorage mirror, which belongs to one origin. Where a browser refuses that cookie, on a page outside that domain or for a public suffix, it keeps a cookie for the page's host, as without the field. The control plane only publishes a domain every project domain is under. Added in schema 1 as an optional field; without it consent belongs to each host.
+
+On a TCF project `cookieDomain` makes the TC string group-specific ([0023](../decisions/0023-tcf-certification-choices.md)): the runtime (W1) keeps it in a cookie with `Domain=<cookieDomain>` instead of localStorage, so no subdomain holds an older TCF choice than the shared cookie, and every subdomain can open the settings and change the choice for the whole group. The banner (W3) shows the TCF labels `groupScope` (with `{domain}` replaced by `cookieDomain`) on the first layer and with the legitimate interest controls, followed by a link to the locale file's `links.group`, a page about the group of sites (TCF Policy Appendix B, C(b)(VII) and D(c)(II)). There is no separate flag: `tcf` and `cookieDomain` together are the group scope. The control plane (W2) stops refusing `cookieDomain` on TCF projects and requires `links.group` there.
 
 Every service lists the `hosts` its scripts and iframes come from, so the runtime can block tags injected after load without markup. `necessary` is always among the categories. `preselected` only has an effect in opt-out regions.
+
+### Load modes
+
+`load` on a service says when it runs. `category`, the default when absent, runs it once its category is accepted. `tcf` runs it after any choice, accept or reject, and leaves the rest to TCF: the vendor reads its signals from `__tcfapi`, so Google can serve limited ads after a reject ([0023](../decisions/0023-tcf-certification-choices.md), which reverses this part of the 0007 amendment for services that opt in). Before a choice a `tcf` service does not run. The schema allows `tcf` only on a service with a `tcfVendor` in a config with `tcf`. Its category still groups it in the banner and the cookie information; its TCF signals, not the category, decide what it does. Added in schema 1 as an optional field. The runtime (W1) implements it, the catalogue and Google tag templates (W6) set it for ad tags, the editor (W5) offers it.
+
+### Consent Mode
+
+`consentMode` is `basic` (the default when absent) or `advanced` ([0023](../decisions/0023-tcf-certification-choices.md)). Basic is how every service runs: not before it is allowed. Advanced changes what a service's `consentMode` signals mean: every service that lists any signal runs from the start of the page view, whatever its category and `load`, with the signals denied until the service is allowed, so Google tags send cookieless pings before a choice and after a reject. With advanced the runtime pushes `ads_data_redaction: true` with the Consent Mode default; there is no field for it. `url_passthrough` is not part of the contract. Off by default; added in schema 1 as an optional field. The runtime (W1) implements it, the project editor (W5) offers it with the plain explanation 0023 asks for, the control plane (W2) refuses it while a service that is not a Google tag lists Consent Mode signals.
 
 ### Managed scripts
 
@@ -120,15 +133,36 @@ The runtime exposes `window.crumb`: `acceptAll()`, `rejectAll()`, `accept(catego
 
 ## TCF
 
-Projects that sell programmatic ads can enable IAB TCF 2.3 ([0007](../decisions/0007-tcf-in-v1.md)); the installation must have a CMP ID. A TCF project's config carries `tcf` (`$defs/TcfConfig`): the CMP ID and version, the GVL version and its `policyVersion`, the selected vendor IDs and the publisher's country. Every locale file of the project carries `tcf` (`$defs/TcfTexts`): the GVL's purposes, special purposes, features, special features and data categories in that language, crumb's labels around them, and the declarations of the selected vendors (purposes by legal basis, retention, data categories, device storage, privacy and legitimate interest URLs). The config stays small because it runs on every page view; the texts load with the banner.
+Projects that sell programmatic ads can enable IAB TCF 2.3 ([0007](../decisions/0007-tcf-in-v1.md)); the installation must have a CMP ID. A TCF project's config carries `tcf` (`$defs/TcfConfig`): the CMP ID and version, the GVL version and its `policyVersion`, the selected vendor IDs and the publisher's country, and optionally the publisher restrictions and Google's ad tech providers. Every locale file of the project carries `tcf` (`$defs/TcfTexts`): the GVL's purposes, special purposes, features, special features and data categories in that language, crumb's labels around them, the declarations of the selected vendors (purposes by legal basis, retention, data categories, device storage, privacy and legitimate interest URLs) and the names of the ad tech providers. The config stays small because it runs on every page view; the texts load with the banner.
+
+The `description` of every purpose, special purpose, feature, special feature and data category is IAB's standard text for it, which the UI shows as it is (TCF Policy Appendix B); features have no switches. Each vendor's `deviceStorageDisclosureUrl` is the GVL's link to its device storage disclosure, trimmed of white space, which the GVL sometimes has around it.
 
 - The project file of a TCF project runs the `__tcfapi` stub before the loader. The loader then loads the TCF module, which answers `ping`, `addEventListener` and `removeEventListener` (CMP API v2.2) and adds purposes, features and vendors with their switches to both layers of the banner. A project without `tcf` loads none of it.
 - GDPR applies to all traffic of a TCF project (`gdprApplies` is always true).
-- The TC string has the core segment and the disclosed vendors segment, which TCF 2.3 makes mandatory: every selected vendor counts as disclosed. No publisher restrictions, no publisher TC segment.
+- The TC string has the core segment and the disclosed vendors segment, which TCF 2.3 makes mandatory: every selected vendor counts as disclosed. No publisher TC segment.
+- Publisher restrictions take the simple form of [0023](../decisions/0023-tcf-certification-choices.md): `tcf.requireConsentPurposes` lists some of purposes 2, 7, 9 and 10, and for each, every selected vendor that declares the purpose flexible must use consent instead of legitimate interest. The TC string encodes one restriction of type 1 (require consent) per listed purpose, with those vendors; `TCData.publisher.restrictions` reports them; the settings layer shows those vendors under consent for that purpose. Without the field there are no restrictions.
+- Additional Consent: `tcf.atps` lists Google's ad tech providers (ATPs) the project works with, IDs from Google's provider list that the GVL does not list, and the locale file's `tcf.atps` their names and privacy URLs. With them the runtime writes an Additional Consent v2 string beside the TC string: `2~<consented IDs>~dv.<disclosed IDs not consented>`, IDs joined by dots, each ID once, for example `2~~dv.70.89.108` before a choice or after Reject all and `2~70.89.108~dv.` after Accept all. `TCData.addtlConsent` carries it and the beacon sends it as `acString`. The banner lists the providers in their own section, apart from the TCF vendors, and counts them on the first layer. Without `atps` there is no Additional Consent string.
 - Before a choice the banner announces `cmpuishown` with legitimate interests established and no consent. Accept all consents to every purpose, special feature and vendor the selected vendors declare for consent and keeps their legitimate interests. Reject all withholds every consent and objects to every legitimate interest. The settings layer sets each one; switching a legitimate interest off objects to it. Without the visitor's own TCF switches (the `crumb` API, a GPC reject), the TCF choices are all when every category was accepted and none otherwise.
 - Categories still decide what crumb unblocks: a service with a `tcfVendor` runs when its category is accepted, and the vendor reads its TCF signals through `__tcfapi`.
-- The TC string is stored in localStorage under `crumb-tcf` and sent as the beacon's `tcString`. Changing the vendor selection or the policy version changes the consent scope, so visitors are asked again.
+- The TC string is stored in localStorage under `crumb-tcf` (in a shared cookie with `cookieDomain`, see [shared consent](#shared-consent)) and sent as the beacon's `tcString`. Changing the vendor selection, the policy version, the restrictions or the ad tech providers changes the consent scope, so visitors are asked again.
 - Consent Mode v2 alongside TCF: on TCF projects the loader keeps `ad_storage`, `ad_user_data` and `ad_personalization` denied; the TCF module grants each from Google's mapping (purpose 1; purposes 1 and 7; purposes 3 and 4, by consent or a legitimate interest not objected to), only with consent for Google (vendor 755) and only when an accepted service lists the signal.
+
+### TCF labels
+
+`tcf.labels` in a locale file holds crumb's texts around the GVL's. The thirteen required ones date from milestone 07. The ones below were added in schema 1 as optional fields for certification readiness; the UI workstream (W3) writes them into the locale sources (`locales/tcf/<locale>.json`) and shows them. The control plane (W2) fills a label a locale lacks from English, as it does for a locale without a TCF file, so the runtime carries no fallback texts:
+
+| Key | Where | Placeholders |
+| --- | --- | --- |
+| `storage` | How and how long crumb stores the TC string and the choices on the device (Appendix B D(c)(VII), controls catalogue 30) | `{days}`: the longest storage duration |
+| `resurface` | First layer: how to open the settings again (C(b)(VIII)) | |
+| `specialPurposesNotice` | The notice of Appendix B(f): vendor choices cover purposes and special features only, special purposes cannot be objected to, special features may serve special purpose 1 regardless | |
+| `legitimateInterestLink` | First layer: the link to the legitimate interest controls | |
+| `groupScope`, `groupInfo` | Projects with `cookieDomain`: the group-scope notice and the text of its link to `links.group` | `{domain}` in `groupScope` |
+| `consentVendors`, `legitimateInterestVendors` | Per purpose: how many vendors ask for consent and how many rely on legitimate interest, each opening those vendors | `{count}` |
+| `cookieRefresh` | After a vendor's cookie lifetime when its `cookieRefresh` is true | |
+| `storageDisclosure` | The link to a vendor's `deviceStorageDisclosureUrl` | |
+| `additionalConsent`, `additionalConsentIntro` | Heading and intro of the ad tech providers' section | `{providers}` in the intro: their number |
+| `google` | When Google (vendor 755) is selected: how Google uses the data, ads personalisation named, with a link to Google's privacy page (the vendor's `privacyUrl`) | |
 
 ## Consent beacon
 
@@ -138,8 +172,10 @@ Sent with `navigator.sendBeacon` after each choice to the config's `endpoint`, a
 { "project": "abc123", "version": 42, "consentId": "<random v4 uuid>", "choices": { "analytics": true, "marketing": false }, "mode": "opt-in", "region": "AT", "gpc": false, "tcString": null }
 ```
 
+On TCF projects with ad tech providers the beacon also carries `acString`, the Additional Consent v2 string. The schema only accepts one beside a TC string, in the form `2~<IDs>~dv.<IDs>`. Added in schema 1 as an optional field: absent or null without ad tech providers. The runtime (W4) sends it, the endpoint (W4) records it.
+
 The server records a beacon only for a published config version of the project, with choices for that version's categories, and answers `204`; the runtime ignores the answer. It adds the timestamp, the truncated IP and the browser family. The consent ID is generated in the browser and stored in the consent state, so a visitor can quote it in a data request.
 
 ## Consent records
 
-Append-only rows: consent ID, project, config version, choices, mode, region, GPC flag, TC string when present, timestamp, IP truncated to /24 or /48, browser family. Retention defaults to 3 years after the record, set per team from 1 to 120 months. Records outlive their project and team and are deleted only when the team's retention runs out ([0016](../decisions/0016-consent-record-lifecycle.md)). Exports per client as CSV and PDF; records of a deleted team are exported by the operator only, as CSV. The endpoint accepts 60 beacons a minute per visitor network (/24 or /48) and project, and 1,200 per project; both are configurable.
+Append-only rows: consent ID, project, config version, choices, mode, region, GPC flag, TC string and AC string when present, timestamp, IP truncated to /24 or /48, browser family. Retention defaults to 3 years after the record, set per team from 1 to 120 months. Records outlive their project and team and are deleted only when the team's retention runs out ([0016](../decisions/0016-consent-record-lifecycle.md)). Exports per client as CSV and PDF; records of a deleted team are exported by the operator only, as CSV. The endpoint accepts 60 beacons a minute per visitor network (/24 or /48) and project, and 1,200 per project; both are configurable.
