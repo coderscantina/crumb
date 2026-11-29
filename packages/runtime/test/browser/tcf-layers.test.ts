@@ -429,4 +429,43 @@ describe("accessibility", () => {
     const sizes = await section(page).locator("input, button, summary").evaluateAll((targets) => targets.map((target) => Math.min(target.getBoundingClientRect().width, target.getBoundingClientRect().height)));
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(24);
   });
+
+  // WCAG 2.2 SC 2.4.11: the choices row stays in view, so a focused element must never end up under it.
+  for (const viewport of [
+    { width: 360, height: 640 },
+    { width: 1280, height: 720 },
+    { width: 1280, height: 900 },
+  ]) {
+    for (const colorScheme of ["light", "dark"] as const) {
+      test(`no focused link or switch is covered, Tab through both layers at ${viewport.width}x${viewport.height}, ${colorScheme}`, async () => {
+        const { page } = await visit(browser, ADS, { context: { colorScheme, viewport }, serve: { edit: theme({ tokens: {} }) } });
+        await until(page, "cmpuishown");
+        /** Tabs once around the open layer and answers each stop that something else covers at its centre. */
+        const covered = async () => {
+          const problems: string[] = [];
+          for (let stop = 0, start = ""; stop < 200; stop++) {
+            await page.keyboard.press("Tab");
+            const [label, problem] = await page.evaluate(() => {
+              const root = document.querySelector("[data-crumb-banner]")?.shadowRoot;
+              const element = root?.activeElement;
+              // Past the last stop, focus leaves the page for the browser's own controls.
+              if (!root || !element) return ["", ""];
+              const label = element.getAttribute("aria-label") ?? element.textContent ?? "";
+              const box = element.getClientRects()[0];
+              const hit = box && root.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+              return [label, hit && element.contains(hit) ? "" : `${label} is under ${hit?.outerHTML.slice(0, 60)}`];
+            });
+            if (!label) continue;
+            if (label === start) return problems;
+            start ||= label;
+            if (problem) problems.push(problem);
+          }
+          throw new Error("Tab never came back to the first stop");
+        };
+        expect(await covered()).toEqual([]);
+        await openSettings(page);
+        expect(await covered()).toEqual([]);
+      });
+    }
+  }
 });

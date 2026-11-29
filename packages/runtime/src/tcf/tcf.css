@@ -195,13 +195,30 @@
   }
 }
 
-/* The TCF text makes the layers long: the choices stay in view while it scrolls. */
-.layer:has(.tcf) > .actions {
-  position: sticky;
-  bottom: calc(var(--crumb-spacing) * -1.25);
-  margin-bottom: calc(var(--crumb-spacing) * -1.25);
-  padding-block: 12px calc(var(--crumb-spacing) * 1.25);
-  background: var(--crumb-background);
+/* The TCF text makes the layers long. ui.ts moves everything above the choices into .body, which scrolls on its own,
+   so the choices row stays in view as the dialog's footer and never covers a link or switch that has focus. Only an
+   open layer that is showing: guard.css hides a closed one and the first layer under the settings layer. */
+dialog[open]:has(> .body):not(:has(~ .settings[open])) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+
+.layer > .body {
+  all: unset;
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: calc(var(--crumb-spacing) * 1.25) calc(var(--crumb-spacing) * 1.25) 12px;
+}
+
+.layer:has(> .body) > .actions {
+  flex: none;
+  margin: 0;
+  padding: 12px calc(var(--crumb-spacing) * 1.25) calc(var(--crumb-spacing) * 1.25);
+  border-top: 1px solid var(--crumb-border);
 }
 
 /* Appendix B C(g): 5:1 for the labels of the two main choices. ui.ts sets data-contrast where the theme's pair has
