@@ -51,6 +51,17 @@ describe('service catalogue', () => {
     expect(searchCatalog(catalog, 'nothing like it')).toEqual([])
   })
 
+  it('ranks a cookie that starts with the term above one that only contains it', () => {
+    const ads = entry('ads', 'Ads', { cookies: [{ name: '__gads', retentionDays: 395 }] })
+    const analytics = entry('analytics', 'Analytics', {
+      cookies: [{ name: '_ga', retentionDays: 730 }],
+    })
+    expect(searchCatalog([ads, analytics], '_ga').map((hit) => hit.key)).toEqual([
+      'analytics',
+      'ads',
+    ])
+  })
+
   it('matches a finding the way the banner does', () => {
     const find = (type: App.Enums.FindingType, name: string, scope: string | null = null) =>
       catalogEntryFor({ type, name, scope }, catalog)?.key ?? null

@@ -47,8 +47,8 @@ export function catalogEntryFor(finding: Finding, catalog: Entry[]): Entry | nul
 
 /**
  * The entries a search term finds, best first: the name starts with it, the
- * name or vendor contains it, then a cookie or host does (so "_ga" or
- * "doubleclick" finds its service). Without a term, the popular ones lead.
+ * name or vendor contains it, then a cookie or host starts with it, then
+ * one contains it (so "_ga" or "doubleclick" finds its service). Without a term, the popular ones lead.
  */
 export function searchCatalog(catalog: Entry[], term: string): Entry[] {
   const needle = term.trim().toLowerCase()
@@ -67,8 +67,12 @@ export function searchCatalog(catalog: Entry[], term: string): Entry[] {
     if (name.startsWith(needle)) return 0
     if (name.includes(needle) || entry.key.includes(needle)) return 1
     if (entry.vendor.toLowerCase().includes(needle)) return 2
-    const inside = [...entry.cookies.map((cookie) => cookie.name), ...entry.hosts]
-    return inside.some((value) => value.toLowerCase().includes(needle)) ? 3 : -1
+    const inside = [...entry.cookies.map((cookie) => cookie.name), ...entry.hosts].map((value) =>
+      value.toLowerCase()
+    )
+    // "_ga" finds the cookie _ga before __gads, which only contains it.
+    if (inside.some((value) => value.startsWith(needle))) return 3
+    return inside.some((value) => value.includes(needle)) ? 4 : -1
   }
 
   return catalog
