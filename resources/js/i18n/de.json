@@ -1491,7 +1491,9 @@
         "consentDate": "Datum der Auswahl",
         "consentNone": "Noch keine Auswahl",
         "consentAllowed": "Erlaubte Kategorien",
-        "consentChange": "Button Cookie-Auswahl ändern"
+        "consentChange": "Button Cookie-Auswahl ändern",
+        "cookieChoices": "Name des eigenen Cookies von crumb",
+        "cookieChoicesDescription": "Zweck des eigenen Cookies von crumb"
       },
       "cookies": "Cookie-Informationen",
       "language": "Sprache",

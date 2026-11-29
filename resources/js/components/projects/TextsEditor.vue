@@ -74,8 +74,10 @@ const COOKIES = [
   'consentNone',
   'consentAllowed',
   'consentChange',
+  'cookieChoices',
+  'cookieChoicesDescription',
 ] as const
-const LONG = new Set(['description', 'placeholder'])
+const LONG = new Set(['description', 'placeholder', 'cookieChoicesDescription'])
 const NONE = 'none'
 
 const sources = useReactiveQuery('projects.textSources')

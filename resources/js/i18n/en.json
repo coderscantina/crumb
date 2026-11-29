@@ -1491,7 +1491,9 @@
         "consentDate": "Date of the choice",
         "consentNone": "No choice yet",
         "consentAllowed": "Allowed categories",
-        "consentChange": "Change cookie choices button"
+        "consentChange": "Change cookie choices button",
+        "cookieChoices": "Name of crumb's own cookie",
+        "cookieChoicesDescription": "Purpose of crumb's own cookie"
       },
       "cookies": "Cookie information",
       "language": "Language",
