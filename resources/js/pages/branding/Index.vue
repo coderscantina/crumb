@@ -2,6 +2,7 @@
 import { ValidationError } from '@kit/reactive-vue'
 import { toast } from 'vue-sonner'
 
+import SettingsPage from '~/components/account/SettingsPage.vue'
 import SettingsSection from '~/components/account/SettingsSection.vue'
 import LogoField from '~/components/branding/LogoField.vue'
 import { Button } from '~/components/ui/button'
@@ -89,7 +90,7 @@ const accentPicker = computed(() =>
 </script>
 
 <template>
-  <div class="divide-y divide-border">
+  <SettingsPage>
     <SettingsSection
       id="logo"
       :title="t('branding.logo.title')"
@@ -176,5 +177,5 @@ const accentPicker = computed(() =>
         </template>
       </SettingsSection>
     </form>
-  </div>
+  </SettingsPage>
 </template>

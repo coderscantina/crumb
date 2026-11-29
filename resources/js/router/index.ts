@@ -200,6 +200,12 @@ const routes: RouteRecordRaw[] = [
         component: () => import('~/pages/webhooks/Index.vue'),
       },
       {
+        path: 'branding',
+        name: 'branding',
+        component: () => import('~/pages/branding/Index.vue'),
+        meta: { narrow: true },
+      },
+      {
         path: 'translations',
         name: 'translations',
         component: () => import('~/pages/translations/Index.vue'),

@@ -17,7 +17,10 @@ import type { AppRouteName } from '~/lib/access-control'
  */
 
 export interface BrandConfig {
-  /** Shown in the sidebar, the document title suffix and the auth pages. */
+  /**
+   * crumb's own name. What the shell shows comes from the server
+   * (`useBrand`): an install or a team may replace it.
+   */
   name: string
   /** Used where the full name does not fit, e.g. the collapsed rail. */
   shortName?: string
@@ -99,8 +102,8 @@ export interface AppConfig {
    * `resources/views/app.blade.php`, or the first paint flashes the default.
    */
   defaultAccent: AccentColor
-  /** `%s` is the page title. Pages without a title get the brand name alone. */
-  titleTemplate: (title: string) => string
+  /** The document title from the page title and the brand name. Pages without a title get the brand name alone. */
+  titleTemplate: (title: string, brandName: string) => string
 }
 
 /** Identity with a type annotation, so a typo in a derived app is a build error. */
@@ -139,5 +142,5 @@ export const appConfig = defineAppConfig({
   density: 'comfortable',
   defaultColorMode: 'system',
   defaultAccent: 'blue',
-  titleTemplate: (title) => `${title} · crumb`,
+  titleTemplate: (title, brandName) => `${title} · ${brandName}`,
 })

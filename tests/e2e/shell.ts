@@ -251,7 +251,7 @@ try {
   await page.waitForURL(`${app}/settings/profile`)
   const ownerSettings = await sidebar.getByRole('link').allTextContents()
   check(
-    ['Profile', 'Team details', 'Users', 'Webhooks'].every((name) =>
+    ['Profile', 'Team details', 'Users', 'Webhooks', 'Branding'].every((name) =>
       ownerSettings.some((label) => label.trim() === name)
     ) && !ownerSettings.some((label) => label.trim() === 'Scanners'),
     'an owner gets the account and team settings, and not the installation pages'
@@ -296,7 +296,9 @@ try {
   await memberPage.goto(`${app}/settings/team`)
   await memberPage.waitForURL(/\/access-denied/)
   check(
-    !memberSettings.some((label) => ['Team details', 'Users', 'Webhooks'].includes(label.trim())),
+    !memberSettings.some((label) =>
+      ['Team details', 'Users', 'Webhooks', 'Branding'].includes(label.trim())
+    ),
     'a member sees only their own account in settings, and the team page refuses them'
   )
   await member.close()
