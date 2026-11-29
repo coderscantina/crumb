@@ -29,8 +29,11 @@ const END = '<' + '/script>'
 const frame = ref<HTMLIFrameElement | null>(null)
 
 const html = (payload: { config: Config; texts: LocaleFile; settings: boolean }) => {
-  // `<` escaped so nothing in a text can end the script element early.
-  const data = JSON.stringify(payload).replace(/</g, '\\u003c')
+  // `<` escaped so nothing in a text can end the script element early. The
+  // preview shows the banner it is given, never a random experiment variant.
+  const data = JSON.stringify(payload, (key, value) =>
+    key === 'experiment' ? undefined : value
+  ).replace(/</g, '\\u003c')
   const loader = new URL('/api/runtime/loader.js', location.origin).href
   return `<!doctype html><html lang="${payload.texts.locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>:root{color-scheme:light dark}body{margin:0;font:15px/1.6 system-ui,sans-serif;background:light-dark(#f4f4f6,#121215);color:light-dark(#3a3a40,#b9b9c0)}

@@ -11,7 +11,7 @@ How a visitor's choice becomes proof a client can hand over, how long it is kept
 - **Limited per project.** A project may record `CRUMB_CONSENT_RATE_LIMIT` beacons a minute (default 1,200); the count is the project's own records of the last minute, so the limit costs one indexed query and no cache writes.
 - **Answers** `204` recorded, `404` unknown project or unpublished version, `422` not a valid beacon, `429` over the limit. The browser ignores the answer.
 
-A record holds the consent ID, project, config version, choices, mode, region, GPC flag, TC string, the time the server received it, the visitor's network and the browser family. The network is the address cut to `/24` for IPv4 and `/48` for IPv6 (`App\Support\IpNetwork`); the address itself is never stored. The browser family is one of Chrome, Edge, Firefox, Opera, Safari, Samsung Internet or Other (`App\Support\UserAgent::family`); the user agent string is never stored. Records are written past Eloquent and never changed: the model refuses updates and deletes.
+A record holds the consent ID, project, config version, choices, mode, region, GPC flag, TC string, the experiment variant of a first answer during a banner experiment ([0017](decisions/0017-banner-experiments.md)), the time the server received it, the visitor's network and the browser family. The network is the address cut to `/24` for IPv4 and `/48` for IPv6 (`App\Support\IpNetwork`); the address itself is never stored. The browser family is one of Chrome, Edge, Firefox, Opera, Safari, Samsung Internet or Other (`App\Support\UserAgent::family`); the user agent string is never stored. Records are written past Eloquent and never changed: the model refuses updates and deletes.
 
 `(project_id, config_version)` joins `publications`, whose row holds the config and locale files that visitor was shown.
 
@@ -37,7 +37,8 @@ Each team keeps records 36 months unless an owner or admin sets 1 to 120 months 
 ## Admin
 
 - **Consent records** page: look up a consent ID (every record under it, oldest first), export a client's records, set the team's retention.
-- **Consent** tab on a project: accept and reject counts per category over 7, 30, 90 or 365 days, and the project's export.
+- **Consent** tab on a project: accept and reject counts per category over 7, 30, 90 or 365 days, the results of the latest banner experiment, and the project's export.
+- **Experiment** tab on a project: variant b, start, stop and apply. Results count the first answers (records with a `variant`) of the publications that ran the experiment (`publications.experiment_id`), per variant: answers, accept all, reject all, own choice and opt-in per category. A difference is called significant by a two-proportion z-test at 95 % once each variant has 100 answers. Visitors who leave without choosing send nothing, so there is no shown count. The scanner aborts the beacon, so its accept-all pass never counts.
 - Exports are CSV or PDF, oldest first, optionally for a range of UTC days (`GET /api/consent-records/export?format=csv|pdf&projectId=…|clientId=…&from=YYYY-MM-DD&to=YYYY-MM-DD`). A CSV carries up to 25,000 records, a PDF up to 1,000 (dompdf needs about 0.1 MB per record, and a shared host often allows 128 MB); a longer export says so (`X-Export-Truncated`) and the admin shows a warning.
 - Abilities: `consent.view` for every role, `consent.manage` (retention) for owners and admins. A client's person sees and exports their own client's records only.
 - Consent records never reach the AI layer.

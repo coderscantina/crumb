@@ -528,6 +528,24 @@
       "suggest": {
         "error": "Etwas ist schiefgelaufen."
       }
+    },
+    "experiments": {
+      "save": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Entwurf gespeichert"
+      },
+      "start": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Experiment gestartet"
+      },
+      "stop": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Experiment beendet"
+      },
+      "apply": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Variante b übernommen"
+      }
     }
   },
   "ai": {
@@ -1015,7 +1033,8 @@
       "settings": "Einstellungen",
       "consent": "Einwilligungen",
       "tcf": "TCF",
-      "scans": "Scans"
+      "scans": "Scans",
+      "experiment": "Experiment"
     },
     "locales": {
       "bg": "Bulgarisch",
@@ -1479,6 +1498,58 @@
       "submit": "Annehmen und weiter",
       "ownerOnly": "Eine Inhaberin oder ein Inhaber von {team} muss den Vertrag annehmen, bevor das Team weitermachen kann.",
       "unavailable": "Der Vertrag konnte nicht geladen werden. Versuch es gleich noch einmal."
+    }
+  },
+  "experiments": {
+    "title": "Banner-Experiment",
+    "intro": "Teste eine Variante deines Banners gegen das aktuelle und vergleiche, wie neue Besucher antworten. Variante b kann Layout, Position, Farben und die Texte der ersten Ebene ändern.",
+    "honesty": "Beide Designs müssen ehrlich sein. Alle ablehnen und Alle akzeptieren bleiben auf der ersten Ebene beider Varianten gleichwertig, und Variante b durchläuft dieselben Prüfungen für Kontrast, Fokus und Layout wie das Hauptbanner. Nutze ein Experiment, um ein klareres Banner zu finden, nie eines, das Alle ablehnen versteckt oder schwächt.",
+    "publishNote": "Starten, Beenden und Übernehmen wirken mit der nächsten Veröffentlichung. Wer schon entschieden hat, wird nicht erneut gefragt und sieht weiter dieselbe Variante.",
+    "none": "Noch kein Experiment.",
+    "new": "Neues Experiment",
+    "status": {
+      "draft": "Entwurf",
+      "running": "Läuft",
+      "stopped": "Beendet",
+      "applied": "Übernommen"
+    },
+    "split": "Besucher mit Variante b",
+    "splitHint": "Prozent der neuen Besucher, 10 bis 90. Die anderen sehen das Hauptbanner.",
+    "splitSummary": "{split} % der neuen Besucher sehen Variante b.",
+    "look": "Layout und Farben",
+    "lookHint": "Vom Hauptbanner übernommen. Ein leeres Feld nutzt den Standard der Runtime; eigenes CSS ist immer das des Hauptbanners.",
+    "texts": "Texte der ersten Ebene",
+    "textsHint": "Ein leeres Feld nutzt den Text des Hauptbanners.",
+    "save": "Entwurf speichern",
+    "start": "Starten",
+    "startTitle": "Experiment starten?",
+    "startConfirm": "Sobald es läuft, ändert sich Variante b nicht mehr. Neue Besucher sehen sie ab der nächsten Veröffentlichung.",
+    "stop": "Beenden",
+    "stopTitle": "Experiment beenden?",
+    "stopConfirm": "Ab der nächsten Veröffentlichung sehen alle das Hauptbanner. Die Ergebnisse bleiben.",
+    "discard": "Entwurf verwerfen",
+    "apply": "Variante b übernehmen",
+    "applyTitle": "Variante b übernehmen?",
+    "applyConfirm": "Layout, Farben und Texte von Variante b werden zum Hauptbanner und das Experiment endet. Veröffentliche, damit Besucher es sehen.",
+    "variants": {
+      "a": "Hauptbanner",
+      "b": "Variante b"
+    },
+    "results": {
+      "title": "Ergebnisse des Experiments",
+      "since": "seit {date}",
+      "ran": "{from} bis {to}",
+      "answers": "Antworten",
+      "acceptAll": "Alle akzeptieren",
+      "rejectAll": "Alle ablehnen",
+      "custom": "Eigene Auswahl",
+      "difference": "Unterschied",
+      "notEnough": "Noch zu wenig Daten",
+      "notEnoughHint": "Ein Unterschied wird bewertet, sobald jede Variante {minimum} Antworten hat.",
+      "significant": "Signifikant",
+      "similar": "Kein klarer Unterschied",
+      "caveat": "Gezählt werden die ersten Antworten neuer Besucher. Wer ohne Entscheidung geht, wird nicht gezählt, daher gibt es keine Anzeigezahl. Signifikant heißt: Zwei-Stichproben-z-Test für Anteile mit 95 %.",
+      "empty": "Noch keine Antworten. Variante b erreicht Besucher nach der nächsten Veröffentlichung."
     }
   }
 }

@@ -46,7 +46,7 @@ final class ExportTest extends TestCase
             (string) $record->config_version, $record->mode->value, $record->region ?? '', $record->gpc ? 'yes' : 'no',
             implode(' ', array_keys(array_filter($record->choices))),
             implode(' ', array_keys(array_filter($record->choices, fn (bool $accepted): bool => ! $accepted))),
-            $record->tc_string ?? '', $record->ip ?? '', $record->browser,
+            $record->tc_string ?? '', $record->ip ?? '', $record->browser, $record->variant ?? '',
         ];
     }
 
@@ -60,7 +60,7 @@ final class ExportTest extends TestCase
         return [$shop, $blog, [
             ConsentRecord::factory()->choosing(['analytics' => true, 'marketing' => false])->create(['project_id' => $shop->id, 'created_at' => '2026-11-01 08:00:00', 'region' => 'AT']),
             ConsentRecord::factory()->choosing(['analytics' => false, 'marketing' => false])->create(['project_id' => $blog->id, 'created_at' => '2026-11-02 09:30:00', 'mode' => 'opt-out', 'region' => 'US-CA', 'gpc' => true, 'ip' => '2001:db8:abcd::', 'browser' => 'Safari']),
-            ConsentRecord::factory()->create(['project_id' => $shop->id, 'created_at' => '2026-11-03 23:59:59', 'tc_string' => 'CQAbc.IAAA', 'config_version' => 2]),
+            ConsentRecord::factory()->create(['project_id' => $shop->id, 'created_at' => '2026-11-03 23:59:59', 'tc_string' => 'CQAbc.IAAA', 'config_version' => 2, 'variant' => 'b']),
         ]];
     }
 
@@ -71,7 +71,7 @@ final class ExportTest extends TestCase
 
         $rows = $this->csv("/api/consent-records/export?format=csv&projectId={$shop->id}");
 
-        $this->assertSame(['Recorded at (UTC)', 'Consent ID', 'Project', 'Config version', 'Mode', 'Region', 'GPC', 'Accepted', 'Rejected', 'TC string', 'Network', 'Browser'], $rows[0]);
+        $this->assertSame(['Recorded at (UTC)', 'Consent ID', 'Project', 'Config version', 'Mode', 'Region', 'GPC', 'Accepted', 'Rejected', 'TC string', 'Network', 'Browser', 'Experiment variant'], $rows[0]);
         $this->assertSame([$this->stored($records[0]), $this->stored($records[2])], array_slice($rows, 1));
     }
 
@@ -116,6 +116,7 @@ final class ExportTest extends TestCase
         }
         $this->assertStringContainsString('2001:db8:abcd::', $text);
         $this->assertStringContainsString('US-CA', $text);
+        $this->assertStringContainsString($flat('Experiment variant b'), $text);
     }
 
     #[Test]

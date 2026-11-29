@@ -16,8 +16,10 @@ use App\Support\Theme;
  * Turns a project's rows into the published config and one locale file per
  * locale (docs/contracts/schema.v1.json, `$defs/Config` and
  * `$defs/LocaleFile`). Texts are the shipped sources with the project's
- * overrides on top. The same compile feeds the admin preview and a publish,
- * so what the preview shows is what gets published.
+ * overrides on top. A running banner experiment adds `experiment` to the
+ * config and a `<locale>.b` file per locale for variant b. The same compile
+ * feeds the admin preview and a publish, so what the preview shows is what
+ * gets published.
  */
 final readonly class CompileProject
 {
@@ -28,7 +30,7 @@ final readonly class CompileProject
 
     public function execute(Project $project): Compiled
     {
-        $project->loadMissing(['categories', 'services.category', 'tcfSetting']);
+        $project->loadMissing(['categories', 'services.category', 'tcfSetting', 'runningExperiment']);
         $categories = $project->categories;
         $services = $project->services;
         $tcf = $this->compileTcf->execute($project);
@@ -74,6 +76,18 @@ final readonly class CompileProject
             'tcf' => $tcf?->config,
         ];
 
+        // Decision 0017. `since` is stamped by WritePublication.
+        $experiment = $project->runningExperiment;
+        if ($experiment !== null) {
+            $theme = $experiment->themeFor($project);
+            $config['experiment'] = [
+                'id' => $experiment->id,
+                'since' => 1,
+                'split' => $experiment->split,
+                'theme' => [...$theme, 'tokens' => (object) collect($theme['tokens'])->sortKeys()->all()],
+            ];
+        }
+
         $locales = [];
 
         if ($project->privacy_policy_url === null) {
@@ -81,13 +95,22 @@ final readonly class CompileProject
         }
 
         foreach ($project->locales as $locale) {
-            $locales[$locale] = $this->localeFile($project, $locale);
-            if ($tcf !== null) {
-                $locales[$locale]['tcf'] = $tcf->locales[$locale];
+            // Variant b's texts are its first-layer overrides on top of the
+            // project's, published as <locale>.b.json.
+            $files = [$locale => []];
+            if ($experiment !== null) {
+                $files["{$locale}.b"] = $experiment->texts[$locale] ?? [];
             }
 
-            if ($project->imprint_url === null && str_contains($locales[$locale]['banner']['description'], '{imprint}')) {
-                $problems[] = 'projects.problems.imprint';
+            foreach ($files as $name => $variant) {
+                $locales[$name] = $this->localeFile($project, $locale, $variant);
+                if ($tcf !== null) {
+                    $locales[$name]['tcf'] = $tcf->locales[$locale];
+                }
+
+                if ($project->imprint_url === null && str_contains($locales[$name]['banner']['description'], '{imprint}')) {
+                    $problems[] = 'projects.problems.imprint';
+                }
             }
         }
 
@@ -104,12 +127,13 @@ final readonly class CompileProject
     }
 
     /**
+     * @param  array<string, string>  $variant  first-layer overrides of an experiment's variant b
      * @return array{schema: int, locale: string, reviewed: bool, banner: array<string, string>, links: object, categories: object, services: object, tcf?: array<string, mixed>}
      */
-    private function localeFile(Project $project, string $locale): array
+    private function localeFile(Project $project, string $locale, array $variant = []): array
     {
         $source = $this->sources->get($locale);
-        $overrides = $project->texts[$locale] ?? [];
+        $overrides = [...$project->texts[$locale] ?? [], ...$variant];
         $text = fn (string $path, ?string $shipped): ?string => ($overrides[$path] ?? '') !== '' ? $overrides[$path] : $shipped;
 
         $banner = [];

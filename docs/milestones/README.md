@@ -46,6 +46,7 @@ Waiting for Mike.
 - The retention range. Milestone 05 allows 1 to 120 months, default 36. Recommended: keep it.
 - Who sees consent records. Every role can, including client people for their own client's projects; records hold the visitor's truncated network. Recommended: keep it, clients need the proof.
 - TCF consent semantics, built by milestone 07 as recommended: reject all also objects to every legitimate interest; GDPR applies to all traffic of a TCF project, opt-out regions included; choices without the TCF switches (the API, a GPC reject) give every TCF choice only when every category was accepted; categories still decide what runs, so no limited ads before a choice. Recommended: keep all four.
+- Banner experiments store the variant a visitor answered (`a` or `b`) on their first consent record during an experiment, derived from the random consent ID, kept and exported with the record. Recommended: adopt, with no shown count. [0017](../decisions/0017-banner-experiments.md)
 - Domain for crumb. `crumb.dev` is parked for sale; `crumbconsent.eu` and `getcrumb.eu` need a proper availability check. Recommended: check and buy a `.eu` before milestone 09. No record.
 
 ## Known gaps
@@ -78,4 +79,5 @@ Waiting for Mike.
 - 07: IAB's CMP Validator was not run (a Chrome extension against a live, registered CMP). CMP ID 2 is a test ID and must not reach production. The Consent Mode v2 mapping from TCF purposes is from memory, not from a pinned source: check it against Google's documentation before a client uses TCF. No real ad tag read the TC string; the live GVL was never fetched.
 - 07: the TCF banner texts in `locales/tcf/` exist in DE and EN only and `locales:check` does not cover them; the other 22 locales fall back. The fixture's German purpose texts are the TCF 2.0 translation and lack purpose 11. The loader carries about 140 B of TCF hook code on non-TCF projects.
 - 04/08: the admin pages were screenshotted with 2 locales; with 24 the project texts tabs overflowed (fixed at integration). Other pages listing locales were not re-checked at 24.
+- Experiments (0017): no e2e run publishes one through the admin and lets the real runtime send variant beacons (the parent runs `tests/e2e` after merging; no experiment case exists there yet). The admin shows only the latest experiment's results, the experiment has no audit trail, and the publish panel does not say a publish starts or stops an experiment. Tested in Chromium only.
 - 04: Google Tag Manager is not in the service catalogue, because its host would shadow GA4's in the runtime's first-match host lookup.

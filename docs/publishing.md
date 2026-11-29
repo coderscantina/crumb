@@ -16,6 +16,8 @@ A project is identified everywhere by its public key, twelve lowercase letters a
 
 The pointer is a copy, not a redirect: a bucket or a shared host cannot redirect per project, and the tag must load synchronously before the tags it controls. A host that can redirect (nginx, a CloudFront function) may answer `p_<key>.js` with a 302 to the versioned file instead, as the fixture server does; an edge function that knows the country answers it with `self.crumbRegion="AT";` followed by the project file.
 
+While a banner experiment runs, every locale also gets `l/<key>.v<N>/<locale>.b.json`, variant b's texts, with the same headers, and the config carries `experiment` ([0017](decisions/0017-banner-experiments.md)). The publication row keeps the `experiment_id`. Starting or stopping an experiment changes the version, never the scope version.
+
 A TCF project's locale files carry the GVL texts and the selected vendors' declarations ([consent model](contracts/consent-model.md#tcf), [TCF](tcf.md)).
 
 The version `N` rises on every publish. A version whose project file already exists is skipped, never rewritten, because browsers and CDNs keep it forever. The scope version rises only when a category or service was added or a service moved to another category since the last publish; a text, theme or policy change keeps the visitors' choices. Each publish is a row in `publications` with the config and locale files exactly as written, so milestone 05 can show what visitors of a config version were asked.

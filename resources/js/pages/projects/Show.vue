@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ProjectConsent from '~/components/consent/ProjectConsent.vue'
 import EmbedSnippet from '~/components/projects/EmbedSnippet.vue'
+import ExperimentEditor from '~/components/projects/ExperimentEditor.vue'
 import PolicyEditor from '~/components/projects/PolicyEditor.vue'
 import ProjectSettings from '~/components/projects/ProjectSettings.vue'
 import PublicationHistory from '~/components/projects/PublicationHistory.vue'
@@ -33,6 +34,7 @@ const ALL_TABS = [
   'scans',
   'texts',
   'theme',
+  'experiment',
   'policy',
   'tcf',
   'consent',
@@ -113,6 +115,10 @@ usePageMeta(() => ({
       />
       <ThemeEditor
         v-else-if="tab === 'theme'"
+        :project="project.data.value"
+      />
+      <ExperimentEditor
+        v-else-if="tab === 'experiment'"
         :project="project.data.value"
       />
       <PolicyEditor

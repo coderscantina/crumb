@@ -43,6 +43,7 @@ return [
             'tcString' => 'TC string',
             'network' => 'Network',
             'browser' => 'Browser',
+            'variant' => 'Experiment variant',
         ],
         'yes' => 'yes',
         'no' => 'no',

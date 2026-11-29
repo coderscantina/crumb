@@ -104,6 +104,7 @@ declare namespace App {
       ip: string | null,
       browser: string,
       recordedAt: string,
+      variant: string | null,
     };
     export type ConsentSettingData = {
       retentionMonths: number,
@@ -118,6 +119,7 @@ declare namespace App {
       total: number,
       since: string,
       categories: App.Data.CategoryStatData[],
+      experiment: App.Data.ExperimentStatsData | null,
     };
     export type CreateCategoryArgs = {
       projectId: string,
@@ -161,6 +163,29 @@ declare namespace App {
     export type DraftTranslationArgs = {
       locale: string,
       paths: string[],
+    };
+    export type ExperimentData = {
+      id: string,
+      projectId: string,
+      status: App.Enums.ExperimentStatus,
+      split: number,
+      layout: string,
+      position: string,
+      tokens: App.Data.ThemeTokensData,
+      texts: Record<string, Record<string, string>>,
+      startedAt: string | null,
+      stoppedAt: string | null,
+    };
+    export type ExperimentStatsData = {
+      id: string,
+      status: App.Enums.ExperimentStatus,
+      split: number,
+      startedAt: string | null,
+      stoppedAt: string | null,
+      minimum: number,
+      variants: App.Data.VariantStatData[],
+      acceptAll: boolean | null,
+      categories: Record<string, boolean | null>,
     };
     export type FindingData = {
       id: string,
@@ -359,6 +384,10 @@ declare namespace App {
       installCheck: App.Data.InstallCheckData | null,
       pointerUrl: string,
     };
+    export type ProjectExperimentData = {
+      projectId: string,
+      experiment: App.Data.ExperimentData | null,
+    };
     export type ProjectServicesData = {
       categories: App.Data.CategoryData[],
       services: App.Data.ServiceData[],
@@ -414,6 +443,14 @@ declare namespace App {
       name: string,
       level: number,
       abilities: string[],
+    };
+    export type SaveExperimentArgs = {
+      projectId: string,
+      split: number,
+      layout: string,
+      position: string,
+      texts: Record<string, Record<string, string | null>>,
+      tokens: App.Data.ThemeTokensData | null,
     };
     export type SaveWebhookArgs = {
       url: string,
@@ -649,6 +686,14 @@ declare namespace App {
       createdAt: string,
       pendingEmail: string | null,
     };
+    export type VariantStatData = {
+      variant: 'a' | 'b',
+      answers: number,
+      acceptedAll: number,
+      rejectedAll: number,
+      custom: number,
+      categories: App.Data.CategoryStatData[],
+    };
     export type WebhookArgs = {
       id: string,
     };
@@ -685,6 +730,7 @@ declare namespace App {
     export type BeaconResult = 204 | 404 | 422 | 429;
     export type ClientRights = 'read-only' | 'approve' | 'edit';
     export type ConsentMode = 'opt-in' | 'opt-out';
+    export type ExperimentStatus = 'draft' | 'running' | 'stopped' | 'applied';
     export type FindingType = 'cookie' | 'storage' | 'request';
     export type MatchSource = 'service' | 'ocd' | 'ai';
     export type NotificationChannel = 'mail' | 'sms';
@@ -838,6 +884,26 @@ declare namespace Kit {
     'consentSettings.update': {
       args: App.Data.UpdateConsentSettingArgs
       result: App.Data.ConsentSettingData
+    }
+    'experiments.apply': {
+      args: App.Data.IdArgs
+      result: App.Data.ExperimentData
+    }
+    'experiments.save': {
+      args: App.Data.SaveExperimentArgs
+      result: App.Data.ExperimentData
+    }
+    'experiments.show': {
+      args: App.Data.ProjectArgs
+      result: App.Data.ProjectExperimentData
+    }
+    'experiments.start': {
+      args: App.Data.IdArgs
+      result: App.Data.ExperimentData
+    }
+    'experiments.stop': {
+      args: App.Data.IdArgs
+      result: App.Data.ExperimentData
     }
     'notifications.archive': {
       args: App.Data.NotificationScopeArgs

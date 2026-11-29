@@ -38,6 +38,7 @@ final class ConsentRecordData extends Data
         public ?string $ip,
         public string $browser,
         public string $recordedAt,
+        public ?string $variant,
     ) {}
 
     public static function fromModel(ConsentRecord $record): self
@@ -59,6 +60,7 @@ final class ConsentRecordData extends Data
             ip: $record->ip,
             browser: $record->browser,
             recordedAt: $record->created_at->toIso8601String(),
+            variant: $record->variant,
         );
     }
 }

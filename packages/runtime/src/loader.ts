@@ -3,10 +3,11 @@
  * It reads the inlined config and the stored choice, sets Consent Mode v2 defaults before any Google tag,
  * blocks what may not run yet, and loads the UI chunk only when there is something to show.
  */
-import type { Choices, Config, Locale, LocaleFile, Service } from "./contract.ts";
+import type { Choices, Config, Locale, LocaleFile, Service, Variant } from "./contract.ts";
 import { createBlocker } from "./blocking.ts";
 import { consentMode } from "./consent-mode.ts";
 import { erase } from "./erase.ts";
+import { assign } from "./experiment.ts";
 import { modeFor, readRegion } from "./policy.ts";
 import { asks, read, uuid, write } from "./state.ts";
 import type { ConsentState, CrumbApi, CrumbGlobals, Ui } from "./types.ts";
@@ -25,6 +26,14 @@ function start(config: Config): void {
   let stored = read();
   let asking = asks(stored, config, now());
   let accepted = (!asking && stored?.accepted) || [];
+  // The consent ID exists before the choice, so a running experiment knows the variant before the banner shows.
+  // It is stored only with the choice.
+  const id = stored?.id ?? uuid();
+  const experiment = config.experiment;
+  const variant = experiment && assign(experiment, stored, id);
+  if (experiment && variant === "b") config.theme = experiment.theme;
+  // The variant a first answer counts for: set when the banner asks a visitor without a stored choice.
+  let tested: Variant | undefined;
 
   const allows = (service: Service): boolean => service.category === "necessary" || accepted.includes(service.category);
   const choices = (): Choices => Object.fromEntries(optional.map(({ key }) => [key, accepted.includes(key)]));
@@ -40,7 +49,7 @@ function start(config: Config): void {
 
   let loadedTexts: Promise<LocaleFile> | undefined;
   const texts = (): Promise<LocaleFile> =>
-    (loadedTexts ??= fetch(`${config.locales.base}${locale(config)}.json`).then((response) => response.json() as Promise<LocaleFile>));
+    (loadedTexts ??= fetch(`${config.locales.base}${locale(config)}${variant === "b" ? ".b" : ""}.json`).then((response) => response.json() as Promise<LocaleFile>));
   const script = (file: string): Promise<unknown> =>
     new Promise((loaded, failed) => {
       const element = document.createElement("script");
@@ -73,11 +82,12 @@ function start(config: Config): void {
   function accept(categories: string[], saved = false): void {
     const before = config.services.filter(allows);
     accepted = optional.filter(({ key }) => categories.includes(key)).map(({ key }) => key);
-    stored = { id: stored?.id ?? uuid(), scope: config.scopeVersion, version: config.version, at: now(), accepted };
+    stored = { id, scope: config.scopeVersion, version: config.version, at: now(), accepted };
     asking = false;
     write(stored);
     ui?.close();
-    const beacon = { project: config.project, version: config.version, consentId: stored.id, choices: choices(), mode, region, gpc };
+    const beacon = { project: config.project, version: config.version, consentId: id, choices: choices(), mode, region, gpc, variant: tested };
+    tested = undefined;
     const send = (tcString: string | null): unknown => navigator.sendBeacon(config.endpoint, JSON.stringify({ ...beacon, tcString }));
     const chosen = accepted;
     if (tcf) tcf.then((tcf) => tcf?.choose(chosen, saved) ?? null).then(send, console.error);
@@ -96,6 +106,7 @@ function start(config: Config): void {
     if (mode === "opt-out" && gpc) return accept([]);
     accepted = mode === "opt-out" ? optional.filter((category) => category.preselected).map(({ key }) => key) : [];
     if (accepted.length) changed();
+    if (!stored) tested = variant;
     withUi((ui) => ui.show(false));
   }
 
