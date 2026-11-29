@@ -3,6 +3,7 @@ import { type ConflictError, ValidationError } from '@kit/reactive-vue'
 
 import SettingsSection from '~/components/account/SettingsSection.vue'
 import FormField from '~/components/FormField.vue'
+import ProjectCopySettings from '~/components/projects/ProjectCopySettings.vue'
 import { Button } from '~/components/ui/button'
 import { Checkbox } from '~/components/ui/checkbox'
 import { SelectField } from '~/components/ui/form'
@@ -188,6 +189,11 @@ const destroy = async () => {
           :readonly="!access.canEdit.value"
         />
       </SettingsSection>
+
+      <ProjectCopySettings
+        v-if="access.isAgency.value && access.canEdit.value"
+        :project="project"
+      />
 
       <SettingsSection
         v-if="access.isAgency.value && access.canEdit.value"

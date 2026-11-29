@@ -12,7 +12,12 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-/** The arguments `projects.create` takes. Every shipped locale starts available. */
+/**
+ * The arguments `projects.create` takes. Every shipped locale starts
+ * available, unless the project starts from `sourceId`: then it copies
+ * every section of that project's settings, its links only with
+ * `copyLinks`.
+ */
 #[TypeScript]
 final class CreateProjectArgs extends Data
 {
@@ -26,6 +31,9 @@ final class CreateProjectArgs extends Data
         public string $name,
         public array $domains,
         public string $defaultLocale,
+        #[Ulid]
+        public ?string $sourceId = null,
+        public bool $copyLinks = false,
     ) {}
 
     /**

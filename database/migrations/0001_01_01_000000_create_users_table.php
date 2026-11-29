@@ -20,9 +20,13 @@ return new class extends Migration
         });
 
         // The tenant. Everything below a team carries team_id.
+        // `template_project_id` is the project new projects start from; no
+        // foreign key, because projects are created later, and deleting the
+        // project clears it (Project::booted()).
         Schema::create('teams', function (Blueprint $table) {
             $table->ulid('id')->primary();
             $table->string('name', 128);
+            $table->ulid('template_project_id')->nullable();
             $table->timestamps();
         });
 

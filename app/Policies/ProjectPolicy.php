@@ -15,8 +15,8 @@ use App\Support\CurrentTeam;
  * and a client's person is narrowed further (decision 0003): they reach their
  * own client's projects only, edit and publish them only when the client has
  * the `edit` right, and approve a waiting publish only with `approve`.
- * Creating, deleting and moving projects between clients stays with the
- * agency.
+ * Creating, deleting, copying settings and moving projects between clients
+ * stays with the agency.
  */
 class ProjectPolicy
 {
@@ -47,6 +47,15 @@ class ProjectPolicy
     {
         return $this->authorization->can($user, 'projects.manage', $project->team_id)
             && $user->clientIdIn($project->team_id) === null;
+    }
+
+    /**
+     * Copying settings from or onto a project, and making it the team's
+     * template, stays with the agency.
+     */
+    public function copySettings(User $user, Project $project): bool
+    {
+        return $this->update($user, $project) && $user->clientIdIn($project->team_id) === null;
     }
 
     public function publish(User $user, Project $project): bool
