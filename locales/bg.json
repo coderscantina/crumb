@@ -161,9 +161,6 @@
     "google-floodlight": {
       "description": "Измерва кои реклами са довели до покупка или регистрация."
     },
-    "snapchat-pixel": {
-      "description": "Измерва ефекта на рекламите в Snapchat и създава аудитории за тях."
-    },
     "amazon-ads": {
       "description": "Измерва ефекта на рекламите в Amazon и създава аудитории за тях."
     },
@@ -199,12 +196,6 @@
     },
     "fullstory": {
       "description": "Записва как посетителите използват страниците, например кликвания и превъртане, за да ги подобри."
-    },
-    "zendesk-chat": {
-      "description": "Поддържа прозореца за чат и запомня разговора ви."
-    },
-    "tawk-to": {
-      "description": "Поддържа прозореца за чат и запомня разговора ви."
     },
     "drift": {
       "description": "Поддържа прозореца за чат и запомня разговора ви."
@@ -554,10 +545,6 @@
       "state": "ai-draft",
       "revision": "82242c5a9e4a"
     },
-    "services.snapchat-pixel.description": {
-      "state": "ai-draft",
-      "revision": "8e8bd0adfedd"
-    },
     "services.amazon-ads.description": {
       "state": "ai-draft",
       "revision": "1b1abfe2d972"
@@ -605,14 +592,6 @@
     "services.fullstory.description": {
       "state": "ai-draft",
       "revision": "60bf64499951"
-    },
-    "services.zendesk-chat.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
-    },
-    "services.tawk-to.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
     },
     "services.drift.description": {
       "state": "ai-draft",

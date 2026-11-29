@@ -161,9 +161,6 @@
     "google-floodlight": {
       "description": "Tomhaiseann sé cé na fógraí a d'fhág ceannach nó clárú."
     },
-    "snapchat-pixel": {
-      "description": "Tomhaiseann sé éifeacht fógraí ar Snapchat agus cruthaíonn sé lucht féachana dóibh."
-    },
     "amazon-ads": {
       "description": "Tomhaiseann sé éifeacht fógraí ar Amazon agus cruthaíonn sé lucht féachana dóibh."
     },
@@ -199,12 +196,6 @@
     },
     "fullstory": {
       "description": "Taifeadann sé conas a úsáideann cuairteoirí leathanaigh, mar shampla cliceanna agus scrollú, chun iad a fheabhsú."
-    },
-    "zendesk-chat": {
-      "description": "Ritheann sé an fhuinneog chomhrá agus meabhraíonn sé do chomhrá."
-    },
-    "tawk-to": {
-      "description": "Ritheann sé an fhuinneog chomhrá agus meabhraíonn sé do chomhrá."
     },
     "drift": {
       "description": "Ritheann sé an fhuinneog chomhrá agus meabhraíonn sé do chomhrá."
@@ -554,10 +545,6 @@
       "state": "ai-draft",
       "revision": "82242c5a9e4a"
     },
-    "services.snapchat-pixel.description": {
-      "state": "ai-draft",
-      "revision": "8e8bd0adfedd"
-    },
     "services.amazon-ads.description": {
       "state": "ai-draft",
       "revision": "1b1abfe2d972"
@@ -605,14 +592,6 @@
     "services.fullstory.description": {
       "state": "ai-draft",
       "revision": "60bf64499951"
-    },
-    "services.zendesk-chat.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
-    },
-    "services.tawk-to.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
     },
     "services.drift.description": {
       "state": "ai-draft",

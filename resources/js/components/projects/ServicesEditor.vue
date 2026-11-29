@@ -6,6 +6,7 @@ import CategoryDialog from '~/components/projects/CategoryDialog.vue'
 import ManagedScriptDialog from '~/components/projects/ManagedScriptDialog.vue'
 import SectionError from '~/components/projects/SectionError.vue'
 import ServiceDialog from '~/components/projects/ServiceDialog.vue'
+import ServiceLogo from '~/components/projects/ServiceLogo.vue'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { EmptyState } from '~/components/ui/empty-state'
@@ -235,77 +236,83 @@ const categoryName = (row: App.Data.CategoryData) => row.name ?? t(`projects.cat
             class="flex items-start justify-between gap-x-4 gap-y-1 py-3 pr-3 pl-4.5"
             :data-service="row.service.key"
           >
-            <div class="grid min-w-0 gap-1">
-              <p class="truncate font-medium text-primary">{{ row.service.name }}</p>
-              <p class="text-sm text-muted">
-                {{ row.service.vendor }} ·
-                {{ t('projects.services.cookieCount', { count: row.service.cookies.length }) }},
-                {{ t('projects.services.hostCount', { count: row.service.hosts.length }) }}
-              </p>
-              <p
-                v-if="usesTcf && row.service.load === 'tcf' && row.service.tcfVendor !== null"
-                class="flex items-center gap-2 text-sm text-primary"
-                data-load="tcf"
-              >
-                <Icon
-                  name="lucide:megaphone"
-                  class="shrink-0 text-muted"
-                  aria-hidden="true"
-                />
-                {{ t('projects.services.load.tcfShort') }}
-              </p>
-              <p
-                v-if="row.script"
-                class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-primary"
-                data-loading="managed"
-              >
-                <span class="inline-flex items-center gap-2">
+            <div class="flex min-w-0 items-start gap-3">
+              <ServiceLogo
+                :logo-key="row.service.catalogKey"
+                :name="row.service.name"
+              />
+              <div class="grid min-w-0 gap-1">
+                <p class="truncate font-medium text-primary">{{ row.service.name }}</p>
+                <p class="text-sm text-muted">
+                  {{ row.service.vendor }} ·
+                  {{ t('projects.services.cookieCount', { count: row.service.cookies.length }) }},
+                  {{ t('projects.services.hostCount', { count: row.service.hosts.length }) }}
+                </p>
+                <p
+                  v-if="usesTcf && row.service.load === 'tcf' && row.service.tcfVendor !== null"
+                  class="flex items-center gap-2 text-sm text-primary"
+                  data-load="tcf"
+                >
                   <Icon
-                    name="lucide:file-code-2"
-                    class="text-muted"
+                    name="lucide:megaphone"
+                    class="shrink-0 text-muted"
                     aria-hidden="true"
                   />
-                  {{ t('projects.services.loadedByCrumb') }}
-                </span>
-                <code
-                  v-for="value in row.ids"
-                  :key="value"
-                  class="font-mono text-sm break-all text-muted select-text"
-                  >{{ value }}</code
+                  {{ t('projects.services.load.tcfShort') }}
+                </p>
+                <p
+                  v-if="row.script"
+                  class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-primary"
+                  data-loading="managed"
                 >
-                <button
-                  v-if="access.canEdit.value && row.ids.length > 0"
-                  type="button"
-                  class="cursor-pointer rounded-sm text-muted underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  @click="editScript(row.script)"
+                  <span class="inline-flex items-center gap-2">
+                    <Icon
+                      name="lucide:file-code-2"
+                      class="text-muted"
+                      aria-hidden="true"
+                    />
+                    {{ t('projects.services.loadedByCrumb') }}
+                  </span>
+                  <code
+                    v-for="value in row.ids"
+                    :key="value"
+                    class="font-mono text-sm break-all text-muted select-text"
+                    >{{ value }}</code
+                  >
+                  <button
+                    v-if="access.canEdit.value && row.ids.length > 0"
+                    type="button"
+                    class="cursor-pointer rounded-sm text-muted underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    @click="editScript(row.script)"
+                  >
+                    {{ t('projects.services.changeId') }}
+                  </button>
+                </p>
+                <p
+                  v-else-if="group.key !== 'necessary'"
+                  class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted"
+                  data-loading="site"
                 >
-                  {{ t('projects.services.changeId') }}
-                </button>
-              </p>
-              <p
-                v-else-if="group.key !== 'necessary'"
-                class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted"
-                data-loading="site"
-              >
-                <span class="inline-flex items-center gap-2">
-                  <Icon
-                    name="lucide:code-xml"
-                    aria-hidden="true"
-                  />
-                  {{ t('projects.services.loadedBySite') }}
-                </span>
-                <code class="font-mono text-sm break-all select-text"
-                  >data-crumb="{{ row.service.key }}"</code
-                >
-                <button
-                  v-if="access.canEdit.value && row.template && row.service.catalogKey"
-                  type="button"
-                  class="cursor-pointer rounded-sm underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  @click="add(row.service.catalogKey)"
-                >
-                  {{ t('projects.services.letCrumbLoad') }}
-                </button>
-              </p>
+                  <span class="inline-flex items-center gap-2">
+                    <Icon
+                      name="lucide:code-xml"
+                      aria-hidden="true"
+                    />
+                    {{ t('projects.services.loadedBySite') }}
+                  </span>
+                  <code class="font-mono text-sm break-all select-text"
+                    >data-crumb="{{ row.service.key }}"</code
+                  >
+                  <button
+                    v-if="access.canEdit.value && row.template && row.service.catalogKey"
+                    type="button"
+                    class="cursor-pointer rounded-sm underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    @click="add(row.service.catalogKey)"
+                  >
+                    {{ t('projects.services.letCrumbLoad') }}
+                  </button>
+                </p>
+              </div>
             </div>
             <div
               v-if="access.canEdit.value"

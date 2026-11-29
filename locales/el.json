@@ -161,9 +161,6 @@
     "google-floodlight": {
       "description": "Μετρά ποιες διαφημίσεις οδήγησαν σε αγορά ή εγγραφή."
     },
-    "snapchat-pixel": {
-      "description": "Μετρά την απήχηση των διαφημίσεων στο Snapchat και δημιουργεί κοινά για αυτές."
-    },
     "amazon-ads": {
       "description": "Μετρά την απήχηση των διαφημίσεων στο Amazon και δημιουργεί κοινά για αυτές."
     },
@@ -199,12 +196,6 @@
     },
     "fullstory": {
       "description": "Καταγράφει πώς οι επισκέπτες χρησιμοποιούν τις σελίδες, όπως κλικ και κύλιση, για να τις βελτιώσει."
-    },
-    "zendesk-chat": {
-      "description": "Λειτουργεί το παράθυρο συνομιλίας και θυμάται τη συζήτησή σας."
-    },
-    "tawk-to": {
-      "description": "Λειτουργεί το παράθυρο συνομιλίας και θυμάται τη συζήτησή σας."
     },
     "drift": {
       "description": "Λειτουργεί το παράθυρο συνομιλίας και θυμάται τη συζήτησή σας."
@@ -554,10 +545,6 @@
       "state": "ai-draft",
       "revision": "82242c5a9e4a"
     },
-    "services.snapchat-pixel.description": {
-      "state": "ai-draft",
-      "revision": "8e8bd0adfedd"
-    },
     "services.amazon-ads.description": {
       "state": "ai-draft",
       "revision": "1b1abfe2d972"
@@ -605,14 +592,6 @@
     "services.fullstory.description": {
       "state": "ai-draft",
       "revision": "60bf64499951"
-    },
-    "services.zendesk-chat.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
-    },
-    "services.tawk-to.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
     },
     "services.drift.description": {
       "state": "ai-draft",

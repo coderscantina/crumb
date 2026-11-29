@@ -154,6 +154,114 @@
     },
     "outbrain": {
       "description": "Reklamların etkisini ölçer ve diğer web sitelerinde size ilgi alanlarınıza uygun reklamlar gösterir."
+    },
+    "google-fonts": {
+      "description": "Yazı tiplerini Google sunucularından yükler."
+    },
+    "google-floodlight": {
+      "description": "Hangi reklamların bir satın almaya veya kayda yol açtığını ölçer."
+    },
+    "amazon-ads": {
+      "description": "Amazon'daki reklamların etkisini ölçer ve bunlar için hedef kitleler oluşturur."
+    },
+    "adform": {
+      "description": "Kişiselleştirilmiş reklamlar gösterir ve etkilerini ölçer."
+    },
+    "awin": {
+      "description": "Bir satın almaya hangi iş ortağı web sitesinin yönlendirdiğini kaydeder."
+    },
+    "piwik-pro": {
+      "description": "Ziyaretçilerin web sitesini nasıl kullandığını ölçer: görüntülenen sayfalar, geçirilen süre ve nereden geldikleri."
+    },
+    "mixpanel": {
+      "description": "Ziyaretçilerin web sitesini nasıl kullandığını ölçer: görüntülenen sayfalar, geçirilen süre ve nereden geldikleri."
+    },
+    "amplitude": {
+      "description": "Ziyaretçilerin web sitesini nasıl kullandığını ölçer: görüntülenen sayfalar, geçirilen süre ve nereden geldikleri."
+    },
+    "heap": {
+      "description": "Ziyaretçilerin web sitesini nasıl kullandığını ölçer: görüntülenen sayfalar, geçirilen süre ve nereden geldikleri."
+    },
+    "segment": {
+      "description": "Ziyaretçilerin web sitesini nasıl kullandığını toplar ve verileri diğer araçlara aktarır."
+    },
+    "posthog": {
+      "description": "Ziyaretçilerin web sitesini nasıl kullandığını ölçer: görüntülenen sayfalar, geçirilen süre ve nereden geldikleri."
+    },
+    "crazy-egg": {
+      "description": "Sayfaları iyileştirmek için ziyaretçilerin sayfaları nasıl kullandığını, örneğin tıklamaları ve kaydırmayı kaydeder."
+    },
+    "lucky-orange": {
+      "description": "Sayfaları iyileştirmek için ziyaretçilerin sayfaları nasıl kullandığını, örneğin tıklamaları ve kaydırmayı kaydeder."
+    },
+    "fullstory": {
+      "description": "Sayfaları iyileştirmek için ziyaretçilerin sayfaları nasıl kullandığını, örneğin tıklamaları ve kaydırmayı kaydeder."
+    },
+    "drift": {
+      "description": "Sohbet penceresini çalıştırır ve konuşmanızı hatırlar."
+    },
+    "livechat": {
+      "description": "Sohbet penceresini çalıştırır ve konuşmanızı hatırlar."
+    },
+    "tidio": {
+      "description": "Sohbet penceresini çalıştırır ve konuşmanızı hatırlar."
+    },
+    "mailchimp": {
+      "description": "Ziyaretleri bültenlerle ilişkilendirir ve kayıt formlarını çalıştırır."
+    },
+    "brevo": {
+      "description": "Ziyaretleri bültenlerle ilişkilendirir ve kayıt formlarını çalıştırır."
+    },
+    "klaviyo": {
+      "description": "Ziyaretleri bültenlerle ilişkilendirir ve kayıt formlarını çalıştırır."
+    },
+    "activecampaign": {
+      "description": "Ziyaretleri bültenlerle ilişkilendirir ve kayıt formlarını çalıştırır."
+    },
+    "salesforce-pardot": {
+      "description": "Pazarlama ve satış takibi için ziyaretleri ve formları izler."
+    },
+    "trustpilot": {
+      "description": "Trustpilot'taki değerlendirmeleri gösterir."
+    },
+    "spotify": {
+      "description": "Gömülü sesleri oynatır."
+    },
+    "soundcloud": {
+      "description": "Gömülü sesleri oynatır."
+    },
+    "instagram-embed": {
+      "description": "Gömülü gönderileri gösterir. Instagram çerez yerleştirebilir ve neleri görüntülediğinizi takip edebilir."
+    },
+    "facebook-embed": {
+      "description": "Gömülü gönderileri gösterir. Facebook çerez yerleştirebilir ve neleri görüntülediğinizi takip edebilir."
+    },
+    "x-embed": {
+      "description": "Gömülü gönderileri gösterir. X çerez yerleştirebilir ve neleri görüntülediğinizi takip edebilir."
+    },
+    "linkedin-embed": {
+      "description": "Gömülü gönderileri gösterir. LinkedIn çerez yerleştirebilir ve neleri görüntülediğinizi takip edebilir."
+    },
+    "tiktok-embed": {
+      "description": "Gömülü gönderileri gösterir. TikTok çerez yerleştirebilir ve neleri görüntülediğinizi takip edebilir."
+    },
+    "wistia": {
+      "description": "Gömülü videoları oynatır."
+    },
+    "openstreetmap": {
+      "description": "Gömülü haritaları gösterir."
+    },
+    "mapbox": {
+      "description": "Gömülü haritaları gösterir."
+    },
+    "paypal": {
+      "description": "Ödemeleri işler ve dolandırıcılığı önler."
+    },
+    "klarna": {
+      "description": "Ödemeleri işler ve dolandırıcılığı önler."
+    },
+    "hcaptcha": {
+      "description": "Formları spam ve otomatik kötüye kullanıma karşı korur."
     }
   },
   "review": {
@@ -276,6 +384,14 @@
     "services.google-ads.description": {
       "state": "ai-draft",
       "revision": "9dbfec8153e9"
+    },
+    "services.google-adsense.description": {
+      "state": "ai-draft",
+      "revision": "f4ef78644ca4"
+    },
+    "services.google-ad-manager.description": {
+      "state": "ai-draft",
+      "revision": "0e426082b6c5"
     },
     "services.meta-pixel.description": {
       "state": "ai-draft",
@@ -405,6 +521,150 @@
       "state": "ai-draft",
       "revision": "94638bc6bf79"
     },
+    "services.google-fonts.description": {
+      "state": "ai-draft",
+      "revision": "f2eb3a9f5059"
+    },
+    "services.google-floodlight.description": {
+      "state": "ai-draft",
+      "revision": "82242c5a9e4a"
+    },
+    "services.amazon-ads.description": {
+      "state": "ai-draft",
+      "revision": "1b1abfe2d972"
+    },
+    "services.adform.description": {
+      "state": "ai-draft",
+      "revision": "f078891fde0c"
+    },
+    "services.awin.description": {
+      "state": "ai-draft",
+      "revision": "99a8038f3065"
+    },
+    "services.piwik-pro.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.mixpanel.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.amplitude.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.heap.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.segment.description": {
+      "state": "ai-draft",
+      "revision": "757d136811c2"
+    },
+    "services.posthog.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.crazy-egg.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.lucky-orange.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.fullstory.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.drift.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.livechat.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.tidio.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.mailchimp.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.brevo.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.klaviyo.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.activecampaign.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.salesforce-pardot.description": {
+      "state": "ai-draft",
+      "revision": "9c73e3b49410"
+    },
+    "services.trustpilot.description": {
+      "state": "ai-draft",
+      "revision": "873550a62347"
+    },
+    "services.spotify.description": {
+      "state": "ai-draft",
+      "revision": "4a0895b5ed08"
+    },
+    "services.soundcloud.description": {
+      "state": "ai-draft",
+      "revision": "4a0895b5ed08"
+    },
+    "services.instagram-embed.description": {
+      "state": "ai-draft",
+      "revision": "ebfa4c45622a"
+    },
+    "services.facebook-embed.description": {
+      "state": "ai-draft",
+      "revision": "2103629f8ba8"
+    },
+    "services.x-embed.description": {
+      "state": "ai-draft",
+      "revision": "8dc23dd0c15d"
+    },
+    "services.linkedin-embed.description": {
+      "state": "ai-draft",
+      "revision": "6370af028af9"
+    },
+    "services.tiktok-embed.description": {
+      "state": "ai-draft",
+      "revision": "65290e45df11"
+    },
+    "services.wistia.description": {
+      "state": "ai-draft",
+      "revision": "57ede7bada42"
+    },
+    "services.openstreetmap.description": {
+      "state": "ai-draft",
+      "revision": "44d26de830cd"
+    },
+    "services.mapbox.description": {
+      "state": "ai-draft",
+      "revision": "44d26de830cd"
+    },
+    "services.paypal.description": {
+      "state": "ai-draft",
+      "revision": "1fa74b5684b5"
+    },
+    "services.klarna.description": {
+      "state": "ai-draft",
+      "revision": "1fa74b5684b5"
+    },
+    "services.hcaptcha.description": {
+      "state": "ai-draft",
+      "revision": "740becbaf910"
+    },
     "banner.consentAllowed": {
       "state": "ai-draft",
       "revision": "4a65093e1459"
@@ -420,14 +680,6 @@
     "banner.cookieChoicesDescription": {
       "state": "ai-draft",
       "revision": "708dfb4ece0c"
-    },
-    "services.google-adsense.description": {
-      "state": "ai-draft",
-      "revision": "f4ef78644ca4"
-    },
-    "services.google-ad-manager.description": {
-      "state": "ai-draft",
-      "revision": "0e426082b6c5"
     }
   }
 }

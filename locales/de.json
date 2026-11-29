@@ -161,9 +161,6 @@
     "google-floodlight": {
       "description": "Misst, welche Anzeigen zu einem Kauf oder einer Anmeldung geführt haben."
     },
-    "snapchat-pixel": {
-      "description": "Misst die Wirkung von Anzeigen auf Snapchat und bildet Zielgruppen dafür."
-    },
     "amazon-ads": {
       "description": "Misst die Wirkung von Anzeigen auf Amazon und bildet Zielgruppen dafür."
     },
@@ -199,12 +196,6 @@
     },
     "fullstory": {
       "description": "Zeichnet auf, wie Besucher Seiten nutzen, etwa Klicks und Scrollen, um sie zu verbessern."
-    },
-    "zendesk-chat": {
-      "description": "Betreibt das Chatfenster und merkt sich Ihre Unterhaltung."
-    },
-    "tawk-to": {
-      "description": "Betreibt das Chatfenster und merkt sich Ihre Unterhaltung."
     },
     "drift": {
       "description": "Betreibt das Chatfenster und merkt sich Ihre Unterhaltung."

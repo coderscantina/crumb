@@ -161,9 +161,6 @@
     "google-floodlight": {
       "description": "Mēra, kuras reklāmas noveda pie pirkuma vai reģistrācijas."
     },
-    "snapchat-pixel": {
-      "description": "Mēra reklāmu ietekmi platformā Snapchat un veido tām mērķauditorijas."
-    },
     "amazon-ads": {
       "description": "Mēra reklāmu ietekmi platformā Amazon un veido tām mērķauditorijas."
     },
@@ -199,12 +196,6 @@
     },
     "fullstory": {
       "description": "Ieraksta, kā apmeklētāji izmanto lapas, piemēram, klikšķus un ritināšanu, lai tās uzlabotu."
-    },
-    "zendesk-chat": {
-      "description": "Nodrošina tērzēšanas logu un atceras jūsu sarunu."
-    },
-    "tawk-to": {
-      "description": "Nodrošina tērzēšanas logu un atceras jūsu sarunu."
     },
     "drift": {
       "description": "Nodrošina tērzēšanas logu un atceras jūsu sarunu."
@@ -554,10 +545,6 @@
       "state": "ai-draft",
       "revision": "82242c5a9e4a"
     },
-    "services.snapchat-pixel.description": {
-      "state": "ai-draft",
-      "revision": "8e8bd0adfedd"
-    },
     "services.amazon-ads.description": {
       "state": "ai-draft",
       "revision": "1b1abfe2d972"
@@ -605,14 +592,6 @@
     "services.fullstory.description": {
       "state": "ai-draft",
       "revision": "60bf64499951"
-    },
-    "services.zendesk-chat.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
-    },
-    "services.tawk-to.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
     },
     "services.drift.description": {
       "state": "ai-draft",

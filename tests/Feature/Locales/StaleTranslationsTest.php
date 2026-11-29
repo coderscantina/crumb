@@ -28,7 +28,7 @@ final class StaleTranslationsTest extends TestCase
     public function the_shipped_locales_pass_the_check_with_nothing_stale(): void
     {
         $this->artisan('locales:check')
-            ->expectsOutputToContain('27 locales, 68 texts each')
+            ->expectsOutputToContain('27 locales, '.count(app(Translations::class)->paths()).' texts each')
             ->expectsOutputToContain('TCF labels: 27 locales, 28 labels each')
             ->doesntExpectOutputToContain('stale')
             ->assertSuccessful();

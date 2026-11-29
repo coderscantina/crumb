@@ -161,9 +161,6 @@
     "google-floodlight": {
       "description": "Méri, mely hirdetések vezettek vásárláshoz vagy regisztrációhoz."
     },
-    "snapchat-pixel": {
-      "description": "Méri a Snapchat-hirdetések hatását, és célközönségeket hoz létre hozzájuk."
-    },
     "amazon-ads": {
       "description": "Méri az Amazon-hirdetések hatását, és célközönségeket hoz létre hozzájuk."
     },
@@ -199,12 +196,6 @@
     },
     "fullstory": {
       "description": "Rögzíti, hogyan használják a látogatók az oldalakat, például a kattintásokat és a görgetést, hogy fejleszteni lehessen őket."
-    },
-    "zendesk-chat": {
-      "description": "Működteti a csevegőablakot, és megjegyzi a beszélgetést."
-    },
-    "tawk-to": {
-      "description": "Működteti a csevegőablakot, és megjegyzi a beszélgetést."
     },
     "drift": {
       "description": "Működteti a csevegőablakot, és megjegyzi a beszélgetést."
@@ -554,10 +545,6 @@
       "state": "ai-draft",
       "revision": "82242c5a9e4a"
     },
-    "services.snapchat-pixel.description": {
-      "state": "ai-draft",
-      "revision": "8e8bd0adfedd"
-    },
     "services.amazon-ads.description": {
       "state": "ai-draft",
       "revision": "1b1abfe2d972"
@@ -605,14 +592,6 @@
     "services.fullstory.description": {
       "state": "ai-draft",
       "revision": "60bf64499951"
-    },
-    "services.zendesk-chat.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
-    },
-    "services.tawk-to.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
     },
     "services.drift.description": {
       "state": "ai-draft",

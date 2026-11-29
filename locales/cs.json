@@ -161,9 +161,6 @@
     "google-floodlight": {
       "description": "Měří, které reklamy vedly k nákupu nebo registraci."
     },
-    "snapchat-pixel": {
-      "description": "Měří účinek reklam na platformě Snapchat a vytváří pro ně okruhy uživatelů."
-    },
     "amazon-ads": {
       "description": "Měří účinek reklam na platformě Amazon a vytváří pro ně okruhy uživatelů."
     },
@@ -199,12 +196,6 @@
     },
     "fullstory": {
       "description": "Zaznamenává, jak návštěvníci používají stránky, například kliknutí a posouvání, aby je bylo možné zlepšit."
-    },
-    "zendesk-chat": {
-      "description": "Provozuje okno chatu a pamatuje si vaši konverzaci."
-    },
-    "tawk-to": {
-      "description": "Provozuje okno chatu a pamatuje si vaši konverzaci."
     },
     "drift": {
       "description": "Provozuje okno chatu a pamatuje si vaši konverzaci."
@@ -554,10 +545,6 @@
       "state": "ai-draft",
       "revision": "82242c5a9e4a"
     },
-    "services.snapchat-pixel.description": {
-      "state": "ai-draft",
-      "revision": "8e8bd0adfedd"
-    },
     "services.amazon-ads.description": {
       "state": "ai-draft",
       "revision": "1b1abfe2d972"
@@ -605,14 +592,6 @@
     "services.fullstory.description": {
       "state": "ai-draft",
       "revision": "60bf64499951"
-    },
-    "services.zendesk-chat.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
-    },
-    "services.tawk-to.description": {
-      "state": "ai-draft",
-      "revision": "e33bc5275df4"
     },
     "services.drift.description": {
       "state": "ai-draft",
