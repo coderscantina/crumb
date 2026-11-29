@@ -113,7 +113,9 @@
       "totpTitle": "Two-factor code",
       "totpDescription": "Enter the six-digit code from your authenticator app.",
       "totpBack": "Use a different account",
-      "verified": "Your email address is verified. You can sign in now."
+      "verified": "Your email address is verified. You can sign in now.",
+      "passkey": "Sign in with a passkey",
+      "or": "or"
     },
     "register": {
       "title": "Create your account",
@@ -279,6 +281,31 @@
         "off": "Off",
         "authenticator": "Authenticator app",
         "devices": "{count} signed-in device | {count} signed-in devices"
+      },
+      "passkeys": {
+        "title": "Passkeys",
+        "description": "Sign in with your fingerprint, face or device PIN instead of a password. A passkey also skips the two-factor code.",
+        "add": "Add a passkey",
+        "addDescription": "Name it after the device or password manager that keeps it. Your browser asks you to confirm next.",
+        "name": "Name",
+        "nameHint": "For example MacBook, iPhone or 1Password.",
+        "renameTitle": "Rename passkey",
+        "renameNamed": "Rename {name}",
+        "removeNamed": "Remove {name}",
+        "removeTitle": "Remove passkey",
+        "removeConfirm": "Remove {name}? It stops working for this account. Delete it from the device or password manager too.",
+        "empty": "No passkeys yet.",
+        "synced": "Synced",
+        "addedOn": "Added {date}",
+        "lastUsed": "Last used {when}",
+        "neverUsed": "Never used",
+        "added": "Passkey added.",
+        "renamed": "Passkey renamed.",
+        "removed": "Passkey removed.",
+        "unsupported": "This browser does not support passkeys.",
+        "duplicate": "This device already holds a passkey for your account.",
+        "failed": "The passkey was not created. Try again.",
+        "error": "Could not change the passkey: {error}"
       }
     },
     "export": {
@@ -735,7 +762,10 @@
       "sessionRevoked": "Device signed out",
       "dataExported": "Data exported",
       "tokenCreated": "Access token created",
-      "tokenRevoked": "Access token revoked"
+      "tokenRevoked": "Access token revoked",
+      "passkeyAdded": "Passkey added",
+      "passkeyRemoved": "Passkey removed",
+      "signedInPasskey": "Signed in with a passkey"
     }
   },
   "sessions": {

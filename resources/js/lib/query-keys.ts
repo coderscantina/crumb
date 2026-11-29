@@ -8,6 +8,7 @@ export const queryKeys = {
   invites: (page: number) => ['invites', 'list', page] as const,
   sessions: () => ['account', 'sessions'] as const,
   tokens: () => ['account', 'tokens'] as const,
+  passkeys: () => ['account', 'passkeys'] as const,
   securityActivity: (page: number) => ['account', 'security-activity', page] as const,
   publicInvite: (id: string, token: string) => ['invites', 'public', id, token] as const,
   publicSignup: (id: string, token: string) => ['hosted', 'signup', id, token] as const,
