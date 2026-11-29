@@ -13,9 +13,11 @@ Updated 2026-11-29. Read by agents at the start of a thread; rewrite it before h
 
   Green on it: `bin/gate`, `bin/smoke-shared-host`, the fixtures, runtime and scanner checks, and `bun tests/e2e/{tcf-validate,onboarding,screens,shell,project,publish,managed,consent,dashboard,scan,hosted,release,locales,installer}.ts` and `locales.ts --tcf`. Waiting for Mike to push `main`.
 
+- `t3/agency-wave-follow-ups` (this worktree, `~/.t3/worktrees/crumb/t3-agency-wave-follow-u-cbc88848c8135bad`), five commits on `main` (`aa2e433`), not merged: copy groups for languages, TCF and links plus `reaskAfterAcceptDays` and `consentMode` in policy (`a72805b`); `*.zopim.com` in the `zendesk` entry (`9dc7390`); passkeys in the people table's badge and the brand as the authenticator issuer (`8789480`); a readable Snap logo (`b527f7b`); earlier experiment results, a start, stop and apply trail and experiment lines in the publish review (`f2551ae`). Green on it: `bin/gate`, `bun tests/e2e/project.ts` and `screens.ts`.
+
 ## Uncommitted work
 
-None.
+None. Outside Git: the integration worktree's `.demo/seed-project.ts` now writes the new project key into `.demo/site/*.html` after a rebuild (checked on a copy of the pages, not run against the demo).
 
 ## Running
 
@@ -37,13 +39,15 @@ None.
 - Proposed records [0019](decisions/0019-consent-statistics-rollup.md) (statistics rollup) and [0020](decisions/0020-managed-scripts-and-cookie-information.md) (managed scripts and cookie information). Recommended: adopt both.
 - The design rules the UX wave wrote into [design.md](design.md) as proposed, and the other open decisions in the [milestone index](milestones/README.md#open-decisions), among them notifications for pending approvals and the installer setup code.
 - The sign-in page's three lines are still the starter kit's ("Everything your team needs, on one screen."), against the design rule that they say what crumb is. They need Mike's wording.
-- Assumptions of the agency wave: copying settings and the team template reach every project of the team, not only the client's; links, TCF, locales, `reaskAfterAcceptDays` and `consentMode` are not copied (no copy group yet); UET's `ad_storage` follows the visitor's categories on TCF projects too; the published config gains an optional `uet` field (schema 1); the `microsoft-ads` script template no longer sends its own consent lines.
+- Assumptions of the agency wave: copying settings and the team template reach every project of the team, not only the client's; UET's `ad_storage` follows the visitor's categories on TCF projects too; the published config gains an optional `uet` field (schema 1); the `microsoft-ads` script template no longer sends its own consent lines.
+- Assumptions of the follow-ups: the Links copy group starts unticked; copying TCF leaves out `resurface_link` (the agency's confirmation that every page links to the settings) and removes the target's TCF settings when the source has none; auditing experiments also sends `experiments.*` events to webhooks.
+- Merging `t3/agency-wave-follow-ups` into `main`. Recommended: yes.
 - Filling the 19 `[MIKE: ...]` blanks in `resources/legal/dpa/2026-11-draft.md` before the first hosted invite.
 - The AWS apply of milestone 09, step by step, Mike's yes before every IAM step and every change to a shared resource ([evidence/m09-hosted-deploy.md](../evidence/m09-hosted-deploy.md)).
 
 ## Next
 
 1. Finish the install paths branch, then council round 3, until every axis is 9 from both reviewers. Per-service choices wait on Mike.
-   Follow-ups: `bin/gate --changed` fails pint on `public/index.php` (the full gate excludes it); `lang/*/projects.php` `projects.tcf.off` still names `CRUMB_TCF_CMP_ID`; one flaky `InvalidationTest` run (`array_keys` turning digit keys into integers, suspected).
+   Follow-ups: `bin/gate --changed` fails pint on `public/index.php` (the full gate excludes it); `lang/*/projects.php` `projects.tcf.off` still names `CRUMB_TCF_CMP_ID`; one flaky `InvalidationTest` run (`array_keys` turning digit keys into integers, suspected). One flaky `TcfSuspensionTest` run: `liftedAt` compared with `now()` one second later.
 2. After the merge into `main`: the first release.
-3. Follow-ups in the milestone index's known gaps, plus from the agency wave: copy groups for links, TCF, locales and the newer policy fields; 16 catalogue services without a logo and a low-contrast Snap logo; `*.zopim.com` (legacy Zendesk chat) is no longer in the catalogue; the 2FA badge in the people table and the authenticator issuer ignore passkeys and the brand; only the latest experiment's results show and experiments have no audit trail.
+3. Follow-ups in the milestone index's known gaps.
