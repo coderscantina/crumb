@@ -13,7 +13,8 @@
     "placeholder": "Това съдържание от {service} е блокирано. Ако го заредите, ще се свържете с доставчика, който може да задава бисквитки и да получава данни като вашия IP адрес.",
     "placeholderLoad": "Зареди съдържанието",
     "privacyPolicy": "политика за поверителност",
-    "imprint": "правна информация"
+    "imprint": "правна информация",
+    "cookieSettings": "Настройки за бисквитки"
   },
   "categories": {
     "necessary": {
@@ -127,6 +128,10 @@
     "banner.imprint": {
       "state": "ai-draft",
       "revision": "7d70c87ea9ec"
+    },
+    "banner.cookieSettings": {
+      "state": "ai-draft",
+      "revision": "1eb3cb8d4590"
     },
     "categories.necessary.name": {
       "state": "ai-draft",

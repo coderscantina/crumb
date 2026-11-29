@@ -999,7 +999,9 @@
       "state": "Live",
       "defaultLocale": "Default language",
       "privacyPolicyUrl": "Privacy policy",
-      "imprintUrl": "Imprint"
+      "imprintUrl": "Imprint",
+      "cookieDomain": "Cookie domain",
+      "linkHandoff": "Hand the choice to the other domains through links"
     },
     "state": {
       "live": "Version {version}",
@@ -1159,12 +1161,16 @@
         "placeholder": "Blocked content",
         "placeholderLoad": "Load content button",
         "privacyPolicy": "Privacy policy link",
-        "imprint": "Imprint link"
+        "imprint": "Imprint link",
+        "cookieSettings": "Floating button name"
       }
     },
     "theme": {
       "layout": "Layout",
       "position": "Position",
+      "floatingButton": "Floating button",
+      "floatingOff": "None",
+      "floatingHint": "Shows after a choice so visitors can change it. Loads the banner files on every page view.",
       "colors": "Colours",
       "colorsHint": "Empty colours follow the visitor's light or dark mode. Setting any colour fixes the palette.",
       "shape": "Type and shape",
@@ -1230,8 +1236,9 @@
       "region": "Region",
       "addRegion": "Add region",
       "reask": "Asking again",
-      "reaskHint": "After a reject the banner stays away this long, then asks again.",
+      "reaskHint": "After a reject the banner stays away for the first wait, after any other choice for the second, then asks again. The second is at most 395 days.",
       "reaskLabel": "Wait after a reject",
+      "lifetimeLabel": "Wait after any choice",
       "save": "Save policy"
     },
     "settings": {
@@ -1240,6 +1247,10 @@
       "languagesHint": "The banner picks the page's language, then the browser's, then the default.",
       "links": "Links",
       "linksHint": "The banner links both; a publish needs the privacy policy.",
+      "sharing": "Shared consent",
+      "sharingHint": "One choice for all of this project's domains, so visitors are not asked on each.",
+      "cookieDomainHint": "A parent domain such as example.com: every subdomain under it shares one choice. Leave empty to store the choice per host.",
+      "linkHandoffHint": "Links to the other domains carry the visitor's choice and consent ID in the address. Off by default: the ID can end up in server logs and analytics (decision 0016).",
       "deleteTitle": "Delete project",
       "deleteHint": "Published files stay online until the tag is removed from the site.",
       "delete": "Delete project",

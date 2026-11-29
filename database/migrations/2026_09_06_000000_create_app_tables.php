@@ -256,6 +256,12 @@ return new class extends Migration
             $table->string('policy_default', 8)->default('opt-in');
             $table->json('policy_regions');
             $table->unsignedSmallInteger('reask_after_reject_days')->default(182);
+            $table->unsignedSmallInteger('consent_lifetime_days')->default(365);
+            // Shared consent (decision 0016): the parent domain the consent
+            // cookie is stored on, and whether links hand the choice to the
+            // project's other domains.
+            $table->string('cookie_domain', 253)->nullable();
+            $table->boolean('link_handoff')->default(false);
             $table->json('theme');
             $table->json('texts');
             $table->unsignedInteger('version')->default(1);

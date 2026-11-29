@@ -13,7 +13,8 @@
     "placeholder": "Dan il-kontenut minn {service} huwa mblukkat. Jekk ittellgħu, tikkonnettja mal-fornitur, li jista' jpoġġi cookies u jirċievi data bħall-indirizz IP tiegħek.",
     "placeholderLoad": "Tella' l-kontenut",
     "privacyPolicy": "politika tal-privatezza",
-    "imprint": "informazzjoni legali"
+    "imprint": "informazzjoni legali",
+    "cookieSettings": "Settings tal-cookies"
   },
   "categories": {
     "necessary": {
@@ -127,6 +128,10 @@
     "banner.imprint": {
       "state": "ai-draft",
       "revision": "7d70c87ea9ec"
+    },
+    "banner.cookieSettings": {
+      "state": "ai-draft",
+      "revision": "1eb3cb8d4590"
     },
     "categories.necessary.name": {
       "state": "ai-draft",

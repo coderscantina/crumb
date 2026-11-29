@@ -13,7 +13,8 @@
     "placeholder": "Dieser Inhalt von {service} ist blockiert. Wenn Sie ihn laden, verbinden Sie sich mit dem Anbieter, der Cookies setzen und Daten wie Ihre IP-Adresse erhalten kann.",
     "placeholderLoad": "Inhalt laden",
     "privacyPolicy": "Datenschutzerklärung",
-    "imprint": "Impressum"
+    "imprint": "Impressum",
+    "cookieSettings": "Cookie-Einstellungen"
   },
   "categories": {
     "necessary": {

@@ -11,6 +11,9 @@ return [
         'cssLoads' => 'Custom CSS may not load anything (found ":found").',
         'cssMotion' => 'Custom CSS may not animate: the banner shows no motion to visitors who ask for less.',
     ],
+    'sharing' => [
+        'cookieDomain' => 'Enter a parent domain of one of the project\'s domains, such as example.com. It may not be a public suffix like co.uk.',
+    ],
     'policy' => [
         'optInOnly' => 'The EEA, the UK and Switzerland need opt-in (decision 0006).',
         'defaultOptOut' => 'With opt-out as the default, add opt-in overrides for EEA, UK and CH.',

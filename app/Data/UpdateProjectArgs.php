@@ -14,7 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The arguments `projects.update` takes: the settings tab. The default
- * locale must be one of the project's locales.
+ * locale must be one of the project's locales; the cookie domain must be a
+ * parent of one of its domains (checked in the mutation).
  */
 #[TypeScript]
 final class UpdateProjectArgs extends Data
@@ -34,6 +35,8 @@ final class UpdateProjectArgs extends Data
         public array $locales,
         public ?string $privacyPolicyUrl = null,
         public ?string $imprintUrl = null,
+        public ?string $cookieDomain = null,
+        public bool $linkHandoff = false,
     ) {}
 
     /**
@@ -49,6 +52,7 @@ final class UpdateProjectArgs extends Data
             'defaultLocale' => ['required', 'string', 'in_array:locales.*'],
             'privacyPolicyUrl' => ['nullable', 'string', 'max:2048', 'url:http,https'],
             'imprintUrl' => ['nullable', 'string', 'max:2048', 'url:http,https'],
+            'cookieDomain' => ['nullable', 'string', new Domain],
         ];
     }
 }

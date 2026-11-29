@@ -999,7 +999,9 @@
       "state": "Live",
       "defaultLocale": "Standardsprache",
       "privacyPolicyUrl": "Datenschutzerklärung",
-      "imprintUrl": "Impressum"
+      "imprintUrl": "Impressum",
+      "cookieDomain": "Cookie-Domain",
+      "linkHandoff": "Wahl über Links an die anderen Domains weitergeben"
     },
     "state": {
       "live": "Version {version}",
@@ -1159,12 +1161,16 @@
         "placeholder": "Blockierter Inhalt",
         "placeholderLoad": "Knopf Inhalt laden",
         "privacyPolicy": "Link Datenschutzerklärung",
-        "imprint": "Link Impressum"
+        "imprint": "Link Impressum",
+        "cookieSettings": "Name des schwebenden Knopfs"
       }
     },
     "theme": {
       "layout": "Layout",
       "position": "Position",
+      "floatingButton": "Schwebender Knopf",
+      "floatingOff": "Keiner",
+      "floatingHint": "Erscheint nach einer Wahl, damit Besucher sie ändern können. Lädt die Banner-Dateien bei jedem Seitenaufruf.",
       "colors": "Farben",
       "colorsHint": "Leere Farben folgen dem hellen oder dunklen Modus des Besuchers. Sobald eine Farbe gesetzt ist, steht die Palette fest.",
       "shape": "Schrift und Form",
@@ -1230,8 +1236,9 @@
       "region": "Region",
       "addRegion": "Region hinzufügen",
       "reask": "Erneut fragen",
-      "reaskHint": "Nach einer Ablehnung bleibt das Banner so lange weg und fragt dann erneut.",
+      "reaskHint": "Nach einer Ablehnung bleibt das Banner für die erste Wartezeit weg, nach jeder anderen Wahl für die zweite, und fragt dann erneut. Die zweite beträgt höchstens 395 Tage.",
       "reaskLabel": "Wartezeit nach Ablehnung",
+      "lifetimeLabel": "Wartezeit nach jeder Wahl",
       "save": "Richtlinie speichern"
     },
     "settings": {
@@ -1240,6 +1247,10 @@
       "languagesHint": "Das Banner nimmt die Sprache der Seite, dann die des Browsers, dann die Standardsprache.",
       "links": "Links",
       "linksHint": "Das Banner verlinkt beide; eine Veröffentlichung braucht die Datenschutzerklärung.",
+      "sharing": "Geteilte Einwilligung",
+      "sharingHint": "Eine Wahl für alle Domains dieses Projekts, damit Besucher nicht auf jeder gefragt werden.",
+      "cookieDomainHint": "Eine übergeordnete Domain wie example.com: alle Subdomains darunter teilen eine Wahl. Leer lassen, um die Wahl pro Host zu speichern.",
+      "linkHandoffHint": "Links zu den anderen Domains tragen die Wahl und die Einwilligungs-ID in der Adresse. Standardmäßig aus: die ID kann in Server-Logs und Analysen landen (Entscheidung 0016).",
       "deleteTitle": "Projekt löschen",
       "deleteHint": "Veröffentlichte Dateien bleiben online, bis das Tag von der Site entfernt ist.",
       "delete": "Projekt löschen",

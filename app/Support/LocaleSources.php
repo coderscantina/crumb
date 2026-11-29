@@ -29,7 +29,7 @@ final class LocaleSources
     /** The banner texts every locale file carries, in LocaleFile order. */
     public const array BANNER_KEYS = [
         'title', 'description', 'acceptAll', 'rejectAll', 'settings', 'save', 'close',
-        'placeholder', 'placeholderLoad', 'privacyPolicy', 'imprint',
+        'placeholder', 'placeholderLoad', 'privacyPolicy', 'imprint', 'cookieSettings',
     ];
 
     /** @var array<string, Source>|null */
