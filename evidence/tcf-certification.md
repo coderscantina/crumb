@@ -9,9 +9,9 @@ What proves that a banner crumb publishes passes IAB's TCF CMP validation and me
 - **TCF blog** on `blog-tcf.localhost`: vendors 8, 21 and Google (755), publisher restrictions on purposes 2 and 7, ad tech providers 70, 89 and 108, Google Ad Manager left to TCF (limited ads), GA4 and Google Ads by category, re-ask after 200 days for an accept and 180 for a reject.
 - **TCF group** on `news.shared.localhost` and `tv.shared.localhost`: consent shared across `shared.localhost`, with the page about the group.
 
-Chromium visits the fixture blog with the published files and prints one line per check with its controls catalogue number ("CC tech", "CC pol", "CC proc") and the requirement of [docs/tcf.md](../docs/tcf.md#certification-readiness) it proves. Every TC string is decoded with iabtcf-es 1.5.22, every AC string with the runtime's decoder. The fake IAB then publishes GVL 173 and GVL 174 (vendor 8 deleted), and `tcf:sync` must republish both projects. A check a machine cannot decide prints `–` with its reason.
+Chromium visits the fixture blog with the published files and prints one line per check with its controls catalogue number ("CC tech", "CC pol", "CC proc") and the requirement of [docs/tcf.md](../docs/tcf.md#certification-readiness) it proves. Every TC string is decoded with iabtcf-es 1.5.22, every AC string with the runtime's decoder. The fake IAB then publishes GVL 173, GVL 174 and GVL 175 (vendor 8 deleted), and `tcf:sync` must republish both projects. A check a machine cannot decide prints `–` with its reason.
 
-Result: 129 checks passed, 1 left to the operator (CC tech 5, the registered CMP ID), in two runs in a row and again after the last change. With `--validator` the same run adds IAB's CMP Validator: 138 passed.
+Result: 143 checks passed, 1 left to the operator (CC tech 5, the registered CMP ID), on 2026-11-29 after the fixes for a stale TC string and Google's legitimate interest. With `--validator` an earlier run of the same harness (129 checks) added IAB's CMP Validator: 138 passed; the Validator was not run again.
 
 ## Controls catalogue, CMP checklist
 
@@ -26,13 +26,13 @@ The catalogue is [IAB's controls catalogue for TCF Policies 5.0.b](https://iabeu
 | CC tech 3 | The API answers an updated string that maps the choices | Accept all consents to exactly the disclosed vendors and their purposes; switches changed in the settings give a new string from `getTCData` that maps them; the Accept all after vendor 8 left maps 21 and 755 | Pass (3) | Manual |
 | CC tech 4 | `ping`, `addEventListener`, `removeEventListener` answer correctly | All three as CMP API 2.2 asks, the listener called in the registration tick; an unknown listener and version 1 refused | Pass | Pass |
 | CC tech 5 | The CMP is registered and on the CMP list | `tcf:sync` stores the CMP list; the strings carry test ID 4095, which the list does not hold | Left to the operator | Fail: 4095 is not registered |
-| CC tech 6 | GVL version above 0 and not above the latest | Every string read (before a choice, Reject all, Accept all, settings, group, GVL 174), and both republished configs | Pass (8) | Pass |
-| CC tech 7 | Current or penultimate GVL | Every string; GVL 173 and 174 republish both projects at once; a returning visitor keeps their GVL 172 string while the CMP uses 173 | Pass (9) | Pass |
+| CC tech 6 | GVL version above 0 and not above the latest | Every string read (before a choice, Reject all, Accept all, settings, group, GVL 174, GVL 175), and the republished configs of both projects on each list | Pass (10) | Pass |
+| CC tech 7 | Current or penultimate GVL | Every string; GVL 173, 174 and 175 republish both projects at once; a returning visitor keeps their GVL 172 string while the CMP uses 173, and is asked again on 174 with no vendor deleted, the CMP serving a GVL 174 string without consents until the new choice | Pass (13) | Pass |
 | CC tech 8 | Highest vendor ID with a signal not above the GVL's highest | Every string | Pass (6) | Pass |
 | CC tech 9 | No legitimate interest for purposes 1, 3, 4, 5, 6 | Every string | Pass (6) | Pass |
 | CC tech 10 | Created equals LastUpdated | Every string | Pass (6) | Pass |
 | CC tech 11 | Created and LastUpdated without hours, minutes, seconds | Every string | Pass (6) | Pass |
-| CC tech 12 | No signal for vendors the GVL marks deleted | Every string; GVL 174 deletes vendor 8, the returning visitor whose string has it is asked again, and the new string has no signal for it | Pass (8) | Pass |
+| CC tech 12 | No signal for vendors the GVL marks deleted | Every string; GVL 175 deletes vendor 8, the returning visitor whose string has it is asked again, and the new string has no signal for it | Pass (9) | Pass |
 | CC tech 13 | The disclosed vendors segment follows the core string | Every string: two segments, the second of type 3, Google disclosed | Pass (6) | Pass |
 
 ### Policy checks
@@ -121,7 +121,7 @@ Each requirement of the [traceability table](../docs/tcf.md#certification-readin
 | E3 | CC pol 8 (E3); E3: the TC string in a `crumb-tcf` cookie for `shared.localhost` answers on `tv.shared.localhost` without asking | Pass |
 | E4 | Not applicable | |
 | F1 | "F1, F4": the denied default stands before a choice; "F1, F2": an update after each choice | Pass |
-| F2 | "F1, F2": Accept all grants the ad signals for Google, Reject all denies them | Pass |
+| F2 | "F1, F2": Accept all grants the ad signals for Google, Reject all denies them; "F2": with purpose 7's legitimate interest on and Google's objected to, `ad_user_data` is denied and the other two granted | Pass |
 | F3 | Tag Manager gallery, Mike | Not testable |
 | F4 | F4: the ads tag left to TCF loads after Reject all, GA4 only after Accept all, neither before a choice | Pass |
 | F5 | Not in the harness: `test/browser/consent.test.ts` "F5" | Not run here |

@@ -21,7 +21,7 @@
  * check of the catalogue that a machine can decide: the `__tcfapi` answers,
  * every TC string decoded with iabtcf-es and every AC string with the
  * runtime's decoder, the layers' disclosures, the records, re-consent with a
- * controlled clock, and the GVL version rule across two new lists from IAB.
+ * controlled clock, and the GVL version rule across three new lists from IAB.
  * Nothing may write consent without a click. Checks that need a person or IAB
  * print `–` with the reason and do not fail the run.
  *
@@ -273,6 +273,9 @@ async function setUpGroup(install: Install, owner: BrowserContext): Promise<Proj
     groupUrl: site('news.shared.localhost', '/post'),
   })
   project = await tcfLook(page, project)
+  // No publisher restrictions here, so Google's purpose 7 may rest on legitimate interest (F2).
+  const categories = await categoryIds(page, project.id)
+  await addService(page, project.id, categories, 'google-ads', 'gads', 'googleads.localhost')
   await mutate(page, 'tcfSettings.update', {
     projectId: project.id,
     version: 0,
@@ -1614,6 +1617,41 @@ async function sharedConsent(browser: Browser, install: Install, key: string): P
   await context.close()
 }
 
+/**
+ * Google's legal basis on both levels: purpose 7's legitimate interest left on, Google's objected to. The group has no
+ * publisher restriction on purpose 7, so only Google's own objection keeps ad_user_data denied.
+ */
+async function googleObjection(browser: Browser, install: Install, key: string): Promise<void> {
+  const tcf = (await localeFile(install, key, 'en')).tcf
+  if (!tcf) throw new Error('the group project has no tcf section')
+  const { context, page } = await visitor(browser, site('news.shared.localhost'))
+  await until(page, 'cmpuishown')
+  await firstLayer(page)
+    .getByRole('button', { name: `${tcf.labels.vendors} (${tcf.vendors.length})` })
+    .click()
+  await settingsDialog(page).waitFor()
+  await settingsDialog(page).getByRole('switch', { name: 'Marketing', exact: true }).check()
+  const off = ['p7', 'w755']
+  for (const toggle of await section(page).locator('input[data-tcf]').all()) {
+    const key = await toggle.getAttribute('data-tcf')
+    await (off.includes(key ?? '') ? toggle.uncheck() : toggle.check())
+  }
+  await settingsDialog(page).getByRole('button', { name: 'Save choices' }).click()
+  const saved = decoded((await until(page, 'useractioncomplete')).tcString)
+  const signals = await lastUpdate(page)
+  check(
+    'F2',
+    saved.purposeLegitimateInterests.includes(7) &&
+      !saved.vendorLegitimateInterests.includes(755) &&
+      saved.vendorConsents.includes(755) &&
+      signals?.ad_storage === 'granted' &&
+      signals.ad_user_data === 'denied' &&
+      signals.ad_personalization === 'granted',
+    `purpose 7's legitimate interest on, Google's objected to: ad_user_data ${signals?.ad_user_data}, ad_storage ${signals?.ad_storage}, ad_personalization ${signals?.ad_personalization}`
+  )
+  await context.close()
+}
+
 // ---------------------------------------------------------------------------
 // New vendor lists from IAB: republished, current or penultimate, deleted vendors
 
@@ -1626,9 +1664,12 @@ async function newVendorLists(
   const [blog] = projects
   if (!blog) return
   let previous = await liveConfig(install, blog.key)
+  // The returning visitor's string is from GVL 172: kept on 173, outside the window on 174 with no vendor deleted,
+  // and after their new choice on 174 dropped again on 175 for the deleted vendor 8.
   for (const change of [
-    { version: 173, deleted: [] },
-    { version: 174, deleted: [8] },
+    { version: 173, deleted: [], kept: true },
+    { version: 174, deleted: [], kept: false },
+    { version: 175, deleted: [8], kept: false },
   ]) {
     iab.version = change.version
     iab.deleted = change.deleted
@@ -1663,8 +1704,9 @@ async function newVendorLists(
     await visit.goto(site('blog-tcf.localhost'))
     await visit.waitForTimeout(700)
     const [ping] = await call<PingReturn>(visit, 'ping')
+    const stored = await visit.evaluate(() => localStorage.getItem('crumb-tcf'))
     const asked = (await banner(visit).count()) > 0 && (await banner(visit).isVisible())
-    if (change.deleted.length === 0) {
+    if (change.kept) {
       const kept = await tcData(visit)
       check(
         'CC tech 7 (A13)',
@@ -1673,6 +1715,26 @@ async function newVendorLists(
           decoded(kept.tcString).vendorListVersion === change.version - 1,
         `a returning visitor keeps their GVL ${change.version - 1} string, the penultimate, while the CMP uses ${change.version}`
       )
+    } else if (change.deleted.length === 0) {
+      const served = decoded((await tcData(visit)).tcString)
+      check(
+        'CC tech 7 (A13)',
+        asked &&
+          ping.gvlVersion === change.version &&
+          decoded(stored?.split('~')[0] ?? '').vendorListVersion === change.version - 2 &&
+          served.vendorListVersion === change.version &&
+          served.vendorConsents.length === 0,
+        `a returning visitor whose string is from GVL ${change.version - 2}, before the penultimate, is asked again, and the CMP serves a GVL ${served.vendorListVersion} string without consents instead`
+      )
+      await banner(visit).getByRole('button', { name: 'Accept all' }).click()
+      await visit.waitForFunction((old) => localStorage.getItem('crumb-tcf') !== old, stored)
+      const fresh = await tcData(visit)
+      const model = stringChecks(`GVL ${change.version}`, fresh.tcString)
+      check(
+        'CC tech 7 (A13)',
+        model.vendorListVersion === change.version && same(model.vendorConsents, VENDORS),
+        `the new Accept all writes a GVL ${model.vendorListVersion} string`
+      )
     } else {
       check(
         'CC tech 12 (A12)',
@@ -1680,7 +1742,7 @@ async function newVendorLists(
         `vendor ${change.deleted.join(', ')} left the list: the returning visitor, whose string has signals for it, is asked again`
       )
       await banner(visit).getByRole('button', { name: 'Accept all' }).click()
-      await visit.waitForFunction(() => !!localStorage.getItem('crumb-tcf'))
+      await visit.waitForFunction((old) => localStorage.getItem('crumb-tcf') !== old, stored)
       const fresh = await tcData(visit)
       const model = stringChecks(`GVL ${change.version}`, fresh.tcString)
       check(
@@ -2038,6 +2100,7 @@ try {
   const returning = await returningVisitor(browser)
   await reconsent(browser)
   await sharedConsent(browser, main, group.key)
+  await googleObjection(browser, main, group.key)
   await newVendorLists(main, owner, returning, [blog, group])
   await returning.close()
 
