@@ -19,11 +19,12 @@ the edges under a sticky top bar.
   in light mode, white in dark. Hover only tints the row. The account nav uses
   the same rows. The collapsed rail keeps the brand mark, the
   jump field as an icon and the expand button at the bottom.
-- **Top bar.** The breadcrumb trail, the notification bell and the account
-  menu. A phone adds the
-  brand and a search button, because it has no sidebar.
-- **Content width.** The page and its title row run at most `max-w-shell`
-  (72rem) and centre in the canvas. A `data-bleed` page takes the full width.
+- **Top bar.** The scope switcher (team / client / project, each a searchable
+  list, see `AppScopeSwitcher.vue`), the notification bell and the account
+  menu. A phone adds the brand and a search button, because it has no sidebar,
+  and shows only the project step; team switching moves to the account menu.
+- **Content width.** The page and its title row run the full width of the
+  canvas. A `data-bleed` page also drops the canvas padding.
 - **Page title row.** The first row of the canvas: the page title, a bullet and
   its description, and the page's actions at the right end, with a hairline
   below. The shell renders it from `usePageMeta`, so a page never renders its
@@ -63,7 +64,6 @@ export const appConfig = defineAppConfig({
     shortcutsHelp: true,
     colorModeToggle: true,
     localeSwitch: true,
-    breadcrumbs: true,
     pageSearchShortcut: true,
   },
   density: 'comfortable',
@@ -140,7 +140,7 @@ flashes the wrong theme.
 
 ## What a page gets
 
-### Title, description and breadcrumbs
+### Title and description
 
 ```vue
 <script setup lang="ts">
@@ -149,16 +149,14 @@ import { usePageMeta } from '~/composables/usePageMeta'
 usePageMeta(() => ({
   title: post.value?.title ?? t('posts.loading'),
   description: t('posts.description'),
-  breadcrumbs: [{ label: t('nav.posts'), to: { name: 'posts' } }, { label: post.value.title }],
 }))
 </script>
 ```
 
 The title and description fill the page title row; pass a getter when either
 depends on loaded data. A page that sets no title gets its navigation item's
-label, which is what a generated page relies on. A page that sets no
-`breadcrumbs` sits under its sidebar group in the trail ("Manage / Users"), or
-alone when the group has no heading. The document title comes from the same place, through `titleTemplate`.
+label, which is what a generated page relies on. The document title comes
+from the same place, through `titleTemplate`.
 
 One page owns the title row at a time. A page that unmounts after its successor
 has mounted does not blank the new title.
@@ -207,8 +205,8 @@ The shell binds `mod+b` (sidebar), `mod+k` (palette), `?` (help) and `/`
 
 ### Full-bleed pages
 
-The canvas pads the page under its title row. A page that needs the whole
-width marks its root instead of nesting in a second layout component:
+The canvas pads the page under its title row. A page that needs to run edge
+to edge marks its root instead of nesting in a second layout component:
 
 ```vue
 <template>
