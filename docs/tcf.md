@@ -155,10 +155,10 @@ The runtime's checks are in `packages/runtime` and run with `bun run check` ther
 
 | # | Requirement | Source | Field or code | Check |
 | --- | --- | --- | --- | --- |
-| G1 | IAB CMP membership and ID after a passed validator CSV | JOIN, VAL | Operator | None (operator) |
-| G2 | Public attestation naming the CMP ID | JOIN | Operator | None (operator) |
-| G3 | Suspend publishers who misuse the CMP, notify IAB | POL | `app/Actions/Tcf/SuspendTcf.php`, `tcf:suspend`, `tcfSuspensions.*` (W2); W5 switch; W8 runbook | `tests/Feature/Tcf/TcfSuspensionTest.php` |
-| G4 | Fix breaches within 10 business days | POL | W8 runbook | Open (W8) |
-| G5 | Google application: CMP ID, documentation, test login, live sites | G-FORM | W8 publisher documentation; operator | Open (W8) |
-| G6 | Recertify every 12 months, notify Google before material changes | G-CMP | W8 process | Open (W8) |
-| G7 | Certification is per entity | G-CMP | W8: docs for self-hosters | Open (W8) |
+| G1 | IAB CMP membership and ID after a passed validator CSV | JOIN, VAL | Operator: [register](google-certification.md#1-register-with-iab-europe), [pass the Validator](google-certification.md#2-pass-the-cmp-validator-on-a-staging-site), [set the ID](google-certification.md#3-set-the-cmp-id), [renew](google-certification.md#keep-it) | None (operator) |
+| G2 | Public attestation naming the CMP ID | JOIN | Operator: [the CMP's attestation](google-certification.md#5-publish-your-attestation), [the publisher's](google-certification.md#the-publishers-attestation) | None (operator) |
+| G3 | Suspend publishers who misuse the CMP, notify IAB | POL | `app/Actions/Tcf/SuspendTcf.php`, `tcf:suspend`, `tcfSuspensions.*` (W2); W5 switch; [publisher terms](google-certification.md#4-terms-and-data-processing-agreement) and the [suspension runbook](google-certification.md#suspend-a-publisher) | `tests/Feature/Tcf/TcfSuspensionTest.php` |
+| G4 | Fix breaches within 10 business days | POL, CC | Operator: [audit finding runbook](google-certification.md#an-audit-finding) | None (operator) |
+| G5 | Google application: CMP ID, documentation, test login, live sites | G-FORM | Operator: [apply to Google](google-certification.md#6-apply-to-google), [publisher documentation](google-certification.md#publisher-documentation) | None (operator) |
+| G6 | Recertify every 12 months, notify Google before material changes | G-CMP, G-AGR | Operator: [keep it](google-certification.md#keep-it), [material changes](google-certification.md#before-a-material-change), [recertification](google-certification.md#recertification) | None (operator) |
+| G7 | Certification is per entity | G-AGR 2(f) | [Who applies](google-certification.md#who-applies): each operator applies with their own CMP ID | None (operator) |
