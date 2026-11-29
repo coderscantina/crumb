@@ -46,6 +46,8 @@ Waiting for Mike.
 - The retention range. Milestone 05 allows 1 to 120 months, default 36. Recommended: keep it.
 - Who sees consent records. Every role can, including client people for their own client's projects; records hold the visitor's truncated network. Recommended: keep it, clients need the proof.
 - TCF consent semantics, built by milestone 07 as recommended: reject all also objects to every legitimate interest; GDPR applies to all traffic of a TCF project, opt-out regions included; choices without the TCF switches (the API, a GPC reject) give every TCF choice only when every category was accepted; categories still decide what runs, so no limited ads before a choice. Recommended: keep all four.
+- Brand logos in the admin. Service logos (`resources/js/assets/services/`, from the CC0 svg-logos and Simple Icons sets, credited in NOTICE) are trademarks of their owners, shown to name the service. Recommended: keep them, as hosted CMPs do, and ask the lawyer from 0009 to confirm in the same review.
+- Captcha services (reCAPTCHA, hCaptcha, Turnstile) are catalogued as `functional`, so forms using them stay blocked until consent. Recommended: keep `functional` as the default and let a project move them to `necessary`, which the category select already allows.
 - Domain for crumb. `crumb.dev` is parked for sale; `crumbconsent.eu` and `getcrumb.eu` need a proper availability check. Recommended: check and buy a `.eu` before milestone 09. No record.
 
 ## Known gaps
