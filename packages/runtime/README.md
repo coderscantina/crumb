@@ -1,6 +1,6 @@
 # @crumb-consent/runtime
 
-The banner runtime: a loader that runs on every page view of a client site, and a UI chunk it loads only when there is something to show. Vanilla TypeScript, no dependencies, MIT. Owned by the Runtime role; `src/contract.ts` is generated from [docs/contracts/schema.v1.json](../../docs/contracts/schema.v1.json) and `src/tcf/`, the TCF module, belongs to Compliance.
+The banner runtime: a loader that runs on every page view of a client site, and a UI chunk it loads only when there is something to show. Vanilla TypeScript, no dependencies, MIT. Owned by the Runtime role; `src/contract.ts` is generated from [docs/contracts/schema.v1.json](../../docs/contracts/schema.v1.json) and `src/tcf/`, the TCF core and layers, belongs to Compliance.
 
 ## Commands
 
@@ -8,31 +8,31 @@ Run from this directory after `bun install` here and in `../fixtures`. Chromium 
 
 | Command | Does |
 | --- | --- |
-| `bun run build` | Writes `dist/loader.js`, `dist/crumb-ui.<hash>.js`, `dist/crumb-tcf.<hash>.js`, `dist/crumb-cookies.<hash>.js`, `dist/tcf-stub.js` and `dist/manifest.json` |
+| `bun run build` | Writes `dist/loader.js`, `dist/crumb-ui.<hash>.js`, `dist/crumb-tcf.<hash>.js`, `dist/crumb-cookies.<hash>.js`, `dist/tcf-core.js` and `dist/manifest.json` |
 | `bun run typecheck` | `tsc` over sources, scripts and tests |
-| `bun run test` | Unit tests: modes and regions, the stored state, re-ask rules, TC strings against iabtcf-es |
-| `bun run test:browser` | Chromium against the fixture sites: the fixture scans, modes and geo, GPC, beacons, the API, axe and keyboard walkthroughs, `__tcfapi` and the TCF layers, managed scripts, the cookie information |
-| `bun run budget` | Sizes, request counts, CLS and the longest main-thread task. Fails on each target of decision 0015 it measures: loader under 4 KB gzipped, UI chunk and TCF module under 5 KB each, and in every measured first visit no task over 50 ms and CLS 0. The cookie information chunk is held to 5 KB too ([0020](../../docs/decisions/0020-managed-scripts-and-cookie-information.md)) |
+| `bun run test` | Unit tests: modes and regions, the stored state, re-ask rules, TC strings and their publisher restrictions against iabtcf-es, Additional Consent strings against the examples of Google's specification |
+| `bun run test:browser` | Chromium against the fixture sites: the fixture scans, modes and geo, GPC, beacons, the API, axe and keyboard walkthroughs, managed scripts, the cookie information, advanced Consent Mode, and for TCF `__tcfapi`, the strings of every choice and the layers, with one test per requirement of [docs/tcf.md](../../docs/tcf.md) and per check of IAB's controls catalogue (`test/browser/tcf.test.ts`, `tcf-layers.test.ts`) |
+| `bun run budget` | Sizes, request counts, CLS and the longest main-thread task. Fails on each target of decisions 0015 and 0023 it measures: loader under 4 KB gzipped (4,096 B), UI chunk under 5 KB (5,120 B), TCF core under 4 KB (4,096 B), TCF layers under 6 KB (6,144 B), and in every measured first visit no task over 50 ms and CLS 0. The cookie information chunk is held to 5 KB too ([0020](../../docs/decisions/0020-managed-scripts-and-cookie-information.md)). On 2026-11-29: loader 3,809 B, UI chunk 4,727 B, TCF core 3,571 B, TCF layers 3,737 B |
 | `bun run check` | All four above |
-| `bun run screenshots` | Every layout in light and dark at 360 and 1280 px into `evidence/m03/`; `bun run screenshots --tcf` writes the TCF layers into `evidence/m07/`, `--presets` the three looks into `evidence/release/presets/`, `--embed` the cookie information in the three looks into `evidence/ux/embed/`, `--council` the settings layer's switches in the three looks, the settings button and the privacy policy page before and after a choice into `evidence/council/runtime/` |
+| `bun run screenshots` | Every layout in light and dark at 360 and 1280 px into `evidence/m03/`; `bun run screenshots --tcf` writes every TCF layer of the certification fixtures into `evidence/compliance/runtime/`, `--presets` the three looks into `evidence/release/presets/`, `--embed` the cookie information in the three looks into `evidence/ux/embed/`, `--council` the settings layer's switches in the three looks, the settings button and the privacy policy page before and after a choice into `evidence/council/runtime/` |
 
 ## Publishing
 
 The control plane publishes two kinds of file next to each other, for example in `public/crumb/` or an S3 prefix:
 
-- `p_<project>.v<version>.js`: `self.crumbConfig=<config JSON>;` followed by `dist/loader.js`. On TCF projects `dist/tcf-stub.js` goes between the two. Cached forever.
+- `p_<project>.v<version>.js`: `self.crumbConfig=<config JSON>;` followed by `dist/loader.js`. On TCF projects `dist/tcf-core.js`, the TCF core, goes between the two. Cached forever.
 - `crumb-ui.<hash>.js` from `dist/`, unchanged. The loader loads it from the directory its own script came from. Cached forever.
-- `crumb-tcf.<hash>.js` from `dist/`, unchanged, loaded the same way on TCF projects only. Cached forever.
+- `crumb-tcf.<hash>.js` from `dist/`, unchanged: the TCF layers, loaded the same way on TCF projects only, with the first layer that shows. Cached forever.
 - `crumb-cookies.<hash>.js` from `dist/`, unchanged, loaded the same way on pages with a `data-crumb-cookies` element only. Cached forever.
 
-`manifest.json` names them: `loader`, `ui`, `tcf`, `cookies` and `tcfStub`. Locale files at `<locales.base><locale>.json` and the region lookup must send `Access-Control-Allow-Origin: *`, since the runtime fetches them from the client site's origin.
+`manifest.json` names them: `loader`, `ui`, `tcf`, `cookies` and `tcfStub`. The keys are the ones the publisher reads, so `tcfStub` names the file that goes into a TCF project's file before the loader, which since the split of [0023](../../docs/decisions/0023-tcf-certification-choices.md) is the whole TCF core, and `tcf` the TCF layers. Locale files at `<locales.base><locale>.json` and the region lookup must send `Access-Control-Allow-Origin: *`, since the runtime fetches them from the client site's origin.
 
 ## Geo
 
 The mode comes from the first region signal found:
 
 1. `self.crumbRegion`, set before the loader runs. An edge function that reads the CDN's country header answers the pointer `p_<project>.js` with `self.crumbRegion="AT";` followed by the project file, instead of redirecting. US states are `US-<state>`, so `US-CA`. A site whose server knows the country can set it in an inline script before the crumb tag.
-2. `GET <endpoint>/region`, answering `{"region": "AT"}` or `{"region": null}`. Called only for projects with region overrides and only when the banner must ask. Times out after 1.5 s.
+2. `GET <endpoint>/region`, answering `{"region": "AT"}` or `{"region": null}`. Called only for projects with region overrides and only when the banner must ask. Times out after 1.5 s. Never called on a TCF project, which is opt-in in every region.
 3. No signal: opt-in.
 
 ## Public API
@@ -49,19 +49,22 @@ window.crumb.onChange((state) => state); // the same, for callers without window
 
 The types are `CrumbApi` and `ConsentState` in `src/types.ts`.
 
+On a TCF project `acceptAll()` and `accept()` grant nothing: they open the banner, the first layer while a choice is owed and the settings layer afterwards, because there only a click in the banner counts as consent ([TCF](#tcf)). `rejectAll()` works everywhere.
+
 ## Behaviour
 
 - Before a choice nothing non-necessary runs in opt-in. In opt-out, preselected categories run; a GPC signal there counts as Reject all: stored, sent as a beacon, no banner.
-- Consent Mode v2 `default` is pushed to `dataLayer` before anything else, `update` after each change. A signal is granted when an allowed service lists it.
+- Consent Mode v2 `default` is pushed to `dataLayer` before anything else, `update` after each change. A signal is granted when a service the visitor's categories allow lists it.
+- With `consentMode: "advanced"` in the config, every service that lists a Consent Mode signal runs from the start of the page view, whatever its category, with its signals denied until the category is accepted, and the default is followed by `gtag("set", "ads_data_redaction", true)`. Revoking such a service's category deletes its cookies but does not reload the page, since the tag goes on with its signals denied. crumb never sets `url_passthrough`.
 - Blocked: `<script type="text/plain" data-crumb="<service>">` and `<iframe data-crumb="<service>" data-src="...">`, plus scripts and iframes added later whose URL matches a service's `hosts`. Insertions through `appendChild`, `insertBefore`, `replaceChild`, `append`, `prepend`, `before`, `after`, `replaceWith` and `insertAdjacentElement` are checked before the browser fetches; a MutationObserver catches what the parser adds. Markup scripts run at DOMContentLoaded, in document order.
 - Managed scripts (`scripts` in the config) are not in the page until their service is allowed. Then the loader adds each to `<head>` once, in config order, with `data-crumb` naming its service: when it starts for a returning visitor, after the Consent Mode update for a new choice. They count as scripts that ran, so revoking their service reloads the page.
 - A blocked iframe shows a click-to-load placeholder in its own `srcdoc`, so the page layout does not move. A click loads that service's iframes for this page view, without storing a choice.
-- The choice is stored in the cookie `crumb` and mirrored to localStorage: `<consentId>.<scopeVersion>.<version>.<unix seconds>.<accepted categories joined by +>`, one year, `SameSite=Lax`, `Secure` on https.
+- The choice is stored in the cookie `crumb` and mirrored to localStorage: `<consentId>.<scopeVersion>.<version>.<unix seconds>.<accepted categories joined by +>`, for `policy.reaskAfterAcceptDays` days (365 when absent), `SameSite=Lax`, `Secure` on https.
 - With `cookieDomain` in the config ([0021](../../docs/decisions/0021-subdomain-consent.md)) the cookie is written with `Domain=<cookieDomain>`, so every subdomain reads the same choice, and the localStorage mirror is neither written nor read, since it belongs to one origin. Where the browser refuses that cookie, on a page outside the domain or for a public suffix, the page's host keeps a cookie of its own and the mirror, as without the field. Where a host's own `crumb` cookie sits beside the shared one, from before sharing was turned on or after it was turned off, the newest choice wins.
 - While the settings layer is open, the first layer under it is hidden, so one layer shows at a time; closing the settings brings it back.
 - With `theme.settingsButton` (`bottom-left` or `bottom-right`), a visitor who chose gets a 44 px button with a cookie icon in that corner, named "Change cookie choices" in the visitor's language, that opens the settings layer. It is drawn by the UI chunk in a root of its own, `[data-crumb-button]`, with the banner's tokens, so a project with the button loads the UI chunk and the locale file on every page view, both cached forever after the first. Pages with the cookie information do not show it.
-- The banner asks again after a scope change, or after a reject (any category declined) once `reaskAfterRejectDays` have passed.
-- Revoking a category deletes the first-party cookies and storage keys its services list and, if one of their scripts already ran, reloads the page.
+- The banner asks again after a scope change, after a reject (any category declined) once `reaskAfterRejectDays` have passed, and after a choice that accepted every category once `reaskAfterAcceptDays` have passed, 365 when absent.
+- Revoking a category deletes the first-party cookies and storage keys its services list and, if one of their scripts already ran and may no longer run, reloads the page.
 - The beacon goes to `endpoint` with `navigator.sendBeacon` as a JSON string, so the request is `text/plain` and needs no CORS preflight.
 
 ## Cookie information
@@ -76,13 +79,33 @@ The types are `CrumbApi` and `ConsentState` in `src/types.ts`.
 
 ## TCF
 
-On projects whose config has `tcf` ([consent model](../../docs/contracts/consent-model.md#tcf)):
+On projects whose config has `tcf` ([consent model](../../docs/contracts/consent-model.md#tcf)). [docs/tcf.md](../../docs/tcf.md#certification-readiness) traces every requirement of IAB's CMP validation and Google's CMP certification to the code and the test here.
 
-- The stub answers `__tcfapi("ping")` with `cmpLoaded: false` before anything else runs, queues other calls, proxies `postMessage` calls from frames, and adds the hidden `__tcfapiLocator` frame.
-- The loader loads `crumb-tcf.<hash>.js` at once. It answers `ping`, `addEventListener` and `removeEventListener`, and refuses other commands and version 1. Listeners added before the first TC string wait for it: `tcloaded` for a visitor who chose before, `cmpuishown` when the banner shows, `useractioncomplete` after each choice.
-- The first layer adds the TCF notice: the number of vendors, the purposes, special purposes, features and special features by name, and a link to the vendor list. The settings layer adds consent and legitimate interest switches per purpose, special feature and vendor, with each vendor's declarations. The layers' buttons stay in view while the TCF text scrolls.
-- The TC string is kept in localStorage under `crumb-tcf` and sent as the beacon's `tcString`. The encoder and decoder are in `src/tcf/tcstring.ts`; the unit tests check them against iabtcf-es 1.5.22 (a dev dependency, not shipped).
-- The ad signals of Consent Mode stay denied in the loader and are granted by the TCF module from the TCF choices for Google.
+Two parts ([0023](../../docs/decisions/0023-tcf-certification-choices.md)):
+
+- The core, `src/tcf/index.ts`, is in the project file, between the config and the loader, so it costs TCF page views no request and `__tcfapi` is the CMP API itself before any tag runs: `ping` answers `cmpLoaded: true` from the first call, with no stub to wait behind. It answers `ping`, `addEventListener`, `removeEventListener` and the deprecated `getTCData`, refuses other commands and version 1, proxies `postMessage` calls from frames, adds the hidden `__tcfapiLocator` frame, and answers the calls IAB's stub queued where a site carries it above the crumb tag.
+- The layers, `src/tcf/ui.ts` and `tcf.css`, are `crumb-tcf.<hash>.js`. The loader fetches it beside the UI chunk when the first layer or the settings layer shows, and for nothing else: a returning visitor never loads it unless they open the settings.
+
+Signals:
+
+- No consent signal exists without a click in a TCF layer that is on screen: Accept all there, or the settings layer's switches. The crumb API cannot grant on a TCF project, the opt-out mode never applies there, and no region is looked up. `rejectAll()` withholds every consent and objects to every legitimate interest.
+- A stored TC string counts only if this CMP ID wrote it under the config's policy version, for vendors the config still has, within `reaskAfterAcceptDays` (at most 396 days, the TCF's 13 months). Without one the banner asks again, whatever the `crumb` cookie says: the categories stored with a lost string do not run anything.
+- `addEventListener` calls back in the registration tick with the listener's ID. For a visitor who chose before the status is `tcloaded` with their string. For anyone else it is `cmpuishown` with an empty `tcString` and no signals, built from the config, until the first layer is on screen; then it is called again with a TC string that establishes the legitimate interests the layer discloses and no consent. Showing the banner stores nothing. `useractioncomplete` follows each choice. A layer the visitor opens and closes without a choice announces `cmpuishown` and then the standing status again, and `ping`'s `displayStatus` follows the layers.
+- Publisher restrictions: for each purpose in `tcf.requireConsentPurposes` the TC string carries a restriction of type 1 with the vendors that declare the purpose flexible, `TCData.publisher.restrictions` reports them, and the layers show those vendors under consent for that purpose. Google's ad signals need consent for a purpose restricted for Google.
+- Additional Consent: with `tcf.atps` the core writes Google's AC string (`src/tcf/ac.ts`) beside every TC string, `TCData.addtlConsent` carries it and the beacon sends it as `acString`.
+- The strings are kept in localStorage under `crumb-tcf`, as `<TC string>` or `<TC string>~<AC string>`. With `cookieDomain` they are in a cookie `crumb-tcf` for that domain instead, for as long as the choice, so every subdomain reads and changes the same ones; where the browser refuses that cookie, localStorage is used. An AC string with hundreds of providers can pass a cookie's 4,096 bytes, and then the visitor is asked on every page: shared consent suits short provider lists.
+- A service with `load: "tcf"` runs after any choice, reject included, and reads its signals from `__tcfapi`, so Google can serve limited ads. Its ad signals in Consent Mode follow the TCF choices alone.
+- The ad signals of Consent Mode stay denied in the loader. The core grants each from Google's mapping, with consent for Google (vendor 755), at the start of a returning visitor's page view and after each choice.
+
+Layers and theme:
+
+- The layout is always modal, and the settings button always shows after a choice, in the theme's corner or bottom left when the theme names none (TCF Policy, Appendix B C(a) and C(f)). The core sets both on the config before the banner reads it. The button needs the UI chunk and the locale file on every page view of a returning visitor, both from the browser's cache; a TCF locale file carries the vendors' declarations, so it is the larger of the two.
+- The first layer adds: the notice with the number of vendors, the group-scope notice with its link on projects with `cookieDomain`, the purposes, special purposes, features and special features by name, the Google sentence with its link when vendor 755 is selected, the number of ad tech providers, how to open the settings again, and links to the vendor list, the legitimate interest controls and the ad tech providers.
+- The settings layer adds: the special purposes notice, each purpose with IAB's text and illustrations, how many vendors ask for consent and how many rely on legitimate interest (each opening their names) and its switches, special features with switches, special purposes, features and data categories without, each vendor with its declarations, retention, cookie lifetime and whether it is renewed, links to its privacy policy, legitimate interest claim and storage disclosure, and its switches, then Google's ad tech providers in a section of their own, and how long crumb stores the choices.
+- A label the locale file lacks leaves its line out; the runtime has no fallback texts.
+- `tcf.css` goes into a cascade layer before the banner's own first layer, every declaration `!important`, and resets every element of a TCF section with `all`. Custom CSS can therefore not hide, shrink, move, cover or recolour a TCF disclosure or switch; it still styles the rest of the banner.
+- The two main choices of both layers need a contrast of 5:1 (Appendix B C(g)). Where the theme's pair has less, the layers draw them in black and white, whichever stands out from the banner's background.
+- The encoder and decoder are in `src/tcf/tcstring.ts`; the unit tests check them against iabtcf-es 1.5.22 (a dev dependency, not shipped).
 
 ## Theming
 
@@ -90,6 +113,6 @@ Tokens become custom properties on the banner root (`--crumb-background`, `--cru
 
 The banner renders in an open shadow root, so site CSS does not reach it and `theme.css` applies only inside it.
 
-Custom CSS cannot change the tokens, nor the two first-layer buttons and their row, nor hide, fade, clip or scale the banner: `src/ui/guard.css` and the tokens sit in the shadow root's first, anonymous cascade layer, every declaration `!important`, which wins over any later CSS. The row stays above everything else in the banner. Custom CSS can still move or size the banner as a whole. Classes for custom CSS: `.layer` with `data-layout` and `data-position`, `.settings`, `.title`, `.text`, `.actions`, `.button` (Reject all, Accept all, Close; guarded), `.quiet` (Save choices), `.link` (Settings), `.close`, `.categories`, `.category`, `.services`, `[role=switch]`, `.reopen` (the settings button).
+Custom CSS cannot change the tokens, nor the two first-layer buttons and their row, nor hide, fade, clip or scale the banner: `src/ui/guard.css` and the tokens sit in the shadow root's first, anonymous cascade layer, every declaration `!important`, which wins over any later CSS. The row stays above everything else in the banner. Custom CSS can still move or size the banner as a whole. On TCF projects it cannot reach the TCF content either ([TCF](#tcf)). Classes for custom CSS: `.layer` with `data-layout` and `data-position`, `.settings`, `.title`, `.text`, `.actions`, `.button` (Reject all, Accept all, Close; guarded), `.quiet` (Save choices), `.link` (Settings), `.close`, `.categories`, `.category`, `.services`, `[role=switch]`, `.reopen` (the settings button).
 
 Switches are drawn as an outlined track with a small thumb when off and a filled track with a large thumb when on, so the states differ in shape as well as colour. The always-on Necessary switch is drawn on at full strength. The off track is `--crumb-track`, 70% text on the background, which keeps 3:1 against the background wherever the editor's 4.5:1 for body text holds (WCAG 1.4.11).

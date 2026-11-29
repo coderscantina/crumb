@@ -1,6 +1,7 @@
 // Stand-in for the banner runtime, so fixture sites can be scanned before milestone 03 lands.
 // It implements only what the expected scan results depend on: markup blocking, blocking of
-// scripts injected later by service host, managed scripts, the crumb cookie and window.crumb.acceptAll().
+// scripts injected later by service host, managed scripts, the crumb cookie, window.crumb.acceptAll() and, on TCF
+// projects, an Accept all button in place of it.
 (() => {
   const config = self.crumbConfig;
   const stored = document.cookie.match(/(?:^|; )crumb=([^;]*)/);
@@ -55,14 +56,32 @@
     }
   };
 
-  self.crumb = {
-    acceptAll() {
-      choices = Object.fromEntries(config.categories.filter((c) => c.key !== "necessary").map((c) => [c.key, true]));
-      document.cookie = `crumb=${encodeURIComponent(JSON.stringify(choices))}; path=/; max-age=31536000; samesite=lax`;
-      unblock();
-    },
+  const acceptAll = () => {
+    choices = Object.fromEntries(config.categories.filter((c) => c.key !== "necessary").map((c) => [c.key, true]));
+    document.cookie = `crumb=${encodeURIComponent(JSON.stringify(choices))}; path=/; max-age=31536000; samesite=lax`;
+    unblock();
   };
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", unblock);
-  else unblock();
+  // On a TCF project only a click in the banner grants consent, so the API accepts nothing there and the stand-in
+  // shows the first layer's two main choices where the runtime does: Reject all, then Accept all.
+  self.crumb = { acceptAll: () => config.tcf || acceptAll() };
+  const banner = () => {
+    if (!config.tcf || stored) return;
+    const root = document.createElement("div");
+    root.setAttribute("data-crumb-banner", "");
+    root.attachShadow({ mode: "open" }).innerHTML =
+      '<section class="layer"><div class="actions"><button class="button">Reject all</button><button class="button">Accept all</button></div></section>';
+    root.shadowRoot.querySelectorAll("button")[1].onclick = () => {
+      acceptAll();
+      root.remove();
+    };
+    document.body.prepend(root);
+  };
+
+  const ready = () => {
+    unblock();
+    banner();
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
+  else ready();
 })();

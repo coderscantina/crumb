@@ -1,7 +1,7 @@
 {
   "locale": "hr",
   "reviewed": false,
-  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them.",
+  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest.",
   "labels": {
     "intro": "Mi i naši partneri ({vendors}) pohranjujemo informacije na vašem uređaju ili im pristupamo, primjerice kolačiće, i obrađujemo osobne podatke, primjerice jedinstvene identifikatore i podatke o pregledavanju, u svrhe navedene u nastavku. Neki se partneri umjesto na vašu privolu oslanjaju na svoj legitimni interes; tome se možete usprotiviti u postavkama. Vaš odabir vrijedi samo za ovo web-mjesto i možete ga u bilo kojem trenutku promijeniti u postavkama.",
     "purposes": "Svrhe",
@@ -15,7 +15,20 @@
     "cookies": "Kolačići traju do {days} dana",
     "otherStorage": "Koristi i drugu pohranu na vašem uređaju",
     "dataCategories": "Korišteni podaci",
-    "legIntClaim": "Izjava o legitimnom interesu"
+    "legIntClaim": "Izjava o legitimnom interesu",
+    "storage": "Vaši se odabiri pohranjuju na vašem uređaju do {days} dana: u kolačiću naziva crumb i, za partnere, kao TC niz u lokalnoj pohrani ili u kolačiću naziva crumb-tcf.",
+    "resurface": "Svoje odabire možete promijeniti ili povući u bilo kojem trenutku gumbom za kolačiće na dnu svake stranice.",
+    "specialPurposesNotice": "Vaši odabiri o partnerima odnose se samo na svrhe i posebne značajke. Ne možete uložiti prigovor na to da partneri obrađuju osobne podatke u posebne svrhe, a posebne značajke mogu se koristiti za osiguravanje sigurnosti, sprječavanje i otkrivanje prijevara te ispravljanje pogrešaka bez obzira na vaš odabir o posebnim značajkama.",
+    "legitimateInterestLink": "Prigovor na legitimne interese",
+    "groupScope": "Ovdje ovo web-mjesto znači {domain} i sve njegove poddomene: vaši odabiri vrijede za sve njih.",
+    "groupInfo": "Web-mjesta koja dijele ove odabire",
+    "consentVendors": "Partneri koji traže vašu privolu: {count}",
+    "legitimateInterestVendors": "Partneri koji se oslanjaju na legitimni interes: {count}",
+    "cookieRefresh": "obnavlja se pri svakom posjetu",
+    "storageDisclosure": "Pojedinosti o pohrani na uređaju",
+    "additionalConsent": "Oglašivački partneri izvan okvira IAB-a",
+    "additionalConsentIntro": "Googleovi oglašivački partneri izvan okvira IAB Transparency and Consent Framework: {providers}. Ako prihvatite sve, dajete privolu i za njih; u postavkama možete odabrati svakog zasebno.",
+    "google": "Ovo web-mjesto dijeli podatke s Googleom. Google ih koristi za prikazivanje oglasa, uključujući personalizirane, i za njihovo mjerenje te ih može kombinirati s drugim podacima koje ima o vama."
   },
   "review": {
     "labels.intro": {
@@ -69,6 +82,58 @@
     "labels.legIntClaim": {
       "state": "ai-draft",
       "revision": "da36d52998d5"
+    },
+    "labels.storage": {
+      "state": "ai-draft",
+      "revision": "a7da84825e43"
+    },
+    "labels.resurface": {
+      "state": "ai-draft",
+      "revision": "64a5795f2d56"
+    },
+    "labels.specialPurposesNotice": {
+      "state": "ai-draft",
+      "revision": "690753553038"
+    },
+    "labels.legitimateInterestLink": {
+      "state": "ai-draft",
+      "revision": "e474d342bbb5"
+    },
+    "labels.groupScope": {
+      "state": "ai-draft",
+      "revision": "4401336e65d2"
+    },
+    "labels.groupInfo": {
+      "state": "ai-draft",
+      "revision": "e533f6b055ac"
+    },
+    "labels.consentVendors": {
+      "state": "ai-draft",
+      "revision": "228c68d0e378"
+    },
+    "labels.legitimateInterestVendors": {
+      "state": "ai-draft",
+      "revision": "8680d4507b83"
+    },
+    "labels.cookieRefresh": {
+      "state": "ai-draft",
+      "revision": "7e3e8ea1457a"
+    },
+    "labels.storageDisclosure": {
+      "state": "ai-draft",
+      "revision": "5e6504d837a6"
+    },
+    "labels.additionalConsent": {
+      "state": "ai-draft",
+      "revision": "47d7265a4bc3"
+    },
+    "labels.additionalConsentIntro": {
+      "state": "ai-draft",
+      "revision": "665250805cdb"
+    },
+    "labels.google": {
+      "state": "ai-draft",
+      "revision": "e10022eb4658"
     }
   }
 }

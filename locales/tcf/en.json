@@ -15,6 +15,19 @@
     "cookies": "Cookies last up to {days} days",
     "otherStorage": "Also uses other storage on your device",
     "dataCategories": "Data used",
-    "legIntClaim": "Legitimate interest claim"
+    "legIntClaim": "Legitimate interest claim",
+    "storage": "Your choices are stored on your device for up to {days} days: in a cookie named crumb and, for the partners, as a TC string in local storage or in a cookie named crumb-tcf.",
+    "resurface": "You can change or withdraw your choices at any time with the cookie button at the bottom of every page.",
+    "specialPurposesNotice": "Your choices about partners cover purposes and special features only. You cannot object to partners processing personal data for special purposes, and special features may be used to ensure security, prevent and detect fraud, and fix errors regardless of your choice about special features.",
+    "legitimateInterestLink": "Object to legitimate interests",
+    "groupScope": "Here, this website means {domain} and all its subdomains: your choices apply to all of them.",
+    "groupInfo": "Sites that share these choices",
+    "consentVendors": "Partners asking for your consent: {count}",
+    "legitimateInterestVendors": "Partners relying on legitimate interest: {count}",
+    "cookieRefresh": "renewed on each visit",
+    "storageDisclosure": "Device storage details",
+    "additionalConsent": "Ad partners outside the IAB framework",
+    "additionalConsentIntro": "Ad partners of Google outside the IAB Transparency and Consent Framework: {providers}. Accepting all also consents to them; you can choose each one in the settings.",
+    "google": "This website shares data with Google. Google uses it to show ads, including personalised ads, and to measure them, and may combine it with other data it holds about you."
   }
 }

@@ -1,8 +1,9 @@
 /**
- * Measures the runtime against its targets (technical briefing, decision 0015), prints a report, and fails on every
- * target it measures: loader under 4 KB gzipped (config excluded), UI chunk under 5 KB, TCF module under 5 KB, the
- * cookie information chunk under 5 KB (proposed with the chunk, not part of 0015), and in each measured first visit
- * no task over 50 ms and CLS 0, on the reference machine: 4x CPU throttling and fast 4G.
+ * Measures the runtime against its targets (technical briefing, decisions 0015 and 0023), prints a report, and fails
+ * on every target it measures: loader under 4 KB gzipped (config excluded), UI chunk under 5 KB, the TCF core under
+ * 4 KB and the TCF layers under 6 KB, the cookie information chunk under 5 KB (proposed with the chunk, not part of
+ * 0015), and in each measured first visit no task over 50 ms and CLS 0, on the reference machine: 4x CPU throttling
+ * and fast 4G.
  * A returning visitor's requests are printed, not checked: the fixture server redirects where the publisher copies.
  */
 import { type Browser, chromium, type Page } from "playwright";
@@ -11,24 +12,24 @@ import { serve } from "../test/browser/harness.ts";
 import { readConfigs } from "../../fixtures/src/index.ts";
 import { build, projectFile } from "./build.ts";
 
-const SIZE_TARGETS = { loader: 4 * 1024, ui: 5 * 1024, tcf: 5 * 1024, cookies: 5 * 1024 };
+const SIZE_TARGETS = { loader: 4 * 1024, ui: 5 * 1024, tcfCore: 4 * 1024, tcfUi: 6 * 1024, cookies: 5 * 1024 };
 const LONG_TASK_MS = 50;
 // Chrome DevTools' "Fast 4G" preset: 9 Mbit/s down, 1.5 Mbit/s up, 60 ms latency, with its own 0.9 and 2.75 factors.
 const FAST_4G = { offline: false, latency: 60 * 2.75, downloadThroughput: ((9 * 1000 * 1000) / 8) * 0.9, uploadThroughput: ((1.5 * 1000 * 1000) / 8) * 0.9 };
 const gzip = (code: string) => Bun.gzipSync(code, { level: 9 }).length;
 
 const runtime = await build();
-const { loader, ui, tcf, cookies, stub } = runtime;
+const { loader, ui, tcf, cookies, core } = runtime;
 const failures: string[] = [];
-const sizes = { loader: gzip(loader), ui: gzip(ui.code), tcf: gzip(tcf.code), cookies: gzip(cookies.code) };
-const labels = { loader: "loader     ", ui: "UI chunk   ", tcf: "TCF module ", cookies: "cookie info" };
+const sizes = { loader: gzip(loader), ui: gzip(ui.code), tcfCore: gzip(core), tcfUi: gzip(tcf.code), cookies: gzip(cookies.code) };
+const labels = { loader: "loader     ", ui: "UI chunk   ", tcfCore: "TCF core   ", tcfUi: "TCF layers ", cookies: "cookie info" };
 console.log("Sizes, gzipped (level 9)");
 for (const [name, size] of Object.entries(sizes) as [keyof typeof sizes, number][]) {
   const ok = size < SIZE_TARGETS[name];
   if (!ok) failures.push(`${labels[name].trim()} ${size} B, target under ${SIZE_TARGETS[name]} B`);
   console.log(`  ${labels[name]}     ${size} B, target under ${SIZE_TARGETS[name]} B  ${ok ? "ok" : "OVER"}`);
 }
-console.log(`  TCF stub        ${gzip(stub)} B, inlined into TCF project files only`);
+console.log("  The TCF core is inlined into TCF project files only; the TCF layers load with the banner there.");
 for (const [name, config] of await readConfigs()) console.log(`  project file    ${gzip(projectFile(config, runtime))} B with configs/${name}.json`);
 
 const layouts: [string, Config["theme"]["layout"], Config["theme"]["position"]][] = [

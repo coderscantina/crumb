@@ -30,9 +30,19 @@ describe("asks", () => {
     expect(asks({ ...accepted, scope: fixture.scopeVersion - 1 }, fixture, at)).toBe(true);
   });
 
-  test("keeps an accept until the scope changes", () => {
-    expect(asks(accepted, fixture, at + 3650 * day)).toBe(false);
+  test("keeps an accept through a publish that leaves the scope alone", () => {
     expect(asks({ ...accepted, version: fixture.version - 1 }, fixture, at)).toBe(false);
+  });
+
+  test("asks again 365 days after an accept, or after the policy's own wait", () => {
+    expect(asks(accepted, fixture, at + 365 * day - 1)).toBe(false);
+    expect(asks(accepted, fixture, at + 365 * day)).toBe(true);
+    const longer: Config = { ...fixture, policy: { ...fixture.policy, reaskAfterAcceptDays: 396 } };
+    expect(asks(accepted, longer, at + 396 * day - 1)).toBe(false);
+    expect(asks(accepted, longer, at + 396 * day)).toBe(true);
+    const shorter: Config = { ...fixture, policy: { ...fixture.policy, reaskAfterAcceptDays: 183 } };
+    expect(asks(accepted, shorter, at + 183 * day)).toBe(true);
+    expect(asks(rejected, shorter, at + fixture.policy.reaskAfterRejectDays * day - 1)).toBe(false);
   });
 
   test("asks again once the re-ask wait after a reject has passed", () => {
