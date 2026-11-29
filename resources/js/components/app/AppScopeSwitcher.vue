@@ -14,7 +14,11 @@ import { useI18n } from '~/plugins/i18n'
  * project come from the route (an open project, or `?client=` on the project
  * list), so a reload or a shared link shows the same scope. Picking a client
  * opens its project list; picking a project opens it on the tab already open.
+ * `compact` is the phone's version: the project step alone, whose list names
+ * each project's client. Teams switch from the account menu there.
  */
+defineProps<{ compact?: boolean }>()
+
 const { t } = useI18n()
 const auth = useAuth()
 const route = useRoute()
@@ -122,6 +126,7 @@ const pickProject = (id: string | null) => {
     :aria-label="t('scope.label')"
   >
     <AppScopeStep
+      v-if="!compact"
       :kind="t('scope.team')"
       :label="team.name"
       :options="teams.length > 1 ? teamOptions : undefined"
@@ -147,7 +152,7 @@ const pickProject = (id: string | null) => {
       </template>
     </AppScopeStep>
 
-    <template v-if="ownClient || listsClients">
+    <template v-if="!compact && (ownClient || listsClients)">
       <span
         class="text-muted select-none"
         aria-hidden="true"
@@ -178,6 +183,7 @@ const pickProject = (id: string | null) => {
 
     <template v-if="listsProjects">
       <span
+        v-if="!compact"
         class="text-muted select-none"
         aria-hidden="true"
         >/</span

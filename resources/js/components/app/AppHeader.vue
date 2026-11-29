@@ -34,6 +34,10 @@ const features = appConfig.features
       />
 
       <AppScopeSwitcher class="max-sm:hidden" />
+      <AppScopeSwitcher
+        compact
+        class="sm:hidden"
+      />
 
       <div class="ml-auto flex items-center gap-1.5">
         <Button
