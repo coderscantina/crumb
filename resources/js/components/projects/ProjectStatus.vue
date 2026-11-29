@@ -15,7 +15,8 @@ import { useI18n } from '~/plugins/i18n'
 /**
  * Where the banner stands and what waits: live, never published, changes
  * that are not live with what they do to visitors, or a publish with the
- * client. The client's people approve or decline here.
+ * client. The client's people approve or decline here, below what they are
+ * asked to approve.
  */
 const props = defineProps<{ project: App.Data.ProjectData }>()
 
@@ -31,6 +32,8 @@ const reject = useReactiveMutation('projects.reject')
 
 const pending = computed(() => props.project.pending)
 const nextVersion = computed(() => (props.project.liveVersion ?? 0) + 1)
+/** A publish waits and this person is the one to decide it. */
+const deciding = computed(() => props.project.pending !== null && access.canApprove.value)
 const requester = computed(() => pending.value?.requestedBy ?? t('projects.publish.someone'))
 
 const head = computed(() => {
@@ -126,28 +129,8 @@ const decline = async () => {
         </div>
       </div>
 
-      <div
-        v-if="state === 'pending' && access.canApprove.value && pending"
-        class="flex flex-wrap justify-end gap-2 max-sm:w-full"
-      >
-        <Button
-          variant="ghost"
-          :loading="reject.isPending.value"
-          @click="decline"
-        >
-          {{ t('projects.publish.reject') }}
-        </Button>
-        <Button
-          variant="accent"
-          :loading="approve.isPending.value"
-          @click="approve.mutate({ id: pending.id })"
-        >
-          <Icon name="lucide:check" />
-          {{ t('projects.publish.approve') }}
-        </Button>
-      </div>
       <Button
-        v-else-if="access.canPublish.value && (state === 'draft' || hasChanges)"
+        v-if="!deciding && access.canPublish.value && (state === 'draft' || hasChanges)"
         variant="accent"
         @click="review"
       >
@@ -192,7 +175,7 @@ const decline = async () => {
         <ChangeList
           v-if="listed.length > 0"
           :changes="listed"
-          :limit="state === 'pending' && access.canApprove.value ? undefined : 6"
+          :limit="deciding ? undefined : 6"
         />
         <p
           v-else
@@ -252,5 +235,26 @@ const decline = async () => {
         </li>
       </ul>
     </template>
+
+    <div
+      v-if="deciding && pending"
+      class="flex flex-wrap justify-end gap-2 border-t border-border pt-4"
+    >
+      <Button
+        variant="ghost"
+        :loading="reject.isPending.value"
+        @click="decline"
+      >
+        {{ t('projects.publish.reject') }}
+      </Button>
+      <Button
+        variant="accent"
+        :loading="approve.isPending.value"
+        @click="approve.mutate({ id: pending.id })"
+      >
+        <Icon name="lucide:check" />
+        {{ t('projects.publish.approve') }}
+      </Button>
+    </div>
   </section>
 </template>
