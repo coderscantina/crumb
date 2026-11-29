@@ -25,4 +25,8 @@ Owns the visual rules for the banner and the admin.
 
 ## Settled rules
 
-None yet. The `design-variants` skill adds rules here: the rule, the date, and the rejected variants with the reason each lost.
+The `design-variants` skill adds rules here: the rule, the date, and the rejected variants with the reason each lost.
+
+- Page content runs the full width of the canvas; there is no centred max width (Mike, 2026-11-29).
+- The top bar holds the scope as steps, team / client / project, each a searchable switcher. It replaced the breadcrumb trail; the page title row names the page (Mike, 2026-11-29).
+- A catalogue service shows its brand logo from `resources/js/assets/services/<catalog key>.svg` on a white tile, so dark marks stay legible in dark mode. A service outside the catalogue shows its initial (2026-11-29).

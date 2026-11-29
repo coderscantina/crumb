@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-11-28. Read by agents at the start of a thread; rewrite it before handing back.
+Updated 2026-11-29. Read by agents at the start of a thread; rewrite it before handing back.
 
 ## Branches
 
@@ -10,7 +10,7 @@ Updated 2026-11-28. Read by agents at the start of a thread; rewrite it before h
 
 ## Uncommitted work
 
-None.
+- `t3/polish-navigation-integrations` (worktree): team / client / project switcher in the top bar, service logos, full width content. Checked with `bin/gate --changed`, not committed. Waiting for Mike to look and say commit.
 
 ## Running
 
