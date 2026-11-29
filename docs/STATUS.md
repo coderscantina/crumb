@@ -17,11 +17,14 @@ None.
 
 ## Running
 
-- Demo at https://consent.crumb.test and https://site.crumb.test (Mike's nginx, `/opt/homebrew/etc/nginx/sites-enabled/40-crumb.conf`; MySQL `crumb_demo`; brew `php@8.5`), served from this worktree. A `schedule:run` loop plays cron, PID in `.demo/pids`. Stop: `kill` that PID, remove `40-crumb.conf`, `sudo nginx -s reload`.
+- Demo at https://consent.crumb.test and https://site.crumb.test (Mike's nginx, `/opt/homebrew/etc/nginx/sites-enabled/40-crumb.conf`; MySQL `crumb_demo`; brew `php@8.5`; `CRUMB_TCF_CMP_ID=4095` with IAB's live vendor list), served from this worktree. `php artisan schedule:work` plays cron, PID in `.demo/pids`. `.demo/seed-project.ts` recreates the "Demo site" project after a fresh seed.
+- Council round 2 (Opus and Sol, read-only) scoring UX, design, CookieFirst parity, user centricity and compliance.
 
 ## Waiting on Mike
 
 - Merging `integration` into `main` and pushing. Recommended: yes.
+- TCF projects: lock the TCF wording and button labels (recommended), and warn in the publish review when a hand-started publish ships a runtime without a raised `CRUMB_TCF_CMP_VERSION` (recommended).
+- Approving the rewritten DE and EN descriptions of the Google services (commit `988637b`).
 - Proposed records [0019](decisions/0019-consent-statistics-rollup.md) (statistics rollup) and [0020](decisions/0020-managed-scripts-and-cookie-information.md) (managed scripts and cookie information). Recommended: adopt both.
 - The design rules the UX wave wrote into [design.md](design.md) as proposed, and the other open decisions in the [milestone index](milestones/README.md#open-decisions), among them notifications for pending approvals and the installer setup code.
 - Filling the 19 `[MIKE: ...]` blanks in `resources/legal/dpa/2026-11-draft.md` before the first hosted invite.
@@ -29,10 +32,6 @@ None.
 
 ## Next
 
-1. Merge `cr1-polish` (pre-round-2 layout fixes) when it reports back.
-2. TCF certification readiness ([0022](decisions/0022-google-cmp-certification.md), [0023](decisions/0023-tcf-certification-choices.md), [gap analysis](../evidence/compliance/google-cmp-gap.md)), in phases:
-   - W0 contract (`tcf-w0-contract`, running): optional schema fields, fixtures, a fixture CMP ID that is no real CMP, the traceability table in docs/tcf.md.
-   - After W0, in parallel: runtime TCF (signal integrity, module split into core and UI, disclosures, Additional Consent string, re-consent, opt-in everywhere, API cannot grant, shared-domain TC string, limited ads, advanced Consent Mode), control plane (GVL auto-republish, CMP list guard, forced opt-in, standard texts, ATP sync, restrictions, publish problems), Google tags (catalogue links, AdSense and Google Publisher Tag templates).
-   - Then: admin (TCF editor, ATP picker, status panel, suspension switch), validation harness (every controls catalogue check, the IAB CMP Validator extension in Chromium), operator docs and runbooks.
-3. Council round 2 (Sol and Opus) on UX, design, parity, user centricity and compliance, until every axis is 9.
-4. After the merge into `main`: the first release.
+1. Council round 2 findings: implement the "needed for 9" items in parallel worktrees, then round 3, until every axis is 9 from both reviewers.
+2. After the merge into `main`: the first release.
+3. Follow-ups in the milestone index's known gaps.
