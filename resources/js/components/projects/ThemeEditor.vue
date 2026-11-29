@@ -489,7 +489,9 @@ const PICK =
           :error="fieldError('settingsButton')"
           :disabled="!access.canEdit.value"
           :options="settingsButtonOptions"
-          @update:model-value="(value) => (theme.settingsButton = isCorner(value) ? value : null)"
+          @update:model-value="
+            (value: unknown) => (theme.settingsButton = isCorner(value) ? value : null)
+          "
         />
       </section>
 
