@@ -1,7 +1,7 @@
 /**
  * Screenshots every banner layout, the settings layer, the opt-out notice and a click-to-load placeholder,
- * in light and dark, at 360 and 1280 px wide, into evidence/m03/. With `--tcf`, the TCF layers on the TCF
- * fixture instead, into evidence/m07/. With `--presets`, the theme editor's three looks in every layout, into
+ * in light and dark, at 360 and 1280 px wide, into evidence/m03/. With `--tcf`, every TCF layer on the TCF
+ * certification fixtures instead, into evidence/compliance/runtime/. With `--presets`, the theme editor's three looks in every layout, into
  * evidence/release/presets/. With `--embed`, the cookie information of a privacy policy page in the three looks, into
  * evidence/ux/embed/. With `--council`, what the council review's first round changed, into evidence/council/runtime/:
  * the settings layer's switches over the hidden first layer in the three looks, the settings button, and the privacy
@@ -16,26 +16,44 @@ const tcf = process.argv.includes("--tcf");
 const presets = process.argv.includes("--presets");
 const embed = process.argv.includes("--embed");
 const council = process.argv.includes("--council");
-const folder = tcf ? "m07" : presets ? "release/presets" : embed ? "ux/embed" : council ? "council/runtime" : "m03";
+const folder = tcf ? "compliance/runtime" : presets ? "release/presets" : embed ? "ux/embed" : council ? "council/runtime" : "m03";
 const out = new URL(`../../../evidence/${folder}/`, import.meta.url).pathname;
 const widths = { 360: 740, 1280: 800 } as const;
 type Theme = Config["theme"];
 
 type Shot = { name: string; url: string; theme?: Partial<Theme>; region?: string; act?: (page: Page) => Promise<unknown>; fullPage?: boolean };
 
-/** Opens the settings layer through the first layer's vendor link, and the first `details` under `selector`. */
-const tcfSettings = (selector: string) => async (page: Page) => {
-  await page.locator("[data-crumb-banner] .tcf .link").click();
-  await page.locator(`[data-crumb-banner] ${selector}`).first().evaluate((details) => ((details as HTMLDetailsElement).open = true));
-  await page.locator(`[data-crumb-banner] ${selector}`).first().scrollIntoViewIfNeeded();
+/** Opens the settings layer through one of the first layer's links, then the first `details` under each of `open`, and scrolls to `at`. */
+const tcfSettings = (link: RegExp, at: string, ...open: string[]) => async (page: Page) => {
+  await page.locator("[data-crumb-banner] .tcf").getByRole("button", { name: link }).click();
+  for (const selector of open) {
+    await page.locator(`[data-crumb-banner] dialog.settings ${selector}`).first().evaluate((details) => ((details as HTMLDetailsElement).open = true));
+  }
+  await page.locator(`[data-crumb-banner] dialog.settings ${at}`).first().evaluate((element) => element.scrollIntoView({ block: "start" }));
 };
 
+/** Every TCF layer: tcf-google has every disclosure of 0023, tcf-shared-domain the group scope. A TCF project's layout is always modal. */
+const ADS = "http://ads-tcf.localhost/";
 const tcfShots: Shot[] = [
-  { name: "tcf-modal", url: "http://blog-tcf.localhost/", theme: { layout: "modal", position: "center" } },
-  { name: "tcf-box", url: "http://blog-tcf.localhost/", theme: { layout: "box", position: "bottom-right" } },
-  { name: "tcf-bar", url: "http://blog-tcf.localhost/", theme: { layout: "bar", position: "bottom" } },
-  { name: "tcf-purposes", url: "http://blog-tcf.localhost/", theme: { layout: "modal", position: "center" }, act: tcfSettings(".tcf details") },
-  { name: "tcf-vendors", url: "http://blog-tcf.localhost/", theme: { layout: "modal", position: "center" }, act: tcfSettings("#crumb-tcf-vendors + ul details") },
+  { name: "tcf-first", url: ADS, theme: {} },
+  { name: "tcf-first-end", url: ADS, theme: {}, act: (page) => page.locator("[data-crumb-banner] .tcf .more").last().scrollIntoViewIfNeeded() },
+  { name: "tcf-first-group-scope", url: "http://news.shared.localhost/", theme: {} },
+  { name: "tcf-settings", url: ADS, theme: {}, act: tcfSettings(/^Partners/, ".title") },
+  { name: "tcf-purposes", url: ADS, theme: {}, act: tcfSettings(/^Partners/, ".tcf h3", ".tcf .category > details", ".tcf .category > details + details") },
+  { name: "tcf-legitimate-interest", url: ADS, theme: {}, act: tcfSettings(/^Object/, "[data-tcf=l7]") },
+  { name: "tcf-features", url: ADS, theme: {}, act: tcfSettings(/^Partners/, ".tcf h3:nth-of-type(4)", ".tcf h3:nth-of-type(4) + ul details") },
+  { name: "tcf-data-categories", url: ADS, theme: {}, act: tcfSettings(/^Partners/, ".tcf h3:nth-of-type(5)", ".tcf h3:nth-of-type(5) + ul details") },
+  { name: "tcf-vendors", url: ADS, theme: {}, act: tcfSettings(/^Partners/, "#crumb-tcf-vendors", "#crumb-tcf-vendors + ul li:nth-child(2) details") },
+  { name: "tcf-ad-tech-providers", url: ADS, theme: {}, act: tcfSettings(/^Ad partners/, "#crumb-tcf-atps") },
+  {
+    name: "tcf-settings-button",
+    url: ADS,
+    theme: {},
+    act: async (page) => {
+      await page.locator("[data-crumb-banner] .layer").getByRole("button", { name: "Reject all" }).click();
+      await page.locator("[data-crumb-button] button").focus();
+    },
+  },
 ];
 
 const bannerShots: Shot[] = [

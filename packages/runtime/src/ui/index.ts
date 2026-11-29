@@ -32,11 +32,12 @@ const createUi: UiFactory = (host) => {
   const shadow = root.attachShadow({ mode: "open" });
   // The project's tokens go in a layer before the default tokens and the guardrail, so custom CSS cannot change them either.
   const style = `@layer{:host{${important(declarations)}}${darkRule(":host")}}${__BANNER_CSS__}${css}`;
-  shadow.append(h("style", {}, style));
   let first: HTMLElement | undefined;
   let reopen: HTMLElement | undefined;
 
+  /** Before the first layer shows. On TCF projects the TCF layers' own guardrail comes before everything else. */
   const mount = (): void => {
+    if (!shadow.firstChild) shadow.append(h("style", {}, (host.tcf?.css() ?? "") + style));
     if (!root.isConnected) document.body.prepend(root);
   };
 
@@ -189,7 +190,8 @@ const createUi: UiFactory = (host) => {
     if (reopen || !corner) return;
     const label = texts.banner.consentChange ?? "Change cookie choices";
     const control = h("button", { type: "button", class: "reopen", "data-position": corner, "aria-label": label, title: label });
-    control.onclick = () => showSettings();
+    // Through the loader, which on TCF projects fetches the TCF layers first.
+    control.onclick = () => (self as CrumbGlobals).crumb?.open();
     // A cookie with a bite out of it.
     control.innerHTML =
       '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +

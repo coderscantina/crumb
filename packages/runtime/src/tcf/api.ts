@@ -3,7 +3,7 @@
 /** One call: command, version, callback, parameter. */
 export type TcfCall = [command: string, version: unknown, callback: (value: unknown, success: boolean) => void, parameter?: unknown];
 
-/** `__tcfapi`. The stub also answers a call without arguments with its queue, as iabtcf-es's stub does. */
+/** `__tcfapi`. IAB's stub answers a call without arguments with its queue. */
 export type TcfApi = (...call: TcfCall | []) => unknown;
 
 export interface PingReturn {
@@ -42,6 +42,9 @@ export interface TcData {
     consents: Flags;
     legitimateInterests: Flags;
     customPurpose: { consents: Flags; legitimateInterests: Flags };
-    restrictions: Record<number, Flags>;
+    /** Per purpose and vendor the restriction type: 0 not allowed, 1 require consent, 2 require legitimate interest. */
+    restrictions: Record<number, Record<number, number>>;
   };
+  /** Google's Additional Consent string, on projects with ad tech providers once there is a TC string. */
+  addtlConsent?: string;
 }

@@ -65,15 +65,6 @@ dialog.layer:not([open]),
   margin-top: var(--crumb-spacing);
 }
 
-/* The TCF text makes the layers long: the choices stay in view while it scrolls. */
-.layer:has(.tcf) > .actions {
-  position: sticky;
-  bottom: calc(var(--crumb-spacing) * -1.25);
-  margin-bottom: calc(var(--crumb-spacing) * -1.25);
-  padding-block: 12px calc(var(--crumb-spacing) * 1.25);
-  background: var(--crumb-background);
-}
-
 /* Reject all and Accept all stay equal: they split the row evenly and stretch to the taller label. A long word breaks
    rather than widen its button. `all: initial` leaves custom CSS nothing to set, inherited properties included. */
 .actions > .button {

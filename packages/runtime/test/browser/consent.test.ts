@@ -154,6 +154,39 @@ describe("asking again", () => {
     await expect(banner(page).isVisible()).resolves.toBe(true);
   });
 
+  test("D1: after an accepted choice, once the policy's wait for it has passed, 365 days unless the project says otherwise", async () => {
+    const { server, page } = await visit("http://shop.localhost/");
+    await banner(page).getByRole("button", { name: "Accept all" }).click();
+    const age = async (days: number) => {
+      // Rewrites the stored choice as if it had been made `days` ago.
+      await page.evaluate((seconds) => {
+        const parts = (document.cookie.match(/(?:^|; )crumb=([^;]*)/)?.[1] ?? "").split(".");
+        parts[3] = String(Number(parts[3]) - seconds);
+        document.cookie = `crumb=${parts.join(".")}; path=/; max-age=31536000`;
+        localStorage.setItem("crumb", parts.join("."));
+      }, days * 86400);
+      await page.reload({ waitUntil: "load" });
+      await settle(page);
+    };
+    await age(364);
+    expect(await banner(page).count()).toBe(0);
+    expect((await state(page)).choices).toEqual({ functional: true, analytics: true, marketing: true });
+
+    await age(1);
+    expect(await banner(page).getByRole("button", { name: "Accept all" }).count()).toBe(1);
+    expect((await state(page)).choices).toEqual({ functional: false, analytics: false, marketing: false });
+    expect(server.beacons).toHaveLength(1);
+  });
+
+  test("D1: the browser keeps the choice as long as the wait after an accepted choice", async () => {
+    for (const [days, policy] of [[365, {}], [396, { reaskAfterAcceptDays: 396 }]] as const) {
+      const { page } = await visit("http://shop.localhost/", { edit: (config) => ({ ...config, policy: { ...config.policy, ...policy } }) });
+      await banner(page).getByRole("button", { name: "Reject all" }).click();
+      const expires = (await page.context().cookies()).find((cookie) => cookie.name === "crumb")?.expires ?? 0;
+      expect(Math.round((expires - Date.now() / 1000) / 86400)).toBe(days);
+    }
+  });
+
   test("when the consent scope changed since the choice", async () => {
     const { page } = await visit("http://shop.localhost/");
     await banner(page).getByRole("button", { name: "Accept all" }).click();
@@ -166,6 +199,66 @@ describe("asking again", () => {
     await page.reload({ waitUntil: "load" });
     await expect(banner(page).isVisible()).resolves.toBe(true);
     expect((await state(page)).choices).toEqual({ functional: false, analytics: false, marketing: false });
+  });
+});
+
+describe("advanced Consent Mode (0023)", () => {
+  const SHOP = "http://advanced.localhost/";
+  const consentMode = (page: Page) =>
+    page.evaluate(() => ((window as unknown as { dataLayer?: IArguments[] }).dataLayer ?? []).map((entry) => Array.from(entry) as [string, string, unknown]));
+  const allDenied = Object.fromEntries(
+    ["ad_storage", "ad_user_data", "ad_personalization", "analytics_storage", "functionality_storage", "personalization_storage", "security_storage"].map((signal) => [signal, "denied"]),
+  );
+
+  test("F5: services with Consent Mode signals run from the start with every signal denied and ads_data_redaction on", async () => {
+    const server = await serve();
+    servers.push(server);
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    pages.push(page);
+    const tags: string[] = [];
+    page.on("request", (request) => /(tags|pixel)\.localhost/.test(request.url()) && tags.push(new URL(request.url()).pathname));
+    await page.goto(server.url(SHOP), { waitUntil: "load" });
+    await firstPartyCookie(page, "_fbp");
+
+    // Before a choice: the banner asks, both tags have run, and what they were told is denied.
+    expect(await banner(page).getByRole("button", { name: "Accept all" }).count()).toBe(1);
+    expect(tags).toEqual(expect.arrayContaining(["/gtag.js", "/fbevents.js"]));
+    expect(await consentMode(page)).toEqual([
+      ["consent", "default", allDenied],
+      ["set", "ads_data_redaction", true],
+    ]);
+    expect((await state(page)).choices).toEqual({ functional: false, analytics: false, marketing: false });
+    expect(server.beacons).toEqual([]);
+
+    await banner(page).getByRole("button", { name: "Accept all" }).click();
+    expect((await consentMode(page)).at(-1)).toEqual(["consent", "update", { ...allDenied, ad_storage: "granted", ad_user_data: "granted", ad_personalization: "granted", analytics_storage: "granted" }]);
+    // crumb never passes consent state through URLs.
+    expect(JSON.stringify(await consentMode(page))).not.toContain("url_passthrough");
+  });
+
+  test("F5: a reject keeps the tags running with their signals denied, deletes their cookies and does not reload", async () => {
+    const { server, page } = await visit(SHOP);
+    await banner(page).getByRole("button", { name: "Accept all" }).click();
+    // Both tags have run: the fixture's pixel is injected half a second after load.
+    await firstPartyCookie(page, "_ga");
+    await firstPartyCookie(page, "_fbp");
+    await page.evaluate(() => ((window as unknown as { __kept: boolean }).__kept = true));
+    await page.evaluate(() => (window as unknown as { crumb: { rejectAll(): void } }).crumb.rejectAll());
+    await settle(page);
+
+    expect(await page.evaluate(() => (window as unknown as { __kept?: boolean }).__kept)).toBe(true);
+    expect((await consentMode(page)).at(-1)).toEqual(["consent", "update", allDenied]);
+    expect(await cookieNames(page)).toEqual(["sid", "crumb"]);
+    expect(server.beacons.map((beacon) => beacon.valid)).toEqual([true, true]);
+  });
+
+  test("F5: basic mode, the default, sets no ads_data_redaction and runs nothing before a choice", async () => {
+    const { page } = await visit("http://shop.localhost/");
+    await banner(page).waitFor();
+    await settle(page);
+    expect((await consentMode(page)).map(([command]) => command)).toEqual(["consent"]);
+    expect(await cookieNames(page)).toEqual(["sid"]);
   });
 });
 
@@ -263,7 +356,8 @@ describe("shared consent across subdomains (0021)", () => {
     const context = await browser.newContext();
     const page = await context.newPage();
     pages.push(page);
-    const old = "3f2b8c1e-7a4d-4e9b-9c2a-5d6e7f8a9b0c.1.1.1700000000.functional+analytics+marketing";
+    // A month old: an accepted choice is asked again after a year.
+    const old = `3f2b8c1e-7a4d-4e9b-9c2a-5d6e7f8a9b0c.1.1.${Math.floor(Date.now() / 1000) - 30 * 86400}.functional+analytics+marketing`;
     await context.addCookies([{ name: "crumb", value: old, url: server.url("http://www.shared.localhost/") }]);
     await page.goto(server.url("http://www.shared.localhost/"), { waitUntil: "load" });
     expect((await state(page)).choices).toEqual({ functional: true, analytics: true, marketing: true });
