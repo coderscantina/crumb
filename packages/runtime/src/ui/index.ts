@@ -123,13 +123,14 @@ const createUi: UiFactory = (host) => {
     else actions.append(optOut ? button(texts.banner.close, "button", keep) : button(texts.banner.acceptAll, "button", all));
     if (list && !optOut) actions.append(button(texts.banner.save, "quiet", checked(list)));
     if (!list) actions.append(button(texts.banner.settings, "link", () => showSettings()));
-    panel.append(
+    // On TCF projects the TCF notice is the introduction and the banner text with its links follows it.
+    const content = [
       h("h2", { class: "title", id: "crumb-title" }, texts.banner.title),
-      description(texts),
-      ...(host.tcf ? [host.tcf.first(texts, () => showSettings())] : []),
+      ...(host.tcf ? [host.tcf.first(texts, () => showSettings()), description(texts)] : [description(texts)]),
       ...(list ? [list] : []),
-      actions,
-    );
+    ];
+    // A dialog scrolls its content in .body above the choices, which stay in view as its footer (guard.css).
+    panel.append(...(modal ? [h("div", { class: "body" }, ...content)] : content), actions);
     mount();
     shadow.append(panel);
     first = panel;
@@ -150,12 +151,16 @@ const createUi: UiFactory = (host) => {
       { class: "layer settings", "aria-labelledby": "crumb-settings-title", lang: texts.locale },
       h(
         "div",
-        { class: "head" },
-        h("h2", { class: "title", id: "crumb-settings-title" }, texts.banner.title),
-        button("×", "close", () => dialog.close()),
+        { class: "body" },
+        h(
+          "div",
+          { class: "head" },
+          h("h2", { class: "title", id: "crumb-settings-title" }, texts.banner.title),
+          button("×", "close", () => dialog.close()),
+        ),
+        list,
+        ...(host.tcf ? [host.tcf.settings(texts)] : []),
       ),
-      list,
-      ...(host.tcf ? [host.tcf.settings(texts)] : []),
       h(
         "div",
         { class: "actions" },

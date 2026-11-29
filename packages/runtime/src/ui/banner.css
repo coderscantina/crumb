@@ -297,8 +297,25 @@ summary {
   box-shadow: var(--crumb-shadow);
 }
 
+/* Forced colours drop box shadows and backgrounds, so both states would be the same empty outline. The switch keeps
+   its own drawing in system colours instead: an outlined track with a small thumb, or a Highlight track. */
 @media (forced-colors: active) {
   [role="switch"] {
-    border: 2px solid ButtonText;
+    forced-color-adjust: none;
+    outline-color: CanvasText;
+    background: Canvas;
+    box-shadow: inset 0 0 0 2px CanvasText;
+  }
+
+  [role="switch"]::after {
+    background: CanvasText;
+  }
+
+  [role="switch"]:checked {
+    background: Highlight;
+  }
+
+  [role="switch"]:checked::after {
+    background: HighlightText;
   }
 }

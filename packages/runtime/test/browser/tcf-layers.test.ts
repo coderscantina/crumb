@@ -8,7 +8,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { type Browser, chromium, type Locator, type Page } from "playwright";
 import type { Config, LocaleFile } from "../../src/contract.ts";
 import { banner } from "./harness.ts";
-import { cleanup, settingsLayer, until, visit } from "./tcf-harness.ts";
+import { cleanup, decoded, settingsLayer, until, visit } from "./tcf-harness.ts";
 
 let browser: Browser;
 
@@ -86,6 +86,20 @@ describe("first layer", () => {
     expect(texts).toContain("Special features: Use precise geolocation data");
     await first(page).getByRole("button", { name: "Partners (3)" }).click();
     expect(await settingsLayer(page).locator("#crumb-tcf-vendors + ul > li summary").allTextContents()).toEqual(["Emerse Sverige AB", "The UK Trade Desk Ltd", "Google Advertising Products"]);
+  });
+
+  test("one introduction: the TCF notice leads, the partner links follow it, purposes and features one per line, the banner text after the TCF lines", async () => {
+    const { page } = await visit(browser, ADS);
+    await until(page, "cmpuishown");
+    const layer = banner(page);
+    expect(await layer.locator(".body > *").evaluateAll((items) => items.map((item) => item.className))).toEqual(["title", "tcf", "text"]);
+    expect(await first(page).locator("> *").evaluateAll((items) => items.slice(0, 2).map((item) => item.className))).toEqual(["text", "links"]);
+    expect(await first(page).locator(".links button").allTextContents()).toEqual(["Partners (3)", "Object to legitimate interests", "Ad partners outside the IAB framework (3)"]);
+    const purposes = first(page).locator(".list").first();
+    // The text still reads "Purposes: A, B, …", with one line per name.
+    expect(`Purposes: ${(await purposes.locator("> span").allTextContents()).join(", ")}`).toBe((await purposes.textContent()) ?? "");
+    const tops = await purposes.locator("> span").evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top));
+    expect(tops.every((top, index) => !index || top > (tops[index - 1] ?? 0))).toBe(true);
   });
 
   test("CC pol 8: the first layer says the choice applies to this website only", async () => {
@@ -309,6 +323,39 @@ describe("settings layer", () => {
   });
 });
 
+describe("partner search", () => {
+  test("filters the partners by name, keeps the switches of hidden rows, and the full list comes back when cleared", async () => {
+    const { page } = await visit(browser, ADS);
+    await until(page, "cmpuishown");
+    const tcf = await openSettings(page);
+    const partners = group(page, "Partners").locator("> li");
+    const search = tcf.getByRole("searchbox", { name: "Search partners" });
+
+    await search.fill("TRADE");
+    expect(await partners.evaluateAll((items) => items.filter((item) => item.checkVisibility()).map((item) => item.querySelector("summary")?.textContent))).toEqual(["The UK Trade Desk Ltd"]);
+    await tcf.locator("[data-tcf=v21]").check();
+    await search.fill("emerse");
+    await tcf.locator("[data-tcf=v8]").check();
+    await search.fill("");
+    expect(await partners.evaluateAll((items) => items.filter((item) => item.checkVisibility()).length)).toBe(3);
+
+    await settingsLayer(page).getByRole("button", { name: "Save choices" }).click();
+    expect(decoded((await until(page, "useractioncomplete")).tcString).vendorConsents).toEqual([8, 21]);
+  });
+
+  test("forced colours: on and off switches differ", async () => {
+    const { page } = await visit(browser, ADS, { context: { forcedColors: "active" } });
+    await until(page, "cmpuishown");
+    const tcf = await openSettings(page);
+    const look = (key: string) => tcf.locator(`[data-tcf=${key}]`).evaluate((input) => [getComputedStyle(input).backgroundColor, getComputedStyle(input, "::after").width]);
+    await tcf.locator("[data-tcf=v21]").check();
+    const [onTrack, onThumb] = await look("v21");
+    const [offTrack, offThumb] = await look("v8");
+    expect(onTrack).not.toBe(offTrack);
+    expect([offThumb, onThumb]).toEqual(["12px", "20px"]);
+  });
+});
+
 describe("resurfacing", () => {
   test("CC pol 31, C14: after a choice every page has the settings button, also where the theme sets none, and it opens the settings layer", async () => {
     const { server, page } = await visit(browser, ADS);
@@ -423,7 +470,7 @@ describe("accessibility", () => {
       await page.keyboard.press("Tab");
       order.push(await focused());
     }
-    expect(order).toEqual(["privacy policy", "business.safety.google", "Partners (3)", "Object to legitimate interests", "Ad partners outside the IAB framework (3)", "Reject all", "Accept all", "Settings"]);
+    expect(order).toEqual(["Partners (3)", "Object to legitimate interests", "Ad partners outside the IAB framework (3)", "business.safety.google", "privacy policy", "Reject all", "Accept all", "Settings"]);
 
     await openSettings(page);
     const sizes = await section(page).locator("input, button, summary").evaluateAll((targets) => targets.map((target) => Math.min(target.getBoundingClientRect().width, target.getBoundingClientRect().height)));

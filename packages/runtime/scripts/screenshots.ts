@@ -5,7 +5,9 @@
  * evidence/release/presets/. With `--embed`, the cookie information of a privacy policy page in the three looks, into
  * evidence/ux/embed/. With `--council`, what the council review's first round changed, into evidence/council/runtime/:
  * the settings layer's switches over the hidden first layer in the three looks, the settings button, and the privacy
- * policy page asking above the declaration and showing the choice afterwards.
+ * policy page asking above the declaration and showing the choice afterwards. With `--banner`, the layers on a phone at
+ * 320 and 360 px in light, dark and forced colours, into evidence/ux/banner/: the settings layer's footer with focus
+ * deep in its scrolled body, switches on and off, the TCF first layer, the partner search and crumb's own cookies.
  */
 import { mkdir } from "node:fs/promises";
 import { chromium, type Page } from "playwright";
@@ -16,9 +18,11 @@ const tcf = process.argv.includes("--tcf");
 const presets = process.argv.includes("--presets");
 const embed = process.argv.includes("--embed");
 const council = process.argv.includes("--council");
-const folder = tcf ? "compliance/runtime" : presets ? "release/presets" : embed ? "ux/embed" : council ? "council/runtime" : "m03";
+const phone = process.argv.includes("--banner");
+const folder = tcf ? "compliance/runtime" : presets ? "release/presets" : embed ? "ux/embed" : council ? "council/runtime" : phone ? "ux/banner" : "m03";
 const out = new URL(`../../../evidence/${folder}/`, import.meta.url).pathname;
-const widths = { 360: 740, 1280: 800 } as const;
+const widths: Record<number, number> = phone ? { 320: 640, 360: 640 } : { 360: 740, 1280: 800 };
+const schemes = phone ? (["light", "dark", "forced"] as const) : (["light", "dark"] as const);
 type Theme = Config["theme"];
 
 type Shot = { name: string; url: string; theme?: Partial<Theme>; region?: string; act?: (page: Page) => Promise<unknown>; fullPage?: boolean };
@@ -130,7 +134,52 @@ const councilShots: Shot[] = [
     },
   },
 ];
-const shots = tcf ? tcfShots : presets ? presetShots : embed ? embedShots : council ? councilShots : bannerShots;
+/** Tabs to the `count`th stop of the open settings layer, so the shot shows where focus is after scrolling by keyboard. */
+const tabs = (count: number) => async (page: Page) => {
+  for (let stop = 0; stop < count; stop++) await page.keyboard.press("Tab");
+};
+const phoneShots: Shot[] = [
+  {
+    name: "settings-focus",
+    url: "http://shop.localhost/",
+    theme: { layout: "box", position: "bottom-right" },
+    act: async (page) => {
+      await page.locator("[data-crumb-banner] .layer .link").click();
+      const dialog = page.locator("dialog.settings");
+      await dialog.locator("details").evaluateAll((all) => all.forEach((details) => ((details as HTMLDetailsElement).open = true)));
+      await dialog.getByRole("switch", { name: "Analytics" }).check();
+      await tabs(3)(page);
+    },
+  },
+  {
+    name: "settings-switches",
+    url: "http://shop.localhost/",
+    theme: { layout: "box", position: "bottom-right" },
+    act: async (page) => {
+      await page.locator("[data-crumb-banner] .layer .link").click();
+      await page.locator("dialog.settings").getByRole("switch", { name: "Analytics" }).check();
+    },
+  },
+  { name: "tcf-first", url: ADS, theme: {} },
+  {
+    name: "tcf-search",
+    url: ADS,
+    theme: {},
+    act: async (page) => {
+      await tcfSettings(/^Partners/, "#crumb-tcf-vendors")(page);
+      await page.locator("[data-crumb-banner] .tcf .search").fill("trade");
+      await page.locator("[data-crumb-banner] .tcf [data-tcf=v21]").check();
+    },
+  },
+  { name: "tcf-switches", url: ADS, theme: {}, act: tcfSettings(/^Object/, "[data-tcf=l7]") },
+  {
+    name: "privacy-own-cookies",
+    url: "http://managed.localhost/privacy",
+    fullPage: true,
+    act: (page) => page.locator("[data-crumb-cookies] .ask").waitFor(),
+  },
+];
+const shots = tcf ? tcfShots : presets ? presetShots : embed ? embedShots : council ? councilShots : phone ? phoneShots : bannerShots;
 
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch();
@@ -142,14 +191,16 @@ try {
     });
     try {
       for (const [width, height] of Object.entries(widths)) {
-        for (const colorScheme of ["light", "dark"] as const) {
-          const context = await browser.newContext({ viewport: { width: Number(width), height }, colorScheme, reducedMotion: "reduce" });
+        for (const scheme of schemes) {
+          const colorScheme = scheme === "forced" ? "dark" : scheme;
+          const forcedColors = scheme === "forced" ? "active" : "none";
+          const context = await browser.newContext({ viewport: { width: Number(width), height }, colorScheme, forcedColors, reducedMotion: "reduce" });
           const page = await context.newPage();
           await page.goto(server.url(shot.url), { waitUntil: "load" });
           await page.locator("[data-crumb-banner] .layer, iframe[srcdoc], [data-crumb-cookies] .consent").first().waitFor();
           await shot.act?.(page);
           await page.waitForTimeout(300);
-          const file = `${out}${shot.name}-${width}-${colorScheme}.png`;
+          const file = `${out}${shot.name}-${width}-${scheme}.png`;
           await page.screenshot({ path: file, fullPage: shot.fullPage });
           console.log(file.slice(out.length));
           await context.close();
