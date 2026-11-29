@@ -11,11 +11,12 @@ use RuntimeException;
  * loader every project file ends with, the UI chunk and the cookie
  * information chunk published beside the project files, and for TCF projects
  * the TCF core inlined into the project file before the loader and the TCF
- * layers chunk beside it (packages/runtime/README.md, publishing). The
- * manifest keys and method names `tcf` and `tcfStub` mean the layers and the
- * core.
+ * layers chunk beside it, for projects running a banner experiment the
+ * experiment code before the loader and for projects with Microsoft UET the
+ * UET code after it (packages/runtime/README.md, publishing). The manifest
+ * keys and method names `tcf` and `tcfStub` mean the layers and the core.
  *
- * @phpstan-type Manifest array{loader: string, ui: string, tcf: string, cookies: string, tcfStub: string}
+ * @phpstan-type Manifest array{loader: string, ui: string, tcf: string, cookies: string, tcfStub: string, experiment: string, uet: string}
  */
 final class RuntimeBuild
 {
@@ -64,6 +65,18 @@ final class RuntimeBuild
     public function tcfStub(): string
     {
         return $this->read($this->manifest()['tcfStub']);
+    }
+
+    /** The variant pick a project running a banner experiment runs before the loader (decision 0024). */
+    public function experiment(): string
+    {
+        return $this->read($this->manifest()['experiment']);
+    }
+
+    /** Microsoft UET Consent Mode, which a project with UET services runs after the loader. */
+    public function uet(): string
+    {
+        return $this->read($this->manifest()['uet']);
     }
 
     /** Whether `$file` is one of the files the build published. */

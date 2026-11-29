@@ -49,13 +49,13 @@ final readonly class RecordConsent
             return BeaconResult::Limited;
         }
 
-        /** @var object{id: string, team_id: string, scope: string}|null $publication */
+        /** @var object{id: string, team_id: string, scope: string, experiment_id: string|null}|null $publication */
         $publication = DB::table('projects')
             ->join('publications', 'publications.project_id', '=', 'projects.id')
             ->where('projects.key', $beacon->project)
             ->where('publications.status', PublicationStatus::Published->value)
             ->where('publications.config_version', $beacon->version)
-            ->first(['projects.id', 'projects.team_id', 'publications.scope']);
+            ->first(['projects.id', 'projects.team_id', 'publications.scope', 'publications.experiment_id']);
 
         if ($publication === null) {
             return BeaconResult::Unknown;
@@ -65,8 +65,10 @@ final readonly class RecordConsent
         $scope = json_decode($publication->scope, true);
         $asked = array_diff($scope['categories'] ?? [], [Category::NECESSARY]);
         $choices = (array) $beacon->choices;
+        // Only a version that ran a banner experiment has variants (decision 0024).
+        $variant = $beacon->variant ?? null;
 
-        if (array_diff(array_keys($choices), $asked) !== []) {
+        if (array_diff(array_keys($choices), $asked) !== [] || ($variant !== null && $publication->experiment_id === null)) {
             return BeaconResult::Invalid;
         }
 
@@ -93,6 +95,7 @@ final readonly class RecordConsent
             'ac_string' => $beacon->acString ?? null,
             'ip' => $network,
             'browser' => UserAgent::family($userAgent),
+            'variant' => $variant,
             'created_at' => now(),
         ]);
 
@@ -118,7 +121,7 @@ final readonly class RecordConsent
      * schema validator would cost more per beacon than the rest of the
      * request. BeaconShapeTest keeps the two in step.
      *
-     * @phpstan-assert-if-true object{project: string, version: int, consentId: string, choices: stdClass, mode: string, region: string|null, gpc: bool, tcString: string|null, acString?: string|null} $beacon
+     * @phpstan-assert-if-true object{project: string, version: int, consentId: string, choices: stdClass, mode: string, region: string|null, gpc: bool, tcString: string|null, acString?: string|null, variant?: string} $beacon
      */
     public static function isBeacon(stdClass $beacon): bool
     {
@@ -126,7 +129,12 @@ final readonly class RecordConsent
         $required = ['project', 'version', 'consentId', 'choices', 'mode', 'region', 'gpc', 'tcString'];
 
         $acString = $fields['acString'] ?? null;
-        unset($fields['acString']);
+        $variant = $fields['variant'] ?? null;
+        unset($fields['acString'], $fields['variant']);
+
+        if (array_key_exists('variant', get_object_vars($beacon)) && ! in_array($variant, ['a', 'b'], true)) {
+            return false;
+        }
 
         if (array_diff($required, array_keys($fields)) !== [] || count($fields) !== count($required)) {
             return false;

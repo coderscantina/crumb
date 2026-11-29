@@ -17,15 +17,17 @@ use stdClass;
  * version (decision 0004, packages/runtime/README.md):
  *
  *   l/<key>.v<N>/<locale>.json   texts, CORS-readable, cached forever; during
- *                                a banner experiment also <locale>.b.json
+ *                                a banner experiment also b/<locale>.json
  *   crumb-ui.<hash>.js           the runtime's UI chunk, cached forever
  *   crumb-tcf.<hash>.js          the TCF layers, on TCF projects, cached forever
  *   crumb-cookies.<hash>.js      the cookie information a privacy policy page
  *                                embeds, cached forever
  *   p_<key>.v<N>.js              the config inlined before the loader (and on
  *                                TCF projects the TCF core, which is
- *                                __tcfapi itself, between them), cached
- *                                forever
+ *                                __tcfapi itself, and during a banner
+ *                                experiment its variant pick between them;
+ *                                with Microsoft UET services the UET code
+ *                                after it), cached forever
  *   p_<key>.js                   the pointer sites embed, short-lived
  *
  * The version is always raised; the scope version only when visitors must be
@@ -89,7 +91,10 @@ final readonly class WritePublication
                 $this->put($disk, $this->runtime->tcfFile(), $this->runtime->tcf(), 'text/javascript; charset=utf-8', self::IMMUTABLE);
             }
 
-            $runtimeSource = ($tcf ? $this->runtime->tcfStub()."\n" : '').$this->runtime->loader();
+            $runtimeSource = ($tcf ? $this->runtime->tcfStub()."\n" : '')
+                .(isset($config->experiment) ? $this->runtime->experiment()."\n" : '')
+                .$this->runtime->loader()
+                .(isset($config->uet) ? "\n".$this->runtime->uet() : '');
         }
 
         $source = self::projectSource($config, $runtimeSource);
