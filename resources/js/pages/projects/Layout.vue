@@ -71,7 +71,7 @@ usePageMeta(() => {
   >
     <Button
       v-if="!missing"
-      variant="accent"
+      variant="default"
       @click="query.refetch()"
     >
       {{ t('errorBoundary.retry') }}
