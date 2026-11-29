@@ -46,22 +46,28 @@
   },
   "services": {
     "google-analytics": {
-      "description": "Meet hoe bezoekers de website gebruiken: bekeken pagina's, bezoekduur en herkomst."
+      "description": "Meet hoe bezoekers de website gebruiken: bekeken pagina's, bestede tijd en waar ze vandaan kwamen. De gegevens gaan naar Google, dat ze kan gebruiken voor advertentiepersonalisatie wanneer de site Analytics koppelt aan de advertentieproducten van Google."
     },
     "google-ads": {
-      "description": "Meet welke advertenties tot een aankoop of aanmelding hebben geleid."
+      "description": "Meet welke advertenties tot een aankoop of aanmelding hebben geleid. De gegevens gaan naar Google, dat ze gebruikt om advertenties te meten en voor advertentiepersonalisatie."
+    },
+    "google-adsense": {
+      "description": "Toont advertenties op de website. Gegevens over uw bezoek gaan naar Google, dat ze gebruikt om advertenties te tonen en te meten en, met uw toestemming, voor advertentiepersonalisatie."
+    },
+    "google-ad-manager": {
+      "description": "Toont de advertenties van de website via Google Ad Manager. Gegevens over uw bezoek gaan naar Google, dat ze gebruikt om advertenties te tonen en te meten en, met uw toestemming, voor advertentiepersonalisatie."
     },
     "meta-pixel": {
       "description": "Meet het effect van advertenties op Facebook en Instagram en bouwt doelgroepen daarvoor op."
     },
     "youtube": {
-      "description": "Speelt ingesloten video's af. YouTube kan cookies plaatsen en bijhouden wat u bekijkt."
+      "description": "Speelt ingesloten video's af. YouTube kan cookies plaatsen en bijhouden wat u bekijkt. De gegevens gaan naar Google, dat ze kan gebruiken voor advertentiepersonalisatie."
     },
     "vimeo": {
       "description": "Speelt ingesloten video's af."
     },
     "google-maps": {
-      "description": "Toont ingesloten kaarten."
+      "description": "Toont ingesloten kaarten. Uw IP-adres en hoe u de kaart gebruikt gaan naar Google."
     },
     "matomo": {
       "description": "Meet hoe bezoekers de website gebruiken. Beheerd door de exploitant van de website zelf."
@@ -94,7 +100,7 @@
       "description": "Verwerkt betalingen en voorkomt fraude."
     },
     "google-tag-manager": {
-      "description": "Laadt de tags die de exploitant van de website heeft ingesteld. Ze volgen de keuzes die u hier maakt."
+      "description": "Laadt de tags die de beheerder van de website heeft ingesteld. Ze volgen de keuzes die u hier maakt. Door ze te laden wordt uw IP-adres naar Google gestuurd."
     },
     "plausible": {
       "description": "Meet hoe bezoekers de website gebruiken, zonder cookies."
@@ -118,7 +124,7 @@
       "description": "Verzorgt het chatvenster en onthoudt uw gesprek."
     },
     "google-recaptcha": {
-      "description": "Beschermt formulieren tegen spam en misbruik door mensen van bots te onderscheiden."
+      "description": "Beschermt formulieren tegen spam en misbruik door mensen van bots te onderscheiden. Gegevens over uw apparaat en over hoe u de pagina gebruikt gaan naar Google."
     },
     "cloudflare-turnstile": {
       "description": "Beschermt formulieren tegen spam en misbruik door mensen van bots te onderscheiden."
@@ -271,11 +277,11 @@
     },
     "services.google-analytics.description": {
       "state": "ai-draft",
-      "revision": "b251c6676616"
+      "revision": "6b301ac4591c"
     },
     "services.google-ads.description": {
       "state": "ai-draft",
-      "revision": "82242c5a9e4a"
+      "revision": "9dbfec8153e9"
     },
     "services.meta-pixel.description": {
       "state": "ai-draft",
@@ -283,7 +289,7 @@
     },
     "services.youtube.description": {
       "state": "ai-draft",
-      "revision": "9ec0f00cc774"
+      "revision": "43d9a060a69e"
     },
     "services.vimeo.description": {
       "state": "ai-draft",
@@ -291,7 +297,7 @@
     },
     "services.google-maps.description": {
       "state": "ai-draft",
-      "revision": "44d26de830cd"
+      "revision": "cacdb2f9fc3d"
     },
     "services.matomo.description": {
       "state": "ai-draft",
@@ -335,7 +341,7 @@
     },
     "services.google-tag-manager.description": {
       "state": "ai-draft",
-      "revision": "cdabb80cda79"
+      "revision": "4459b1e6cc35"
     },
     "services.plausible.description": {
       "state": "ai-draft",
@@ -367,7 +373,7 @@
     },
     "services.google-recaptcha.description": {
       "state": "ai-draft",
-      "revision": "047ccadc1852"
+      "revision": "32aabbbf2b53"
     },
     "services.cloudflare-turnstile.description": {
       "state": "ai-draft",
@@ -404,6 +410,14 @@
     "services.outbrain.description": {
       "state": "ai-draft",
       "revision": "94638bc6bf79"
+    },
+    "services.google-adsense.description": {
+      "state": "ai-draft",
+      "revision": "f4ef78644ca4"
+    },
+    "services.google-ad-manager.description": {
+      "state": "ai-draft",
+      "revision": "0e426082b6c5"
     }
   }
 }

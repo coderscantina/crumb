@@ -1,0 +1,21 @@
+{
+  "key": "google-adsense",
+  "name": "Google AdSense (auto ads)",
+  "service": "google-adsense",
+  "source": "https://support.google.com/adsense/answer/9274516",
+  "note": "Auto ads: Google places the ads once the code runs. On TCF projects the tag loads after any choice and reads the TC string from __tcfapi, so a reject still gets limited ads; no npa or gdpr setting is needed. Without TCF it loads once its category is accepted, and Google serves personalised ads in the EEA, the UK and Switzerland only with a Google-certified TCF CMP.",
+  "parameters": [
+    {
+      "key": "publisherId",
+      "label": "Publisher ID",
+      "pattern": "^ca-pub-[0-9]{16}$",
+      "example": "ca-pub-1234567890123456"
+    }
+  ],
+  "scripts": [
+    {
+      "src": "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{publisherId}}",
+      "attributes": { "crossorigin": "anonymous" }
+    }
+  ]
+}

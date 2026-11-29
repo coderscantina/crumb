@@ -46,22 +46,28 @@
   },
   "services": {
     "google-analytics": {
-      "description": "Mõõdab, kuidas külastajad veebisaiti kasutavad: vaadatud lehed, kulutatud aeg ja kust nad tulid."
+      "description": "Mõõdab, kuidas külastajad veebisaiti kasutavad: vaadatud lehed, veedetud aeg ja päritolu. Andmed lähevad Google'ile, kes võib neid kasutada reklaamide isikupärastamiseks, kui sait seob Analyticsi Google'i reklaamitoodetega."
     },
     "google-ads": {
-      "description": "Mõõdab, millised reklaamid viisid ostu või registreerumiseni."
+      "description": "Mõõdab, millised reklaamid viisid ostu või registreerumiseni. Andmed lähevad Google'ile, kes kasutab neid reklaamide mõõtmiseks ja reklaamide isikupärastamiseks."
+    },
+    "google-adsense": {
+      "description": "Näitab veebisaidil reklaame. Andmed teie külastuse kohta lähevad Google'ile, kes kasutab neid reklaamide näitamiseks ja mõõtmiseks ning teie nõusolekul reklaamide isikupärastamiseks."
+    },
+    "google-ad-manager": {
+      "description": "Näitab veebisaidi reklaame Google Ad Manageri kaudu. Andmed teie külastuse kohta lähevad Google'ile, kes kasutab neid reklaamide näitamiseks ja mõõtmiseks ning teie nõusolekul reklaamide isikupärastamiseks."
     },
     "meta-pixel": {
       "description": "Mõõdab reklaamide mõju Facebookis ja Instagramis ning loob nende jaoks sihtrühmi."
     },
     "youtube": {
-      "description": "Esitab manustatud videoid. YouTube võib seada küpsiseid ja jälgida, mida vaatate."
+      "description": "Esitab manustatud videoid. YouTube võib seada küpsiseid ja jälgida, mida vaatate. Andmed lähevad Google'ile, kes võib neid kasutada reklaamide isikupärastamiseks."
     },
     "vimeo": {
       "description": "Esitab manustatud videoid."
     },
     "google-maps": {
-      "description": "Näitab manustatud kaarte."
+      "description": "Näitab manustatud kaarte. Teie IP-aadress ja see, kuidas kaarti kasutate, lähevad Google'ile."
     },
     "matomo": {
       "description": "Mõõdab, kuidas külastajad veebisaiti kasutavad. Seda haldab veebisaidi omanik ise."
@@ -94,7 +100,7 @@
       "description": "Töötleb makseid ja hoiab ära pettusi."
     },
     "google-tag-manager": {
-      "description": "Laadib sildid, mille veebisaidi omanik on seadistanud. Need järgivad siin tehtud valikuid."
+      "description": "Laadib sildid, mille veebisaidi haldaja on seadistanud. Need järgivad teie siin tehtud valikuid. Nende laadimisel saadetakse teie IP-aadress Google'ile."
     },
     "plausible": {
       "description": "Mõõdab, kuidas külastajad veebisaiti kasutavad, ilma küpsisteta."
@@ -118,7 +124,7 @@
       "description": "Haldab vestlusakent ja jätab teie vestluse meelde."
     },
     "google-recaptcha": {
-      "description": "Kaitseb vorme rämpsposti ja kuritarvituste eest, eristades inimesi robotitest."
+      "description": "Kaitseb vorme rämpsposti ja kuritarvituse eest, eristades inimesi robotitest. Andmed teie seadme ja lehe kasutamise kohta lähevad Google'ile."
     },
     "cloudflare-turnstile": {
       "description": "Kaitseb vorme rämpsposti ja kuritarvituste eest, eristades inimesi robotitest."
@@ -271,11 +277,11 @@
     },
     "services.google-analytics.description": {
       "state": "ai-draft",
-      "revision": "b251c6676616"
+      "revision": "6b301ac4591c"
     },
     "services.google-ads.description": {
       "state": "ai-draft",
-      "revision": "82242c5a9e4a"
+      "revision": "9dbfec8153e9"
     },
     "services.meta-pixel.description": {
       "state": "ai-draft",
@@ -283,7 +289,7 @@
     },
     "services.youtube.description": {
       "state": "ai-draft",
-      "revision": "9ec0f00cc774"
+      "revision": "43d9a060a69e"
     },
     "services.vimeo.description": {
       "state": "ai-draft",
@@ -291,7 +297,7 @@
     },
     "services.google-maps.description": {
       "state": "ai-draft",
-      "revision": "44d26de830cd"
+      "revision": "cacdb2f9fc3d"
     },
     "services.matomo.description": {
       "state": "ai-draft",
@@ -335,7 +341,7 @@
     },
     "services.google-tag-manager.description": {
       "state": "ai-draft",
-      "revision": "cdabb80cda79"
+      "revision": "4459b1e6cc35"
     },
     "services.plausible.description": {
       "state": "ai-draft",
@@ -367,7 +373,7 @@
     },
     "services.google-recaptcha.description": {
       "state": "ai-draft",
-      "revision": "047ccadc1852"
+      "revision": "32aabbbf2b53"
     },
     "services.cloudflare-turnstile.description": {
       "state": "ai-draft",
@@ -404,6 +410,14 @@
     "services.outbrain.description": {
       "state": "ai-draft",
       "revision": "94638bc6bf79"
+    },
+    "services.google-adsense.description": {
+      "state": "ai-draft",
+      "revision": "f4ef78644ca4"
+    },
+    "services.google-ad-manager.description": {
+      "state": "ai-draft",
+      "revision": "0e426082b6c5"
     }
   }
 }

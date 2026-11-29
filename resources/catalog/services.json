@@ -6,7 +6,7 @@
       "name": "Google Analytics 4",
       "vendor": "Google Ireland Limited",
       "category": "analytics",
-      "privacyPolicyUrl": "https://policies.google.com/privacy",
+      "privacyPolicyUrl": "https://business.safety.google/privacy/",
       "hosts": ["www.googletagmanager.com", "*.google-analytics.com"],
       "cookies": [
         { "name": "_ga", "retentionDays": 730 },
@@ -21,7 +21,7 @@
       "name": "Google Ads conversion tracking",
       "vendor": "Google Ireland Limited",
       "category": "marketing",
-      "privacyPolicyUrl": "https://policies.google.com/privacy",
+      "privacyPolicyUrl": "https://business.safety.google/privacy/",
       "hosts": ["www.googleadservices.com", "googleads.g.doubleclick.net"],
       "cookies": [
         { "name": "_gcl_au", "retentionDays": 90 },
@@ -30,6 +30,40 @@
       ],
       "storage": [],
       "consentMode": ["ad_storage", "ad_user_data", "ad_personalization"]
+    },
+    {
+      "key": "google-adsense",
+      "name": "Google AdSense",
+      "vendor": "Google Ireland Limited",
+      "category": "marketing",
+      "privacyPolicyUrl": "https://business.safety.google/privacy/",
+      "hosts": ["pagead2.googlesyndication.com", "tpc.googlesyndication.com"],
+      "cookies": [
+        { "name": "__gads", "retentionDays": 395 },
+        { "name": "__gpi", "retentionDays": 395 },
+        { "name": "__eoi", "retentionDays": 90 }
+      ],
+      "storage": [],
+      "consentMode": [],
+      "tcfVendor": 755,
+      "load": "tcf"
+    },
+    {
+      "key": "google-ad-manager",
+      "name": "Google Ad Manager",
+      "vendor": "Google Ireland Limited",
+      "category": "marketing",
+      "privacyPolicyUrl": "https://business.safety.google/privacy/",
+      "hosts": ["securepubads.g.doubleclick.net"],
+      "cookies": [
+        { "name": "__gads", "retentionDays": 395 },
+        { "name": "__gpi", "retentionDays": 395 },
+        { "name": "__eoi", "retentionDays": 90 }
+      ],
+      "storage": [],
+      "consentMode": [],
+      "tcfVendor": 755,
+      "load": "tcf"
     },
     {
       "key": "meta-pixel",
@@ -50,7 +84,7 @@
       "name": "YouTube",
       "vendor": "Google Ireland Limited",
       "category": "marketing",
-      "privacyPolicyUrl": "https://policies.google.com/privacy",
+      "privacyPolicyUrl": "https://business.safety.google/privacy/",
       "hosts": ["www.youtube.com", "www.youtube-nocookie.com"],
       "cookies": [],
       "storage": [],
@@ -72,7 +106,7 @@
       "name": "Google Maps",
       "vendor": "Google Ireland Limited",
       "category": "functional",
-      "privacyPolicyUrl": "https://policies.google.com/privacy",
+      "privacyPolicyUrl": "https://business.safety.google/privacy/",
       "hosts": ["maps.googleapis.com", "maps.google.com"],
       "cookies": [],
       "storage": [],
@@ -224,7 +258,7 @@
       "name": "Google Tag Manager",
       "vendor": "Google Ireland Limited",
       "category": "analytics",
-      "privacyPolicyUrl": "https://policies.google.com/privacy",
+      "privacyPolicyUrl": "https://business.safety.google/privacy/",
       "hosts": [],
       "cookies": [],
       "storage": [],
@@ -321,7 +355,7 @@
       "name": "Google reCAPTCHA",
       "vendor": "Google Ireland Limited",
       "category": "functional",
-      "privacyPolicyUrl": "https://policies.google.com/privacy",
+      "privacyPolicyUrl": "https://business.safety.google/privacy/",
       "hosts": [],
       "cookies": [],
       "storage": [],

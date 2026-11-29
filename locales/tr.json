@@ -46,22 +46,28 @@
   },
   "services": {
     "google-analytics": {
-      "description": "Ziyaretçilerin web sitesini nasıl kullandığını ölçer: görüntülenen sayfalar, geçirilen süre ve nereden geldikleri."
+      "description": "Ziyaretçilerin web sitesini nasıl kullandığını ölçer: görüntülenen sayfalar, geçirilen süre ve geliş kaynağı. Veriler Google'a gider; site Analytics'i Google'ın reklam ürünlerine bağladığında Google bunları reklam kişiselleştirme için kullanabilir."
     },
     "google-ads": {
-      "description": "Hangi reklamların bir satın almaya veya kayda yol açtığını ölçer."
+      "description": "Hangi reklamların bir satın almaya veya kayda yol açtığını ölçer. Veriler Google'a gider; Google bunları reklamları ölçmek ve reklam kişiselleştirme için kullanır."
+    },
+    "google-adsense": {
+      "description": "Web sitesinde reklam gösterir. Ziyaretinize ilişkin veriler Google'a gider; Google bunları reklam göstermek ve ölçmek için, onayınızla da reklam kişiselleştirme için kullanır."
+    },
+    "google-ad-manager": {
+      "description": "Web sitesinin reklamlarını Google Ad Manager üzerinden gösterir. Ziyaretinize ilişkin veriler Google'a gider; Google bunları reklam göstermek ve ölçmek için, onayınızla da reklam kişiselleştirme için kullanır."
     },
     "meta-pixel": {
       "description": "Facebook ve Instagram'daki reklamların etkisini ölçer ve bunlar için hedef kitleler oluşturur."
     },
     "youtube": {
-      "description": "Gömülü videoları oynatır. YouTube çerez yerleştirebilir ve neler izlediğinizi takip edebilir."
+      "description": "Gömülü videoları oynatır. YouTube çerez yerleştirebilir ve neler izlediğinizi takip edebilir. Veriler Google'a gider; Google bunları reklam kişiselleştirme için kullanabilir."
     },
     "vimeo": {
       "description": "Gömülü videoları oynatır."
     },
     "google-maps": {
-      "description": "Gömülü haritaları gösterir."
+      "description": "Gömülü haritaları gösterir. IP adresiniz ve haritayı nasıl kullandığınız Google'a gider."
     },
     "matomo": {
       "description": "Ziyaretçilerin web sitesini nasıl kullandığını ölçer. Web sitesi işletmecisi tarafından çalıştırılır."
@@ -94,7 +100,7 @@
       "description": "Ödemeleri işler ve dolandırıcılığı önler."
     },
     "google-tag-manager": {
-      "description": "Web sitesi işletmecisinin kurduğu etiketleri yükler. Bu etiketler burada yaptığınız seçimlere uyar."
+      "description": "Web sitesi işletmecisinin ayarladığı etiketleri yükler. Etiketler burada yaptığınız seçimlere uyar. Yüklenmeleri IP adresinizi Google'a gönderir."
     },
     "plausible": {
       "description": "Ziyaretçilerin web sitesini nasıl kullandığını çerez kullanmadan ölçer."
@@ -118,7 +124,7 @@
       "description": "Sohbet penceresini çalıştırır ve konuşmanızı hatırlar."
     },
     "google-recaptcha": {
-      "description": "İnsanları botlardan ayırt ederek formları spam ve kötüye kullanıma karşı korur."
+      "description": "İnsanları botlardan ayırarak formları spam ve kötüye kullanıma karşı korur. Cihazınıza ve sayfayı nasıl kullandığınıza ilişkin veriler Google'a gider."
     },
     "cloudflare-turnstile": {
       "description": "İnsanları botlardan ayırt ederek formları spam ve kötüye kullanıma karşı korur."
@@ -263,11 +269,11 @@
     },
     "services.google-analytics.description": {
       "state": "ai-draft",
-      "revision": "b251c6676616"
+      "revision": "6b301ac4591c"
     },
     "services.google-ads.description": {
       "state": "ai-draft",
-      "revision": "82242c5a9e4a"
+      "revision": "9dbfec8153e9"
     },
     "services.meta-pixel.description": {
       "state": "ai-draft",
@@ -275,7 +281,7 @@
     },
     "services.youtube.description": {
       "state": "ai-draft",
-      "revision": "9ec0f00cc774"
+      "revision": "43d9a060a69e"
     },
     "services.vimeo.description": {
       "state": "ai-draft",
@@ -283,7 +289,7 @@
     },
     "services.google-maps.description": {
       "state": "ai-draft",
-      "revision": "44d26de830cd"
+      "revision": "cacdb2f9fc3d"
     },
     "services.matomo.description": {
       "state": "ai-draft",
@@ -327,7 +333,7 @@
     },
     "services.google-tag-manager.description": {
       "state": "ai-draft",
-      "revision": "cdabb80cda79"
+      "revision": "4459b1e6cc35"
     },
     "services.plausible.description": {
       "state": "ai-draft",
@@ -359,7 +365,7 @@
     },
     "services.google-recaptcha.description": {
       "state": "ai-draft",
-      "revision": "047ccadc1852"
+      "revision": "32aabbbf2b53"
     },
     "services.cloudflare-turnstile.description": {
       "state": "ai-draft",
@@ -404,6 +410,14 @@
     "banner.consentChange": {
       "state": "ai-draft",
       "revision": "adbf0877f10a"
+    },
+    "services.google-adsense.description": {
+      "state": "ai-draft",
+      "revision": "f4ef78644ca4"
+    },
+    "services.google-ad-manager.description": {
+      "state": "ai-draft",
+      "revision": "0e426082b6c5"
     }
   }
 }
