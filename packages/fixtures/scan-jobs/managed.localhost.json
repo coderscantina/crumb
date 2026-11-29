@@ -1,0 +1,14 @@
+{
+  "job": "01JDQ2X3Y4Z5A6B7C8D9E0F1G5",
+  "project": "fxmanaged",
+  "configUrl": "http://crumb.localhost/p_fxmanaged.js",
+  "pages": [
+    "http://managed.localhost/",
+    "http://managed.localhost/privacy"
+  ],
+  "maxPages": 50,
+  "passes": [
+    "no-consent",
+    "accept-all"
+  ]
+}

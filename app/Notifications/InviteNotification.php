@@ -5,15 +5,20 @@ declare(strict_types=1);
 namespace App\Notifications;
 
 use App\Models\Invite;
+use App\Notifications\Contracts\SentForTeam;
+use App\Support\MailBrand;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
  * Carries only what the mail needs (never the model): the accept URL with
- * the one-time token and the inviter's display name.
+ * the one-time token, the inviter's display name and the team whose brand
+ * the mail wears.
  */
-class InviteNotification extends Notification
+class InviteNotification extends Notification implements SentForTeam
 {
+    private readonly string $teamId;
+
     private readonly string $url;
 
     private readonly ?string $invitedBy;
@@ -22,9 +27,15 @@ class InviteNotification extends Notification
 
     public function __construct(Invite $invite, string $token)
     {
+        $this->teamId = $invite->team_id;
         $this->url = url("/invites/{$invite->id}?token={$token}");
         $this->invitedBy = $invite->inviter?->name;
         $this->expiresAt = $invite->expires_at->toDayDateTimeString();
+    }
+
+    public function brandTeamId(): string
+    {
+        return $this->teamId;
     }
 
     /**
@@ -37,7 +48,7 @@ class InviteNotification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $app = (string) config('app.name');
+        $app = MailBrand::name();
 
         return (new MailMessage)
             ->subject(__('auth.invite_subject', ['app' => $app]))

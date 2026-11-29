@@ -14,7 +14,8 @@ use Spatie\LaravelData\Data;
 /**
  * Deletes a project with its categories, services and history. Its
  * published files stay where they are: a site still embedding them keeps a
- * working banner until the agency removes the tag.
+ * working banner until the agency removes the tag. Its consent records stay
+ * until the team's retention runs out (decision 0016).
  *
  * @extends Mutation<IdArgs>
  */

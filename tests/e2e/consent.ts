@@ -11,8 +11,8 @@
  * choose in Chromium; each choice must become a record with the network
  * instead of the address, the browser family, and no cookie from the
  * endpoint. The admin then finds the first visitor's consent ID, shows the
- * project's stats, and downloads the client's records as CSV and PDF, which
- * must match the stored rows. With --screenshots, the new admin pages are
+ * project's statistics once the rollup has counted them, and downloads the
+ * client's records as CSV and PDF, which must match the stored rows. With --screenshots, the new admin pages are
  * shot at 360 and 1280 px in light and dark into evidence/m05/.
  */
 import { Database } from 'bun:sqlite'
@@ -62,8 +62,10 @@ type StoredRecord = {
   region: string | null
   gpc: number
   tc_string: string | null
+  ac_string: string | null
   ip: string | null
   browser: string
+  variant: string | null
   created_at: string
 }
 
@@ -104,28 +106,38 @@ try {
   await admin.waitForURL(/\/projects\/[0-9a-z]{26}/i)
   const projectUrl = admin.url().split('?')[0] ?? ''
 
-  await admin.goto(`${projectUrl}?tab=services`)
+  await admin.goto(`${projectUrl}/services`)
   await admin.getByRole('button', { name: 'Add service' }).first().click()
   const dialog = admin.getByRole('dialog')
-  await dialog.getByLabel('From the catalogue').click()
-  await admin.getByRole('option', { name: /^Google Analytics 4 ·/ }).click()
+  // Picked from the catalogue, then its details changed: the fixture site marks its tags with its own key.
+  await dialog.getByRole('combobox', { name: /Search by name/ }).fill('Google Analytics 4')
+  await dialog.getByRole('option', { name: /^Google Analytics 4/ }).click()
+  await dialog.getByRole('button', { name: 'Change details' }).click()
   await dialog.getByLabel('Key').fill('ga4')
   await dialog.getByLabel('Hosts').fill('tags.localhost')
   await dialog.getByRole('button', { name: 'Add service' }).click()
   await dialog.waitFor({ state: 'detached' })
 
-  await admin.goto(`${projectUrl}?tab=settings`)
+  await admin.goto(`${projectUrl}/settings`)
   await admin.getByLabel('Privacy policy').fill(`${crumbHost}/privacy`)
   await admin.getByRole('button', { name: 'Save', exact: true }).click()
   await admin.getByText('Settings saved').waitFor()
 
   await admin.goto(projectUrl)
-  await admin.getByRole('button', { name: 'Ask the client to approve' }).click()
-  await admin.getByText('It goes live once the client approves').waitFor()
+  await admin.getByRole('button', { name: 'Review and publish' }).click()
+  await admin.getByRole('dialog').getByRole('button', { name: 'Ask the client to approve' }).click()
+  await admin
+    .locator('[data-publish-result]')
+    .getByText('It goes live once one of their people approves it')
+    .waitFor()
   const approving = await client.newPage()
   await approving.goto(projectUrl)
   await approving.getByRole('button', { name: 'Approve and publish' }).click()
-  await approving.getByText('Version 1').first().waitFor()
+  // The approval headline names the version too: wait for the request to be gone.
+  await approving
+    .locator('[data-publish-state]:not([data-publish-state="pending"])')
+    .getByText('Version 1')
+    .waitFor()
   await approving.close()
 
   // Acceptance 1: a choice on the fixture shop becomes a record.
@@ -135,7 +147,7 @@ try {
   const db = new Database(env.DB_DATABASE, { readonly: true })
   const stored = db
     .query<StoredRecord, []>(
-      'select consent_id, config_version, choices, mode, region, gpc, tc_string, ip, browser, created_at from consent_records order by id'
+      'select consent_id, config_version, choices, mode, region, gpc, tc_string, ac_string, ip, browser, variant, created_at from consent_records order by id'
     )
     .all()
   const columns = db
@@ -195,12 +207,59 @@ try {
     'the lookup finds the record of the consent ID'
   )
 
-  await admin.goto(`${projectUrl}?tab=consent`)
-  await admin.getByText('50% accepted').first().waitFor()
+  // Statistics are counted by the scheduler; here the script plays cron.
+  await run(['php', 'artisan', 'consent:rollup', '--lag=0'])
+  await admin.goto(`${projectUrl}/consent`)
+  await admin.getByText('1 accepted · 1 rejected').first().waitFor()
+  const figures = `${(await admin.locator('main').innerText()).replace(/\s+/g, ' ')} `
   check(
-    ((await admin.locator('main').textContent()) ?? '').includes('choices since'),
-    'the project shows 50% accepted per category for one accept and one reject'
+    /Choices 2 /.test(figures) && /Opt-in rate 50% /.test(figures),
+    'the project shows 2 choices and half of them opted in for one accept and one reject'
   )
+
+  // The latest records of the project, newest first, narrowed like an export.
+  await admin.goto(`${app}/consent`)
+  const latest = admin.getByRole('table', { name: 'Latest records' })
+  await latest.locator('[data-record]').nth(1).waitFor()
+  const listed = await latest.locator('[data-record]').allInnerTexts()
+  check(
+    listed.length === 2 &&
+      (listed[0] ?? '').includes(rejected.consentId) &&
+      (listed[1] ?? '').includes(accepted.consentId) &&
+      listed.every((row) => row.includes('127.0.0.0') && row.includes('Chrome')),
+    `the records list shows both records newest first with network and browser (${listed.length} rows)`
+  )
+  await admin.getByRole('combobox', { name: 'Choice' }).click()
+  await admin.getByRole('option', { name: 'Rejected all' }).click()
+  await admin.waitForURL(/outcome=rejected/)
+  await latest.locator('[data-record]').filter({ hasNotText: accepted.consentId }).first().waitFor()
+  const narrowed = await latest.locator('[data-record]').allInnerTexts()
+  check(
+    narrowed.length === 1 && (narrowed[0] ?? '').includes(rejected.consentId),
+    `"Rejected all" leaves the one rejecting visitor (${narrowed.length} rows)`
+  )
+  const listCsv = (await Bun.file(await (await exported(admin, 'CSV', '#records')).path()).text())
+    .replace('﻿', '')
+    .trim()
+    .split(/\r?\n/)
+    .slice(1)
+    .map(csvLine)
+  check(
+    listCsv.length === 1 && listCsv[0]?.[1] === rejected.consentId,
+    `the list's Export carries its filters (${listCsv.length} rows)`
+  )
+  const clientPage = await client.newPage()
+  await clientPage.goto(`${app}/consent`)
+  const clientList = clientPage.getByRole('table', { name: 'Latest records' })
+  await clientList.locator('[data-record]').nth(1).waitFor()
+  check(
+    (await clientList.locator('[data-record]').count()) === 2 &&
+      (await clientPage
+        .getByText('What visitors chose, as proof for you', { exact: true })
+        .count()) === 1,
+    "a client's person browses their own project's records, under a subtitle written for them"
+  )
+  await clientPage.close()
 
   // Acceptance 3: the client's exports open and match the stored records.
   await admin.goto(`${app}/consent`)
@@ -219,8 +278,10 @@ try {
         (row, index) =>
           row[0] === stored[index]?.created_at &&
           row[1] === stored[index]?.consent_id &&
-          row[10] === stored[index]?.ip &&
-          row[11] === stored[index]?.browser
+          row[10] === (stored[index]?.ac_string ?? '') &&
+          row[11] === stored[index]?.ip &&
+          row[12] === stored[index]?.browser &&
+          row[13] === (stored[index]?.variant ?? '')
       ),
     `the CSV holds the ${stored.length} stored records, in order`
   )
@@ -290,9 +351,10 @@ function csvLine(line: string): string[] {
   )
 }
 
-async function exported(page: Page, format: 'CSV' | 'PDF'): Promise<Download> {
+/** Downloads from the labelled Export button in a section: the client export unless told otherwise. */
+async function exported(page: Page, format: 'CSV' | 'PDF', section = '#export'): Promise<Download> {
   const download = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Export' }).first().click()
+  await page.locator(section).getByRole('button', { name: 'Export' }).click()
   await page.getByRole('menuitem', { name: format }).click()
   return download
 }
@@ -337,8 +399,8 @@ async function screenshots(browser: Browser, projectUrl: string, consentId: stri
           fullPage: true,
         })
         if (role === 'owner') {
-          await page.goto(`${projectUrl}?tab=consent`)
-          await page.getByText('50% accepted').first().waitFor()
+          await page.goto(`${projectUrl}/consent`)
+          await page.getByText('1 accepted · 1 rejected').first().waitFor()
           await page.waitForTimeout(400)
           await page.screenshot({
             path: join(out, `project-consent-${width}-${scheme}.png`),

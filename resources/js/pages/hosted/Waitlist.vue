@@ -43,7 +43,6 @@ const submit = async () => {
     <Alert
       v-if="joined"
       color="success"
-      variant="modern"
       icon="lucide:mail-check"
     >
       {{ t('hosted.waitlist.joined', { email: form.email }) }}

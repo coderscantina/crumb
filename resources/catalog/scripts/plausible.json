@@ -1,0 +1,23 @@
+{
+  "key": "plausible",
+  "name": "Plausible Analytics",
+  "service": "plausible",
+  "source": "https://plausible.io/docs/proxy/guides/cloudflare",
+  "note": "The script ID is the file name in the snippet of Site settings, General, Site installation: pa-XXXXX.",
+  "parameters": [
+    {
+      "key": "scriptId",
+      "label": "Script ID",
+      "pattern": "^pa-[A-Za-z0-9_-]{4,40}$",
+      "example": "pa-XXXXX"
+    }
+  ],
+  "scripts": [
+    {
+      "src": "https://plausible.io/js/{{scriptId}}.js"
+    },
+    {
+      "inline": "window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()"
+    }
+  ]
+}

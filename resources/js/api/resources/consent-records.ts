@@ -2,10 +2,12 @@ import type { DownloadedFile } from '~/api/client'
 import { BaseResource } from '~/api/resources/base-resource'
 import type { ExportFormat } from '~/components/ui/data-table'
 
-/** Whose records an export holds: one project's or one client's, optionally for a range of days. */
+/** Whose records an export holds: one project's or one client's, optionally narrowed like the records list. */
 export type ConsentExportScope = ({ projectId: string } | { clientId: string }) & {
   from?: string
   to?: string
+  outcome?: App.Enums.ConsentOutcome
+  region?: string
 }
 
 /**

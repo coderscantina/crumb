@@ -1,5 +1,10 @@
-import type { RouteLocationRaw } from 'vue-router'
+import type { RouteLocationRaw, RouteParamsRawGeneric } from 'vue-router'
 
+import {
+  projectSectionLabelKey,
+  projectSectionRouteName,
+  projectSections,
+} from '~/lib/project-sections'
 import { runtimeConfig } from '~/lib/runtime-config'
 
 export type AppRouteName = string
@@ -21,8 +26,21 @@ export interface RouteAccessRequirement {
 
 export interface NavigationItem {
   labelKey: string
+  /** A shorter label for the phone's tab bar, where `labelKey` would be cut off. The full label stays its accessible name. */
+  shortLabelKey?: string
+  /** A key of `navigationIcons`, or an Iconify name. */
   icon: string
   routeName: AppRouteName
+  /** For a route below a record with params, such as a project's sections. */
+  params?: RouteParamsRawGeneric
+  /** Routes below this one that keep it marked as the current page. */
+  activeRouteNames?: AppRouteName[]
+}
+
+export interface NavigationGroup {
+  /** i18n key for the group heading, or `null` for an unlabelled group. */
+  labelKey: string | null
+  items: NavigationItem[]
 }
 
 /**
@@ -46,7 +64,14 @@ export const navigationIcons: Record<string, string> = {
   building: 'lucide:building-2',
   languages: 'lucide:languages',
   consent: 'lucide:file-check-2',
+  scan: 'lucide:scan-search',
+  settings: 'lucide:settings',
+  team: 'lucide:briefcase-business',
+  suspend: 'lucide:shield-off',
+  palette: 'lucide:palette',
 }
+
+export const navigationIcon = (icon: string): string => navigationIcons[icon] ?? icon
 
 /**
  * Sidebar order doubles as the access-denied fallback: the first item the
@@ -56,26 +81,118 @@ export const navigationItems: NavigationItem[] = [
   { labelKey: 'nav.dashboard', icon: 'home', routeName: 'dashboard' },
   { labelKey: 'nav.projects', icon: 'banner', routeName: 'projects' },
   { labelKey: 'nav.clients', icon: 'building', routeName: 'clients' },
-  { labelKey: 'nav.consent', icon: 'consent', routeName: 'consent' },
-  { labelKey: 'nav.users', icon: 'users', routeName: 'users' },
+  {
+    labelKey: 'nav.consent',
+    shortLabelKey: 'nav.short.consent',
+    icon: 'consent',
+    routeName: 'consent',
+  },
   { labelKey: 'nav.assistant', icon: 'sparkles', routeName: 'assistant' },
-  { labelKey: 'nav.webhooks', icon: 'webhook', routeName: 'webhooks' },
-  { labelKey: 'nav.translations', icon: 'languages', routeName: 'translations' },
   // kit:nav
 ]
 
 /**
- * The pages about the signed-in person rather than the product. They are not
- * in the sidebar on purpose: they hang off the account menu and off the
- * settings sub-nav, and they never compete with a feature for the eye.
+ * The pages about the signed-in person rather than the product. They are the
+ * first group of the settings area and never sit in the team's navigation.
  */
 export const accountNavigationItems: NavigationItem[] = [
   { labelKey: 'nav.profile', icon: 'user', routeName: 'account-profile' },
   { labelKey: 'nav.security', icon: 'shield', routeName: 'account-security' },
-  { labelKey: 'nav.notifications', icon: 'bell', routeName: 'account-notifications' },
+  {
+    labelKey: 'nav.notifications',
+    shortLabelKey: 'nav.short.notifications',
+    icon: 'bell',
+    routeName: 'account-notifications',
+  },
   { labelKey: 'nav.data', icon: 'database', routeName: 'account-data' },
   { labelKey: 'nav.api', icon: 'key', routeName: 'account-api' },
 ]
+
+/** The way into the settings area: pinned under the navigation, on every page. */
+export const settingsNavigationItem: NavigationItem = {
+  labelKey: 'nav.settings',
+  icon: 'settings',
+  routeName: 'settings',
+}
+
+/**
+ * The settings area, in sidebar order: the person, the team, the
+ * installation. Each item keeps its own ability, and a group nobody may open
+ * anything in is dropped with its heading.
+ */
+export const settingsNavigation: NavigationGroup[] = [
+  { labelKey: 'nav.sections.account', items: accountNavigationItems },
+  {
+    labelKey: 'nav.sections.team',
+    items: [
+      { labelKey: 'nav.team', icon: 'team', routeName: 'team-settings' },
+      { labelKey: 'nav.users', icon: 'users', routeName: 'users' },
+      { labelKey: 'nav.webhooks', icon: 'webhook', routeName: 'webhooks' },
+      { labelKey: 'nav.branding', icon: 'palette', routeName: 'branding' },
+    ],
+  },
+  {
+    labelKey: 'nav.sections.installation',
+    items: [
+      {
+        labelKey: 'nav.translations',
+        icon: 'languages',
+        routeName: 'translations',
+        activeRouteNames: ['translation'],
+      },
+      { labelKey: 'nav.scanners', icon: 'scan', routeName: 'scanners' },
+      { labelKey: 'nav.tcfSuspensions', icon: 'suspend', routeName: 'tcf-suspensions' },
+    ],
+  },
+]
+
+/** The item a team or settings page is listed under, for a page that sets no title of its own. */
+export const findNavigationItem = (routeName: unknown): NavigationItem | null =>
+  [...navigationItems, ...settingsNavigation.flatMap((group) => group.items)].find(
+    (item) => item.routeName === routeName
+  ) ?? null
+
+/** A project's sections as navigation items, for the project whose id is given. */
+export const projectNavigation = (projectId: string): NavigationGroup[] => {
+  const groups: Array<NavigationGroup & { group: string | undefined }> = []
+
+  for (const section of projectSections) {
+    const item: NavigationItem = {
+      labelKey: projectSectionLabelKey(section.name),
+      icon: section.icon,
+      routeName: projectSectionRouteName(section.name),
+      params: { id: projectId },
+    }
+    const last = groups.at(-1)
+
+    if (last && last.group === section.group) last.items.push(item)
+    else
+      groups.push({
+        group: section.group,
+        labelKey: section.group ? `projects.groups.${section.group}` : null,
+        items: [item],
+      })
+  }
+
+  return groups
+}
+
+/** Every section needs the project itself, then whatever it names on top. */
+const projectSectionAccess = Object.fromEntries(
+  projectSections.map((section): [AppRouteName, RouteAccessRequirement] => {
+    const own =
+      typeof section.abilities === 'string' ? { allOf: [section.abilities] } : section.abilities
+
+    return [
+      projectSectionRouteName(section.name),
+      {
+        abilities: own
+          ? { ...own, allOf: ['projects.view', ...(own.allOf ?? [])] }
+          : 'projects.view',
+      },
+    ]
+  })
+)
 
 /** Route name → what it takes to open it. Drives the guard and the sidebar. */
 export const routeAccessRequirements: Record<AppRouteName, RouteAccessRequirement> = {
@@ -87,6 +204,7 @@ export const routeAccessRequirements: Record<AppRouteName, RouteAccessRequiremen
   'account-data': { abilities: 'app.access' },
   'account-api': { abilities: 'app.access' },
   webhooks: { abilities: 'webhooks.manage' },
+  branding: { abilities: 'branding.manage' },
   notifications: { abilities: 'app.access' },
   assistant: {
     // Two gates: the ability, and whether the installation has a provider
@@ -96,11 +214,18 @@ export const routeAccessRequirements: Record<AppRouteName, RouteAccessRequiremen
   },
   clients: { abilities: 'clients.view' },
   projects: { abilities: 'projects.view' },
-  project: { abilities: 'projects.view' },
+  ...projectSectionAccess,
+  settings: { abilities: 'app.access' },
+  // Renaming the team is the owner's.
+  'team-settings': { abilities: 'teams.manage' },
   // The shipped texts are the platform's: only is_root holds this.
   translations: { abilities: 'locales.manage' },
   translation: { abilities: 'locales.manage' },
   consent: { abilities: 'consent.view' },
+  // A scanner worker serves every team: only is_root holds this.
+  scanners: { abilities: 'scanners.manage' },
+  // Suspending TCF acts across every team: only is_root holds this.
+  'tcf-suspensions': { abilities: 'tcf.suspend' },
   // kit:access
 }
 
@@ -150,6 +275,15 @@ export const filterNavigationItems = (
   items: NavigationItem[],
   context: AccessEvaluationContext
 ): NavigationItem[] => items.filter((item) => canAccessRouteByName(item.routeName, context))
+
+/** The groups with what the user may open in them; a group left empty is dropped. */
+export const filterNavigationGroups = (
+  groups: NavigationGroup[],
+  context: AccessEvaluationContext
+): NavigationGroup[] =>
+  groups
+    .map((group) => ({ ...group, items: filterNavigationItems(group.items, context) }))
+    .filter((group) => group.items.length > 0)
 
 export function firstAllowedRoute(context: AccessEvaluationContext): RouteLocationRaw | null {
   const item = navigationItems.find((entry) => canAccessRouteByName(entry.routeName, context))

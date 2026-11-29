@@ -247,10 +247,10 @@ try {
     await watcher.close()
   }
 
-  await admin.getByLabel('Invite a person').click()
+  await admin.getByRole('button', { name: 'Open Fixture client' }).click()
   const inviteDialog = admin.getByRole('dialog')
   const invited = await logSize()
-  await inviteDialog.getByLabel('Email').fill(person.email)
+  await inviteDialog.getByLabel('Invite by email').fill(person.email)
   await inviteDialog.getByRole('button', { name: 'Send invite' }).click()
   await admin.getByText('Invite sent').waitFor()
   const invite = await mailedLink(invited, /\/invites\/[0-9A-Za-z]+\?token=[0-9A-Za-z]+/)
@@ -282,14 +282,18 @@ try {
   const key =
     (await admin.locator('pre code').first().textContent())?.match(/p_([a-z0-9]+)\.js/)?.[1] ?? ''
   await addFromCatalogue(admin, projectUrl, 'Google Analytics 4', 'ga4', 'tags.localhost')
-  await admin.goto(`${projectUrl}?tab=settings`)
+  await admin.goto(`${projectUrl}/settings`)
   await admin.getByLabel('Privacy policy').fill(`${crumbHost}/privacy`)
   await admin.getByRole('button', { name: 'Save', exact: true }).click()
   await admin.getByText('Settings saved').waitFor()
 
   await admin.goto(projectUrl)
-  await admin.getByRole('button', { name: 'Ask the client to approve' }).click()
-  await admin.getByText('It goes live once the client approves').waitFor()
+  await admin.getByRole('button', { name: 'Review and publish' }).click()
+  await admin.getByRole('dialog').getByRole('button', { name: 'Ask the client to approve' }).click()
+  await admin
+    .locator('[data-publish-result]')
+    .getByText('It goes live once one of their people approves it')
+    .waitFor()
   check(
     (await readdir(publishRoot)).length === 0,
     'nothing is published before the client approves'
@@ -305,7 +309,7 @@ try {
     token: string
     secret: string
   }
-  await admin.goto(`${projectUrl}?tab=scans`)
+  await admin.goto(`${projectUrl}/scans`)
   await admin.getByRole('button', { name: 'Edit' }).click()
   const scanDialog = admin.getByRole('dialog')
   await scanDialog.getByLabel('Start URLs').fill(`${shop}\n${shop}product`)
@@ -321,12 +325,12 @@ try {
   if (mode === 'shared') {
     await Bun.sleep(1500)
     check(
-      !(await mailSince(alerted)).includes(`/projects/${projectId}?tab=scans`),
+      !(await mailSince(alerted)).includes(`/projects/${projectId}/scans`),
       'the violation alert waits in the database queue'
     )
     await artisan('schedule:run')
   }
-  await mailedLink(alerted, new RegExp(`/projects/${projectId}\\?tab=scans`))
+  await mailedLink(alerted, new RegExp(`/projects/${projectId}/scans`))
   check(
     true,
     mode === 'shared'
@@ -337,8 +341,12 @@ try {
   // The agency adds the pixel, the client approves version 2.
   await addFromCatalogue(admin, projectUrl, 'Meta Pixel', 'meta-pixel', 'pixel.localhost')
   await admin.goto(projectUrl)
-  await admin.getByRole('button', { name: 'Ask the client to approve' }).click()
-  await admin.getByText('It goes live once the client approves').waitFor()
+  await admin.getByRole('button', { name: 'Review and publish' }).click()
+  await admin.getByRole('dialog').getByRole('button', { name: 'Ask the client to approve' }).click()
+  await admin
+    .locator('[data-publish-result]')
+    .getByText('It goes live once one of their people approves it')
+    .waitFor()
   await approve(client, projectUrl, 2)
   check(await published(key, 2), 'version 2 with the pixel is published and valid')
 
@@ -373,12 +381,15 @@ try {
   await admin.getByRole('combobox', { name: 'Client' }).click()
   await admin.getByRole('option', { name: 'Fixture client' }).click()
   const csv = await Bun.file(await (await exported(admin, 'CSV')).path()).text()
-  const rows = csv.replace('﻿', '').trim().split(/\r?\n/).slice(1).map(csvLine)
+  const [header = [], ...rows] = csv.replace('﻿', '').trim().split(/\r?\n/).map(csvLine)
+  // By name, not position: the export gains columns (the Additional Consent string came after 10).
+  const network = header.indexOf('Network')
+  const browserFamily = header.indexOf('Browser')
   check(
     rows.length === 2 &&
       rows[0]?.[1] === accepted.consentId &&
       rows[1]?.[1] === rejected.consentId &&
-      rows.every((row) => row[10] === '127.0.0.0' && row[11] === 'Chrome'),
+      rows.every((row) => row[network] === '127.0.0.0' && row[browserFamily] === 'Chrome'),
     `the CSV holds the two choices and nothing from the scan, with the /24 network and the browser family (${rows.length} rows)`
   )
   const pdf = await (await exported(admin, 'PDF')).path()
@@ -426,7 +437,11 @@ async function approve(client: BrowserContext, projectUrl: string, version: numb
   const page = await client.newPage()
   await page.goto(projectUrl)
   await page.getByRole('button', { name: 'Approve and publish' }).click()
-  await page.getByText(`Version ${version}`).first().waitFor()
+  // The approval headline names the version too: wait for the request to be gone.
+  await page
+    .locator('[data-publish-state]:not([data-publish-state="pending"])')
+    .getByText(`Version ${version}`)
+    .waitFor()
   await page.close()
 }
 
@@ -447,7 +462,7 @@ async function scan(
   projectUrl: string,
   installation: { token: string; secret: string }
 ): Promise<string> {
-  await page.goto(`${projectUrl}?tab=scans`)
+  await page.goto(`${projectUrl}/scans`)
   await page.getByRole('button', { name: 'Scan now' }).click()
   await page.getByText('Waiting for a scanner worker to pick it up.').waitFor()
   // Not spawnSync: the fixture site the worker loads is served from this process.
@@ -509,17 +524,19 @@ async function addFromCatalogue(
   key: string,
   host: string
 ): Promise<void> {
-  await page.goto(`${projectUrl}?tab=services`)
+  await page.goto(`${projectUrl}/services`)
   await page.getByRole('button', { name: 'Add service' }).first().click()
   const dialog = page.getByRole('dialog')
-  await dialog.getByLabel('From the catalogue').click()
-  await page.getByRole('option', { name: new RegExp(`^${name} ·`) }).click()
+  // Picked from the catalogue, then its details changed: the fixture site marks its tags with its own key.
+  await dialog.getByRole('combobox', { name: /Search by name/ }).fill(name)
+  await dialog.getByRole('option', { name: new RegExp(`^${name}`) }).click()
+  await dialog.getByRole('button', { name: 'Change details' }).click()
   await dialog.getByLabel('Key').fill(key)
   // The fake vendors live on *.localhost hosts instead of the real ones.
   await dialog.getByLabel('Hosts').fill(host)
   await dialog.getByRole('button', { name: 'Add service' }).click()
   await dialog.waitFor({ state: 'detached' })
-  await page.getByText(key, { exact: true }).waitFor()
+  await page.locator(`[data-service="${key}"]`).waitFor()
 }
 
 async function exported(page: Page, format: 'CSV' | 'PDF'): Promise<Download> {

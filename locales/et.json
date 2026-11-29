@@ -1,7 +1,7 @@
 {
   "locale": "et",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it.",
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5).",
   "banner": {
     "title": "Privaatsusseaded",
     "description": "Kasutame küpsiseid ja sarnaseid tehnoloogiaid. Mõned neist on vajalikud selle veebisaidi toimimiseks. Teie nõusolekul kasutame neid koos kolmandatest osapooltest teenusepakkujatega ka manustatud sisu jaoks, veebisaidi kasutuse analüüsimiseks ja reklaamiks. Nõusolek on vabatahtlik: saate keelduda sama lihtsalt kui nõustuda ning oma valikut igal ajal muuta või tagasi võtta. Lisateave: {privacyPolicy}.",
@@ -13,7 +13,20 @@
     "placeholder": "See sisu teenusest {service} on blokeeritud. Kui selle laadite, loote ühenduse teenusepakkujaga, kes võib seada küpsiseid ja saada andmeid, näiteks teie IP-aadressi.",
     "placeholderLoad": "Laadi sisu",
     "privacyPolicy": "privaatsuspoliitika",
-    "imprint": "õiguslik teave"
+    "imprint": "õiguslik teave",
+    "cookieName": "Nimi",
+    "cookieType": "Tüüp",
+    "cookieRetention": "Säilitusaeg",
+    "cookieSession": "Seanss",
+    "cookiePersistent": "Kuni kustutamiseni",
+    "cookieProvider": "Teenusepakkuja",
+    "consentId": "Teie nõusoleku ID",
+    "consentDate": "Valitud",
+    "consentNone": "Te ei ole veel valikut teinud.",
+    "consentAllowed": "Lubatud kategooriad",
+    "consentChange": "Muuda küpsiste valikut",
+    "cookieChoices": "Teie küpsiste valik",
+    "cookieChoicesDescription": "Jätab meelde teie valikud küpsiste bänneris, et veebisait ei küsiks igal lehel uuesti ja laadiks ainult seda, mida lubasite."
   },
   "categories": {
     "necessary": {
@@ -35,22 +48,28 @@
   },
   "services": {
     "google-analytics": {
-      "description": "Mõõdab, kuidas külastajad veebisaiti kasutavad: vaadatud lehed, kulutatud aeg ja kust nad tulid."
+      "description": "Mõõdab, kuidas külastajad veebisaiti kasutavad: vaadatud lehed, veedetud aeg ja päritolu. Andmed lähevad Google'ile, kes võib neid kasutada reklaamide isikupärastamiseks, kui sait seob Analyticsi Google'i reklaamitoodetega."
     },
     "google-ads": {
-      "description": "Mõõdab, millised reklaamid viisid ostu või registreerumiseni."
+      "description": "Mõõdab, millised reklaamid viisid ostu või registreerumiseni. Andmed lähevad Google'ile, kes kasutab neid reklaamide mõõtmiseks ja reklaamide isikupärastamiseks."
+    },
+    "google-adsense": {
+      "description": "Näitab veebisaidil reklaame. Andmed teie külastuse kohta lähevad Google'ile, kes kasutab neid reklaamide näitamiseks ja mõõtmiseks ning teie nõusolekul reklaamide isikupärastamiseks."
+    },
+    "google-ad-manager": {
+      "description": "Näitab veebisaidi reklaame Google Ad Manageri kaudu. Andmed teie külastuse kohta lähevad Google'ile, kes kasutab neid reklaamide näitamiseks ja mõõtmiseks ning teie nõusolekul reklaamide isikupärastamiseks."
     },
     "meta-pixel": {
       "description": "Mõõdab reklaamide mõju Facebookis ja Instagramis ning loob nende jaoks sihtrühmi."
     },
     "youtube": {
-      "description": "Esitab manustatud videoid. YouTube võib seada küpsiseid ja jälgida, mida vaatate."
+      "description": "Esitab manustatud videoid. YouTube võib seada küpsiseid ja jälgida, mida vaatate. Andmed lähevad Google'ile, kes võib neid kasutada reklaamide isikupärastamiseks."
     },
     "vimeo": {
       "description": "Esitab manustatud videoid."
     },
     "google-maps": {
-      "description": "Näitab manustatud kaarte."
+      "description": "Näitab manustatud kaarte. Teie IP-aadress ja see, kuidas kaarti kasutate, lähevad Google'ile."
     },
     "matomo": {
       "description": "Mõõdab, kuidas külastajad veebisaiti kasutavad. Seda haldab veebisaidi omanik ise."
@@ -81,6 +100,168 @@
     },
     "stripe": {
       "description": "Töötleb makseid ja hoiab ära pettusi."
+    },
+    "google-tag-manager": {
+      "description": "Laadib sildid, mille veebisaidi haldaja on seadistanud. Need järgivad teie siin tehtud valikuid. Nende laadimisel saadetakse teie IP-aadress Google'ile."
+    },
+    "plausible": {
+      "description": "Mõõdab, kuidas külastajad veebisaiti kasutavad, ilma küpsisteta."
+    },
+    "fathom": {
+      "description": "Mõõdab, kuidas külastajad veebisaiti kasutavad, ilma küpsisteta."
+    },
+    "mouseflow": {
+      "description": "Salvestab, kuidas külastajad lehti kasutavad, näiteks klikid ja kerimise, et neid parandada."
+    },
+    "adobe-analytics": {
+      "description": "Mõõdab, kuidas külastajad veebisaiti kasutavad: vaadatud lehed, kulutatud aeg ja kust nad tulid."
+    },
+    "crisp": {
+      "description": "Haldab vestlusakent ja jätab teie vestluse meelde."
+    },
+    "zendesk": {
+      "description": "Haldab vestlusakent ja jätab teie vestluse meelde."
+    },
+    "tawk": {
+      "description": "Haldab vestlusakent ja jätab teie vestluse meelde."
+    },
+    "google-recaptcha": {
+      "description": "Kaitseb vorme rämpsposti ja kuritarvituse eest, eristades inimesi robotitest. Andmed teie seadme ja lehe kasutamise kohta lähevad Google'ile."
+    },
+    "cloudflare-turnstile": {
+      "description": "Kaitseb vorme rämpsposti ja kuritarvituste eest, eristades inimesi robotitest."
+    },
+    "calendly": {
+      "description": "Näitab veebisaidile manustatud aja broneerimist."
+    },
+    "typeform": {
+      "description": "Näitab veebisaidile manustatud vorme ja küsitlusi."
+    },
+    "snap-pixel": {
+      "description": "Mõõdab reklaamide mõju Snapchatis ja loob nende jaoks sihtrühmi."
+    },
+    "x-pixel": {
+      "description": "Mõõdab reklaamide mõju X-is ja loob nende jaoks sihtrühmi."
+    },
+    "reddit-pixel": {
+      "description": "Mõõdab reklaamide mõju Redditis ja loob nende jaoks sihtrühmi."
+    },
+    "criteo": {
+      "description": "Mõõdab reklaamide mõju ja näitab teile teistel veebisaitidel teie huvidele vastavaid reklaame."
+    },
+    "taboola": {
+      "description": "Mõõdab reklaamide mõju ja näitab teile teistel veebisaitidel teie huvidele vastavaid reklaame."
+    },
+    "outbrain": {
+      "description": "Mõõdab reklaamide mõju ja näitab teile teistel veebisaitidel teie huvidele vastavaid reklaame."
+    },
+    "google-fonts": {
+      "description": "Laadib fonte Google'i serveritest."
+    },
+    "google-floodlight": {
+      "description": "Mõõdab, millised reklaamid viisid ostu või registreerumiseni."
+    },
+    "amazon-ads": {
+      "description": "Mõõdab reklaamide mõju platvormil Amazon ja loob nende jaoks sihtrühmi."
+    },
+    "adform": {
+      "description": "Kuvab isikupärastatud reklaame ja mõõdab nende mõju."
+    },
+    "awin": {
+      "description": "Registreerib, milline partnersait viis ostuni."
+    },
+    "piwik-pro": {
+      "description": "Mõõdab, kuidas külastajad veebisaiti kasutavad: vaadatud lehed, kulutatud aeg ja kust nad tulid."
+    },
+    "mixpanel": {
+      "description": "Mõõdab, kuidas külastajad veebisaiti kasutavad: vaadatud lehed, kulutatud aeg ja kust nad tulid."
+    },
+    "amplitude": {
+      "description": "Mõõdab, kuidas külastajad veebisaiti kasutavad: vaadatud lehed, kulutatud aeg ja kust nad tulid."
+    },
+    "heap": {
+      "description": "Mõõdab, kuidas külastajad veebisaiti kasutavad: vaadatud lehed, kulutatud aeg ja kust nad tulid."
+    },
+    "segment": {
+      "description": "Kogub andmeid selle kohta, kuidas külastajad veebisaiti kasutavad, ja edastab need teistele tööriistadele."
+    },
+    "posthog": {
+      "description": "Mõõdab, kuidas külastajad veebisaiti kasutavad: vaadatud lehed, kulutatud aeg ja kust nad tulid."
+    },
+    "crazy-egg": {
+      "description": "Salvestab, kuidas külastajad lehti kasutavad, näiteks klikid ja kerimise, et neid parandada."
+    },
+    "lucky-orange": {
+      "description": "Salvestab, kuidas külastajad lehti kasutavad, näiteks klikid ja kerimise, et neid parandada."
+    },
+    "fullstory": {
+      "description": "Salvestab, kuidas külastajad lehti kasutavad, näiteks klikid ja kerimise, et neid parandada."
+    },
+    "drift": {
+      "description": "Haldab vestlusakent ja jätab teie vestluse meelde."
+    },
+    "livechat": {
+      "description": "Haldab vestlusakent ja jätab teie vestluse meelde."
+    },
+    "tidio": {
+      "description": "Haldab vestlusakent ja jätab teie vestluse meelde."
+    },
+    "mailchimp": {
+      "description": "Seob külastused uudiskirjadega ja haldab liitumisvorme."
+    },
+    "brevo": {
+      "description": "Seob külastused uudiskirjadega ja haldab liitumisvorme."
+    },
+    "klaviyo": {
+      "description": "Seob külastused uudiskirjadega ja haldab liitumisvorme."
+    },
+    "activecampaign": {
+      "description": "Seob külastused uudiskirjadega ja haldab liitumisvorme."
+    },
+    "salesforce-pardot": {
+      "description": "Jälgib külastusi ja vorme turunduse ja müügi jaoks."
+    },
+    "trustpilot": {
+      "description": "Kuvab arvustusi teenusest Trustpilot."
+    },
+    "spotify": {
+      "description": "Esitab manustatud helisisu."
+    },
+    "soundcloud": {
+      "description": "Esitab manustatud helisisu."
+    },
+    "instagram-embed": {
+      "description": "Kuvab manustatud postitusi. Instagram võib seada küpsiseid ja jälgida, mida vaatate."
+    },
+    "facebook-embed": {
+      "description": "Kuvab manustatud postitusi. Facebook võib seada küpsiseid ja jälgida, mida vaatate."
+    },
+    "x-embed": {
+      "description": "Kuvab manustatud postitusi. X võib seada küpsiseid ja jälgida, mida vaatate."
+    },
+    "linkedin-embed": {
+      "description": "Kuvab manustatud postitusi. LinkedIn võib seada küpsiseid ja jälgida, mida vaatate."
+    },
+    "tiktok-embed": {
+      "description": "Kuvab manustatud postitusi. TikTok võib seada küpsiseid ja jälgida, mida vaatate."
+    },
+    "wistia": {
+      "description": "Esitab manustatud videoid."
+    },
+    "openstreetmap": {
+      "description": "Näitab manustatud kaarte."
+    },
+    "mapbox": {
+      "description": "Näitab manustatud kaarte."
+    },
+    "paypal": {
+      "description": "Töötleb makseid ja hoiab ära pettusi."
+    },
+    "klarna": {
+      "description": "Töötleb makseid ja hoiab ära pettusi."
+    },
+    "hcaptcha": {
+      "description": "Kaitseb vorme rämpsposti ja automatiseeritud kuritarvituste eest."
     }
   },
   "review": {
@@ -128,6 +309,58 @@
       "state": "ai-draft",
       "revision": "7d70c87ea9ec"
     },
+    "banner.cookieName": {
+      "state": "ai-draft",
+      "revision": "395fbd90ee6e"
+    },
+    "banner.cookieType": {
+      "state": "ai-draft",
+      "revision": "6ef5ae12d745"
+    },
+    "banner.cookieRetention": {
+      "state": "ai-draft",
+      "revision": "3144fa3fe83d"
+    },
+    "banner.cookieSession": {
+      "state": "ai-draft",
+      "revision": "dde6b6f916e6"
+    },
+    "banner.cookiePersistent": {
+      "state": "ai-draft",
+      "revision": "2964673c314d"
+    },
+    "banner.cookieProvider": {
+      "state": "ai-draft",
+      "revision": "9c94d66fe1a3"
+    },
+    "banner.consentId": {
+      "state": "ai-draft",
+      "revision": "979d1b2ad843"
+    },
+    "banner.consentDate": {
+      "state": "ai-draft",
+      "revision": "b5eda5294a5f"
+    },
+    "banner.consentNone": {
+      "state": "ai-draft",
+      "revision": "e59cc44fe10f"
+    },
+    "banner.consentAllowed": {
+      "state": "ai-draft",
+      "revision": "4a65093e1459"
+    },
+    "banner.consentChange": {
+      "state": "ai-draft",
+      "revision": "adbf0877f10a"
+    },
+    "banner.cookieChoices": {
+      "state": "ai-draft",
+      "revision": "1688511a2db0"
+    },
+    "banner.cookieChoicesDescription": {
+      "state": "ai-draft",
+      "revision": "708dfb4ece0c"
+    },
     "categories.necessary.name": {
       "state": "ai-draft",
       "revision": "b9db5e4ec53f"
@@ -162,11 +395,11 @@
     },
     "services.google-analytics.description": {
       "state": "ai-draft",
-      "revision": "b251c6676616"
+      "revision": "6b301ac4591c"
     },
     "services.google-ads.description": {
       "state": "ai-draft",
-      "revision": "82242c5a9e4a"
+      "revision": "9dbfec8153e9"
     },
     "services.meta-pixel.description": {
       "state": "ai-draft",
@@ -174,7 +407,7 @@
     },
     "services.youtube.description": {
       "state": "ai-draft",
-      "revision": "9ec0f00cc774"
+      "revision": "43d9a060a69e"
     },
     "services.vimeo.description": {
       "state": "ai-draft",
@@ -182,7 +415,7 @@
     },
     "services.google-maps.description": {
       "state": "ai-draft",
-      "revision": "44d26de830cd"
+      "revision": "cacdb2f9fc3d"
     },
     "services.matomo.description": {
       "state": "ai-draft",
@@ -223,6 +456,230 @@
     "services.stripe.description": {
       "state": "ai-draft",
       "revision": "1fa74b5684b5"
+    },
+    "services.google-tag-manager.description": {
+      "state": "ai-draft",
+      "revision": "4459b1e6cc35"
+    },
+    "services.plausible.description": {
+      "state": "ai-draft",
+      "revision": "942396b0e54a"
+    },
+    "services.fathom.description": {
+      "state": "ai-draft",
+      "revision": "942396b0e54a"
+    },
+    "services.mouseflow.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.adobe-analytics.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.crisp.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.zendesk.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.tawk.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.google-recaptcha.description": {
+      "state": "ai-draft",
+      "revision": "32aabbbf2b53"
+    },
+    "services.cloudflare-turnstile.description": {
+      "state": "ai-draft",
+      "revision": "047ccadc1852"
+    },
+    "services.calendly.description": {
+      "state": "ai-draft",
+      "revision": "dbffadeddcb3"
+    },
+    "services.typeform.description": {
+      "state": "ai-draft",
+      "revision": "4b225171e466"
+    },
+    "services.snap-pixel.description": {
+      "state": "ai-draft",
+      "revision": "8e8bd0adfedd"
+    },
+    "services.x-pixel.description": {
+      "state": "ai-draft",
+      "revision": "0c7127b2ce4b"
+    },
+    "services.reddit-pixel.description": {
+      "state": "ai-draft",
+      "revision": "32eb0a8f90bc"
+    },
+    "services.criteo.description": {
+      "state": "ai-draft",
+      "revision": "94638bc6bf79"
+    },
+    "services.taboola.description": {
+      "state": "ai-draft",
+      "revision": "94638bc6bf79"
+    },
+    "services.outbrain.description": {
+      "state": "ai-draft",
+      "revision": "94638bc6bf79"
+    },
+    "services.google-adsense.description": {
+      "state": "ai-draft",
+      "revision": "f4ef78644ca4"
+    },
+    "services.google-ad-manager.description": {
+      "state": "ai-draft",
+      "revision": "0e426082b6c5"
+    },
+    "services.google-fonts.description": {
+      "state": "ai-draft",
+      "revision": "f2eb3a9f5059"
+    },
+    "services.google-floodlight.description": {
+      "state": "ai-draft",
+      "revision": "82242c5a9e4a"
+    },
+    "services.amazon-ads.description": {
+      "state": "ai-draft",
+      "revision": "1b1abfe2d972"
+    },
+    "services.adform.description": {
+      "state": "ai-draft",
+      "revision": "f078891fde0c"
+    },
+    "services.awin.description": {
+      "state": "ai-draft",
+      "revision": "99a8038f3065"
+    },
+    "services.piwik-pro.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.mixpanel.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.amplitude.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.heap.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.segment.description": {
+      "state": "ai-draft",
+      "revision": "757d136811c2"
+    },
+    "services.posthog.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.crazy-egg.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.lucky-orange.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.fullstory.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.drift.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.livechat.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.tidio.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.mailchimp.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.brevo.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.klaviyo.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.activecampaign.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.salesforce-pardot.description": {
+      "state": "ai-draft",
+      "revision": "9c73e3b49410"
+    },
+    "services.trustpilot.description": {
+      "state": "ai-draft",
+      "revision": "873550a62347"
+    },
+    "services.spotify.description": {
+      "state": "ai-draft",
+      "revision": "4a0895b5ed08"
+    },
+    "services.soundcloud.description": {
+      "state": "ai-draft",
+      "revision": "4a0895b5ed08"
+    },
+    "services.instagram-embed.description": {
+      "state": "ai-draft",
+      "revision": "ebfa4c45622a"
+    },
+    "services.facebook-embed.description": {
+      "state": "ai-draft",
+      "revision": "2103629f8ba8"
+    },
+    "services.x-embed.description": {
+      "state": "ai-draft",
+      "revision": "8dc23dd0c15d"
+    },
+    "services.linkedin-embed.description": {
+      "state": "ai-draft",
+      "revision": "6370af028af9"
+    },
+    "services.tiktok-embed.description": {
+      "state": "ai-draft",
+      "revision": "65290e45df11"
+    },
+    "services.wistia.description": {
+      "state": "ai-draft",
+      "revision": "57ede7bada42"
+    },
+    "services.openstreetmap.description": {
+      "state": "ai-draft",
+      "revision": "44d26de830cd"
+    },
+    "services.mapbox.description": {
+      "state": "ai-draft",
+      "revision": "44d26de830cd"
+    },
+    "services.paypal.description": {
+      "state": "ai-draft",
+      "revision": "1fa74b5684b5"
+    },
+    "services.klarna.description": {
+      "state": "ai-draft",
+      "revision": "1fa74b5684b5"
+    },
+    "services.hcaptcha.description": {
+      "state": "ai-draft",
+      "revision": "740becbaf910"
     }
   }
 }

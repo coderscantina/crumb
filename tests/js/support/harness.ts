@@ -1,10 +1,12 @@
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { mount, type VueWrapper } from '@vue/test-utils'
-import { defineComponent, h, type Component } from 'vue'
+import { defineComponent, h, type Component, type Plugin } from 'vue'
 
 export interface HarnessOptions {
   /** Query cache entries to seed, as [queryKey, data] pairs. */
   seed?: Array<[readonly unknown[], unknown]>
+  /** Installed beside VueQueryPlugin, e.g. a router for what reads the route. */
+  plugins?: Plugin[]
 }
 
 export interface Harness<T> {
@@ -27,7 +29,7 @@ export function mountWithQuery(
   const queryClient = createSeededClient(options)
 
   const wrapper = mount(component, {
-    global: { plugins: [[VueQueryPlugin, { queryClient }]] },
+    global: { plugins: [[VueQueryPlugin, { queryClient }], ...(options.plugins ?? [])] },
   })
 
   return { wrapper, queryClient }
@@ -56,7 +58,7 @@ export function withSetup<T>(composable: () => T, options: HarnessOptions = {}):
         return () => h('div')
       },
     }),
-    { global: { plugins: [[VueQueryPlugin, { queryClient }]] } }
+    { global: { plugins: [[VueQueryPlugin, { queryClient }], ...(options.plugins ?? [])] } }
   )
 
   return {

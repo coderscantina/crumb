@@ -1,24 +1,32 @@
 /**
- * The TCF module, loaded with the loader on TCF projects only. It replaces the stub's `__tcfapi` with the CMP API
- * (ping, addEventListener, removeEventListener), keeps the TC string in localStorage, adds the TCF layer to the
- * banner, and pushes Google Consent Mode's ad signals from the TCF choices.
+ * The TCF core. A TCF project's file runs it before the loader, so `__tcfapi` is the CMP API itself before any tag
+ * runs and no call waits behind a stub. It answers the CMP API (ping, addEventListener, removeEventListener and the
+ * deprecated getTCData), proxies calls from frames, keeps the TC string and the Additional Consent string, and pushes
+ * Google Consent Mode's ad signals from the TCF choices. The layers (./ui.ts) load with the banner.
  *
  * Choices are keys: `p<id>` consent to a purpose, `l<id>` legitimate interest in a purpose not objected to,
  * `f<id>` a special feature opted in, `v<id>` consent to a vendor, `w<id>` a vendor's legitimate interest not
- * objected to.
+ * objected to, `a<id>` consent to one of Google's ad tech providers.
  */
-import type { ConsentModeSignal, LocaleFile, TcfTexts, TcfText, TcfVendor } from "../contract.ts";
-import type { CrumbGlobals, Tcf, TcfFactory } from "../types.ts";
+import type { ConsentModeSignal, LocaleFile } from "../contract.ts";
+import { keepDays } from "../state.ts";
+import type { CrumbGlobals, Tcf, TcfCore, TcfFactory, TcfStrings, TcfUi } from "../types.ts";
+import { consentedAc, encodeAc } from "./ac.ts";
 import type { EventStatus, PingReturn, TcData, TcfCall } from "./api.ts";
 import { day, decode, encode, type TcModel } from "./tcstring.ts";
 
+/** Where the strings are kept: `<TC string>`, or `<TC string>~<AC string>` on projects with ad tech providers. */
 const KEY = "crumb-tcf";
-/** TCF 2.2 removed legitimate interest as a legal basis for purposes 1 and 3 to 6. */
-const NO_LEGITIMATE_INTEREST = [1, 3, 4, 5, 6];
 const GOOGLE = 755;
+/** The TCF asks CMPs to remind visitors of their choices at least every 13 months. */
+const MAX_DAYS = 396;
 /**
- * Google's mapping of TCF purposes to Consent Mode's ad signals. A signal needs each purpose with consent or, where
- * TCF allows it, legitimate interest not objected to, and consent to Google as a vendor.
+ * Google's mapping of TCF purposes to Consent Mode's ad signals, checked on 2026-11-28 against
+ * https://developers.google.com/tag-platform/security/guides/implement-TCF-strings and
+ * https://support.google.com/admanager/answer/9805023 (Google needs consent for 1, 3 and 4; 7 is flexible).
+ * A signal needs each purpose with consent or, where TCF and the publisher allow it, legitimate interest not objected
+ * to, on the purpose and for Google as a vendor. Every signal has a consent-only purpose (1, 3 or 4), so none is granted
+ * without consent to Google. analytics_storage has no TCF purpose and stays with the categories.
  */
 const SIGNALS: [ConsentModeSignal, number[]][] = [
   ["ad_storage", [1]],
@@ -30,49 +38,101 @@ const globals = self as typeof self & CrumbGlobals;
 
 const createTcf: TcfFactory = (host) => {
   const { config, tcf } = host;
+  const policyVersion = tcf.policyVersion ?? 5;
+  const atps: number[] = tcf.atps ?? [];
+  const domain = config.cookieDomain;
+  const days = Math.min(keepDays(config.policy), MAX_DAYS);
   const listeners = new Map<number, TcfCall[2]>();
   let listenerIds = 0;
-  let model: TcModel | undefined;
-  let tcString = "";
-  let status: EventStatus | undefined;
   let display: PingReturn["displayStatus"] = "hidden";
-  /** The settings layer's TCF section, last rendered. */
-  let panel: HTMLElement | undefined;
+  /** Until the loader says the visitor chose before, the banner is about to ask. */
+  let status: EventStatus = "cmpuishown";
+  /** The status of the visitor's standing choice, which a layer closed without a new one goes back to. */
+  let settled: EventStatus | undefined;
+  let ui: TcfUi | undefined;
 
-  const tcData = (listenerId?: number): TcData => {
-    const flags = (ids: number[], all = ids) => Object.fromEntries(all.map((id) => [id, ids.includes(id)]));
+  // Appendix B of the TCF Policy: the layers cover the page (C(a)) and every page can open them again (C(f)).
+  config.theme = { ...config.theme, layout: "modal", position: "center", settingsButton: config.theme.settingsButton ?? "bottom-left" };
+
+  const attempt = <T>(use: () => T): T | undefined => {
+    try {
+      return use();
+    } catch {
+      return undefined;
+    }
+  };
+  const cookie = (value: string, scope: string): unknown =>
+    (document.cookie = `${KEY}=${value}; path=/; max-age=${days * 86400}; samesite=lax${scope}${location.protocol === "https:" ? "; secure" : ""}`);
+  /**
+   * With shared consent the strings live in a cookie for the whole domain, like the choice itself, so every
+   * subdomain reads and writes the same ones. Otherwise, and where the browser refuses that cookie, in localStorage.
+   */
+  const load = (): string =>
+    (domain && document.cookie.split("; ").find((entry) => entry.startsWith(`${KEY}=`))?.slice(KEY.length + 1)) ||
+    attempt(() => localStorage.getItem(KEY)) ||
+    "";
+  const save = (value: string): void => {
+    if (domain) cookie(value, `; domain=${domain}`);
+    if (!domain || !document.cookie.includes(value)) attempt(() => localStorage.setItem(KEY, value));
+  };
+
+  // A stored TC string counts only if this CMP wrote it under the current policy version, from the published or the
+  // previous vendor list (IAB numbers them in sequence, controls catalogue tech 7), for vendors the project still has,
+  // within the last 13 months. Anything else is dropped and the banner asks again.
+  const [stored = "", ...ac] = load().split("~");
+  let model = attempt(() => decode(stored));
+  if (
+    model &&
+    (model.cmpId !== tcf.cmpId ||
+      model.policyVersion !== policyVersion ||
+      model.vendorListVersion < tcf.gvlVersion - 1 ||
+      day(new Date()) - model.updated >= days * 864000 ||
+      [...model.vendorConsents, ...model.vendorLegitimateInterests, ...model.disclosedVendors].some((id) => !tcf.vendors.includes(id)))
+  ) {
+    model = undefined;
+  }
+  const valid = !!model;
+  let tcString = model ? stored : "";
+  let granted = model ? consentedAc(ac.join("~")).filter((id) => atps.includes(id)) : [];
+
+  const strings = (): TcfStrings => ({ tcString, ...(atps.length && tcString ? { acString: encodeAc(atps, granted) } : {}) });
+
+  /** `only` limits the vendor signals to these IDs, as getTCData's parameter asks. */
+  const tcData = (listenerId?: number, only?: unknown): TcData => {
+    const flags = (ids: number[] = [], all = ids) => Object.fromEntries(all.map((id) => [id, ids.includes(id)]));
     const disclosed = model?.disclosedVendors ?? [];
+    const vendors = Array.isArray(only) ? disclosed.filter((id) => only.includes(id)) : disclosed;
+    const restrictions: TcData["publisher"]["restrictions"] = {};
+    for (const { purpose, type, vendors } of model?.restrictions ?? []) restrictions[purpose] = Object.fromEntries(vendors.map((id) => [id, type]));
+    const { acString } = strings();
     return {
       tcString,
-      tcfPolicyVersion: model?.policyVersion ?? tcf.policyVersion ?? 5,
+      tcfPolicyVersion: policyVersion,
       cmpId: tcf.cmpId,
       cmpVersion: tcf.cmpVersion,
       gdprApplies: true,
-      eventStatus: status ?? "tcloaded",
+      eventStatus: status,
       cmpStatus: "loaded",
       listenerId,
       isServiceSpecific: true,
       useNonStandardTexts: false,
       publisherCC: tcf.publisherCountryCode,
       purposeOneTreatment: false,
-      purpose: { consents: flags(model?.purposeConsents ?? []), legitimateInterests: flags(model?.purposeLegitimateInterests ?? []) },
+      purpose: { consents: flags(model?.purposeConsents), legitimateInterests: flags(model?.purposeLegitimateInterests) },
       vendor: {
-        consents: flags(model?.vendorConsents ?? [], disclosed),
-        legitimateInterests: flags(model?.vendorLegitimateInterests ?? [], disclosed),
+        consents: flags(model?.vendorConsents, vendors),
+        legitimateInterests: flags(model?.vendorLegitimateInterests, vendors),
         disclosedVendors: flags(disclosed),
       },
-      specialFeatureOptins: flags(model?.specialFeatureOptins ?? []),
-      publisher: { consents: {}, legitimateInterests: {}, customPurpose: { consents: {}, legitimateInterests: {} }, restrictions: {} },
+      specialFeatureOptins: flags(model?.specialFeatureOptins),
+      publisher: { consents: {}, legitimateInterests: {}, customPurpose: { consents: {}, legitimateInterests: {} }, restrictions },
+      ...(acString && { addtlConsent: acString }),
     };
   };
 
-  /** Sets the TC string and calls every listener. Listeners added before the first TC string wait for it. */
-  const announce = (next: TcModel, event: EventStatus): string => {
-    model = next;
-    tcString = encode(next);
+  const announce = (event: EventStatus): void => {
     status = event;
     for (const [id, callback] of listeners) callback(tcData(id), true);
-    return tcString;
   };
 
   const api = (...[command, version, callback, parameter]: TcfCall | []): void => {
@@ -88,78 +148,43 @@ const createTcf: TcfFactory = (host) => {
         cmpVersion: tcf.cmpVersion,
         cmpId: tcf.cmpId,
         gvlVersion: tcf.gvlVersion,
-        tcfPolicyVersion: tcf.policyVersion ?? 5,
+        tcfPolicyVersion: policyVersion,
       };
       return callback(ping, true);
     }
+    // The spec wants the callback in the same tick, with the listener's ID, even before there is a TC string.
     if (command === "addEventListener") {
       listeners.set(++listenerIds, callback);
-      if (status) callback(tcData(listenerIds), true);
-      return;
+      return callback(tcData(listenerIds), true);
     }
     if (command === "removeEventListener") {
       const removed = listeners.delete(parameter as number);
       return callback(removed, removed);
     }
+    // Deprecated in TCF 2.2, still called by older vendor tags.
+    if (command === "getTCData") return callback(tcData(undefined, parameter), true);
     callback(null, false);
   };
 
-  /** Every choice the banner offers for the selected vendors. */
-  const offered = (texts: TcfTexts): string[] => {
-    const keys = new Set<string>();
-    for (const vendor of texts.vendors) {
-      for (const id of vendor.purposes) keys.add(`p${id}`);
-      for (const id of vendor.legIntPurposes) if (!NO_LEGITIMATE_INTEREST.includes(id)) keys.add(`l${id}`);
-      for (const id of vendor.specialFeatures) keys.add(`f${id}`);
-      if (vendor.purposes.length) keys.add(`v${vendor.id}`);
-      if (vendor.legIntPurposes.length) keys.add(`w${vendor.id}`);
-    }
-    return [...keys];
-  };
-
-  /** The TC model for a set of choice keys. The consent screen is 1 for the first layer and 2 for the settings layer. */
-  const modelFor = (texts: LocaleFile, keys: string[], screen: number): TcModel => {
-    const ids = (prefix: string) => keys.filter((key) => key[0] === prefix).map((key) => Number(key.slice(1)));
-    return {
-      updated: day(new Date()),
-      cmpId: tcf.cmpId,
-      cmpVersion: tcf.cmpVersion,
-      consentScreen: screen,
-      consentLanguage: texts.locale,
-      vendorListVersion: tcf.gvlVersion,
-      policyVersion: tcf.policyVersion ?? 5,
-      specialFeatureOptins: ids("f"),
-      purposeConsents: ids("p"),
-      purposeLegitimateInterests: ids("l"),
-      publisherCC: tcf.publisherCountryCode,
-      vendorConsents: ids("v"),
-      vendorLegitimateInterests: ids("w"),
-      disclosedVendors: gvl(texts).vendors.map((vendor) => vendor.id),
-    };
-  };
-
-  /** The keys the current TC string holds, for the switches of the settings layer. */
-  const current = (): Set<string> => {
-    const keys = new Set<string>();
-    const add = (prefix: string, ids: number[] = []) => ids.forEach((id) => keys.add(prefix + id));
-    add("p", model?.purposeConsents);
-    add("l", model?.purposeLegitimateInterests);
-    add("f", model?.specialFeatureOptins);
-    add("v", model?.vendorConsents);
-    add("w", model?.vendorLegitimateInterests);
-    return keys;
-  };
-
-  /** Pushes Consent Mode's ad signals: granted when a service allowed by its category lists the signal and the TCF choices allow it for Google. */
+  /**
+   * Pushes Consent Mode's ad signals: granted when the TCF choices allow the signal for Google and a service lists it
+   * that the visitor's categories allow or that leaves its signals to TCF.
+   */
   const consentMode = (): void => {
-    const choices = host.choices();
-    const allowed = config.services.filter((service) => service.category === "necessary" || choices[service.category]);
-    const google = !!model?.vendorConsents.includes(GOOGLE);
-    const purposes = [...(model?.purposeConsents ?? []), ...(model?.purposeLegitimateInterests ?? [])];
+    // Google's legal basis for a purpose holds on both levels: consent to the purpose and to Google, or legitimate
+    // interest in the purpose and Google's, not objected to and without a publisher restriction for Google.
+    const allows = (purpose: number): boolean =>
+      !!model &&
+      ((model.purposeConsents.includes(purpose) && model.vendorConsents.includes(GOOGLE)) ||
+        (model.purposeLegitimateInterests.includes(purpose) &&
+          model.vendorLegitimateInterests.includes(GOOGLE) &&
+          !model.restrictions.some((restriction) => restriction.purpose === purpose && restriction.vendors.includes(GOOGLE))));
     const update = Object.fromEntries(
       SIGNALS.map(([signal, needs]) => [
         signal,
-        google && needs.every((id) => purposes.includes(id)) && allowed.some((service) => service.consentMode.includes(signal)) ? "granted" : "denied",
+        needs.every(allows) && config.services.some((service) => service.consentMode.includes(signal) && (service.load === "tcf" || host.consents(service)))
+          ? "granted"
+          : "denied",
       ]),
     );
     const layer = (globals.dataLayer ??= []);
@@ -170,210 +195,141 @@ const createTcf: TcfFactory = (host) => {
   };
 
   /**
-   * Announces that the banner shows: with the visitor's TC string when they chose before, otherwise with the
-   * signals before a choice, legitimate interests established and no consent.
+   * The TC model for a set of choice keys. The consent screen is 1 for the first layer and 2 for the settings layer.
+   * Every purpose the publisher requires consent for is restricted for the vendors that declare it flexible.
    */
-  const shown = (texts: LocaleFile): void => {
-    display = "visible";
-    if (status === "cmpuishown") return;
-    announce(model ?? modelFor(texts, offered(gvl(texts)).filter((key) => key[0] === "l" || key[0] === "w"), 1), "cmpuishown");
+  const modelFor = ({ locale, tcf: texts }: LocaleFile, keys: string[], screen: number): TcModel => {
+    const ids = (prefix: string) => keys.filter((key) => key[0] === prefix).map((key) => Number(key.slice(1)));
+    const vendors = texts?.vendors ?? [];
+    return {
+      updated: day(new Date()),
+      cmpId: tcf.cmpId,
+      cmpVersion: tcf.cmpVersion,
+      consentScreen: screen,
+      consentLanguage: locale,
+      vendorListVersion: tcf.gvlVersion,
+      policyVersion,
+      specialFeatureOptins: ids("f"),
+      purposeConsents: ids("p"),
+      purposeLegitimateInterests: ids("l"),
+      publisherCC: tcf.publisherCountryCode,
+      vendorConsents: ids("v"),
+      vendorLegitimateInterests: ids("w"),
+      restrictions: (tcf.requireConsentPurposes ?? []).flatMap((purpose) => {
+        const flexible = vendors.filter((vendor) => vendor.flexiblePurposes.includes(purpose)).map((vendor) => vendor.id);
+        return flexible.length ? [{ purpose, type: 1, vendors: flexible }] : [];
+      }),
+      disclosedVendors: vendors.map((vendor) => vendor.id),
+    };
   };
 
-  const settle = (next: TcModel, event: EventStatus): string => {
-    display = "hidden";
-    const value = announce(next, event);
-    attempt(() => localStorage.setItem(KEY, value));
-    consentMode();
-    return value;
-  };
-
-  /** Without the visitor's own switches: everything when every category was accepted, otherwise nothing, legitimate interests included. */
-  const derived = (texts: LocaleFile, accepted: string[]): string[] => {
-    const optional = config.categories.filter((category) => category.key !== "necessary");
-    return optional.length && optional.every((category) => accepted.includes(category.key)) ? offered(gvl(texts)) : [];
-  };
-
-  const tcfApi: Tcf = {
-    async choose(accepted, saved) {
-      const texts = await host.texts();
-      const keys = saved && panel ? switches(panel) : derived(texts, accepted);
-      return settle(modelFor(texts, keys, saved ? 2 : 1), "useractioncomplete");
+  const core: TcfCore = {
+    config,
+    tcf,
+    keys() {
+      const keys = new Set<string>();
+      const add = (prefix: string, ids: number[] = []) => ids.forEach((id) => keys.add(prefix + id));
+      add("p", model?.purposeConsents);
+      add("l", model?.purposeLegitimateInterests);
+      add("f", model?.specialFeatureOptins);
+      add("v", model?.vendorConsents);
+      add("w", model?.vendorLegitimateInterests);
+      add("a", granted);
+      return keys;
     },
-
-    first(texts, vendors) {
-      shown(texts);
-      const { labels, purposes, specialPurposes, features, specialFeatures } = gvl(texts);
-      const used = usedBy(gvl(texts).vendors);
-      const line = (label: string, names: TcfText[]) =>
-        names.length ? [h("p", { class: "text" }, h("strong", {}, `${label}: `), names.map((text) => text.name).join(", "))] : [];
-      const link = h("button", { type: "button", class: "link" }, `${labels.vendors} (${gvl(texts).vendors.length})`);
-      link.onclick = () => {
-        vendors();
-        panel?.querySelector("#crumb-tcf-vendors")?.scrollIntoView();
-      };
-      return h(
-        "div",
-        { class: "tcf" },
-        h("style", {}, __TCF_CSS__),
-        h("p", { class: "text" }, labels.intro.replace("{vendors}", String(gvl(texts).vendors.length))),
-        ...line(labels.purposes, pick(purposes, used.purposes)),
-        ...line(labels.specialPurposes, pick(specialPurposes, used.specialPurposes)),
-        ...line(labels.features, pick(features, used.features)),
-        ...line(labels.specialFeatures, pick(specialFeatures, used.specialFeatures)),
-        link,
-      );
+    shown(texts, legitimateInterests) {
+      const surfaced = display !== "visible";
+      display = "visible";
+      if (model && !surfaced) return;
+      // Legitimate interests are established by showing them, consent by nothing but a choice.
+      if (!model) tcString = encode((model = modelFor(texts, legitimateInterests, 1)));
+      announce("cmpuishown");
     },
-
-    settings(texts) {
-      shown(texts);
-      const data = gvl(texts);
-      const { labels } = data;
-      const used = usedBy(data.vendors);
-      const keys = current();
-      const options = new Set(offered(data));
-      const toggle = (key: string, label: string, name: string): HTMLElement[] => {
-        if (!options.has(key)) return [];
-        const input = h("input", { type: "checkbox", role: "switch", "data-tcf": key, "aria-label": `${name}: ${label}` });
-        input.checked = keys.has(key);
-        return [h("label", {}, label, input)];
-      };
-      const about = (text: TcfText, ...more: (Node | string)[]) =>
-        h(
-          "details",
-          {},
-          h("summary", {}, text.name),
-          h("p", {}, text.description),
-          ...(text.illustrations.length ? [h("ul", {}, ...text.illustrations.map((illustration) => h("li", {}, illustration)))] : []),
-          ...more,
-        );
-      const group = (heading: string, items: HTMLElement[], id?: string) =>
-        items.length ? [h("h3", id ? { id } : {}, heading), h("ul", { class: "categories" }, ...items)] : [];
-      const entries = (texts: Record<string, TcfText>, ids: number[], switches?: (id: number, name: string) => HTMLElement[]) =>
-        ids.flatMap((id) => {
-          const text = texts[id];
-          return text ? [h("li", { class: "category" }, about(text), ...(switches?.(id, text.name) ?? []))] : [];
-        });
-      /** Names joined by commas, each followed by its retention when `retention` is given. */
-      const names = (texts: Record<string, TcfText>, ids: number[], retention?: { [id: string]: number }, standard: number | null = null) =>
-        ids
-          .map((id) => {
-            const name = texts[id]?.name ?? String(id);
-            const kept = retention?.[id] ?? standard;
-            return retention && kept !== null ? `${name} (${days(labels.retention, kept)})` : name;
-          })
-          .join(", ");
-      const fact = (label: string, value: string) => (value ? [h("p", {}, h("strong", {}, `${label}: `), value)] : []);
-      const days = (template: string, value: number) => template.replace("{days}", String(value));
-
-      const vendors = data.vendors.map((vendor) =>
-        h(
-          "li",
-          { class: "category" },
-          h(
-            "details",
-            {},
-            h("summary", {}, vendor.name),
-            ...fact(labels.consent, names(data.purposes, vendor.purposes, vendor.retention.purposes, vendor.retention.standard)),
-            ...fact(labels.legitimateInterest, names(data.purposes, vendor.legIntPurposes, vendor.retention.purposes, vendor.retention.standard)),
-            ...fact(labels.specialPurposes, names(data.specialPurposes, vendor.specialPurposes, vendor.retention.specialPurposes, vendor.retention.standard)),
-            ...fact(labels.features, names(data.features, vendor.features)),
-            ...fact(labels.specialFeatures, names(data.specialFeatures, vendor.specialFeatures)),
-            ...fact(labels.dataCategories, names(data.dataCategories, vendor.dataCategories)),
-            ...(vendor.cookieMaxAgeSeconds !== null ? [h("p", {}, days(labels.cookies, Math.ceil(vendor.cookieMaxAgeSeconds / 86400)))] : []),
-            ...(vendor.usesNonCookieAccess ? [h("p", {}, labels.otherStorage)] : []),
-            h(
-              "p",
-              {},
-              h("a", { href: vendor.privacyUrl }, texts.banner.privacyPolicy ?? new URL(vendor.privacyUrl).host),
-              ...(vendor.legIntClaimUrl ? [" · ", h("a", { href: vendor.legIntClaimUrl }, labels.legIntClaim)] : []),
-            ),
-          ),
-          ...toggle(`v${vendor.id}`, labels.consent, vendor.name),
-          ...toggle(`w${vendor.id}`, labels.legitimateInterest, vendor.name),
-        ),
-      );
-
-      const section = h(
-        "section",
-        { class: "tcf" },
-        h("style", {}, __TCF_CSS__),
-        ...group(
-          labels.purposes,
-          entries(data.purposes, used.purposes, (id, name) => [...toggle(`p${id}`, labels.consent, name), ...toggle(`l${id}`, labels.legitimateInterest, name)]),
-        ),
-        ...group(labels.specialFeatures, entries(data.specialFeatures, used.specialFeatures, (id, name) => toggle(`f${id}`, labels.consent, name))),
-        ...group(labels.specialPurposes, entries(data.specialPurposes, used.specialPurposes)),
-        ...group(labels.features, entries(data.features, used.features)),
-        ...group(labels.vendors, vendors, "crumb-tcf-vendors"),
-      );
-      panel = section;
-      return section;
+    hidden() {
+      if (display !== "visible") return;
+      display = "hidden";
+      if (settled) announce(settled);
     },
   };
 
-  const queued = (globals.__tcfapi?.() ?? []) as TcfCall[];
-  globals.__tcfapi = api;
-  queued.forEach((call) => api(...call));
+  const layers = (): TcfUi => {
+    ui ??= globals.__crumbTcfUi?.(core);
+    if (!ui) throw new Error("the TCF layers did not load");
+    return ui;
+  };
 
-  // A visitor who chose before: their stored TC string, or one made from their categories if storage lost it.
-  if (!host.asking()) {
-    const stored = attempt(() => localStorage.getItem(KEY));
-    const restored = stored ? attempt(() => decode(stored)) : undefined;
-    if (restored) {
-      announce(restored, "tcloaded");
-      consentMode();
-    } else {
-      const choices = host.choices();
-      const accepted = Object.keys(choices).filter((key) => choices[key]);
-      host.texts().then((texts) => settle(modelFor(texts, derived(texts, accepted), 1), "tcloaded"), console.error);
+  // Calls from frames (CMP API v2, "Using postmessage"), which find this window by its `__tcfapiLocator` frame.
+  addEventListener("message", (event) => {
+    let data: unknown = event.data;
+    const text = typeof data === "string";
+    try {
+      if (text) data = JSON.parse(data as string);
+    } catch {
+      return;
     }
-  }
+    const call = (data as { __tcfapiCall?: { command: string; version: number; callId: unknown; parameter?: unknown } } | null)?.__tcfapiCall;
+    if (!call) return;
+    api(
+      call.command,
+      call.version,
+      (returnValue, success) => {
+        const message = { __tcfapiReturn: { returnValue, success, callId: call.callId } };
+        (event.source as Window | null)?.postMessage(text ? JSON.stringify(message) : message, "*");
+      },
+      call.parameter,
+    );
+  });
+  const locate = (): void => {
+    if ((frames as unknown as Record<string, unknown>).__tcfapiLocator) return;
+    if (!document.body) return void setTimeout(locate, 5);
+    const frame = document.createElement("iframe");
+    frame.name = "__tcfapiLocator";
+    frame.hidden = true;
+    document.body.append(frame);
+  };
+  locate();
 
-  return tcfApi;
+  // Once the loader has started, in the same task and before any tag runs: a visitor who chose before gets their
+  // strings, anyone else starts without any. A site may carry IAB's stub above the crumb tag; its queued calls are
+  // answered then.
+  const queued = attempt(() => globals.__tcfapi?.());
+  queueMicrotask(() => {
+    if (host.asking()) {
+      model = undefined;
+      tcString = "";
+      granted = [];
+    } else {
+      status = settled = "tcloaded";
+      consentMode();
+    }
+    if (Array.isArray(queued)) for (const call of queued as TcfCall[]) api(...call);
+  });
+  globals.__tcfapi = api;
+
+  return {
+    valid,
+    choose(accepted, saved) {
+      const optional = config.categories.filter((category) => category.key !== "necessary");
+      const all = optional.length > 0 && optional.every((category) => accepted.includes(category.key));
+      // Consent comes only from a click in a TCF layer that is on screen (TCF Policy, chapter II, 5(3)): Accept all
+      // there, or the settings layer's switches. Everything else, the crumb API included, withholds every consent
+      // and objects to every legitimate interest.
+      const keys = display === "visible" && ui && (saved || all) ? ui.chosen(saved) : [];
+      return host.texts().then((texts) => {
+        tcString = encode((model = modelFor(texts, keys, saved ? 2 : 1)));
+        granted = atps.filter((id) => keys.includes(`a${id}`));
+        display = "hidden";
+        const chosen = strings();
+        save(chosen.acString ? `${tcString}~${chosen.acString}` : tcString);
+        announce((settled = "useractioncomplete"));
+        consentMode();
+        return chosen;
+      });
+    },
+    css: () => layers().css,
+    first: (texts, settings) => layers().first(texts, settings),
+    settings: (texts) => layers().settings(texts),
+  } satisfies Tcf;
 };
 
 globals.__crumbTcf = createTcf;
-
-function gvl(texts: LocaleFile): TcfTexts {
-  if (!texts.tcf) throw new Error(`locale file ${texts.locale} has no tcf section`);
-  return texts.tcf;
-}
-
-/** The switches' keys that are on. */
-function switches(container: HTMLElement): string[] {
-  return Array.from(container.querySelectorAll<HTMLInputElement>("input[data-tcf]:checked"), (input) => input.dataset.tcf ?? "");
-}
-
-/** The purposes, special purposes, features and special features the selected vendors declare, in ID order. */
-function usedBy(vendors: TcfVendor[]) {
-  const ids = (pick: (vendor: TcfVendor) => number[]) => [...new Set(vendors.flatMap(pick))].sort((a, b) => a - b);
-  return {
-    purposes: ids((vendor) => [...vendor.purposes, ...vendor.legIntPurposes]),
-    specialPurposes: ids((vendor) => vendor.specialPurposes),
-    features: ids((vendor) => vendor.features),
-    specialFeatures: ids((vendor) => vendor.specialFeatures),
-  };
-}
-
-function pick(texts: Record<string, TcfText>, ids: number[]): TcfText[] {
-  return ids.flatMap((id) => texts[id] ?? []);
-}
-
-function h<Tag extends keyof HTMLElementTagNameMap>(
-  tag: Tag,
-  attributes: Record<string, string> = {},
-  ...children: (Node | string)[]
-): HTMLElementTagNameMap[Tag] {
-  const element = document.createElement(tag);
-  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
-  element.append(...children);
-  return element;
-}
-
-function attempt<T>(use: () => T): T | undefined {
-  try {
-    return use();
-  } catch {
-    return undefined;
-  }
-}

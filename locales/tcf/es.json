@@ -1,0 +1,149 @@
+{
+  "locale": "es",
+  "reviewed": false,
+  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest. The groupIntro label for shared consent is an AI draft of 2026-11-29 by Claude (claude-opus-5-5), unchecked like the rest. The vendorSearch label is an AI draft of 2026-11-29 by Claude (claude-opus-5-5), unchecked like the rest.",
+  "labels": {
+    "intro": "Nosotros y nuestros {vendors} socios almacenamos información en su dispositivo o accedemos a ella, como las cookies, y tratamos datos personales, como identificadores únicos y datos de navegación, para los fines que se indican a continuación. Algunos socios se basan en su interés legítimo en lugar de en su consentimiento; puede oponerse a ello en la configuración. Su elección solo se aplica a este sitio web y puede cambiarla en cualquier momento en la configuración.",
+    "purposes": "Finalidades",
+    "specialPurposes": "Finalidades especiales",
+    "features": "Funciones",
+    "specialFeatures": "Funciones especiales",
+    "vendors": "Socios",
+    "consent": "Consentimiento",
+    "legitimateInterest": "Interés legítimo",
+    "retention": "{days} días",
+    "cookies": "Las cookies duran hasta {days} días",
+    "otherStorage": "También usa otro almacenamiento de su dispositivo",
+    "dataCategories": "Datos utilizados",
+    "legIntClaim": "Declaración de interés legítimo",
+    "storage": "Sus elecciones se guardan en su dispositivo hasta {days} días: en una cookie llamada crumb y, para los socios, como una cadena TC en el almacenamiento local o en una cookie llamada crumb-tcf.",
+    "resurface": "Puede cambiar o retirar sus elecciones en cualquier momento con el botón de cookies situado en la parte inferior de cada página.",
+    "specialPurposesNotice": "Sus elecciones sobre los socios solo abarcan las finalidades y las funciones especiales. No puede oponerse a que los socios traten datos personales para finalidades especiales, y las funciones especiales pueden utilizarse para garantizar la seguridad, prevenir y detectar el fraude y corregir errores con independencia de su elección sobre las funciones especiales.",
+    "legitimateInterestLink": "Oponerse a los intereses legítimos",
+    "groupScope": "Aquí, este sitio web significa {domain} y todos sus subdominios: sus elecciones se aplican a todos ellos.",
+    "groupInfo": "Sitios que comparten estas elecciones",
+    "groupIntro": "Nosotros y nuestros {vendors} socios almacenamos información en su dispositivo o accedemos a ella, como las cookies, y tratamos datos personales, como identificadores únicos y datos de navegación, para los fines que se indican a continuación. Algunos socios se basan en su interés legítimo en lugar de en su consentimiento; puede oponerse a ello en la configuración. Su elección se aplica a {domain} y a todos sus subdominios, y puede cambiarla en cualquier momento en la configuración de cualquiera de estos sitios web.",
+    "consentVendors": "Socios que piden su consentimiento: {count}",
+    "legitimateInterestVendors": "Socios que se basan en el interés legítimo: {count}",
+    "cookieRefresh": "se renueva en cada visita",
+    "storageDisclosure": "Detalles del almacenamiento en el dispositivo",
+    "additionalConsent": "Socios publicitarios fuera del marco de IAB",
+    "additionalConsentIntro": "Socios publicitarios de Google fuera del IAB Transparency and Consent Framework: {providers}. Si lo acepta todo, también les da su consentimiento; en la configuración puede elegir cada uno.",
+    "google": "Este sitio web comparte datos con Google. Google los utiliza para mostrar anuncios, también personalizados, y para medirlos, y puede combinarlos con otros datos que tenga sobre usted.",
+    "vendorSearch": "Buscar socios"
+  },
+  "review": {
+    "labels.intro": {
+      "state": "ai-draft",
+      "revision": "4e78b316e7a7"
+    },
+    "labels.purposes": {
+      "state": "ai-draft",
+      "revision": "7f3693540688"
+    },
+    "labels.specialPurposes": {
+      "state": "ai-draft",
+      "revision": "90cfdb000b8e"
+    },
+    "labels.features": {
+      "state": "ai-draft",
+      "revision": "470399dca3a4"
+    },
+    "labels.specialFeatures": {
+      "state": "ai-draft",
+      "revision": "cbd779611831"
+    },
+    "labels.vendors": {
+      "state": "ai-draft",
+      "revision": "f0527d858510"
+    },
+    "labels.consent": {
+      "state": "ai-draft",
+      "revision": "562a657641a0"
+    },
+    "labels.legitimateInterest": {
+      "state": "ai-draft",
+      "revision": "077d6a7bb6a5"
+    },
+    "labels.retention": {
+      "state": "ai-draft",
+      "revision": "8b2538de5949"
+    },
+    "labels.cookies": {
+      "state": "ai-draft",
+      "revision": "03d2fb24299f"
+    },
+    "labels.otherStorage": {
+      "state": "ai-draft",
+      "revision": "aa6f812dcbdb"
+    },
+    "labels.dataCategories": {
+      "state": "ai-draft",
+      "revision": "2de15d57652b"
+    },
+    "labels.legIntClaim": {
+      "state": "ai-draft",
+      "revision": "da36d52998d5"
+    },
+    "labels.storage": {
+      "state": "ai-draft",
+      "revision": "a7da84825e43"
+    },
+    "labels.resurface": {
+      "state": "ai-draft",
+      "revision": "64a5795f2d56"
+    },
+    "labels.specialPurposesNotice": {
+      "state": "ai-draft",
+      "revision": "690753553038"
+    },
+    "labels.legitimateInterestLink": {
+      "state": "ai-draft",
+      "revision": "e474d342bbb5"
+    },
+    "labels.groupScope": {
+      "state": "ai-draft",
+      "revision": "4401336e65d2"
+    },
+    "labels.groupInfo": {
+      "state": "ai-draft",
+      "revision": "e533f6b055ac"
+    },
+    "labels.groupIntro": {
+      "state": "ai-draft",
+      "revision": "1da9d205a3d2"
+    },
+    "labels.consentVendors": {
+      "state": "ai-draft",
+      "revision": "228c68d0e378"
+    },
+    "labels.legitimateInterestVendors": {
+      "state": "ai-draft",
+      "revision": "8680d4507b83"
+    },
+    "labels.cookieRefresh": {
+      "state": "ai-draft",
+      "revision": "7e3e8ea1457a"
+    },
+    "labels.storageDisclosure": {
+      "state": "ai-draft",
+      "revision": "5e6504d837a6"
+    },
+    "labels.additionalConsent": {
+      "state": "ai-draft",
+      "revision": "47d7265a4bc3"
+    },
+    "labels.additionalConsentIntro": {
+      "state": "ai-draft",
+      "revision": "665250805cdb"
+    },
+    "labels.google": {
+      "state": "ai-draft",
+      "revision": "e10022eb4658"
+    },
+    "labels.vendorSearch": {
+      "state": "ai-draft",
+      "revision": "36d53a19fdd6"
+    }
+  }
+}

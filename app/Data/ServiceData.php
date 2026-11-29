@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Data;
 
+use App\Enums\ServiceLoad;
 use App\Models\Service;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
@@ -34,6 +35,9 @@ final class ServiceData extends Data
         #[DataCollectionOf(ServiceStorageData::class)]
         public array $storage,
         public array $consentMode,
+        public ServiceLoad $load,
+        /** The vendor of the Global Vendor List it belongs to, set in the TCF tab. */
+        public ?int $tcfVendor,
         public int $version,
     ) {}
 
@@ -52,6 +56,8 @@ final class ServiceData extends Data
             cookies: ServiceCookieData::collect($service->cookies),
             storage: ServiceStorageData::collect($service->storage),
             consentMode: $service->consent_mode,
+            load: $service->load,
+            tcfVendor: $service->tcf_vendor,
             version: $service->currentVersion(),
         );
     }

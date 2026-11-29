@@ -104,7 +104,7 @@ final class ScannerEndpointsTest extends TestCase
 
         $body = json_encode($this->resultFor($scan, [
             $this->pageScan($page, 'no-consent', cookies: ['sid', 'crumb', 'chat_uid'], storage: ['crumb', 'chat:visitor'], hosts: ['widget.example', 'cdn.crumb.test']),
-            $this->pageScan($page, 'accept-all', cookies: ['sid', '_ga', '_ga_X1'], hosts: ['tags.example']),
+            $this->pageScan($page, 'accept-all', cookies: ['sid', '_ga', '_ga_X1', 'crumb-tcf'], storage: ['crumb-tcf'], hosts: ['tags.example']),
         ]), JSON_THROW_ON_ERROR);
 
         $this->postResult($token, $installation->secret, $body)->assertNoContent();

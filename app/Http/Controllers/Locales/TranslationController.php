@@ -31,7 +31,7 @@ final class TranslationController extends Controller
         private readonly Translations $translations,
     ) {}
 
-    /** GET /api/translations: where each of the 24 locales stands. */
+    /** GET /api/translations: where each of the 27 locales stands. */
     public function index(Request $request, LocaleSources $sources): JsonResponse
     {
         $this->allow($request);

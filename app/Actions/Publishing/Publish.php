@@ -6,9 +6,16 @@ namespace App\Actions\Publishing;
 
 use App\Enums\ClientRights;
 use App\Enums\PublicationStatus;
+use App\Models\Membership;
 use App\Models\Project;
 use App\Models\Publication;
 use App\Models\User;
+use App\Notifications\ApprovalRequestedNotification;
+use App\Notifications\PublishApprovedNotification;
+use App\Notifications\PublishDeclinedNotification;
+use App\Notifications\PublishedWithoutApprovalNotification;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -17,12 +24,18 @@ use Illuminate\Validation\ValidationException;
  * `approve` right it waits for one of the client's people; otherwise it is
  * written at once. Either way an older waiting request is superseded, so
  * there is at most one thing to approve.
+ *
+ * A request that changes nothing a visitor would notice skips the wait and
+ * the client's people are told afterwards (0003, amendment of 2026-11-29).
+ * The client's people are asked by notification, and the person who asked
+ * hears back once they decide.
  */
 final readonly class Publish
 {
     public function __construct(
         private CompileProject $compile,
         private WritePublication $write,
+        private DescribeChanges $describe,
     ) {}
 
     public function request(Project $project, User $by): Publication
@@ -45,15 +58,25 @@ final readonly class Publish
         ]);
         $publication->team_id = $project->team_id;
 
-        $needsApproval = $project->client->rights === ClientRights::Approve && $by->clientIdIn($project->team_id) === null;
+        $waits = $project->client->rights === ClientRights::Approve && $by->clientIdIn($project->team_id) === null;
+        $live = $project->livePublication()->first();
+        $version = ($live->config_version ?? 0) + 1;
+        $unnoticed = $live !== null && $this->describe->execute($live->config, $live->locales, $compiled->config, $compiled->locales) === [];
 
-        if ($needsApproval) {
+        if ($waits && ! $unnoticed) {
             $publication->save();
+            $this->notify($project, new ApprovalRequestedNotification($project->id, $project->name, $version, $by->name));
 
             return $publication;
         }
 
-        return $this->write->execute($project, $publication, $compiled);
+        $written = $this->write->execute($project, $publication, $compiled);
+
+        if ($waits) {
+            $this->notify($project, new PublishedWithoutApprovalNotification($project->id, $project->name, (int) $written->config_version));
+        }
+
+        return $written;
     }
 
     /** Writes the files exactly as they were compiled for the request. */
@@ -63,24 +86,64 @@ final readonly class Publish
         $publication->decided_by = $by->id;
         $publication->decided_at = now();
 
-        return $this->write->execute($publication->project, $publication, new Compiled(
+        $written = $this->write->execute($publication->project, $publication, new Compiled(
             config: $publication->config,
             locales: $publication->locales,
             scope: $publication->scope,
             problems: [],
         ));
+        $this->tellRequester($written, $by, (int) $written->config_version, approved: true);
+
+        return $written;
     }
 
-    public function reject(Publication $publication, User $by): Publication
+    public function reject(Publication $publication, User $by, ?string $reason = null): Publication
     {
         $this->assertPending($publication);
 
         $publication->status = PublicationStatus::Rejected;
         $publication->decided_by = $by->id;
         $publication->decided_at = now();
+        $publication->decline_reason = $reason;
         $publication->save();
 
+        $live = $publication->project->livePublication()->first();
+        $this->tellRequester($publication, $by, ($live->config_version ?? 0) + 1, approved: false);
+
         return $publication;
+    }
+
+    /**
+     * The client's people who may approve this project's publishes, told once
+     * the transaction commits, so a rolled back publish tells nobody.
+     */
+    private function notify(Project $project, ApprovalRequestedNotification|PublishedWithoutApprovalNotification $notification): void
+    {
+        $people = Membership::query()->withoutTeamScope()
+            ->where('team_id', $project->team_id)
+            ->where('client_id', $project->client_id)
+            ->with('user')
+            ->get()
+            ->map(fn (Membership $membership): ?User => $membership->user)
+            ->filter(fn (?User $user): bool => $user !== null && Gate::forUser($user)->allows('approve', $project))
+            ->values();
+
+        Notification::send($people, $notification->afterCommit());
+    }
+
+    private function tellRequester(Publication $publication, User $by, int $version, bool $approved): void
+    {
+        $requester = $publication->requester;
+
+        if ($requester === null || $requester->is($by)) {
+            return;
+        }
+
+        $project = $publication->project;
+        $notification = $approved
+            ? new PublishApprovedNotification($project->id, $project->name, $version, $by->name)
+            : new PublishDeclinedNotification($project->id, $project->name, $version, $by->name, $publication->decline_reason);
+        $requester->notify($notification->afterCommit());
     }
 
     private function supersedePending(Project $project): void

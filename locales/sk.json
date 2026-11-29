@@ -1,7 +1,7 @@
 {
   "locale": "sk",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it.",
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5).",
   "banner": {
     "title": "Nastavenia súkromia",
     "description": "Používame súbory cookie a podobné technológie. Niektoré sú nevyhnutné na fungovanie tejto webovej stránky. S vaším súhlasom ich my aj externí poskytovatelia používame aj na vložený obsah, na analýzu používania stránky a na reklamu. Súhlas je dobrovoľný: môžete odmietnuť rovnako ľahko ako prijať a svoju voľbu kedykoľvek zmeniť alebo odvolať. Viac informácií: {privacyPolicy}.",
@@ -13,7 +13,20 @@
     "placeholder": "Tento obsah zo služby {service} je zablokovaný. Jeho načítaním sa pripojíte k poskytovateľovi, ktorý môže ukladať súbory cookie a získať údaje, ako je vaša IP adresa.",
     "placeholderLoad": "Načítať obsah",
     "privacyPolicy": "zásady ochrany súkromia",
-    "imprint": "právne informácie"
+    "imprint": "právne informácie",
+    "cookieName": "Názov",
+    "cookieType": "Typ",
+    "cookieRetention": "Doba uchovávania",
+    "cookieSession": "Relácia",
+    "cookiePersistent": "Do vymazania",
+    "cookieProvider": "Poskytovateľ",
+    "consentId": "Vaše ID súhlasu",
+    "consentDate": "Zvolené dňa",
+    "consentNone": "Zatiaľ ste si nevybrali.",
+    "consentAllowed": "Povolené kategórie",
+    "consentChange": "Zmeniť voľbu súborov cookie",
+    "cookieChoices": "Vaša voľba súborov cookie",
+    "cookieChoicesDescription": "Pamätá si vašu voľbu v lište súborov cookie, aby sa web nepýtal znova na každej stránke a načítal len to, čo ste povolili."
   },
   "categories": {
     "necessary": {
@@ -35,22 +48,28 @@
   },
   "services": {
     "google-analytics": {
-      "description": "Meria, ako návštevníci používajú stránku: zobrazené stránky, čas návštevy a odkiaľ prišli."
+      "description": "Meria, ako návštevníci používajú web: zobrazené stránky, strávený čas a odkiaľ prišli. Údaje idú spoločnosti Google, ktorá ich môže použiť na personalizáciu reklám, ak web prepája Analytics s reklamnými produktmi Google."
     },
     "google-ads": {
-      "description": "Meria, ktoré reklamy viedli k nákupu alebo registrácii."
+      "description": "Meria, ktoré reklamy viedli k nákupu alebo registrácii. Údaje idú spoločnosti Google, ktorá ich používa na meranie reklám a na personalizáciu reklám."
+    },
+    "google-adsense": {
+      "description": "Zobrazuje reklamy na webe. Údaje o vašej návšteve idú spoločnosti Google, ktorá ich používa na zobrazovanie a meranie reklám a s vaším súhlasom aj na personalizáciu reklám."
+    },
+    "google-ad-manager": {
+      "description": "Zobrazuje reklamy webu prostredníctvom Google Ad Manager. Údaje o vašej návšteve idú spoločnosti Google, ktorá ich používa na zobrazovanie a meranie reklám a s vaším súhlasom aj na personalizáciu reklám."
     },
     "meta-pixel": {
       "description": "Meria účinok reklám na Facebooku a Instagrame a vytvára pre ne publiká."
     },
     "youtube": {
-      "description": "Prehráva vložené videá. YouTube môže ukladať súbory cookie a zaznamenávať, čo pozeráte."
+      "description": "Prehráva vložené videá. YouTube môže ukladať súbory cookie a zaznamenávať, čo pozeráte. Údaje idú spoločnosti Google, ktorá ich môže použiť na personalizáciu reklám."
     },
     "vimeo": {
       "description": "Prehráva vložené videá."
     },
     "google-maps": {
-      "description": "Zobrazuje vložené mapy."
+      "description": "Zobrazuje vložené mapy. Vaša adresa IP a spôsob, akým mapu používate, idú spoločnosti Google."
     },
     "matomo": {
       "description": "Meria, ako návštevníci používajú stránku. Prevádzkuje ho sám prevádzkovateľ stránky."
@@ -81,6 +100,168 @@
     },
     "stripe": {
       "description": "Spracúva platby a zabraňuje podvodom."
+    },
+    "google-tag-manager": {
+      "description": "Načítava značky, ktoré nastavil prevádzkovateľ webu. Riadia sa voľbami, ktoré tu urobíte. Ich načítaním sa vaša adresa IP odošle spoločnosti Google."
+    },
+    "plausible": {
+      "description": "Meria, ako návštevníci používajú stránku, bez súborov cookie."
+    },
+    "fathom": {
+      "description": "Meria, ako návštevníci používajú stránku, bez súborov cookie."
+    },
+    "mouseflow": {
+      "description": "Zaznamenáva, ako návštevníci používajú stránky, napríklad kliknutia a posúvanie, aby sa dali zlepšiť."
+    },
+    "adobe-analytics": {
+      "description": "Meria, ako návštevníci používajú stránku: zobrazené stránky, čas návštevy a odkiaľ prišli."
+    },
+    "crisp": {
+      "description": "Prevádzkuje okno chatu a pamätá si vašu konverzáciu."
+    },
+    "zendesk": {
+      "description": "Prevádzkuje okno chatu a pamätá si vašu konverzáciu."
+    },
+    "tawk": {
+      "description": "Prevádzkuje okno chatu a pamätá si vašu konverzáciu."
+    },
+    "google-recaptcha": {
+      "description": "Chráni formuláre pred spamom a zneužitím tým, že rozlišuje ľudí od robotov. Údaje o vašom zariadení a o tom, ako stránku používate, idú spoločnosti Google."
+    },
+    "cloudflare-turnstile": {
+      "description": "Chráni formuláre pred spamom a zneužitím tým, že rozlišuje ľudí od robotov."
+    },
+    "calendly": {
+      "description": "Zobrazuje rezerváciu termínov vloženú do stránky."
+    },
+    "typeform": {
+      "description": "Zobrazuje formuláre a ankety vložené do stránky."
+    },
+    "snap-pixel": {
+      "description": "Meria účinok reklám na Snapchate a vytvára pre ne publiká."
+    },
+    "x-pixel": {
+      "description": "Meria účinok reklám na sieti X a vytvára pre ne publiká."
+    },
+    "reddit-pixel": {
+      "description": "Meria účinok reklám na Reddite a vytvára pre ne publiká."
+    },
+    "criteo": {
+      "description": "Meria účinok reklám a na iných stránkach vám zobrazuje reklamy zodpovedajúce vašim záujmom."
+    },
+    "taboola": {
+      "description": "Meria účinok reklám a na iných stránkach vám zobrazuje reklamy zodpovedajúce vašim záujmom."
+    },
+    "outbrain": {
+      "description": "Meria účinok reklám a na iných stránkach vám zobrazuje reklamy zodpovedajúce vašim záujmom."
+    },
+    "google-fonts": {
+      "description": "Načítava písma zo serverov spoločnosti Google."
+    },
+    "google-floodlight": {
+      "description": "Meria, ktoré reklamy viedli k nákupu alebo registrácii."
+    },
+    "amazon-ads": {
+      "description": "Meria účinok reklám na platforme Amazon a vytvára pre ne publiká."
+    },
+    "adform": {
+      "description": "Zobrazuje personalizované reklamy a meria ich účinok."
+    },
+    "awin": {
+      "description": "Zaznamenáva, ktorý partnerský web viedol k nákupu."
+    },
+    "piwik-pro": {
+      "description": "Meria, ako návštevníci používajú stránku: zobrazené stránky, čas návštevy a odkiaľ prišli."
+    },
+    "mixpanel": {
+      "description": "Meria, ako návštevníci používajú stránku: zobrazené stránky, čas návštevy a odkiaľ prišli."
+    },
+    "amplitude": {
+      "description": "Meria, ako návštevníci používajú stránku: zobrazené stránky, čas návštevy a odkiaľ prišli."
+    },
+    "heap": {
+      "description": "Meria, ako návštevníci používajú stránku: zobrazené stránky, čas návštevy a odkiaľ prišli."
+    },
+    "segment": {
+      "description": "Zhromažďuje údaje o tom, ako návštevníci používajú web, a odovzdáva ich ďalším nástrojom."
+    },
+    "posthog": {
+      "description": "Meria, ako návštevníci používajú stránku: zobrazené stránky, čas návštevy a odkiaľ prišli."
+    },
+    "crazy-egg": {
+      "description": "Zaznamenáva, ako návštevníci používajú stránky, napríklad kliknutia a posúvanie, aby sa dali zlepšiť."
+    },
+    "lucky-orange": {
+      "description": "Zaznamenáva, ako návštevníci používajú stránky, napríklad kliknutia a posúvanie, aby sa dali zlepšiť."
+    },
+    "fullstory": {
+      "description": "Zaznamenáva, ako návštevníci používajú stránky, napríklad kliknutia a posúvanie, aby sa dali zlepšiť."
+    },
+    "drift": {
+      "description": "Prevádzkuje okno chatu a pamätá si vašu konverzáciu."
+    },
+    "livechat": {
+      "description": "Prevádzkuje okno chatu a pamätá si vašu konverzáciu."
+    },
+    "tidio": {
+      "description": "Prevádzkuje okno chatu a pamätá si vašu konverzáciu."
+    },
+    "mailchimp": {
+      "description": "Prepája návštevy s newslettermi a prevádzkuje formuláre na prihlásenie na odber."
+    },
+    "brevo": {
+      "description": "Prepája návštevy s newslettermi a prevádzkuje formuláre na prihlásenie na odber."
+    },
+    "klaviyo": {
+      "description": "Prepája návštevy s newslettermi a prevádzkuje formuláre na prihlásenie na odber."
+    },
+    "activecampaign": {
+      "description": "Prepája návštevy s newslettermi a prevádzkuje formuláre na prihlásenie na odber."
+    },
+    "salesforce-pardot": {
+      "description": "Sleduje návštevy a formuláre na marketing a obchod."
+    },
+    "trustpilot": {
+      "description": "Zobrazuje recenzie zo služby Trustpilot."
+    },
+    "spotify": {
+      "description": "Prehráva vložený zvuk."
+    },
+    "soundcloud": {
+      "description": "Prehráva vložený zvuk."
+    },
+    "instagram-embed": {
+      "description": "Zobrazuje vložené príspevky. Instagram môže ukladať súbory cookie a zaznamenávať, čo pozeráte."
+    },
+    "facebook-embed": {
+      "description": "Zobrazuje vložené príspevky. Facebook môže ukladať súbory cookie a zaznamenávať, čo pozeráte."
+    },
+    "x-embed": {
+      "description": "Zobrazuje vložené príspevky. X môže ukladať súbory cookie a zaznamenávať, čo pozeráte."
+    },
+    "linkedin-embed": {
+      "description": "Zobrazuje vložené príspevky. LinkedIn môže ukladať súbory cookie a zaznamenávať, čo pozeráte."
+    },
+    "tiktok-embed": {
+      "description": "Zobrazuje vložené príspevky. TikTok môže ukladať súbory cookie a zaznamenávať, čo pozeráte."
+    },
+    "wistia": {
+      "description": "Prehráva vložené videá."
+    },
+    "openstreetmap": {
+      "description": "Zobrazuje vložené mapy."
+    },
+    "mapbox": {
+      "description": "Zobrazuje vložené mapy."
+    },
+    "paypal": {
+      "description": "Spracúva platby a zabraňuje podvodom."
+    },
+    "klarna": {
+      "description": "Spracúva platby a zabraňuje podvodom."
+    },
+    "hcaptcha": {
+      "description": "Chráni formuláre pred spamom a automatizovaným zneužitím."
     }
   },
   "review": {
@@ -128,6 +309,58 @@
       "state": "ai-draft",
       "revision": "7d70c87ea9ec"
     },
+    "banner.cookieName": {
+      "state": "ai-draft",
+      "revision": "395fbd90ee6e"
+    },
+    "banner.cookieType": {
+      "state": "ai-draft",
+      "revision": "6ef5ae12d745"
+    },
+    "banner.cookieRetention": {
+      "state": "ai-draft",
+      "revision": "3144fa3fe83d"
+    },
+    "banner.cookieSession": {
+      "state": "ai-draft",
+      "revision": "dde6b6f916e6"
+    },
+    "banner.cookiePersistent": {
+      "state": "ai-draft",
+      "revision": "2964673c314d"
+    },
+    "banner.cookieProvider": {
+      "state": "ai-draft",
+      "revision": "9c94d66fe1a3"
+    },
+    "banner.consentId": {
+      "state": "ai-draft",
+      "revision": "979d1b2ad843"
+    },
+    "banner.consentDate": {
+      "state": "ai-draft",
+      "revision": "b5eda5294a5f"
+    },
+    "banner.consentNone": {
+      "state": "ai-draft",
+      "revision": "e59cc44fe10f"
+    },
+    "banner.consentAllowed": {
+      "state": "ai-draft",
+      "revision": "4a65093e1459"
+    },
+    "banner.consentChange": {
+      "state": "ai-draft",
+      "revision": "adbf0877f10a"
+    },
+    "banner.cookieChoices": {
+      "state": "ai-draft",
+      "revision": "1688511a2db0"
+    },
+    "banner.cookieChoicesDescription": {
+      "state": "ai-draft",
+      "revision": "708dfb4ece0c"
+    },
     "categories.necessary.name": {
       "state": "ai-draft",
       "revision": "b9db5e4ec53f"
@@ -162,11 +395,11 @@
     },
     "services.google-analytics.description": {
       "state": "ai-draft",
-      "revision": "b251c6676616"
+      "revision": "6b301ac4591c"
     },
     "services.google-ads.description": {
       "state": "ai-draft",
-      "revision": "82242c5a9e4a"
+      "revision": "9dbfec8153e9"
     },
     "services.meta-pixel.description": {
       "state": "ai-draft",
@@ -174,7 +407,7 @@
     },
     "services.youtube.description": {
       "state": "ai-draft",
-      "revision": "9ec0f00cc774"
+      "revision": "43d9a060a69e"
     },
     "services.vimeo.description": {
       "state": "ai-draft",
@@ -182,7 +415,7 @@
     },
     "services.google-maps.description": {
       "state": "ai-draft",
-      "revision": "44d26de830cd"
+      "revision": "cacdb2f9fc3d"
     },
     "services.matomo.description": {
       "state": "ai-draft",
@@ -223,6 +456,230 @@
     "services.stripe.description": {
       "state": "ai-draft",
       "revision": "1fa74b5684b5"
+    },
+    "services.google-tag-manager.description": {
+      "state": "ai-draft",
+      "revision": "4459b1e6cc35"
+    },
+    "services.plausible.description": {
+      "state": "ai-draft",
+      "revision": "942396b0e54a"
+    },
+    "services.fathom.description": {
+      "state": "ai-draft",
+      "revision": "942396b0e54a"
+    },
+    "services.mouseflow.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.adobe-analytics.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.crisp.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.zendesk.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.tawk.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.google-recaptcha.description": {
+      "state": "ai-draft",
+      "revision": "32aabbbf2b53"
+    },
+    "services.cloudflare-turnstile.description": {
+      "state": "ai-draft",
+      "revision": "047ccadc1852"
+    },
+    "services.calendly.description": {
+      "state": "ai-draft",
+      "revision": "dbffadeddcb3"
+    },
+    "services.typeform.description": {
+      "state": "ai-draft",
+      "revision": "4b225171e466"
+    },
+    "services.snap-pixel.description": {
+      "state": "ai-draft",
+      "revision": "8e8bd0adfedd"
+    },
+    "services.x-pixel.description": {
+      "state": "ai-draft",
+      "revision": "0c7127b2ce4b"
+    },
+    "services.reddit-pixel.description": {
+      "state": "ai-draft",
+      "revision": "32eb0a8f90bc"
+    },
+    "services.criteo.description": {
+      "state": "ai-draft",
+      "revision": "94638bc6bf79"
+    },
+    "services.taboola.description": {
+      "state": "ai-draft",
+      "revision": "94638bc6bf79"
+    },
+    "services.outbrain.description": {
+      "state": "ai-draft",
+      "revision": "94638bc6bf79"
+    },
+    "services.google-adsense.description": {
+      "state": "ai-draft",
+      "revision": "f4ef78644ca4"
+    },
+    "services.google-ad-manager.description": {
+      "state": "ai-draft",
+      "revision": "0e426082b6c5"
+    },
+    "services.google-fonts.description": {
+      "state": "ai-draft",
+      "revision": "f2eb3a9f5059"
+    },
+    "services.google-floodlight.description": {
+      "state": "ai-draft",
+      "revision": "82242c5a9e4a"
+    },
+    "services.amazon-ads.description": {
+      "state": "ai-draft",
+      "revision": "1b1abfe2d972"
+    },
+    "services.adform.description": {
+      "state": "ai-draft",
+      "revision": "f078891fde0c"
+    },
+    "services.awin.description": {
+      "state": "ai-draft",
+      "revision": "99a8038f3065"
+    },
+    "services.piwik-pro.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.mixpanel.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.amplitude.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.heap.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.segment.description": {
+      "state": "ai-draft",
+      "revision": "757d136811c2"
+    },
+    "services.posthog.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.crazy-egg.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.lucky-orange.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.fullstory.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.drift.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.livechat.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.tidio.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.mailchimp.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.brevo.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.klaviyo.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.activecampaign.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.salesforce-pardot.description": {
+      "state": "ai-draft",
+      "revision": "9c73e3b49410"
+    },
+    "services.trustpilot.description": {
+      "state": "ai-draft",
+      "revision": "873550a62347"
+    },
+    "services.spotify.description": {
+      "state": "ai-draft",
+      "revision": "4a0895b5ed08"
+    },
+    "services.soundcloud.description": {
+      "state": "ai-draft",
+      "revision": "4a0895b5ed08"
+    },
+    "services.instagram-embed.description": {
+      "state": "ai-draft",
+      "revision": "ebfa4c45622a"
+    },
+    "services.facebook-embed.description": {
+      "state": "ai-draft",
+      "revision": "2103629f8ba8"
+    },
+    "services.x-embed.description": {
+      "state": "ai-draft",
+      "revision": "8dc23dd0c15d"
+    },
+    "services.linkedin-embed.description": {
+      "state": "ai-draft",
+      "revision": "6370af028af9"
+    },
+    "services.tiktok-embed.description": {
+      "state": "ai-draft",
+      "revision": "65290e45df11"
+    },
+    "services.wistia.description": {
+      "state": "ai-draft",
+      "revision": "57ede7bada42"
+    },
+    "services.openstreetmap.description": {
+      "state": "ai-draft",
+      "revision": "44d26de830cd"
+    },
+    "services.mapbox.description": {
+      "state": "ai-draft",
+      "revision": "44d26de830cd"
+    },
+    "services.paypal.description": {
+      "state": "ai-draft",
+      "revision": "1fa74b5684b5"
+    },
+    "services.klarna.description": {
+      "state": "ai-draft",
+      "revision": "1fa74b5684b5"
+    },
+    "services.hcaptcha.description": {
+      "state": "ai-draft",
+      "revision": "740becbaf910"
     }
   }
 }

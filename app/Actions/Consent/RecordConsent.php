@@ -7,9 +7,9 @@ namespace App\Actions\Consent;
 use App\Enums\BeaconResult;
 use App\Enums\PublicationStatus;
 use App\Models\Category;
-use App\Support\Hosted;
 use App\Support\IpNetwork;
 use App\Support\UserAgent;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use stdClass;
@@ -22,8 +22,13 @@ use stdClass;
  * address or the user agent.
  *
  * The beacon path runs on every visitor choice of every client site, so it
- * stays lean: two queries and one insert, written past Eloquent so no model
- * event or reactive invalidation rides along.
+ * stays lean: one cache write, two queries and one insert, written past
+ * Eloquent so no model event or reactive invalidation rides along.
+ *
+ * Two limits (decision 0016). Per visitor network and project, counted in
+ * the cache for a minute before anything else touches the database, so
+ * one network cannot use up a project's limit. Per project, counted from the
+ * project's own records of the last minute.
  */
 final readonly class RecordConsent
 {
@@ -38,13 +43,19 @@ final readonly class RecordConsent
             return BeaconResult::Invalid;
         }
 
-        /** @var object{id: string, team_id: string, scope: string}|null $publication */
+        $network = IpNetwork::of($ip);
+
+        if ($network !== null && self::networkHits($beacon->project, $network) > (int) config('crumb.consent.network_rate_limit')) {
+            return BeaconResult::Limited;
+        }
+
+        /** @var object{id: string, team_id: string, scope: string, experiment_id: string|null}|null $publication */
         $publication = DB::table('projects')
             ->join('publications', 'publications.project_id', '=', 'projects.id')
             ->where('projects.key', $beacon->project)
             ->where('publications.status', PublicationStatus::Published->value)
             ->where('publications.config_version', $beacon->version)
-            ->first(['projects.id', 'projects.team_id', 'publications.scope']);
+            ->first(['projects.id', 'projects.team_id', 'publications.scope', 'publications.experiment_id']);
 
         if ($publication === null) {
             return BeaconResult::Unknown;
@@ -54,15 +65,11 @@ final readonly class RecordConsent
         $scope = json_decode($publication->scope, true);
         $asked = array_diff($scope['categories'] ?? [], [Category::NECESSARY]);
         $choices = (array) $beacon->choices;
+        // Only a version that ran a banner experiment has variants (decision 0024).
+        $variant = $beacon->variant ?? null;
 
-        if (array_diff(array_keys($choices), $asked) !== []) {
+        if (array_diff(array_keys($choices), $asked) !== [] || ($variant !== null && $publication->experiment_id === null)) {
             return BeaconResult::Invalid;
-        }
-
-        // Hosted fair use (decision 0013): a team at its retained-records
-        // limit records nothing more until the purge makes room.
-        if (Hosted::recordLimitReached($publication->team_id)) {
-            return BeaconResult::Limited;
         }
 
         $recent = DB::table('consent_records')
@@ -85,8 +92,10 @@ final readonly class RecordConsent
             'region' => $beacon->region,
             'gpc' => $beacon->gpc,
             'tc_string' => $beacon->tcString,
-            'ip' => IpNetwork::of($ip),
+            'ac_string' => $beacon->acString ?? null,
+            'ip' => $network,
             'browser' => UserAgent::family($userAgent),
+            'variant' => $variant,
             'created_at' => now(),
         ]);
 
@@ -94,16 +103,38 @@ final readonly class RecordConsent
     }
 
     /**
+     * Counts one beacon from the network to the project and answers the
+     * count of the window, which starts with the network's first beacon and
+     * lasts a minute. The first beacon adds the key, every later one
+     * increments it: one cache write either way, on Redis and on a shared
+     * host's database cache (pruned by `cache:prune-database`).
+     */
+    private static function networkHits(string $projectKey, string $network): int
+    {
+        $key = 'crumb:beacon:'.$projectKey.':'.$network;
+
+        return Cache::add($key, 1, 60) ? 1 : (int) Cache::increment($key);
+    }
+
+    /**
      * `$defs/Beacon` of docs/contracts/schema.v1.json, checked by hand: a
      * schema validator would cost more per beacon than the rest of the
      * request. BeaconShapeTest keeps the two in step.
      *
-     * @phpstan-assert-if-true object{project: string, version: int, consentId: string, choices: stdClass, mode: string, region: string|null, gpc: bool, tcString: string|null} $beacon
+     * @phpstan-assert-if-true object{project: string, version: int, consentId: string, choices: stdClass, mode: string, region: string|null, gpc: bool, tcString: string|null, acString?: string|null, variant?: string} $beacon
      */
     public static function isBeacon(stdClass $beacon): bool
     {
         $fields = get_object_vars($beacon);
         $required = ['project', 'version', 'consentId', 'choices', 'mode', 'region', 'gpc', 'tcString'];
+
+        $acString = $fields['acString'] ?? null;
+        $variant = $fields['variant'] ?? null;
+        unset($fields['acString'], $fields['variant']);
+
+        if (array_key_exists('variant', get_object_vars($beacon)) && ! in_array($variant, ['a', 'b'], true)) {
+            return false;
+        }
 
         if (array_diff($required, array_keys($fields)) !== [] || count($fields) !== count($required)) {
             return false;
@@ -125,6 +156,7 @@ final readonly class RecordConsent
             && in_array($beacon->mode, ['opt-in', 'opt-out'], true)
             && ($beacon->region === null || (is_string($beacon->region) && preg_match('/^([A-Z]{2}|EEA|US-[A-Z]{2})$/', $beacon->region) === 1))
             && is_bool($beacon->gpc)
-            && ($beacon->tcString === null || (is_string($beacon->tcString) && preg_match('/^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$/', $beacon->tcString) === 1));
+            && ($beacon->tcString === null || (is_string($beacon->tcString) && preg_match('/^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$/', $beacon->tcString) === 1))
+            && ($acString === null || (is_string($acString) && is_string($beacon->tcString) && preg_match('/^2~([1-9][0-9]*(\.[1-9][0-9]*)*)?~dv\.([1-9][0-9]*(\.[1-9][0-9]*)*)?$/', $acString) === 1));
     }
 }

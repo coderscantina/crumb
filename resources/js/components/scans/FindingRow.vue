@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import Icon from '~/components/Icon.vue'
+import ServiceLogo from '~/components/projects/ServiceLogo.vue'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { useI18n } from '~/plugins/i18n'
@@ -12,8 +13,15 @@ const props = defineProps<{
   finding: App.Data.FindingData
   pages: number
   canAdd: boolean
+  /** The catalogue service this finding belongs to, when the project lacks it. */
+  known?: App.Data.CatalogEntryData | null
+  /** The catalogue key being added right now. */
+  adding?: string | null
 }>()
-const emit = defineEmits<{ add: [finding: App.Data.FindingData] }>()
+const emit = defineEmits<{
+  add: [finding: App.Data.FindingData]
+  addKnown: [entry: App.Data.CatalogEntryData]
+}>()
 
 const { t } = useI18n()
 
@@ -44,10 +52,34 @@ const loadedBy = computed(() =>
       </p>
       <p
         v-if="finding.serviceName"
-        class="text-sm text-primary"
+        class="flex items-center gap-x-2 text-sm text-primary"
       >
-        {{ t('scans.finding.service', { service: finding.serviceName }) }}
-        <span class="text-muted">· {{ t(`projects.categories.${finding.category}`) }}</span>
+        <ServiceLogo
+          :logo-key="finding.serviceCatalogKey"
+          :name="finding.serviceName"
+          size="sm"
+          optional
+        />
+        <span>
+          {{ t('scans.finding.service', { service: finding.serviceName }) }}
+          <span class="text-muted">· {{ t(`projects.categories.${finding.category}`) }}</span>
+        </span>
+      </p>
+      <p
+        v-else-if="known"
+        class="flex items-center gap-x-2 text-sm text-primary"
+        data-known
+      >
+        <ServiceLogo
+          :logo-key="known.key"
+          :name="known.name"
+          size="sm"
+          optional
+        />
+        <span>
+          {{ t('scans.finding.known', { service: known.name }) }}
+          <span class="text-muted">· {{ t(`projects.categories.${known.category}`) }}</span>
+        </span>
       </p>
       <p
         v-else-if="finding.source"
@@ -73,7 +105,7 @@ const loadedBy = computed(() =>
         {{ t('scans.finding.unknown') }}
       </p>
       <p
-        v-if="finding.description && !finding.serviceName"
+        v-if="finding.description && !finding.serviceName && !known"
         class="text-sm text-muted"
       >
         {{ finding.description }}
@@ -92,7 +124,19 @@ const loadedBy = computed(() =>
       </p>
     </div>
     <Button
-      v-if="canAdd && !finding.serviceKey"
+      v-if="canAdd && known"
+      variant="default"
+      size="sm"
+      :loading="adding === known.key"
+      :disabled="adding !== null && adding !== undefined && adding !== known.key"
+      data-add-known
+      @click="emit('addKnown', known)"
+    >
+      <Icon name="lucide:plus" />
+      {{ t('scans.finding.addKnown', { service: known.name }) }}
+    </Button>
+    <Button
+      v-else-if="canAdd && !finding.serviceKey"
       variant="outline"
       size="sm"
       @click="emit('add', finding)"

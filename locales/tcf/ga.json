@@ -1,0 +1,149 @@
+{
+  "locale": "ga",
+  "reviewed": false,
+  "status": "AI draft of the DE and EN TCF labels, written on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. Purpose and feature texts come from IAB's translation of the GVL, these are crumb's own labels around them. The thirteen labels for certification readiness, storage to google, are an AI draft of 2026-11-29 by Claude (claude-fable-5-2), unchecked like the rest. The groupIntro label for shared consent is an AI draft of 2026-11-29 by Claude (claude-opus-5-5), unchecked like the rest. The vendorSearch label is an AI draft of 2026-11-29 by Claude (claude-opus-5-5), unchecked like the rest.",
+  "labels": {
+    "intro": "Stóráilimid féin agus ár gcomhpháirtithe ({vendors}) faisnéis ar do ghléas nó faighimid rochtain uirthi, mar shampla fianáin, agus próiseálaimid sonraí pearsanta, mar shampla aitheantóirí uathúla agus sonraí brabhsála, chun na gcuspóirí thíos. Bíonn roinnt comhpháirtithe ag brath ar a leas dlisteanach in ionad do thoilithe; is féidir leat agóid a dhéanamh i gcoinne sin sna socruithe. Ní bhaineann do roghanna ach leis an suíomh gréasáin seo, agus is féidir leat iad a athrú am ar bith sna socruithe.",
+    "purposes": "Cuspóirí",
+    "specialPurposes": "Cuspóirí speisialta",
+    "features": "Gnéithe",
+    "specialFeatures": "Gnéithe speisialta",
+    "vendors": "Comhpháirtithe",
+    "consent": "Toiliú",
+    "legitimateInterest": "Leas dlisteanach",
+    "retention": "{days} lá",
+    "cookies": "Maireann fianáin suas le {days} lá",
+    "otherStorage": "Úsáideann sé stóráil eile ar do ghléas freisin",
+    "dataCategories": "Sonraí a úsáidtear",
+    "legIntClaim": "Éileamh ar leas dlisteanach",
+    "storage": "Stóráiltear do roghanna ar do ghléas ar feadh suas le {days} lá: i bhfianán darb ainm crumb agus, do na comhpháirtithe, mar theaghrán TC sa stóras áitiúil nó i bhfianán darb ainm crumb-tcf.",
+    "resurface": "Is féidir leat do roghanna a athrú nó a tharraingt siar am ar bith leis an gcnaipe fianán ag bun gach leathanaigh.",
+    "specialPurposesNotice": "Ní bhaineann do roghanna faoi chomhpháirtithe ach le cuspóirí agus le gnéithe speisialta. Ní féidir leat agóid a dhéanamh i gcoinne comhpháirtithe a bheith ag próiseáil sonraí pearsanta chun cuspóirí speisialta, agus féadfar gnéithe speisialta a úsáid chun slándáil a chinntiú, calaois a chosc agus a bhrath agus earráidí a cheartú beag beann ar do rogha faoi ghnéithe speisialta.",
+    "legitimateInterestLink": "Agóid a dhéanamh i gcoinne leasanna dlisteanacha",
+    "groupScope": "Anseo, ciallaíonn an suíomh gréasáin seo {domain} agus a fhofhearainn uile: baineann do roghanna leo go léir.",
+    "groupInfo": "Suíomhanna a roinneann na roghanna seo",
+    "groupIntro": "Stóráilimid féin agus ár gcomhpháirtithe ({vendors}) faisnéis ar do ghléas nó faighimid rochtain uirthi, mar shampla fianáin, agus próiseálaimid sonraí pearsanta, mar shampla aitheantóirí uathúla agus sonraí brabhsála, chun na gcuspóirí thíos. Bíonn roinnt comhpháirtithe ag brath ar a leas dlisteanach in ionad do thoilithe; is féidir leat agóid a dhéanamh i gcoinne sin sna socruithe. Baineann do roghanna le {domain} agus lena fhofhearainn uile, agus is féidir leat iad a athrú am ar bith sna socruithe ar aon cheann de na suíomhanna gréasáin seo.",
+    "consentVendors": "Comhpháirtithe a iarrann do thoiliú: {count}",
+    "legitimateInterestVendors": "Comhpháirtithe a bhraitheann ar leas dlisteanach: {count}",
+    "cookieRefresh": "athnuaite ag gach cuairt",
+    "storageDisclosure": "Sonraí faoi stóráil ar an ngléas",
+    "additionalConsent": "Comhpháirtithe fógraíochta lasmuigh de chreat IAB",
+    "additionalConsentIntro": "Comhpháirtithe fógraíochta Google lasmuigh den IAB Transparency and Consent Framework: {providers}. Má ghlacann tú le gach rud, tugann tú toiliú dóibh freisin; is féidir leat gach ceann a roghnú sna socruithe.",
+    "google": "Roinneann an suíomh gréasáin seo sonraí le Google. Úsáideann Google iad chun fógraí a thaispeáint, fógraí pearsantaithe san áireamh, agus chun iad a thomhas, agus féadfaidh sé iad a chur le sonraí eile atá aige fút.",
+    "vendorSearch": "Cuardaigh comhpháirtithe"
+  },
+  "review": {
+    "labels.intro": {
+      "state": "ai-draft",
+      "revision": "4e78b316e7a7"
+    },
+    "labels.purposes": {
+      "state": "ai-draft",
+      "revision": "7f3693540688"
+    },
+    "labels.specialPurposes": {
+      "state": "ai-draft",
+      "revision": "90cfdb000b8e"
+    },
+    "labels.features": {
+      "state": "ai-draft",
+      "revision": "470399dca3a4"
+    },
+    "labels.specialFeatures": {
+      "state": "ai-draft",
+      "revision": "cbd779611831"
+    },
+    "labels.vendors": {
+      "state": "ai-draft",
+      "revision": "f0527d858510"
+    },
+    "labels.consent": {
+      "state": "ai-draft",
+      "revision": "562a657641a0"
+    },
+    "labels.legitimateInterest": {
+      "state": "ai-draft",
+      "revision": "077d6a7bb6a5"
+    },
+    "labels.retention": {
+      "state": "ai-draft",
+      "revision": "8b2538de5949"
+    },
+    "labels.cookies": {
+      "state": "ai-draft",
+      "revision": "03d2fb24299f"
+    },
+    "labels.otherStorage": {
+      "state": "ai-draft",
+      "revision": "aa6f812dcbdb"
+    },
+    "labels.dataCategories": {
+      "state": "ai-draft",
+      "revision": "2de15d57652b"
+    },
+    "labels.legIntClaim": {
+      "state": "ai-draft",
+      "revision": "da36d52998d5"
+    },
+    "labels.storage": {
+      "state": "ai-draft",
+      "revision": "a7da84825e43"
+    },
+    "labels.resurface": {
+      "state": "ai-draft",
+      "revision": "64a5795f2d56"
+    },
+    "labels.specialPurposesNotice": {
+      "state": "ai-draft",
+      "revision": "690753553038"
+    },
+    "labels.legitimateInterestLink": {
+      "state": "ai-draft",
+      "revision": "e474d342bbb5"
+    },
+    "labels.groupScope": {
+      "state": "ai-draft",
+      "revision": "4401336e65d2"
+    },
+    "labels.groupInfo": {
+      "state": "ai-draft",
+      "revision": "e533f6b055ac"
+    },
+    "labels.groupIntro": {
+      "state": "ai-draft",
+      "revision": "1da9d205a3d2"
+    },
+    "labels.consentVendors": {
+      "state": "ai-draft",
+      "revision": "228c68d0e378"
+    },
+    "labels.legitimateInterestVendors": {
+      "state": "ai-draft",
+      "revision": "8680d4507b83"
+    },
+    "labels.cookieRefresh": {
+      "state": "ai-draft",
+      "revision": "7e3e8ea1457a"
+    },
+    "labels.storageDisclosure": {
+      "state": "ai-draft",
+      "revision": "5e6504d837a6"
+    },
+    "labels.additionalConsent": {
+      "state": "ai-draft",
+      "revision": "47d7265a4bc3"
+    },
+    "labels.additionalConsentIntro": {
+      "state": "ai-draft",
+      "revision": "665250805cdb"
+    },
+    "labels.google": {
+      "state": "ai-draft",
+      "revision": "e10022eb4658"
+    },
+    "labels.vendorSearch": {
+      "state": "ai-draft",
+      "revision": "36d53a19fdd6"
+    }
+  }
+}

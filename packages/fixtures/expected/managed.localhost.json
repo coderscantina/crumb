@@ -1,0 +1,203 @@
+{
+  "job": "01JDQ2X3Y4Z5A6B7C8D9E0F1G5",
+  "driver": "playwright-worker",
+  "startedAt": "2026-11-28T12:00:00Z",
+  "finishedAt": "2026-11-28T12:00:10Z",
+  "pages": [
+    {
+      "url": "http://managed.localhost/",
+      "pass": "no-consent",
+      "cookies": [
+        {
+          "name": "sid",
+          "domain": "managed.localhost",
+          "path": "/",
+          "lifetime": null,
+          "httpOnly": true,
+          "secure": false,
+          "sameSite": "Lax"
+        }
+      ],
+      "storage": [
+        {
+          "type": "session",
+          "key": "cart"
+        },
+        {
+          "type": "local",
+          "key": "theme"
+        }
+      ],
+      "requests": [
+        {
+          "host": "crumb.localhost",
+          "initiator": null
+        }
+      ]
+    },
+    {
+      "url": "http://managed.localhost/privacy",
+      "pass": "no-consent",
+      "cookies": [
+        {
+          "name": "sid",
+          "domain": "managed.localhost",
+          "path": "/",
+          "lifetime": null,
+          "httpOnly": true,
+          "secure": false,
+          "sameSite": "Lax"
+        }
+      ],
+      "storage": [
+        {
+          "type": "session",
+          "key": "cart"
+        },
+        {
+          "type": "local",
+          "key": "theme"
+        }
+      ],
+      "requests": [
+        {
+          "host": "crumb.localhost",
+          "initiator": null
+        }
+      ]
+    },
+    {
+      "url": "http://managed.localhost/",
+      "pass": "accept-all",
+      "cookies": [
+        {
+          "name": "sid",
+          "domain": "managed.localhost",
+          "path": "/",
+          "lifetime": null,
+          "httpOnly": true,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "_ga",
+          "domain": "managed.localhost",
+          "path": "/",
+          "lifetime": 34560000,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "_ga_FIXTURE",
+          "domain": "managed.localhost",
+          "path": "/",
+          "lifetime": 34560000,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "_fbp",
+          "domain": "managed.localhost",
+          "path": "/",
+          "lifetime": 7776000,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        }
+      ],
+      "storage": [
+        {
+          "type": "session",
+          "key": "cart"
+        },
+        {
+          "type": "local",
+          "key": "theme"
+        }
+      ],
+      "requests": [
+        {
+          "host": "crumb.localhost",
+          "initiator": null
+        },
+        {
+          "host": "tags.localhost",
+          "initiator": null
+        },
+        {
+          "host": "pixel.localhost",
+          "initiator": null
+        }
+      ]
+    },
+    {
+      "url": "http://managed.localhost/privacy",
+      "pass": "accept-all",
+      "cookies": [
+        {
+          "name": "sid",
+          "domain": "managed.localhost",
+          "path": "/",
+          "lifetime": null,
+          "httpOnly": true,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "_ga",
+          "domain": "managed.localhost",
+          "path": "/",
+          "lifetime": 34560000,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "_ga_FIXTURE",
+          "domain": "managed.localhost",
+          "path": "/",
+          "lifetime": 34560000,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "_fbp",
+          "domain": "managed.localhost",
+          "path": "/",
+          "lifetime": 7776000,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        }
+      ],
+      "storage": [
+        {
+          "type": "session",
+          "key": "cart"
+        },
+        {
+          "type": "local",
+          "key": "theme"
+        }
+      ],
+      "requests": [
+        {
+          "host": "crumb.localhost",
+          "initiator": null
+        },
+        {
+          "host": "tags.localhost",
+          "initiator": null
+        },
+        {
+          "host": "pixel.localhost",
+          "initiator": null
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

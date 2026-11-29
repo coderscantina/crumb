@@ -6,6 +6,7 @@ namespace Tests\Feature\Project;
 
 use App\Enums\ClientRights;
 use App\Enums\PublicationStatus;
+use App\Models\ManagedScript;
 use App\Models\Project;
 use App\Models\Publication;
 use App\Models\Service;
@@ -57,7 +58,7 @@ final class ClientRightsTest extends TestCase
         $project = $this->projectFor($rights);
         $this->actingAs($this->clientPerson($project->client));
 
-        foreach (['projects.show', 'projects.services', 'projects.publications', 'projects.preview'] as $query) {
+        foreach (['projects.show', 'projects.services', 'projects.publications', 'projects.preview', 'managedScripts.list'] as $query) {
             $this->postJson('/rq/subscribe', ['query' => $query, 'args' => ['projectId' => $project->id]])->assertOk();
         }
 
@@ -82,9 +83,14 @@ final class ClientRightsTest extends TestCase
         $this->mutate('services.update', [...$this->serviceArgs($project), 'id' => $service->id, 'version' => 1])->assertStatus($expected);
         $this->mutate('services.create', [...$this->serviceArgs($project), 'projectId' => $project->id, 'key' => 'new-one', 'catalogKey' => null])->assertStatus($expected);
         $this->mutate('categories.create', ['projectId' => $project->id, 'key' => 'social', 'name' => 'Social', 'description' => 'Share buttons.'])->assertStatus($expected);
+        $script = ManagedScript::factory()->create(['service_id' => $service->id]);
+        $this->mutate('managedScripts.create', ['projectId' => $project->id, 'template' => 'hotjar', 'parameters' => ['siteId' => '1234567']])->assertStatus($expected);
+        $this->mutate('managedScripts.update', ['id' => $script->id, 'version' => 1, 'parameters' => ['measurementId' => 'G-OURS123456']])->assertStatus($expected);
+        $this->mutate('managedScripts.delete', ['id' => $script->id])->assertStatus($expected);
         $this->mutate('projects.publish', ['id' => $project->id])->assertStatus($expected);
 
         $this->assertSame($edits ? 'Ours' : null, $project->fresh()?->texts['en']['banner.title'] ?? null);
+        $this->assertSame($edits ? ['hotjar'] : ['google-analytics'], ManagedScript::query()->pluck('template')->all());
         $this->assertSame($edits ? PublicationStatus::Published : null, Publication::query()->first()?->status);
     }
 
@@ -125,12 +131,13 @@ final class ClientRightsTest extends TestCase
         $theirs = $this->projectFor(ClientRights::Edit);
         $mine = $this->projectFor(ClientRights::Edit);
         $service = Service::factory()->create(['project_id' => $theirs->id]);
+        $script = ManagedScript::factory()->create(['service_id' => $service->id]);
         $this->createAndActAs(role: 'admin');
         $pending = $this->projectFor(ClientRights::Approve);
         $publication = $this->mutate('projects.publish', ['id' => $pending->id])->json('result.id');
         $this->actingAs($this->clientPerson($mine->client));
 
-        foreach (['projects.show', 'projects.services', 'projects.publications', 'projects.preview'] as $query) {
+        foreach (['projects.show', 'projects.services', 'projects.publications', 'projects.preview', 'managedScripts.list'] as $query) {
             $this->postJson('/rq/subscribe', ['query' => $query, 'args' => ['projectId' => $theirs->id]])->assertForbidden();
         }
         $this->postJson('/rq/subscribe', ['query' => 'projects.list', 'args' => ['clientId' => $theirs->client_id]])->assertForbidden();
@@ -139,11 +146,15 @@ final class ClientRightsTest extends TestCase
         $this->mutate('projects.updateTexts', ['id' => $theirs->id, 'version' => 1, 'locale' => 'en', 'texts' => []])->assertForbidden();
         $this->mutate('projects.publish', ['id' => $theirs->id])->assertForbidden();
         $this->mutate('services.delete', ['id' => $service->id])->assertForbidden();
+        $this->mutate('managedScripts.create', ['projectId' => $theirs->id, 'template' => 'hotjar', 'parameters' => ['siteId' => '1234567']])->assertForbidden();
+        $this->mutate('managedScripts.update', ['id' => $script->id, 'version' => 1, 'parameters' => ['measurementId' => 'G-MINE123456']])->assertForbidden();
+        $this->mutate('managedScripts.delete', ['id' => $script->id])->assertForbidden();
         $this->mutate('categories.delete', ['id' => $theirs->categories()->where('key', 'marketing')->value('id')])->assertForbidden();
         $this->mutate('projects.approve', ['id' => $publication])->assertForbidden();
         $this->postJson("/api/projects/{$theirs->id}/install-check")->assertForbidden();
 
         $this->assertNotNull(Service::query()->find($service->id));
+        $this->assertSame([['measurementId' => 'G-TEST123456']], ManagedScript::query()->pluck('parameters')->all());
         $this->assertSame(1, $theirs->fresh()?->version);
     }
 

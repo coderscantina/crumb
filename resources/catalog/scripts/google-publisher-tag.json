@@ -1,0 +1,48 @@
+{
+  "key": "google-publisher-tag",
+  "name": "Google Publisher Tag (Ad Manager)",
+  "service": "google-ad-manager",
+  "source": "https://developers.google.com/publisher-tag/guides/get-started",
+  "note": "Defines one ad slot and shows it in the element with the div ID once the page is parsed; put that element on every page that loads the tag. More slots go in googletag.cmd on the page. On TCF projects the tag loads after any choice and reads the TC string from __tcfapi, so a reject still gets limited ads; no setPrivacySettings call is needed. Without TCF it loads once its category is accepted.",
+  "parameters": [
+    {
+      "key": "networkCode",
+      "label": "Network code",
+      "pattern": "^[0-9]{1,15}$",
+      "example": "6355419"
+    },
+    {
+      "key": "adUnit",
+      "label": "Ad unit path below the network code",
+      "pattern": "^[A-Za-z0-9_.*!:-]{1,100}(/[A-Za-z0-9_.*!:-]{1,100})*$",
+      "example": "Travel/Europe/France/Paris"
+    },
+    {
+      "key": "width",
+      "label": "Width in pixels",
+      "pattern": "^[1-9][0-9]{0,3}$",
+      "example": "300"
+    },
+    {
+      "key": "height",
+      "label": "Height in pixels",
+      "pattern": "^[1-9][0-9]{0,3}$",
+      "example": "250"
+    },
+    {
+      "key": "divId",
+      "label": "Div ID",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$",
+      "example": "banner-ad"
+    }
+  ],
+  "scripts": [
+    {
+      "src": "https://securepubads.g.doubleclick.net/tag/js/gpt.js",
+      "attributes": { "crossorigin": "anonymous" }
+    },
+    {
+      "inline": "window.googletag=window.googletag||{cmd:[]};googletag.cmd.push(()=>{googletag.defineSlot('/{{networkCode}}/{{adUnit}}',[{{width}},{{height}}],'{{divId}}').addService(googletag.pubads());googletag.enableServices();});(()=>{const show=()=>googletag.cmd.push(()=>{googletag.display('{{divId}}');});document.readyState==='loading'?document.addEventListener('DOMContentLoaded',show):show();})();"
+    }
+  ]
+}

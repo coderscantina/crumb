@@ -1,7 +1,7 @@
 {
   "locale": "en",
   "reviewed": false,
-  "status": "Source text, drafted in milestone 08 on 2026-11-28. Not reviewed by a lawyer yet. Changes only with Mike's approval; a changed text marks its translations stale.",
+  "status": "Source text, drafted in milestone 08 on 2026-11-28. Not reviewed by a lawyer yet. Changes only with Mike's approval; a changed text marks its translations stale. The cookie information labels and 18 more service descriptions were added on 2026-11-28 and await Mike's approval. The labels cookieChoices and cookieChoicesDescription were added on 2026-11-29 and await Mike's approval.",
   "banner": {
     "title": "Privacy settings",
     "description": "We use cookies and similar technologies. Some are necessary for this website to work. With your consent, we and third-party providers also use them for embedded content, to analyse how the website is used and for advertising. Your consent is voluntary: you can reject as easily as accept, and change or withdraw your choice at any time. More in our {privacyPolicy}.",
@@ -13,7 +13,20 @@
     "placeholder": "This content from {service} is blocked. Loading it connects you to the provider, which can set cookies and receive data such as your IP address.",
     "placeholderLoad": "Load content",
     "privacyPolicy": "privacy policy",
-    "imprint": "imprint"
+    "imprint": "imprint",
+    "cookieName": "Name",
+    "cookieType": "Type",
+    "cookieRetention": "Retention",
+    "cookieSession": "Session",
+    "cookiePersistent": "Until deleted",
+    "cookieProvider": "Provider",
+    "consentId": "Your consent ID",
+    "consentDate": "Chosen on",
+    "consentNone": "You have not made a choice yet.",
+    "consentAllowed": "Allowed categories",
+    "consentChange": "Change cookie choices",
+    "cookieChoices": "Your cookie choices",
+    "cookieChoicesDescription": "Remembers your choices in the cookie banner, so the website does not ask again on every page and loads only what you allowed."
   },
   "categories": {
     "necessary": {
@@ -35,17 +48,29 @@
   },
   "services": {
     "google-analytics": {
-      "description": "Measures how visitors use the website: pages viewed, time spent and where they came from."
+      "description": "Measures how visitors use the website: pages viewed, time spent and where they came from. The data goes to Google, which can use it for ads personalisation when the site links Analytics to Google's ad products."
     },
-    "google-ads": { "description": "Measures which ads led to a purchase or sign-up." },
+    "google-ads": {
+      "description": "Measures which ads led to a purchase or sign-up. The data goes to Google, which uses it to measure ads and for ads personalisation."
+    },
+    "google-adsense": {
+      "description": "Shows ads on the website. Data about your visit goes to Google, which uses it to show and measure ads and, with your consent, for ads personalisation."
+    },
+    "google-ad-manager": {
+      "description": "Shows the website's ads through Google Ad Manager. Data about your visit goes to Google, which uses it to show and measure ads and, with your consent, for ads personalisation."
+    },
     "meta-pixel": {
       "description": "Measures the effect of ads on Facebook and Instagram and builds audiences for them."
     },
     "youtube": {
-      "description": "Plays embedded videos. YouTube can set cookies and track what you watch."
+      "description": "Plays embedded videos. YouTube can set cookies and track what you watch. The data goes to Google, which can use it for ads personalisation."
     },
-    "vimeo": { "description": "Plays embedded videos." },
-    "google-maps": { "description": "Shows embedded maps." },
+    "vimeo": {
+      "description": "Plays embedded videos."
+    },
+    "google-maps": {
+      "description": "Shows embedded maps. Your IP address and how you use the map go to Google."
+    },
     "matomo": {
       "description": "Measures how visitors use the website. Run by the website operator."
     },
@@ -61,10 +86,182 @@
     "tiktok-pixel": {
       "description": "Measures the effect of ads on TikTok and builds audiences for them."
     },
-    "pinterest-tag": { "description": "Measures the effect of ads on Pinterest." },
-    "microsoft-ads": { "description": "Measures which ads on Bing led to a purchase or sign-up." },
-    "hubspot": { "description": "Tracks visits and forms for marketing and sales follow-up." },
-    "intercom": { "description": "Runs the chat window and remembers your conversation." },
-    "stripe": { "description": "Processes payments and prevents fraud." }
+    "pinterest-tag": {
+      "description": "Measures the effect of ads on Pinterest."
+    },
+    "microsoft-ads": {
+      "description": "Measures which ads on Bing led to a purchase or sign-up."
+    },
+    "hubspot": {
+      "description": "Tracks visits and forms for marketing and sales follow-up."
+    },
+    "intercom": {
+      "description": "Runs the chat window and remembers your conversation."
+    },
+    "stripe": {
+      "description": "Processes payments and prevents fraud."
+    },
+    "google-tag-manager": {
+      "description": "Loads the tags the website operator has set up. They follow the choices you make here. Loading them sends your IP address to Google."
+    },
+    "plausible": {
+      "description": "Measures how visitors use the website, without cookies."
+    },
+    "fathom": {
+      "description": "Measures how visitors use the website, without cookies."
+    },
+    "mouseflow": {
+      "description": "Records how visitors use pages, such as clicks and scrolling, to improve them."
+    },
+    "adobe-analytics": {
+      "description": "Measures how visitors use the website: pages viewed, time spent and where they came from."
+    },
+    "crisp": {
+      "description": "Runs the chat window and remembers your conversation."
+    },
+    "zendesk": {
+      "description": "Runs the chat window and remembers your conversation."
+    },
+    "tawk": {
+      "description": "Runs the chat window and remembers your conversation."
+    },
+    "google-recaptcha": {
+      "description": "Protects forms against spam and abuse by telling people from bots. Data about your device and how you use the page goes to Google."
+    },
+    "cloudflare-turnstile": {
+      "description": "Protects forms against spam and abuse by telling people from bots."
+    },
+    "calendly": {
+      "description": "Shows the appointment booking embedded in the website."
+    },
+    "typeform": {
+      "description": "Shows forms and surveys embedded in the website."
+    },
+    "snap-pixel": {
+      "description": "Measures the effect of ads on Snapchat and builds audiences for them."
+    },
+    "x-pixel": {
+      "description": "Measures the effect of ads on X and builds audiences for them."
+    },
+    "reddit-pixel": {
+      "description": "Measures the effect of ads on Reddit and builds audiences for them."
+    },
+    "criteo": {
+      "description": "Measures the effect of ads and shows you ads that match your interests on other websites."
+    },
+    "taboola": {
+      "description": "Measures the effect of ads and shows you ads that match your interests on other websites."
+    },
+    "outbrain": {
+      "description": "Measures the effect of ads and shows you ads that match your interests on other websites."
+    },
+    "google-fonts": {
+      "description": "Loads fonts from Google servers."
+    },
+    "google-floodlight": {
+      "description": "Measures which ads led to a purchase or sign-up."
+    },
+    "amazon-ads": {
+      "description": "Measures the effect of ads on Amazon and builds audiences for them."
+    },
+    "adform": {
+      "description": "Shows personalised ads and measures their effect."
+    },
+    "awin": {
+      "description": "Records which partner website referred a purchase."
+    },
+    "piwik-pro": {
+      "description": "Measures how visitors use the website: pages viewed, time spent and where they came from."
+    },
+    "mixpanel": {
+      "description": "Measures how visitors use the website: pages viewed, time spent and where they came from."
+    },
+    "amplitude": {
+      "description": "Measures how visitors use the website: pages viewed, time spent and where they came from."
+    },
+    "heap": {
+      "description": "Measures how visitors use the website: pages viewed, time spent and where they came from."
+    },
+    "segment": {
+      "description": "Collects how visitors use the website and passes the data on to other tools."
+    },
+    "posthog": {
+      "description": "Measures how visitors use the website: pages viewed, time spent and where they came from."
+    },
+    "crazy-egg": {
+      "description": "Records how visitors use pages, such as clicks and scrolling, to improve them."
+    },
+    "lucky-orange": {
+      "description": "Records how visitors use pages, such as clicks and scrolling, to improve them."
+    },
+    "fullstory": {
+      "description": "Records how visitors use pages, such as clicks and scrolling, to improve them."
+    },
+    "drift": {
+      "description": "Runs the chat window and remembers your conversation."
+    },
+    "livechat": {
+      "description": "Runs the chat window and remembers your conversation."
+    },
+    "tidio": {
+      "description": "Runs the chat window and remembers your conversation."
+    },
+    "mailchimp": {
+      "description": "Links visits to newsletters and runs sign-up forms."
+    },
+    "brevo": {
+      "description": "Links visits to newsletters and runs sign-up forms."
+    },
+    "klaviyo": {
+      "description": "Links visits to newsletters and runs sign-up forms."
+    },
+    "activecampaign": {
+      "description": "Links visits to newsletters and runs sign-up forms."
+    },
+    "salesforce-pardot": {
+      "description": "Tracks visits and forms for marketing and sales follow-up."
+    },
+    "trustpilot": {
+      "description": "Shows reviews from Trustpilot."
+    },
+    "spotify": {
+      "description": "Plays embedded audio."
+    },
+    "soundcloud": {
+      "description": "Plays embedded audio."
+    },
+    "instagram-embed": {
+      "description": "Shows embedded posts. Instagram can set cookies and track what you view."
+    },
+    "facebook-embed": {
+      "description": "Shows embedded posts. Facebook can set cookies and track what you view."
+    },
+    "x-embed": {
+      "description": "Shows embedded posts. X can set cookies and track what you view."
+    },
+    "linkedin-embed": {
+      "description": "Shows embedded posts. LinkedIn can set cookies and track what you view."
+    },
+    "tiktok-embed": {
+      "description": "Shows embedded posts. TikTok can set cookies and track what you view."
+    },
+    "wistia": {
+      "description": "Plays embedded videos."
+    },
+    "openstreetmap": {
+      "description": "Shows embedded maps."
+    },
+    "mapbox": {
+      "description": "Shows embedded maps."
+    },
+    "paypal": {
+      "description": "Processes payments and prevents fraud."
+    },
+    "klarna": {
+      "description": "Processes payments and prevents fraud."
+    },
+    "hcaptcha": {
+      "description": "Protects forms against spam and automated abuse."
+    }
   }
 }

@@ -39,7 +39,7 @@ class InviteAcceptedNotification extends AppNotification
         return (new MailMessage)
             ->subject($this->title())
             ->line($this->body())
-            ->action(__('notifications.inviteAccepted.action'), url('/users'));
+            ->action(__('notifications.inviteAccepted.action'), url('/settings/users'));
     }
 
     private function title(): string

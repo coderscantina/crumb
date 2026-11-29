@@ -10,14 +10,21 @@ use App\Actions\Publishing\WritePublication;
 use App\Enums\ClientRights;
 use App\Enums\PublicationStatus;
 use App\Models\Category;
+use App\Models\ManagedScript;
 use App\Models\Project;
 use App\Models\Publication;
 use App\Models\Service;
+use App\Models\User;
 use App\Mutations\Project\ApprovePublication;
 use App\Mutations\Project\PublishProject;
 use App\Mutations\Project\RejectPublication;
+use App\Notifications\ApprovalRequestedNotification;
+use App\Notifications\PublishApprovedNotification;
+use App\Notifications\PublishDeclinedNotification;
+use App\Notifications\PublishedWithoutApprovalNotification;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Kit\Reactive\Testing\InteractsWithReactive;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -30,6 +37,10 @@ use Tests\TestCase;
 #[CoversClass(PublishProject::class)]
 #[CoversClass(ApprovePublication::class)]
 #[CoversClass(RejectPublication::class)]
+#[CoversClass(ApprovalRequestedNotification::class)]
+#[CoversClass(PublishApprovedNotification::class)]
+#[CoversClass(PublishDeclinedNotification::class)]
+#[CoversClass(PublishedWithoutApprovalNotification::class)]
 final class PublishTest extends TestCase
 {
     use InteractsWithReactive;
@@ -38,12 +49,14 @@ final class PublishTest extends TestCase
 
     private Filesystem $disk;
 
+    private User $admin;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->disk = $this->fakePublishing();
-        $this->createAndActAs(role: 'admin');
+        $this->admin = $this->createAndActAs(role: 'admin');
     }
 
     #[Test]
@@ -63,12 +76,14 @@ final class PublishTest extends TestCase
         $this->assertSame($versioned, $this->disk->get("p_{$key}.js"));
         $this->assertStringEndsWith(file_get_contents(base_path('tests/Fixtures/runtime/loader.js')), $versioned);
         $this->assertTrue($this->disk->exists('crumb-ui.0123456789.js'));
+        $this->assertTrue($this->disk->exists('crumb-cookies.0123456789.js'));
 
         $config = json_decode($this->configIn($versioned), true);
         $this->assertSame($key, $config['project']);
         $this->assertSame(self::PUBLISH_URL."/l/{$key}.v1/", $config['locales']['base']);
         $this->assertSame(['necessary', 'functional', 'analytics', 'marketing'], array_column($config['categories'], 'key'));
         $this->assertSame([['key' => 'ga4', 'category' => 'analytics']], array_map(fn (array $s): array => ['key' => $s['key'], 'category' => $s['category']], $config['services']));
+        $this->assertArrayNotHasKey('scripts', $config, 'a project without managed scripts publishes none');
 
         foreach (['de', 'en'] as $locale) {
             $texts = json_decode((string) $this->disk->get("l/{$key}.v1/{$locale}.json"), true);
@@ -79,13 +94,39 @@ final class PublishTest extends TestCase
     }
 
     #[Test]
+    public function managed_scripts_are_published_with_their_parameters_filled_in_the_order_they_were_added(): void
+    {
+        $project = $this->projectFor(ClientRights::ReadOnly);
+        $this->mutate('managedScripts.create', ['projectId' => $project->id, 'template' => 'google-analytics', 'parameters' => ['measurementId' => 'G-ABC1234567']])->assertOk();
+        $this->mutate('managedScripts.create', ['projectId' => $project->id, 'template' => 'fathom', 'parameters' => ['siteId' => 'ABCDEFG']])->assertOk();
+        // Stored before its template tightened: left out rather than published half filled.
+        ManagedScript::factory()->create(['team_id' => $project->team_id, 'service_id' => $project->services()->value('id'), 'parameters' => ['measurementId' => 'UA-1-1']]);
+
+        $this->mutate('projects.publish', ['id' => $project->id])->assertOk()->assertJsonPath('result.scopeVersion', 1);
+
+        $file = $this->configIn((string) $this->disk->get("p_{$project->key}.v1.js"));
+        $this->assertSame([], $this->schemaErrors('Config', $file));
+        $this->assertSame([
+            ['service' => 'google-analytics', 'src' => 'https://www.googletagmanager.com/gtag/js?id=G-ABC1234567'],
+            ['service' => 'google-analytics', 'inline' => "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-ABC1234567');"],
+            ['service' => 'fathom', 'src' => 'https://cdn.usefathom.com/script.js', 'attributes' => ['data-site' => 'ABCDEFG']],
+        ], json_decode($file, true)['scripts']);
+        $this->assertSame(['analytics_storage'], array_column(json_decode($file, true)['services'], 'consentMode', 'key')['google-analytics']);
+
+        // A managed script for a service visitors already agreed to asks nobody again.
+        $this->mutate('managedScripts.create', ['projectId' => $project->id, 'template' => 'google-analytics', 'parameters' => ['measurementId' => 'G-SECOND1234']])->assertOk();
+        $this->mutate('projects.publish', ['id' => $project->id])->assertOk()->assertJsonPath('result.scopeVersion', 1);
+    }
+
+    #[Test]
     public function every_published_config_and_locale_file_validates_against_the_schema(): void
     {
         $project = $this->projectFor(ClientRights::ReadOnly);
         $project->update([
             'imprint_url' => 'https://example.com/imprint',
+            'cookie_domain' => 'example.com',
             'policy_regions' => ['EEA' => 'opt-in', 'US-CA' => 'opt-out'],
-            'theme' => ['layout' => 'bar', 'position' => 'bottom', 'tokens' => ['primary' => '#0f6b5c', 'radius' => '4px'], 'css' => '.title { letter-spacing: 0; }'],
+            'theme' => ['layout' => 'bar', 'position' => 'bottom', 'tokens' => ['primary' => '#0f6b5c', 'radius' => '4px'], 'css' => '.title { letter-spacing: 0; }', 'settingsButton' => 'bottom-left'],
             'texts' => ['de' => ['banner.title' => 'Datenschutz']],
         ]);
         Service::factory()->create(['project_id' => $project->id, 'key' => 'ga4', 'consent_mode' => ['analytics_storage'], 'storage' => [['type' => 'local', 'key' => '_ga*']]]);
@@ -110,6 +151,10 @@ final class PublishTest extends TestCase
         }
 
         $this->assertSame(4, $configs, 'two versioned files and two pointers');
+        $config = $this->configIn((string) $this->disk->get("p_{$project->key}.v1.js"));
+        $this->assertStringContainsString('"cookieDomain":"example.com"', $config);
+        $this->assertStringContainsString('"settingsButton":"bottom-left"', $config);
+        $this->assertStringNotContainsString('cookieDomain', $this->configIn((string) $this->disk->get("p_{$empty->key}.v1.js")), 'both fields are optional');
         $this->assertNotSame([], $this->schemaErrors('Config', '{"schema":1}'), 'the validator rejects what the schema rejects');
         $this->assertSame(4, $locales, 'de and en for both projects');
     }
@@ -226,5 +271,119 @@ final class PublishTest extends TestCase
 
         $this->assertSame([], $this->disk->allFiles());
         $this->assertNull(Project::query()->with('livePublication')->find($project->id)?->livePublication);
+    }
+
+    #[Test]
+    public function a_waiting_publish_asks_the_clients_people_and_their_decision_goes_back_to_who_asked(): void
+    {
+        Notification::fake();
+        $project = $this->projectFor(ClientRights::Approve);
+        $approver = $this->clientPerson($project->client);
+        $other = $this->clientPerson($this->projectFor(ClientRights::Approve)->client);
+        $this->actingAs($this->admin);
+
+        $first = $this->mutate('projects.publish', ['id' => $project->id])->json('result.id');
+
+        Notification::assertSentTo($approver, ApprovalRequestedNotification::class, function (ApprovalRequestedNotification $notification) use ($approver, $project): bool {
+            $this->assertSame(['database', 'mail'], $notification->via($approver), 'inbox first, mail if it stays unseen');
+            $this->assertSame(['projectId' => $project->id, 'project' => $project->name, 'version' => 1, 'name' => $this->admin->name], $notification->toArray($approver));
+            $this->assertStringEndsWith("/projects/{$project->id}", (string) $notification->toMail($approver)->actionUrl);
+
+            return true;
+        });
+        Notification::assertNotSentTo([$other, $this->admin], ApprovalRequestedNotification::class);
+
+        $this->actingAs($approver);
+        $this->mutate('projects.reject', ['id' => $first, 'reason' => '   '])->assertOk()->assertJsonPath('result.declineReason', null);
+        $this->actingAs($this->admin);
+        $second = $this->mutate('projects.publish', ['id' => $project->id])->json('result.id');
+        $this->actingAs($approver);
+        $this->mutate('projects.approve', ['id' => $second])->assertOk();
+
+        Notification::assertSentToTimes($this->admin, PublishDeclinedNotification::class, 1);
+        Notification::assertSentTo($this->admin, PublishDeclinedNotification::class, fn (PublishDeclinedNotification $notification): bool => ! array_key_exists('reason', $notification->toArray($this->admin)));
+        Notification::assertSentTo($this->admin, PublishApprovedNotification::class, function (PublishApprovedNotification $notification) use ($approver, $project): bool {
+            $this->assertSame(['projectId' => $project->id, 'project' => $project->name, 'version' => 1, 'name' => $approver->name], $notification->toArray($this->admin));
+
+            return true;
+        });
+        Notification::assertNotSentTo($approver, PublishApprovedNotification::class);
+    }
+
+    #[Test]
+    public function a_decline_reason_is_kept_in_the_history_and_goes_to_who_asked(): void
+    {
+        Notification::fake();
+        $project = $this->projectFor(ClientRights::Approve);
+        $approver = $this->clientPerson($project->client);
+        $this->actingAs($this->admin);
+        $id = $this->mutate('projects.publish', ['id' => $project->id])->json('result.id');
+        $this->actingAs($approver);
+
+        $this->mutate('projects.reject', ['id' => $id, 'reason' => str_repeat('a', 1001)])->assertUnprocessable()->assertJsonValidationErrors('reason');
+        $reason = "The Maps entry is wrong, see [this](https://example.test).\n<b>Please</b> fix it.";
+        $this->mutate('projects.reject', ['id' => $id, 'reason' => " {$reason} "])->assertOk()->assertJsonPath('result.declineReason', $reason);
+        $this->postJson('/rq/subscribe', ['query' => 'projects.publications', 'args' => ['projectId' => $project->id]])->assertJsonPath('result.0.declineReason', $reason);
+
+        Notification::assertSentTo($this->admin, PublishDeclinedNotification::class, function (PublishDeclinedNotification $notification) use ($reason): bool {
+            $this->assertSame($reason, $notification->toArray($this->admin)['reason']);
+            $mail = $notification->toMail($this->admin);
+            $html = (string) $mail->render();
+            $this->assertStringContainsString('see [this](https://example.test). &lt;b&gt;Please&lt;/b&gt; fix it.', $html);
+            $this->assertStringNotContainsString('href="https://example.test"', $html);
+
+            return true;
+        });
+    }
+
+    #[Test]
+    public function a_publish_no_visitor_would_notice_goes_live_without_approval_and_tells_the_client_afterwards(): void
+    {
+        Notification::fake();
+        $project = $this->projectFor(ClientRights::Approve);
+        $approver = $this->clientPerson($project->client);
+        $this->actingAs($this->admin);
+        $first = $this->mutate('projects.publish', ['id' => $project->id])->json('result.id');
+        $this->actingAs($approver);
+        $this->mutate('projects.approve', ['id' => $first])->assertOk();
+        $this->actingAs($this->admin);
+
+        // What an upgrade does: the same project, compiled into new files.
+        $this->mutate('projects.publish', ['id' => $project->id])
+            ->assertJsonPath('result.status', 'published')
+            ->assertJsonPath('result.configVersion', 2);
+
+        Notification::assertSentTo($approver, PublishedWithoutApprovalNotification::class, function (PublishedWithoutApprovalNotification $notification) use ($approver): bool {
+            $this->assertSame(['database'], $notification->via($approver), 'inbox only unless they choose mail');
+            $this->assertSame(2, $notification->toArray($approver)['version']);
+
+            return true;
+        });
+
+        // Anything a visitor would notice still waits.
+        $project->update(['texts' => ['en' => ['banner.title' => 'Cookies, briefly']]]);
+        $this->mutate('projects.publish', ['id' => $project->id])->assertJsonPath('result.status', 'pending');
+        Notification::assertSentToTimes($approver, PublishedWithoutApprovalNotification::class, 1);
+        Notification::assertSentToTimes($approver, ApprovalRequestedNotification::class, 2);
+    }
+
+    #[Test]
+    public function only_a_project_with_microsoft_uet_services_gets_the_uet_code_after_the_loader(): void
+    {
+        $runtime = base_path('tests/Fixtures/runtime/');
+        $project = $this->projectFor(ClientRights::ReadOnly);
+        $this->mutate('projects.publish', ['id' => $project->id])->assertOk();
+        $this->assertStringEndsWith(";\n".file_get_contents("{$runtime}loader.js"), (string) $this->disk->get("p_{$project->key}.v1.js"));
+        $this->assertArrayNotHasKey('uet', json_decode($this->configIn((string) $this->disk->get("p_{$project->key}.v1.js")), true));
+
+        $this->mutate('managedScripts.create', ['projectId' => $project->id, 'template' => 'microsoft-ads', 'parameters' => ['tagId' => '12345678']])->assertOk();
+        Service::factory()->create(['project_id' => $project->id, 'key' => 'own-uet', 'hosts' => ['bat.bing.com']]);
+        Service::factory()->create(['project_id' => $project->id, 'key' => 'other', 'hosts' => ['tags.localhost']]);
+        $this->mutate('projects.publish', ['id' => $project->id])->assertOk();
+
+        $file = (string) $this->disk->get("p_{$project->key}.v2.js");
+        $this->assertStringEndsWith(";\n".file_get_contents("{$runtime}loader.js")."\n".file_get_contents("{$runtime}uet.js"), $file);
+        $this->assertSame([], $this->schemaErrors('Config', $this->configIn($file)));
+        $this->assertEqualsCanonicalizing(['microsoft-ads', 'own-uet'], json_decode($this->configIn($file), true)['uet']);
     }
 }

@@ -62,7 +62,9 @@
                 "const": "necessary"
               }
             },
-            "required": ["key"]
+            "required": [
+              "key"
+            ]
           }
         },
         "services": {
@@ -87,6 +89,65 @@
             }
           ],
           "description": "Null on projects without TCF. The runtime then loads no TCF code."
+        },
+        "scripts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ManagedScript"
+          },
+          "description": "Managed scripts, in the order they are injected. Optional, added in schema 1: a config without it injects nothing."
+        },
+        "cookieDomain": {
+          "type": "string",
+          "maxLength": 253,
+          "pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$",
+          "description": "The registrable domain whose subdomains share one consent, such as example.com: the runtime writes its crumb cookie with Domain=<cookieDomain> and does not use its localStorage mirror. Where a browser refuses that cookie, on a page outside the domain or for a public suffix, the page's host keeps its own. On a TCF project it also makes the TC string group-specific: it moves into the shared cookie and the banner shows the group-scope notice (0023). Optional, added in schema 1 (0021): without it the cookie belongs to the page's host alone."
+        },
+        "consentMode": {
+          "type": "string",
+          "enum": [
+            "basic",
+            "advanced"
+          ],
+          "description": "Google Consent Mode implementation. basic: a service runs only once it is allowed, as every service does. advanced: every service that lists Consent Mode signals runs from the start of the page view, whatever its category and load mode, with its signals denied until it is allowed, so Google tags send cookieless pings before a choice and after a reject; ads_data_redaction is set to true with the default. Optional, added in schema 1 (0023): absent means basic."
+        },
+        "experiment": {
+          "$ref": "#/$defs/Experiment"
+        },
+        "uet": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Keys of the services in this config that run Microsoft UET: a bat.bing.com host, the microsoft-ads catalogue entry or its managed script. With it the project file runs Microsoft UET Consent Mode: ad_storage denied by default, granted while the visitor's categories allow one of these services. Optional, added in schema 1: absent means no UET code."
+        }
+      },
+      "if": {
+        "properties": {
+          "services": {
+            "type": "array",
+            "contains": {
+              "type": "object",
+              "properties": {
+                "load": {
+                  "const": "tcf"
+                }
+              },
+              "required": [
+                "load"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "tcf": {
+            "type": "object"
+          }
         }
       }
     },
@@ -101,7 +162,10 @@
     },
     "Mode": {
       "type": "string",
-      "enum": ["opt-in", "opt-out"]
+      "enum": [
+        "opt-in",
+        "opt-out"
+      ]
     },
     "Region": {
       "type": "string",
@@ -111,7 +175,11 @@
     "Policy": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["default", "regions", "reaskAfterRejectDays"],
+      "required": [
+        "default",
+        "regions",
+        "reaskAfterRejectDays"
+      ],
       "properties": {
         "default": {
           "$ref": "#/$defs/Mode"
@@ -130,13 +198,22 @@
           "type": "integer",
           "minimum": 1,
           "description": "Days after a reject before the banner asks again."
+        },
+        "reaskAfterAcceptDays": {
+          "type": "integer",
+          "minimum": 183,
+          "maximum": 396,
+          "description": "Days after a choice that accepted every category before the banner asks again: 6 to 13 months, the 13 months being the TCF cap. Optional, added in schema 1 (0023): absent means 365."
         }
       }
     },
     "Category": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["key", "preselected"],
+      "required": [
+        "key",
+        "preselected"
+      ],
       "properties": {
         "key": {
           "$ref": "#/$defs/Key",
@@ -151,7 +228,15 @@
     "Service": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["key", "category", "hosts", "cookies", "storage", "consentMode", "tcfVendor"],
+      "required": [
+        "key",
+        "category",
+        "hosts",
+        "cookies",
+        "storage",
+        "consentMode",
+        "tcfVendor"
+      ],
       "properties": {
         "key": {
           "$ref": "#/$defs/Key",
@@ -191,16 +276,103 @@
           "description": "Google Consent Mode v2 signals granted when this service is accepted."
         },
         "tcfVendor": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "minimum": 1,
           "description": "IAB Global Vendor List ID."
+        },
+        "load": {
+          "type": "string",
+          "enum": [
+            "category",
+            "tcf"
+          ],
+          "description": "When the service runs. category: once its category is accepted. tcf: after any choice, accept or reject, with the vendor reading its TCF signals from __tcfapi, so an ad tag can serve limited ads after a reject; only for services with a tcfVendor on TCF projects. Optional, added in schema 1 (0023): absent means category."
+        }
+      },
+      "if": {
+        "properties": {
+          "load": {
+            "const": "tcf"
+          }
+        },
+        "required": [
+          "load"
+        ]
+      },
+      "then": {
+        "properties": {
+          "tcfVendor": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "ManagedScript": {
+      "type": "object",
+      "description": "One script element the runtime adds to <head> once its service is allowed, and never before. The control plane renders it from a script template and the project's parameters. It has either src or inline.",
+      "additionalProperties": false,
+      "required": [
+        "service"
+      ],
+      "if": {
+        "properties": {
+          "src": true
+        },
+        "required": [
+          "src"
+        ]
+      },
+      "then": {
+        "properties": {
+          "inline": false
+        }
+      },
+      "else": {
+        "properties": {
+          "inline": true
+        },
+        "required": [
+          "inline"
+        ]
+      },
+      "properties": {
+        "service": {
+          "$ref": "#/$defs/Key",
+          "description": "Key of a service in this config. The script runs when that service's category is accepted."
+        },
+        "src": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://",
+          "description": "URL of an external script. Loaded async, as every script added by a script is."
+        },
+        "inline": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Code of an inline script."
+        },
+        "attributes": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^(id|crossorigin|data-[a-z0-9-]+)$"
+          },
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Attributes a vendor's script reads from its own element, such as id or data-site."
         }
       }
     },
     "ServiceCookie": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "retentionDays"],
+      "required": [
+        "name",
+        "retentionDays"
+      ],
       "properties": {
         "name": {
           "type": "string",
@@ -208,7 +380,10 @@
           "description": "Exact name, or a prefix ending in *."
         },
         "retentionDays": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "minimum": 0,
           "description": "Null for a session cookie."
         }
@@ -217,7 +392,10 @@
     "ServiceStorage": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["type", "key"],
+      "required": [
+        "type",
+        "key"
+      ],
       "properties": {
         "type": {
           "$ref": "#/$defs/StorageType"
@@ -231,7 +409,10 @@
     },
     "StorageType": {
       "type": "string",
-      "enum": ["local", "session"]
+      "enum": [
+        "local",
+        "session"
+      ]
     },
     "ConsentModeSignal": {
       "type": "string",
@@ -266,19 +447,26 @@
         "lv",
         "mt",
         "nl",
+        "no",
         "pl",
         "pt",
         "ro",
         "sk",
         "sl",
-        "sv"
+        "sv",
+        "tr",
+        "uk"
       ],
-      "description": "One of the 24 official EU languages."
+      "description": "One of the 24 official EU languages, or Norwegian, Turkish or Ukrainian."
     },
     "Locales": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["default", "available", "base"],
+      "required": [
+        "default",
+        "available",
+        "base"
+      ],
       "properties": {
         "default": {
           "$ref": "#/$defs/Locale"
@@ -302,15 +490,33 @@
     "Theme": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["layout", "position", "tokens", "css"],
+      "required": [
+        "layout",
+        "position",
+        "tokens",
+        "css"
+      ],
       "properties": {
         "layout": {
           "type": "string",
-          "enum": ["bar", "box", "modal", "inline"]
+          "enum": [
+            "bar",
+            "box",
+            "modal",
+            "inline"
+          ]
         },
         "position": {
           "type": "string",
-          "enum": ["top", "bottom", "top-left", "top-right", "bottom-left", "bottom-right", "center"],
+          "enum": [
+            "top",
+            "bottom",
+            "top-left",
+            "top-right",
+            "bottom-left",
+            "bottom-right",
+            "center"
+          ],
           "description": "bar: top or bottom. box: a corner or center. modal and inline: center."
         },
         "tokens": {
@@ -319,6 +525,14 @@
         "css": {
           "type": "string",
           "description": "Custom CSS, already scoped to the banner root and sanitized by the control plane."
+        },
+        "settingsButton": {
+          "type": "string",
+          "enum": [
+            "bottom-left",
+            "bottom-right"
+          ],
+          "description": "A small button in this corner of the page that reopens the settings layer once the visitor chose, except on pages with the cookie information. Optional, added in schema 1: without it there is no button."
         }
       },
       "allOf": [
@@ -333,7 +547,10 @@
           "then": {
             "properties": {
               "position": {
-                "enum": ["top", "bottom"]
+                "enum": [
+                  "top",
+                  "bottom"
+                ]
               }
             }
           }
@@ -349,7 +566,13 @@
           "then": {
             "properties": {
               "position": {
-                "enum": ["top-left", "top-right", "bottom-left", "bottom-right", "center"]
+                "enum": [
+                  "top-left",
+                  "top-right",
+                  "bottom-left",
+                  "bottom-right",
+                  "center"
+                ]
               }
             }
           }
@@ -358,7 +581,10 @@
           "if": {
             "properties": {
               "layout": {
-                "enum": ["modal", "inline"]
+                "enum": [
+                  "modal",
+                  "inline"
+                ]
               }
             }
           },
@@ -412,6 +638,39 @@
             "pattern": "url\\("
           },
           "description": "A box-shadow value. Never loads a resource."
+        },
+        "buttons": {
+          "type": "string",
+          "enum": [
+            "filled",
+            "outline"
+          ],
+          "description": "How Reject all and Accept all are drawn: filled in the primary colour, or outlined in it on the background. Missing: filled."
+        },
+        "dark": {
+          "$ref": "#/$defs/ThemeColors",
+          "description": "Colours for visitors in dark mode, over the light ones. With it, the banner follows the visitor's colour scheme even when colours are set; without it, a project that sets any colour gets exactly that palette in both."
+        }
+      }
+    },
+    "ThemeColors": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "background": {
+          "$ref": "#/$defs/Color"
+        },
+        "text": {
+          "$ref": "#/$defs/Color"
+        },
+        "primary": {
+          "$ref": "#/$defs/Color"
+        },
+        "secondary": {
+          "$ref": "#/$defs/Color"
+        },
+        "border": {
+          "$ref": "#/$defs/Color"
         }
       }
     },
@@ -426,7 +685,13 @@
     "TcfConfig": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["cmpId", "cmpVersion", "gvlVersion", "vendors", "publisherCountryCode"],
+      "required": [
+        "cmpId",
+        "cmpVersion",
+        "gvlVersion",
+        "vendors",
+        "publisherCountryCode"
+      ],
       "description": "The installation's CMP and the project's vendor selection. Inlined into every page view of a TCF project, so it holds only what the loader and the __tcfapi ping need; texts and vendor declarations are in LocaleFile.tcf.",
       "properties": {
         "cmpId": {
@@ -460,6 +725,31 @@
         "publisherCountryCode": {
           "type": "string",
           "pattern": "^[A-Z]{2}$"
+        },
+        "requireConsentPurposes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "enum": [
+              2,
+              7,
+              9,
+              10
+            ]
+          },
+          "description": "Publisher restrictions in the simple form of 0023: for each of these purposes, every selected vendor that declares it flexible must use consent instead of legitimate interest (restriction type 1 in the TC string). Optional, added in schema 1: absent means no restrictions."
+        },
+        "atps": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Google ad tech provider IDs for Additional Consent v2, from Google's provider list and none the GVL lists, in ID order. Their names and privacy URLs are in LocaleFile.tcf.atps. Optional, added in schema 1 (0023): absent means no Additional Consent string."
         }
       }
     },
@@ -468,7 +758,16 @@
       "description": "Sent by the runtime with navigator.sendBeacon after each choice. No cookies, no auth. The server adds the timestamp, the truncated IP and the browser family.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["project", "version", "consentId", "choices", "mode", "region", "gpc", "tcString"],
+      "required": [
+        "project",
+        "version",
+        "consentId",
+        "choices",
+        "mode",
+        "region",
+        "gpc",
+        "tcString"
+      ],
       "properties": {
         "project": {
           "$ref": "#/$defs/ProjectKey"
@@ -503,9 +802,40 @@
           "description": "Whether the browser sent a Global Privacy Control signal."
         },
         "tcString": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
           "description": "The TC string on TCF projects, else null."
+        },
+        "acString": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^2~([1-9][0-9]*(\\.[1-9][0-9]*)*)?~dv\\.([1-9][0-9]*(\\.[1-9][0-9]*)*)?$",
+          "description": "Google's Additional Consent v2 string, 2~<consented ATP IDs>~dv.<disclosed ATP IDs not consented>, IDs joined by dots, on TCF projects with atps, else null or absent. Only beside a TC string. Optional, added in schema 1 (0023)."
+        },
+        "variant": {
+          "$ref": "#/$defs/Variant"
+        }
+      },
+      "if": {
+        "properties": {
+          "acString": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "acString"
+        ]
+      },
+      "then": {
+        "properties": {
+          "tcString": {
+            "type": "string"
+          }
         }
       }
     },
@@ -529,7 +859,14 @@
       "description": "Texts for one project, version and locale, served at <locales.base><locale>.json. Loaded with the banner UI only when there is no stored consent.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["schema", "locale", "reviewed", "banner", "categories", "services"],
+      "required": [
+        "schema",
+        "locale",
+        "reviewed",
+        "banner",
+        "categories",
+        "services"
+      ],
       "properties": {
         "schema": {
           "const": 1
@@ -604,6 +941,71 @@
               "type": "string",
               "minLength": 1,
               "description": "Text of the {imprint} link. Without it the link shows the URL's host."
+            },
+            "cookieName": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information: heading of the column with cookie and storage key names."
+            },
+            "cookieType": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information: heading of the column that says cookie, localStorage or sessionStorage."
+            },
+            "cookieRetention": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information: heading of the column with how long an entry is kept."
+            },
+            "cookieSession": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information: retention of an entry that ends with the browser session."
+            },
+            "cookiePersistent": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information: retention of a localStorage entry, kept until it is deleted."
+            },
+            "cookieProvider": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information: label of a service's vendor."
+            },
+            "consentId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information: label of the visitor's consent ID."
+            },
+            "consentDate": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information: label of the date of the visitor's current choice."
+            },
+            "consentNone": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information: shown instead of the consent ID before the visitor chose."
+            },
+            "consentAllowed": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information: label of the categories the visitor's current choice allows."
+            },
+            "consentChange": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information and the settings button: label of the button that opens the settings layer after a choice."
+            },
+            "cookieChoices": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information: heading of the entry for crumb's own storage under the necessary category, the choice in the cookie crumb and on TCF projects the TC string in crumb-tcf. Optional, added in schema 1."
+            },
+            "cookieChoicesDescription": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information: what the storage under cookieChoices is for. Optional, added in schema 1."
             }
           }
         },
@@ -618,6 +1020,11 @@
             "imprint": {
               "type": "string",
               "format": "uri"
+            },
+            "group": {
+              "type": "string",
+              "format": "uri",
+              "description": "TCF projects with cookieDomain: the page with information about the group of sites that share the TC string, linked from the group-scope notice (TCF Policy Appendix B C(b)(VII), D(c)(II)). Optional, added in schema 1 (0023)."
             }
           }
         },
@@ -650,7 +1057,10 @@
     "CategoryText": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "description"],
+      "required": [
+        "name",
+        "description"
+      ],
       "properties": {
         "name": {
           "type": "string",
@@ -665,7 +1075,12 @@
     "ServiceText": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "vendor", "description", "privacyPolicyUrl"],
+      "required": [
+        "name",
+        "vendor",
+        "description",
+        "privacyPolicyUrl"
+      ],
       "properties": {
         "name": {
           "type": "string",
@@ -777,6 +1192,81 @@
               "type": "string",
               "minLength": 1,
               "description": "Text of the link to a vendor's legitimate interest claim."
+            },
+            "storage": {
+              "type": "string",
+              "minLength": 1,
+              "description": "How and how long crumb stores the TC string and the choices on the device (TCF Policy Appendix B D(c)(VII)). {days} is replaced by the longest storage duration in days. Optional, added in schema 1 (0023)."
+            },
+            "resurface": {
+              "type": "string",
+              "minLength": 1,
+              "description": "First layer: how to open the settings again to change or withdraw the choices (Appendix B C(b)(VIII)). Optional, added in schema 1 (0023)."
+            },
+            "specialPurposesNotice": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The notice of TCF Policy Appendix B(f): vendor choices cover purposes and special features only, special purposes cannot be objected to, and special features may be used for special purpose 1 regardless of the choice. Optional, added in schema 1 (0023)."
+            },
+            "legitimateInterestLink": {
+              "type": "string",
+              "minLength": 1,
+              "description": "First layer: text of the link that opens the legitimate interest controls. Optional, added in schema 1 (0023)."
+            },
+            "groupScope": {
+              "type": "string",
+              "minLength": 1,
+              "description": "First layer and legitimate interest controls on projects with cookieDomain: the choices apply to the group of sites. {domain} is replaced by cookieDomain; the link to links.group follows it. Optional, added in schema 1 (0023)."
+            },
+            "groupInfo": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Text of the link to links.group. Optional, added in schema 1 (0023)."
+            },
+            "groupIntro": {
+              "type": "string",
+              "minLength": 1,
+              "description": "First layer text on projects with cookieDomain, in place of intro: its scope sentence names the group of sites instead of this website only. {vendors} is replaced by the number of vendors, {domain} by cookieDomain; the link to links.group follows it. Optional, added in schema 1 (0023)."
+            },
+            "consentVendors": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Per purpose: how many vendors ask for consent. {count} is replaced by the number; opens those vendors. Optional, added in schema 1 (0023)."
+            },
+            "legitimateInterestVendors": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Per purpose: how many vendors rely on legitimate interest. {count} is replaced by the number; opens those vendors. Optional, added in schema 1 (0023)."
+            },
+            "cookieRefresh": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Shown after a vendor's cookie lifetime when the vendor refreshes its cookies (cookieRefresh). Optional, added in schema 1 (0023)."
+            },
+            "storageDisclosure": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Text of the link to a vendor's device storage disclosure (deviceStorageDisclosureUrl). Optional, added in schema 1 (0023)."
+            },
+            "additionalConsent": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Heading of the Additional Consent section, which lists Google's ad tech providers apart from the TCF vendors. Optional, added in schema 1 (0023)."
+            },
+            "additionalConsentIntro": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Intro of the Additional Consent section. {providers} is replaced by the number of providers; also counted on the first layer. Optional, added in schema 1 (0023)."
+            },
+            "google": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Shown when Google (vendor 755) is selected: how Google uses the data, with ads personalisation named, and the link to Google's privacy page (the vendor's privacyUrl). Optional, added in schema 1 (0023)."
+            },
+            "vendorSearch": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Label and placeholder of the field that filters the settings layer's partners by name. Without it the field is left out. Optional, added in schema 1."
             }
           }
         },
@@ -810,6 +1300,21 @@
           },
           "description": "GVL features by ID."
         },
+        "standardTexts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "features"
+          ],
+          "description": "The GVL's standardTexts, translated by IAB Europe where a translation exists. Absent when the GVL has none. Optional, added in schema 1 (0023).",
+          "properties": {
+            "features": {
+              "type": "string",
+              "minLength": 1,
+              "description": "IAB's standard text shown with the features: they serve only purposes the visitor has a choice about."
+            }
+          }
+        },
         "specialFeatures": {
           "type": "object",
           "propertyNames": {
@@ -836,13 +1341,48 @@
             "$ref": "#/$defs/TcfVendor"
           },
           "description": "The selected vendors that are in the GVL and not deleted, in ID order."
+        },
+        "atps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TcfAtp"
+          },
+          "description": "Google's ad tech providers of the config's tcf.atps, in ID order, as Google's provider list names them. Present exactly when the config has atps. Optional, added in schema 1 (0023)."
+        }
+      }
+    },
+    "TcfAtp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "privacyUrl"
+      ],
+      "description": "One Google ad tech provider for Additional Consent.",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "privacyUrl": {
+          "type": "string",
+          "format": "uri"
         }
       }
     },
     "TcfText": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "description", "illustrations"],
+      "required": [
+        "name",
+        "description",
+        "illustrations"
+      ],
       "properties": {
         "name": {
           "type": "string",
@@ -951,11 +1491,18 @@
         "retention": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["standard", "purposes", "specialPurposes"],
+          "required": [
+            "standard",
+            "purposes",
+            "specialPurposes"
+          ],
           "description": "The GVL's dataRetention in days: a standard period, and periods per purpose and special purpose that override it.",
           "properties": {
             "standard": {
-              "type": ["integer", "null"],
+              "type": [
+                "integer",
+                "null"
+              ],
               "minimum": 0
             },
             "purposes": {
@@ -985,11 +1532,17 @@
           "format": "uri"
         },
         "legIntClaimUrl": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "format": "uri"
         },
         "cookieMaxAgeSeconds": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "description": "Null when the vendor uses no cookies."
         },
         "cookieRefresh": {
@@ -997,6 +1550,11 @@
         },
         "usesNonCookieAccess": {
           "type": "boolean"
+        },
+        "deviceStorageDisclosureUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "The GVL's link to the vendor's device storage disclosure, a JSON file of what it stores, for how long and on which domains. Optional, added in schema 1 (0023): absent where the GVL gives none."
         }
       }
     },
@@ -1005,7 +1563,14 @@
       "description": "Returned by GET /api/scanner/jobs to a worker, or handed to the Cloudflare driver.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["job", "project", "configUrl", "pages", "maxPages", "passes"],
+      "required": [
+        "job",
+        "project",
+        "configUrl",
+        "pages",
+        "maxPages",
+        "passes"
+      ],
       "properties": {
         "job": {
           "$ref": "#/$defs/Ulid"
@@ -1048,18 +1613,31 @@
     },
     "ScanPass": {
       "type": "string",
-      "enum": ["no-consent", "accept-all"]
+      "enum": [
+        "no-consent",
+        "accept-all"
+      ]
     },
     "Driver": {
       "type": "string",
-      "enum": ["playwright-worker", "cloudflare"]
+      "enum": [
+        "playwright-worker",
+        "cloudflare"
+      ]
     },
     "ScanResult": {
       "title": "ScanResult",
       "description": "Posted to POST /api/scanner/results, signed with HMAC-SHA256 over the raw body in X-Crumb-Signature.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["job", "driver", "startedAt", "finishedAt", "pages", "errors"],
+      "required": [
+        "job",
+        "driver",
+        "startedAt",
+        "finishedAt",
+        "pages",
+        "errors"
+      ],
       "properties": {
         "job": {
           "$ref": "#/$defs/Ulid"
@@ -1093,7 +1671,13 @@
     "PageScan": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["url", "pass", "cookies", "storage", "requests"],
+      "required": [
+        "url",
+        "pass",
+        "cookies",
+        "storage",
+        "requests"
+      ],
       "properties": {
         "url": {
           "type": "string",
@@ -1128,7 +1712,15 @@
     "FoundCookie": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "domain", "path", "lifetime", "httpOnly", "secure", "sameSite"],
+      "required": [
+        "name",
+        "domain",
+        "path",
+        "lifetime",
+        "httpOnly",
+        "secure",
+        "sameSite"
+      ],
       "description": "Never the value.",
       "properties": {
         "name": {
@@ -1145,7 +1737,10 @@
           "minLength": 1
         },
         "lifetime": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "minimum": 0,
           "description": "Seconds from when the page settled to expiry, rounded down. Null for a session cookie."
         },
@@ -1157,14 +1752,21 @@
         },
         "sameSite": {
           "type": "string",
-          "enum": ["Strict", "Lax", "None"]
+          "enum": [
+            "Strict",
+            "Lax",
+            "None"
+          ]
         }
       }
     },
     "FoundStorage": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["type", "key"],
+      "required": [
+        "type",
+        "key"
+      ],
       "properties": {
         "type": {
           "$ref": "#/$defs/StorageType"
@@ -1178,7 +1780,10 @@
     "FoundRequest": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["host", "initiator"],
+      "required": [
+        "host",
+        "initiator"
+      ],
       "properties": {
         "host": {
           "type": "string",
@@ -1186,7 +1791,10 @@
           "description": "Hostname without port."
         },
         "initiator": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "format": "uri",
           "description": "URL of the script that started the request, where the browser reports one."
         }
@@ -1195,10 +1803,17 @@
     "ScanError": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["url", "pass", "message"],
+      "required": [
+        "url",
+        "pass",
+        "message"
+      ],
       "properties": {
         "url": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "format": "uri"
         },
         "pass": {
@@ -1216,6 +1831,46 @@
           "minLength": 1
         }
       }
+    },
+    "Experiment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "since",
+        "split",
+        "theme"
+      ],
+      "description": "Present while the project runs a banner experiment, absent otherwise: variant b against the main banner (variant a). The runtime picks the variant from a hash of the experiment id and the consent ID, so it needs no storage of its own. theme is variant b's, with the main banner's custom CSS; its texts are full locale files at <locales.base>b/<locale>.json. The project file of a config with it runs the experiment code before the loader; other projects carry none of it.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-hjkmnp-tv-z]{26}$",
+          "description": "The experiment's ULID, lowercase as the control plane stores it."
+        },
+        "since": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The first config version that ran this experiment. A visitor whose stored choice is older keeps the main banner."
+        },
+        "split": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 90,
+          "description": "Percent of visitors shown variant b."
+        },
+        "theme": {
+          "$ref": "#/$defs/Theme"
+        }
+      }
+    },
+    "Variant": {
+      "type": "string",
+      "enum": [
+        "a",
+        "b"
+      ],
+      "description": "The experiment variant whose first layer the visitor answered: a is the main banner, b the experiment's variant. The beacon carries it only on a visitor's first choice while the config runs an experiment."
     }
   }
 }

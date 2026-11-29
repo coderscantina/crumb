@@ -1,7 +1,7 @@
 /** Modes, geo, GPC, re-ask, beacons and the public API, in Chromium against the fixture sites. */
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
 import { type Browser, chromium, type Page } from "playwright";
-import type { Beacon } from "../../src/contract.ts";
+import type { Beacon, Config, Experiment, LocaleFile } from "../../src/contract.ts";
 import type { ConsentState } from "../../src/types.ts";
 import { type FixtureServer, readFixture } from "../../../fixtures/src/index.ts";
 import { banner, open, serve } from "./harness.ts";
@@ -154,6 +154,39 @@ describe("asking again", () => {
     await expect(banner(page).isVisible()).resolves.toBe(true);
   });
 
+  test("D1: after an accepted choice, once the policy's wait for it has passed, 365 days unless the project says otherwise", async () => {
+    const { server, page } = await visit("http://shop.localhost/");
+    await banner(page).getByRole("button", { name: "Accept all" }).click();
+    const age = async (days: number) => {
+      // Rewrites the stored choice as if it had been made `days` ago.
+      await page.evaluate((seconds) => {
+        const parts = (document.cookie.match(/(?:^|; )crumb=([^;]*)/)?.[1] ?? "").split(".");
+        parts[3] = String(Number(parts[3]) - seconds);
+        document.cookie = `crumb=${parts.join(".")}; path=/; max-age=31536000`;
+        localStorage.setItem("crumb", parts.join("."));
+      }, days * 86400);
+      await page.reload({ waitUntil: "load" });
+      await settle(page);
+    };
+    await age(364);
+    expect(await banner(page).count()).toBe(0);
+    expect((await state(page)).choices).toEqual({ functional: true, analytics: true, marketing: true });
+
+    await age(1);
+    expect(await banner(page).getByRole("button", { name: "Accept all" }).count()).toBe(1);
+    expect((await state(page)).choices).toEqual({ functional: false, analytics: false, marketing: false });
+    expect(server.beacons).toHaveLength(1);
+  });
+
+  test("D1: the browser keeps the choice as long as the wait after an accepted choice", async () => {
+    for (const [days, policy] of [[365, {}], [396, { reaskAfterAcceptDays: 396 }]] as const) {
+      const { page } = await visit("http://shop.localhost/", { edit: (config) => ({ ...config, policy: { ...config.policy, ...policy } }) });
+      await banner(page).getByRole("button", { name: "Reject all" }).click();
+      const expires = (await page.context().cookies()).find((cookie) => cookie.name === "crumb")?.expires ?? 0;
+      expect(Math.round((expires - Date.now() / 1000) / 86400)).toBe(days);
+    }
+  });
+
   test("when the consent scope changed since the choice", async () => {
     const { page } = await visit("http://shop.localhost/");
     await banner(page).getByRole("button", { name: "Accept all" }).click();
@@ -166,6 +199,66 @@ describe("asking again", () => {
     await page.reload({ waitUntil: "load" });
     await expect(banner(page).isVisible()).resolves.toBe(true);
     expect((await state(page)).choices).toEqual({ functional: false, analytics: false, marketing: false });
+  });
+});
+
+describe("advanced Consent Mode (0023)", () => {
+  const SHOP = "http://advanced.localhost/";
+  const consentMode = (page: Page) =>
+    page.evaluate(() => ((window as unknown as { dataLayer?: IArguments[] }).dataLayer ?? []).map((entry) => Array.from(entry) as [string, string, unknown]));
+  const allDenied = Object.fromEntries(
+    ["ad_storage", "ad_user_data", "ad_personalization", "analytics_storage", "functionality_storage", "personalization_storage", "security_storage"].map((signal) => [signal, "denied"]),
+  );
+
+  test("F5: services with Consent Mode signals run from the start with every signal denied and ads_data_redaction on", async () => {
+    const server = await serve();
+    servers.push(server);
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    pages.push(page);
+    const tags: string[] = [];
+    page.on("request", (request) => /(tags|pixel)\.localhost/.test(request.url()) && tags.push(new URL(request.url()).pathname));
+    await page.goto(server.url(SHOP), { waitUntil: "load" });
+    await firstPartyCookie(page, "_fbp");
+
+    // Before a choice: the banner asks, both tags have run, and what they were told is denied.
+    expect(await banner(page).getByRole("button", { name: "Accept all" }).count()).toBe(1);
+    expect(tags).toEqual(expect.arrayContaining(["/gtag.js", "/fbevents.js"]));
+    expect(await consentMode(page)).toEqual([
+      ["consent", "default", allDenied],
+      ["set", "ads_data_redaction", true],
+    ]);
+    expect((await state(page)).choices).toEqual({ functional: false, analytics: false, marketing: false });
+    expect(server.beacons).toEqual([]);
+
+    await banner(page).getByRole("button", { name: "Accept all" }).click();
+    expect((await consentMode(page)).at(-1)).toEqual(["consent", "update", { ...allDenied, ad_storage: "granted", ad_user_data: "granted", ad_personalization: "granted", analytics_storage: "granted" }]);
+    // crumb never passes consent state through URLs.
+    expect(JSON.stringify(await consentMode(page))).not.toContain("url_passthrough");
+  });
+
+  test("F5: a reject keeps the tags running with their signals denied, deletes their cookies and does not reload", async () => {
+    const { server, page } = await visit(SHOP);
+    await banner(page).getByRole("button", { name: "Accept all" }).click();
+    // Both tags have run: the fixture's pixel is injected half a second after load.
+    await firstPartyCookie(page, "_ga");
+    await firstPartyCookie(page, "_fbp");
+    await page.evaluate(() => ((window as unknown as { __kept: boolean }).__kept = true));
+    await page.evaluate(() => (window as unknown as { crumb: { rejectAll(): void } }).crumb.rejectAll());
+    await settle(page);
+
+    expect(await page.evaluate(() => (window as unknown as { __kept?: boolean }).__kept)).toBe(true);
+    expect((await consentMode(page)).at(-1)).toEqual(["consent", "update", allDenied]);
+    expect(await cookieNames(page)).toEqual(["sid", "crumb"]);
+    expect(server.beacons.map((beacon) => beacon.valid)).toEqual([true, true]);
+  });
+
+  test("F5: basic mode, the default, sets no ads_data_redaction and runs nothing before a choice", async () => {
+    const { page } = await visit("http://shop.localhost/");
+    await banner(page).waitFor();
+    await settle(page);
+    expect((await consentMode(page)).map(([command]) => command)).toEqual(["consent"]);
+    expect(await cookieNames(page)).toEqual(["sid"]);
   });
 });
 
@@ -224,5 +317,189 @@ describe("public API", () => {
     await settings.getByRole("switch", { name: "Marketing" }).check();
     await settings.getByRole("button", { name: "Save choices" }).click();
     expect((await change).choices).toEqual({ functional: false, analytics: false, marketing: true });
+  });
+
+  test("onChange() calls its listener with the new state, for callers without window events", async () => {
+    const { page } = await visit("http://shop.localhost/product");
+    const change = page.evaluate(
+      () =>
+        new Promise<ConsentState>((resolve) =>
+          (window as unknown as { crumb: { onChange(listener: (state: ConsentState) => void): void } }).crumb.onChange(resolve),
+        ),
+    );
+    await banner(page).getByRole("button", { name: "Accept all" }).click();
+    expect((await change).choices).toEqual({ functional: true, analytics: true, marketing: true });
+  });
+});
+
+describe("shared consent across subdomains (0021)", () => {
+  const crumbCookies = async (page: Page) => (await page.context().cookies()).filter((cookie) => cookie.name === "crumb").map(({ domain }) => domain);
+
+  test("a choice on one subdomain holds on the other, in one cookie for the shared domain", async () => {
+    const { server, page } = await visit("http://www.shared.localhost/");
+    await banner(page).getByRole("button", { name: "Accept all" }).click();
+    const { consentId } = await state(page);
+
+    expect(await crumbCookies(page)).toEqual([".shared.localhost"]);
+    expect(await page.evaluate(() => localStorage.getItem("crumb"))).toBeNull();
+    await page.goto(server.url("http://shop.shared.localhost/product"), { waitUntil: "load" });
+    await firstPartyCookie(page, "_ga");
+    await settle(page);
+    expect(await banner(page).count()).toBe(0);
+    expect(await state(page)).toMatchObject({ consentId, choices: { functional: true, analytics: true, marketing: true } });
+    expect(server.beacons).toHaveLength(1);
+  });
+
+  test("the newest choice wins over a host's own cookie from before sharing", async () => {
+    const server = await serve();
+    servers.push(server);
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    pages.push(page);
+    // A month old: an accepted choice is asked again after a year.
+    const old = `3f2b8c1e-7a4d-4e9b-9c2a-5d6e7f8a9b0c.1.1.${Math.floor(Date.now() / 1000) - 30 * 86400}.functional+analytics+marketing`;
+    await context.addCookies([{ name: "crumb", value: old, url: server.url("http://www.shared.localhost/") }]);
+    await page.goto(server.url("http://www.shared.localhost/"), { waitUntil: "load" });
+    expect((await state(page)).choices).toEqual({ functional: true, analytics: true, marketing: true });
+
+    // The old choice ran the tags, so revoking them reloads the page.
+    await Promise.all([page.waitForEvent("load"), page.evaluate(() => (window as unknown as { crumb: { rejectAll(): void } }).crumb.rejectAll())]);
+    expect((await state(page)).choices).toEqual({ functional: false, analytics: false, marketing: false });
+    await page.goto(server.url("http://shop.shared.localhost/"), { waitUntil: "load" });
+    expect((await state(page)).choices).toEqual({ functional: false, analytics: false, marketing: false });
+  });
+
+  test("a page outside the shared domain keeps a cookie of its own", async () => {
+    const { page } = await visit("http://shop.localhost/", { edit: (config) => ({ ...config, cookieDomain: "shared.localhost" }) });
+    await banner(page).getByRole("button", { name: "Reject all" }).click();
+
+    expect(await crumbCookies(page)).toEqual(["shop.localhost"]);
+    expect(await page.evaluate(() => localStorage.getItem("crumb"))).not.toBeNull();
+  });
+});
+
+describe("settings button", () => {
+  const button = (page: Page) => page.locator("[data-crumb-button]").getByRole("button", { name: "Change cookie choices" });
+
+  test("shows after a choice, in its corner, and opens the settings layer", async () => {
+    const { server, page } = await visit("http://www.shared.localhost/");
+    await settle(page);
+    expect(await page.locator("[data-crumb-button]").count()).toBe(0);
+
+    await banner(page).getByRole("button", { name: "Reject all" }).click();
+    const box = await button(page).boundingBox();
+    expect(box && box.x < 40 && box.y > 600 && box.width >= 44 && box.height >= 44).toBe(true);
+    await button(page).click();
+    await page.getByRole("dialog").getByRole("switch", { name: "Analytics" }).check();
+    await page.getByRole("dialog").getByRole("button", { name: "Save choices" }).click();
+    expect((await state(page)).choices).toEqual({ functional: false, analytics: true, marketing: false });
+    expect(await button(page).isVisible()).toBe(true);
+
+    await page.goto(server.url("http://shop.shared.localhost/product"), { waitUntil: "load" });
+    await button(page).waitFor();
+  });
+
+  test("is not shown on a page with the cookie information, nor without the theme option", async () => {
+    const { server, page } = await visit("http://managed.localhost/", {
+      edit: (config) => (config.project === "fxmanaged" ? { ...config, theme: { ...config.theme, settingsButton: "bottom-right" } } : config),
+    });
+    await banner(page).getByRole("button", { name: "Accept all" }).click();
+    await button(page).waitFor();
+    await page.goto(server.url("http://managed.localhost/privacy"), { waitUntil: "load" });
+    await page.locator("[data-crumb-cookies] time").waitFor();
+    await settle(page);
+    expect(await page.locator("[data-crumb-button]").count()).toBe(0);
+
+    await page.goto(server.url("http://shop.localhost/"), { waitUntil: "load" });
+    await banner(page).getByRole("button", { name: "Accept all" }).click();
+    await settle(page);
+    expect(await page.locator("[data-crumb-button]").count()).toBe(0);
+  });
+});
+
+describe("experiments", () => {
+  const experiment: Experiment = {
+    id: "01jdx7q3m4n5p6r7s8t9v0w1x4",
+    since: 3,
+    split: 50,
+    theme: { layout: "bar", position: "top", tokens: {}, css: "" },
+  };
+  const edit = (config: Config): Config => (config.project === "fxshop" ? { ...config, experiment } : config);
+  // The runtime's random bytes are all 7s, so the consent ID is fixed; this experiment puts it in variant b.
+  const id = "07070707-0707-4707-8707-070707070707";
+
+  async function visitVariant(stored?: string) {
+    const server = await serve({ edit });
+    servers.push(server);
+    const context = await browser.newContext();
+    await context.addInitScript(() => {
+      Object.defineProperty(crypto, "getRandomValues", { value: (array: Uint8Array) => array.fill(7) });
+    });
+    if (stored) await context.addCookies([{ name: "crumb", value: stored, url: server.url("http://shop.localhost/") }]);
+    const texts: LocaleFile = await readFixture("LocaleFile", "locales/opt-in-eu/en.json");
+    const variantTexts: string[] = [];
+    await context.route("**/l/fxshop.v3/b/en.json", (route) => {
+      variantTexts.push(route.request().url());
+      return route.fulfill({ json: { ...texts, banner: { ...texts.banner, title: "Variant b" } }, headers: { "access-control-allow-origin": "*" } });
+    });
+    const page = await context.newPage();
+    pages.push(page);
+    await page.goto(server.url("http://shop.localhost/"), { waitUntil: "load" });
+    return { server, page, texts, variantTexts };
+  }
+
+  test("a new visitor in variant b sees its layout and texts, and only the first choice carries the variant", async () => {
+    const { server, page } = await visitVariant();
+    await expect(banner(page).getAttribute("data-layout")).resolves.toBe("bar");
+    await expect(banner(page).locator(".title").textContent()).resolves.toBe("Variant b");
+    await banner(page).getByRole("button", { name: "Accept all" }).click();
+    await page.evaluate(() => (window as unknown as { crumb: { rejectAll(): void } }).crumb.rejectAll());
+    await settle(page);
+    expect(server.beacons).toHaveLength(2);
+    expect(server.beacons.map((beacon) => beacon.valid)).toEqual([true, true]);
+    expect(server.beacons[0]?.body).toMatchObject({ consentId: id, variant: "b" });
+    expect(server.beacons[1]?.body).not.toHaveProperty("variant");
+  });
+
+  test("a visitor who chose before the experiment keeps the main banner", async () => {
+    const { server, page, texts, variantTexts } = await visitVariant(`${id}.2.2.${Math.floor(Date.now() / 1000)}.functional+analytics+marketing`);
+    await settle(page);
+    expect(await banner(page).count()).toBe(0);
+    await page.evaluate(() => (window as unknown as { crumb: { open(): void } }).crumb.open());
+    await settle(page);
+    const settings = page.getByRole("dialog");
+    await expect(settings.locator(".title").textContent()).resolves.toBe(texts.banner.title);
+    await settings.getByRole("button", { name: "Save choices" }).click();
+    await settle(page);
+    expect(server.beacons).toHaveLength(1);
+    expect(server.beacons[0]?.body).not.toHaveProperty("variant");
+    expect(variantTexts).toEqual([]);
+  });
+});
+
+describe("Microsoft UET Consent Mode", () => {
+  const edit = (config: Config): Config => (config.project === "fxshop" ? { ...config, uet: ["meta-pixel"] } : config);
+  const uetq = (page: Page) => page.evaluate(() => (window as unknown as { uetq?: unknown[] }).uetq);
+  const denied = ["consent", "default", { ad_storage: "denied" }];
+
+  test("denies ad_storage by default and mirrors the UET service's category on every choice", async () => {
+    const { server, page } = await visit("http://shop.localhost/", { edit });
+    await banner(page).waitFor();
+    expect(await uetq(page)).toEqual(denied);
+
+    await banner(page).getByRole("button", { name: "Reject all" }).click();
+    expect(await uetq(page)).toEqual([...denied, "consent", "update", { ad_storage: "denied" }]);
+    await page.evaluate(() => (window as unknown as { crumb: { accept(categories: string[]): void } }).crumb.accept(["marketing"]));
+    expect((await uetq(page))?.slice(-3)).toEqual(["consent", "update", { ad_storage: "granted" }]);
+
+    // A returning visitor whose choice allows it gets the update right after the default.
+    await page.goto(server.url("http://shop.localhost/product"), { waitUntil: "load" });
+    expect(await uetq(page)).toEqual([...denied, "consent", "update", { ad_storage: "granted" }]);
+  });
+
+  test("a project without UET services gets no UET code", async () => {
+    const { page } = await visit("http://shop.localhost/");
+    await banner(page).waitFor();
+    expect(await uetq(page)).toBeUndefined();
   });
 });

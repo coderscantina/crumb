@@ -26,8 +26,10 @@
     "security": "Sicherheit",
     "assistant": "Assistent",
     "sections": {
-      "manage": "Verwalten",
-      "account": "Konto"
+      "account": "Konto",
+      "team": "Team",
+      "installation": "Installation",
+      "manage": "Verwalten"
     },
     "data": "Deine Daten",
     "notifications": "Benachrichtigungen",
@@ -36,7 +38,17 @@
     "clients": "Kunden",
     "projects": "Projekte",
     "translations": "Übersetzungen",
-    "consent": "Einwilligungen"
+    "consent": "Einwilligungen",
+    "scanners": "Scanner",
+    "settings": "Einstellungen",
+    "team": "Teamdetails",
+    "backToApp": "Zurück zur App",
+    "short": {
+      "consent": "Nachweise",
+      "notifications": "Mitteilungen"
+    },
+    "tcfSuspensions": "TCF-Sperren",
+    "branding": "Branding"
   },
   "shell": {
     "skipToContent": "Zum Inhalt springen",
@@ -47,8 +59,8 @@
     "language": "Sprache",
     "menu": "Menü",
     "mobileNavigation": "Schnellnavigation",
-    "team": "Team",
-    "teamSwitchError": "Team konnte nicht gewechselt werden: {error}"
+    "teamSwitchError": "Team konnte nicht gewechselt werden: {error}",
+    "team": "Team"
   },
   "colorMode": {
     "label": "Erscheinungsbild",
@@ -58,7 +70,7 @@
   },
   "commandPalette": {
     "jump": "Zu allem springen",
-    "placeholder": "Seiten und Befehle durchsuchen…",
+    "placeholder": "Projekte, Seiten und Befehle durchsuchen…",
     "empty": "Nichts gefunden.",
     "navigation": "Navigation",
     "open": "Befehlspalette öffnen",
@@ -66,7 +78,10 @@
       "heading": "Befehle",
       "light": "Zum hellen Design wechseln",
       "dark": "Zum dunklen Design wechseln"
-    }
+    },
+    "project": "Dieses Projekt",
+    "projects": "Projekte",
+    "settings": "Einstellungen"
   },
   "auth": {
     "logout": "Abmelden",
@@ -75,7 +90,13 @@
       "pointOne": "Live-Daten: Was sich am Server ändert, ändert sich im Browser.",
       "pointTwo": "Rollen und Rechte ab dem ersten Commit.",
       "pointThree": "Tastatur zuerst, hell und dunkel, auf jeder Bildschirmgröße.",
-      "footer": "Mit der Anmeldung stimmst du den Nutzungsbedingungen zu."
+      "footer": "Mit der Anmeldung stimmst du den Nutzungsbedingungen zu.",
+      "banner": {
+        "title": "Cookies auf dieser Site",
+        "text": "Wir nutzen Cookies für Statistik und eingebettete Medien. Du entscheidest, welche, und kannst das jederzeit ändern.",
+        "reject": "Alle ablehnen",
+        "accept": "Alle akzeptieren"
+      }
     },
     "fields": {
       "name": "Name",
@@ -99,7 +120,9 @@
       "totpTitle": "Zwei-Faktor-Code",
       "totpDescription": "Gib den sechsstelligen Code aus deiner Authenticator-App ein.",
       "totpBack": "Anderes Konto verwenden",
-      "verified": "Deine E-Mail-Adresse ist bestätigt. Du kannst dich jetzt anmelden."
+      "verified": "Deine E-Mail-Adresse ist bestätigt. Du kannst dich jetzt anmelden.",
+      "passkey": "Mit Passkey anmelden",
+      "or": "oder"
     },
     "register": {
       "title": "Konto erstellen",
@@ -147,6 +170,51 @@
     }
   },
   "dashboard": {
+    "attention": {
+      "title": "Braucht Aufmerksamkeit",
+      "count": "{count} Projekt | {count} Projekte",
+      "none": "Gerade braucht dich kein Projekt.",
+      "types": {
+        "violations": "{count} Scan-Verstoß | {count} Scan-Verstöße",
+        "install": "Banner fehlt auf {count} Domain | Banner fehlt auf {count} Domains",
+        "scan-failed": "Letzter Scan fehlgeschlagen",
+        "approval": "Wartet seit {time} auf den Kunden",
+        "approvalOwn": "Wartet seit {time} auf deine Freigabe",
+        "unpublished": "Änderungen sind nicht live",
+        "draft": "Noch nicht veröffentlicht",
+        "scan-missing": "Noch nie gescannt",
+        "scan-stale": "Letzter Scan {time}",
+        "texts": "{count} Sprache hat ungeprüfte Texte | {count} Sprachen haben ungeprüfte Texte"
+      },
+      "client": {
+        "none": "Gerade wartet nichts auf dich.",
+        "violations": "Der letzte Scan fand {count} Cookie oder Anfrage vor der Zustimmung | Der letzte Scan fand {count} Cookies oder Anfragen vor der Zustimmung",
+        "install": "Das Banner fehlt auf {count} deiner Domains | Das Banner fehlt auf {count} deiner Domains",
+        "approval": "Eine Änderung wartet seit {time} auf Freigabe"
+      }
+    },
+    "activity": {
+      "title": "Zuletzt",
+      "none": "Noch nichts veröffentlicht oder gescannt.",
+      "publish": "Version {version} ist live",
+      "publishBy": "Version {version} ist live, von {name}",
+      "scanClean": "Scan ohne Fund",
+      "scanViolations": "Scan mit {count} Verstoß | Scan mit {count} Verstößen",
+      "scanFailed": "Scan fehlgeschlagen"
+    },
+    "projects": {
+      "title": "Projekte",
+      "all": "Alle Projekte",
+      "label": "Projekte nach Entscheidungen in diesem Zeitraum",
+      "project": "Projekt",
+      "client": "Kunde",
+      "trend": "Verlauf",
+      "choices": "Entscheidungen",
+      "change": "Änderung",
+      "optIn": "Opt-in",
+      "reject": "Alles abgelehnt",
+      "none": "Kein Projekt hat Entscheidungen in diesem Zeitraum."
+    },
     "title": "Hallo, {name}.",
     "subtitle": "Diese Seite darfst du ersetzen. Hier ist der Anfang.",
     "empty": "Hier ist noch nichts. Starte mit `php artisan make:feature` dein erstes Feature.",
@@ -166,6 +234,96 @@
         "title": "Überallhin springen",
         "body": "Die Befehlspalette erreicht jede Seite, die du öffnen darfst, und das Erscheinungsbild."
       }
+    }
+  },
+  "stats": {
+    "period": {
+      "7": "7 Tage",
+      "30": "30 Tage",
+      "90": "90 Tage",
+      "365": "12 Monate",
+      "label": "Zeitraum"
+    },
+    "before": {
+      "7": "gegenüber den 7 Tagen davor",
+      "30": "gegenüber den 30 Tagen davor",
+      "90": "gegenüber den 90 Tagen davor",
+      "365": "gegenüber den 12 Monaten davor"
+    },
+    "points": "{value} Pkt.",
+    "share": "Anteil",
+    "other": "Andere",
+    "countedUntil": "Gezählt bis {time}. Neue Entscheidungen kommen alle fünf Minuten dazu.",
+    "notCounted": "Noch nichts gezählt. Entscheidungen kommen alle fünf Minuten dazu.",
+    "chart": {
+      "keyboard": "{label}. Die Pfeiltasten lesen die Werte vor.",
+      "period": "Zeitraum"
+    },
+    "heatmap": {
+      "less": "Weniger",
+      "more": "Mehr"
+    },
+    "tiles": {
+      "choices": "Entscheidungen",
+      "optIn": "Opt-in-Rate",
+      "reject": "Ablehnungsrate",
+      "gpc": "GPC-Signale",
+      "perDay": "{count} pro Tag",
+      "records": "Einwilligungsnachweise",
+      "lowest": "Am niedrigsten: {project}, {rate}",
+      "highest": "Am höchsten: {project}, {rate}",
+      "acceptedAll": "{count} haben alles angenommen",
+      "rejectedAll": "{count} haben alles abgelehnt",
+      "gpcCount": "{count} mit Signal",
+      "export": "Nachweise exportieren",
+      "design": "Banner-Gestaltung",
+      "policy": "Einwilligungsrichtlinie",
+      "tooFew": "Zu wenige Entscheidungen für einen Vergleich (unter {count} je Projekt)"
+    },
+    "choices": {
+      "title": "Entscheidungen im Verlauf",
+      "show": "Anzeigen",
+      "volume": "Entscheidungen",
+      "optIn": "Opt-in-Rate",
+      "accepted": "Alles angenommen",
+      "custom": "Nach Kategorie",
+      "rejected": "Alles abgelehnt",
+      "current": "Dieser Zeitraum",
+      "previous": "Zeitraum davor",
+      "volumeLabel": "Entscheidungen je Schritt, geteilt in alles angenommen, nach Kategorie gewählt und alles abgelehnt",
+      "optInLabel": "Opt-in-Rate je Schritt, dieser Zeitraum und der Zeitraum davor"
+    },
+    "categories": {
+      "title": "Zustimmung nach Kategorie",
+      "counts": "{accepted} angenommen · {rejected} abgelehnt",
+      "none": "Keine Antworten in diesem Zeitraum"
+    },
+    "breakdown": {
+      "title": "Woher die Entscheidungen kommen",
+      "show": "Aufteilen nach",
+      "regions": "Regionen",
+      "browsers": "Browser",
+      "modes": "Modi",
+      "region": "Region",
+      "browser": "Browser",
+      "mode": "Modus",
+      "choices": "Entscheidungen",
+      "optIn": "Opt-in",
+      "unknownRegion": "Unbekannt",
+      "eea": "EWR",
+      "opt-in": "Opt-in: erst gefragt",
+      "opt-out": "Opt-out: an bis zur Ablehnung",
+      "none": "Keine Entscheidungen in diesem Zeitraum"
+    },
+    "calendar": {
+      "title": "Entscheidungen pro Tag",
+      "meta": "12 Monate",
+      "label": "Entscheidungen pro Tag in den letzten 12 Monaten",
+      "value": "{amount} Entscheidung | {amount} Entscheidungen",
+      "summary": "{amount} in 12 Monaten, die meisten am {day}"
+    },
+    "export": {
+      "title": "Nachweise als Datei"
     }
   },
   "accessDenied": {
@@ -263,8 +421,34 @@
       "overview": {
         "on": "Aktiv",
         "off": "Aus",
+        "passkey": "Aktiv, mit Passkey",
         "authenticator": "Authenticator-App",
         "devices": "{count} angemeldetes Gerät | {count} angemeldete Geräte"
+      },
+      "passkeys": {
+        "title": "Passkeys",
+        "description": "Melde dich mit Fingerabdruck, Gesicht oder Geräte-PIN statt mit dem Passwort an. Mit einem Passkey entfällt auch der Zwei-Faktor-Code.",
+        "add": "Passkey hinzufügen",
+        "addDescription": "Benenne ihn nach dem Gerät oder Passwortmanager, der ihn speichert. Danach fragt dein Browser nach einer Bestätigung.",
+        "name": "Name",
+        "nameHint": "Zum Beispiel MacBook, iPhone oder 1Password.",
+        "renameTitle": "Passkey umbenennen",
+        "renameNamed": "{name} umbenennen",
+        "removeNamed": "{name} entfernen",
+        "removeTitle": "Passkey entfernen",
+        "removeConfirm": "{name} entfernen? Er funktioniert dann für dieses Konto nicht mehr. Lösch ihn auch auf dem Gerät oder im Passwortmanager.",
+        "empty": "Noch keine Passkeys.",
+        "synced": "Synchronisiert",
+        "addedOn": "Hinzugefügt {date}",
+        "lastUsed": "Zuletzt benutzt {when}",
+        "neverUsed": "Noch nie benutzt",
+        "added": "Passkey hinzugefügt.",
+        "renamed": "Passkey umbenannt.",
+        "removed": "Passkey entfernt.",
+        "unsupported": "Dieser Browser unterstützt keine Passkeys.",
+        "duplicate": "Auf diesem Gerät gibt es schon einen Passkey für dein Konto.",
+        "failed": "Der Passkey wurde nicht erstellt. Versuch es noch einmal.",
+        "error": "Der Passkey konnte nicht geändert werden: {error}"
       }
     },
     "export": {
@@ -386,7 +570,26 @@
         "expired": "abgelaufen"
       }
     },
-    "rowActions": "Aktionen"
+    "rowActions": "Aktionen",
+    "description": "Wer in diesem Team arbeitet, und was jede Person darf.",
+    "roles": {
+      "owner": {
+        "name": "Inhaber",
+        "hint": "Alles, auch der Name des Teams, die Rollen anderer und das Entfernen von Inhabern."
+      },
+      "admin": {
+        "name": "Admin",
+        "hint": "Lädt Personen ein und entfernt sie, verwaltet Kunden und Webhooks und legt fest, wie lange Nachweise aufbewahrt werden."
+      },
+      "member": {
+        "name": "Mitglied",
+        "hint": "Baut und veröffentlicht Banner für jeden Kunden. Sieht Kunden und Einwilligungsnachweise."
+      },
+      "client": {
+        "name": "Kunde",
+        "hint": "Eine Person eines Kunden. Sieht nur dessen Projekte, mit den Rechten des Kunden."
+      }
+    }
   },
   "mutations": {
     "notifications": {
@@ -425,10 +628,12 @@
         "error": "Das hat nicht geklappt: {error}"
       },
       "update": {
-        "error": "Das hat nicht geklappt: {error}"
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Kunde gespeichert."
       },
       "delete": {
-        "error": "Das hat nicht geklappt: {error}"
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Kunde entfernt."
       },
       "invite": {
         "error": "Das hat nicht geklappt: {error}",
@@ -469,6 +674,14 @@
       "reject": {
         "error": "Das hat nicht geklappt: {error}",
         "success": "Abgelehnt"
+      },
+      "copySettings": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Einstellungen kopiert"
+      },
+      "setTemplate": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Vorlage gespeichert"
       }
     },
     "categories": {
@@ -513,6 +726,66 @@
       },
       "suggest": {
         "error": "Etwas ist schiefgelaufen."
+      },
+      "shareReport": {
+        "error": "Etwas ist schiefgelaufen."
+      },
+      "subscribeReport": {
+        "error": "Etwas ist schiefgelaufen.",
+        "success": "Wöchentlicher Bericht aktualisiert."
+      }
+    },
+    "scannerInstallations": {
+      "create": {
+        "error": "Der Worker konnte nicht verbunden werden: {error}"
+      },
+      "revoke": {
+        "error": "Der Worker konnte nicht widerrufen werden: {error}",
+        "success": "Worker widerrufen."
+      }
+    },
+    "managedScripts": {
+      "create": {
+        "error": "Das hat nicht geklappt: {error}"
+      },
+      "update": {
+        "error": "Das hat nicht geklappt: {error}"
+      },
+      "delete": {
+        "error": "Das hat nicht geklappt: {error}"
+      }
+    },
+    "tcfSuspensions": {
+      "create": {
+        "error": "Etwas ist schiefgelaufen.",
+        "success": "TCF gesperrt."
+      },
+      "lift": {
+        "error": "Etwas ist schiefgelaufen.",
+        "success": "Sperre aufgehoben."
+      }
+    },
+    "branding": {
+      "update": {
+        "error": "Etwas ist schiefgelaufen."
+      }
+    },
+    "experiments": {
+      "save": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Entwurf gespeichert"
+      },
+      "start": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Experiment gestartet"
+      },
+      "stop": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Experiment beendet"
+      },
+      "apply": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Variante b übernommen"
       }
     }
   },
@@ -575,7 +848,8 @@
       "security": "Sicherheit",
       "people": "Team",
       "general": "Allgemein",
-      "scans": "Scans"
+      "scans": "Scans",
+      "publishing": "Veröffentlichen"
     },
     "actions": {
       "markAllSeen": "Alle als gesehen markieren",
@@ -625,6 +899,37 @@
         "hint": "Ein Scan hat etwas vor der Einwilligung gefunden.",
         "title": "Vor der Einwilligung gesetzt auf {project}",
         "body": "{count} Cookie, Speicherschlüssel oder Aufruf wird ohne Notwendigkeit vor der Einwilligung gesetzt. | {count} Cookies, Speicherschlüssel oder Aufrufe werden ohne Notwendigkeit vor der Einwilligung gesetzt."
+      },
+      "publishing_approval_requested": {
+        "label": "Freigabeanfragen",
+        "hint": "Die Agentur bittet dich, eine neue Version eines Banners freizugeben.",
+        "title": "Version {version} von {project} freigeben",
+        "body": "{name} bittet dich um Freigabe. Auf der Website ändert sich nichts, bis du freigibst."
+      },
+      "publishing_approved": {
+        "label": "Version freigegeben",
+        "hint": "Ein Kunde hat eine Version freigegeben, die du geschickt hast.",
+        "title": "Version {version} von {project} ist live",
+        "body": "{name} hat sie freigegeben."
+      },
+      "publishing_declined": {
+        "label": "Version abgelehnt",
+        "hint": "Ein Kunde hat eine Version abgelehnt, die du geschickt hast.",
+        "title": "{name} hat Version {version} von {project} abgelehnt",
+        "body": "Auf der Website hat sich nichts geändert. Ändere das Projekt und frag erneut an.",
+        "bodyWithReason": "Auf der Website hat sich nichts geändert. Begründung: {reason}"
+      },
+      "publishing_published_without_approval": {
+        "label": "Ohne Freigabe veröffentlicht",
+        "hint": "Eine Version ging live, die nichts ändert, das Besucher bemerken würden.",
+        "title": "Version {version} von {project} ist live",
+        "body": "Sie ändert nichts, das Besucher bemerken würden, deshalb hat sie nicht auf deine Freigabe gewartet."
+      },
+      "scans_report": {
+        "label": "Wöchentlicher Scan-Bericht",
+        "hint": "Der letzte Scan der Projekte, denen du folgst, jeden Montag.",
+        "title": "Dein wöchentlicher Scan-Bericht",
+        "body": "{count} Projekt gescannt, {violations} mit etwas vor der Einwilligung. | {count} Projekte gescannt, {violations} mit etwas vor der Einwilligung."
       }
     }
   },
@@ -721,7 +1026,10 @@
       "sessionRevoked": "Gerät abgemeldet",
       "dataExported": "Daten exportiert",
       "tokenCreated": "Zugangstoken erstellt",
-      "tokenRevoked": "Zugangstoken widerrufen"
+      "tokenRevoked": "Zugangstoken widerrufen",
+      "passkeyAdded": "Passkey hinzugefügt",
+      "passkeyRemoved": "Passkey entfernt",
+      "signedInPasskey": "Mit Passkey angemeldet"
     }
   },
   "sessions": {
@@ -932,7 +1240,8 @@
     },
     "attempts": "{count} Versuch | {count} Versuche",
     "payload": "Inhalt",
-    "response": "Antwort"
+    "response": "Antwort",
+    "emptyHint": "Ein Endpunkt bekommt einen signierten POST, sobald sich ein Kunde, ein Projekt oder eine Person ändert. Mit Neuer Endpunkt fügst du einen hinzu."
   },
   "unsaved": {
     "title": "Änderungen verwerfen?",
@@ -957,7 +1266,8 @@
       "rights": "Ihre Rechte",
       "people": "Personen",
       "projects": "Projekte",
-      "email": "E-Mail"
+      "email": "E-Mail",
+      "client": "Kunde"
     },
     "rights": {
       "read-only": "Nur lesen",
@@ -968,6 +1278,32 @@
       "read-only": "Sie sehen ihre Projekte und was veröffentlicht ist.",
       "approve": "Nichts von ihnen geht live, bevor jemand von ihnen es freigibt.",
       "edit": "Sie ändern und veröffentlichen ihre Projekte selbst."
+    },
+    "emptyHint": "Ein Kunde ist, für wen ein Banner gedacht ist. Lege einen an und lade dann seine Leute ein, um die eigenen Projekte zu sehen, freizugeben oder zu bearbeiten.",
+    "listError": "Die Kunden konnten nicht geladen werden.",
+    "search": "Kunden und ihre Leute durchsuchen…",
+    "noMatch": "Kein Kunde passt zu dieser Suche.",
+    "open": "{client} öffnen",
+    "details": "Name und Rechte",
+    "invited": "{count} eingeladen",
+    "nobody": "Noch niemand",
+    "deleteHint": "Seine Leute verlieren den Zugang zu diesem Team. Ihre Konten bleiben bestehen.",
+    "deleteBlocked": "Ein Kunde mit Projekten kann nicht entfernt werden. Lösche oder verschiebe zuerst seine Projekte.",
+    "people": {
+      "title": "Personen",
+      "none": "Von diesem Kunden kann sich noch niemand anmelden.",
+      "inviteLabel": "Per E-Mail einladen",
+      "invited": "Eingeladen, Link läuft ab {when}",
+      "expired": "Einladung abgelaufen",
+      "remove": "{name} entfernen",
+      "resend": "Einladung an {email} erneut senden",
+      "revoke": "Einladung für {email} zurückziehen"
+    },
+    "projects": {
+      "none": "Noch keine Projekte.",
+      "count": "{count} Projekt | {count} Projekte",
+      "unit": "Projekt | Projekte",
+      "open": "Projekte öffnen"
     }
   },
   "projects": {
@@ -985,23 +1321,14 @@
       "state": "Live",
       "defaultLocale": "Standardsprache",
       "privacyPolicyUrl": "Datenschutzerklärung",
-      "imprintUrl": "Impressum"
+      "imprintUrl": "Impressum",
+      "cookieDomain": "Gemeinsame Einwilligungs-Domain",
+      "groupUrl": "Seite über die Gruppe von Websites"
     },
     "state": {
       "live": "Version {version}",
       "draft": "Nicht veröffentlicht",
       "awaiting": "Wartet auf Freigabe"
-    },
-    "tabs": {
-      "overview": "Übersicht",
-      "services": "Dienste",
-      "texts": "Texte",
-      "theme": "Gestaltung",
-      "policy": "Richtlinie",
-      "settings": "Einstellungen",
-      "consent": "Einwilligungen",
-      "tcf": "TCF",
-      "scans": "Scans"
     },
     "locales": {
       "bg": "Bulgarisch",
@@ -1022,43 +1349,68 @@
       "lv": "Lettisch",
       "mt": "Maltesisch",
       "nl": "Niederländisch",
+      "no": "Norwegisch",
       "pl": "Polnisch",
       "pt": "Portugiesisch",
       "ro": "Rumänisch",
       "sk": "Slowakisch",
       "sl": "Slowenisch",
-      "sv": "Schwedisch"
+      "sv": "Schwedisch",
+      "tr": "Türkisch",
+      "uk": "Ukrainisch"
     },
     "problems": {
       "privacyPolicy": "Trage in den Einstellungen den Link zur Datenschutzerklärung ein: Das Banner verlinkt sie.",
-      "imprint": "Ein Text verlinkt das Impressum: Trage seinen Link in den Einstellungen ein."
+      "imprint": "Ein Text verlinkt das Impressum: Trage seinen Link in den Einstellungen ein.",
+      "tcfVendorList": "TCF ist an, aber es wurde noch keine Global Vendor List synchronisiert: php artisan tcf:sync ausführen.",
+      "tcfVendors": "TCF ist an, aber keiner der gewählten Anbieter steht in der aktuellen Global Vendor List.",
+      "tcfCountry": "TCF ist an: Wähle im TCF-Tab das Land des Publishers.",
+      "tcfCmpList": "TCF ist an, aber die CMP-Liste von IAB wurde noch nicht synchronisiert: php artisan tcf:sync ausführen.",
+      "tcfCmpUnlisted": "Die CMP-ID der Installation steht nicht auf der CMP-Liste von IAB: prüfe CRUMB_TCF_CMP_ID.",
+      "tcfCmpDeleted": "IAB hat die CMP-ID der Installation von seiner CMP-Liste gelöscht: TCF lässt sich damit nicht veröffentlichen.",
+      "tcfLayout": "TCF braucht das Modal-Layout, das die Seite bis zur Entscheidung abdeckt: Ändere es in der Gestaltung.",
+      "tcfSettingsButton": "TCF braucht auf jeder Seite einen Weg zurück zu den Einstellungen: Schalte in der Gestaltung den Einstellungs-Button ein oder bestätige im TCF-Tab, dass jede Seite darauf verlinkt.",
+      "tcfContrast": "TCF braucht für die Hauptbuttons einen Kontrast von mindestens 5:1: Wähle in der Gestaltung eine kräftigere Hauptfarbe.",
+      "tcfCss": "TCF-Projekte können kein eigenes CSS verwenden, weil es verbergen könnte, was Besucher sehen müssen: Leere es in der Gestaltung.",
+      "tcfGroupLink": "TCF mit einer Einwilligung für alle Subdomains braucht die Seite über die Seitengruppe: Trage ihren Link in den Einstellungen ein.",
+      "tcfLoad": "Ein Dienst läuft nach TCF ohne TCF-Anbieter: Verknüpfe ihn im TCF-Tab mit seinem Anbieter oder lass ihn auf seine Kategorie warten.",
+      "consentModeAdvanced": "Der erweiterte Consent Mode startet jeden Dienst mit Consent-Mode-Signalen vor der Einwilligung, und nur Google-Tags antworten mit cookielosen Pings: Entferne die Signale bei den anderen Diensten oder nutze den einfachen Modus."
     },
     "publish": {
-      "live": "Live auf den Sites",
       "action": "Version {version} veröffentlichen",
       "request": "Freigabe beim Kunden anfragen",
       "asksAgain": "Wer schon gewählt hat, wird erneut gefragt: Ein Dienst oder eine Kategorie ist neu oder verschoben.",
       "keepsChoices": "Besucher behalten ihre Wahl.",
-      "pending": "{name} hat am {when} eine Veröffentlichung angefragt. Sie geht live, sobald der Kunde freigibt.",
       "someone": "Jemand",
       "approve": "Freigeben und veröffentlichen",
-      "reject": "Ablehnen"
+      "reject": "Ablehnen",
+      "review": "Prüfen und veröffentlichen",
+      "short": "Veröffentlichen",
+      "reviewRequest": "Anfrage prüfen",
+      "live": "Live auf den Sites",
+      "pending": "{name} hat am {when} eine Veröffentlichung angefragt. Sie geht live, sobald der Kunde freigibt.",
+      "drafts": {
+        "texts": "{count} Sprache enthält Bannertexte, die eine KI entworfen und niemand geprüft hat: {languages}. Sie werden als ungeprüft gekennzeichnet veröffentlicht; die Veröffentlichung wird dadurch nicht blockiert. | {count} Sprachen enthalten Bannertexte, die eine KI entworfen und niemand geprüft hat: {languages}. Sie werden als ungeprüft gekennzeichnet veröffentlicht; die Veröffentlichung wird dadurch nicht blockiert.",
+        "tcf": "Die TCF-Beschriftungen in {count} Sprache sind ein KI-Entwurf, den niemand geprüft hat: {languages}. | Die TCF-Beschriftungen in {count} Sprachen sind ein KI-Entwurf, den niemand geprüft hat: {languages}.",
+        "more": "{languages} und {count} weitere",
+        "open": "Ansehen"
+      }
     },
     "embed": {
-      "title": "Einbinden",
       "hint": "Als Erstes im <head> jeder Seite, vor jedem Tag, das es steuert.",
       "markup": "Kennzeichnen, was auf Einwilligung wartet",
       "copied": "Kopiert",
-      "checkTitle": "Installation prüfen",
       "check": "Jetzt prüfen",
       "checkFailed": "Die Prüfung lief nicht: {error}",
-      "noDomains": "Trage die Domains in den Einstellungen ein, um sie zu prüfen.",
       "checked": "Geprüft {when}",
       "status": {
-        "found": "lädt das Banner",
+        "found": "Tag in der Seite gefunden",
         "missing": "Tag auf der Startseite nicht gefunden",
-        "unreachable": "nicht erreichbar"
-      }
+        "unreachable": "Nicht erreichbar"
+      },
+      "title": "Einbinden",
+      "checkTitle": "Installation prüfen",
+      "noDomains": "Trage die Domains in den Einstellungen ein, um sie zu prüfen."
     },
     "history": {
       "title": "Verlauf",
@@ -1070,7 +1422,9 @@
         "published": "Veröffentlicht",
         "rejected": "Abgelehnt",
         "superseded": "Ersetzt"
-      }
+      },
+      "error": "Der Verlauf konnte nicht geladen werden.",
+      "request": "Anfrage"
     },
     "categories": {
       "necessary": "Notwendig",
@@ -1087,15 +1441,15 @@
         "name": "Name",
         "description": "Beschreibung",
         "preselected": "Vorausgewählt"
-      }
+      },
+      "removeFirst": "Zuerst ihre Dienste verschieben oder entfernen"
     },
     "services": {
       "add": "Dienst hinzufügen",
       "createTitle": "Dienst hinzufügen",
       "editTitle": "Dienst bearbeiten",
-      "createDescription": "Wähle einen aus dem Katalog oder beschreibe deinen eigenen.",
       "catalog": "Aus dem Katalog",
-      "custom": "Ein eigener Dienst",
+      "custom": "Eigenen beschreiben",
       "deleteTitle": "Dienst entfernen",
       "deleteConfirm": "{service} entfernen? Seine Tags laufen ab der nächsten Veröffentlichung nicht mehr.",
       "none": "Noch nichts hier.",
@@ -1122,16 +1476,62 @@
         "consentMode": "Signale für Google Consent Mode"
       },
       "hostCount": "{count} Host | {count} Hosts",
-      "cookieCount": "{count} Cookie | {count} Cookies"
+      "cookieCount": "{count} Cookie | {count} Cookies",
+      "pickHint": "Durchsuche den Katalog. Enter wählt einen Dienst, danach ist die Suche bereit für den nächsten.",
+      "search": "Nach Name, Anbieter, Cookie oder Host suchen",
+      "all": "Alle",
+      "added": "{service} ist hinzugefügt",
+      "resultCount": "{count} Dienst | {count} Dienste",
+      "inProject": "Hinzugefügt",
+      "hasTag": "crumb kann dieses Tag laden",
+      "noMatches": "Im Katalog passt nichts zu „{term}“",
+      "noMatchesHint": "Versuch es mit dem Namen des Anbieters oder einem Cookie, das der Dienst setzt. Einen Dienst, den der Katalog nicht kennt, kannst du selbst beschreiben.",
+      "customTitle": "Ein eigener Dienst",
+      "customDescription": "Für ein Werkzeug, das der Katalog nicht kennt. Besucher lesen Name, Anbieter und Beschreibung im Banner.",
+      "backToList": "Zurück zum Katalog",
+      "managed": "crumb lädt das Tag",
+      "managedHint": "Die Website braucht dafür keinen Code. Das Tag kommt erst dazu, wenn ein Besucher die Kategorie akzeptiert, und nie vorher.",
+      "markHint": "Das Tag bleibt im Code der Website. Markiere das Skript oder den Frame so, damit es auf die Einwilligung wartet:",
+      "placement": "In den Einstellungen des Banners",
+      "alwaysOn": "immer aktiv",
+      "addTag": "Tag hinzufügen",
+      "retentionUnits": {
+        "session": "Sitzung",
+        "days": "{count} Tag | {count} Tage",
+        "months": "{count} Monate",
+        "years": "{count} Jahr | {count} Jahre"
+      },
+      "loadError": "Die Dienste konnten nicht geladen werden",
+      "empty": {
+        "title": "Noch keine Dienste",
+        "description": "Ein Dienst ist ein Werkzeug auf der Website, das Cookies setzt oder von einer anderen Firma lädt: Statistik, ein Werbe-Pixel, ein Videoplayer, eine Karte. Besucher akzeptieren oder lehnen Dienste nach Kategorie ab.",
+        "action": "Dienst hinzufügen öffnet den Katalog gängiger Werkzeuge, mit ihren Cookies und Hosts."
+      },
+      "count": "{count} Dienst | {count} Dienste",
+      "loadedByCrumb": "crumb lädt das Tag",
+      "changeId": "Ändern",
+      "loadedBySite": "Tag im Code der Website, markiert mit",
+      "letCrumbLoad": "Von crumb laden lassen",
+      "deleteManagedConfirm": "{service} entfernen? crumb lädt das Tag ab der nächsten Veröffentlichung nicht mehr, und das verwaltete Skript wird mit entfernt.",
+      "changeDetails": "Angaben ändern",
+      "createDescription": "Wähle einen aus dem Katalog oder beschreibe deinen eigenen.",
+      "load": {
+        "title": "Wann er lädt",
+        "category": "Auf die Kategorie warten",
+        "categoryHint": "Läuft, sobald der Besucher {category} akzeptiert. Nach einer Ablehnung zeigt die Website keine Werbung von ihm.",
+        "tcf": "Nach jeder Auswahl laden, gesteuert über TCF",
+        "tcfHint": "Läuft, sobald der Besucher gewählt hat, auch nach einer Ablehnung, und liest am TC-String ab, was er darf. Ein Werbe-Tag wie AdSense liefert ohne Einwilligung dann eingeschränkte Anzeigen aus: keine Werbe-Cookies, kein Profil, keine Personalisierung. Nach einer Änderung werden Besucher erneut gefragt.",
+        "tcfShort": "Lädt nach jeder Auswahl, gesteuert über TCF"
+      },
+      "customHint": "Von Hand ausfüllen"
     },
     "texts": {
       "banner": "Banner",
-      "bannerHint": "Ein leeres Feld nutzt den mitgelieferten Text, der darin steht. Die Beschreibung verlinkt {'{privacyPolicy}'} und {'{imprint}'}.",
+      "bannerHint": "Die Beschreibung verlinkt {'{privacyPolicy}'} und {'{imprint}'}.",
       "categories": "Kategorien",
       "services": "Dienste",
       "name": "{of}: Name",
       "description": "{of}: Beschreibung",
-      "unreviewed": "Mitgelieferter Text ist ein ungeprüfter Entwurf",
       "save": "Texte speichern",
       "keys": {
         "title": "Titel",
@@ -1144,19 +1544,66 @@
         "placeholder": "Blockierter Inhalt",
         "placeholderLoad": "Knopf Inhalt laden",
         "privacyPolicy": "Link Datenschutzerklärung",
-        "imprint": "Link Impressum"
-      }
+        "imprint": "Link Impressum",
+        "cookieName": "Spalte Name",
+        "cookieType": "Spalte Art",
+        "cookieRetention": "Spalte Speicherdauer",
+        "cookieSession": "Sitzung",
+        "cookiePersistent": "Bis zur Löschung",
+        "cookieProvider": "Anbieter",
+        "consentId": "Einwilligungs-ID",
+        "consentDate": "Datum der Auswahl",
+        "consentNone": "Noch keine Auswahl",
+        "consentAllowed": "Erlaubte Kategorien",
+        "consentChange": "Button Cookie-Auswahl ändern",
+        "cookieChoices": "Name des eigenen Cookies von crumb",
+        "cookieChoicesDescription": "Zweck des eigenen Cookies von crumb"
+      },
+      "cookies": "Cookie-Informationen",
+      "language": "Sprache",
+      "compare": "Vergleichen mit",
+      "noCompare": "Kein Vergleich",
+      "search": "Texte durchsuchen",
+      "changedOnly": "Nur geänderte",
+      "changed": "Geändert",
+      "changedCount": "{count} Text geändert | {count} Texte geändert",
+      "useShipped": "Mitgelieferten Text verwenden",
+      "shipped": "Mitgeliefert:",
+      "noMatches": "Kein Text passt zu „{term}“.",
+      "noneChanged": "In dieser Sprache ist nichts geändert. Alle {total} Texte sind die mitgelieferten.",
+      "loadError": "Die Texte konnten nicht geladen werden",
+      "links": "Verlinkt",
+      "linkUnset": "noch keine Adresse, siehe Projekteinstellungen",
+      "review": {
+        "source": "Das ist der Quelltext. Er wartet noch auf eine rechtliche Prüfung.",
+        "checked": "Eine Person hat jeden mitgelieferten Text dieser Sprache mit der Quelle abgeglichen. Keine rechtliche Prüfung.",
+        "allDrafts": "Jeder mitgelieferte Text dieser Sprache ist ein KI-Entwurf, den niemand geprüft hat. Er wird als ungeprüft gekennzeichnet veröffentlicht; ein hier eingetragener Text ersetzt ihn.",
+        "someDrafts": "{count} mitgelieferter Text dieser Sprache ist ein KI-Entwurf, den niemand geprüft hat. Er wird als ungeprüft gekennzeichnet veröffentlicht; ein hier eingetragener Text ersetzt ihn. | {count} mitgelieferte Texte dieser Sprache sind KI-Entwürfe, die niemand geprüft hat. Sie werden als ungeprüft gekennzeichnet veröffentlicht; ein hier eingetragener Text ersetzt einen davon.",
+        "field": "KI-Entwurf",
+        "tab": "Enthält ungeprüfte KI-Entwürfe"
+      },
+      "unreviewed": "Mitgelieferter Text ist ein ungeprüfter Entwurf"
     },
     "theme": {
       "layout": "Layout",
       "position": "Position",
+      "presets": "Look",
+      "presetNames": {
+        "ink": "Tinte",
+        "outline": "Kontur",
+        "accent": "Akzent"
+      },
       "colors": "Farben",
-      "colorsHint": "Leere Farben folgen dem hellen oder dunklen Modus des Besuchers. Sobald eine Farbe gesetzt ist, steht die Palette fest.",
+      "colorsHint": "Leere Farben folgen dem hellen oder dunklen Modus des Besuchers. Sobald eine Farbe gesetzt ist, steht die Palette fest, außer es sind auch Farben für den dunklen Modus gesetzt.",
+      "darkColors": "Farben im dunklen Modus",
+      "darkColorsHint": "Für Besucher im dunklen Modus, über den Farben oben. Leere behalten die Farbe oben oder den dunklen Standard.",
       "shape": "Schrift und Form",
       "default": "Standard",
       "css": "Eigenes CSS",
       "cssHint": "Gilt nur im Banner. Es darf nichts laden und nichts animieren.",
-      "reset": "Zurücksetzen",
+      "settingsButton": "Einstellungs-Button",
+      "settingsButtonHint": "Besucher ändern ihre Wahl später über einen kleinen Button in dieser Ecke. Seiten mit den Cookie-Informationen kommen ohne ihn aus.",
+      "settingsButtonOff": "Aus",
       "save": "Gestaltung speichern",
       "firstLayer": "Banner",
       "settingsLayer": "Einstellungen",
@@ -1195,29 +1642,81 @@
         "size": "Alle ablehnen und Alle akzeptieren müssen gleich groß sein.",
         "weight": "Alle ablehnen und Alle akzeptieren brauchen dieselbe Schriftstärke und -größe.",
         "colours": "Alle ablehnen und Alle akzeptieren brauchen dieselben Farben.",
-        "runtime": "Diese Gestaltung hat kein eigenes CSS: Bei dieser Breite setzt das Banner selbst die Größen unterschiedlich."
-      }
+        "runtime": "Diese Gestaltung hat kein eigenes CSS: Bei dieser Breite setzt das Banner selbst die Größen unterschiedlich.",
+        "blocked": "Eigenes CSS macht Alle ablehnen und Alle akzeptieren ungleich. Behebe das, um zu speichern."
+      },
+      "previewLayer": "Ebene",
+      "previewLocale": "Sprache der Vorschau",
+      "previewScheme": "Farbmodus des Besuchers",
+      "previewWidth": "Bildschirm",
+      "previewError": "Die Vorschau konnte nicht geladen werden.",
+      "pickColor": "Farbe wählen",
+      "useDefault": "Standard verwenden",
+      "presetsHint": "Setzt Stil und Farbe der Knöpfe, hell und dunkel. Jedes Token lässt sich danach noch ändern.",
+      "reset": "Zurücksetzen",
+      "preview": "Vorschau",
+      "previewDrawing": "Das Banner wird geladen",
+      "previewFailed": "Das Banner wurde nicht geladen.",
+      "previewStale": "Die letzte Änderung wurde nicht geladen. Das ist das Banner davor."
     },
     "policy": {
-      "default": "Standardmodus",
-      "defaultHint": "Wo keine Region abweicht. Ohne Regionssignal fragt das Banner immer zuerst.",
+      "default": "Wie das Banner fragt",
+      "defaultHint": "Das gilt überall, wo keine Regel für eine Region unten etwas anderes sagt. Ist die Region eines Besuchers nicht bekannt, wird immer zuerst gefragt.",
       "modes": {
         "opt-in": "Opt-in",
         "opt-out": "Opt-out"
       },
       "modesHint": {
-        "opt-in": "Nichts Optionales läuft, bevor der Besucher zustimmt. Pflicht im EWR, im Vereinigten Königreich und in der Schweiz.",
-        "opt-out": "Vorausgewählte Kategorien laufen, bis der Besucher widerspricht. Ein GPC-Signal gilt als Widerspruch."
+        "opt-in": "Nichts Optionales läuft, bevor der Besucher zustimmt. Das Banner bietet Alle akzeptieren, Alle ablehnen und Einstellungen gleichwertig an. Im EWR, im Vereinigten Königreich und in der Schweiz ist das Pflicht.",
+        "opt-out": "Die vorausgewählten Kategorien laufen ab dem ersten Seitenaufruf. Das Banner ist ein Hinweis mit Einstellungen und Ablehnen. Ein Browser, der Global Privacy Control sendet, gilt als Ablehnung. Im EWR, im Vereinigten Königreich und in der Schweiz nicht erlaubt."
       },
-      "regions": "Abweichende Regionen",
-      "regionsHint": "Ein Ländercode, EEA, UK, CH oder ein US-Bundesstaat wie US-CA.",
-      "noRegions": "Keine Abweichungen: Der Standardmodus gilt überall.",
-      "region": "Region",
-      "addRegion": "Region hinzufügen",
+      "regions": "Regeln für Regionen",
+      "regionsHint": "Länder und US-Bundesstaaten, in denen anders gefragt wird. Das Banner erfährt die Region des Besuchers von dem Server, der es ausliefert.",
+      "addRegion": "Land oder US-Bundesstaat hinzufügen",
       "reask": "Erneut fragen",
       "reaskHint": "Nach einer Ablehnung bleibt das Banner so lange weg und fragt dann erneut.",
       "reaskLabel": "Wartezeit nach Ablehnung",
-      "save": "Richtlinie speichern"
+      "save": "Richtlinie speichern",
+      "modeTitles": {
+        "opt-in": "Zuerst fragen",
+        "opt-out": "Laufen lassen, bis der Besucher widerspricht"
+      },
+      "noRegionMatch": "Kein Land oder Bundesstaat passt.",
+      "locked": "Hier wird immer zuerst gefragt, das verlangt das Gesetz",
+      "groups": {
+        "EEA": "Europäischer Wirtschaftsraum",
+        "UK": "Vereinigtes Königreich",
+        "CH": "Schweiz"
+      },
+      "summary": {
+        "title": "Was Besucher bekommen",
+        "everywhere": "Überall",
+        "elsewhere": "Überall sonst",
+        "unknown": "Region nicht bekannt",
+        "beforeOptIn": "Vor einer Auswahl laufen nur notwendige Dienste.",
+        "beforeOptOut": "Vor einer Auswahl laufen auch: {categories}.",
+        "beforeOptOutNone": "Vor einer Auswahl laufen nur notwendige Dienste, weil noch keine Kategorie vorausgewählt ist.",
+        "banner": {
+          "opt-in": "Das Banner fragt mit Alle akzeptieren, Alle ablehnen und Einstellungen.",
+          "opt-out": "Das Banner ist ein Hinweis mit Einstellungen und Ablehnen. Global Privacy Control lehnt für den Besucher ab."
+        },
+        "preselectHint": "Welche Kategorien vor einer Auswahl laufen, legst du je Kategorie fest, unter"
+      },
+      "noRegions": "Keine Abweichungen: Der Standardmodus gilt überall.",
+      "region": "Region",
+      "acceptLabel": "Erneut fragen nach Zustimmung",
+      "months": "{count} Monate",
+      "acceptDefault": "{count} Monate (Standard)",
+      "acceptHint": "Eine Zustimmung gilt so lange, dann fragt das Banner erneut, damit Besucher daran erinnert werden, dass sie ihre Wahl ändern können. 13 Monate sind das Längste, wie es IAB TCF verlangt.",
+      "acceptTcf": "Dieses Projekt verwendet TCF, das mindestens alle 13 Monate eine Erinnerung verlangt. Eine kürzere Wartezeit ist in Ordnung.",
+      "consentMode": {
+        "title": "Google Consent Mode",
+        "hint": "Wie sich Google-Tags verhalten, bevor ein Besucher sie erlaubt. Besucher sehen in beiden Fällen dasselbe Banner.",
+        "basic": "Einfach",
+        "basicHint": "Google-Tags warten, bis der Besucher sie erlaubt, wie jeder andere Dienst. Bis dahin erhält Google nichts von ihnen.",
+        "advanced": "Erweitert",
+        "advancedHint": "Google-Tags laden ab dem ersten Seitenaufruf, alle Consent-Mode-Signale auf abgelehnt. Vor einer Auswahl und nach einer Ablehnung senden sie Google cookielose Pings: Es werden keine Cookies gelesen oder gesetzt, aber jeder Ping teilt Google die Seite, die Uhrzeit, den Browser und dessen IP-Adresse mit, und dass die Einwilligung fehlt. Google schätzt damit Conversions. crumb schaltet außerdem ads_data_redaction ein, das Klick-IDs von Anzeigen aus den Pings entfernt, und schaltet url_passthrough nie ein. In diesem Modus dürfen nur Google-Tags Consent-Mode-Signale angeben."
+      }
     },
     "settings": {
       "site": "Site",
@@ -1228,38 +1727,485 @@
       "deleteTitle": "Projekt löschen",
       "deleteHint": "Veröffentlichte Dateien bleiben online, bis das Tag von der Site entfernt ist.",
       "delete": "Projekt löschen",
-      "deleteConfirm": "{project} mit seinen Diensten und dem Verlauf löschen?"
+      "deleteConfirm": "{project} mit seinen Diensten und dem Verlauf löschen?",
+      "siteHint": "Der Name ist für dich und den Kunden. Auf den Domains läuft das Banner: Die Installationsprüfung und die Scans rufen sie auf.",
+      "cookieDomainHint": "Um einmal für alle Subdomains wie shop.example.com und blog.example.com zu fragen, trage example.com ein. Jede Domain oben muss darunter liegen. Leer: Jede Domain fragt für sich.",
+      "languageCount": "{count} von {total} Sprachen",
+      "selectAll": "Alle auswählen",
+      "onlyDefault": "Nur die Standardsprache",
+      "default": "Standard",
+      "groupUrlHint": "Die Websites unter {domain} teilen eine Einwilligung. Eine Seite, die sie aufzählt und auf die TCF-Banner verlinken.",
+      "groupUrlTcf": "Die Websites unter {domain} teilen eine Einwilligung, deshalb muss das TCF-Banner auf eine Seite verlinken, die sie aufzählt. Für TCF erforderlich.",
+      "template": "Vorlage",
+      "templateHint": "Neue Projekte des Teams starten von der Vorlage, egal für welchen Kunden. Ein Team hat eine.",
+      "useAsTemplate": "Als Vorlage für neue Projekte verwenden",
+      "copy": "Einstellungen kopieren",
+      "copyHint": "Ersetze Teile dieses Projekts durch die eines anderen Projekts. Live geht erst etwas, wenn du veröffentlichst.",
+      "copySource": "Aus Projekt",
+      "copyGroups": "Was kopiert wird",
+      "copyNoProjects": "Kein anderes Projekt in diesem Team.",
+      "copyTitle": "Einstellungen von {source} kopieren?",
+      "copyConfirm": "Das ersetzt Folgendes in {project}: {groups}.",
+      "copyScope": "Dienste und Kategorien sind das, wonach Besucher gefragt werden. Ändern sie sich, fragt das Banner nach der nächsten Veröffentlichung alle Besucher erneut.",
+      "copyAction": "Ersetzen und kopieren"
     },
     "tcf": {
       "title": "IAB TCF",
-      "description": "Für Websites, die programmatische Werbung verkaufen. Das Banner zeigt dann die Zwecke und Anbieter der IAB Global Vendor List und beantwortet __tcfapi mit einem TC-String.",
-      "off": "TCF ist für diese Installation aus. Es braucht eine IAB-CMP-ID in CRUMB_TCF_CMP_ID; bis dahin wird nichts von TCF veröffentlicht.",
-      "cmpId": "CMP-ID",
-      "gvl": "Global Vendor List",
+      "description": "Für Websites, die programmatische Werbung verkaufen. Das Banner zeigt dann die Werbezwecke von IAB und die Werbeanbieter, mit denen der Publisher arbeitet, und gibt die Wahl jedes Besuchers im Standardformat von IAB an diese Anbieter weiter.",
+      "cmpId": "IAB-Registrierung (CMP-ID)",
+      "gvl": "Anbieterliste von IAB",
       "gvlVersion": "Version {version}, aktualisiert am {date}",
       "noGvl": "Noch nicht synchronisiert. php artisan tcf:sync ausführen.",
       "enabled": "TCF in diesem Projekt verwenden",
       "enabledHint": "Besucher werden erneut gefragt, wenn TCF eingeschaltet oder ein Anbieter hinzugefügt wird.",
       "country": "Land des Publishers",
       "countryHint": "Das Land, dessen Recht für den Publisher gilt, meist der Sitz des Unternehmens.",
-      "countryLabel": "Ländercode",
-      "vendors": "Anbieter",
-      "vendorsHint": "Die Ad-Tech-Anbieter, mit denen der Publisher arbeitet. Nur diese werden Besuchern gezeigt und können eine Einwilligung erhalten.",
-      "noVendors": "Keine Anbieter gewählt.",
-      "removeVendor": "{vendor} entfernen",
+      "vendors": "Werbeanbieter",
+      "vendorsHint": "Die Werbeanbieter, mit denen der Publisher arbeitet. Nur diese werden Besuchern gezeigt und können eine Einwilligung erhalten. Die Liste zeigt zuerst die für dieses Projekt vorgeschlagenen und die gewählten Anbieter; jeden anderen Anbieter der IAB-Liste findest du über die Suche. Gewählt wird keiner für dich.",
       "search": "Anbieter nach Name oder ID suchen",
       "noMatches": "Kein Anbieter passt.",
       "more": "{shown} von {total} angezeigt. Suche, um die Liste einzugrenzen.",
       "services": "Dienste",
-      "servicesHint": "Der Anbieter, zu dem jeder Dienst gehört. Ein Dienst läuft weiterhin nur, wenn seine Kategorie akzeptiert ist; sein Anbieter liest dann die TCF-Auswahl.",
+      "servicesHint": "Der Werbeanbieter, zu dem jeder Dienst gehört. Ein Dienst läuft weiterhin nur, wenn seine Kategorie akzeptiert ist; sein Anbieter liest dann die TCF-Auswahl des Besuchers.",
       "noServices": "Dieses Projekt hat noch keine Dienste.",
-      "noVendor": "Kein TCF-Anbieter",
-      "save": "TCF-Einstellungen speichern"
+      "noVendor": "Kein Werbeanbieter",
+      "save": "TCF-Einstellungen speichern",
+      "loadError": "Die TCF-Einstellungen konnten nicht geladen werden",
+      "countryPlaceholder": "Land wählen",
+      "selectedCount": "{selected} von {total} gewählt",
+      "selectedOnly": "Nur gewählte",
+      "countryLabel": "Ländercode",
+      "removeVendor": "{vendor} entfernen",
+      "suggested": "Für dieses Projekt vorgeschlagen",
+      "suggestedFor": "Vorgeschlagen für {services}",
+      "nonePicked": "Noch nichts gewählt.",
+      "notSelected": "{vendor} (nicht gewählt)",
+      "tooManyVendors": "{count} Anbieter sind gewählt. Mehr als {limit} können Besucher kaum abwägen: Behalte die, mit denen der Publisher arbeitet.",
+      "resurface": "Die Seiten verlinken die Cookie-Einstellungen selbst",
+      "resurfaceHint": "TCF braucht auf jeder Seite einen Weg zurück zu den Cookie-Einstellungen, und der schwebende Einstellungs-Button ist aus. Schalte das nur ein, wenn jede Seite einen eigenen Link zu den Einstellungen hat, etwa im Footer oder in den Cookie-Informationen.",
+      "resurfaceTheme": "Lieber den Einstellungs-Button einschalten",
+      "status": {
+        "title": "Status",
+        "gvlAge": "IAB hat sie {when} aktualisiert.",
+        "gvlStale": "IAB hat sie {when} aktualisiert. IAB veröffentlicht jede Woche eine neue Liste, tcf:sync läuft also womöglich nicht mehr.",
+        "cmp": {
+          "listed": "Auf der CMP-Liste von IAB.",
+          "test": "Eine Test-ID. Banner mit ihr werden nur auf einer Testinstallation veröffentlicht, nie auf einer Live-Website; Einzelheiten stehen in der TCF-Anleitung der crumb-Dokumentation.",
+          "unsynced": "Die CMP-Liste von IAB ist noch nicht synchronisiert: php artisan tcf:sync ausführen.",
+          "unlisted": "Nicht auf der CMP-Liste von IAB: TCF wird nicht veröffentlicht, bis IAB sie führt.",
+          "deleted": "IAB hat sie von seiner CMP-Liste gelöscht: Mit ihr lässt sich TCF nicht veröffentlichen."
+        },
+        "suspendedLabel": "Gesperrt",
+        "suspended": "Seit {date}",
+        "suspendedHint": "Wer diese Installation betreibt, hat TCF für dieses Projekt abgeschaltet. Das Banner läuft ohne TCF, bis die Sperre aufgehoben und das Projekt erneut veröffentlicht ist."
+      },
+      "restrictions": {
+        "title": "Einwilligung statt berechtigtem Interesse",
+        "hint": "Anbieter dürfen diese Zwecke auf berechtigtes Interesse stützen, dem Besucher widersprechen müssen. Schalte einen ein, um stattdessen nach einer Einwilligung zu fragen, bei jedem Anbieter, der beides zulässt. Nach einer Änderung werden Besucher erneut gefragt.",
+        "switch": "Einwilligung statt berechtigtem Interesse",
+        "purposes": {
+          "2": {
+            "name": "Verwendung reduzierter Daten zur Auswahl von Werbeanzeigen",
+            "hint": "Werbung nach dem Inhalt der Seite und einem ungefähren Standort, ohne Profil."
+          },
+          "7": {
+            "name": "Messung der Werbeleistung",
+            "hint": "Ob Werbung ausgeliefert, gesehen und angeklickt wurde."
+          },
+          "9": {
+            "name": "Analyse von Zielgruppen durch Statistiken oder Kombinationen von Daten aus verschiedenen Quellen",
+            "hint": "Berichte darüber, wer die Inhalte und die Werbung sieht."
+          },
+          "10": {
+            "name": "Entwicklung und Verbesserung der Angebote",
+            "hint": "Die Daten nutzen, um die eigenen Produkte der Anbieter zu bauen und zu verbessern."
+          }
+        }
+      },
+      "atps": {
+        "title": "Ad-Tech-Anbieter von Google",
+        "hint": "Unternehmen, mit denen die Werbeprodukte von Google arbeiten und die nicht auf der Anbieterliste von IAB stehen. Besucher werden über Googles eigene Einwilligungsliste (Additional Consent) zu ihnen gefragt, neben der IAB-Auswahl, und das Banner nennt jedes mit seiner Datenschutzerklärung. Wähle die, die die Google-Werbung des Publishers nutzt; gewählt wird keiner für dich.",
+        "search": "Anbieter nach Name oder ID suchen",
+        "privacy": "Datenschutzerklärung",
+        "none": "Die Liste der Ad-Tech-Anbieter von Google ist noch nicht synchronisiert. php artisan tcf:sync ausführen."
+      },
+      "offInstall": "TCF ist aus: Diese crumb-Installation hat noch keine bei IAB registrierte CMP-ID, also kann kein Projekt TCF nutzen. Websites ohne programmatische Werbung brauchen nichts davon.",
+      "offProject": "TCF ist für dieses Projekt aus. Websites ohne programmatische Werbung brauchen nichts davon.",
+      "setUp": "TCF einrichten",
+      "foundByScan": "Vom letzten Scan auf der Website gefunden",
+      "featuredMore": "Über die Suche findest du jeden der {count} anderen Anbieter der IAB-Liste.",
+      "featuredNone": "Noch nichts vorgeschlagen oder gewählt. Durchsuche die {total} Anbieter der IAB-Liste nach Name oder ID.",
+      "needs": {
+        "title": "Was du brauchst",
+        "cmp": "Eine bei IAB registrierte CMP-ID auf dieser Installation",
+        "cmpSet": "CMP-ID {id}",
+        "cmpMissing": "Wer diese crumb-Installation betreibt, registriert sich bei IAB und trägt die ID ein. Wie, steht in der TCF-Anleitung der crumb-Dokumentation.",
+        "country": "Das Land des Publishers",
+        "countryMissing": "Du wählst es beim Einrichten von TCF.",
+        "vendors": "Die Werbeanbieter, mit denen der Publisher arbeitet",
+        "vendorsSuggested": "{count} vorgeschlagen aus den Diensten und Scans dieses Projekts. Du wählst sie beim Einrichten von TCF.",
+        "vendorsMissing": "Du wählst sie beim Einrichten von TCF aus der Anbieterliste von IAB."
+      },
+      "languages": {
+        "title": "Sprachen der TCF-Beschriftungen",
+        "hint": "Die Zwecke und ihre Beschreibungen sind die Übersetzungen von IAB. crumb ergänzt die Beschriftungen drumherum: die Einleitung, Überschriften, Schalter und Angaben zu Anbietern.",
+        "drafts": "KI-Entwurf, von niemandem geprüft, in {count} Sprache | KI-Entwurf, von niemandem geprüft, in {count} Sprachen",
+        "source": "Quelltext, wartet auf eine rechtliche Prüfung",
+        "checked": "Von einer Person geprüft, in {count} Sprache | Von einer Person geprüft, in {count} Sprachen"
+      },
+      "off": "TCF ist für diese Installation aus. Es braucht eine IAB-CMP-ID in CRUMB_TCF_CMP_ID; bis dahin wird nichts von TCF veröffentlicht.",
+      "noVendors": "Keine Anbieter gewählt."
+    },
+    "sections": {
+      "overview": "Übersicht",
+      "services": "Dienste",
+      "scripts": "Skripte",
+      "texts": "Texte",
+      "theme": "Gestaltung",
+      "policy": "Richtlinie",
+      "tcf": "TCF",
+      "experiment": "Experiment",
+      "scans": "Scans",
+      "consent": "Einwilligungen",
+      "settings": "Projekteinstellungen"
+    },
+    "groups": {
+      "banner": "Banner",
+      "monitor": "Kontrolle"
+    },
+    "ofClient": "Die Banner von {client}.",
+    "emptyClient": "{client} hat noch keine Projekte.",
+    "missing": {
+      "title": "Projekt nicht gefunden",
+      "description": "Es wurde entfernt, oder es gehört zu einem Team oder Kunden, in dem du nicht angemeldet bist.",
+      "back": "Alle Projekte"
+    },
+    "loadError": {
+      "title": "Das Projekt konnte nicht geladen werden",
+      "description": "Der Server hat nicht geantwortet. Deine Änderungen an anderer Stelle sind nicht betroffen."
+    },
+    "listError": "Die Projekte konnten nicht geladen werden.",
+    "tabs": {
+      "overview": "Übersicht",
+      "services": "Dienste",
+      "texts": "Texte",
+      "theme": "Gestaltung",
+      "policy": "Richtlinie",
+      "settings": "Einstellungen",
+      "consent": "Einwilligungen",
+      "tcf": "TCF",
+      "scans": "Scans",
+      "scripts": "Skripte",
+      "experiment": "Experiment"
+    },
+    "cookieEmbed": {
+      "title": "Cookie-Informationen für die Datenschutzerklärung",
+      "hint": "Setze dieses Element in die Seite mit der Datenschutzerklärung. Das Banner füllt es mit den Kategorien, Diensten und Cookies in der Sprache des Besuchers, mit seiner Einwilligungs-ID und einem Button für die Einstellungen. Der Code dafür lädt nur auf Seiten, die das Element enthalten."
+    },
+    "scripts": {
+      "intro": "Tags, die crumb selbst auf der Website lädt, sobald der Besucher die Kategorie ihres Dienstes akzeptiert. Die Website braucht dann nur noch das crumb-Snippet.",
+      "add": "Skript hinzufügen",
+      "createTitle": "Verwaltetes Skript hinzufügen",
+      "editTitle": "Skript bearbeiten",
+      "source": "Dokumentation des Anbieters",
+      "deleteTitle": "Skript entfernen",
+      "deleteConfirm": "{script} entfernen? crumb lädt es ab der nächsten Veröffentlichung nicht mehr. Der Dienst bleibt.",
+      "pickHint": "Wähle einen Dienst und trag die ID aus dem Konto beim Anbieter ein. crumb nimmt den Dienst auch in das Banner auf.",
+      "invalid": "Das passt nicht zu {label}. Beispiel: {example}",
+      "required": "Trag {label} ein, zum Beispiel {example}.",
+      "valid": "Passt",
+      "editDescription": "Der neue Wert erreicht Besucher mit der nächsten Veröffentlichung.",
+      "loadError": "Die Skripte konnten nicht geladen werden",
+      "empty": {
+        "title": "Noch keine verwalteten Skripte",
+        "action": "Skript hinzufügen wählt ein Tag aus dem Katalog und fragt nach seiner ID."
+      },
+      "toServices": "Alle Dienste",
+      "missing": "Diese Vorlage wird nicht mehr mitgeliefert. Das Tag wird nicht veröffentlicht.",
+      "loadsAlways": "Lädt bei jedem Seitenaufruf, als notwendiger Dienst",
+      "loadsAfter": "Lädt, sobald ein Besucher {category} akzeptiert",
+      "looksLike": "Sieht aus wie {example}",
+      "createDescription": "Wähle eine Vorlage und trage die IDs aus dem Konto beim Anbieter ein.",
+      "template": "Vorlage",
+      "pickTemplate": "Dienst wählen",
+      "example": "Zum Beispiel {example}",
+      "noParameters": "Bei dieser Vorlage gibt es nichts einzutragen.",
+      "runsWith": "Läuft mit dem Dienst {service}, in {category}, solange das Projekt ihn nicht woanders einordnet.",
+      "loadsWith": "Lädt mit {service} · {category}",
+      "none": "Noch keine verwalteten Skripte."
+    },
+    "changes": {
+      "title": "Was sich für Besucher ändert",
+      "none": "Nichts, was Besucher bemerken. Die veröffentlichten Dateien werden auf den neuesten Stand gebracht.",
+      "more": "und {count} weitere",
+      "asksAgain": "fragt erneut",
+      "service-added": "{name} kommt in {to} dazu",
+      "service-removed": "{name} wird entfernt",
+      "service-moved": "{name} wechselt von {from} zu {to}",
+      "service-changed": "{name} hat neue Cookies, Hosts oder Angaben",
+      "category-added": "{name} ist eine neue Kategorie",
+      "category-removed": "Die Kategorie {name} wird entfernt",
+      "category-preselected-on": "{name} ist vor einer Auswahl eingeschaltet, wo Opt-out gilt",
+      "category-preselected-off": "{name} ist vor einer Auswahl nicht mehr eingeschaltet",
+      "script-added": "crumb lädt das Tag von {name}",
+      "script-removed": "crumb lädt das Tag von {name} nicht mehr",
+      "script-changed": "Das Tag von {name} hat neue Einstellungen",
+      "texts": "{language}: {count} Text lautet anders | {language}: {count} Texte lauten anders",
+      "locale-added": "{language} kommt als Sprache dazu",
+      "locale-removed": "{language} entfällt als Sprache",
+      "default-locale": "Die Standardsprache wechselt von {from} zu {to}",
+      "links": "Der Link zur Datenschutzerklärung, zum Impressum oder zur Seitengruppe ändert sich",
+      "layout": "Das Layout wechselt von {from} zu {to}",
+      "position": "Die Position wechselt von {from} zu {to}",
+      "look": "Farben, Schaltflächen oder Form sehen anders aus",
+      "settings-button": "Einstellungs-Button: {to}",
+      "settings-button-off": "Der Einstellungs-Button entfällt",
+      "shared-consent": "Die Einwilligung gilt für alle Subdomains von {to}",
+      "shared-consent-off": "Die Einwilligung gilt nicht mehr für alle Subdomains",
+      "policy-default": "Der Standardmodus wechselt von {from} zu {to}",
+      "policy-regions": "{count} Region folgt einem anderen Modus | {count} Regionen folgen einem anderen Modus",
+      "policy-reask": "Nach einer Ablehnung fragt das Banner nach {to} Tagen erneut, nicht nach {from}",
+      "policy-reask-accept": "Nach einer Zustimmung fragt das Banner nach {to} Tagen erneut, nicht nach {from}",
+      "consent-mode": "Google Consent Mode wechselt von {from} zu {to}",
+      "tcf-on": "IAB TCF wird eingeschaltet",
+      "tcf-off": "IAB TCF wird ausgeschaltet",
+      "tcf-vendors": "{count} TCF-Anbieter kommt dazu oder entfällt | {count} TCF-Anbieter kommen dazu oder entfallen",
+      "tcf-atps": "{count} Google-Werbepartner kommt dazu oder entfällt | {count} Google-Werbepartner kommen dazu oder entfallen",
+      "tcf-restrictions": "Zwecke, die Einwilligung statt berechtigtem Interesse brauchen, wechseln von {from} zu {to}",
+      "details": "Vorher und nachher zeigen",
+      "before": "Vorher",
+      "after": "Nachher",
+      "unset": "Nicht gesetzt",
+      "linkNames": {
+        "privacyPolicy": "Datenschutzerklärung",
+        "imprint": "Impressum",
+        "group": "Seitengruppe"
+      }
+    },
+    "status": {
+      "liveSince": "Version {version}, veröffentlicht am {when}",
+      "loadError": "Was sich ändern würde, konnte nicht geladen werden.",
+      "draft": {
+        "title": "Noch nicht veröffentlicht",
+        "text": "Besucher sehen kein Banner, bis das Projekt veröffentlicht und das Tag auf der Website eingebaut ist."
+      },
+      "live": {
+        "title": "Live"
+      },
+      "changed": {
+        "title": "{count} Änderung ist noch nicht live | {count} Änderungen sind noch nicht live"
+      },
+      "pending": {
+        "title": "Wartet auf {client}",
+        "text": "{name} hat am {when} angefragt. Live geht es, sobald jemand beim Kunden freigibt.",
+        "movedOn": "Das Projekt hat sich nach der Anfrage geändert. Frag erneut an, damit die neueren Änderungen dabei sind.",
+        "again": "Erneut anfragen"
+      },
+      "approve": {
+        "title": "{name} bittet um deine Freigabe für Version {version}",
+        "text": "Auf der Website ändert sich nichts, bis du freigibst.",
+        "declineTitle": "Diese Version ablehnen?",
+        "declineConfirm": "Nichts geht live. Die Agentur sieht die Ablehnung und kann erneut anfragen.",
+        "reasonLabel": "Begründung (optional)",
+        "reasonHint": "Sie geht mit deiner Antwort an die Agentur und bleibt im Verlauf des Projekts."
+      }
+    },
+    "review": {
+      "title": "Version {version} veröffentlichen",
+      "requestTitle": "{client} um Freigabe für Version {version} bitten",
+      "description": "Derzeit ist Version {version} live.",
+      "firstDescription": "Die erste Version dieses Banners.",
+      "fix": "Beheben",
+      "asksAgain": "Besucher, die schon gewählt haben, werden erneut gefragt, weil etwas neu ist, wonach sie nicht gefragt wurden.",
+      "first": {
+        "title": "Was live geht",
+        "services": "{count} Dienst in {categories} Kategorien | {count} Dienste in {categories} Kategorien",
+        "languages": "{count} Sprache: {languages} | {count} Sprachen: {languages}",
+        "policy": {
+          "opt-in": "Fragt, bevor etwas Optionales läuft",
+          "opt-out": "Außerhalb von EWR, UK und Schweiz laufen vorausgewählte Kategorien, bis der Besucher widerspricht"
+        }
+      },
+      "done": {
+        "title": "Version {version} ist live",
+        "description": "Websites übernehmen sie innerhalb weniger Minuten, sobald Browser die neue Datei laden.",
+        "first": "Bau dieses Tag als Erstes im <head> der Website ein. Das Banner erscheint ab dem nächsten Seitenaufruf.",
+        "scan": "Website jetzt scannen",
+        "close": "Fertig"
+      },
+      "sent": {
+        "title": "An {client} gesendet",
+        "description": "Live geht es, sobald jemand dort freigibt. Die Anfrage steht in der Übersicht des Projekts."
+      },
+      "noServices": "Noch kein Dienst fragt nach Einwilligung, das Banner würde Besucher also nach nichts fragen. Füge zuerst die Dienste der Website hinzu, oder veröffentliche und scanne die Website, um sie zu finden.",
+      "addServices": "Dienste hinzufügen",
+      "noApproval": "Geht ohne Freigabe von {client} live, weil sich für Besucher nichts ändert. Ihre Leute erfahren es in ihrem Posteingang."
+    },
+    "install": {
+      "title": "Auf der Website einbauen",
+      "tag": "Das crumb-Tag",
+      "platform": "Plattform",
+      "show": "Anzeigen",
+      "markupHint": "Ein Tag, das crumb als verwaltetes Skript lädt, braucht hier nichts. Ein Tag, das im Code der Website bleibt, wartet auf die Einwilligung, sobald es so markiert ist, mit dem Schlüssel seines Dienstes.",
+      "platforms": {
+        "html": {
+          "name": "HTML",
+          "step1": "Füge das Tag direkt nach dem öffnenden <head> jeder Seite ein, meist im Layout oder Header-Template der Website.",
+          "step2": "Es steht über jedem anderen Skript und ohne async oder defer, damit es vor den Tags läuft, die es steuert."
+        },
+        "wordpress": {
+          "name": "WordPress",
+          "step1": "Öffne die header.php des Themes (Design, Theme-Datei-Editor) oder ein Header-Code-Plugin wie WPCode.",
+          "step2": "Füge das Tag direkt nach <head> ein, über wp_head() und jedem anderen Skript.",
+          "step3": "Nimm es im Cache- oder Optimierungs-Plugin aus, damit es nicht verzögert, zusammengefasst oder in den Footer verschoben wird."
+        },
+        "shopify": {
+          "name": "Shopify",
+          "step1": "Geh im Admin zu Onlineshop, Themes und beim Live-Theme auf Code bearbeiten.",
+          "step2": "Öffne layout/theme.liquid und füge das Tag direkt nach <head> ein.",
+          "step3": "Speichern. Schalte Shopifys eigenes Cookie-Banner unter Einstellungen, Kundendatenschutz aus, damit Besucher nur einmal gefragt werden."
+        },
+        "webflow": {
+          "name": "Webflow",
+          "step1": "Öffne Site settings, Custom code.",
+          "step2": "Füge das Tag ganz oben bei Head code ein.",
+          "step3": "Speichern und die Website veröffentlichen. Custom code braucht einen bezahlten Site-Plan."
+        },
+        "gtm": {
+          "name": "Tag Manager",
+          "step1": "Füge das Tag in die Seite selbst ein, über dem Snippet von Google Tag Manager. Lade crumb nicht über ein Tag im Container: Es würde nach den Tags starten, die es zurückhält.",
+          "step2": "crumb setzt den Google Consent Mode, bevor der Container startet. Tags mit Einwilligungsprüfung warten dann auf die Wahl des Besuchers. Um den Consent Mode stattdessen im Container zu setzen, importiere die Tag-Vorlage aus dem crumb-Repository und löse sie bei der Einwilligungsinitialisierung aus."
+        }
+      },
+      "collapsed": "Für alle, die das Banner auf die Website bringen.",
+      "hide": "Ausblenden"
+    },
+    "health": {
+      "title": "Zustand",
+      "install": "Banner auf den Websites",
+      "unchecked": "Noch nicht geprüft",
+      "noDomains": "Dieses Projekt hat noch keine Domains.",
+      "addDomains": "Hinzufügen",
+      "scan": "Letzter Scan",
+      "openScans": "Scans öffnen",
+      "scanning": "Ein Scan läuft",
+      "scanError": "Die Scans konnten nicht geladen werden.",
+      "stale": "{when}, ein neuer Scan ist fällig",
+      "installHint": "Die Prüfung sucht das Tag im HTML. Ob das Banner läuft, zeigt ein Scan: Er meldet jede Seite, auf der crumb nicht startet."
+    },
+    "steps": {
+      "title": "Nächste Schritte",
+      "progress": "{done} von {total} erledigt",
+      "services": {
+        "title": "Dienste hinzufügen, die die Website nutzt",
+        "text": "Statistik, Werbung, Videos, Karten, Chat: alles, was Cookies setzt oder von einer anderen Firma lädt.",
+        "action": "Dienste hinzufügen"
+      },
+      "publish": {
+        "title": "Die erste Version veröffentlichen",
+        "text": "Du siehst, was live geht, bevor es live geht.",
+        "action": "Prüfen"
+      },
+      "install": {
+        "title": "Das Tag auf der Website einbauen",
+        "text": "Füge es in die Website ein und starte dann rechts die Prüfung.",
+        "action": "Zur Anleitung"
+      },
+      "scan": {
+        "title": "Die Website scannen",
+        "text": "Ein Scan zeigt, was die Website setzt, bevor ein Besucher wählt.",
+        "action": "Scans öffnen"
+      }
+    },
+    "conflict": {
+      "reloaded": "Jemand anderes hat das gespeichert, während du es bearbeitet hast. Die Felder zeigen jetzt diese Version. Nimm deine Änderung noch einmal vor und speichere."
+    },
+    "editor": {
+      "save": "Den offenen Bereich speichern",
+      "unsaved": "Ungespeicherte Änderungen",
+      "discard": "Verwerfen",
+      "conflict": "Jemand anderes hat {count} der Einstellungen geändert, die du bearbeitet hast. Speichern behält deine Fassung. | Jemand anderes hat {count} der Einstellungen geändert, die du bearbeitet hast. Speichern behält deine Fassung.",
+      "takeTheirs": "Ihre übernehmen",
+      "saveMine": "Meine speichern"
+    },
+    "list": {
+      "search": "Projekte, Domains und Kunden durchsuchen…",
+      "columns": {
+        "project": "Projekt",
+        "banner": "Banner",
+        "scan": "Letzter Scan",
+        "optIn": "Opt-in, 30 Tage",
+        "choices": "Entscheidungen"
+      },
+      "segments": {
+        "all": "Alle",
+        "attention": "Braucht Aufmerksamkeit",
+        "approval": "Wartet auf Freigabe",
+        "draft": "Nicht veröffentlicht"
+      },
+      "state": {
+        "live": "Live",
+        "approval": "Wartet auf Freigabe",
+        "changed": "Änderungen nicht live",
+        "draft": "Nicht veröffentlicht"
+      },
+      "version": "v{version}",
+      "noDomains": "Noch keine Domains",
+      "scan": {
+        "violations": "{count} Verstoß | {count} Verstöße",
+        "failed": "Fehlgeschlagen",
+        "missing": "Noch nie gescannt",
+        "stale": "Veraltet",
+        "clean": "Nichts gefunden",
+        "none": "Nicht gescannt",
+        "install": "Banner fehlt auf {count} Domain | Banner fehlt auf {count} Domains"
+      },
+      "select": "{project} auswählen",
+      "selectAll": "Alle Projekte auf dieser Seite auswählen",
+      "selected": "{count} ausgewählt",
+      "scanSelected": "Jetzt scannen",
+      "clearSelection": "Aufheben",
+      "scanQueued": "Scan für {count} Projekt gestartet. | Scans für {count} Projekte gestartet.",
+      "empty": {
+        "hint": "Ein Projekt ist ein Banner für einen Kunden, auf einer oder mehreren Domains. Mit Neues Projekt legst du eines an.",
+        "filtered": "Kein Projekt passt",
+        "filteredHint": "Nichts passt zu dieser Suche und diesen Filtern.",
+        "reset": "Alle Projekte zeigen"
+      },
+      "scanFilter": {
+        "violations": "Verstöße",
+        "failed": "Fehlgeschlagen",
+        "missing": "Noch nie gescannt",
+        "stale": "Veraltet",
+        "clean": "Nichts gefunden"
+      },
+      "optInShort": "Opt-in",
+      "unchecked": "{count} Sprache ungeprüft | {count} Sprachen ungeprüft"
+    },
+    "copy": {
+      "from": "Starten mit",
+      "none": "Den Standardwerten",
+      "hint": "Einmal in den neuen Entwurf kopiert. Spätere Änderungen bleiben im jeweiligen Projekt.",
+      "groups": {
+        "theme": "Gestaltung",
+        "services": "Dienste",
+        "scripts": "Skripte",
+        "policy": "Richtlinie",
+        "texts": "Geänderte Texte"
+      },
+      "hints": {
+        "theme": "Layout, Position, Farben, Form und eigenes CSS.",
+        "services": "Die Kategorien und die Dienste, die die Website selbst markiert.",
+        "scripts": "Die Tags, die crumb lädt, mit ihren Diensten und IDs.",
+        "policy": "Opt-in oder Opt-out, die Regeln je Region und wann erneut gefragt wird.",
+        "texts": "Geänderte Bannertexte, für die Kategorien und Dienste, die das neue Projekt hat."
+      },
+      "template": "{project} (Vorlage)"
     }
   },
   "translations": {
     "title": "Übersetzungen",
-    "description": "Die mitgelieferten Bannertexte in allen 24 EU-Sprachen. Deutsch und Englisch sind der Quelltext, die anderen 22 sind Übersetzungen davon.",
+    "description": "Die mitgelieferten Bannertexte in den 24 EU-Sprachen, Norwegisch, Türkisch und Ukrainisch. Deutsch und Englisch sind der Quelltext, die anderen 25 sind Übersetzungen davon.",
     "language": "Sprache",
     "state": "Stand",
     "review": "Rechtliche Prüfung",
@@ -1330,6 +2276,21 @@
       "field": "Nachweise aufbewahren",
       "unit": "Monate"
     },
+    "fields": {
+      "recordedAt": "Erfasst",
+      "project": "Projekt",
+      "accepted": "Angenommen",
+      "rejected": "Abgelehnt",
+      "mode": "Modus",
+      "network": "Netzwerk",
+      "consentId": "Einwilligungs-ID",
+      "version": "Version",
+      "tcString": "TC-String"
+    },
+    "modes": {
+      "opt-in": "Opt-in",
+      "opt-out": "Opt-out"
+    },
     "stats": {
       "title": "Entscheidungen",
       "days": "{days} Tage",
@@ -1339,17 +2300,30 @@
       "counts": "{accepted} angenommen · {rejected} abgelehnt",
       "none": "Keine Entscheidungen in diesem Zeitraum"
     },
-    "fields": {
-      "recordedAt": "Erfasst",
-      "project": "Projekt",
-      "accepted": "Angenommen",
-      "rejected": "Abgelehnt",
-      "mode": "Modus",
-      "network": "Netzwerk"
-    },
-    "modes": {
-      "opt-in": "Opt-in",
-      "opt-out": "Opt-out"
+    "descriptionClient": "Was Besucher gewählt haben, als Nachweis für dich",
+    "records": {
+      "title": "Neueste Einträge",
+      "description": "Jede Wahl so, wie sie gespeichert wurde, die neueste zuerst. Tage in UTC.",
+      "outcome": "Wahl",
+      "allOutcomes": "Jede Wahl",
+      "outcomes": {
+        "accepted": "Alles akzeptiert",
+        "rejected": "Alles abgelehnt",
+        "partial": "Pro Kategorie gewählt"
+      },
+      "region": "Region",
+      "allRegions": "Jede Region",
+      "noRegion": "Ohne Region",
+      "noProjects": "Noch keine Projekte",
+      "noProject": "Wähle zuerst ein Projekt.",
+      "empty": "Für dieses Projekt gibt es noch keine Einträge",
+      "emptyFiltered": "Kein Eintrag passt zu diesen Filtern",
+      "showAll": "Alle anzeigen",
+      "pages": "Seiten der Einträge",
+      "range": "Einträge {from} bis {to}",
+      "newer": "Neuere",
+      "older": "Ältere",
+      "all": "Alle"
     }
   },
   "scans": {
@@ -1358,8 +2332,8 @@
     "scanNow": "Jetzt scannen",
     "status": {
       "queued": "In der Warteschlange",
-      "running": "Scannt {pages} Seiten",
-      "done": "{pages} Seiten gescannt",
+      "running": "Scan läuft",
+      "done": "{pages} Seite gescannt | {pages} Seiten gescannt",
       "failed": "Der Scan ist fehlgeschlagen"
     },
     "waiting": {
@@ -1371,8 +2345,9 @@
       "manual": "auf Anfrage"
     },
     "empty": {
-      "title": "Noch keine Ergebnisse",
-      "description": "Ein Scan lädt jede Seite zweimal, einmal ohne Einwilligung und einmal nach \"Alle akzeptieren\", und listet jedes Cookie, jeden Speicherschlüssel und jeden fremden Host, den er sieht."
+      "title": "Noch nicht gescannt",
+      "description": "Ein Scan lädt jede Seite zweimal, einmal ohne Einwilligung und einmal nach \"Alle akzeptieren\", und listet jedes Cookie, jeden Speicherschlüssel und jeden fremden Host, den er sieht.",
+      "running": "Der erste Scan ist unterwegs"
     },
     "weekly": "Jede Woche scannen",
     "weeklyHint": "Sobald das Projekt veröffentlicht ist.",
@@ -1385,7 +2360,8 @@
     "violations": {
       "title": "{count} Eintrag vor der Einwilligung gesetzt | {count} Einträge vor der Einwilligung gesetzt",
       "description": "Bevor Besucher wählen, dürfen nur notwendige Dienste Cookies setzen, Speicher nutzen oder von fremden Hosts laden. Tragen Sie ein, was die Website braucht, als notwendigen Dienst ein und lassen Sie den Rest auf die Einwilligung warten.",
-      "none": "Nichts vor der Einwilligung gesetzt"
+      "none": "Nichts vor der Einwilligung gesetzt",
+      "missing": "Die Details zu diesen Funden wurden nicht gespeichert und lassen sich nicht auflisten. Der nächste Scan listet sie wieder auf."
     },
     "uncovered": {
       "title": "In keinem Dienst ({count})",
@@ -1417,12 +2393,14 @@
       "service": "Dienst {service}",
       "unknown": "In keinem Dienst und nicht in der Open Cookie Database.",
       "unknownVendor": "Unbekannter Anbieter",
-      "notBlocked": "{service} läuft vor der Einwilligung. Markieren Sie das Tag mit data-crumb oder tragen Sie diesen Host im Dienst ein.",
+      "notBlocked": "{service} läuft vor der Einwilligung. Eine Kopie des Tags steht noch ohne data-crumb im Code der Website oder lädt von einem Host, den der Dienst nicht nennt.",
       "beforeConsent": "Vor der Einwilligung",
       "afterConsent": "Nach \"Alle akzeptieren\"",
       "pages": "auf {count} von {total} Seiten",
       "loadedBy": "geladen von {hosts}",
-      "add": "Als Dienst anlegen"
+      "add": "Als Dienst anlegen",
+      "known": "{service}, aus dem Katalog",
+      "addKnown": "{service} hinzufügen"
     },
     "explain": {
       "title": "In einfachen Worten",
@@ -1431,7 +2409,46 @@
       "check": "Von KI geschrieben. Lesen Sie es, bevor Sie es weitergeben.",
       "badge": "KI"
     },
-    "edit": "Bearbeiten"
+    "edit": "Bearbeiten",
+    "loadError": "Die Scans konnten nicht geladen werden",
+    "schedule": "Zeitplan",
+    "findingsError": "Die Funde dieses Scans konnten nicht geladen werden",
+    "findingsOf": "Scan vom {date}, {pages} Seite | Scan vom {date}, {pages} Seiten",
+    "report": {
+      "title": "Scan-Bericht",
+      "pageTitle": "Scan-Bericht für {project}",
+      "ran": "Gescannt am {date}, {pages} Seite abgedeckt | Gescannt am {date}, {pages} Seiten abgedeckt",
+      "error": "Der Bericht konnte nicht geladen werden",
+      "refused": {
+        "title": "Dieser Link öffnet den Bericht nicht mehr",
+        "description": "Bericht-Links laufen nach 30 Tagen ab, und ein veränderter Link öffnet gar nicht. Bitte die Person, die ihn geschickt hat, um einen neuen."
+      },
+      "changes": {
+        "title": "Seit dem Scan davor",
+        "first": "Das ist der erste abgeschlossene Scan des Projekts, es gibt also nichts zu vergleichen.",
+        "since": "Verglichen mit dem Scan vom {date}.",
+        "violations": "Vor der Einwilligung gesetzt: damals {before}, jetzt {now}.",
+        "none": "Nichts ist dazugekommen und nichts ist weggefallen.",
+        "appeared": "Neu",
+        "gone": "Weg"
+      },
+      "uncovered": "Auf der Website gesehen, aber im Banner noch nicht abgefragt.",
+      "pages": "Abgedeckte Seiten ({count})",
+      "footer": "Dieser Bericht zeigt den Scan, wie er war. Sein Link öffnet sich bis {date} ohne Anmeldung.",
+      "share": "Bericht teilen",
+      "shareTitle": "Diesen Bericht teilen",
+      "shareDescription": "Wer den Link hat, kann den Bericht dieses Scans bis {date} ohne Anmeldung lesen. Er öffnet nichts anderes.",
+      "link": "Link",
+      "open": "Öffnen",
+      "done": "Fertig",
+      "weekly": {
+        "label": "Wöchentlicher Bericht per E-Mail",
+        "hint": "An dich, mit einem Link zu jedem neuesten Bericht, auch ohne Befund.",
+        "none": "Aus",
+        "project": "Für dieses Projekt",
+        "client": "Für jedes Projekt von {client}"
+      }
+    }
   },
   "hosted": {
     "fields": {
@@ -1464,6 +2481,247 @@
       "submit": "Annehmen und weiter",
       "ownerOnly": "Eine Inhaberin oder ein Inhaber von {team} muss den Vertrag annehmen, bevor das Team weitermachen kann.",
       "unavailable": "Der Vertrag konnte nicht geladen werden. Versuch es gleich noch einmal."
+    }
+  },
+  "scanners": {
+    "title": "Scanner",
+    "description": "Die Worker, die die Cookie-Scans dieser Installation ausführen: eine GitHub Action, ein Container oder bun.",
+    "create": "Worker verbinden",
+    "formDescription": "Benenne, was ihn ausführt. Der nächste Schritt zeigt die drei Werte, die der Worker braucht, ein einziges Mal.",
+    "name": "Name",
+    "nameHint": "Zum Beispiel github oder buero-server. Buchstaben, Ziffern und Bindestriche lesen sich am besten.",
+    "connect": "Verbinden",
+    "issuedTitle": "{name} ist verbunden",
+    "issuedDescription": "Trage diese drei Werte dort ein, wo der Worker läuft. Token und Secret werden nicht noch einmal gezeigt; um sie zu ersetzen, widerrufe diesen Worker und verbinde einen neuen.",
+    "issuedHint": "Für GitHub Actions: kopiere packages/scanner/deploy/github-action.yml aus dem crumb-Repository nach .github/workflows/ eines beliebigen Repositorys, lege CRUMB_URL als Variable und Token und Secret als Secrets an.",
+    "empty": "Noch ist kein Worker verbunden, deshalb warten die Scans. Verbinde einen, um sie auszuführen.",
+    "lastSeen": "Zuletzt gesehen {when}",
+    "neverSeen": "Noch nicht gesehen",
+    "created": "verbunden {when}",
+    "revokeTitle": "Worker widerrufen?",
+    "revokeConfirm": "{name} holt ab sofort keine Scans mehr. Ein Scan, den er gerade ausführt, wird neu vergeben, sobald seine Reservierung abläuft.",
+    "revokeNamed": "{name} widerrufen",
+    "emptyHint": "Scans warten, bis einer verbunden ist. Ein Worker ist eine GitHub Action, ein Container oder bun auf einem beliebigen Rechner."
+  },
+  "upgrade": {
+    "title": "crumb aktualisieren",
+    "description": "Version {to} ist hochgeladen. Die Datenbank ist noch auf {from}.",
+    "explain": "Das Update nimmt die Änderungen an der Datenbank vor, die die neue Version braucht. Sichere die Datenbank vorher: Ein Update lässt sich nicht rückgängig machen, nur aus der Sicherung wiederherstellen.",
+    "run": "Datenbank aktualisieren",
+    "confirmTitle": "Datenbank jetzt aktualisieren?",
+    "confirmMessage": "crumb führt die Änderungen für {to} aus. Bis es fertig ist, warten alle auf dieser Seite; meist dauert es wenige Sekunden.",
+    "done": "crumb ist auf {to} aktualisiert.",
+    "ownerOnly": "Eine Inhaberin oder ein Inhaber muss das Update ausführen. Bitte eine von ihnen, sich anzumelden.",
+    "nothing": "Die Datenbank ist aktuell."
+  },
+  "scope": {
+    "recent": "Zuletzt geöffnet",
+    "team": "Team",
+    "current": "Aktuell",
+    "noProjects": "Keine Projekte",
+    "noClients": "Noch keine Kunden. Lege den ersten an, um ein Projekt zu starten.",
+    "nothing": "Noch keine Projekte.",
+    "noMatch": "Nichts passt zu „{term}“.",
+    "failed": "Kunden und Projekte konnten nicht geladen werden.",
+    "noTeam": "Kein Team",
+    "more": "{count} weiterer Kunde. Tippe, um ihn zu finden. | {count} weitere Kunden. Tippe, um einen zu finden.",
+    "label": "Bereich",
+    "client": "Kunde",
+    "project": "Projekt",
+    "allClients": "Alle Kunden",
+    "findClient": "Kunden suchen…",
+    "projectCount": "{count} Projekt | {count} Projekte",
+    "pickProject": "Projekt wählen",
+    "findProject": "Projekt suchen…",
+    "pickClient": "Kunden wählen",
+    "findTeam": "Team suchen…"
+  },
+  "team": {
+    "title": "Teamdetails",
+    "description": "Das Team, in dem die App geöffnet ist. Kunden, Projekte und Personen gehören dazu.",
+    "saved": "Team gespeichert.",
+    "name": {
+      "title": "Name",
+      "description": "Erscheint in der Teamauswahl und in Einladungen.",
+      "label": "Teamname"
+    }
+  },
+  "onboarding": {
+    "title": "Bring dein erstes Banner live",
+    "description": "Fünf Schritte vom leeren Team zur ersten erfassten Entscheidung. Jeder hakt sich selbst ab.",
+    "progress": "{done} von {total} erledigt",
+    "done": "Erledigt",
+    "dismiss": "Anleitung ausblenden",
+    "steps": {
+      "client": {
+        "title": "Kunde hinzufügen",
+        "body": "Ein Kunde ist, für wen das Banner gedacht ist. Seine Leute können später eingeladen werden, um es zu sehen, freizugeben oder zu bearbeiten.",
+        "ask": "Bitte einen Inhaber oder Admin dieses Teams, den ersten Kunden anzulegen."
+      },
+      "project": {
+        "title": "Projekt anlegen",
+        "body": "Ein Projekt ist ein Banner auf einer oder mehreren Domains. Es startet überall mit Opt-in und den mitgelieferten Texten."
+      },
+      "publish": {
+        "title": "Banner veröffentlichen",
+        "body": "Trage den Link zur Datenschutzerklärung der Site ein, füge ihre Dienste hinzu und veröffentliche dann. Vorher erreicht nichts die Site.",
+        "action": "Projekt öffnen"
+      },
+      "snippet": {
+        "title": "Snippet in die Site einbauen",
+        "body": "Setze dieses Tag an den Anfang des <head>, vor die Skripte, die es steuert. Lass crumb danach suchen.",
+        "action": "Site prüfen"
+      },
+      "consent": {
+        "title": "Die erste Entscheidung sehen",
+        "body": "Öffne die Site und beantworte das Banner. Die Entscheidung wird hier innerhalb von fünf Minuten gezählt.",
+        "waiting": "Warte auf die erste Entscheidung"
+      }
+    },
+    "snippet": {
+      "copied": "Snippet kopiert.",
+      "missing": "Noch nicht gefunden auf {domains}.",
+      "checkFailed": "Die Site konnte nicht geprüft werden: {error}"
+    },
+    "client": {
+      "title": "Willkommen, {name}",
+      "intro": "{team} betreibt hier die Cookie-Banner von {client}.",
+      "rights": {
+        "read-only": "Du siehst jedes Banner, was live ist, die Scans und die Einwilligungsnachweise.",
+        "approve": "Nichts von euch geht live, bevor jemand von euch es freigibt. Was auf dich wartet, steht hier.",
+        "edit": "Du kannst eure Banner selbst ändern und veröffentlichen."
+      },
+      "dismiss": "Verstanden",
+      "waiting": "{count} Veröffentlichung wartet auf deine Freigabe | {count} Veröffentlichungen warten auf deine Freigabe",
+      "since": "angefragt {time}",
+      "review": "Prüfen"
+    }
+  },
+  "tcfSuspensions": {
+    "title": "TCF-Sperren",
+    "description": "Schalte TCF für einen Publisher, der es missbraucht, sofort ab, wie es die TCF Policy von IAB von einer CMP erwartet.",
+    "create": "TCF sperren",
+    "formDescription": "Für ein Projekt oder für alle Projekte eines Teams. Melde den Publisher außerdem an IAB.",
+    "scopes": {
+      "project": "Projekt",
+      "projectHint": "Nur das Banner dieses Projekts verliert TCF.",
+      "team": "Team",
+      "teamHint": "Alle Projekte des Teams verlieren TCF, auch solche, für die es TCF später einschaltet."
+    },
+    "pickProject": "Projekt mit TCF wählen",
+    "pickTeam": "Team wählen",
+    "noTargets": "Kein Projekt mit TCF passt.",
+    "teamOption": "{team} · {count} mit TCF",
+    "projectTarget": "{project} von {team}",
+    "teamTarget": "Alle Projekte von {team}, jetzt {count} mit TCF",
+    "target": "TCF sperren für",
+    "reason": "Grund",
+    "reasonPlaceholder": "Was der Publisher getan hat und wo IAB oder ein Besucher es gemeldet hat.",
+    "reasonHint": "Bleibt mit deinem Namen festgehalten, auch nach dem Aufheben. Das Team des Publishers sieht nur, seit wann.",
+    "next": "Prüfen",
+    "back": "Zurück",
+    "reviewTitle": "TCF sperren?",
+    "consequences": {
+      "now": "Jedes Live-Banner wird sofort ohne TCF neu veröffentlicht, ohne Freigabe des Kunden.",
+      "pending": "Eine Anfrage, die auf Freigabe wartet und TCF zurückbringen würde, wird beiseitegelegt.",
+      "lift": "Das spätere Aufheben veröffentlicht nichts: Die nächste Veröffentlichung jedes Projekts bringt TCF zurück."
+    },
+    "confirm": "TCF sperren",
+    "groups": {
+      "active": "Aktiv",
+      "lifted": "Aufgehoben"
+    },
+    "wholeTeam": "Alle Projekte von {team}",
+    "suspendedBy": "Gesperrt am {date} von {name}",
+    "someone": "einem gelöschten Konto",
+    "liftedOn": "aufgehoben am {date}",
+    "lift": "Aufheben",
+    "liftTitle": "Sperre aufheben?",
+    "liftConfirm": "TCF kann für {target} zurückkommen. Jetzt wird nichts veröffentlicht: Die nächste Veröffentlichung jedes Projekts bringt TCF zurück.",
+    "empty": "Noch kein Publisher gesperrt",
+    "emptyHint": "Eine Sperre schaltet TCF für ein Projekt oder ein Team sofort ab und bleibt hier festgehalten."
+  },
+  "branding": {
+    "title": "Branding",
+    "description": "Was dein Team und deine Kunden im Admin und in E-Mails sehen. Leere Felder behalten die Marke der Installation.",
+    "saved": "Branding gespeichert.",
+    "logo": {
+      "title": "Logo",
+      "description": "Erscheint in der Seitenleiste und oben in E-Mails, auf einer weißen Fläche.",
+      "upload": "Logo hochladen",
+      "replace": "Logo ersetzen",
+      "current": "Aktuelles Logo",
+      "hint": "PNG, WebP oder JPEG, bis 512 KB und 2048 px. SVG wird nicht angenommen.",
+      "saved": "Logo aktualisiert.",
+      "failed": "Das Logo konnte nicht gespeichert werden."
+    },
+    "identity": {
+      "title": "Name und Akzent",
+      "description": "Der Name steht neben dem Logo und im Tab-Titel. Der Akzent färbt Schaltflächen und Hervorhebungen.",
+      "name": "Anzeigename",
+      "accent": "Akzentfarbe",
+      "accentHint": "#rrggbb. Text darauf muss lesbar bleiben, daher werden sehr mittlere Töne abgelehnt.",
+      "accentDefault": "Standard",
+      "accentPick": "Akzentfarbe wählen"
+    },
+    "support": {
+      "title": "Support-Kontakt",
+      "description": "Wohin sich deine Kunden mit Fragen wenden. Steht in ihrem Kontomenü und unter jeder E-Mail.",
+      "email": "Support-E-Mail",
+      "url": "Support-Seite",
+      "menu": "Support kontaktieren"
+    }
+  },
+  "experiments": {
+    "title": "Banner-Experiment",
+    "intro": "Teste eine Variante deines Banners gegen das aktuelle und vergleiche, wie neue Besucher antworten. Variante b kann Layout, Position, Farben und die Texte der ersten Ebene ändern.",
+    "honesty": "Beide Designs müssen ehrlich sein. Alle ablehnen und Alle akzeptieren bleiben auf der ersten Ebene beider Varianten gleichwertig, und Variante b durchläuft dieselben Prüfungen für Kontrast, Fokus und Layout wie das Hauptbanner. Nutze ein Experiment, um ein klareres Banner zu finden, nie eines, das Alle ablehnen versteckt oder schwächt.",
+    "publishNote": "Starten, Beenden und Übernehmen wirken mit der nächsten Veröffentlichung. Wer schon entschieden hat, wird nicht erneut gefragt und sieht weiter dieselbe Variante.",
+    "none": "Noch kein Experiment.",
+    "new": "Neues Experiment",
+    "status": {
+      "draft": "Entwurf",
+      "running": "Läuft",
+      "stopped": "Beendet",
+      "applied": "Übernommen"
+    },
+    "split": "Besucher mit Variante b",
+    "splitHint": "Prozent der neuen Besucher, 10 bis 90. Die anderen sehen das Hauptbanner.",
+    "splitSummary": "{split} % der neuen Besucher sehen Variante b.",
+    "look": "Layout und Farben",
+    "lookHint": "Vom Hauptbanner übernommen. Ein leeres Feld nutzt den Standard der Runtime; eigenes CSS ist immer das des Hauptbanners.",
+    "texts": "Texte der ersten Ebene",
+    "textsHint": "Ein leeres Feld nutzt den Text des Hauptbanners.",
+    "save": "Entwurf speichern",
+    "start": "Starten",
+    "startTitle": "Experiment starten?",
+    "startConfirm": "Sobald es läuft, ändert sich Variante b nicht mehr. Neue Besucher sehen sie ab der nächsten Veröffentlichung.",
+    "stop": "Beenden",
+    "stopTitle": "Experiment beenden?",
+    "stopConfirm": "Ab der nächsten Veröffentlichung sehen alle das Hauptbanner. Die Ergebnisse bleiben.",
+    "discard": "Entwurf verwerfen",
+    "apply": "Variante b übernehmen",
+    "applyTitle": "Variante b übernehmen?",
+    "applyConfirm": "Layout, Farben und Texte von Variante b werden zum Hauptbanner und das Experiment endet. Veröffentliche, damit Besucher es sehen.",
+    "variants": {
+      "a": "Hauptbanner",
+      "b": "Variante b"
+    },
+    "results": {
+      "title": "Ergebnisse des Experiments",
+      "since": "seit {date}",
+      "ran": "{from} bis {to}",
+      "answers": "Antworten",
+      "acceptAll": "Alle akzeptieren",
+      "rejectAll": "Alle ablehnen",
+      "custom": "Eigene Auswahl",
+      "difference": "Unterschied",
+      "notEnough": "Noch zu wenig Daten",
+      "notEnoughHint": "Ein Unterschied wird bewertet, sobald jede Variante {minimum} Antworten hat.",
+      "significant": "Signifikant",
+      "similar": "Kein klarer Unterschied",
+      "caveat": "Gezählt werden die ersten Antworten neuer Besucher. Wer ohne Entscheidung geht, wird nicht gezählt, daher gibt es keine Anzeigezahl. Signifikant heißt: Zwei-Stichproben-z-Test für Anteile mit 95 %.",
+      "empty": "Noch keine Antworten. Variante b erreicht Besucher nach der nächsten Veröffentlichung."
     }
   }
 }

@@ -13,7 +13,7 @@ const { breadcrumbs } = useCurrentPageMeta()
 </script>
 
 <template>
-  <Breadcrumb v-if="breadcrumbs.length > 0">
+  <Breadcrumb v-if="breadcrumbs.length > 1">
     <BreadcrumbList class="flex-nowrap">
       <template
         v-for="(crumb, index) in breadcrumbs"

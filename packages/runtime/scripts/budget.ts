@@ -1,8 +1,10 @@
 /**
- * Measures the runtime against its targets (technical briefing, decision 0015) and prints a report.
- * Fails only on the agreed target: the loader under 6 KB gzipped, config excluded.
- * The proposed targets are measured and reported: UI chunk under 10 KB gzipped, a returning visitor's requests,
- * CLS 0 from the banner, and no task over 50 ms on the reference machine: 4x CPU throttling and fast 4G.
+ * Measures the runtime against its targets (technical briefing, decisions 0015 and 0023), prints a report, and fails
+ * on every target it measures: loader under 4 KB gzipped (config excluded), UI chunk under 5 KB, the TCF core under
+ * 4 KB and the TCF layers under 6 KB, the cookie information chunk under 5 KB (proposed with the chunk, not part of
+ * 0015), the experiment code under 1 KB and the UET code under 512 B (proposed with them, 0024), and in each measured first visit no task over 50 ms and CLS 0, on the reference machine: 4x CPU throttling
+ * and fast 4G.
+ * A returning visitor's requests are printed, not checked: the fixture server redirects where the publisher copies.
  */
 import { type Browser, chromium, type Page } from "playwright";
 import type { Config } from "../src/contract.ts";
@@ -10,21 +12,25 @@ import { serve } from "../test/browser/harness.ts";
 import { readConfigs } from "../../fixtures/src/index.ts";
 import { build, projectFile } from "./build.ts";
 
-const LOADER_BUDGET = 6 * 1024;
-const UI_TARGET = 10 * 1024;
+const SIZE_TARGETS = { loader: 4 * 1024, ui: 5 * 1024, tcfCore: 4 * 1024, tcfUi: 6 * 1024, cookies: 5 * 1024, experiment: 1024, uet: 512 };
 const LONG_TASK_MS = 50;
 // Chrome DevTools' "Fast 4G" preset: 9 Mbit/s down, 1.5 Mbit/s up, 60 ms latency, with its own 0.9 and 2.75 factors.
 const FAST_4G = { offline: false, latency: 60 * 2.75, downloadThroughput: ((9 * 1000 * 1000) / 8) * 0.9, uploadThroughput: ((1.5 * 1000 * 1000) / 8) * 0.9 };
 const gzip = (code: string) => Bun.gzipSync(code, { level: 9 }).length;
 
 const runtime = await build();
-const { loader, ui, tcf, stub } = runtime;
-const sizes = { loader: gzip(loader), ui: gzip(ui.code) };
+const { loader, ui, tcf, cookies, core, experiment, uet } = runtime;
+const failures: string[] = [];
+const sizes = { loader: gzip(loader), ui: gzip(ui.code), tcfCore: gzip(core), tcfUi: gzip(tcf.code), cookies: gzip(cookies.code), experiment: gzip(experiment), uet: gzip(uet) };
+const labels = { loader: "loader     ", ui: "UI chunk   ", tcfCore: "TCF core   ", tcfUi: "TCF layers ", cookies: "cookie info", experiment: "experiment ", uet: "UET        " };
 console.log("Sizes, gzipped (level 9)");
-console.log(`  loader          ${sizes.loader} B of ${LOADER_BUDGET} B budget (agreed)  ${sizes.loader <= LOADER_BUDGET ? "ok" : "OVER"}`);
-console.log(`  UI chunk        ${sizes.ui} B of ${UI_TARGET} B target (proposed)  ${sizes.ui <= UI_TARGET ? "ok" : "over"}`);
-console.log(`  TCF module      ${gzip(tcf.code)} B, TCF projects only`);
-console.log(`  TCF stub        ${gzip(stub)} B, inlined into TCF project files only`);
+for (const [name, size] of Object.entries(sizes) as [keyof typeof sizes, number][]) {
+  const ok = size < SIZE_TARGETS[name];
+  if (!ok) failures.push(`${labels[name].trim()} ${size} B, target under ${SIZE_TARGETS[name]} B`);
+  console.log(`  ${labels[name]}     ${size} B, target under ${SIZE_TARGETS[name]} B  ${ok ? "ok" : "OVER"}`);
+}
+console.log("  The TCF core is inlined into TCF project files only; the TCF layers load with the banner there.");
+console.log("  The experiment code is inlined only while a banner experiment runs, the UET code only with UET services.");
 for (const [name, config] of await readConfigs()) console.log(`  project file    ${gzip(projectFile(config, runtime))} B with configs/${name}.json`);
 
 const layouts: [string, Config["theme"]["layout"], Config["theme"]["position"]][] = [
@@ -40,21 +46,25 @@ try {
   await requests(browser, "http://shop.localhost/", "http://shop.localhost/product");
   console.log("\nRequests, blog-tcf.localhost (opt-in, TCF), Chromium cache on");
   await requests(browser, "http://blog-tcf.localhost/", "http://blog-tcf.localhost/post");
+  console.log("\nRequests, managed.localhost (opt-in, managed scripts), returning to the privacy policy with the cookie information");
+  await requests(browser, "http://managed.localhost/", "http://managed.localhost/privacy");
+  console.log("\nRequests, www.shared.localhost (opt-in, consent shared with shop.shared.localhost, settings button)");
+  await requests(browser, "http://www.shared.localhost/", "http://shop.shared.localhost/product");
 
   console.log(`\nMain thread with 4x CPU throttling and fast 4G: tasks over ${LONG_TASK_MS} ms, and CLS, first visit with banner`);
   for (const [name, layout, position] of layouts) {
     const server = await serve({ edit: (config) => ({ ...config, theme: { ...config.theme, layout, position } }) });
     try {
-      const { longest, longTasks, cls } = await mainThread(browser, server.url("http://shop.localhost/"));
-      console.log(`  ${name.padEnd(8)} longest task ${longest.toFixed(0).padStart(3)} ms, ${longTasks} over ${LONG_TASK_MS} ms, CLS ${cls.toFixed(4)}`);
+      report(name, await mainThread(browser, server.url("http://shop.localhost/")));
     } finally {
       await server.stop();
     }
   }
   const server = await serve();
   try {
-    const { longest, longTasks, cls } = await mainThread(browser, server.url("http://blog.localhost/post"));
-    console.log(`  bar and click-to-load placeholder, blog post: longest task ${longest.toFixed(0)} ms, ${longTasks} over ${LONG_TASK_MS} ms, CLS ${cls.toFixed(4)}`);
+    report("bar and click-to-load placeholder, blog post", await mainThread(browser, server.url("http://blog.localhost/post")));
+    report("TCF layers, blog-tcf", await mainThread(browser, server.url("http://blog-tcf.localhost/")));
+    report("cookie information asking, privacy policy", await mainThread(browser, server.url("http://managed.localhost/privacy"), "[data-crumb-cookies] .ask"));
   } finally {
     await server.stop();
   }
@@ -62,7 +72,18 @@ try {
   await browser.close();
 }
 
-process.exit(sizes.loader <= LOADER_BUDGET ? 0 : 1);
+if (failures.length) {
+  console.log(`\nMissed ${failures.length} target(s):`);
+  for (const failure of failures) console.log(`  ${failure}`);
+}
+process.exit(failures.length ? 1 : 0);
+
+/** Prints one measured run and records a long task or any layout shift as a missed target. */
+function report(name: string, { longest, longTasks, cls }: { longest: number; longTasks: number; cls: number }): void {
+  const ok = longTasks === 0 && cls === 0;
+  if (!ok) failures.push(`${name}: ${longTasks} task(s) over ${LONG_TASK_MS} ms, CLS ${cls.toFixed(4)}`);
+  console.log(`  ${name.padEnd(8)} longest task ${longest.toFixed(0).padStart(3)} ms, ${longTasks} over ${LONG_TASK_MS} ms, CLS ${cls.toFixed(4)}  ${ok ? "ok" : "MISSED"}`);
+}
 
 /** Counts what each visit fetches from the network, and what it takes from the browser cache. */
 async function requests(browser: Browser, first: string, second: string): Promise<void> {
@@ -112,7 +133,8 @@ async function requests(browser: Browser, first: string, second: string): Promis
   }
 }
 
-async function mainThread(browser: Browser, url: string): Promise<{ longest: number; longTasks: number; cls: number }> {
+/** One first visit, measured until `ready` shows: the banner, or on a privacy policy page the cookie information asking. */
+async function mainThread(browser: Browser, url: string, ready = "[data-crumb-banner] .layer"): Promise<{ longest: number; longTasks: number; cls: number }> {
   const context = await browser.newContext({ viewport: { width: 360, height: 740 } });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
@@ -131,7 +153,7 @@ async function mainThread(browser: Browser, url: string): Promise<{ longest: num
   await cdp.send("Tracing.start", { traceConfig: { includedCategories: ["devtools.timeline", "disabled-by-default-devtools.timeline"] }, transferMode: "ReturnAsStream" });
   try {
     await page.goto(url, { waitUntil: "load" });
-    await page.locator("[data-crumb-banner] .layer").first().waitFor();
+    await page.locator(ready).first().waitFor();
     await page.waitForTimeout(1000);
     const report = await page.evaluate(() => (window as unknown as { __perf: { tasks: number[]; cls: number } }).__perf);
     const longest = await longestTask(cdp);

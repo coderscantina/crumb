@@ -1,7 +1,7 @@
 {
   "locale": "el",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it.",
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5).",
   "banner": {
     "title": "Ρυθμίσεις απορρήτου",
     "description": "Χρησιμοποιούμε cookies και παρόμοιες τεχνολογίες. Ορισμένα είναι απαραίτητα για τη λειτουργία αυτού του ιστότοπου. Με τη συγκατάθεσή σας, εμείς και τρίτοι πάροχοι τα χρησιμοποιούμε επίσης για ενσωματωμένο περιεχόμενο, για την ανάλυση της χρήσης του ιστότοπου και για διαφήμιση. Η συγκατάθεσή σας είναι προαιρετική: μπορείτε να την αρνηθείτε εξίσου εύκολα όσο και να τη δώσετε, και να αλλάξετε ή να ανακαλέσετε την επιλογή σας ανά πάσα στιγμή. Περισσότερα: {privacyPolicy}.",
@@ -13,7 +13,20 @@
     "placeholder": "Αυτό το περιεχόμενο από {service} είναι αποκλεισμένο. Αν το φορτώσετε, συνδέεστε με τον πάροχο, ο οποίος μπορεί να ορίσει cookies και να λάβει δεδομένα όπως τη διεύθυνση IP σας.",
     "placeholderLoad": "Φόρτωση περιεχομένου",
     "privacyPolicy": "πολιτική απορρήτου",
-    "imprint": "νομικές πληροφορίες"
+    "imprint": "νομικές πληροφορίες",
+    "cookieName": "Όνομα",
+    "cookieType": "Τύπος",
+    "cookieRetention": "Διάρκεια αποθήκευσης",
+    "cookieSession": "Περίοδος λειτουργίας",
+    "cookiePersistent": "Μέχρι τη διαγραφή",
+    "cookieProvider": "Πάροχος",
+    "consentId": "Το αναγνωριστικό της συγκατάθεσής σας",
+    "consentDate": "Επιλέχθηκε στις",
+    "consentNone": "Δεν έχετε κάνει ακόμη επιλογή.",
+    "consentAllowed": "Επιτρεπόμενες κατηγορίες",
+    "consentChange": "Αλλαγή επιλογών cookies",
+    "cookieChoices": "Οι επιλογές σας για τα cookies",
+    "cookieChoicesDescription": "Θυμάται τις επιλογές σας στο banner των cookies, ώστε ο ιστότοπος να μη σας ρωτά ξανά σε κάθε σελίδα και να φορτώνει μόνο ό,τι επιτρέψατε."
   },
   "categories": {
     "necessary": {
@@ -35,22 +48,28 @@
   },
   "services": {
     "google-analytics": {
-      "description": "Μετρά πώς οι επισκέπτες χρησιμοποιούν τον ιστότοπο: σελίδες που προβλήθηκαν, χρόνο παραμονής και από πού ήρθαν."
+      "description": "Μετρά πώς οι επισκέπτες χρησιμοποιούν τον ιστότοπο: σελίδες που προβλήθηκαν, χρόνος παραμονής και προέλευση. Τα δεδομένα πηγαίνουν στη Google, η οποία μπορεί να τα χρησιμοποιήσει για εξατομίκευση διαφημίσεων, όταν ο ιστότοπος συνδέει το Analytics με τα διαφημιστικά προϊόντα της Google."
     },
     "google-ads": {
-      "description": "Μετρά ποιες διαφημίσεις οδήγησαν σε αγορά ή εγγραφή."
+      "description": "Μετρά ποιες διαφημίσεις οδήγησαν σε αγορά ή εγγραφή. Τα δεδομένα πηγαίνουν στη Google, η οποία τα χρησιμοποιεί για τη μέτρηση διαφημίσεων και για εξατομίκευση διαφημίσεων."
+    },
+    "google-adsense": {
+      "description": "Εμφανίζει διαφημίσεις στον ιστότοπο. Δεδομένα για την επίσκεψή σας πηγαίνουν στη Google, η οποία τα χρησιμοποιεί για την εμφάνιση και τη μέτρηση διαφημίσεων και, με τη συγκατάθεσή σας, για εξατομίκευση διαφημίσεων."
+    },
+    "google-ad-manager": {
+      "description": "Εμφανίζει τις διαφημίσεις του ιστότοπου μέσω του Google Ad Manager. Δεδομένα για την επίσκεψή σας πηγαίνουν στη Google, η οποία τα χρησιμοποιεί για την εμφάνιση και τη μέτρηση διαφημίσεων και, με τη συγκατάθεσή σας, για εξατομίκευση διαφημίσεων."
     },
     "meta-pixel": {
       "description": "Μετρά την απήχηση των διαφημίσεων στο Facebook και στο Instagram και δημιουργεί κοινά για αυτές."
     },
     "youtube": {
-      "description": "Αναπαράγει ενσωματωμένα βίντεο. Το YouTube μπορεί να ορίσει cookies και να καταγράφει τι παρακολουθείτε."
+      "description": "Αναπαράγει ενσωματωμένα βίντεο. Το YouTube μπορεί να ορίσει cookies και να καταγράφει τι παρακολουθείτε. Τα δεδομένα πηγαίνουν στη Google, η οποία μπορεί να τα χρησιμοποιήσει για εξατομίκευση διαφημίσεων."
     },
     "vimeo": {
       "description": "Αναπαράγει ενσωματωμένα βίντεο."
     },
     "google-maps": {
-      "description": "Εμφανίζει ενσωματωμένους χάρτες."
+      "description": "Εμφανίζει ενσωματωμένους χάρτες. Η διεύθυνση IP σας και ο τρόπος που χρησιμοποιείτε τον χάρτη πηγαίνουν στη Google."
     },
     "matomo": {
       "description": "Μετρά πώς οι επισκέπτες χρησιμοποιούν τον ιστότοπο. Λειτουργεί από τον ίδιο τον διαχειριστή του ιστότοπου."
@@ -81,6 +100,168 @@
     },
     "stripe": {
       "description": "Επεξεργάζεται πληρωμές και αποτρέπει την απάτη."
+    },
+    "google-tag-manager": {
+      "description": "Φορτώνει τις ετικέτες που έχει ρυθμίσει ο διαχειριστής του ιστότοπου. Ακολουθούν τις επιλογές που κάνετε εδώ. Η φόρτωσή τους στέλνει τη διεύθυνση IP σας στη Google."
+    },
+    "plausible": {
+      "description": "Μετρά πώς οι επισκέπτες χρησιμοποιούν τον ιστότοπο, χωρίς cookies."
+    },
+    "fathom": {
+      "description": "Μετρά πώς οι επισκέπτες χρησιμοποιούν τον ιστότοπο, χωρίς cookies."
+    },
+    "mouseflow": {
+      "description": "Καταγράφει πώς οι επισκέπτες χρησιμοποιούν τις σελίδες, όπως κλικ και κύλιση, για να τις βελτιώσει."
+    },
+    "adobe-analytics": {
+      "description": "Μετρά πώς οι επισκέπτες χρησιμοποιούν τον ιστότοπο: σελίδες που προβλήθηκαν, χρόνο παραμονής και από πού ήρθαν."
+    },
+    "crisp": {
+      "description": "Λειτουργεί το παράθυρο συνομιλίας και θυμάται τη συζήτησή σας."
+    },
+    "zendesk": {
+      "description": "Λειτουργεί το παράθυρο συνομιλίας και θυμάται τη συζήτησή σας."
+    },
+    "tawk": {
+      "description": "Λειτουργεί το παράθυρο συνομιλίας και θυμάται τη συζήτησή σας."
+    },
+    "google-recaptcha": {
+      "description": "Προστατεύει τις φόρμες από ανεπιθύμητα μηνύματα και κατάχρηση, ξεχωρίζοντας τους ανθρώπους από τα bots. Δεδομένα για τη συσκευή σας και για τον τρόπο που χρησιμοποιείτε τη σελίδα πηγαίνουν στη Google."
+    },
+    "cloudflare-turnstile": {
+      "description": "Προστατεύει τις φόρμες από ανεπιθύμητα μηνύματα και κατάχρηση, ξεχωρίζοντας τους ανθρώπους από τα bots."
+    },
+    "calendly": {
+      "description": "Εμφανίζει την κράτηση ραντεβού που είναι ενσωματωμένη στον ιστότοπο."
+    },
+    "typeform": {
+      "description": "Εμφανίζει φόρμες και έρευνες που είναι ενσωματωμένες στον ιστότοπο."
+    },
+    "snap-pixel": {
+      "description": "Μετρά την απήχηση των διαφημίσεων στο Snapchat και δημιουργεί κοινά για αυτές."
+    },
+    "x-pixel": {
+      "description": "Μετρά την απήχηση των διαφημίσεων στο X και δημιουργεί κοινά για αυτές."
+    },
+    "reddit-pixel": {
+      "description": "Μετρά την απήχηση των διαφημίσεων στο Reddit και δημιουργεί κοινά για αυτές."
+    },
+    "criteo": {
+      "description": "Μετρά την απήχηση των διαφημίσεων και σας εμφανίζει σε άλλους ιστότοπους διαφημίσεις που ταιριάζουν με τα ενδιαφέροντά σας."
+    },
+    "taboola": {
+      "description": "Μετρά την απήχηση των διαφημίσεων και σας εμφανίζει σε άλλους ιστότοπους διαφημίσεις που ταιριάζουν με τα ενδιαφέροντά σας."
+    },
+    "outbrain": {
+      "description": "Μετρά την απήχηση των διαφημίσεων και σας εμφανίζει σε άλλους ιστότοπους διαφημίσεις που ταιριάζουν με τα ενδιαφέροντά σας."
+    },
+    "google-fonts": {
+      "description": "Φορτώνει γραμματοσειρές από διακομιστές της Google."
+    },
+    "google-floodlight": {
+      "description": "Μετρά ποιες διαφημίσεις οδήγησαν σε αγορά ή εγγραφή."
+    },
+    "amazon-ads": {
+      "description": "Μετρά την απήχηση των διαφημίσεων στο Amazon και δημιουργεί κοινά για αυτές."
+    },
+    "adform": {
+      "description": "Εμφανίζει εξατομικευμένες διαφημίσεις και μετρά την απήχησή τους."
+    },
+    "awin": {
+      "description": "Καταγράφει ποιος συνεργαζόμενος ιστότοπος οδήγησε σε αγορά."
+    },
+    "piwik-pro": {
+      "description": "Μετρά πώς οι επισκέπτες χρησιμοποιούν τον ιστότοπο: σελίδες που προβλήθηκαν, χρόνο παραμονής και από πού ήρθαν."
+    },
+    "mixpanel": {
+      "description": "Μετρά πώς οι επισκέπτες χρησιμοποιούν τον ιστότοπο: σελίδες που προβλήθηκαν, χρόνο παραμονής και από πού ήρθαν."
+    },
+    "amplitude": {
+      "description": "Μετρά πώς οι επισκέπτες χρησιμοποιούν τον ιστότοπο: σελίδες που προβλήθηκαν, χρόνο παραμονής και από πού ήρθαν."
+    },
+    "heap": {
+      "description": "Μετρά πώς οι επισκέπτες χρησιμοποιούν τον ιστότοπο: σελίδες που προβλήθηκαν, χρόνο παραμονής και από πού ήρθαν."
+    },
+    "segment": {
+      "description": "Συλλέγει πώς οι επισκέπτες χρησιμοποιούν τον ιστότοπο και διαβιβάζει τα δεδομένα σε άλλα εργαλεία."
+    },
+    "posthog": {
+      "description": "Μετρά πώς οι επισκέπτες χρησιμοποιούν τον ιστότοπο: σελίδες που προβλήθηκαν, χρόνο παραμονής και από πού ήρθαν."
+    },
+    "crazy-egg": {
+      "description": "Καταγράφει πώς οι επισκέπτες χρησιμοποιούν τις σελίδες, όπως κλικ και κύλιση, για να τις βελτιώσει."
+    },
+    "lucky-orange": {
+      "description": "Καταγράφει πώς οι επισκέπτες χρησιμοποιούν τις σελίδες, όπως κλικ και κύλιση, για να τις βελτιώσει."
+    },
+    "fullstory": {
+      "description": "Καταγράφει πώς οι επισκέπτες χρησιμοποιούν τις σελίδες, όπως κλικ και κύλιση, για να τις βελτιώσει."
+    },
+    "drift": {
+      "description": "Λειτουργεί το παράθυρο συνομιλίας και θυμάται τη συζήτησή σας."
+    },
+    "livechat": {
+      "description": "Λειτουργεί το παράθυρο συνομιλίας και θυμάται τη συζήτησή σας."
+    },
+    "tidio": {
+      "description": "Λειτουργεί το παράθυρο συνομιλίας και θυμάται τη συζήτησή σας."
+    },
+    "mailchimp": {
+      "description": "Συνδέει τις επισκέψεις με ενημερωτικά δελτία και λειτουργεί φόρμες εγγραφής."
+    },
+    "brevo": {
+      "description": "Συνδέει τις επισκέψεις με ενημερωτικά δελτία και λειτουργεί φόρμες εγγραφής."
+    },
+    "klaviyo": {
+      "description": "Συνδέει τις επισκέψεις με ενημερωτικά δελτία και λειτουργεί φόρμες εγγραφής."
+    },
+    "activecampaign": {
+      "description": "Συνδέει τις επισκέψεις με ενημερωτικά δελτία και λειτουργεί φόρμες εγγραφής."
+    },
+    "salesforce-pardot": {
+      "description": "Παρακολουθεί επισκέψεις και φόρμες για μάρκετινγκ και πωλήσεις."
+    },
+    "trustpilot": {
+      "description": "Εμφανίζει κριτικές από το Trustpilot."
+    },
+    "spotify": {
+      "description": "Αναπαράγει ενσωματωμένο ήχο."
+    },
+    "soundcloud": {
+      "description": "Αναπαράγει ενσωματωμένο ήχο."
+    },
+    "instagram-embed": {
+      "description": "Εμφανίζει ενσωματωμένες αναρτήσεις. Το Instagram μπορεί να ορίσει cookies και να καταγράφει τι παρακολουθείτε."
+    },
+    "facebook-embed": {
+      "description": "Εμφανίζει ενσωματωμένες αναρτήσεις. Το Facebook μπορεί να ορίσει cookies και να καταγράφει τι παρακολουθείτε."
+    },
+    "x-embed": {
+      "description": "Εμφανίζει ενσωματωμένες αναρτήσεις. Το X μπορεί να ορίσει cookies και να καταγράφει τι παρακολουθείτε."
+    },
+    "linkedin-embed": {
+      "description": "Εμφανίζει ενσωματωμένες αναρτήσεις. Το LinkedIn μπορεί να ορίσει cookies και να καταγράφει τι παρακολουθείτε."
+    },
+    "tiktok-embed": {
+      "description": "Εμφανίζει ενσωματωμένες αναρτήσεις. Το TikTok μπορεί να ορίσει cookies και να καταγράφει τι παρακολουθείτε."
+    },
+    "wistia": {
+      "description": "Αναπαράγει ενσωματωμένα βίντεο."
+    },
+    "openstreetmap": {
+      "description": "Εμφανίζει ενσωματωμένους χάρτες."
+    },
+    "mapbox": {
+      "description": "Εμφανίζει ενσωματωμένους χάρτες."
+    },
+    "paypal": {
+      "description": "Επεξεργάζεται πληρωμές και αποτρέπει την απάτη."
+    },
+    "klarna": {
+      "description": "Επεξεργάζεται πληρωμές και αποτρέπει την απάτη."
+    },
+    "hcaptcha": {
+      "description": "Προστατεύει τις φόρμες από spam και αυτοματοποιημένη κατάχρηση."
     }
   },
   "review": {
@@ -128,6 +309,58 @@
       "state": "ai-draft",
       "revision": "7d70c87ea9ec"
     },
+    "banner.cookieName": {
+      "state": "ai-draft",
+      "revision": "395fbd90ee6e"
+    },
+    "banner.cookieType": {
+      "state": "ai-draft",
+      "revision": "6ef5ae12d745"
+    },
+    "banner.cookieRetention": {
+      "state": "ai-draft",
+      "revision": "3144fa3fe83d"
+    },
+    "banner.cookieSession": {
+      "state": "ai-draft",
+      "revision": "dde6b6f916e6"
+    },
+    "banner.cookiePersistent": {
+      "state": "ai-draft",
+      "revision": "2964673c314d"
+    },
+    "banner.cookieProvider": {
+      "state": "ai-draft",
+      "revision": "9c94d66fe1a3"
+    },
+    "banner.consentId": {
+      "state": "ai-draft",
+      "revision": "979d1b2ad843"
+    },
+    "banner.consentDate": {
+      "state": "ai-draft",
+      "revision": "b5eda5294a5f"
+    },
+    "banner.consentNone": {
+      "state": "ai-draft",
+      "revision": "e59cc44fe10f"
+    },
+    "banner.consentAllowed": {
+      "state": "ai-draft",
+      "revision": "4a65093e1459"
+    },
+    "banner.consentChange": {
+      "state": "ai-draft",
+      "revision": "adbf0877f10a"
+    },
+    "banner.cookieChoices": {
+      "state": "ai-draft",
+      "revision": "1688511a2db0"
+    },
+    "banner.cookieChoicesDescription": {
+      "state": "ai-draft",
+      "revision": "708dfb4ece0c"
+    },
     "categories.necessary.name": {
       "state": "ai-draft",
       "revision": "b9db5e4ec53f"
@@ -162,11 +395,11 @@
     },
     "services.google-analytics.description": {
       "state": "ai-draft",
-      "revision": "b251c6676616"
+      "revision": "6b301ac4591c"
     },
     "services.google-ads.description": {
       "state": "ai-draft",
-      "revision": "82242c5a9e4a"
+      "revision": "9dbfec8153e9"
     },
     "services.meta-pixel.description": {
       "state": "ai-draft",
@@ -174,7 +407,7 @@
     },
     "services.youtube.description": {
       "state": "ai-draft",
-      "revision": "9ec0f00cc774"
+      "revision": "43d9a060a69e"
     },
     "services.vimeo.description": {
       "state": "ai-draft",
@@ -182,7 +415,7 @@
     },
     "services.google-maps.description": {
       "state": "ai-draft",
-      "revision": "44d26de830cd"
+      "revision": "cacdb2f9fc3d"
     },
     "services.matomo.description": {
       "state": "ai-draft",
@@ -223,6 +456,230 @@
     "services.stripe.description": {
       "state": "ai-draft",
       "revision": "1fa74b5684b5"
+    },
+    "services.google-tag-manager.description": {
+      "state": "ai-draft",
+      "revision": "4459b1e6cc35"
+    },
+    "services.plausible.description": {
+      "state": "ai-draft",
+      "revision": "942396b0e54a"
+    },
+    "services.fathom.description": {
+      "state": "ai-draft",
+      "revision": "942396b0e54a"
+    },
+    "services.mouseflow.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.adobe-analytics.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.crisp.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.zendesk.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.tawk.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.google-recaptcha.description": {
+      "state": "ai-draft",
+      "revision": "32aabbbf2b53"
+    },
+    "services.cloudflare-turnstile.description": {
+      "state": "ai-draft",
+      "revision": "047ccadc1852"
+    },
+    "services.calendly.description": {
+      "state": "ai-draft",
+      "revision": "dbffadeddcb3"
+    },
+    "services.typeform.description": {
+      "state": "ai-draft",
+      "revision": "4b225171e466"
+    },
+    "services.snap-pixel.description": {
+      "state": "ai-draft",
+      "revision": "8e8bd0adfedd"
+    },
+    "services.x-pixel.description": {
+      "state": "ai-draft",
+      "revision": "0c7127b2ce4b"
+    },
+    "services.reddit-pixel.description": {
+      "state": "ai-draft",
+      "revision": "32eb0a8f90bc"
+    },
+    "services.criteo.description": {
+      "state": "ai-draft",
+      "revision": "94638bc6bf79"
+    },
+    "services.taboola.description": {
+      "state": "ai-draft",
+      "revision": "94638bc6bf79"
+    },
+    "services.outbrain.description": {
+      "state": "ai-draft",
+      "revision": "94638bc6bf79"
+    },
+    "services.google-adsense.description": {
+      "state": "ai-draft",
+      "revision": "f4ef78644ca4"
+    },
+    "services.google-ad-manager.description": {
+      "state": "ai-draft",
+      "revision": "0e426082b6c5"
+    },
+    "services.google-fonts.description": {
+      "state": "ai-draft",
+      "revision": "f2eb3a9f5059"
+    },
+    "services.google-floodlight.description": {
+      "state": "ai-draft",
+      "revision": "82242c5a9e4a"
+    },
+    "services.amazon-ads.description": {
+      "state": "ai-draft",
+      "revision": "1b1abfe2d972"
+    },
+    "services.adform.description": {
+      "state": "ai-draft",
+      "revision": "f078891fde0c"
+    },
+    "services.awin.description": {
+      "state": "ai-draft",
+      "revision": "99a8038f3065"
+    },
+    "services.piwik-pro.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.mixpanel.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.amplitude.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.heap.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.segment.description": {
+      "state": "ai-draft",
+      "revision": "757d136811c2"
+    },
+    "services.posthog.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.crazy-egg.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.lucky-orange.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.fullstory.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.drift.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.livechat.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.tidio.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.mailchimp.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.brevo.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.klaviyo.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.activecampaign.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.salesforce-pardot.description": {
+      "state": "ai-draft",
+      "revision": "9c73e3b49410"
+    },
+    "services.trustpilot.description": {
+      "state": "ai-draft",
+      "revision": "873550a62347"
+    },
+    "services.spotify.description": {
+      "state": "ai-draft",
+      "revision": "4a0895b5ed08"
+    },
+    "services.soundcloud.description": {
+      "state": "ai-draft",
+      "revision": "4a0895b5ed08"
+    },
+    "services.instagram-embed.description": {
+      "state": "ai-draft",
+      "revision": "ebfa4c45622a"
+    },
+    "services.facebook-embed.description": {
+      "state": "ai-draft",
+      "revision": "2103629f8ba8"
+    },
+    "services.x-embed.description": {
+      "state": "ai-draft",
+      "revision": "8dc23dd0c15d"
+    },
+    "services.linkedin-embed.description": {
+      "state": "ai-draft",
+      "revision": "6370af028af9"
+    },
+    "services.tiktok-embed.description": {
+      "state": "ai-draft",
+      "revision": "65290e45df11"
+    },
+    "services.wistia.description": {
+      "state": "ai-draft",
+      "revision": "57ede7bada42"
+    },
+    "services.openstreetmap.description": {
+      "state": "ai-draft",
+      "revision": "44d26de830cd"
+    },
+    "services.mapbox.description": {
+      "state": "ai-draft",
+      "revision": "44d26de830cd"
+    },
+    "services.paypal.description": {
+      "state": "ai-draft",
+      "revision": "1fa74b5684b5"
+    },
+    "services.klarna.description": {
+      "state": "ai-draft",
+      "revision": "1fa74b5684b5"
+    },
+    "services.hcaptcha.description": {
+      "state": "ai-draft",
+      "revision": "740becbaf910"
     }
   }
 }

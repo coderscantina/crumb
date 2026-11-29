@@ -1,24 +1,22 @@
 <script setup lang="ts">
 import AppBrand from '~/components/app/AppBrand.vue'
 import AppJumpField from '~/components/app/AppJumpField.vue'
+import AppNavLink from '~/components/app/AppNavLink.vue'
 import AppSidebarNav from '~/components/app/AppSidebarNav.vue'
 import Icon from '~/components/Icon.vue'
 import { Avatar } from '~/components/ui/avatar'
 import { Sheet, SheetContent, SheetTitle } from '~/components/ui/sheet'
 import { useAuth } from '~/composables/useAuth'
+import { useNavigation } from '~/composables/useNavigation'
 import { useSidebar } from '~/composables/useSidebar'
-import {
-  accountNavigationItems,
-  filterNavigationItems,
-  navigationIcons,
-} from '~/lib/access-control'
+import { settingsNavigationItem } from '~/lib/access-control'
 import { appConfig } from '~/lib/app-config'
 import { useI18n } from '~/plugins/i18n'
 
 /**
- * The phone's full menu: the nav the sidebar would show, then the account
- * block the user menu would show. On a phone the two are one sheet, opened
- * from the tab bar's Menu tab.
+ * The phone's full menu: the nav the sidebar would show for the place the
+ * user is in, then who is signed in, the way into settings and the way out.
+ * Opened from the tab bar's Menu tab.
  */
 const { t } = useI18n()
 const auth = useAuth()
@@ -26,9 +24,7 @@ const sidebar = useSidebar()
 const route = useRoute()
 const router = useRouter()
 
-const accountItems = computed(() =>
-  filterNavigationItems(accountNavigationItems, { me: auth.me.value })
-)
+const { area } = useNavigation()
 
 // A drawer that survives the navigation it triggered covers the page the user
 // just asked for. Closing on the link click alone misses back/forward.
@@ -85,22 +81,11 @@ const logout = async () => {
           </div>
         </div>
 
-        <RouterLink
-          v-for="item in accountItems"
-          :key="item.routeName"
-          :to="{ name: item.routeName }"
-          class="flex h-shell-row items-center gap-3 rounded-control px-3 text-sm font-medium text-sidebar-muted transition-colors duration-200 ease-butter hover:bg-sidebar-accent"
-          active-class="bg-nav-active! text-nav-active-foreground!"
-          @click="close"
-        >
-          <Icon
-            :name="navigationIcons[item.icon]"
-            size="16"
-            class="shrink-0 opacity-80"
-            aria-hidden="true"
-          />
-          {{ t(item.labelKey) }}
-        </RouterLink>
+        <AppNavLink
+          v-if="area !== 'settings'"
+          :item="settingsNavigationItem"
+          @navigate="close"
+        />
 
         <button
           type="button"

@@ -1,6 +1,7 @@
 /* Default theme tokens. A project's tokens are set inline on the root and win over these.
    Every colour derives from background and text, so a project that sets only those two still gets a coherent palette.
-   A project that sets any colour gets exactly its palette: data-palette="fixed" turns the dark defaults off. */
+   A project that sets any colour and no dark colours gets exactly its palette: data-palette="fixed" turns the dark
+   defaults off. A project's dark colours apply over these dark defaults. */
 :host {
   --crumb-background: #ffffff;
   --crumb-text: #17171a;
@@ -13,7 +14,7 @@
   --crumb-spacing: 16px;
   --crumb-shadow: 0 1px 2px rgb(11 11 13 / 0.06), 0 12px 32px -8px rgb(11 11 13 / 0.22);
   --crumb-muted: color-mix(in srgb, var(--crumb-text) 80%, var(--crumb-background));
-  --crumb-track: color-mix(in srgb, var(--crumb-text) 50%, var(--crumb-background));
+  --crumb-track: color-mix(in srgb, var(--crumb-text) 70%, var(--crumb-background));
 }
 
 @media (prefers-color-scheme: dark) {

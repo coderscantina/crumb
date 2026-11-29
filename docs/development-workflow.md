@@ -29,7 +29,7 @@ How work is taken, changed and handed back. Kit's own conventions (layers, gener
 | Publishing | `app/Actions/Publishing`, `app/Http/Controllers/Consent*` | Control plane | Published files validate against the schema |
 | Scanner | `packages/scanner/`, `app/Actions/Scanning` | Scanner | Worker against fixture sites, signed result tests |
 | TCF | `packages/runtime/src/tcf/`, `app/Actions/Tcf` | Compliance | IAB test vectors |
-| Locales | `locales/`, `lang/` | Compliance | Every key present in all 24 locales |
+| Locales | `locales/`, `lang/` | Compliance | Every key present in all 27 locales |
 
 Paths under `app/` follow kit's layout and are final once milestone 02 lands.
 

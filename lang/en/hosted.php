@@ -14,10 +14,6 @@ return [
         'required' => 'Your team has to accept the data processing agreement first.',
     ],
 
-    'limits' => [
-        'projects' => 'A team on hosted crumb has up to :limit projects. Delete one or ask us for more.',
-    ],
-
     'mail' => [
         'subject' => 'Your :app team is ready to set up',
         'line' => 'You can now create your agency\'s team on :app.',

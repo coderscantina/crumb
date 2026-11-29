@@ -2,6 +2,7 @@
 import { ValidationError } from '@kit/reactive-vue'
 
 import Icon from '~/components/Icon.vue'
+import SectionError from '~/components/projects/SectionError.vue'
 import ServiceDialog from '~/components/projects/ServiceDialog.vue'
 import ExplainScan from '~/components/scans/ExplainScan.vue'
 import FindingRow from '~/components/scans/FindingRow.vue'
@@ -12,6 +13,7 @@ import { useProjectAccess } from '~/composables/useProjectAccess'
 import { hasAbilityRequirement } from '~/lib/access-control'
 import { useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
 import { runtimeConfig } from '~/lib/runtime-config'
+import { catalogEntryFor } from '~/lib/service-catalog'
 import { useI18n } from '~/plugins/i18n'
 
 /**
@@ -30,7 +32,37 @@ const data = useReactiveQuery('scans.findings', () => ({ scanId: props.scanId })
 const services = useReactiveQuery('projects.services', () => ({ projectId: props.project.id }), {
   enabled: access.canEdit,
 })
+const catalog = useReactiveQuery('services.catalog', undefined, { enabled: access.canEdit })
 const suggest = useReactiveMutation('scans.suggest')
+const create = useReactiveMutation('services.create')
+
+/**
+ * The catalogue service a finding belongs to, when the project does not
+ * have it yet. Adding it covers every finding of that service at once.
+ */
+const known = (finding: App.Data.FindingData): App.Data.CatalogEntryData | null => {
+  if (finding.serviceKey !== null || !services.data.value) return null
+  const entry = catalogEntryFor(finding, catalog.data.value ?? [])
+  const taken = services.data.value.services.some(
+    (service) => service.key === entry?.key || service.catalogKey === entry?.key
+  )
+  return entry && !taken ? entry : null
+}
+
+/** The catalogue key being added, so only its buttons show the spinner. */
+const adding = ref<string | null>(null)
+
+const addKnown = (entry: App.Data.CatalogEntryData) => {
+  const category = services.data.value?.categories.find(
+    (candidate) => candidate.key === entry.category
+  )
+  if (!category || adding.value) return
+  adding.value = entry.key
+  create.mutate(
+    { ...entry, projectId: props.project.id, categoryId: category.id, catalogKey: entry.key },
+    { onSettled: () => (adding.value = null) }
+  )
+}
 
 const findings = computed(() => data.data.value?.findings ?? [])
 const pages = computed(() => data.data.value?.scan.pages ?? 0)
@@ -42,6 +74,10 @@ const covered = computed(() =>
   findings.value.filter((finding) => !finding.violation && finding.serviceKey !== null)
 )
 const errors = computed(() => data.data.value?.scan.errors ?? [])
+/** The scan counted violations but kept no finding rows to show for them. */
+const detailsMissing = computed(
+  () => findings.value.length === 0 && (data.data.value?.scan.violations ?? 0) > 0
+)
 
 const unexplained = (list: App.Data.FindingData[]) =>
   list.some((finding) => finding.serviceKey === null && finding.source === null)
@@ -100,8 +136,14 @@ const add = (finding: App.Data.FindingData) => {
 </script>
 
 <template>
+  <SectionError
+    v-if="data.isError.value && !data.data.value"
+    :title="t('scans.findingsError')"
+    @retry="data.refetch()"
+  />
+
   <div
-    v-if="!data.data.value"
+    v-else-if="!data.data.value"
     class="grid gap-3"
   >
     <Skeleton class="h-24 rounded-panel" />
@@ -146,13 +188,26 @@ const add = (finding: App.Data.FindingData) => {
           :finding="finding"
           :pages="pages"
           :can-add="access.canEdit.value"
+          :known="known(finding)"
+          :adding="adding"
           @add="add"
+          @add-known="addKnown"
         />
       </ul>
     </section>
+    <section
+      v-else-if="detailsMissing"
+      class="grid gap-1 rounded-panel border border-warning/30 bg-warning/8 px-4 py-3"
+      data-findings-missing
+    >
+      <h3 class="text-base font-semibold text-primary">
+        {{ t('scans.violations.title', { count: data.data.value.scan.violations }) }}
+      </h3>
+      <p class="text-sm text-primary/72">{{ t('scans.violations.missing') }}</p>
+    </section>
     <p
       v-else
-      class="flex items-center gap-2 text-base font-medium text-primary"
+      class="flex items-center gap-2.5 rounded-panel border border-panel-border bg-panel px-4.5 py-3.5 font-medium text-primary"
     >
       <Icon
         name="lucide:check"
@@ -198,7 +253,10 @@ const add = (finding: App.Data.FindingData) => {
           :finding="finding"
           :pages="pages"
           :can-add="access.canEdit.value"
+          :known="known(finding)"
+          :adding="adding"
           @add="add"
+          @add-known="addKnown"
         />
       </ul>
     </section>

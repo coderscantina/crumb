@@ -8,7 +8,7 @@ use App\Enums\TranslationState;
 use RuntimeException;
 
 /**
- * The 22 translations of the DE and EN source texts, one text per path
+ * The 25 translations of the DE and EN source texts, one text per path
  * (`banner.title`, `categories.analytics.name`, `services.youtube.description`).
  *
  * Each translated text records the source revision it was made from: a hash
@@ -20,10 +20,10 @@ use RuntimeException;
  */
 final readonly class Translations
 {
-    /** The 24 official EU languages, `$defs/Locale` in docs/contracts/schema.v1.json. */
+    /** The 24 official EU languages plus Norwegian, Turkish and Ukrainian (0009), `$defs/Locale` in docs/contracts/schema.v1.json. */
     public const array LOCALES = [
-        'bg', 'cs', 'da', 'de', 'el', 'en', 'es', 'et', 'fi', 'fr', 'ga', 'hr',
-        'hu', 'it', 'lt', 'lv', 'mt', 'nl', 'pl', 'pt', 'ro', 'sk', 'sl', 'sv',
+        'bg', 'cs', 'da', 'de', 'el', 'en', 'es', 'et', 'fi', 'fr', 'ga', 'hr', 'hu', 'it',
+        'lt', 'lv', 'mt', 'nl', 'no', 'pl', 'pt', 'ro', 'sk', 'sl', 'sv', 'tr', 'uk',
     ];
 
     /** The source texts, reviewed by a lawyer and changed only with Mike's approval. */

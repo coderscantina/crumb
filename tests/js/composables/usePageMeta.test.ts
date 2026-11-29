@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
+import { useAuth } from '~/composables/useAuth'
 import { useCurrentPageMeta, usePageMeta } from '~/composables/usePageMeta'
+import { runtimeConfig } from '~/lib/runtime-config'
 
 const page = (title: string) =>
   defineComponent({
@@ -49,6 +51,40 @@ describe('usePageMeta', () => {
     reader.unmount()
   })
 
+  it("ends the document title with the agency's name in a branded team", () => {
+    const auth = useAuth()
+    auth.me.value = {
+      user: {
+        id: 'u',
+        name: 'Client Person',
+        email: 'c@example.test',
+        locale: 'en',
+        role: 'client',
+        isRoot: false,
+        emailVerified: true,
+        twoFactorEnabled: false,
+        lastLoginAt: null,
+        createdAt: '',
+        avatarUrl: null,
+        pendingEmail: null,
+      },
+      abilities: [],
+      team: { id: 'team', name: 'Team' },
+      teams: [{ id: 'team', name: 'Team' }],
+      brand: { ...runtimeConfig.brand, name: 'Acme Agency', whiteLabel: true },
+      client: null,
+      dpaRequired: false,
+      upgrade: null,
+    }
+    const wrapper = mount(page('Projects'))
+
+    expect(document.title).toBe('Projects · Acme Agency')
+
+    wrapper.unmount()
+    expect(document.title).toBe('Acme Agency')
+    auth.me.value = null
+  })
+
   it('keeps the incoming title when the leaving page unmounts late', async () => {
     const reader = await readMeta()
 
@@ -65,11 +101,11 @@ describe('usePageMeta', () => {
     reader.unmount()
   })
 
-  it('falls back to a single crumb when the page declares none', async () => {
+  it('has no trail unless the page declares one', async () => {
     const reader = await readMeta()
     const wrapper = mount(page('Reports'))
 
-    expect(reader.meta.breadcrumbs.value).toEqual([{ label: 'Reports' }])
+    expect(reader.meta.breadcrumbs.value).toEqual([])
 
     wrapper.unmount()
     reader.unmount()

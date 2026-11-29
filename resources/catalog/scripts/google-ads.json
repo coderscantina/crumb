@@ -1,0 +1,23 @@
+{
+  "key": "google-ads",
+  "name": "Google Ads",
+  "service": "google-ads",
+  "source": "https://support.google.com/google-ads/answer/7548399",
+  "note": "Basic Consent Mode: the tag loads once its category is accepted, after crumb's consent update. Advanced: it loads at page start with the ad signals denied and sends cookieless pings until the visitor allows it. Conversion event snippets stay on the site's conversion pages.",
+  "parameters": [
+    {
+      "key": "conversionId",
+      "label": "Google tag ID",
+      "pattern": "^AW-[0-9]{6,14}$",
+      "example": "AW-123456789"
+    }
+  ],
+  "scripts": [
+    {
+      "src": "https://www.googletagmanager.com/gtag/js?id={{conversionId}}"
+    },
+    {
+      "inline": "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{conversionId}}');"
+    }
+  ]
+}

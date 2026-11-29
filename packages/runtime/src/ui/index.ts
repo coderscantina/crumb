@@ -1,9 +1,9 @@
 /**
  * The banner UI chunk. Loaded by the loader only when there is something to show: the banner for a visitor
- * without a valid choice, the settings layer, or click-to-load placeholders for blocked iframes.
+ * without a valid choice, the settings layer, click-to-load placeholders for blocked iframes, or the settings button.
  */
-import type { ThemeTokens } from "../contract.ts";
 import type { CrumbGlobals, Ui, UiFactory } from "../types.ts";
+import { description, h, important, tokenStyle } from "./theme.ts";
 
 /** Opens a modal dialog with focus on the dialog itself, so no link or choice starts out focused. */
 function open(dialog: HTMLDialogElement): void {
@@ -14,17 +14,30 @@ function open(dialog: HTMLDialogElement): void {
 
 const createUi: UiFactory = (host) => {
   const { config, texts } = host;
-  const { layout, position, tokens, css } = config.theme;
+  const {
+    layout,
+    position,
+    tokens: { dark, buttons, ...tokens },
+    css,
+  } = config.theme;
   const optional = config.categories.filter((category) => category.key !== "necessary");
-  const fixed = (["background", "text", "primary", "secondary", "border"] as const).some((name) => tokens[name]);
-  const variables = tokenStyle(tokens);
+  // Dark colours keep the dark defaults on; without them, any colour fixes the palette.
+  const fixed = !dark && (["background", "text", "primary", "secondary", "border"] as const).some((name) => tokens[name]);
+  const declarations = tokenStyle(tokens);
+  /** The project's dark colours over its light ones, for the given root selector. */
+  const darkRule = (root: string): string => (dark ? `@media(prefers-color-scheme:dark){${root}{${important(tokenStyle(dark))}}}` : "");
+  const attributes = { ...(fixed && { "data-palette": "fixed" }), ...(buttons && { "data-buttons": buttons }) };
 
-  const root = h("div", { "data-crumb-banner": "", style: variables, ...(fixed && { "data-palette": "fixed" }) });
+  const root = h("div", { "data-crumb-banner": "", ...attributes });
   const shadow = root.attachShadow({ mode: "open" });
-  shadow.append(h("style", {}, __BANNER_CSS__ + css));
+  // The project's tokens go in a layer before the default tokens and the guardrail, so custom CSS cannot change them either.
+  const style = `@layer{:host{${important(declarations)}}${darkRule(":host")}}${__BANNER_CSS__}${css}`;
   let first: HTMLElement | undefined;
+  let reopen: HTMLElement | undefined;
 
+  /** Before the first layer shows. On TCF projects the TCF layers' own guardrail comes before everything else. */
   const mount = (): void => {
+    if (!shadow.firstChild) shadow.append(h("style", {}, (host.tcf?.css() ?? "") + style));
     if (!root.isConnected) document.body.prepend(root);
   };
 
@@ -49,20 +62,6 @@ const createUi: UiFactory = (host) => {
   const keep = (): void => {
     const selected = host.choices();
     host.accept(optional.filter(({ key }) => selected[key]).map(({ key }) => key));
-  };
-
-  /** The banner text, with {privacyPolicy} and {imprint} as links. */
-  const description = (): HTMLElement => {
-    const text = h("p", { class: "text" });
-    for (const part of texts.banner.description.split(/\{(privacyPolicy|imprint)\}/)) {
-      if (part !== "privacyPolicy" && part !== "imprint") {
-        text.append(part);
-        continue;
-      }
-      const link = texts.links?.[part];
-      if (link) text.append(h("a", { href: link }, texts.banner[part] ?? new URL(link).host));
-    }
-    return text;
   };
 
   const categories = (prefix: string): HTMLElement => {
@@ -124,13 +123,14 @@ const createUi: UiFactory = (host) => {
     else actions.append(optOut ? button(texts.banner.close, "button", keep) : button(texts.banner.acceptAll, "button", all));
     if (list && !optOut) actions.append(button(texts.banner.save, "quiet", checked(list)));
     if (!list) actions.append(button(texts.banner.settings, "link", () => showSettings()));
-    panel.append(
+    // On TCF projects the TCF notice is the introduction and the banner text with its links follows it.
+    const content = [
       h("h2", { class: "title", id: "crumb-title" }, texts.banner.title),
-      description(),
-      ...(host.tcf ? [host.tcf.first(texts, () => showSettings())] : []),
+      ...(host.tcf ? [host.tcf.first(texts, () => showSettings()), description(texts)] : [description(texts)]),
       ...(list ? [list] : []),
-      actions,
-    );
+    ];
+    // A dialog scrolls its content in .body above the choices, which stay in view as its footer (guard.css).
+    panel.append(...(modal ? [h("div", { class: "body" }, ...content)] : content), actions);
     mount();
     shadow.append(panel);
     first = panel;
@@ -151,12 +151,16 @@ const createUi: UiFactory = (host) => {
       { class: "layer settings", "aria-labelledby": "crumb-settings-title", lang: texts.locale },
       h(
         "div",
-        { class: "head" },
-        h("h2", { class: "title", id: "crumb-settings-title" }, texts.banner.title),
-        button("×", "close", () => dialog.close()),
+        { class: "body" },
+        h(
+          "div",
+          { class: "head" },
+          h("h2", { class: "title", id: "crumb-settings-title" }, texts.banner.title),
+          button("×", "close", () => dialog.close()),
+        ),
+        list,
+        ...(host.tcf ? [host.tcf.settings(texts)] : []),
       ),
-      list,
-      ...(host.tcf ? [host.tcf.settings(texts)] : []),
       h(
         "div",
         { class: "actions" },
@@ -174,8 +178,9 @@ const createUi: UiFactory = (host) => {
   const placeholder = (frame: HTMLIFrameElement): void => {
     const name = texts.services[frame.dataset.crumb ?? ""]?.name ?? frame.dataset.crumb ?? "";
     frame.srcdoc =
-      `<!doctype html><html lang="${texts.locale}" style="${escape(variables)}"${fixed ? ' data-palette="fixed"' : ""}>` +
-      `<meta charset="utf-8"><style>${__PLACEHOLDER_CSS__}</style>` +
+      `<!doctype html><html lang="${texts.locale}" style="${escape(declarations.join(";"))}"` +
+      Object.entries(attributes).map(([name, value]) => ` ${name}="${value}"`).join("") +
+      `><meta charset="utf-8"><style>${darkRule(":root")}${__PLACEHOLDER_CSS__}</style>` +
       `<p>${escape(texts.banner.placeholder.replace("{service}", name))}</p><button type="button">${escape(texts.banner.placeholderLoad)}</button>`;
     frame.addEventListener(
       "load",
@@ -184,42 +189,32 @@ const createUi: UiFactory = (host) => {
     );
   };
 
+  /** The settings button: a root of its own beside the banner's, so closing the banner keeps it. */
+  const showButton = (): void => {
+    const corner = config.theme.settingsButton;
+    if (reopen || !corner) return;
+    const label = texts.banner.consentChange ?? "Change cookie choices";
+    const control = h("button", { type: "button", class: "reopen", "data-position": corner, "aria-label": label, title: label });
+    // Through the loader, which on TCF projects fetches the TCF layers first.
+    control.onclick = () => (self as CrumbGlobals).crumb?.open();
+    // A cookie with a bite out of it.
+    control.innerHTML =
+      '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
+      '<path d="M19.8 7.5A9 9 0 1 1 16.5 4.2a3 3 0 0 0 3.3 3.3ZM8 10h0m4 5h0m4-1h0m-5-5h0"/></svg>';
+    reopen = h("div", { "data-crumb-button": "", ...attributes });
+    reopen.attachShadow({ mode: "open" }).append(h("style", {}, style), control);
+    document.body.append(reopen);
+  };
+
   return {
     show: (settings) => (settings ? showSettings() : showFirst()),
     close,
     placeholder,
+    button: showButton,
   } satisfies Ui;
 };
 
 (self as CrumbGlobals).__crumbUi = createUi;
-
-function h<Tag extends keyof HTMLElementTagNameMap>(
-  tag: Tag,
-  attributes: Record<string, string> = {},
-  ...children: (Node | string)[]
-): HTMLElementTagNameMap[Tag] {
-  const element = document.createElement(tag);
-  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
-  element.append(...children);
-  return element;
-}
-
-/** Project tokens as custom properties, plus a readable text colour on the primary colour. */
-function tokenStyle(tokens: ThemeTokens): string {
-  const style = Object.entries(tokens).map(([name, value]) => `--crumb-${name}:${value}`);
-  if (tokens.primary) style.push(`--crumb-on-primary:${luminance(tokens.primary) > 0.18 ? "#0b0b0d" : "#ffffff"}`);
-  return style.join(";");
-}
-
-/** Relative luminance of a #rgb, #rrggbb or #rrggbbaa colour, as WCAG defines it. */
-function luminance(color: string): number {
-  const hex = color.length < 6 ? color.replace(/\w/g, "$&$&") : color;
-  const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => {
-    const channel = parseInt(hex.slice(i, i + 2), 16) / 255;
-    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
 
 function escape(text: string): string {
   return text.replace(/[&<>"]/g, (char) => `&#${char.charCodeAt(0)};`);

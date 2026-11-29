@@ -44,7 +44,6 @@ const submit = async () => {
     <Alert
       v-if="sent"
       color="success"
-      variant="modern"
       icon="lucide:mail-check"
     >
       {{ t('auth.forgot.sent') }}

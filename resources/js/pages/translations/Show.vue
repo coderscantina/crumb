@@ -61,10 +61,6 @@ watch(
 const language = computed(() => t(`projects.locales.${locale.value}`))
 usePageMeta(() => ({
   title: language.value,
-  breadcrumbs: [
-    { label: t('translations.title'), to: { name: 'translations' } },
-    { label: language.value },
-  ],
 }))
 useUnsavedChanges(() => marked.value.size > 0)
 

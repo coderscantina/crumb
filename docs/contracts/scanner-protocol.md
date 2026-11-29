@@ -26,7 +26,7 @@ Pages come from the project's sitemaps, then the start URLs, capped at 50 per pr
 Every page gets a fresh browser context per pass, so each finding belongs to exactly one page and results don't depend on page order.
 
 1. **no-consent**: load the page, no interaction. Everything set here except crumb's own state and `necessary` services is a **violation**.
-2. **accept-all**: load the page, call `window.crumb.acceptAll()`, then load the page again.
+2. **accept-all**: load the page, accept everything, then load the page again. Accepting is a call to `window.crumb.acceptAll()`. On a TCF project, where the public API cannot grant consent, it is a click on the real Accept all button on the banner's first layer ([0023](../decisions/0023-tcf-certification-choices.md)). A page where crumb is not running, or a TCF page whose banner does not show, is an error for that page and pass.
 
 A load means the `load` event, then 2 seconds to settle, so tags injected after load are caught. Then record:
 
@@ -34,7 +34,7 @@ A load means the `load` event, then 2 seconds to settle, so tags injected after 
 - localStorage and sessionStorage keys of the page origin. Never the value.
 - each host other than the page host that received a request, with the initiating script's URL where the browser reports it.
 
-crumb's own state is the cookie and the storage key `crumb`, and on TCF projects the storage key `crumb-tcf`, which holds the TC string. It is never a finding.
+crumb's own state is the cookie and the storage key `crumb`, and on TCF projects `crumb-tcf`, which holds the TC string: a storage key, or a cookie when consent is shared across subdomains. It is never a finding.
 
 ## Comparing results
 

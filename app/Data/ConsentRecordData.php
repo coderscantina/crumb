@@ -35,9 +35,11 @@ final class ConsentRecordData extends Data
         public ?string $region,
         public bool $gpc,
         public ?string $tcString,
+        public ?string $acString,
         public ?string $ip,
         public string $browser,
         public string $recordedAt,
+        public ?string $variant,
     ) {}
 
     public static function fromModel(ConsentRecord $record): self
@@ -56,9 +58,11 @@ final class ConsentRecordData extends Data
             region: $record->region,
             gpc: $record->gpc,
             tcString: $record->tc_string,
+            acString: $record->ac_string,
             ip: $record->ip,
             browser: $record->browser,
             recordedAt: $record->created_at->toIso8601String(),
+            variant: $record->variant,
         );
     }
 }

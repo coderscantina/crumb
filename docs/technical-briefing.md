@@ -11,7 +11,7 @@ Nothing described here is built or measured yet.
 **Runtime shape.**
 
 - A control plane: a Laravel 13 and Vue 3 app built on a clean copy of kit. Teams manage clients, projects, services, texts, themes and policies, and publish them.
-- A banner runtime: vanilla TypeScript, published as `@crumb-consent/runtime`, served to visitors as one static, versioned file per project with the config inlined.
+- A banner runtime: vanilla TypeScript, built by each installation ([0017](decisions/0017-no-npm-runtime.md)) and served to visitors as one static, versioned file per project with the config inlined.
 - A scanner: a Playwright worker package, plus a driver for Cloudflare Browser Rendering.
 - A consent endpoint: a lean, stateless route in the control plane that receives consent beacons.
 
@@ -25,10 +25,10 @@ Nothing described here is built or measured yet.
 - IAB TCF 2.3 as a lazy per-project module ([0007](decisions/0007-tcf-in-v1.md)).
 - Consent modes opt-in and opt-out with per-region overrides, geo from a CDN header or a lookup endpoint, GPC honoured in opt-out regions ([0006](decisions/0006-consent-modes-and-geo.md)).
 - Asking again when the config version changes the consent scope, and a re-ask wait after a reject (policy setting, default 6 months).
-- 24 EU locales. DE and EN legally reviewed, the other 22 AI drafted, human checked and labelled unreviewed ([0009](decisions/0009-locales-and-review.md)).
+- 27 locales: the 24 EU languages, Norwegian, Turkish and Ukrainian. DE and EN legally reviewed, the other 25 AI drafted, human checked and labelled unreviewed ([0009](decisions/0009-locales-and-review.md)).
 - Consent records with exports per client ([consent model](contracts/consent-model.md#consent-records)).
 - Cookie scanning: sitemap pages, up to 50 per project, weekly and on demand, a no-consent pass and an accept-all pass, matched against the Open Cookie Database ([scanner protocol](contracts/scanner-protocol.md)).
-- AI through kit's OpenRouter layer for three jobs: drafting the 22 translations, classifying unknown cookies, explaining scan findings to clients ([0012](decisions/0012-ai-usage.md)).
+- AI through kit's OpenRouter layer for three jobs: drafting the 25 translations, classifying unknown cookies, explaining scan findings to clients ([0012](decisions/0012-ai-usage.md)).
 - Two deployment modes: shared host (PHP-FPM, MySQL or MariaDB, cron) and full kit mode (Docker, Redis, Horizon, Reverb).
 - The free hosted instance on AWS, invite only ([0010](decisions/0010-hosted-on-aws-ecs.md), [0013](decisions/0013-hosted-signup-and-dpa.md)).
 
@@ -51,7 +51,7 @@ Nothing described here is built or measured yet.
 
 ```
 app/, resources/, database/, ...   the control plane (kit layout)
-packages/runtime/                  the banner runtime, published to npm
+packages/runtime/                  the banner runtime, built and served by each installation
 packages/scanner/                  the Playwright worker and driver contract
 packages/fixtures/                 shared configs, sites and expected results
 locales/                           legal text sources per locale
@@ -91,7 +91,7 @@ locales/                           legal text sources per locale
 ## Security and privacy
 
 - Identity comes from kit: sessions, TOTP, invites, roles. Team scope isolates every query, mutation and endpoint by team. Tests prove cross-team access fails.
-- The consent endpoint is stateless: no session, no cookies, no auth. It is rate-limited per project and validates the project key and config version.
+- The consent endpoint is stateless: no session, no cookies, no auth. It is rate-limited per project and per visitor network ([0016](decisions/0016-consent-record-lifecycle.md)) and validates the project key and config version.
 - Consent records hold no raw IP. IPv4 is truncated to /24, IPv6 to /48 before storage. They store the browser family, not the user agent string.
 - Hosted crumb is a data processor for each team. Signup includes a clickwrap DPA ([0013](decisions/0013-hosted-signup-and-dpa.md)).
 - The runtime never sets a cookie or storage item before a choice except its own consent state after the choice. It never loads third-party code itself.
@@ -103,21 +103,21 @@ locales/                           legal text sources per locale
 
 | Target | Number | How it is measured | Status |
 | --- | --- | --- | --- |
-| Runtime loader | under 6 KB gzipped, config excluded | Size budget check in CI on every runtime change | Agreed |
-| Banner UI chunk | under 10 KB gzipped, only loaded without stored consent | Same check | Proposed |
-| Returning visitor | one request, about 2 KB | Playwright network log against the fixture site | Proposed |
-| Layout shift | CLS 0 from the banner | Playwright with the Layout Instability API | Proposed |
-| Main thread | no task over 50 ms from the runtime | Playwright long task observer, mid-range mobile throttling | Proposed |
-| TCF module | loaded only on TCF projects | Network log on a non-TCF fixture | Agreed |
+| Runtime loader | under 4 KB gzipped, config excluded | Size budget check in CI on every runtime change | Agreed, tightened from 6 KB ([0015](decisions/0015-performance-targets.md)) |
+| Banner UI chunk | under 5 KB gzipped, only loaded without stored consent | Same check | Agreed |
+| Returning visitor | one request, about 2 KB | Playwright network log against the fixture site | Agreed |
+| Layout shift | CLS 0 from the banner | Playwright with the Layout Instability API | Agreed |
+| Main thread | no task over 50 ms from the runtime | Playwright long task observer, mid-range mobile throttling | Agreed |
+| TCF module | loaded only on TCF projects, under 5 KB gzipped | Network log on a non-TCF fixture, size budget check | Agreed |
 | Accessibility | WCAG 2.2 AA | axe in Playwright plus a keyboard-only walkthrough | Agreed |
-| Consent endpoint on shared host | p95 under 100 ms at fair-use volume | Load test against the shared-host reference setup | Proposed |
+| Consent endpoint on shared host | p95 under 100 ms | Load test against the shared-host reference setup | Agreed |
 
-The reference machine for runtime numbers is Playwright Chromium with 4x CPU throttling and a fast 4G profile. The shared-host reference is an all-inkl account with config and route caches on. Proposed targets and the fair-use volume wait for Mike in the [open decisions](milestones/README.md#open-decisions).
+The reference machine for runtime numbers is Playwright Chromium with 4x CPU throttling and a fast 4G profile. The shared-host reference is an all-inkl account with config and route caches on. Mike adopted every target on 2026-11-28 ([0015](decisions/0015-performance-targets.md)).
 
 ## Release
 
 - MIT for the whole monorepo ([0001](decisions/0001-mit-and-free-hosted.md)).
 - Public repo `coderscantina/crumb` on GitHub. CI and deploys in GitHub Actions ([0011](decisions/0011-repo-and-ci.md)).
-- CalVer releases with kit's `bin/release`. The runtime is published to npm as `@crumb-consent/runtime` with the same version.
-- Self-host distribution: a Docker image. The shared-host package format is an [open decision](milestones/README.md#open-decisions).
+- CalVer releases with kit's `bin/release`. The runtime is not published to npm; each installation serves it ([0017](decisions/0017-no-npm-runtime.md)).
+- Self-host distribution: a Docker image. For shared hosts, a pre-built zip with a web installer ([0014](decisions/0014-shared-host-package.md)).
 - Hosted crumb deploys to the coderscantina AWS account ([0010](decisions/0010-hosted-on-aws-ecs.md)).

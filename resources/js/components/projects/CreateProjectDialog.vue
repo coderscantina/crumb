@@ -3,6 +3,7 @@ import { ValidationError } from '@kit/reactive-vue'
 
 import FormField from '~/components/FormField.vue'
 import { Button } from '~/components/ui/button'
+import { Checkbox } from '~/components/ui/checkbox'
 import { Dialog, DialogContent, DialogHeaderCombined } from '~/components/ui/dialog'
 import { SelectField } from '~/components/ui/form'
 import { Label } from '~/components/ui/label'
@@ -11,7 +12,15 @@ import { lines } from '~/lib/lines'
 import { useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
 import { useI18n } from '~/plugins/i18n'
 
-/** Starts a project for a client. It opens on the new project's page. */
+/**
+ * Starts a project for a client. It opens on the new project's page.
+ * `forClient` is the id of the client to start with, when the caller knows one.
+ *
+ * When the team already has projects, the new one can start from one of
+ * them, of any client: its look, services, scripts, policy and text changes,
+ * picked per group and copied once. The team's template is preselected.
+ */
+const props = defineProps<{ forClient?: string | null }>()
 const open = defineModel<boolean>('open', { default: false })
 
 const { t } = useI18n()
@@ -25,10 +34,48 @@ const name = ref('')
 const domains = ref('')
 const defaultLocale = ref('de')
 
+const NONE = 'none'
+const GROUPS = [
+  'theme',
+  'services',
+  'scripts',
+  'policy',
+  'texts',
+] as const satisfies readonly App.Enums.ProjectCopyGroup[]
+const copyFrom = ref(NONE)
+const copy = ref<App.Enums.ProjectCopyGroup[]>([...GROUPS])
+
+const projects = useReactiveQuery(
+  'projects.list',
+  { clientId: null },
+  { enabled: open, list: true }
+)
+const copyOptions = computed(() => [
+  { value: NONE, label: t('projects.copy.none') },
+  ...(projects.data.value ?? []).map((project) => ({
+    value: project.id,
+    label: project.isTemplate
+      ? t('projects.copy.template', { project: project.name })
+      : `${project.name} (${project.clientName})`,
+  })),
+])
+const templateId = computed(() => projects.data.value?.find((project) => project.isTemplate)?.id)
+const preselect = () => {
+  copyFrom.value = templateId.value ?? NONE
+}
+watch(templateId, preselect)
+
+const toggle = (group: App.Enums.ProjectCopyGroup, on: boolean | 'indeterminate') => {
+  copy.value = on === true ? [...copy.value, group] : copy.value.filter((other) => other !== group)
+}
+
 watch(open, (value) => {
   if (!value) return
   name.value = ''
   domains.value = ''
+  preselect()
+  copy.value = [...GROUPS]
+  if (props.forClient) clientId.value = props.forClient
 })
 
 watch(
@@ -61,12 +108,17 @@ const save = () =>
     name: name.value,
     domains: lines(domains.value),
     defaultLocale: defaultLocale.value,
+    copyFrom: copyFrom.value === NONE ? null : copyFrom.value,
+    copy: copyFrom.value === NONE ? [] : copy.value,
   })
 </script>
 
 <template>
   <Dialog v-model:open="open">
-    <DialogContent class="max-w-lg">
+    <DialogContent
+      class="max-w-lg"
+      scroll-body
+    >
       <DialogHeaderCombined
         :title="t('projects.createTitle')"
         :description="t('projects.createDescription')"
@@ -124,6 +176,45 @@ const save = () =>
           "
           :error="fieldError('defaultLocale')"
         />
+        <template v-if="(projects.data.value ?? []).length > 0">
+          <SelectField
+            id="project-copy-from"
+            v-model="copyFrom"
+            name="copyFrom"
+            :label="t('projects.copy.from')"
+            :options="copyOptions"
+            :error="fieldError('copyFrom')"
+          />
+          <fieldset
+            v-if="copyFrom !== NONE"
+            class="grid gap-2.5"
+            data-copy-groups
+          >
+            <legend class="mb-1.5 text-sm text-pretty text-muted">
+              {{ t('projects.copy.hint') }}
+            </legend>
+            <label
+              v-for="group in GROUPS"
+              :key="group"
+              class="flex cursor-pointer items-start gap-3"
+            >
+              <Checkbox
+                class="mt-0.5"
+                :model-value="copy.includes(group)"
+                :data-copy="group"
+                @update:model-value="(on) => toggle(group, on)"
+              />
+              <span class="grid gap-0.5">
+                <span class="font-medium text-primary">{{
+                  t(`projects.copy.groups.${group}`)
+                }}</span>
+                <span class="text-sm text-pretty text-muted">{{
+                  t(`projects.copy.hints.${group}`)
+                }}</span>
+              </span>
+            </label>
+          </fieldset>
+        </template>
         <div class="flex justify-end gap-2">
           <Button
             type="button"

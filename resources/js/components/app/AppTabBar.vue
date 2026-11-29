@@ -1,22 +1,28 @@
 <script setup lang="ts">
 import Icon from '~/components/Icon.vue'
 import { useAuth } from '~/composables/useAuth'
-import { useNavigation } from '~/composables/useNavigation'
+import { isNavigationItemActive, useNavigation } from '~/composables/useNavigation'
 import { useSidebar } from '~/composables/useSidebar'
-import { navigationIcons } from '~/lib/access-control'
+import { navigationIcon } from '~/lib/access-control'
 import { appConfig } from '~/lib/app-config'
 import { useI18n } from '~/plugins/i18n'
 
 /**
- * The phone's navigation: the first few nav items as thumb-reach tabs, and a
- * trailing "Menu" tab that opens the drawer with everything else, the
- * account pages included. Hidden from `lg` up, where the sidebar takes over.
+ * The phone's navigation: the first few items of the place the user is in
+ * (the team, a project, settings) as thumb-reach tabs, and a trailing "Menu"
+ * tab that opens the drawer with everything else. Hidden from `lg` up, where
+ * the sidebar takes over.
+ *
+ * A tab shows the item's short label where it has one, so a long name such
+ * as "Consent records" is not cut off at 360 px; the full name stays the
+ * tab's accessible name.
  *
  * Sits above the home indicator through `pb-safe`, so on a notched phone the
  * tabs are never under the system gesture bar.
  */
 const { t } = useI18n()
 const auth = useAuth()
+const route = useRoute()
 const sidebar = useSidebar()
 const { items } = useNavigation()
 
@@ -35,20 +41,26 @@ const tabs = computed(() => items.value.slice(0, appConfig.mobile.tabBarItems))
         :key="item.routeName"
       >
         <RouterLink
-          :to="{ name: item.routeName }"
-          class="group/tab flex h-full flex-col items-center justify-center gap-1 text-2xs font-medium text-sidebar-muted transition-colors duration-200 ease-butter active:text-sidebar-accent-foreground"
-          active-class="text-sidebar-accent-foreground"
+          :to="{ name: item.routeName, params: item.params }"
+          class="group/tab flex h-full min-w-0 flex-col items-center justify-center gap-1 px-1 text-2xs font-medium text-sidebar-muted transition-colors duration-200 ease-butter active:text-sidebar-accent-foreground aria-[current=page]:text-sidebar-accent-foreground"
+          :aria-current="isNavigationItemActive(item, route.name) ? 'page' : undefined"
+          :aria-label="
+            item.shortLabelKey && t(item.shortLabelKey) !== t(item.labelKey)
+              ? t(item.labelKey)
+              : undefined
+          "
+          data-tab
         >
           <span
-            class="grid h-7 w-12 place-items-center rounded-full transition-colors duration-200 ease-butter group-[.router-link-active]/tab:bg-sidebar-accent"
+            class="grid h-7 w-12 place-items-center rounded-full transition-colors duration-200 ease-butter group-aria-[current=page]/tab:bg-sidebar-accent"
           >
             <Icon
-              :name="navigationIcons[item.icon]"
+              :name="navigationIcon(item.icon)"
               size="20"
               aria-hidden="true"
             />
           </span>
-          <span class="truncate">{{ t(item.labelKey) }}</span>
+          <span class="max-w-full truncate">{{ t(item.shortLabelKey ?? item.labelKey) }}</span>
         </RouterLink>
       </li>
       <li>

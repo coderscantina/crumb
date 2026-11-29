@@ -75,7 +75,22 @@
       "cookies": "Cookies last up to {days} days",
       "otherStorage": "Also uses other storage on your device",
       "dataCategories": "Data used",
-      "legIntClaim": "Legitimate interest claim"
+      "legIntClaim": "Legitimate interest claim",
+      "storage": "Your choices are stored on your device for up to {days} days: in a cookie named crumb and, for the partners, as a TC string in local storage or in a cookie named crumb-tcf.",
+      "resurface": "You can change or withdraw your choices at any time with the cookie button at the bottom of every page.",
+      "specialPurposesNotice": "Your choices about partners cover purposes and special features only. You cannot object to partners processing personal data for special purposes, and special features may be used to ensure security, prevent and detect fraud, and fix errors regardless of your choice about special features.",
+      "legitimateInterestLink": "Object to legitimate interests",
+      "groupScope": "Here, this website means {domain} and all its subdomains: your choices apply to all of them.",
+      "groupInfo": "Sites that share these choices",
+      "groupIntro": "We and our {vendors} partners store and access information on your device, such as cookies, and process personal data, such as unique identifiers and browsing data, for the purposes below. Some partners rely on their legitimate interest instead of your consent; you can object to that in the settings. Your choices apply to {domain} and all its subdomains, and you can change them at any time in the settings on any of these websites.",
+      "consentVendors": "Partners asking for your consent: {count}",
+      "legitimateInterestVendors": "Partners relying on legitimate interest: {count}",
+      "cookieRefresh": "renewed on each visit",
+      "storageDisclosure": "Device storage details",
+      "additionalConsent": "Ad partners outside the IAB framework",
+      "additionalConsentIntro": "Ad partners of Google outside the IAB Transparency and Consent Framework: {providers}. Accepting all also consents to them; you can choose each one in the settings.",
+      "google": "This website shares data with Google. Google uses it to show ads, including personalised ads, and to measure them, and may combine it with other data it holds about you.",
+      "vendorSearch": "Search partners"
     },
     "purposes": {
       "1": {
@@ -274,6 +289,9 @@
         "illustrations": []
       }
     },
+    "standardTexts": {
+      "features": "These means of processing can be used solely in pursuit of one or several purposes for which you are given a choice in this notice."
+    },
     "vendors": [
       {
         "id": 8,
@@ -294,7 +312,8 @@
         "legIntClaimUrl": "https://www.emerse.com/privacy-policy/",
         "cookieMaxAgeSeconds": 2592000,
         "cookieRefresh": false,
-        "usesNonCookieAccess": false
+        "usesNonCookieAccess": false,
+        "deviceStorageDisclosureUrl": "https://s3.eu-west-1.amazonaws.com/cors.emerse.com/gdpr-tcf.json"
       },
       {
         "id": 21,
@@ -318,7 +337,8 @@
         "legIntClaimUrl": "https://www.thetradedesk.com/us/privacy",
         "cookieMaxAgeSeconds": 313536000,
         "cookieRefresh": true,
-        "usesNonCookieAccess": true
+        "usesNonCookieAccess": true,
+        "deviceStorageDisclosureUrl": "https://ttd-misc-public-assets.s3.us-west-2.amazonaws.com/deviceStorageDisclosureURL.json"
       },
       {
         "id": 755,
@@ -344,7 +364,8 @@
         "legIntClaimUrl": "https://policies.google.com/privacy#europeanrequirements",
         "cookieMaxAgeSeconds": 34190000,
         "cookieRefresh": false,
-        "usesNonCookieAccess": true
+        "usesNonCookieAccess": true,
+        "deviceStorageDisclosureUrl": "https://www.gstatic.com/iabtcf/deviceStorageDisclosure.json"
       }
     ]
   }

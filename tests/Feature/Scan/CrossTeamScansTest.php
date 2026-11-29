@@ -8,6 +8,7 @@ use App\Enums\ClientRights;
 use App\Enums\ScanStatus;
 use App\Models\Scan;
 use App\Models\ScanFinding;
+use App\Models\ScanReportSubscription;
 use App\Models\ScanSettings;
 use App\Models\Team;
 use App\Services\Ai\Testing\FakeAiDriver;
@@ -40,16 +41,19 @@ final class CrossTeamScansTest extends TestCase
         $scan = $this->scanOf($project, ScanStatus::Done);
         $finding = $this->findingOf($scan, ['name' => 'chat_uid', 'before_consent' => true]);
 
-        $this->createAndActAs(role: 'owner');
+        $owner = $this->createAndActAs(role: 'owner');
 
         $queries = [
             'scans.overview' => ['projectId' => $project->id],
             'scans.findings' => ['scanId' => $scan->id],
+            'scans.reportSubscription' => ['projectId' => $project->id, 'userId' => null],
         ];
         $mutations = [
             'scans.request' => ['projectId' => $project->id],
             'scans.updateSettings' => ['projectId' => $project->id, 'startUrls' => [], 'weekly' => false],
             'scans.suggest' => ['scanId' => $scan->id],
+            'scans.shareReport' => ['scanId' => $scan->id],
+            'scans.subscribeReport' => ['projectId' => $project->id, 'scope' => 'client'],
         ];
         $ai = ['scans.classify' => ['scanId' => $scan->id], 'scans.explain' => ['scanId' => $scan->id]];
 
@@ -61,6 +65,7 @@ final class CrossTeamScansTest extends TestCase
         $this->assertEqualsCanonicalizing($ours, [...array_keys($queries), ...array_keys($mutations)], 'every operation has a cross-team case');
 
         foreach ($queries as $name => $args) {
+            $args = array_map(fn (?string $value): string => $value ?? $owner->id, $args);
             $this->postJson('/rq/subscribe', ['query' => $name, 'args' => $args])->assertNotFound();
         }
         foreach ($mutations as $name => $args) {
@@ -72,6 +77,7 @@ final class CrossTeamScansTest extends TestCase
 
         $this->assertSame(1, Scan::query()->withoutTeamScope()->count());
         $this->assertSame(0, ScanSettings::query()->withoutTeamScope()->count());
+        $this->assertSame(0, ScanReportSubscription::query()->withoutTeamScope()->count());
         $this->assertNull(ScanFinding::query()->withoutTeamScope()->find($finding->id)?->ai);
         $this->assertSame([], $driver->calls);
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\ConsentRecords;
 
 use App\Actions\Consent\ExportConsentRecords;
+use App\Enums\ConsentOutcome;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ConsentRecords\ExportConsentRecordRequest;
 use App\Models\Client;
@@ -33,6 +34,8 @@ final class ExportConsentRecordController extends Controller
             ExportFormat::from($request->string('format')->toString()),
             $request->date('from', 'Y-m-d'),
             $request->date('to', 'Y-m-d'),
+            $request->enum('outcome', ConsentOutcome::class),
+            $request->filled('region') ? $request->string('region')->toString() : null,
         );
     }
 }

@@ -3,11 +3,14 @@ import { describe, expect, it } from 'vitest'
 import {
   accountNavigationItems,
   canAccessRouteByName,
+  filterNavigationGroups,
   filterNavigationItems,
   firstAllowedRoute,
   hasAbilityRequirement,
   navigationItems,
+  settingsNavigation,
 } from '~/lib/access-control'
+import { runtimeConfig } from '~/lib/runtime-config'
 
 const me = (abilities: string[], isRoot = false): App.Data.MeData => ({
   user: {
@@ -27,8 +30,10 @@ const me = (abilities: string[], isRoot = false): App.Data.MeData => ({
   abilities,
   team: { id: 'team', name: 'Team' },
   teams: [{ id: 'team', name: 'Team' }],
+  brand: runtimeConfig.brand,
   client: null,
   dpaRequired: false,
+  upgrade: null,
 })
 
 describe('hasAbilityRequirement', () => {
@@ -65,8 +70,20 @@ describe('navigation', () => {
       'account-api',
     ])
     expect(canAccessRouteByName('users', context)).toBe(false)
+    expect(
+      filterNavigationGroups(settingsNavigation, context).map((group) => group.labelKey)
+    ).toEqual(['nav.sections.account'])
     expect(firstAllowedRoute(context)).toEqual({ name: 'dashboard' })
     expect(firstAllowedRoute({ me: me([]) })).toBeNull()
+  })
+
+  it('opens a project section with the project ability plus its own', () => {
+    expect(canAccessRouteByName('project-services', { me: me(['projects.view']) })).toBe(true)
+    expect(canAccessRouteByName('project-services', { me: me(['consent.view']) })).toBe(false)
+    expect(canAccessRouteByName('project-consent', { me: me(['projects.view']) })).toBe(false)
+    expect(
+      canAccessRouteByName('project-consent', { me: me(['projects.view', 'consent.view']) })
+    ).toBe(true)
   })
 
   it('routes without a requirement are open', () => {

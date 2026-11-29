@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# Builds the shared-host zip (decision 0014): the app with its production
+# vendor/, the admin's built assets, the banner runtime and the web installer,
+# for hosts without a shell, Composer or bun.
+#
+#   bun run build && bin/package-shared-host [version]
+#
+# Writes dist/crumb-<version>.zip with one folder, crumb/, and prints its
+# size. The version defaults to `git describe` and lands in crumb/VERSION,
+# which config('app.version') reads; a newer VERSION is what makes the admin
+# ask an owner to run the migrations after an upgrade.
+#
+# Sources come from the working tree (tracked files and untracked ones git
+# does not ignore), so commit or stash what should not ship. Composer runs in
+# a temp directory, never in this checkout.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+fail() { printf '✗ %s\n' "$1" >&2; exit 1; }
+
+version="${1:-$(git describe --tags --always --dirty)}"
+[[ "$version" =~ ^[A-Za-z0-9._-]+$ ]] || fail "Not a version: ${version}"
+[ -f public/build/manifest.json ] && [ -f packages/runtime/dist/manifest.json ] || fail 'The build is missing. Run `bun run build` first.'
+
+stage="$(mktemp -d "${TMPDIR:-/tmp}/crumb-package.XXXXXX")"
+trap 'rm -rf "$stage"' EXIT
+app="$stage/crumb"
+mkdir "$app"
+
+# What a running install reads. packages/reactive only until Composer has
+# copied it into vendor/. resources/js is the admin's source; the built
+# admin is public/build.
+git ls-files -z --cached --others --exclude-standard -- \
+  app bootstrap config database installer lang locales public resources routes storage \
+  packages/reactive artisan composer.json composer.lock .env.example LICENSE \
+  ':!resources/js' ':!packages/reactive/tests' \
+  | tar --null -T - -cf - | tar -xf - -C "$app"
+
+mkdir -p "$app/packages/runtime/dist" "$app/packages/scanner/src"
+cp -R public/build "$app/public/build"
+cp -R packages/runtime/dist/. "$app/packages/runtime/dist/"
+# The Cloudflare driver sends the worker's page scan to Cloudflare (config/scanner.php).
+cp packages/scanner/src/page-scan.js "$app/packages/scanner/src/"
+printf '%s\n' "$version" > "$app/VERSION"
+
+(
+  cd "$app"
+  composer install --no-dev --optimize-autoloader --prefer-dist --no-interaction --no-progress --quiet
+)
+
+# The path repository links vendor/kit/reactive to packages/reactive (its
+# `symlink` option wins over COMPOSER_MIRROR_PATH_REPOS). A zip or an FTP
+# upload does not carry symlinks, so the package goes in as a copy.
+rm "$app/vendor/kit/reactive"
+mv "$app/packages/reactive" "$app/vendor/kit/reactive"
+rmdir "$app/packages" 2>/dev/null || true
+links="$(find "$app" -type l)"
+[ -z "$links" ] || fail "Symlinks would not survive the upload: ${links}"
+
+# package:discover wrote packages.php, and shipping it means an upgrade
+# overwrites the old one. Nothing else may ship from bootstrap/cache: a cached
+# config would carry this machine's environment.
+find "$app/bootstrap/cache" -name '*.php' ! -name packages.php -delete
+
+mkdir -p dist
+out="$PWD/dist/crumb-${version}.zip"
+rm -f "$out"
+(cd "$stage" && zip -qrX "$out" crumb)
+
+printf '✓ %s: %s zipped, %s unpacked, vendor %s\n' \
+  "dist/crumb-${version}.zip" \
+  "$(du -h "$out" | cut -f1 | tr -d ' ')" \
+  "$(du -sh "$app" | cut -f1 | tr -d ' ')" \
+  "$(du -sh "$app/vendor" | cut -f1 | tr -d ' ')"

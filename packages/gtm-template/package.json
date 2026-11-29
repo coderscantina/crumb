@@ -1,0 +1,9 @@
+{
+  "name": "@crumb-consent/gtm-template",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "check": "bun check.ts"
+  }
+}

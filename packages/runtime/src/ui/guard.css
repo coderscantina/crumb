@@ -1,0 +1,176 @@
+/* The Reject/Accept guardrail. build.ts makes every declaration here and in tokens.css !important and puts both
+   files in the shadow root's first, anonymous cascade layer. An important declaration in the first layer wins over
+   every later layer and over unlayered CSS, important or not, and an anonymous layer cannot be reopened, so a
+   project's custom CSS cannot change what this file sets.
+
+   What it keeps: the two first-layer buttons (Reject all, and Accept all or its opt-out equivalent) and the settings
+   layer's pair are styled only here, their row cannot be hidden, reordered, clipped or offset, nothing in the banner
+   paints above the row, and the banner itself cannot be hidden, faded, clipped or scaled. Custom CSS can still style
+   everything else, and move or size the banner as a whole, which affects both buttons alike. */
+
+:host {
+  all: initial;
+}
+
+:host::before,
+:host::after {
+  content: none;
+}
+
+/* The buttons read these tokens. Pinned to the root's values, so no element can redefine them on the way down. */
+* {
+  --crumb-background: inherit;
+  --crumb-primary: inherit;
+  --crumb-on-primary: inherit;
+  --crumb-font: inherit;
+  --crumb-radius: inherit;
+}
+
+.layer {
+  display: block;
+  visibility: visible;
+  opacity: 1;
+  filter: none;
+  clip-path: none;
+  mask: none;
+  transform: none;
+  scale: none;
+  zoom: 1;
+  content-visibility: visible;
+}
+
+/* While the settings layer is open, the first layer under it is hidden, so one layer shows at a time. */
+dialog.layer:not([open]),
+.layer:has(~ .settings[open]) {
+  display: none;
+}
+
+/* A dialog scrolls everything above the choices in .body (index.ts), so the choices row stays in view as its footer
+   and never covers a link or switch that has focus. Only an open layer that is showing, as above. */
+dialog.layer[open]:not(:has(~ .settings[open])) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+
+.layer > .body {
+  all: unset;
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: calc(var(--crumb-spacing) * 1.25) calc(var(--crumb-spacing) * 1.25) 12px;
+}
+
+/* Nothing else in the banner gets a stacking order of its own, so the row's z-index puts it above every overlay. */
+.layer *,
+.layer ::before,
+.layer ::after,
+.layer::before,
+.layer::after {
+  z-index: auto;
+}
+
+.actions {
+  all: unset;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: var(--crumb-spacing);
+}
+
+dialog > .actions {
+  margin: 0;
+  padding: 12px calc(var(--crumb-spacing) * 1.25) calc(var(--crumb-spacing) * 1.25);
+  border-top: 1px solid var(--crumb-border);
+}
+
+/* Reject all and Accept all stay equal: they split the row evenly and stretch to the taller label. A long word breaks
+   rather than widen its button. `all: initial` leaves custom CSS nothing to set, inherited properties included. */
+.actions > .button {
+  all: initial;
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  align-self: stretch;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 8px;
+  font: 600 15px/1.2 var(--crumb-font);
+  text-align: center;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  color: var(--crumb-on-primary);
+  background: var(--crumb-primary);
+  border: 2px solid var(--crumb-primary);
+  border-radius: var(--crumb-radius);
+}
+
+/* Save choices and Settings take a row of their own after the pair, so they cannot take width from it. */
+.actions > :not(.button) {
+  order: 1;
+  flex: 1 0 100%;
+}
+
+.actions > .button:hover {
+  background: color-mix(in srgb, var(--crumb-primary) 86%, var(--crumb-background));
+}
+
+/* Outline: the label and border in the primary colour on the background, so the label keeps the contrast the editor
+   checked for primary on background. */
+:host([data-buttons="outline"]) .actions > .button {
+  color: var(--crumb-primary);
+  background: var(--crumb-background);
+}
+
+:host([data-buttons="outline"]) .actions > .button:hover {
+  background: color-mix(in srgb, var(--crumb-primary) 8%, var(--crumb-background));
+}
+
+.actions > .button:focus-visible {
+  outline: 2px solid var(--crumb-primary);
+  outline-offset: 2px;
+}
+
+.actions > .button::before,
+.actions > .button::after {
+  content: none;
+}
+
+.actions > .button::first-line,
+.actions > .button::first-letter {
+  all: unset;
+}
+
+@media (min-width: 900px) {
+  [data-layout="bar"] {
+    display: grid;
+  }
+
+  [data-layout="bar"] .actions {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    margin: 0;
+    flex-wrap: nowrap;
+  }
+
+  [data-layout="bar"] .actions > .button {
+    min-width: 140px;
+  }
+
+  [data-layout="bar"] .actions > :not(.button) {
+    flex: 0 0 auto;
+  }
+}
+
+@media (forced-colors: active) {
+  .actions > .button {
+    border-color: ButtonText;
+  }
+}

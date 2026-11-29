@@ -142,6 +142,21 @@ return new class extends Migration
             $table->timestamps();
         });
 
+        // A passkey: the public key of a WebAuthn credential and what the
+        // last ceremony left on it (sign count, backup flags), as the
+        // webauthn library serializes it. `credential_id` is the base64url
+        // id the browser sends, unique across accounts so one credential can
+        // never sign in to two of them.
+        Schema::create('passkeys', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('user_id')->index()->constrained('users')->cascadeOnDelete();
+            $table->string('name', 64);
+            $table->string('credential_id')->unique();
+            $table->json('credential');
+            $table->timestamp('last_used_at')->nullable();
+            $table->timestamps();
+        });
+
         // What changed on an Auditable row, by whom, written in the same
         // transaction as the change so a rolled-back write leaves no entry.
         // `changes` maps a field to its before and after; a hidden or
@@ -253,9 +268,17 @@ return new class extends Migration
             $table->json('locales');
             $table->string('privacy_policy_url', 2048)->nullable();
             $table->string('imprint_url', 2048)->nullable();
+            // The registrable domain whose subdomains share one consent (0021),
+            // and on TCF projects the page about that group of sites (0023).
+            $table->string('cookie_domain', 253)->nullable();
+            $table->string('group_url', 2048)->nullable();
             $table->string('policy_default', 8)->default('opt-in');
             $table->json('policy_regions');
             $table->unsignedSmallInteger('reask_after_reject_days')->default(182);
+            // Null: the consent model's 365 days (0023).
+            $table->unsignedSmallInteger('reask_after_accept_days')->nullable();
+            // Google Consent Mode: basic or advanced (GoogleConsentMode, 0023).
+            $table->string('consent_mode', 8)->default('basic');
             $table->json('theme');
             $table->json('texts');
             $table->unsignedInteger('version')->default(1);
@@ -303,10 +326,26 @@ return new class extends Migration
             $table->json('storage');
             $table->json('consent_mode');
             $table->unsignedInteger('tcf_vendor')->nullable();
+            // When it runs (ServiceLoad): `tcf` only takes effect with a TCF vendor.
+            $table->string('load', 8)->default('category');
             $table->unsignedInteger('version')->default(1);
             $table->timestamps();
 
             $table->unique(['project_id', 'key']);
+        });
+
+        // A tag crumb hosts for a project: a script template from
+        // resources/catalog/scripts and the project's parameters for it.
+        // It runs with its service, so it goes when the service goes.
+        Schema::create('managed_scripts', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->foreignUlid('service_id')->constrained('services')->cascadeOnDelete();
+            $table->string('template', 64);
+            $table->json('parameters');
+            $table->unsignedInteger('version')->default(1);
+            $table->timestamps();
         });
 
         // Every publish of a project, and every publish waiting for a
@@ -315,6 +354,8 @@ return new class extends Migration
         // written; `scope` is what scope_version is compared against. A
         // published row is the record of what visitors of that config
         // version were asked, which consent records point at by version.
+        // `system` says why crumb published by itself (SystemPublication),
+        // null for a publish a person asked for.
         Schema::create('publications', function (Blueprint $table) {
             $table->ulid('id')->primary();
             $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
@@ -326,10 +367,16 @@ return new class extends Migration
             $table->json('locales');
             $table->json('scope');
             $table->foreignUlid('requested_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('system', 16)->nullable();
             $table->foreignUlid('decided_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('decided_at')->nullable();
+            // What the client's person wrote when they declined.
+            $table->string('decline_reason', 1000)->nullable();
             $table->timestamp('published_at')->nullable();
             $table->timestamps();
+            // The banner experiment this publish ran, if any. No foreign key:
+            // experiments are created further down, and both go with the project.
+            $table->ulid('experiment_id')->nullable();
 
             $table->index(['project_id', 'status']);
         });
@@ -391,11 +438,12 @@ return new class extends Migration
         // (project_id, config_version) joins `publications` for what they
         // were asked. `consent_id` comes from the browser and repeats on
         // every later choice of the same visitor. `consent:purge` deletes
-        // rows past their team's retention.
+        // rows past their team's retention. No foreign keys: a record is
+        // proof and outlives its project and team (decision 0016).
         Schema::create('consent_records', function (Blueprint $table) {
             $table->ulid('id')->primary();
-            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
-            $table->foreignUlid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->ulid('team_id');
+            $table->ulid('project_id');
             $table->uuid('consent_id');
             $table->unsignedInteger('config_version');
             $table->json('choices');
@@ -403,22 +451,72 @@ return new class extends Migration
             $table->string('region', 8)->nullable();
             $table->boolean('gpc');
             $table->text('tc_string')->nullable();
+            // Google's Additional Consent string beside the TC string (0023).
+            $table->text('ac_string')->nullable();
             $table->string('ip', 39)->nullable();
             $table->string('browser', 24);
             $table->timestamp('created_at');
+            // The experiment variant, `a` or `b`, on a visitor's first answer
+            // while the publication ran an experiment (decision 0024).
+            $table->char('variant', 1)->nullable();
 
             $table->index('consent_id');
             $table->index(['project_id', 'created_at']);
             $table->index(['team_id', 'created_at']);
+            // A banner experiment's results read the answers with a variant
+            // of the versions that ran it.
+            $table->index(['project_id', 'config_version', 'variant']);
+            // `consent:rollup` reads the records of a time window across
+            // every team.
+            $table->index('created_at');
         });
 
         // A team's consent settings. No row means the defaults: records are
-        // kept 36 months (config crumb.consent.retention_months).
+        // kept 36 months (config crumb.consent.retention_months). No foreign
+        // key: the row stays after its team is deleted, so the purge still
+        // knows the retention of the records left behind.
         Schema::create('consent_settings', function (Blueprint $table) {
             $table->ulid('id')->primary();
-            $table->foreignUlid('team_id')->unique()->constrained('teams')->cascadeOnDelete();
+            $table->ulid('team_id')->unique();
             $table->unsignedSmallInteger('retention_months');
             $table->timestamps();
+        });
+
+        // What the dashboard and a project's statistics read: the records of
+        // a project and UTC day, counted once per dimension, so a year of
+        // statistics never touches `consent_records`. `dimension` is `total`,
+        // `mode`, `region`, `browser` or `category`, and `segment` the value
+        // counted (`opt-in`, `DE`, `Firefox`, `analytics`; empty for the
+        // total and for a record without a region). `accepted` and
+        // `rejected` count the records that accepted or rejected everything
+        // they were asked; in the `category` dimension they count that one
+        // category. Counts only, nothing a record does not hold.
+        // `consent:rollup` adds every record exactly once and `consent:purge`
+        // drops the days past retention. A cache of existing projects: the
+        // rows go with their project, the records stay (decision 0019).
+        Schema::create('consent_daily_stats', function (Blueprint $table) {
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->string('dimension', 8);
+            $table->date('day');
+            $table->string('segment', 32);
+            $table->unsignedInteger('records');
+            $table->unsignedInteger('accepted');
+            $table->unsignedInteger('rejected');
+            $table->unsignedInteger('gpc');
+
+            // Clustered on MySQL and MariaDB: one project's days of one
+            // dimension sit next to each other.
+            $table->primary(['project_id', 'dimension', 'day', 'segment']);
+            $table->index(['team_id', 'day']);
+        });
+
+        // How far `consent:rollup` has counted: every record received before
+        // `counted_until` is in `consent_daily_stats`, none after it. One
+        // row, moved in the transaction that adds the counts.
+        Schema::create('consent_rollup_cursor', function (Blueprint $table) {
+            $table->unsignedTinyInteger('id')->primary();
+            $table->timestamp('counted_until')->nullable();
         });
         // ---- end of milestone 05 -------------------------------------------
 
@@ -439,10 +537,27 @@ return new class extends Migration
             $table->timestamps();
         });
 
+        // The other lists tcf:sync keeps for the whole installation, one row
+        // each: `cmps` is IAB's CMP list (CMP ID => name and deletedDate),
+        // checked before a TCF publish, and `atps` Google's ad tech providers
+        // for Additional Consent (provider ID => name and privacy URL).
+        Schema::create('tcf_lists', function (Blueprint $table) {
+            $table->string('name', 8)->primary();
+            $table->timestamp('last_updated')->nullable();
+            $table->longText('entries');
+            $table->timestamps();
+        });
+
         // A project's TCF settings: whether it uses TCF, the GVL vendors the
         // publisher works with and the country whose law applies to the
         // publisher. TCF only reaches the published config when the
         // installation has a CMP ID (config crumb.tcf.cmp_id).
+        // `atps` are Google's ad tech providers for Additional Consent, none
+        // preselected. `require_consent_purposes` are the publisher
+        // restrictions: purposes of 2, 7, 9 and 10 for which flexible vendors
+        // must ask for consent instead of relying on legitimate interest. `resurface_link` says the agency confirmed that every page links to
+        // the settings (the cookie information embed or a footer link), which
+        // stands in for the settings button (0023).
         Schema::create('tcf_settings', function (Blueprint $table) {
             $table->ulid('id')->primary();
             $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
@@ -450,8 +565,27 @@ return new class extends Migration
             $table->boolean('enabled')->default(false);
             $table->json('vendors');
             $table->string('publisher_country_code', 2)->nullable();
+            $table->json('atps');
+            $table->json('require_consent_purposes');
+            $table->boolean('resurface_link')->default(false);
             $table->unsignedInteger('version')->default(1);
             $table->timestamps();
+        });
+
+        // The operator's switch for a publisher who misuses the CMP: TCF off
+        // for one project, or with `project_id` null for every project of the
+        // team, until it is lifted. Who and why stay on the row after that.
+        Schema::create('tcf_suspensions', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->nullable()->constrained('projects')->cascadeOnDelete();
+            $table->text('reason');
+            $table->foreignUlid('suspended_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamp('lifted_at')->nullable();
+            $table->foreignUlid('lifted_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamps();
+
+            $table->index(['team_id', 'lifted_at']);
         });
 
         // ---------------------------------------------------------------
@@ -532,6 +666,22 @@ return new class extends Migration
 
             $table->index(['scan_id', 'type']);
         });
+
+        // A person who asked for the weekly scan report by email: of one
+        // project, or of every project of one client. Exactly one of the two
+        // is set. Whether the person may still see a project is checked when
+        // the report is sent.
+        Schema::create('scan_report_subscriptions', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('user_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->nullable()->constrained('projects')->cascadeOnDelete();
+            $table->foreignUlid('client_id')->nullable()->constrained('clients')->cascadeOnDelete();
+            $table->timestamps();
+
+            $table->unique(['user_id', 'project_id']);
+            $table->unique(['user_id', 'client_id']);
+        });
         // ---- end of milestone 06 -------------------------------------------
 
         // Milestone 09, hosted signup (decision 0013, docs/hosted.md). --------
@@ -565,18 +715,59 @@ return new class extends Migration
 
             $table->unique(['team_id', 'version']);
         });
+
+        // How the admin looks for a team's people: the agency's name, logo,
+        // accent and support contact instead of the install's. No row, or a
+        // null column, falls back to the install brand (config crumb.brand).
+        // The logo is an attachment on this row.
+        Schema::create('brandings', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->unique()->constrained('teams')->cascadeOnDelete();
+            $table->string('name', 64)->nullable();
+            $table->foreignUlid('logo_attachment_id')->nullable()->constrained('attachments')->nullOnDelete();
+            $table->string('accent', 7)->nullable();
+            $table->string('support_email')->nullable();
+            $table->string('support_url', 2048)->nullable();
+            $table->timestamps();
+        });
+
+        // Banner experiments (decision 0024): variant b of a project's banner
+        // against the main one. At most one per project is a draft or running;
+        // stopped ones stay for their results. `theme` is layout, position and
+        // tokens; `texts` locale => first-layer text path => override.
+        Schema::create('experiments', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->unsignedTinyInteger('split');
+            $table->json('theme');
+            $table->json('texts');
+            $table->timestamp('started_at')->nullable();
+            $table->timestamp('stopped_at')->nullable();
+            $table->timestamp('applied_at')->nullable();
+            $table->timestamps();
+
+            $table->index(['project_id', 'created_at']);
+        });
     }
 
     public function down(): void
     {
+        Schema::dropIfExists('experiments');
+        Schema::dropIfExists('brandings');
         Schema::dropIfExists('dpa_acceptances');
         Schema::dropIfExists('signups');
+        Schema::dropIfExists('scan_report_subscriptions');
         Schema::dropIfExists('scan_findings');
         Schema::dropIfExists('scans');
         Schema::dropIfExists('scan_settings');
         Schema::dropIfExists('scanner_installations');
+        Schema::dropIfExists('tcf_suspensions');
         Schema::dropIfExists('tcf_settings');
+        Schema::dropIfExists('tcf_lists');
         Schema::dropIfExists('tcf_vendor_lists');
+        Schema::dropIfExists('consent_rollup_cursor');
+        Schema::dropIfExists('consent_daily_stats');
         Schema::dropIfExists('consent_settings');
         Schema::dropIfExists('consent_records');
         Schema::dropIfExists('reactive_mutation_ids');
@@ -586,6 +777,7 @@ return new class extends Migration
         Schema::dropIfExists('reactive_computations');
         Schema::dropIfExists('install_checks');
         Schema::dropIfExists('publications');
+        Schema::dropIfExists('managed_scripts');
         Schema::dropIfExists('services');
         Schema::dropIfExists('categories');
         Schema::dropIfExists('projects');
@@ -594,6 +786,7 @@ return new class extends Migration
         Schema::dropIfExists('webhook_endpoints');
         Schema::dropIfExists('attachments');
         Schema::dropIfExists('audit_entries');
+        Schema::dropIfExists('passkeys');
         Schema::dropIfExists('personal_access_tokens');
         Schema::dropIfExists('phone_verifications');
         Schema::dropIfExists('notification_preferences');

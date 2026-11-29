@@ -1,7 +1,3 @@
-:host {
-  all: initial;
-}
-
 *,
 *::before,
 *::after {
@@ -29,10 +25,10 @@
   }
 }
 
+/* Only translate: guard.css pins the banner's opacity and transform, which wins over an animation. */
 @keyframes crumb-in {
   from {
-    opacity: 0;
-    transform: translateY(8px);
+    translate: 0 8px;
   }
 }
 
@@ -57,9 +53,9 @@
 }
 
 [data-layout="box"][data-position="center"] {
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
+  inset: 0;
+  height: fit-content;
+  margin: auto;
 }
 
 [data-layout="bar"] {
@@ -83,25 +79,9 @@
 
 @media (min-width: 900px) {
   [data-layout="bar"] {
-    display: grid;
     grid-template-columns: 1fr auto;
     column-gap: calc(var(--crumb-spacing) * 2);
     align-items: center;
-  }
-
-  [data-layout="bar"] .actions {
-    grid-row: 1 / 3;
-    grid-column: 2;
-    margin: 0;
-    flex-wrap: nowrap;
-  }
-
-  [data-layout="bar"] .button {
-    min-width: 140px;
-  }
-
-  [data-layout="bar"] .link {
-    flex: 0 0 auto;
   }
 }
 
@@ -152,14 +132,6 @@ a {
   text-underline-offset: 2px;
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: var(--crumb-spacing);
-}
-
 button {
   min-height: 44px;
   padding: 10px 16px;
@@ -170,25 +142,8 @@ button {
   border-radius: var(--crumb-radius);
 }
 
-/* Reject all and Accept all stay equal: they split the row evenly and stretch to the taller label. A long word breaks rather than widen its button. */
-.button {
-  flex: 1 1 0;
-  align-self: stretch;
-  min-width: 0;
-  padding-inline: 8px;
-  hyphens: auto;
-  overflow-wrap: anywhere;
-  color: var(--crumb-on-primary);
-  background: var(--crumb-primary);
-  border: 2px solid var(--crumb-primary);
-}
-
-.button:hover {
-  background: color-mix(in srgb, var(--crumb-primary) 86%, var(--crumb-background));
-}
-
+/* Reject all and Accept all are styled in guard.css. */
 .quiet {
-  flex: 1 0 100%;
   color: var(--crumb-text);
   background: transparent;
   border: 2px solid var(--crumb-track);
@@ -199,7 +154,6 @@ button {
 }
 
 .link {
-  flex: 1 0 100%;
   color: var(--crumb-secondary);
   background: none;
   border: 0;
@@ -251,6 +205,9 @@ button {
   font-size: 14px;
 }
 
+/* Off is an outlined track with a small thumb, on a filled track with a large one, so the two differ in shape as well
+   as colour. The always-on Necessary switch is drawn on, not faded, so it never reads as off. Track and primary keep
+   3:1 against the background (WCAG 1.4.11) wherever the editor's text contrast holds. */
 [role="switch"] {
   appearance: none;
   flex: none;
@@ -259,32 +216,37 @@ button {
   height: 26px;
   margin: 0;
   border-radius: calc(var(--crumb-radius) * 0.75);
-  background: var(--crumb-track);
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--crumb-track);
   cursor: pointer;
 }
 
 [role="switch"]::after {
   content: "";
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 20px;
-  height: 20px;
-  border-radius: calc(var(--crumb-radius) * 0.5);
-  background: var(--crumb-background);
+  top: 7px;
+  left: 7px;
+  width: 12px;
+  height: 12px;
+  border-radius: calc(var(--crumb-radius) * 0.35);
+  background: var(--crumb-track);
 }
 
 [role="switch"]:checked {
   background: var(--crumb-primary);
+  box-shadow: none;
 }
 
 [role="switch"]:checked::after {
+  top: 3px;
   left: 21px;
+  width: 20px;
+  height: 20px;
+  border-radius: calc(var(--crumb-radius) * 0.5);
   background: var(--crumb-on-primary);
 }
 
 [role="switch"]:disabled {
-  opacity: 0.55;
   cursor: default;
 }
 
@@ -320,9 +282,40 @@ summary {
   margin: 0;
 }
 
+/* The settings button, below the banner's layers. data-position puts it left or right like a box. */
+.reopen {
+  position: fixed;
+  z-index: 2147483645;
+  bottom: calc(var(--crumb-spacing) * 0.75);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  color: var(--crumb-primary);
+  background: var(--crumb-background);
+  border: 1px solid var(--crumb-border);
+  box-shadow: var(--crumb-shadow);
+}
+
+/* Forced colours drop box shadows and backgrounds, so both states would be the same empty outline. The switch keeps
+   its own drawing in system colours instead: an outlined track with a small thumb, or a Highlight track. */
 @media (forced-colors: active) {
-  .button,
   [role="switch"] {
-    border: 2px solid ButtonText;
+    forced-color-adjust: none;
+    outline-color: CanvasText;
+    background: Canvas;
+    box-shadow: inset 0 0 0 2px CanvasText;
+  }
+
+  [role="switch"]::after {
+    background: CanvasText;
+  }
+
+  [role="switch"]:checked {
+    background: Highlight;
+  }
+
+  [role="switch"]:checked::after {
+    background: HighlightText;
   }
 }

@@ -8,22 +8,35 @@ import { Checkbox } from '~/components/ui/checkbox'
 import { Dialog, DialogContent, DialogHeaderCombined } from '~/components/ui/dialog'
 import { SelectField } from '~/components/ui/form'
 import { Input } from '~/components/ui/input'
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from '~/components/ui/input-group'
 import { Label } from '~/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '~/components/ui/radio-group'
 import { Textarea } from '~/components/ui/textarea'
 import { lines } from '~/lib/lines'
-import { useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
+import { useReactiveMutation } from '~/lib/reactive'
 import { useI18n } from '~/plugins/i18n'
 
 /**
- * Adds a service, from the catalogue or by hand, or edits one. The key is
- * what `data-crumb` names in the site markup, so it is set once. `draft`
- * prefills a new service, as a scan finding does.
+ * Describes a service by hand, or edits one. Services from the catalogue
+ * are added through AddServiceDialog. The key is what `data-crumb` names in
+ * the site markup, so it is set once. `draft` prefills a new service, as a
+ * scan finding does. On a TCF project an ad service with a TCF vendor can
+ * run governed by TCF instead of waiting for its category (0023).
  */
 const props = defineProps<{
   projectId: string
   categories: App.Data.CategoryData[]
   service: App.Data.ServiceData | null
+  /** The project publishes TCF: a service with a TCF vendor may load governed by it. */
+  usesTcf?: boolean
   draft?: App.Data.CatalogEntryData | null
+  /** Set when the draft is a catalogue entry: the service keeps its shipped descriptions. */
+  draftCatalogKey?: string | null
 }>()
 const open = defineModel<boolean>('open', { default: false })
 
@@ -39,8 +52,7 @@ const SIGNALS = [
   'security_storage',
 ] as const
 
-const catalog = useReactiveQuery('services.catalog', undefined, { enabled: open })
-const picked = ref<string>('')
+const conflict = ref(false)
 
 const form = reactive({
   key: '',
@@ -54,20 +66,36 @@ const form = reactive({
   cookies: [] as App.Data.ServiceCookieData[],
   storage: [] as App.Data.ServiceStorageData[],
   consentMode: [] as string[],
+  load: 'category' as App.Enums.ServiceLoad,
   version: 1,
+})
+
+const LOADS: App.Enums.ServiceLoad[] = ['category', 'tcf']
+
+/**
+ * Only an ad service with a TCF vendor on a TCF project can run governed by
+ * TCF; one that already does keeps the choice, so it can be taken back.
+ */
+const offersLoad = computed(
+  () =>
+    props.usesTcf === true &&
+    props.service?.tcfVendor != null &&
+    (props.categories.find((category) => category.id === form.categoryId)?.key === 'marketing' ||
+      props.service.load === 'tcf')
+)
+const categoryLabel = computed(() => {
+  const category = props.categories.find((row) => row.id === form.categoryId)
+  return category ? (category.name ?? t(`projects.categories.${category.key}`)) : ''
 })
 
 const categoryFor = (key: string) =>
   props.categories.find((category) => category.key === key)?.id ?? ''
 
-const fill = (
-  service: App.Data.ServiceData | App.Data.CatalogEntryData | null,
-  catalogKey: string | null = null
-) => {
+const fill = (service: App.Data.ServiceData | App.Data.CatalogEntryData | null) => {
   const entry = service && 'category' in service ? service : null
   const row = service && 'categoryId' in service ? service : null
   form.key = row?.key ?? entry?.key ?? ''
-  form.catalogKey = row?.catalogKey ?? catalogKey
+  form.catalogKey = row?.catalogKey ?? (entry ? (props.draftCatalogKey ?? null) : null)
   form.categoryId =
     row?.categoryId ?? (entry ? categoryFor(entry.category) : categoryFor('functional'))
   form.name = service?.name ?? ''
@@ -78,18 +106,16 @@ const fill = (
   form.cookies = (service?.cookies ?? []).map((cookie) => ({ ...cookie }))
   form.storage = (service?.storage ?? []).map((item) => ({ ...item }))
   form.consentMode = [...(service?.consentMode ?? [])]
+  form.load = row?.load ?? 'category'
   form.version = row?.version ?? 1
 }
 
 watch(open, (value) => {
   if (!value) return
-  picked.value = ''
+  conflict.value = false
+  create.reset()
+  update.reset()
   fill(props.service ?? props.draft ?? null)
-})
-
-watch(picked, (key) => {
-  const entry = catalog.data.value?.find((candidate) => candidate.key === key)
-  if (entry) fill(entry, entry.key)
 })
 
 const close = () => {
@@ -99,7 +125,11 @@ const close = () => {
 const create = useReactiveMutation('services.create', { onSuccess: close })
 const update = useReactiveMutation('services.update', {
   onSuccess: close,
-  onConflict: (error: ConflictError<App.Data.ServiceData>) => fill(error.current),
+  // Someone else saved first: show what is stored now, and let the person decide again.
+  onConflict: (error: ConflictError<App.Data.ServiceData>) => {
+    fill(error.current)
+    conflict.value = true
+  },
 })
 
 const errors = computed(() => {
@@ -128,7 +158,13 @@ const save = () => {
     consentMode: form.consentMode,
   }
 
-  if (props.service) update.mutate({ ...fields, id: props.service.id, version: form.version })
+  if (props.service)
+    update.mutate({
+      ...fields,
+      id: props.service.id,
+      version: form.version,
+      ...(offersLoad.value ? { load: form.load } : {}),
+    })
   else
     create.mutate({
       ...fields,
@@ -143,27 +179,20 @@ const save = () => {
   <Dialog v-model:open="open">
     <DialogContent class="max-h-[90vh] max-w-2xl overflow-y-auto">
       <DialogHeaderCombined
-        :title="service ? t('projects.services.editTitle') : t('projects.services.createTitle')"
-        :description="service ? undefined : t('projects.services.createDescription')"
+        :title="service ? t('projects.services.editTitle') : t('projects.services.customTitle')"
+        :description="service ? undefined : t('projects.services.customDescription')"
       />
       <form
         class="grid gap-4"
         @submit.prevent="save"
       >
-        <SelectField
-          v-if="!service"
-          id="service-catalog"
-          v-model="picked"
-          name="catalog"
-          :label="t('projects.services.catalog')"
-          :placeholder="t('projects.services.custom')"
-          :options="
-            (catalog.data.value ?? []).map((entry) => ({
-              value: entry.key,
-              label: `${entry.name} · ${entry.vendor}`,
-            }))
-          "
-        />
+        <p
+          v-if="conflict"
+          class="rounded-control border border-warning/30 bg-warning/8 px-3 py-2.5 text-sm text-primary"
+          role="alert"
+        >
+          {{ t('projects.conflict.reloaded') }}
+        </p>
 
         <div class="grid gap-4 sm:grid-cols-2">
           <FormField
@@ -267,23 +296,23 @@ const save = () => {
               :aria-label="t('projects.services.cookieName')"
               placeholder="_ga"
             />
-            <div class="relative">
-              <Input
+            <InputGroup>
+              <InputGroupInput
                 :model-value="cookie.retentionDays ?? ''"
                 type="number"
                 min="0"
-                class="pr-11 tabular-nums"
+                class="tabular-nums"
                 :aria-label="t('projects.services.retention')"
                 :placeholder="t('projects.services.session')"
                 @update:model-value="
-                  (value) => (cookie.retentionDays = value === '' ? null : Number(value))
+                  (value: string | number) =>
+                    (cookie.retentionDays = value === '' ? null : Number(value))
                 "
               />
-              <span
-                class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted"
-                >{{ t('projects.services.days') }}</span
-              >
-            </div>
+              <InputGroupAddon align="inline-end">
+                <InputGroupText>{{ t('projects.services.days') }}</InputGroupText>
+              </InputGroupAddon>
+            </InputGroup>
             <Button
               type="button"
               variant="ghost"
@@ -373,6 +402,46 @@ const save = () => {
               <code class="font-mono text-xs">{{ signal }}</code>
             </label>
           </div>
+        </fieldset>
+
+        <fieldset
+          v-if="offersLoad"
+          class="grid gap-2"
+          data-service-load
+        >
+          <legend class="mb-1 text-sm font-medium text-primary">
+            {{ t('projects.services.load.title') }}
+          </legend>
+          <RadioGroup
+            v-model="form.load"
+            class="grid gap-2"
+          >
+            <label
+              v-for="load in LOADS"
+              :key="load"
+              class="flex cursor-pointer items-start gap-3 rounded-control px-3 py-3 shadow-[inset_0_0_0_1px_var(--color-border)] transition-colors duration-100 hover:bg-fill has-data-[state=checked]:bg-fill has-data-[state=checked]:shadow-[inset_0_0_0_1px_var(--color-border-strong)]"
+              :data-load="load"
+            >
+              <RadioGroupItem
+                :value="load"
+                class="mt-1"
+              />
+              <span class="grid gap-1">
+                <span class="font-medium text-primary">{{
+                  t(`projects.services.load.${load}`)
+                }}</span>
+                <span class="text-sm text-pretty text-muted">{{
+                  t(`projects.services.load.${load}Hint`, { category: categoryLabel })
+                }}</span>
+              </span>
+            </label>
+          </RadioGroup>
+          <p
+            v-if="fieldError('load')"
+            class="text-xs text-destructive"
+          >
+            {{ fieldError('load') }}
+          </p>
         </fieldset>
 
         <div class="flex justify-end gap-2">

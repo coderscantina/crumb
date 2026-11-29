@@ -37,6 +37,6 @@ final class UpdateClient extends Mutation
 
         $client->fill(['name' => $args->name, 'rights' => $args->rights])->save();
 
-        return ClientData::fromModel($client->loadCount('projects')->load('memberships.user'));
+        return ClientData::fromModel($client->loadCount('projects')->load(['memberships.user', 'openInvites']));
     }
 }

@@ -105,7 +105,7 @@ useShortcut({
         <AppPageTitle />
         <div
           data-page-body
-          class="mx-auto box-content max-w-shell px-shell-gutter-x py-shell-gutter"
+          class="px-shell-gutter-x py-shell-gutter"
         >
           <ErrorBoundary>
             <slot />

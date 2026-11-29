@@ -8,7 +8,13 @@ import PageActions from '~/components/app/PageActions.vue'
 import { useAuth } from '~/composables/useAuth'
 import { useSidebar } from '~/composables/useSidebar'
 import AppLayout from '~/layouts/AppLayout.vue'
-import { accountNavigationItems, navigationItems } from '~/lib/access-control'
+import {
+  navigationItems,
+  projectNavigation,
+  settingsNavigation,
+  settingsNavigationItem,
+} from '~/lib/access-control'
+import { runtimeConfig } from '~/lib/runtime-config'
 
 const stub = { template: '<div />' }
 
@@ -21,11 +27,29 @@ const stub = { template: '<div />' }
 const router = createRouter({
   history: createMemoryHistory(),
   routes: [
-    ...[...navigationItems, ...accountNavigationItems].map((item) => ({
-      path: item.routeName === 'dashboard' ? '/' : `/${item.routeName.replaceAll('-', '/')}`,
+    ...navigationItems.map((item) => ({
+      path: item.routeName === 'dashboard' ? '/' : `/${item.routeName}`,
       name: item.routeName,
       component: stub,
+      meta: { layout: 'app' as const },
     })),
+    { path: '/settings', name: settingsNavigationItem.routeName, component: stub },
+    ...settingsNavigation
+      .flatMap((group) => group.items)
+      .map((item) => ({
+        path: `/settings/${item.routeName}`,
+        name: item.routeName,
+        component: stub,
+        meta: { layout: 'app' as const, area: 'settings' as const },
+      })),
+    ...projectNavigation(':id')
+      .flatMap((group) => group.items)
+      .map((item) => ({
+        path: `/projects/:id/${item.routeName}`,
+        name: item.routeName,
+        component: stub,
+        meta: { layout: 'app' as const, area: 'project' as const },
+      })),
     { path: '/login', name: 'login', component: stub },
   ],
 })
@@ -48,16 +72,18 @@ const root: App.Data.MeData = {
   abilities: [],
   team: { id: 'team', name: 'Team' },
   teams: [{ id: 'team', name: 'Team' }],
+  brand: runtimeConfig.brand,
   client: null,
   dpaRequired: false,
+  upgrade: null,
 }
 
-const mountShell = async () => {
+const mountShell = async (path = '/') => {
   const auth = useAuth()
   auth.me.value = root
   auth.ready.value = true
 
-  await router.push('/')
+  await router.push(path)
   await router.isReady()
 
   return mount(
@@ -140,16 +166,44 @@ describe('the app shell', () => {
     wrapper.unmount()
   })
 
-  it('keeps the account pages out of the sidebar and gives the phone a tab bar', async () => {
+  it('keeps the settings pages out of the team navigation and gives the phone a tab bar', async () => {
     const wrapper = await mountShell()
 
     const sidebarLinks = wrapper.findAll('aside#app-sidebar nav a').map((a) => a.attributes('href'))
-    expect(sidebarLinks).not.toContain('/account/profile')
+    expect(sidebarLinks).not.toContain('/settings/account-profile')
+    expect(sidebarLinks).not.toContain('/settings/users')
+    // One way in, pinned under the navigation.
+    expect(wrapper.find('aside#app-sidebar a[href="/settings"]').text()).toContain('Settings')
 
     const tabBar = wrapper.find('nav[aria-label="Quick navigation"]')
     expect(tabBar.exists()).toBe(true)
     expect(tabBar.find('a[aria-current="page"]').text()).toContain('Dashboard')
     expect(tabBar.find('button[aria-expanded]').text()).toContain('Menu')
+
+    wrapper.unmount()
+  })
+
+  it('shows the sections of the open project in the sidebar, with the way back', async () => {
+    const wrapper = await mountShell('/projects/p1/project-services')
+
+    const nav = wrapper.find('aside#app-sidebar nav')
+    expect(nav.find('a[href="/projects"]').text()).toContain('Projects')
+    expect(nav.find('a[aria-current="page"]').text()).toContain('Services')
+    expect(nav.find('a[href="/projects/p1/project-scans"]').exists()).toBe(true)
+    expect(nav.find('a[href="/clients"]').exists()).toBe(false)
+
+    wrapper.unmount()
+  })
+
+  it('shows the settings navigation inside settings', async () => {
+    const wrapper = await mountShell('/settings/users')
+
+    const nav = wrapper.find('aside#app-sidebar nav')
+    expect(nav.find('a[aria-current="page"]').text()).toContain('Users')
+    expect(nav.find('a[href="/settings/account-profile"]').exists()).toBe(true)
+    expect(nav.text()).toContain('Back to the app')
+    // The pinned entry would point at the page the user is already in.
+    expect(wrapper.find('aside#app-sidebar a[href="/settings"]').exists()).toBe(false)
 
     wrapper.unmount()
   })

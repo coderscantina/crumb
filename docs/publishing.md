@@ -10,17 +10,28 @@ A project is identified everywhere by its public key, twelve lowercase letters a
 | --- | --- | --- |
 | `l/<key>.v<N>/<locale>.json` | One `$defs/LocaleFile` per locale of the project | `public, max-age=31536000, immutable`, plus `Access-Control-Allow-Origin: *` |
 | `crumb-ui.<hash>.js` | The runtime's UI chunk, copied from `packages/runtime/dist` when missing | `public, max-age=31536000, immutable` |
-| `crumb-tcf.<hash>.js` | The TCF module, copied the same way, once a TCF project is published | `public, max-age=31536000, immutable` |
-| `p_<key>.v<N>.js` | `self.crumbConfig=<config>;` followed by the runtime's loader; on TCF projects the `__tcfapi` stub goes between them | `public, max-age=31536000, immutable` |
+| `crumb-tcf.<hash>.js` | The TCF layers, copied the same way, once a TCF project is published. The runtime loads it with the first layer that shows | `public, max-age=31536000, immutable` |
+| `crumb-cookies.<hash>.js` | The cookie information a privacy policy page embeds, copied the same way with every publish | `public, max-age=31536000, immutable` |
+| `p_<key>.v<N>.js` | `self.crumbConfig=<config>;` followed by the runtime's loader; on TCF projects the TCF core, with `__tcfapi` itself and no stub, goes between them, and so does the experiment code while a banner experiment runs; with Microsoft UET services the UET code follows the loader | `public, max-age=31536000, immutable` |
 | `p_<key>.js` | The pointer sites embed: the same content as `p_<key>.v<N>.js` | `public, max-age=300` (`CRUMB_POINTER_MAX_AGE`) |
 
 The pointer is a copy, not a redirect: a bucket or a shared host cannot redirect per project, and the tag must load synchronously before the tags it controls. A host that can redirect (nginx, a CloudFront function) may answer `p_<key>.js` with a 302 to the versioned file instead, as the fixture server does; an edge function that knows the country answers it with `self.crumbRegion="AT";` followed by the project file.
+
+While a banner experiment runs, every locale also gets `l/<key>.v<N>/b/<locale>.json`, variant b's texts, with the same headers, and the config carries `experiment` ([0024](decisions/0024-banner-experiments.md)). The publication row keeps the `experiment_id`. Starting or stopping an experiment changes the version, never the scope version.
 
 A TCF project's locale files carry the GVL texts and the selected vendors' declarations ([consent model](contracts/consent-model.md#tcf), [TCF](tcf.md)).
 
 The version `N` rises on every publish. A version whose project file already exists is skipped, never rewritten, because browsers and CDNs keep it forever. The scope version rises only when a category or service was added or a service moved to another category since the last publish; a text, theme or policy change keeps the visitors' choices. Each publish is a row in `publications` with the config and locale files exactly as written, so milestone 05 can show what visitors of a config version were asked.
 
-For a client with the `approve` right, an agency publish compiles the project into a pending row and writes nothing; one of the client's people approves it (the files are then written as compiled at request time) or declines it. A newer request supersedes a pending one.
+For a client with the `approve` right, an agency publish compiles the project into a pending row and writes nothing; one of the client's people approves it (the files are then written as compiled at request time) or declines it, with an optional reason of up to 1,000 characters that is kept on the declined row, shown in the history and quoted to the person who asked. A newer request supersedes a pending one.
+
+Two publishes are crumb's own, written without a request and without approval, and the history marks them with `system` ([0023](decisions/0023-tcf-certification-choices.md)): `vendor-list` when `tcf:sync` stores a new Global Vendor List and every live TCF project gets its TCF part compiled again, and `tcf-suspended` when the operator switches TCF off for a publisher. Both start from the live publication, so a project's unpublished edits stay unpublished ([TCF](tcf.md)).
+
+The client's people who may approve get `publishing.approval_requested` (inbox, then mail while it stays unseen), and the person who asked gets `publishing.approved` or `publishing.declined` once they decide. Each names the project and the version and leads to the project's overview, where the review is. A publish whose change list is empty, so nothing a visitor would notice (regenerated files after an upgrade, for example), goes live without the wait, and the client's people get `publishing.published_without_approval` in their inbox only ([0003](decisions/0003-tenancy.md#amendment-2026-11-29)). A first publish always waits.
+
+## What a publish changes
+
+Before anything is written, the admin shows what the publish changes for visitors. `projects.preview` compiles the project the way a publish does and compares it with the live publication (`App\Actions\Publishing\DescribeChanges`): services added, removed, moved or changed, tags crumb starts or stops loading, categories, texts per language with each changed text before and after, languages, the privacy policy, imprint and group of sites links with their old and new destination, layout and look, the policy with both re-ask waits and Google Consent Mode, and TCF (vendors, ad tech providers, publisher restrictions). Each change says whether it asks visitors again, by the same rule as the scope version. On a first publish with no service outside the necessary category, the review warns that the banner would ask visitors about nothing. It does not block: publishing first and scanning the site is how the services are often found. `unchanged` is true when the project compiles to exactly what is live, or to what already waits for the client, so the admin offers no publish then. A request waiting for the client is described against the live version in the same way (`pendingChanges`), which is what the client's person reads before approving.
 
 ## Configuration
 
@@ -42,7 +53,7 @@ The files land in `public/crumb/`, which Apache serves without PHP. `public/crum
 ## nginx
 
 ```nginx
-location ~ ^/crumb/(p_[a-z0-9]+\.v[0-9]+|crumb-(ui|tcf)\.[0-9a-f]+)\.js$ {
+location ~ ^/crumb/(p_[a-z0-9]+\.v[0-9]+|crumb-(ui|tcf|cookies)\.[0-9a-f]+)\.js$ {
     add_header Cache-Control "public, max-age=31536000, immutable";
 }
 location ~ ^/crumb/p_[a-z0-9]+\.js$ {
@@ -56,7 +67,7 @@ location ~ ^/crumb/l/.+\.json$ {
 
 ## S3 and CloudFront (hosted)
 
-Set `CRUMB_PUBLISH_DISK=crumb-s3`, `CRUMB_S3_BUCKET` to the bucket and `CRUMB_PUBLISH_URL` to the CloudFront domain. Every object is written with `ContentType` and `CacheControl` metadata, so S3 serves the cache headers itself, and with the `private` canned ACL: the bucket stays private and CloudFront reads it through origin access control. Credentials come from the AWS SDK's default chain (the ECS task role on hosted, `AWS_ACCESS_KEY_ID` elsewhere). `CRUMB_S3_REGION` (default `AWS_DEFAULT_REGION`, then `eu-west-1`), `CRUMB_S3_ENDPOINT` and `CRUMB_S3_PATH_STYLE` point the disk at another S3-compatible store.
+Set `CRUMB_PUBLISH_DISK=crumb-s3`, `CRUMB_S3_BUCKET` to the bucket and `CRUMB_PUBLISH_URL` to the public URL of the files. `CRUMB_S3_ROOT` (default empty) puts every key under a prefix, so the files can share a host with the app: hosted crumb writes under `crumb/` and serves it as `https://consent.coderscantina.com/crumb`. Every object is written with `ContentType` and `CacheControl` metadata, so S3 serves the cache headers itself, and with the `private` canned ACL: the bucket stays private and CloudFront reads it through origin access control. Credentials come from the AWS SDK's default chain (the ECS task role on hosted, `AWS_ACCESS_KEY_ID` elsewhere). `CRUMB_S3_REGION` (default `AWS_DEFAULT_REGION`, then `eu-west-1`), `CRUMB_S3_ENDPOINT` and `CRUMB_S3_PATH_STYLE` point the disk at another S3-compatible store.
 
 S3 object metadata cannot carry `Access-Control-Allow-Origin`. Either:
 
@@ -69,4 +80,7 @@ The first is simpler and keeps the cache key free of `Origin`; hosted crumb does
 
 - `tests/Feature/Publishing/PublishTest.php` validates every written config and locale file against `docs/contracts/schema.v1.json` (opis/json-schema) and pins the version rules and the approval flow. It runs in `bin/gate`.
 - `tests/Feature/Publishing/S3PublishTest.php` publishes through the real S3 driver and AWS SDK against an in-process stand-in for S3 and checks every PUT's `Content-Type`, `Cache-Control` and ACL.
+- `bun tests/e2e/managed.ts` (after `bun run build`) adds a managed Google Analytics 4 script in the admin, publishes, and checks on the fixture site `managed` that the tag loads only after consent and that the privacy policy page renders the cookie information. `--screenshots` writes the two admin sections to `evidence/ux/admin/`.
+- `tests/Feature/Publishing/PublishChangesTest.php` pins the change list, `unchanged` and the description of a waiting request.
+- `bun tests/e2e/project.ts` (after `bun run build`) reviews and publishes in the admin, as the agency and as a client's person, and checks the change list in words.
 - `bun tests/e2e/publish.ts` (after `bun run build`) creates and publishes a project in the admin, serves the files the way `.htaccess` does next to the fixture shop, and checks blocking, unblocking and re-asking in Chromium. `--screenshots` also writes the admin screenshots to `evidence/m04/`.

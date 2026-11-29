@@ -6,6 +6,7 @@ namespace App\Data;
 
 use App\Enums\ClientRights;
 use App\Enums\ConsentMode;
+use App\Enums\GoogleConsentMode;
 use App\Models\Project;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
@@ -15,14 +16,15 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One project as its editor reads it. Flat, so each tab's form binds the
  * fields it edits: settings, policy, theme and texts. `pointerUrl` is what
- * the embed snippet loads. Load `client`, `livePublication`,
+ * the embed snippet loads. `isTemplate` says new projects of the team start
+ * from it. Load `team`, `client`, `livePublication`,
  * `pendingPublication.requester` and `installCheck` before mapping.
  */
 #[TypeScript]
 final class ProjectData extends Data
 {
     /** What fromModel() reads besides the row. */
-    public const array WITH = ['client', 'livePublication', 'pendingPublication.requester', 'installCheck'];
+    public const array WITH = ['team', 'client', 'livePublication', 'pendingPublication.requester', 'installCheck'];
 
     /**
      * @param  array<int, string>  $domains
@@ -42,14 +44,20 @@ final class ProjectData extends Data
         public array $locales,
         public ?string $privacyPolicyUrl,
         public ?string $imprintUrl,
+        public ?string $cookieDomain,
         public ConsentMode $policyDefault,
         #[DataCollectionOf(RegionModeData::class)]
         public array $policyRegions,
         public int $reaskAfterRejectDays,
+        public ?int $reaskAfterAcceptDays,
+        public GoogleConsentMode $consentMode,
+        public ?string $groupUrl,
         public string $layout,
         public string $position,
         public ThemeTokensData $tokens,
         public string $css,
+        #[LiteralTypeScriptType("'bottom-left' | 'bottom-right' | null")]
+        public ?string $settingsButton,
         #[LiteralTypeScriptType('Record<string, Record<string, string>>')]
         public array $texts,
         public int $version,
@@ -59,6 +67,7 @@ final class ProjectData extends Data
         public ?PublicationData $pending,
         public ?InstallCheckData $installCheck,
         public string $pointerUrl,
+        public bool $isTemplate,
     ) {}
 
     public static function fromModel(Project $project): self
@@ -85,13 +94,18 @@ final class ProjectData extends Data
             locales: $project->locales,
             privacyPolicyUrl: $project->privacy_policy_url,
             imprintUrl: $project->imprint_url,
+            cookieDomain: $project->cookie_domain,
             policyDefault: $project->policy_default,
             policyRegions: $regions,
             reaskAfterRejectDays: $project->reask_after_reject_days,
+            reaskAfterAcceptDays: $project->reask_after_accept_days,
+            consentMode: $project->consent_mode,
+            groupUrl: $project->group_url,
             layout: $project->theme['layout'],
             position: $project->theme['position'],
             tokens: ThemeTokensData::from($project->theme['tokens'] ?? []),
             css: $project->theme['css'],
+            settingsButton: $project->theme['settingsButton'] ?? null,
             texts: $project->texts,
             version: $project->currentVersion(),
             liveVersion: $live?->config_version,
@@ -100,6 +114,7 @@ final class ProjectData extends Data
             pending: $project->pendingPublication ? PublicationData::fromModel($project->pendingPublication) : null,
             installCheck: $project->installCheck ? InstallCheckData::fromModel($project->installCheck) : null,
             pointerUrl: Project::publishUrl()."/p_{$project->key}.js",
+            isTemplate: $project->team->template_project_id === $project->id,
         );
     }
 }

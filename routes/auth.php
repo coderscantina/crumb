@@ -6,6 +6,8 @@ use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\MeController;
+use App\Http\Controllers\Auth\PasskeyController;
+use App\Http\Controllers\Auth\PasskeyLoginController;
 use App\Http\Controllers\Auth\PasswordConfirmController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -18,10 +20,18 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('auth')->name('auth.')->middleware('web')->group(function (): void {
     Route::middleware('throttle:auth')->group(function (): void {
         Route::post('login', LoginController::class)->name('login');
+        Route::post('passkeys/login', PasskeyLoginController::class)->name('passkeys.login');
         Route::post('register', RegisterController::class)->name('register');
         Route::post('password/forgot', [PasswordResetController::class, 'forgot'])->name('password.forgot');
         Route::post('password/reset', [PasswordResetController::class, 'reset'])->name('password.reset');
     });
+
+    // Every visit to the sign-in page asks for these in the background, for
+    // the passkeys in the email field's autofill. A challenge proves
+    // nothing, so it is not counted against the sign-in attempts.
+    Route::post('passkeys/login/options', [PasskeyLoginController::class, 'options'])
+        ->middleware('throttle:public')
+        ->name('passkeys.login.options');
 
     Route::get('email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
         ->middleware(['signed', 'throttle:auth'])
@@ -52,6 +62,16 @@ Route::prefix('auth')->name('auth.')->middleware('web')->group(function (): void
             Route::post('confirm', [TwoFactorController::class, 'confirm'])->middleware('password.confirmed')->name('confirm');
             Route::post('disable', [TwoFactorController::class, 'disable'])->middleware('password.confirmed')->name('disable');
             Route::post('backup-codes', [TwoFactorController::class, 'regenerateBackupCodes'])->middleware('password.confirmed')->name('backup-codes');
+        });
+
+        // A passkey signs in on its own, so adding or removing one is held to
+        // the same password confirmation as a second factor.
+        Route::prefix('passkeys')->name('passkeys.')->group(function (): void {
+            Route::get('/', [PasskeyController::class, 'index'])->name('index');
+            Route::post('options', [PasskeyController::class, 'options'])->middleware(['password.confirmed', 'throttle:sensitive'])->name('options');
+            Route::post('/', [PasskeyController::class, 'store'])->middleware(['password.confirmed', 'throttle:sensitive'])->name('store');
+            Route::patch('{passkey}', [PasskeyController::class, 'update'])->name('update');
+            Route::delete('{passkey}', [PasskeyController::class, 'destroy'])->middleware(['password.confirmed', 'throttle:sensitive'])->name('destroy');
         });
     });
 });

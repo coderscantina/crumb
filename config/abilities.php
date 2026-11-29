@@ -27,6 +27,8 @@ return [
         'invites.view',
         'invites.manage',
         'roles.manage',
+        // Renaming the team: its owners only.
+        'teams.manage',
         'ai.use',
         'webhooks.manage',
         'clients.view',
@@ -37,10 +39,17 @@ return [
         // The shipped translations are the platform's, not a team's, so no
         // role grants this: only is_root holds it.
         'locales.manage',
+        // Scanner installations serve every team of the install: root only too.
+        'scanners.manage',
+        // Suspending TCF for a publisher who misuses the CMP: the operator's
+        // duty to IAB, so root only (TCF Policy, docs/tcf.md).
+        'tcf.suspend',
         'consent.view',
         'consent.manage',
         // Hosted crumb: accepting the DPA on the team's behalf.
         'dpa.accept',
+        // The team's white-label branding.
+        'branding.manage',
         // kit:abilities
     ],
 
@@ -55,6 +64,7 @@ return [
                 'invites.view',
                 'invites.manage',
                 'roles.manage',
+                'teams.manage',
                 'ai.use',
                 'webhooks.manage',
                 'clients.view',
@@ -65,6 +75,7 @@ return [
                 'consent.view',
                 'consent.manage',
                 'dpa.accept',
+                'branding.manage',
                 // kit:role:owner
             ],
         ],
@@ -86,6 +97,7 @@ return [
                 'projects.publish',
                 'consent.view',
                 'consent.manage',
+                'branding.manage',
                 // kit:role:admin
             ],
         ],

@@ -37,11 +37,11 @@ crumb takes the opposite position on each of these:
 **The banner**
 - Bar, box, modal and inline layouts, themed with design tokens: colours, font, radius, spacing, position. A scoped custom CSS field covers the rest; it cannot load anything from another host, and contrast below 4.5:1 is refused.
 - Script and iframe blocking that also catches tags injected after page load, plus click-to-load placeholders for YouTube, Maps and other embeds.
-- Google Consent Mode v2 on every project. IAB TCF 2.3 as a lazy module that only TCF projects load; it needs your own IAB CMP ID.
+- Google Consent Mode v2 on every project. IAB TCF 2.3 as a lazy module that only TCF projects load; it needs your own IAB CMP ID. Publishers in the EEA who use Google AdSense, Ad Manager or AdMob need a Google-certified CMP, and crumb is not certified yet. A [Tag Manager template](packages/gtm-template/README.md) sets Consent Mode inside the container.
 - Accessibility: axe finds no WCAG 2.2 AA violation in any layout, light or dark, and the banner works by keyboard alone, with focus kept inside the modal and reduced motion respected.
 
 **Languages**
-- All 24 official EU languages. The German and English texts are drafts waiting for legal review; the other 22 are AI-drafted translations of them, labelled unreviewed until a person checks them. A translation editor marks texts that went stale when the source changed.
+- All 24 official EU languages, plus Norwegian, Turkish and Ukrainian. The German and English texts are drafts waiting for legal review; the other 25 are AI-drafted translations of them, labelled unreviewed until a person checks them. A translation editor marks texts that went stale when the source changed.
 - The banner follows the page language and falls back to the project's default.
 
 **Consent modes**
@@ -64,11 +64,11 @@ crumb takes the opposite position on each of these:
 | Shared PHP host | PHP 8.5, MySQL or MariaDB, one cron line, SSH for setup | [Install on shared PHP hosting](docs/install-shared-host.md) |
 | Docker | One server with Docker Compose | [Install with Docker](docs/install-docker.md) |
 
-On a laptop stand-in for a shared host (Apache, PHP-FPM and MySQL), the consent endpoint answers at a p95 of 7 ms at 50 choices per second. The control plane is a Laravel 13 and Vue 3 app. The banner runtime will also be published to npm as `@crumb-consent/runtime`.
+On a laptop stand-in for a shared host (Apache, PHP-FPM and MySQL), the consent endpoint answers at a p95 of 7 ms at 50 choices per second. The control plane is a Laravel 13 and Vue 3 app. The banner runtime is built and served by each installation; it is not on npm.
 
 ## Not done yet
 
-- No release: no version tag, no Docker image or npm package published, no pre-built archive for shared hosts ([open decision](docs/decisions/0014-shared-host-package.md)).
+- No release yet: no version tag, no Docker image, and the pre-built zip for shared hosts ([0014](docs/decisions/0014-shared-host-package.md)) is being built.
 - The free hosted instance is being prepared and is not live.
 - Legal review of the German and English texts, and a person's check of the 22 translations.
 - Tested in Chromium only. Firefox and Safari, a real shared host such as all-inkl, a screen reader walkthrough and IAB's CMP Validator have not been tried.

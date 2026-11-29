@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fixture site with managed scripts</title>
+    <!-- The only tag the site carries: crumb adds the analytics and marketing tags itself, once they may run. -->
+    <script src="http://crumb.localhost/p_{{project}}.js"></script>
+    <script>
+      // First-party storage the site needs, listed by the necessary service.
+      sessionStorage.setItem("cart", "[]");
+      localStorage.setItem("theme", "light");
+    </script>
+  </head>
+  <body>
+    <h1>Fixture site with managed scripts</h1>
+    <a href="/privacy">Privacy policy</a>
+  </body>
+</html>

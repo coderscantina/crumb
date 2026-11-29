@@ -28,3 +28,7 @@ Each project has a default mode and region overrides. Geo comes from a CDN heade
 ## Affected contracts
 
 [Consent model: modes, regions](../contracts/consent-model.md#modes)
+
+## Amendment, 2026-11-28
+
+Mike confirmed what milestone 03 built: in an opt-out region a GPC signal counts as reject all. The choice is stored and sent as a consent beacon and no banner shows, so every GPC visitor creates a consent record as proof the signal was honoured.

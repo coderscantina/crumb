@@ -21,3 +21,16 @@ export function modeFor(policy: Policy, region: Region | null): Mode {
   return policy.regions[region] ?? policy.regions[country] ?? policy.regions[group] ?? policy.default;
 }
 
+
+/**
+ * The first language tag a project offers, matched on its first two letters, else the project default.
+ * Norwegian Bokmål (`nb`) and Nynorsk (`nn`) use the project's Norwegian (`no`).
+ */
+export function pickLocale<L extends string>(available: readonly L[], tags: readonly string[], fallback: L): L {
+  for (const tag of tags) {
+    const code = tag.slice(0, 2).toLowerCase();
+    const found = available.find((offered) => offered === (code === "nb" || code === "nn" ? "no" : code));
+    if (found) return found;
+  }
+  return fallback;
+}

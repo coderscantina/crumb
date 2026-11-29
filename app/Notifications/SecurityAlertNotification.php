@@ -7,6 +7,7 @@ namespace App\Notifications;
 use App\Models\SecurityEvent;
 use App\Notifications\Attributes\NotificationType;
 use App\Services\Sms\SmsMessage;
+use App\Support\MailBrand;
 use App\Support\UserAgent;
 use Illuminate\Notifications\Messages\MailMessage;
 
@@ -41,6 +42,7 @@ class SecurityAlertNotification extends AppNotification
         SecurityEvent::TWO_FACTOR_DISABLED,
         SecurityEvent::BACKUP_CODES_REGENERATED,
         SecurityEvent::TOKEN_CREATED,
+        SecurityEvent::PASSKEY_ADDED,
     ];
 
     private readonly string $device;
@@ -71,7 +73,7 @@ class SecurityAlertNotification extends AppNotification
             ->subject($this->title())
             ->line($this->body())
             ->line(__('notifications.security.where', ['device' => $this->device, 'ip' => $this->ipAddress ?? '—']))
-            ->action(__('notifications.security.action'), url('/account/security'))
+            ->action(__('notifications.security.action'), url('/settings/security'))
             ->line(__('notifications.security.disclaimer'));
     }
 
@@ -82,7 +84,7 @@ class SecurityAlertNotification extends AppNotification
 
     private function title(): string
     {
-        return __('notifications.security.title', ['app' => (string) config('app.name')]);
+        return __('notifications.security.title', ['app' => MailBrand::name()]);
     }
 
     private function body(): string

@@ -29,7 +29,10 @@ async function scanPage(browser: Browser, pass: ScanPass, url: string, target: s
 
     await load(page, target);
     if (pass === "accept-all") {
-      await page.evaluate(() => (window as unknown as { crumb: { acceptAll(): void } }).crumb.acceptAll());
+      // On a TCF project only a click in the banner grants consent: the first layer's second main choice is Accept all.
+      const tcf = await page.evaluate(() => !!(window as unknown as { crumbConfig?: { tcf?: unknown } }).crumbConfig?.tcf);
+      if (tcf) await page.locator("[data-crumb-banner] .layer:not(.settings) .actions > .button").nth(1).click();
+      else await page.evaluate(() => (window as unknown as { crumb: { acceptAll(): void } }).crumb.acceptAll());
       await load(page, target);
     }
 

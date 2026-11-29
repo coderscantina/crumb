@@ -1,17 +1,20 @@
 <script setup lang="ts">
+import AppBrandMark from '~/components/app/AppBrandMark.vue'
 import ErrorBoundary from '~/components/ErrorBoundary.vue'
 import Icon from '~/components/Icon.vue'
 import { Button } from '~/components/ui/button'
+import { useBrand } from '~/composables/useBrand'
 import { useColorMode } from '~/composables/useColorMode'
-import { appConfig } from '~/lib/app-config'
 import { useI18n } from '~/plugins/i18n'
 
 const { t } = useI18n()
+const route = useRoute()
 const { isDark, setMode } = useColorMode()
 
-const brand = appConfig.brand
+/** The install brand when one is set; the three lines and the banner stay crumb's either way. */
+const brand = useBrand()
 
-/** Three lines, editable in `en.json`; a derived app never touches this file. */
+/** What crumb is, in three lines. The copy lives under `auth.marketing` in the message files. */
 const points = ['auth.marketing.pointOne', 'auth.marketing.pointTwo', 'auth.marketing.pointThree']
 </script>
 
@@ -20,32 +23,15 @@ const points = ['auth.marketing.pointOne', 'auth.marketing.pointTwo', 'auth.mark
     <!-- The brand half is decoration, so it is the half that goes first on a
          small screen; nobody signs in by reading the tagline. -->
     <aside
-      class="relative hidden flex-col justify-between overflow-hidden bg-sidebar p-10 lg:flex"
+      class="relative hidden flex-col justify-between gap-10 overflow-hidden bg-sidebar p-10 select-none lg:flex"
       aria-hidden="true"
     >
-      <div
-        class="pointer-events-none absolute -top-32 -left-24 size-96 rounded-full bg-accent/15 blur-3xl"
-      />
-      <div
-        class="pointer-events-none absolute -right-24 -bottom-32 size-96 rounded-full bg-ai/10 blur-3xl"
-      />
-
-      <div class="relative flex items-center gap-2.5 text-lg font-semibold text-primary">
-        <component
-          :is="brand.logo"
-          v-if="brand.logo"
-          class="size-6"
-        />
-        <Icon
-          v-else
-          :name="brand.icon"
-          size="24"
-          class="text-accent"
-        />
+      <div class="flex items-center gap-2.5 text-lg font-semibold text-primary">
+        <AppBrandMark class="size-7" />
         {{ brand.name }}
       </div>
 
-      <div class="relative max-w-md">
+      <div class="max-w-md">
         <p class="text-3xl font-semibold text-balance text-primary">
           {{ t('auth.marketing.headline') }}
         </p>
@@ -53,19 +39,32 @@ const points = ['auth.marketing.pointOne', 'auth.marketing.pointTwo', 'auth.mark
           <li
             v-for="point in points"
             :key="point"
-            class="flex items-start gap-3 text-sm text-foreground"
+            class="flex items-start gap-3 text-base text-foreground"
           >
             <Icon
               name="lucide:check"
               size="16"
-              class="mt-0.5 shrink-0 text-accent"
+              class="mt-1 shrink-0 text-muted"
             />
             {{ t(point) }}
           </li>
         </ul>
       </div>
 
-      <p class="relative text-xs text-muted">{{ t('auth.marketing.footer') }}</p>
+      <!-- What crumb puts on a site: the default banner, both choices the same size. -->
+      <div class="max-w-md rounded-panel border border-border bg-card p-5">
+        <p class="text-base font-semibold text-primary">{{ t('auth.marketing.banner.title') }}</p>
+        <p class="mt-1 text-sm text-pretty text-muted">{{ t('auth.marketing.banner.text') }}</p>
+        <div class="mt-4 grid grid-cols-2 gap-2">
+          <span
+            v-for="choice in ['reject', 'accept']"
+            :key="choice"
+            class="flex h-9 items-center justify-center rounded-control bg-primary text-sm font-medium text-primary-foreground"
+          >
+            {{ t(`auth.marketing.banner.${choice}`) }}
+          </span>
+        </div>
+      </div>
     </aside>
 
     <main class="flex flex-col overflow-x-clip bg-surface">
@@ -83,7 +82,10 @@ const points = ['auth.marketing.pointOne', 'auth.marketing.pointTwo', 'auth.mark
       </div>
 
       <div class="flex flex-1 items-center justify-center px-4 pb-16 sm:px-6">
-        <div class="w-full max-w-sm">
+        <div
+          class="w-full"
+          :class="route.meta.wide ? 'max-w-2xl' : 'max-w-sm'"
+        >
           <ErrorBoundary>
             <slot />
           </ErrorBoundary>

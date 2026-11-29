@@ -3,6 +3,9 @@ import { type ConflictError, ValidationError } from '@kit/reactive-vue'
 
 import SettingsSection from '~/components/account/SettingsSection.vue'
 import FormField from '~/components/FormField.vue'
+import EditorBar from '~/components/projects/EditorBar.vue'
+import ProjectCopySettings from '~/components/projects/ProjectCopySettings.vue'
+import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { Checkbox } from '~/components/ui/checkbox'
 import { SelectField } from '~/components/ui/form'
@@ -12,11 +15,15 @@ import { useConfirm } from '~/composables/useConfirm'
 import { useProjectAccess } from '~/composables/useProjectAccess'
 import { useUnsavedChanges } from '~/composables/useUnsavedChanges'
 import { lines } from '~/lib/lines'
-import { useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
+import { useReactiveForm, useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
 import { sameJson } from '~/lib/same-json'
 import { useI18n } from '~/plugins/i18n'
 
-/** Name, domains, languages and the two links every banner carries. */
+/**
+ * Name, domains, shared consent, languages and the links every banner
+ * carries, then the team template and copying another project's settings. With consent shared across subdomains a TCF banner also links
+ * the page about the group of sites (0023), so that field shows there.
+ */
 const props = defineProps<{ project: App.Data.ProjectData }>()
 
 const { t } = useI18n()
@@ -24,40 +31,39 @@ const router = useRouter()
 const { confirm } = useConfirm()
 const access = useProjectAccess(() => props.project)
 const sources = useReactiveQuery('projects.textSources')
+const tcf = useReactiveQuery('tcfSettings.show', () => ({ projectId: props.project.id }))
+const usesTcf = computed(() => tcf.data.value?.enabled === true && tcf.data.value.cmpId !== null)
 
-type Settings = {
-  name: string
-  domains: string
-  defaultLocale: string
-  locales: string[]
-  privacyPolicyUrl: string
-  imprintUrl: string
-}
+const form = useReactiveForm(() => props.project, {
+  fields: [
+    'name',
+    'domains',
+    'cookieDomain',
+    'defaultLocale',
+    'locales',
+    'privacyPolicyUrl',
+    'imprintUrl',
+    'groupUrl',
+  ],
+  equals: sameJson,
+})
+const settings = form.fields
 
-const fromProject = (project: App.Data.ProjectData): Settings => ({
-  name: project.name,
-  domains: project.domains.join('\n'),
-  defaultLocale: project.defaultLocale,
-  locales: [...project.locales],
-  privacyPolicyUrl: project.privacyPolicyUrl ?? '',
-  imprintUrl: project.imprintUrl ?? '',
+// The domains are typed one per line; the form holds them as the list the server stores.
+const domainText = ref(settings.domains.join('\n'))
+watch(
+  () => settings.domains,
+  (domains) => {
+    if (!sameJson(lines(domainText.value), domains)) domainText.value = domains.join('\n')
+  }
+)
+watch(domainText, (text) => {
+  if (!sameJson(lines(text), settings.domains)) settings.domains = lines(text)
 })
 
-const settings = ref<Settings>(fromProject(props.project))
-const dirty = computed(() => !sameJson(settings.value, fromProject(props.project)))
-
-watch(
-  () => props.project,
-  (project) => {
-    if (!dirty.value) settings.value = fromProject(project)
-  },
-  { deep: true }
-)
-
 const save = useReactiveMutation('projects.update', {
-  onConflict: (error: ConflictError<App.Data.ProjectData>) => {
-    if (!dirty.value) settings.value = fromProject(error.current)
-  },
+  onSuccess: (project) => form.apply(project),
+  onConflict: (error: ConflictError<App.Data.ProjectData>) => form.apply(error.current),
 })
 const remove = useReactiveMutation('projects.delete', {
   onSuccess: () => router.push({ name: 'projects' }),
@@ -70,26 +76,38 @@ const fieldError = (field: string) =>
   errors.value[field]?.[0] ??
   Object.entries(errors.value).find(([key]) => key.startsWith(`${field}.`))?.[1][0]
 
-useUnsavedChanges(() => dirty.value)
+useUnsavedChanges(() => form.isDirty.value)
 
-const toggleLocale = (locale: string, on: boolean | 'indeterminate') => {
-  settings.value.locales =
-    on === true
-      ? [...settings.value.locales, locale]
-      : settings.value.locales.filter((code) => code !== locale)
+/** Offered languages in the order the banner ships them, whatever order they were ticked in. */
+const offered = computed(() => (sources.data.value ?? []).map((source) => source.locale))
+const setLocales = (locales: string[]) => {
+  settings.locales = offered.value.filter((code) => locales.includes(code))
+  if (!settings.locales.includes(settings.defaultLocale))
+    settings.defaultLocale = settings.locales[0] ?? settings.defaultLocale
 }
+const toggleLocale = (locale: string, on: boolean | 'indeterminate') =>
+  setLocales(
+    on === true ? [...settings.locales, locale] : settings.locales.filter((code) => code !== locale)
+  )
+const all = computed(
+  () => offered.value.length > 0 && settings.locales.length === offered.value.length
+)
 
-const submit = () =>
+const submit = () => {
+  if (!form.base.value) return
   save.mutate({
     id: props.project.id,
-    version: props.project.version,
-    name: settings.value.name,
-    domains: lines(settings.value.domains),
-    defaultLocale: settings.value.defaultLocale,
-    locales: settings.value.locales,
-    privacyPolicyUrl: settings.value.privacyPolicyUrl || null,
-    imprintUrl: settings.value.imprintUrl || null,
+    version: form.base.value.version,
+    name: settings.name,
+    domains: settings.domains,
+    defaultLocale: settings.defaultLocale,
+    locales: settings.locales,
+    privacyPolicyUrl: settings.privacyPolicyUrl || null,
+    imprintUrl: settings.imprintUrl || null,
+    cookieDomain: settings.cookieDomain?.trim().toLowerCase() || null,
+    groupUrl: settings.groupUrl || null,
   })
+}
 
 const destroy = async () => {
   const confirmed = await confirm({
@@ -108,7 +126,10 @@ const destroy = async () => {
     @submit.prevent="submit"
   >
     <div class="divide-y divide-border">
-      <SettingsSection :title="t('projects.settings.site')">
+      <SettingsSection
+        :title="t('projects.settings.site')"
+        :description="t('projects.settings.siteHint')"
+      >
         <FormField
           id="settings-name"
           v-model="settings.name"
@@ -121,50 +142,111 @@ const destroy = async () => {
           <Label for="settings-domains">{{ t('projects.fields.domains') }}</Label>
           <Textarea
             id="settings-domains"
-            v-model="settings.domains"
+            v-model="domainText"
             :rows="3"
             class="font-mono text-sm"
             placeholder="www.example.com"
+            spellcheck="false"
             :readonly="!access.canEdit.value"
+            :aria-invalid="fieldError('domains') ? true : undefined"
           />
           <p
             v-if="fieldError('domains')"
-            class="text-xs text-destructive"
+            class="text-sm text-destructive"
           >
             {{ fieldError('domains') }}
           </p>
         </div>
+        <FormField
+          id="settings-cookie-domain"
+          :model-value="settings.cookieDomain ?? ''"
+          :label="t('projects.fields.cookieDomain')"
+          :description="t('projects.settings.cookieDomainHint')"
+          :error="fieldError('cookieDomain')"
+          :readonly="!access.canEdit.value"
+          @update:model-value="(domain) => (settings.cookieDomain = domain)"
+        />
+        <FormField
+          v-if="settings.cookieDomain?.trim()"
+          id="settings-group-url"
+          :model-value="settings.groupUrl ?? ''"
+          type="url"
+          :label="t('projects.fields.groupUrl')"
+          :description="
+            t(usesTcf ? 'projects.settings.groupUrlTcf' : 'projects.settings.groupUrlHint', {
+              domain: settings.cookieDomain.trim(),
+            })
+          "
+          :error="fieldError('groupUrl')"
+          :readonly="!access.canEdit.value"
+          :required="usesTcf"
+          data-settings-group
+          @update:model-value="(url) => (settings.groupUrl = url)"
+        />
       </SettingsSection>
 
       <SettingsSection
         :title="t('projects.settings.languages')"
         :description="t('projects.settings.languagesHint')"
       >
-        <div class="flex flex-wrap gap-x-5 gap-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-sm text-muted tabular-nums">
+            {{
+              t('projects.settings.languageCount', {
+                count: settings.locales.length,
+                total: offered.length,
+              })
+            }}
+          </p>
+          <Button
+            v-if="access.canEdit.value && offered.length > 0"
+            type="button"
+            variant="default"
+            size="sm"
+            @click="setLocales(all ? [settings.defaultLocale] : offered)"
+          >
+            {{ all ? t('projects.settings.onlyDefault') : t('projects.settings.selectAll') }}
+          </Button>
+        </div>
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-x-4 gap-y-0.5">
           <label
             v-for="source in sources.data.value ?? []"
             :key="source.locale"
-            class="flex items-center gap-2 text-sm"
+            class="-mx-2 flex min-h-8 cursor-pointer items-center gap-2.5 rounded-control px-2 hover:bg-fill has-focus-visible:bg-fill"
           >
             <Checkbox
               :model-value="settings.locales.includes(source.locale)"
-              :disabled="!access.canEdit.value"
+              :disabled="!access.canEdit.value || source.locale === settings.defaultLocale"
               @update:model-value="(on) => toggleLocale(source.locale, on)"
             />
-            {{ t(`projects.locales.${source.locale}`) }}
+            <span class="min-w-0 flex-1 truncate text-primary">{{
+              t(`projects.locales.${source.locale}`)
+            }}</span>
+            <Badge
+              v-if="source.locale === settings.defaultLocale"
+              variant="surface"
+              size="sm"
+            >
+              {{ t('projects.settings.default') }}
+            </Badge>
           </label>
         </div>
-        <SelectField
-          id="settings-default-locale"
-          v-model="settings.defaultLocale"
-          name="defaultLocale"
-          :label="t('projects.fields.defaultLocale')"
-          :error="fieldError('defaultLocale') ?? fieldError('locales')"
-          :disabled="!access.canEdit.value"
-          :options="
-            settings.locales.map((code) => ({ value: code, label: t(`projects.locales.${code}`) }))
-          "
-        />
+        <div class="max-w-64">
+          <SelectField
+            id="settings-default-locale"
+            v-model="settings.defaultLocale"
+            name="defaultLocale"
+            :label="t('projects.fields.defaultLocale')"
+            :error="fieldError('defaultLocale') ?? fieldError('locales')"
+            :disabled="!access.canEdit.value"
+            :options="
+              settings.locales.map((code) => ({
+                value: code,
+                label: t(`projects.locales.${code}`),
+              }))
+            "
+          />
+        </div>
       </SettingsSection>
 
       <SettingsSection
@@ -173,21 +255,28 @@ const destroy = async () => {
       >
         <FormField
           id="settings-privacy"
-          v-model="settings.privacyPolicyUrl"
+          :model-value="settings.privacyPolicyUrl ?? ''"
           type="url"
           :label="t('projects.fields.privacyPolicyUrl')"
           :error="fieldError('privacyPolicyUrl')"
           :readonly="!access.canEdit.value"
+          @update:model-value="(url) => (settings.privacyPolicyUrl = url)"
         />
         <FormField
           id="settings-imprint"
-          v-model="settings.imprintUrl"
+          :model-value="settings.imprintUrl ?? ''"
           type="url"
           :label="t('projects.fields.imprintUrl')"
           :error="fieldError('imprintUrl')"
           :readonly="!access.canEdit.value"
+          @update:model-value="(url) => (settings.imprintUrl = url)"
         />
       </SettingsSection>
+
+      <ProjectCopySettings
+        v-if="access.isAgency.value && access.canEdit.value"
+        :project="project"
+      />
 
       <SettingsSection
         v-if="access.isAgency.value && access.canEdit.value"
@@ -207,18 +296,13 @@ const destroy = async () => {
       </SettingsSection>
     </div>
 
-    <div
+    <EditorBar
       v-if="access.canEdit.value"
-      class="flex justify-end"
-    >
-      <Button
-        variant="primary"
-        type="submit"
-        :loading="save.isPending.value"
-        :disabled="!dirty"
-      >
-        {{ t('actions.save') }}
-      </Button>
-    </div>
+      :dirty="form.isDirty.value"
+      :saving="save.isPending.value"
+      :conflicts="form.conflicts.value.length"
+      @save="submit"
+      @reset="form.reset()"
+    />
   </form>
 </template>

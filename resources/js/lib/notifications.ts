@@ -1,5 +1,7 @@
 import type { RouteLocationRaw } from 'vue-router'
 
+import { projectRoute } from '~/lib/project-routes'
+
 /**
  * How each notification type looks and where clicking it goes.
  *
@@ -12,8 +14,13 @@ export interface NotificationPresentation {
   icon: string
   /** Paints the icon. `alert` is for things the reader may need to act on. */
   tone: 'default' | 'alert'
-  to?: RouteLocationRaw
+  /** Where the row leads: a fixed place, or the place its data names. */
+  to?: RouteLocationRaw | ((data: Record<string, unknown>) => RouteLocationRaw)
 }
+
+/** A publishing notification leads to the project's overview, where the review is. */
+const toProjectOverview = (data: Record<string, unknown>): RouteLocationRaw =>
+  typeof data.projectId === 'string' ? projectRoute(data.projectId) : { name: 'projects' }
 
 export const notificationPresentation: Record<string, NotificationPresentation> = {
   'security.alert': {
@@ -24,6 +31,36 @@ export const notificationPresentation: Record<string, NotificationPresentation> 
   'scans.violations': {
     icon: 'lucide:cookie',
     tone: 'alert',
+    // The scans of the project the findings are in; the list for a row written without one.
+    to: (data) =>
+      typeof data.projectId === 'string'
+        ? projectRoute(data.projectId, 'scans')
+        : { name: 'projects' },
+  },
+  'publishing.approval_requested': {
+    icon: 'lucide:stamp',
+    tone: 'alert',
+    to: toProjectOverview,
+  },
+  'publishing.approved': {
+    icon: 'lucide:check',
+    tone: 'default',
+    to: toProjectOverview,
+  },
+  'publishing.declined': {
+    icon: 'lucide:circle-x',
+    tone: 'alert',
+    to: toProjectOverview,
+  },
+  'publishing.published_without_approval': {
+    icon: 'lucide:upload',
+    tone: 'default',
+    to: toProjectOverview,
+  },
+  'scans.report': {
+    icon: 'lucide:file-search',
+    tone: 'default',
+    // The signed report links stay in the email; the inbox leads to the projects.
     to: { name: 'projects' },
   },
   'people.invite_accepted': {
@@ -40,6 +77,15 @@ export const fallbackNotificationPresentation: NotificationPresentation = {
 
 export const presentationFor = (type: string): NotificationPresentation =>
   notificationPresentation[type] ?? fallbackNotificationPresentation
+
+/** Where clicking a notification goes, with its own data filled in. */
+export const notificationRoute = (
+  notification: Pick<App.Data.NotificationData, 'type' | 'data'>
+): RouteLocationRaw | undefined => {
+  const { to } = presentationFor(notification.type)
+
+  return typeof to === 'function' ? to(notification.data) : to
+}
 
 export const notificationChannelIcons: Record<string, string> = {
   push: 'lucide:monitor-smartphone',

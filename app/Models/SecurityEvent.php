@@ -51,6 +51,10 @@ class SecurityEvent extends Model
 
     public const string TOKEN_REVOKED = 'token_revoked';
 
+    public const string PASSKEY_ADDED = 'passkey_added';
+
+    public const string PASSKEY_REMOVED = 'passkey_removed';
+
     public $timestamps = false;
 
     /**

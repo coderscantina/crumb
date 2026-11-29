@@ -5,13 +5,15 @@ declare(strict_types=1);
 namespace App\Data;
 
 use App\Enums\PublicationStatus;
+use App\Enums\SystemPublication;
 use App\Models\Publication;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One publish in a project's history, without the compiled files. Load
- * `requester` and `decider` before mapping.
+ * `requester` and `decider` before mapping. `system` is set when crumb
+ * published by itself, without a requester.
  */
 #[TypeScript]
 final class PublicationData extends Data
@@ -22,8 +24,10 @@ final class PublicationData extends Data
         public ?int $configVersion,
         public ?int $scopeVersion,
         public ?string $requestedBy,
+        public ?SystemPublication $system,
         public ?string $decidedBy,
         public ?string $decidedAt,
+        public ?string $declineReason,
         public ?string $publishedAt,
         public string $createdAt,
     ) {}
@@ -36,8 +40,10 @@ final class PublicationData extends Data
             configVersion: $publication->config_version,
             scopeVersion: $publication->scope_version,
             requestedBy: $publication->requester?->name,
+            system: $publication->system,
             decidedBy: $publication->decider?->name,
             decidedAt: $publication->decided_at?->toIso8601String(),
+            declineReason: $publication->decline_reason,
             publishedAt: $publication->published_at?->toIso8601String(),
             createdAt: $publication->created_at?->toIso8601String() ?? '',
         );

@@ -31,6 +31,12 @@ class ConsentRecordPolicy
         return $this->authorization->can($user, 'consent.view') && ($own === null || $own === $clientId);
     }
 
+    /** Every project of the team at once, which a client's person never sees. */
+    public function viewTeam(User $user): bool
+    {
+        return $this->authorization->can($user, 'consent.view') && $user->clientIdIn(app(CurrentTeam::class)->id()) === null;
+    }
+
     public function viewProject(User $user, Project $project): bool
     {
         return $this->authorization->can($user, 'consent.view', $project->team_id) && Gate::forUser($user)->allows('view', $project);

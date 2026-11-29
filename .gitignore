@@ -53,3 +53,6 @@ frankenphp-worker.php
 /public/crumb/*
 !/public/crumb/.htaccess
 /packages/runtime/dist
+
+# The shared-host zip's version stamp, written by bin/package-shared-host
+/VERSION

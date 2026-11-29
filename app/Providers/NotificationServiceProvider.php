@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Listeners\BrandNotification;
 use App\Listeners\RecordNotificationDelivery;
 use App\Notifications\Channels\InboxChannel;
 use App\Notifications\Channels\SmsChannel;
 use App\Services\Sms\LogSmsSender;
 use App\Services\Sms\SmsSender;
+use App\Support\MailBrand;
 use App\Support\Notifications\ChannelResolver;
 use App\Support\Notifications\NotificationRegistry;
 use Illuminate\Notifications\ChannelManager;
+use Illuminate\Notifications\Events\NotificationSending;
 use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
@@ -37,6 +40,7 @@ class NotificationServiceProvider extends ServiceProvider
         ));
 
         $this->app->singleton(ChannelResolver::class);
+        $this->app->scoped(MailBrand::class);
 
         $this->app->singleton(SmsSender::class, function (): SmsSender {
             $driver = (string) config('sms.driver');
@@ -61,6 +65,7 @@ class NotificationServiceProvider extends ServiceProvider
             $manager->extend('sms', fn ($app) => $app->make(SmsChannel::class));
         });
 
+        Event::listen(NotificationSending::class, BrandNotification::class);
         Event::listen(NotificationSent::class, RecordNotificationDelivery::class);
     }
 }

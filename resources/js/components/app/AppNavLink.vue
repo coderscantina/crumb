@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import Icon from '~/components/Icon.vue'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '~/components/ui/tooltip'
+import { isNavigationItemActive } from '~/composables/useNavigation'
 import { useRoutePreload } from '~/composables/useRoutePreload'
-import { navigationIcons, type NavigationItem } from '~/lib/access-control'
+import { navigationIcon, type NavigationItem } from '~/lib/access-control'
 import { useI18n } from '~/plugins/i18n'
 
 const props = defineProps<{
@@ -14,9 +15,13 @@ const props = defineProps<{
 const emit = defineEmits<{ navigate: [] }>()
 
 const { t } = useI18n()
+const route = useRoute()
 const { preloadRoute, cancelPreload } = useRoutePreload()
 
-const to = computed(() => ({ name: props.item.routeName }))
+const to = computed(() => ({ name: props.item.routeName, params: props.item.params }))
+// Decided here, not by RouterLink's own classes: a project's overview is the
+// index of its sections, which RouterLink would mark on every one of them.
+const active = computed(() => isNavigationItemActive(props.item, route.name))
 const label = computed(() => t(props.item.labelKey))
 </script>
 
@@ -29,8 +34,11 @@ const label = computed(() => t(props.item.labelKey))
         <RouterLink
           :to="to"
           class="group/nav flex h-shell-row w-full items-center gap-3 rounded-control px-3 text-sm font-medium text-sidebar-muted transition-colors duration-200 ease-butter hover:bg-sidebar-accent"
-          :class="compact && 'justify-center px-0'"
-          active-class="bg-nav-active! text-nav-active-foreground!"
+          :class="[
+            compact && 'justify-center px-0',
+            active && 'bg-nav-active text-nav-active-foreground',
+          ]"
+          :aria-current="active ? 'page' : undefined"
           @mouseenter="preloadRoute(to)"
           @focusin="preloadRoute(to)"
           @mouseleave="cancelPreload(to)"
@@ -38,7 +46,7 @@ const label = computed(() => t(props.item.labelKey))
           @click="emit('navigate')"
         >
           <Icon
-            :name="navigationIcons[item.icon]"
+            :name="navigationIcon(item.icon)"
             size="16"
             class="shrink-0 opacity-80 group-hover/nav:opacity-100"
             aria-hidden="true"

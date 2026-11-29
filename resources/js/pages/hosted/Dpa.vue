@@ -80,7 +80,7 @@ const accept = async () => {
       @submit.prevent="accept"
     >
       <article
-        class="grid max-h-72 gap-3 overflow-y-auto rounded-lg border border-border bg-card p-4 text-sm text-foreground"
+        class="grid max-h-[50svh] gap-3 overflow-y-auto rounded-panel border border-border bg-card p-5 text-base text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
         tabindex="0"
         :aria-label="t('hosted.dpa.textLabel', { version: dpa.data.value.version })"
       >
@@ -128,7 +128,7 @@ const accept = async () => {
         <Button
           variant="accent"
           type="submit"
-          class="w-full"
+          class="w-full sm:w-auto sm:justify-self-start"
           :disabled="!agreed"
           :loading="loading"
         >

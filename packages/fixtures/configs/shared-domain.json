@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "project": "fxshared",
+  "version": 1,
+  "scopeVersion": 1,
+  "endpoint": "http://crumb.localhost/api/consent",
+  "locales": {
+    "default": "de",
+    "available": ["de", "en"],
+    "base": "http://crumb.localhost/l/fxshared.v1/"
+  },
+  "policy": {
+    "default": "opt-in",
+    "regions": {},
+    "reaskAfterRejectDays": 182
+  },
+  "categories": [
+    {
+      "key": "necessary",
+      "preselected": true
+    },
+    {
+      "key": "functional",
+      "preselected": false
+    },
+    {
+      "key": "analytics",
+      "preselected": false
+    },
+    {
+      "key": "marketing",
+      "preselected": false
+    }
+  ],
+  "services": [
+    {
+      "key": "session",
+      "category": "necessary",
+      "hosts": [],
+      "cookies": [
+        {
+          "name": "sid",
+          "retentionDays": null
+        }
+      ],
+      "storage": [],
+      "consentMode": [],
+      "tcfVendor": null
+    },
+    {
+      "key": "ga4",
+      "category": "analytics",
+      "hosts": ["tags.localhost"],
+      "cookies": [
+        {
+          "name": "_ga",
+          "retentionDays": 730
+        },
+        {
+          "name": "_ga_*",
+          "retentionDays": 730
+        }
+      ],
+      "storage": [],
+      "consentMode": ["analytics_storage"],
+      "tcfVendor": null
+    },
+    {
+      "key": "meta-pixel",
+      "category": "marketing",
+      "hosts": ["pixel.localhost"],
+      "cookies": [
+        {
+          "name": "_fbp",
+          "retentionDays": 90
+        }
+      ],
+      "storage": [],
+      "consentMode": ["ad_storage", "ad_user_data", "ad_personalization"],
+      "tcfVendor": null
+    }
+  ],
+  "theme": {
+    "layout": "box",
+    "position": "bottom-right",
+    "tokens": {},
+    "css": "",
+    "settingsButton": "bottom-left"
+  },
+  "tcf": null,
+  "cookieDomain": "shared.localhost"
+}

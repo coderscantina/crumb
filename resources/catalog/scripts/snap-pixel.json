@@ -1,0 +1,19 @@
+{
+  "key": "snap-pixel",
+  "name": "Snap Pixel",
+  "service": "snap-pixel",
+  "source": "https://developers.snap.com/marketing-api/Ads-API/snap-pixel",
+  "parameters": [
+    {
+      "key": "pixelId",
+      "label": "Pixel ID",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "example": "6abc82ca-4a3a-4391-98ba-0317a8471234"
+    }
+  ],
+  "scripts": [
+    {
+      "inline": "(function(e,t,n){if(e.snaptr)return;var a=e.snaptr=function(){a.handleRequest?a.handleRequest.apply(a,arguments):a.queue.push(arguments)};a.queue=[];var s='script';r=t.createElement(s);r.async=!0;r.src=n;var u=t.getElementsByTagName(s)[0];u.parentNode.insertBefore(r,u);})(window,document,'https://sc-static.net/scevent.min.js');snaptr('init','{{pixelId}}');snaptr('track','PAGE_VIEW');"
+    }
+  ]
+}

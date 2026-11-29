@@ -8,14 +8,11 @@ import { useI18n } from '~/plugins/i18n'
 /** Machine access to this account: the tokens, and where a model connects with one. */
 const { t } = useI18n()
 
-usePageMeta(() => ({
-  title: t('account.api.title'),
-  breadcrumbs: [{ label: t('account.title') }, { label: t('account.api.title') }],
-}))
+usePageMeta(() => ({ title: t('account.api.title'), description: t('account.api.description') }))
 </script>
 
 <template>
-  <SettingsPage :description="t('account.api.description')">
+  <SettingsPage>
     <AccessTokensSection />
     <McpSection />
   </SettingsPage>

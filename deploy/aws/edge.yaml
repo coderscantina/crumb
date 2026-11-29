@@ -1,37 +1,33 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: >-
-  crumb banner delivery: a private S3 bucket behind CloudFront, and the pointer p_<key>.js answered with
-  the visitor's region in front (docs/hosted.md, docs/publishing.md). Stack name: crumb-edge, region eu-west-1.
+  crumb at one host: CloudFront in front of the app's load balancer and of the banner files under /crumb/, a
+  private S3 bucket, with the pointer p_<key>.js answered with the visitor's region in front (docs/hosted.md,
+  docs/publishing.md). Stack name: crumb-edge, region eu-west-1.
 
 Parameters:
-  CdnDomain:
+  Domain:
     Type: String
-    Default: ''
-    Description: Custom domain for the banner files, such as cdn.crumb.example. Empty uses the cloudfront.net domain.
-  CdnCertificateArn:
+    Default: consent.coderscantina.com
+    Description: The one host for the app and the banner files (decision 0018). It never changes once snippets embed it.
+  CertificateArn:
     Type: String
-    Default: ''
-    Description: ACM certificate in us-east-1 for CdnDomain. Needed only with CdnDomain.
-    AllowedPattern: '^$|^arn:aws:acm:us-east-1:[0-9]{12}:certificate/.+$'
+    Description: ACM certificate in us-east-1 for Domain.
+    AllowedPattern: '^arn:aws:acm:us-east-1:[0-9]{12}:certificate/.+$'
+  LoadBalancerDomain:
+    Type: String
+    Description: >-
+      DNS name of the shared load balancer in front of nb-clients01. Its HTTPS listener has a rule for Domain
+      (deploy/aws/app.yaml) and a certificate that covers Domain, because CloudFront sends Domain as Host and SNI.
   PriceClass:
     Type: String
     Default: PriceClass_100
     AllowedValues: [PriceClass_100, PriceClass_200, PriceClass_All]
     Description: PriceClass_100 serves from Europe and North America edges only.
 
-Conditions:
-  HasCdnDomain: !Not [!Equals [!Ref CdnDomain, '']]
-
-Rules:
-  CertificateWithDomain:
-    RuleCondition: !Not [!Equals [!Ref CdnDomain, '']]
-    Assertions:
-      - Assert: !Not [!Equals [!Ref CdnCertificateArn, '']]
-        AssertDescription: CdnDomain needs CdnCertificateArn, a certificate in us-east-1
-
 Resources:
-  # Published files. Private: only CloudFront reads it, through origin access control, and only the app's task
-  # role writes it (deploy/aws/app.yaml). Files are never rewritten, so there is no versioning.
+  # Published files under crumb/ (CRUMB_S3_ROOT), so a key is the URL path without its leading slash. Private:
+  # only CloudFront reads it, through origin access control, and only the app's task role writes it
+  # (deploy/aws/app.yaml). Files are never rewritten, so there is no versioning.
   BannerBucket:
     Type: AWS::S3::Bucket
     DeletionPolicy: Retain
@@ -145,7 +141,7 @@ Resources:
             Statement:
               - Effect: Allow
                 Action: s3:GetObject
-                Resource: !Sub '${BannerBucket.Arn}/p_*'
+                Resource: !Sub '${BannerBucket.Arn}/crumb/p_*'
               - Effect: Allow
                 Action: s3:ListBucket
                 Resource: !GetAtt BannerBucket.Arn
@@ -173,7 +169,7 @@ Resources:
           const { S3Client, GetObjectCommand } = require("@aws-sdk/client-s3");
 
           const s3 = new S3Client({});
-          const pointer = /^\/p_[a-z0-9]+\.js$/;
+          const pointer = /^\/crumb\/p_[a-z0-9]+\.js$/;
           // The shapes a consent beacon accepts (App\Actions\Consent\RecordConsent::isBeacon).
           const region = /^([A-Z]{2}|US-[A-Z]{2})$/;
           const missing = { statusCode: 404, headers: { "cache-control": "public, max-age=60" }, body: "" };
@@ -266,26 +262,24 @@ Resources:
 
   Distribution:
     Type: AWS::CloudFront::Distribution
-    Metadata:
-      cfn-lint:
-        config:
-          # The certificate's empty default is only used without CdnDomain; the rule above enforces it.
-          ignore_checks: [W1030]
     Properties:
       DistributionConfig:
-        Comment: crumb banner files
+        Comment: crumb, the app and its banner files
         Enabled: true
         HttpVersion: http2and3
         IPV6Enabled: true
         PriceClass: !Ref PriceClass
-        Aliases: !If [HasCdnDomain, [!Ref CdnDomain], !Ref AWS::NoValue]
-        ViewerCertificate: !If
-          - HasCdnDomain
-          - AcmCertificateArn: !Ref CdnCertificateArn
-            SslSupportMethod: sni-only
-            MinimumProtocolVersion: TLSv1.2_2021
-          - CloudFrontDefaultCertificate: true
+        Aliases: [!Ref Domain]
+        ViewerCertificate:
+          AcmCertificateArn: !Ref CertificateArn
+          SslSupportMethod: sni-only
+          MinimumProtocolVersion: TLSv1.2_2021
         Origins:
+          - Id: app
+            DomainName: !Ref LoadBalancerDomain
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols: [TLSv1.2]
           - Id: bucket
             DomainName: !GetAtt BannerBucket.RegionalDomainName
             OriginAccessControlId: !GetAtt BucketAccess.Id
@@ -297,23 +291,25 @@ Resources:
             CustomOriginConfig:
               OriginProtocolPolicy: https-only
               OriginSSLProtocols: [TLSv1.2]
-        # Versioned files, the UI chunk and the TCF module are immutable: CachingOptimized keeps them as long as
-        # their Cache-Control says (a year).
+        # The app: nothing cached, every method, and the viewer's headers (Host among them, so the listener rule
+        # and Laravel see Domain), cookies and query strings passed on. CloudFront appends the visitor's address to
+        # X-Forwarded-For; the app trusts CloudFront's origin-facing ranges, so it reads the visitor from there.
         DefaultCacheBehavior:
-          TargetOriginId: bucket
+          TargetOriginId: app
           ViewerProtocolPolicy: redirect-to-https
-          AllowedMethods: [GET, HEAD]
-          Compress: true
-          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # Managed-CachingOptimized
-        # Order matters: CloudFront takes the first pattern that matches.
+          AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad # Managed-CachingDisabled
+          OriginRequestPolicyId: 216adef6-5c7f-47e4-b989-5492eafa07d3 # Managed-AllViewer
+        # Order matters: CloudFront takes the first pattern that matches. Versioned files, the UI chunk and the
+        # TCF module are immutable: CachingOptimized keeps them as long as their Cache-Control says (a year).
         CacheBehaviors:
-          - PathPattern: p_*.v*.js
+          - PathPattern: crumb/p_*.v*.js
             TargetOriginId: bucket
             ViewerProtocolPolicy: redirect-to-https
             AllowedMethods: [GET, HEAD]
             Compress: true
             CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # Managed-CachingOptimized
-          - PathPattern: p_*.js
+          - PathPattern: crumb/p_*.js
             TargetOriginId: pointer
             ViewerProtocolPolicy: redirect-to-https
             AllowedMethods: [GET, HEAD]
@@ -324,13 +320,19 @@ Resources:
               - EventType: viewer-request
                 FunctionARN: !GetAtt RegionFunction.FunctionMetadata.FunctionARN
           # Locale files are fetched by the runtime from the client's site, so they need CORS.
-          - PathPattern: l/*
+          - PathPattern: crumb/l/*
             TargetOriginId: bucket
             ViewerProtocolPolicy: redirect-to-https
             AllowedMethods: [GET, HEAD]
             Compress: true
             CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # Managed-CachingOptimized
             ResponseHeadersPolicyId: 60669652-455b-4ae9-85a4-c4c02393f86c # Managed-SimpleCORS
+          - PathPattern: crumb/*
+            TargetOriginId: bucket
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # Managed-CachingOptimized
       Tags:
         - Key: project
           Value: crumb
@@ -348,11 +350,10 @@ Outputs:
   DistributionId:
     Value: !Ref Distribution
   DistributionDomain:
-    Description: Point CdnDomain's DNS record (CNAME or alias) here
+    Description: Point Domain's DNS record (CNAME, or an alias where the zone is in Route 53) here
     Value: !GetAtt Distribution.DomainName
   PublishUrl:
     Description: CRUMB_PUBLISH_URL for the app
-    Value:
-      !If [HasCdnDomain, !Sub 'https://${CdnDomain}', !Sub 'https://${Distribution.DomainName}']
+    Value: !Sub 'https://${Domain}/crumb'
     Export:
       Name: !Sub '${AWS::StackName}-publish-url'

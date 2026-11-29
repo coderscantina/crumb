@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Data\BrandData;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -25,6 +26,8 @@ class RuntimeConfigPayload extends Data
         public array $features,
         public ?EchoConfigPayload $echo,
         public ?AnalyticsPayload $analytics,
+        // The install brand, for the pages that have no team yet.
+        public BrandData $brand,
     ) {}
 
     public static function build(): self
@@ -36,6 +39,7 @@ class RuntimeConfigPayload extends Data
             features: FeatureGate::features(),
             echo: self::echo(),
             analytics: self::analytics(),
+            brand: Brand::install(),
         );
     }
 

@@ -1,102 +1,155 @@
 <script setup lang="ts">
-import { useClipboard } from '@vueuse/core'
-
 import PageActions from '~/components/app/PageActions.vue'
-import Icon from '~/components/Icon.vue'
-import { Button } from '~/components/ui/button'
-import { PulseDot } from '~/components/ui/pulse-dot'
+import ConsentBreakdownPanel from '~/components/consent/ConsentBreakdownPanel.vue'
+import ConsentCategoriesPanel from '~/components/consent/ConsentCategoriesPanel.vue'
+import ConsentChartPanel from '~/components/consent/ConsentChartPanel.vue'
+import ConsentTiles from '~/components/consent/ConsentTiles.vue'
+import StatsFreshness from '~/components/consent/StatsFreshness.vue'
+import StatsPeriodPicker from '~/components/consent/StatsPeriodPicker.vue'
+import ActivityPanel from '~/components/dashboard/ActivityPanel.vue'
+import AttentionPanel from '~/components/dashboard/AttentionPanel.vue'
+import ProjectConsentTable from '~/components/dashboard/ProjectConsentTable.vue'
+import ClientWelcome from '~/components/onboarding/ClientWelcome.vue'
+import TeamStart from '~/components/onboarding/TeamStart.vue'
 import { useAuth } from '~/composables/useAuth'
-import { useCommandPalette } from '~/composables/useCommandPalette'
+import { useConsentStats, useStatsFormat } from '~/composables/useConsentStats'
+import { useOnboarding } from '~/composables/useOnboarding'
 import { usePageMeta } from '~/composables/usePageMeta'
-import { reactive } from '~/lib/reactive'
-import { IS_MAC } from '~/lib/shortcuts'
+import { hasAbilityRequirement } from '~/lib/access-control'
+import { OUTLIER_MIN_CHOICES, pickOutlier } from '~/lib/consent-outlier'
+import { optInRate, rejectRate } from '~/lib/consent-stats'
+import { projectRoute } from '~/lib/project-routes'
+import { useReactiveQuery } from '~/lib/reactive'
 import { useI18n } from '~/plugins/i18n'
 
+/**
+ * What the banners did and what needs someone: the team's projects for the
+ * agency, their own client's for a client's person. The period at the top
+ * right applies to every figure, and every figure links to where it is acted
+ * on: a project's statistics, its scans, its publish panel, the records.
+ *
+ * A team without a recorded choice gets the guided start instead of a page
+ * of zeros, and a client's person their welcome and the publishes that wait
+ * for them.
+ */
 const { t } = useI18n()
 const auth = useAuth()
-const palette = useCommandPalette()
-const connection = reactive.connection.state
-const { copy, copied } = useClipboard({ copiedDuring: 1500 })
+const format = useStatsFormat()
 
 usePageMeta(() => ({ title: t('nav.dashboard') }))
 
-const connected = computed(() => connection.value === 'connected')
+/** A client's person sees their client; the agency sees every client. */
+const clientId = computed(() => auth.me.value?.client?.id)
+const seesConsent = computed(() => hasAbilityRequirement(auth.me.value, 'consent.view'))
 
-const FEATURE_COMMAND = 'php artisan make:feature Post'
+const onboarding = useOnboarding()
+/** Figures say something once a choice is in, or once the guide was put away. */
+const showStats = computed(() => seesConsent.value && !onboarding.guiding.value)
+
+const { days, stats } = useConsentStats(() => ({
+  projectId: null,
+  clientId: clientId.value ?? null,
+}))
+
+// The same question the projects table asks, so both share one subscription.
+const projects = useReactiveQuery(
+  'projects.consent',
+  () => ({ clientId: clientId.value ?? null, days: days.value, all: false }),
+  { list: true }
+)
+
+/**
+ * The rate tiles name the project that stands out and link to its
+ * statistics. Projects with too few choices in the period are left out, or
+ * the tiles say there are too few to compare.
+ */
+const details = computed(() => {
+  const records = { text: t('stats.tiles.records'), to: { name: 'consent' } }
+  const outlier = pickOutlier(projects.data.value ?? [])
+  if (outlier === null) return { choices: records }
+  if (outlier === 'too-few') {
+    const tooFew = { text: t('stats.tiles.tooFew', { count: OUTLIER_MIN_CHOICES }) }
+    return { choices: records, optIn: tooFew, reject: tooFew }
+  }
+
+  const to = projectRoute(outlier.projectId, 'consent')
+  return {
+    choices: records,
+    optIn: {
+      text: t('stats.tiles.lowest', {
+        project: outlier.projectName,
+        rate: format.wholePercent(optInRate(outlier) ?? 0),
+      }),
+      to,
+    },
+    reject: {
+      text: t('stats.tiles.highest', {
+        project: outlier.projectName,
+        rate: format.wholePercent(rejectRate(outlier) ?? 0),
+      }),
+      to,
+    },
+  }
+})
 </script>
 
 <template>
-  <div class="@container grid gap-6">
-    <PageActions>
-      <p class="flex items-center gap-2 text-sm text-muted">
-        <PulseDot
-          size="xs"
-          :variant="connected ? 'success' : 'default'"
-          :live="connected"
-        />
-        {{ t('dashboard.connection', { state: connection }) }}
-      </p>
+  <div
+    v-if="!onboarding.pending.value"
+    class="grid gap-3"
+  >
+    <PageActions v-if="showStats">
+      <StatsFreshness :stats="stats" />
+      <StatsPeriodPicker />
     </PageActions>
 
-    <h2 class="max-w-3xl text-3xl font-semibold tracking-tight text-balance text-primary">
-      {{ t('dashboard.title', { name: auth.user.value?.name ?? '' }) }}
-      <span class="font-normal text-muted">{{ t('dashboard.subtitle') }}</span>
-    </h2>
+    <TeamStart
+      v-if="onboarding.guiding.value && onboarding.status.value"
+      :status="onboarding.status.value"
+      @dismiss="onboarding.dismiss()"
+    />
+    <ClientWelcome
+      v-else-if="auth.me.value?.client"
+      :client="auth.me.value.client"
+      :team="auth.me.value.team?.name ?? ''"
+      :name="auth.me.value.user.name"
+      :greeting="!onboarding.welcomed.value"
+      @dismiss="onboarding.welcome()"
+    />
 
-    <!-- The lead step is the banner; the two after it are cards under it. -->
-    <section
-      class="border-accent-fade flex min-h-15 flex-wrap items-center gap-x-3.5 gap-y-2 rounded-panel border border-transparent py-2.5 pr-2.5 pl-4.5"
-    >
-      <Icon
-        name="lucide:sparkles"
-        size="20"
-        class="shrink-0 text-accent"
-        aria-hidden="true"
+    <template v-if="showStats">
+      <ConsentTiles
+        :stats="stats"
+        :details="details"
       />
-      <h3 class="text-base font-semibold text-primary">
-        {{ t('dashboard.steps.feature.title') }}
-      </h3>
-      <p
-        class="min-w-0 flex-1 truncate text-base text-muted @max-2xl:basis-full @max-2xl:whitespace-normal"
-      >
-        {{ t('dashboard.steps.feature.body') }}
-      </p>
-      <Button
-        class="ml-auto"
-        @click="copy(FEATURE_COMMAND)"
-      >
-        <Icon :name="copied ? 'lucide:check' : 'lucide:copy'" />
-        {{ copied ? t('dashboard.steps.feature.copied') : t('dashboard.steps.feature.action') }}
-      </Button>
-    </section>
+      <div class="grid gap-3 lg:grid-cols-3">
+        <ConsentChartPanel
+          :stats="stats"
+          class="lg:col-span-2"
+        />
+        <AttentionPanel :client-id="clientId" />
+      </div>
+      <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <ConsentCategoriesPanel :stats="stats" />
+        <ConsentBreakdownPanel :stats="stats" />
+        <ActivityPanel
+          :client-id="clientId"
+          class="md:max-lg:col-span-2"
+        />
+      </div>
+      <ProjectConsentTable
+        :client-id="clientId"
+        class="mt-3"
+      />
+    </template>
 
-    <div class="grid gap-3 @2xl:grid-cols-2">
-      <section
-        class="grid content-start gap-1 rounded-panel border border-panel-border bg-panel p-4.5"
-      >
-        <h3 class="text-base font-semibold text-primary">
-          {{ t('dashboard.steps.docs.title') }}
-        </h3>
-        <p class="text-sm text-muted">{{ t('dashboard.steps.docs.body') }}</p>
-      </section>
-
-      <section
-        class="grid content-start gap-1 rounded-panel border border-panel-border bg-panel p-4.5"
-      >
-        <h3 class="text-base font-semibold text-primary">
-          {{ t('dashboard.steps.palette.title') }}
-        </h3>
-        <p class="text-sm text-muted">{{ t('dashboard.steps.palette.body') }}</p>
-        <div class="mt-3 flex gap-1.5">
-          <Button
-            size="sm"
-            @click="palette.open()"
-          >
-            {{ t('commandPalette.open') }}
-            <kbd class="font-sans text-xs text-muted">{{ IS_MAC ? '⌘' : 'Ctrl ' }}K</kbd>
-          </Button>
-        </div>
-      </section>
+    <!-- Before the first project there is nothing to attend to and nothing that happened. -->
+    <div
+      v-else-if="!onboarding.guiding.value || (onboarding.status.value?.projects ?? 0) > 0"
+      class="grid gap-3 lg:grid-cols-2"
+    >
+      <AttentionPanel :client-id="clientId" />
+      <ActivityPanel :client-id="clientId" />
     </div>
   </div>
 </template>

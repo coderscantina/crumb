@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppNavLink from '~/components/app/AppNavLink.vue'
+import Icon from '~/components/Icon.vue'
 import { Skeleton } from '~/components/ui/skeleton'
 import { useAuth } from '~/composables/useAuth'
 import { useNavigation } from '~/composables/useNavigation'
@@ -11,7 +12,7 @@ const emit = defineEmits<{ navigate: [] }>()
 
 const { t } = useI18n()
 const auth = useAuth()
-const { sections } = useNavigation()
+const { sections, back } = useNavigation()
 
 // Abilities decide which items exist, so the nav has no honest shape until
 // the session has loaded. Hold the space rather than popping items in.
@@ -33,9 +34,36 @@ const loading = computed(() => !auth.ready.value)
       </div>
     </template>
 
+    <!-- The way out of a project or of settings, where the team's pages
+         would start. The rail keeps it as the arrow alone. -->
     <div
-      v-for="(section, index) in sections"
-      v-else
+      v-if="back && !loading"
+      :class="compact ? 'px-2' : 'px-3'"
+    >
+      <RouterLink
+        :to="back.to"
+        class="flex h-shell-row w-full items-center gap-3 rounded-control px-3 text-sm font-medium text-sidebar-muted transition-colors duration-200 ease-butter hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+        :class="compact && 'justify-center px-0'"
+        :aria-label="compact ? t(back.labelKey) : undefined"
+        @click="emit('navigate')"
+      >
+        <Icon
+          name="lucide:arrow-left"
+          size="16"
+          class="shrink-0"
+          aria-hidden="true"
+        />
+        <span
+          v-if="!compact"
+          class="truncate"
+        >
+          {{ t(back.labelKey) }}
+        </span>
+      </RouterLink>
+    </div>
+
+    <div
+      v-for="(section, index) in loading ? [] : sections"
       :key="section.labelKey ?? `section-${index}`"
       class="flex flex-col gap-shell-gap"
       :class="compact ? 'px-2' : 'px-3'"

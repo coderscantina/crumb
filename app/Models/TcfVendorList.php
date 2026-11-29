@@ -9,7 +9,7 @@ use Illuminate\Support\Carbon;
 /**
  * The IAB Global Vendor List as `tcf:sync` last fetched it. One for the whole
  * installation; `document` is vendor-list.json, `translations` maps a
- * language to the purpose texts of purposes-<lang>.json.
+ * language to the purpose texts and standard texts of purposes-<lang>.json.
  *
  * @phpstan-type Text array{id: int, name: string, description?: string, illustrations?: array<int, string>}
  * @phpstan-type Vendor array{
@@ -28,6 +28,7 @@ use Illuminate\Support\Carbon;
  *     cookieMaxAgeSeconds?: int|null,
  *     cookieRefresh?: bool,
  *     usesNonCookieAccess?: bool,
+ *     deviceStorageDisclosureUrl?: string,
  *     deletedDate?: string|null,
  * }
  * @phpstan-type Document array{
@@ -39,15 +40,18 @@ use Illuminate\Support\Carbon;
  *     features: array<int, Text>,
  *     specialFeatures: array<int, Text>,
  *     dataCategories?: array<int, Text>,
+ *     standardTexts?: StandardTexts,
  *     vendors: array<int, Vendor>,
  * }
+ * @phpstan-type StandardTexts array{features?: string}
+ * @phpstan-type Translation array{purposes?: array<int, Text>, specialPurposes?: array<int, Text>, features?: array<int, Text>, specialFeatures?: array<int, Text>, dataCategories?: array<int, Text>, standardTexts?: StandardTexts}
  *
  * @property string $id
  * @property int $version
  * @property int $policy_version
  * @property Carbon $last_updated
  * @property Document $document
- * @property array<string, array<string, array<int, Text>>> $translations language => group => ID => text. JSON object keys that are numbers decode to int keys
+ * @property array<string, Translation> $translations language => group => ID => text, and the standard texts. JSON object keys that are numbers decode to int keys
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -76,6 +80,22 @@ class TcfVendorList extends Model
             'document' => 'array',
             'translations' => 'array',
         ];
+    }
+
+    /** A company name with only its letters and digits, lowercase, to match names across lists. */
+    public static function comparable(string $name): string
+    {
+        return (string) preg_replace('/[^\p{L}\p{N}]+/u', '', mb_strtolower($name));
+    }
+
+    /**
+     * The active vendors' IDs by comparable name.
+     *
+     * @return array<string, int>
+     */
+    public function vendorsByName(): array
+    {
+        return array_flip(array_map(fn (array $vendor): string => self::comparable($vendor['name']), $this->activeVendors()));
     }
 
     /**

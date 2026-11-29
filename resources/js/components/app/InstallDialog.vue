@@ -2,8 +2,8 @@
 import Icon from '~/components/Icon.vue'
 import { Button } from '~/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeaderCombined } from '~/components/ui/dialog'
+import { useBrand } from '~/composables/useBrand'
 import { useInstallPrompt } from '~/composables/useInstallPrompt'
-import { appConfig } from '~/lib/app-config'
 import { useI18n } from '~/plugins/i18n'
 
 /**
@@ -15,6 +15,7 @@ const open = defineModel<boolean>('open', { default: false })
 
 const { t } = useI18n()
 const prompt = useInstallPrompt()
+const brand = useBrand()
 
 const steps = [
   { icon: 'lucide:share', key: 'pwa.ios.share' },
@@ -31,7 +32,7 @@ const install = async () => {
   <Dialog v-model:open="open">
     <DialogContent class="max-w-sm">
       <DialogHeaderCombined
-        :title="t('pwa.installTitle', { name: appConfig.brand.name })"
+        :title="t('pwa.installTitle', { name: brand.name })"
         :description="t('pwa.installDescription')"
       />
 

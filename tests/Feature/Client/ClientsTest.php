@@ -76,6 +76,10 @@ final class ClientsTest extends TestCase
         $this->mutate('clients.invite', ['clientId' => $client->id, 'email' => 'owner@bakery.test'])
             ->assertOk()
             ->assertJsonPath('result.role', 'client');
+        $this->postJson('/rq/subscribe', ['query' => 'clients.list'])
+            ->assertJsonPath('result.0.invites.0.email', 'owner@bakery.test')
+            ->assertJsonPath('result.0.invites.0.expired', false)
+            ->assertJsonCount(0, 'result.0.people');
 
         $token = null;
         Notification::assertSentTo(new AnonymousNotifiable, InviteNotification::class, function (InviteNotification $notification, array $channels, AnonymousNotifiable $notifiable) use (&$token): bool {
@@ -92,6 +96,11 @@ final class ClientsTest extends TestCase
 
         $membership = Membership::query()->withoutTeamScope()->where('client_id', $client->id)->sole();
         $this->assertSame('client', $membership->role->key);
+
+        $this->actingAs($this->user);
+        $this->postJson('/rq/subscribe', ['query' => 'clients.list'])
+            ->assertJsonCount(0, 'result.0.invites')
+            ->assertJsonPath('result.0.people.0.name', 'Bea Baker');
 
         $this->actingAs($membership->user);
         $this->getJson('/auth/me')->assertOk()

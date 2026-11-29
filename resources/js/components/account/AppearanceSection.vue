@@ -2,6 +2,7 @@
 import SettingsSection from '~/components/account/SettingsSection.vue'
 import Icon from '~/components/Icon.vue'
 import { useAccentColor } from '~/composables/useAccentColor'
+import { useBrand } from '~/composables/useBrand'
 import { type ColorMode, useColorMode } from '~/composables/useColorMode'
 import { appConfig } from '~/lib/app-config'
 import { useI18n } from '~/plugins/i18n'
@@ -17,6 +18,8 @@ import { useI18n } from '~/plugins/i18n'
 const { t } = useI18n()
 const { mode, setMode, colorModes } = useColorMode()
 const { accent, setAccent, accentColors, accentSwatch } = useAccentColor()
+/** A brand accent wins over the picker, so the picker hides while one is set. */
+const brand = useBrand()
 
 const icons: Record<ColorMode, string> = {
   light: 'lucide:sun',
@@ -87,7 +90,7 @@ const swatch: Record<ColorMode, string> = {
     </div>
 
     <div
-      v-if="appConfig.features.accentPicker"
+      v-if="appConfig.features.accentPicker && !brand.accent"
       class="grid gap-2 pt-2"
     >
       <p class="text-xs font-medium text-muted">{{ t('account.appearance.accent') }}</p>

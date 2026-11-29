@@ -14,9 +14,10 @@ const alertVariants = cva('relative w-full p-3', {
       success: 'border-success/40 text-success bg-success-background/10',
       warning: 'border-warning/40 text-warning bg-warning-background/10',
     },
+    // No variant with a coloured bar down one side: an alert is a flat tint
+    // of its tone with a hairline of it (docs/design.md).
     variant: {
       default: 'rounded-lg border',
-      modern: 'border-l-3',
       outline: 'rounded-lg border bg-transparent',
     },
   },

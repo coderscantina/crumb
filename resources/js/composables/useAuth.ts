@@ -1,3 +1,4 @@
+import type { AuthenticationResponseJSON } from '@simplewebauthn/browser'
 import { computed, ref } from 'vue'
 
 import { api } from '~/api'
@@ -67,6 +68,14 @@ export function useAuth() {
     await load()
   }
 
+  const loginWithPasskey = async (
+    credential: AuthenticationResponseJSON,
+    remember = false
+  ): Promise<void> => {
+    await api.auth.passkeyLogin(credential, remember)
+    await load()
+  }
+
   const logout = async (): Promise<void> => {
     try {
       await api.auth.logout()
@@ -106,6 +115,7 @@ export function useAuth() {
     init,
     refresh,
     login,
+    loginWithPasskey,
     logout,
     handleUnauthorized,
     returnPath,

@@ -14,25 +14,102 @@ never leave the screen; below `lg` the window scrolls and the canvas runs to
 the edges under a sticky top bar.
 
 - **Sidebar.** The brand with the collapse button, the jump field that opens
-  the command palette, then the navigation groups. Group headings are sentence
-  case. The current page is the strongest text on a tint (`nav-active`): black
-  in light mode, white in dark. Hover only tints the row. The account nav uses
-  the same rows. The collapsed rail keeps the brand mark, the
-  jump field as an icon and the expand button at the bottom.
-- **Top bar.** The breadcrumb trail, the notification bell and the account
-  menu. A phone adds the
-  brand and a search button, because it has no sidebar.
-- **Content width.** The page and its title row run at most `max-w-shell`
-  (72rem) and centre in the canvas. A `data-bleed` page takes the full width.
+  the command palette, then the navigation of the place the user is in (see
+  [Places](#places)) and the Settings entry pinned under it. Group headings
+  are sentence case. The current page is the strongest text on a tint
+  (`nav-active`): black in light mode, white in dark. Hover only tints the
+  row. The collapsed rail keeps the brand mark, the jump field as an icon and
+  the expand button at the bottom.
+- **Top bar.** The scope in three steps, Team / Client / Project, the way back
+  up from a page below another page, the notification bell and the account
+  menu. A narrow bar shows only the project step. A phone adds the brand and a
+  search button, because it has no sidebar.
+- **Content width.** The page and its title row run the full width of the
+  canvas, inside the gutter; there is no centred max width. A `data-bleed`
+  page drops the gutter too. Forms keep their own field widths.
 - **Page title row.** The first row of the canvas: the page title, a bullet and
   its description, and the page's actions at the right end, with a hairline
-  below. The shell renders it from `usePageMeta`, so a page never renders its
-  own `<h1>`.
+  below. From `sm` up it is one row: the description truncates before it would
+  wrap, so keep it to one short sentence. Actions that do not fit beside the
+  title move to rows of their own, right aligned, at any width. The shell renders it from
+  `usePageMeta`, so a page never renders its own `<h1>`, and a settings page
+  passes its description there like any other.
 
 `docs/kit/design-tokens.md` has the tones, fills and geometry the layout is drawn
 with.
 
 That file is `resources/js/lib/app-config.ts`.
+
+## Places
+
+The shell is in one of three places, and the route decides which
+(`meta.area`, inherited from the parent record). The sidebar, the phone
+drawer and the tab bar show the navigation of that place; `useNavigation()`
+returns it, with `back` as the way out.
+
+| Place     | Routes                                                       | Navigation                                                 | Way out                                         |
+| --------- | ------------------------------------------------------------ | ---------------------------------------------------------- | ----------------------------------------------- |
+| The team  | `/`, `/projects`, `/clients`, `/consent`, generated features | `navigationItems`, grouped by `appConfig.sidebar.sections` | none                                            |
+| A project | `/projects/:id` and `/projects/:id/<section>`                | `projectSections` in `lib/project-sections.ts`             | Projects                                        |
+| Settings  | `/settings/*`                                                | `settingsNavigation` in `lib/access-control.ts`            | Back to the app, to the page the user came from |
+
+### The scope selector
+
+`components/app/AppScopeSelector.vue`, on `composables/useScope.ts`. Three
+steps, Team / Client / Project, each a searchable list
+(`components/app/AppScopeStep.vue`): type to filter, arrows to move, Enter to
+go, Escape to close. A step with nothing chosen reads as a muted prompt.
+
+- **Team** shows the team's initial on the accent and opens only when the
+  person has more than one team.
+- **Client** lists the team's clients, "All clients" once one is chosen, and
+  "Add client" where the person may. A client's person sees their client as a
+  plain label.
+- **Project** lists recent projects (this browser, per team), then every
+  project under its client, or only the chosen client's projects, and "New
+  project" where the person may. A client's person gets their own client's
+  projects, because that is all `projects.list` answers them.
+
+Below 36rem of bar only the project step shows.
+
+A list draws at most 60 rows (`capScopeTree` in `lib/scope.ts` for the
+project step) and says how many clients that leaves out; typing reaches all
+of them. With 400 clients and 1,200 projects, drawing every row took 841 ms to
+open and the capped list 113 ms (one run each, Chromium on an M1 Pro).
+
+The URL holds the selection, so the selector only navigates: a project is
+`/projects/:id/...`, a client is `/projects?client=<id>`. The team is the one
+the session is open in (`current_team_id`); choosing another team switches it
+on the server and reloads the app. Choosing a project while one is open keeps
+the section.
+
+### Adding a project section
+
+One entry in `resources/js/lib/project-sections.ts`:
+
+```ts
+{
+  name: 'scripts',                 // /projects/:id/scripts, route name project-scripts
+  icon: 'lucide:file-code-2',
+  group: 'banner',                 // optional: the sidebar heading it sits under
+  abilities: 'scripts.view',       // optional: on top of projects.view
+  component: () => import('~/components/scripts/ScriptsPanel.vue'),
+},
+```
+
+and its label at `projects.sections.<name>` in `i18n/en.json` and `de.json`.
+The router, the route guard, the sidebar, the phone drawer and the command
+palette all read that list. The component gets the loaded project as its
+`project` prop (`App.Data.ProjectData`); `pages/projects/Layout.vue` loads it
+once, shows the loading and not-found states, and sets the page title to the
+section's label. A new sidebar heading is a new `ProjectSectionGroup` plus
+`projects.groups.<group>`.
+
+### Adding a settings page
+
+A child route under `/settings` in `router/index.ts`, an item in
+`settingsNavigation` and its entry in `routeAccessRequirements`. `meta.narrow`
+keeps a form page at column width; a table page leaves it out.
 
 ## The one file
 
@@ -45,11 +122,8 @@ export const appConfig = defineAppConfig({
     homeRouteName: 'dashboard',
   },
   sidebar: {
-    sections: [
-      { items: ['dashboard'] },
-      { labelKey: 'nav.sections.manage', items: ['users', 'assistant'] },
-    ],
-    overflowSection: 1,
+    sections: [{ items: ['dashboard', 'projects', 'clients', 'consent', 'assistant'] }],
+    overflowSection: 0,
     collapsible: true,
     defaultCollapsed: false,
     resizable: true,
@@ -100,18 +174,22 @@ Reordering a section is a config edit; adding a page is not.
 A group whose items are all filtered out by access control disappears, heading
 included.
 
-The account pages are not sidebar items. They live in `accountNavigationItems`
-in the same file and hang off the account menu, the command palette, the
-phone drawer and the settings sub-nav under `/account`. A product's sidebar is
-for the product; where you change your password is one click behind your
-avatar, on every page, and never competes with a feature for the eye.
+The account pages, people, webhooks, translations and scanners are not team
+navigation. They live in `settingsNavigation` in the same file and form the
+settings area under `/settings`, reached from the Settings entry pinned under
+the sidebar, the account menu, the phone drawer and the command palette. A
+product's sidebar is for the product; where you change your password or
+invite a colleague is one click away on every page and never competes with a
+feature for the eye. The paths these pages had before (`/account/*`, `/users`,
+`/webhooks`, `/translations`, `/scanners`) redirect.
 
 ### Phone navigation
 
 Below `lg` the sidebar is gone and a bottom tab bar takes its place: the first
-`mobile.tabBarItems` nav items as thumb-reach tabs, then a Menu tab that opens
-the drawer with the rest of the nav, the account pages and sign-out. The
-top bar keeps the brand, a search button, the bell and the account menu.
+`mobile.tabBarItems` items of the current place as thumb-reach tabs, then a
+Menu tab that opens the drawer with the whole navigation of that place, the
+way out of it, Settings and sign-out. The top bar keeps the brand, the scope
+selector, a search button, the bell and the account menu.
 
 The tab bar pads itself with `env(safe-area-inset-bottom)` and `<main>` pads
 its bottom by the tab bar's height, so nothing ends up under the home
@@ -156,9 +234,13 @@ usePageMeta(() => ({
 
 The title and description fill the page title row; pass a getter when either
 depends on loaded data. A page that sets no title gets its navigation item's
-label, which is what a generated page relies on. A page that sets no
-`breadcrumbs` sits under its sidebar group in the trail ("Manage / Users"), or
-alone when the group has no heading. The document title comes from the same place, through `titleTemplate`.
+label, which is what a generated page relies on. `breadcrumbs` is only for a
+page below another page ("Translations / Magyar"): the top bar shows the
+trail from two crumbs up, and nothing otherwise, because the scope selector
+and the sidebar already say where a page is. The document title comes from
+the same place, through `titleTemplate`; `tabTitle` overrides it when the
+browser tab should say more than the header (a project section adds the
+project's name).
 
 One page owns the title row at a time. A page that unmounts after its successor
 has mounted does not blank the new title.
@@ -196,6 +278,11 @@ help is generated rather than maintained.
 
 Shortcuts do not fire while focus is in a text field or inside a dialog unless
 you pass `allowInInput` / `allowInOverlay`.
+
+The command palette lists the open project's sections, the projects (the five
+opened last, then up to 20 that the term finds by name, client or domain, in
+`components/CommandPaletteProjects.vue`), the team's pages, the settings pages
+and the commands, "New project" and "Add client" included.
 
 The shell binds `mod+b` (sidebar), `mod+k` (palette), `?` (help) and `/`
 (page search). `/` focuses the first `[data-shortcut-search]` or
@@ -262,7 +349,9 @@ instead. It disappears once the app runs standalone. See
 
 `layouts/UnauthenticatedLayout.vue` is a two-column split: a brand panel that
 disappears below `lg`, and the form. All the brand-panel copy lives under
-`auth.marketing.*` in `i18n/en.json`, so rewriting it is a message edit.
+`auth.marketing.*` in `i18n/en.json`, so rewriting it is a message edit. A
+route with `meta.wide` (the DPA step) gets a column wide enough to read a text
+in.
 
 Each page is `components/app/AuthPanel.vue` plus a form. The panel takes a
 title, an optional description and a `footer` slot for the cross-link.

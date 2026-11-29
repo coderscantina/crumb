@@ -1,15 +1,25 @@
 <script setup lang="ts">
+import {
+  browserSupportsWebAuthn,
+  browserSupportsWebAuthnAutofill,
+  startAuthentication,
+  WebAuthnAbortService,
+} from '@simplewebauthn/browser'
+
 import { api } from '~/api'
 import AuthPanel from '~/components/app/AuthPanel.vue'
 import FormField from '~/components/FormField.vue'
+import Icon from '~/components/Icon.vue'
 import { Alert } from '~/components/ui/alert'
 import { Button } from '~/components/ui/button'
 import { Checkbox } from '~/components/ui/checkbox'
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '~/components/ui/input-otp'
 import { Label } from '~/components/ui/label'
+import { Separator } from '~/components/ui/separator'
 import { useAuth } from '~/composables/useAuth'
 import { useFormErrors } from '~/composables/useFormErrors'
 import { usePageMeta } from '~/composables/usePageMeta'
+import { passkeyCancelled } from '~/lib/passkeys'
 import { runtimeConfig } from '~/lib/runtime-config'
 import { useI18n } from '~/plugins/i18n'
 import { errorCode } from '~/types/api'
@@ -31,20 +41,26 @@ const verified = computed(() => route.query.verified === '1')
 
 const showTotp = computed(() => requiresTotp.value)
 
+const passkeySupported = browserSupportsWebAuthn()
+const passkeyLoading = ref(false)
+
 usePageMeta(() => ({ title: t('auth.login.title') }))
+
+/**
+ * Password-manager inline menus close on focusout. Signing in navigates
+ * away, so an autofilled field would unmount while focused and leave the
+ * menu floating over the dashboard. Blur first.
+ */
+const blurActive = () => {
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+}
 
 const submit = async () => {
   if (loading.value) return
 
   loading.value = true
   errors.clear()
-
-  /**
-   * Password-manager inline menus close on focusout. Submitting navigates
-   * away, so an autofilled field would unmount while focused and leave the
-   * menu floating over the dashboard. Blur first.
-   */
-  if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+  blurActive()
 
   try {
     await auth.login(
@@ -67,6 +83,50 @@ const submit = async () => {
     loading.value = false
   }
 }
+
+/**
+ * One passkey ceremony: from the button, or with `autofill` from the
+ * passkeys the browser lists under the email field. The button's ceremony
+ * aborts the autofill one, and the server keeps only the newest challenge,
+ * so the two never race. Autofill waits in the background, so until a
+ * passkey is picked its failures are nobody's to read. Any other ending
+ * that does not sign in puts the autofill back.
+ */
+const signInWithPasskey = async (autofill: boolean): Promise<void> => {
+  let picked = false
+  if (!autofill) {
+    errors.clear()
+    passkeyLoading.value = true
+  }
+
+  try {
+    const { options } = await api.auth.passkeyLoginOptions()
+    const credential = await startAuthentication({
+      optionsJSON: options,
+      useBrowserAutofill: autofill,
+    })
+    picked = true
+    passkeyLoading.value = true
+    blurActive()
+    await auth.loginWithPasskey(credential, remember.value)
+    await router.push(auth.returnPath(route.query.return))
+    return
+  } catch (error) {
+    if (autofill && !picked) return
+    if (!passkeyCancelled(error)) errors.capture(error)
+  } finally {
+    passkeyLoading.value = false
+  }
+
+  void offerAutofill()
+}
+
+const offerAutofill = async (): Promise<void> => {
+  if (await browserSupportsWebAuthnAutofill()) void signInWithPasskey(true)
+}
+
+onMounted(offerAutofill)
+onBeforeUnmount(() => WebAuthnAbortService.cancelCeremony())
 </script>
 
 <template>
@@ -77,7 +137,6 @@ const submit = async () => {
     <Alert
       v-if="verified && !showTotp"
       color="success"
-      variant="modern"
       icon="lucide:mail-check"
     >
       {{ t('auth.login.verified') }}
@@ -94,7 +153,7 @@ const submit = async () => {
           id="email"
           v-model="email"
           type="email"
-          autocomplete="username"
+          autocomplete="username webauthn"
           autofocus
           :label="t('auth.fields.email')"
           :error="errors.fields.value.email"
@@ -176,6 +235,22 @@ const submit = async () => {
       >
         {{ t('auth.login.submit') }}
       </Button>
+
+      <template v-if="passkeySupported && !showTotp">
+        <Separator
+          :label="t('auth.login.or')"
+          class="my-1"
+        />
+        <Button
+          type="button"
+          class="w-full"
+          :loading="passkeyLoading"
+          @click="signInWithPasskey(false)"
+        >
+          <Icon name="lucide:fingerprint" />
+          {{ t('auth.login.passkey') }}
+        </Button>
+      </template>
     </form>
 
     <template

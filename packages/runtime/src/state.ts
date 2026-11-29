@@ -1,10 +1,17 @@
-import type { Config } from "./contract.ts";
+import type { Config, Policy } from "./contract.ts";
 
 /** Name of the consent cookie and of its localStorage mirror. */
 export const NAME = "crumb";
 const DAY = 86400;
-/** How long the browser keeps a choice. Chromium caps cookies at 400 days; rejects are asked again sooner by policy. */
-const MAX_AGE = 365 * DAY;
+
+/**
+ * Days until a choice that accepted every category is asked again, 365 unless the policy says otherwise. Also how
+ * long the browser keeps a choice: no choice is used past it, and rejects are asked again sooner by policy. The
+ * schema allows up to 396 days, under the 400 Chromium caps cookies at.
+ */
+export function keepDays(policy: Policy): number {
+  return policy.reaskAfterAcceptDays ?? 365;
+}
 
 /** A stored choice. `at` is in Unix seconds. */
 export interface Stored {
@@ -26,25 +33,42 @@ export function parse(value: string | null | undefined): Stored | null {
   return { id, scope: Number(scope), version: Number(version), at: Number(at), accepted: accepted ? accepted.split("+") : [] };
 }
 
-/** Reads the cookie, then the localStorage mirror for browsers that dropped the cookie. */
-export function read(): Stored | null {
-  return parse(document.cookie.match(/(?:^|; )crumb=([^;]*)/)?.[1]) ?? parse(attempt(() => localStorage.getItem(NAME)));
-}
-
-export function write(stored: Stored): void {
-  const value = serialize(stored);
-  document.cookie = `${NAME}=${value}; path=/; max-age=${MAX_AGE}; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
-  attempt(() => localStorage.setItem(NAME, value));
+/**
+ * Reads the newest choice from the cookies and, unless consent is shared across subdomains (`domain`), from the
+ * localStorage mirror for browsers that dropped the cookie. A host's own cookie can sit beside the shared one from
+ * before sharing was turned on or after it was turned off, so the newest wins.
+ */
+export function read(domain?: string): Stored | null {
+  const values = document.cookie.split("; ").map((cookie) => (cookie.startsWith(`${NAME}=`) ? cookie.slice(6) : ""));
+  if (!domain) values.push(attempt(() => localStorage.getItem(NAME)) ?? "");
+  return values.map(parse).reduce<Stored | null>((newest, stored) => (stored && stored.at >= (newest?.at ?? 0) ? stored : newest), null);
 }
 
 /**
- * Whether the banner asks again: without a stored choice, when the consent scope changed since,
- * or when the visitor rejected a category and the policy's re-ask wait has passed. `now` is in Unix seconds.
+ * Writes the cookie for `days` days, for every subdomain of `domain` when given. A browser drops that cookie on a
+ * page outside the domain or for a public suffix; then, as without a domain, the page's host keeps its own cookie and
+ * its localStorage mirror.
  */
-export function asks(stored: Stored | null, config: Config, now: number): boolean {
-  if (!stored || stored.scope !== config.scopeVersion) return true;
-  const rejected = config.categories.some((category) => category.key !== "necessary" && !stored.accepted.includes(category.key));
-  return rejected && now - stored.at >= config.policy.reaskAfterRejectDays * DAY;
+export function write(stored: Stored, days: number, domain?: string): void {
+  const value = serialize(stored);
+  const set = (scope: string): unknown =>
+    (document.cookie = `${NAME}=${value}; path=/; max-age=${days * DAY}; samesite=lax${scope}${location.protocol === "https:" ? "; secure" : ""}`);
+  if (domain) set(`; domain=${domain}`);
+  if (!domain || !document.cookie.includes(value)) {
+    set("");
+    attempt(() => localStorage.setItem(NAME, value));
+  }
+}
+
+/**
+ * Whether the banner asks again: without a stored choice, when the consent scope changed since, or when the policy's
+ * wait has passed, which is one wait after a choice that declined any category and another after one that accepted
+ * them all. `now` is in Unix seconds.
+ */
+export function asks(stored: Stored | null, { scopeVersion, categories, policy }: Config, now: number): boolean {
+  if (!stored || stored.scope !== scopeVersion) return true;
+  const rejected = categories.some((category) => category.key !== "necessary" && !stored.accepted.includes(category.key));
+  return now - stored.at >= (rejected ? policy.reaskAfterRejectDays : keepDays(policy)) * DAY;
 }
 
 /** A random v4 UUID. crypto.randomUUID needs a secure context, getRandomValues does not. */

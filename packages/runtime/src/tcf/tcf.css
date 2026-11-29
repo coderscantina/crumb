@@ -1,53 +1,275 @@
-/* The TCF layer inside the banner's shadow root. Lists, switches and details reuse the banner's own classes. */
-.tcf .text {
-  margin-top: 8px;
+/* The TCF layers inside the banner's shadow root. build.ts makes every declaration here !important and puts the file
+   in a cascade layer before the banner's own first layer, so nothing a project's custom CSS says about TCF content
+   applies: an important declaration in the first layer wins over every later layer and over unlayered CSS.
+
+   What it keeps: every element of a TCF section is reset with `all`, so a property this file does not set has its
+   initial or inherited value and custom CSS has none left to hide, shrink, move or recolour a disclosure with. The
+   colours the section reads are pinned to the root's tokens, pseudo-elements cannot be added over it, and it paints
+   above the rest of the banner's content, under the choices row. */
+
+* {
+  --crumb-text: inherit;
+  --crumb-muted: inherit;
+  --crumb-secondary: inherit;
+  --crumb-border: inherit;
+  --crumb-track: inherit;
+  --crumb-spacing: inherit;
 }
 
-.tcf .link {
-  width: auto;
+.tcf {
+  all: initial;
+  position: relative;
+  z-index: 1;
+  display: block;
+  font: 15px/1.5 var(--crumb-font);
+  color: var(--crumb-text);
+  background: var(--crumb-background);
+  overflow-wrap: anywhere;
+}
+
+.tcf * {
+  all: unset;
+  box-sizing: border-box;
+}
+
+.tcf::before,
+.tcf::after,
+.tcf ::before,
+.tcf ::after {
+  content: none;
+}
+
+.tcf ::first-line,
+.tcf ::first-letter {
+  all: unset;
+}
+
+/* Written out: the build's CSS minifier turns :is() into prefixed forms with a higher specificity. */
+.tcf p,
+.tcf h3,
+.tcf ul,
+.tcf li,
+.tcf details,
+.tcf button {
+  display: block;
+}
+
+.tcf p,
+.tcf details ul {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--crumb-muted);
+}
+
+.tcf .text {
+  margin-top: 8px;
+  font-size: 15px;
+}
+
+.tcf strong {
+  font-weight: 600;
+}
+
+/* The first layer's controls in one row under the notice. */
+.tcf .links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--crumb-spacing);
+  margin-top: 4px;
+}
+
+/* The first layer's purposes and features, one per line. The commas between them stay in the text but not on screen. */
+.tcf .list > span {
+  display: list-item;
+  margin-left: 18px;
+  list-style: disc;
+}
+
+.tcf .list > i,
+.tcf [hidden] {
+  display: none;
+}
+
+/* The partner search, floated to the right of the Partners heading that follows it. */
+.tcf .search {
+  float: right;
+  width: min(220px, 55%);
   min-height: 44px;
-  padding-inline: 0;
+  margin-top: calc(var(--crumb-spacing) * 1.25 - 11px);
+  padding: 0 10px;
+  font: 14px var(--crumb-font);
+  color: var(--crumb-text);
+  background: var(--crumb-background);
+  border: 1px solid var(--crumb-track);
+  border-radius: var(--crumb-radius);
+}
+
+.tcf .search::placeholder {
+  color: var(--crumb-muted);
+}
+
+/* Its top sits 11 px above the heading's, so a jump to the heading shows the whole search. */
+.tcf .search + h3 {
+  line-height: 22px;
+  scroll-margin-top: 12px;
+}
+
+.tcf .search ~ .categories {
+  clear: both;
+}
+
+.tcf a,
+.tcf button {
+  color: var(--crumb-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.tcf button {
+  width: fit-content;
+  min-height: 44px;
+  font-weight: 600;
+  text-align: start;
+}
+
+.tcf :focus-visible {
+  outline: 2px solid var(--crumb-primary);
+  outline-offset: 2px;
 }
 
 .tcf h3 {
-  margin: calc(var(--crumb-spacing) * 1.25) 0 0;
-  font-size: 15px;
+  margin-top: calc(var(--crumb-spacing) * 1.25);
   font-weight: 650;
 }
 
 .tcf .categories {
   margin-top: 6px;
+  border-top: 1px solid var(--crumb-border);
+}
+
+.tcf .category {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--crumb-border);
 }
 
 .tcf details {
-  margin: 0;
+  font-size: 14px;
 }
 
 .tcf summary {
-  color: var(--crumb-text);
+  display: list-item;
+  list-style: disclosure-closed inside;
+  padding: 4px 0;
   font-weight: 600;
+  cursor: pointer;
 }
 
-.tcf details p,
-.tcf details ul {
-  margin: 6px 0 0;
-  color: var(--crumb-muted);
+.tcf [open] > summary {
+  list-style-type: disclosure-open;
+}
+
+/* The vendor counts under a purpose read lighter than its name. */
+.tcf details + details summary {
+  font-weight: 500;
+  color: var(--crumb-secondary);
 }
 
 .tcf details ul {
   padding-left: 18px;
+  list-style: disc;
 }
 
-.tcf .category label {
+.tcf details li {
+  display: list-item;
+}
+
+.tcf label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--crumb-spacing);
   margin-top: 8px;
   font-weight: 500;
+  cursor: pointer;
 }
 
-/* The TCF text makes the layers long: the choices stay in view while it scrolls. */
-.layer:has(.tcf) > .actions {
-  position: sticky;
-  bottom: calc(var(--crumb-spacing) * -1.25);
-  margin-bottom: calc(var(--crumb-spacing) * -1.25);
-  padding-block: 12px calc(var(--crumb-spacing) * 1.25);
-  background: var(--crumb-background);
+/* The banner's switches (../ui/banner.css), drawn again here because the reset above takes them along. */
+.tcf [role="switch"] {
+  flex: none;
+  position: relative;
+  display: block;
+  width: 44px;
+  height: 26px;
+  border-radius: calc(var(--crumb-radius) * 0.75);
+  box-shadow: inset 0 0 0 2px var(--crumb-track);
+  cursor: pointer;
+}
+
+.tcf [role="switch"]::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  width: 12px;
+  height: 12px;
+  border-radius: calc(var(--crumb-radius) * 0.35);
+  background: var(--crumb-track);
+}
+
+.tcf [role="switch"]:checked {
+  background: var(--crumb-primary);
+  box-shadow: none;
+}
+
+.tcf [role="switch"]:checked::after {
+  top: 3px;
+  left: 21px;
+  width: 20px;
+  height: 20px;
+  border-radius: calc(var(--crumb-radius) * 0.5);
+  background: var(--crumb-on-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tcf [role="switch"]::after {
+    transition: left 120ms ease-out;
+  }
+}
+
+/* Forced colours drop box shadows and backgrounds, so both states would be the same empty outline. The switch keeps
+   its own drawing in system colours instead: an outlined track with a small thumb, or a Highlight track. */
+@media (forced-colors: active) {
+  .tcf [role="switch"] {
+    forced-color-adjust: none;
+    outline-color: CanvasText;
+    background: Canvas;
+    box-shadow: inset 0 0 0 2px CanvasText;
+  }
+
+  .tcf [role="switch"]::after {
+    background: CanvasText;
+  }
+
+  .tcf [role="switch"]:checked {
+    background: Highlight;
+  }
+
+  .tcf [role="switch"]:checked::after {
+    background: HighlightText;
+  }
+}
+
+/* Appendix B C(g): 5:1 for the labels of the two main choices. ui.ts sets data-contrast where the theme's pair has
+   less: black and white, the way round that stands out from the banner's background. */
+[data-contrast] .actions > .button {
+  color: #fff;
+  background: #0b0b0d;
+  border-color: #0b0b0d;
+}
+
+[data-contrast="light"] .actions > .button {
+  color: #0b0b0d;
+  background: #fff;
+  border-color: #fff;
 }

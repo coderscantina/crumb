@@ -1,0 +1,27 @@
+{
+  "key": "intercom",
+  "name": "Intercom",
+  "service": "intercom",
+  "source": "https://developers.intercom.com/installing-intercom/web/installation",
+  "note": "For visitors without a login. The API base is https://api-iam.eu.intercom.io for EU workspaces and https://api-iam.au.intercom.io for Australian ones.",
+  "parameters": [
+    {
+      "key": "appId",
+      "label": "Workspace ID",
+      "pattern": "^[a-z0-9]{6,12}$",
+      "example": "ecahpwf5"
+    },
+    {
+      "key": "apiBase",
+      "label": "API base",
+      "pattern": "^https://api-iam\\.(eu\\.|au\\.)?intercom\\.io$",
+      "example": "https://api-iam.intercom.io",
+      "default": "https://api-iam.intercom.io"
+    }
+  ],
+  "scripts": [
+    {
+      "inline": "window.intercomSettings={api_base:\"{{apiBase}}\",app_id:\"{{appId}}\"};(function(){var w=window;var ic=w.Intercom;if(typeof ic===\"function\"){ic('update',w.intercomSettings);}else{var d=document;var i=function(){i.c(arguments);};i.q=[];i.c=function(args){i.q.push(args);};w.Intercom=i;var l=function(){var s=d.createElement('script');s.type='text/javascript';s.async=true;s.src='https://widget.intercom.io/widget/{{appId}}';var x=d.getElementsByTagName('script')[0];x.parentNode.insertBefore(s,x);};if(document.readyState==='complete'){l();}else if(w.attachEvent){w.attachEvent('onload',l);}else{w.addEventListener('load',l,false);}}})();"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "/": { "set-cookie": "sid=fixture; Path=/; HttpOnly; SameSite=Lax" },
+  "/privacy": { "set-cookie": "sid=fixture; Path=/; HttpOnly; SameSite=Lax" }
+}

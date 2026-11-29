@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Project;
 
+use App\Actions\Projects\CopyProjectSettings;
 use App\Enums\ClientRights;
+use App\Enums\TranslationState;
 use App\Models\Category;
 use App\Models\Client;
+use App\Models\ManagedScript;
 use App\Models\Project;
 use App\Models\Service;
 use App\Mutations\Category\CreateCategory;
@@ -34,10 +37,12 @@ use Kit\Reactive\Facades\Reactive;
 use Kit\Reactive\Testing\InteractsWithReactive;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\CopiesLocales;
 use Tests\Concerns\PublishesProjects;
 use Tests\TestCase;
 
 #[CoversClass(CreateProject::class)]
+#[CoversClass(CopyProjectSettings::class)]
 #[CoversClass(UpdateProject::class)]
 #[CoversClass(DeleteProject::class)]
 #[CoversClass(UpdateProjectPolicy::class)]
@@ -58,6 +63,7 @@ use Tests\TestCase;
 #[CoversClass(Theme::class)]
 final class ProjectEditingTest extends TestCase
 {
+    use CopiesLocales;
     use InteractsWithReactive;
     use PublishesProjects;
     use RefreshDatabase;
@@ -92,6 +98,48 @@ final class ProjectEditingTest extends TestCase
     }
 
     #[Test]
+    public function a_new_project_shows_the_settings_button_unless_it_copies_a_theme(): void
+    {
+        $from = Project::factory()->create();
+        $args = ['clientId' => $from->client_id, 'name' => 'Shop', 'domains' => [], 'defaultLocale' => 'de'];
+
+        $this->mutate('projects.create', $args)->assertOk()->assertJsonPath('result.settingsButton', 'bottom-left');
+        $this->mutate('projects.create', [...$args, 'copyFrom' => $from->id, 'copy' => ['theme']])->assertOk()->assertJsonPath('result.settingsButton', null);
+    }
+
+    #[Test]
+    public function a_new_project_copies_the_chosen_groups_from_another_project(): void
+    {
+        $from = Project::factory()->create([
+            'theme' => ['layout' => 'bar', 'position' => 'top', 'tokens' => ['primary' => '#0f6b5c'], 'css' => ''],
+            'policy_default' => 'opt-out',
+            'texts' => ['en' => ['banner.title' => 'Hello', 'services.matomo.description' => 'Counts', 'services.ga.description' => 'Tags']],
+        ]);
+        $custom = Category::factory()->create(['project_id' => $from->id, 'key' => 'social']);
+        Service::factory()->create(['project_id' => $from->id, 'category_id' => $custom->id, 'key' => 'matomo']);
+        $script = ManagedScript::factory()->create(['service_id' => Service::factory()->create(['project_id' => $from->id, 'key' => 'ga'])->id]);
+        $args = ['clientId' => $from->client_id, 'name' => 'Second shop', 'domains' => [], 'defaultLocale' => 'de', 'copyFrom' => $from->id];
+
+        $id = $this->mutate('projects.create', [...$args, 'copy' => ['theme', 'services', 'texts']])
+            ->assertOk()
+            ->assertJsonPath('result.layout', 'bar')
+            ->assertJsonPath('result.policyDefault', 'opt-in')
+            ->json('result.id');
+
+        $this->assertSame(['matomo'], Service::query()->where('project_id', $id)->pluck('key')->all());
+        $this->assertSame('social', Service::query()->where('project_id', $id)->firstOrFail()->category?->key);
+        $this->assertSame(['en' => ['banner.title' => 'Hello', 'services.matomo.description' => 'Counts']], Project::query()->findOrFail($id)->texts);
+        $this->assertSame(0, ManagedScript::query()->where('project_id', $id)->count());
+
+        $id = $this->mutate('projects.create', [...$args, 'copy' => ['scripts', 'policy']])->assertOk()->assertJsonPath('result.policyDefault', 'opt-out')->json('result.id');
+        $copied = ManagedScript::query()->where('project_id', $id)->firstOrFail();
+        $this->assertSame([$script->parameters, 'ga'], [$copied->parameters, $copied->service?->key]);
+        $this->assertNotSame($script->service_id, $copied->service_id);
+
+        $this->mutate('projects.create', [...$args, 'copy' => ['secrets']])->assertJsonValidationErrors('copy.0');
+    }
+
+    #[Test]
     public function the_settings_keep_the_default_locale_among_the_locales(): void
     {
         $project = $this->projectFor(ClientRights::ReadOnly);
@@ -100,6 +148,25 @@ final class ProjectEditingTest extends TestCase
         $this->mutate('projects.update', [...$args, 'defaultLocale' => 'de', 'locales' => ['en']])->assertJsonValidationErrors('defaultLocale');
         $this->mutate('projects.update', [...$args, 'defaultLocale' => 'en', 'locales' => ['en']])->assertOk()->assertJsonPath('result.version', 2);
         $this->mutate('projects.update', [...$args, 'defaultLocale' => 'en', 'locales' => ['en']])->assertStatus(409);
+    }
+
+    #[Test]
+    public function consent_is_shared_only_across_a_domain_every_project_domain_is_under(): void
+    {
+        $project = $this->projectFor(ClientRights::ReadOnly);
+        $args = fn (array $settings): array => [
+            'id' => $project->id, 'version' => $project->fresh()?->version, 'name' => 'Shop', 'defaultLocale' => 'en', 'locales' => ['en'],
+            'domains' => ['example.com', 'shop.example.com'], ...$settings,
+        ];
+
+        $this->mutate('projects.update', $args(['cookieDomain' => 'https://example.com']))->assertJsonValidationErrors('cookieDomain');
+        $this->mutate('projects.update', $args(['cookieDomain' => 'shop.example.com']))
+            ->assertJsonValidationErrors(['cookieDomain' => 'example.com is not under this domain. Every domain of the project has to be.']);
+        $this->mutate('projects.update', $args(['domains' => ['shop.example.com', 'example.de'], 'cookieDomain' => 'example.com']))->assertJsonValidationErrors('cookieDomain');
+
+        $this->mutate('projects.update', $args(['cookieDomain' => 'example.com']))->assertOk()->assertJsonPath('result.cookieDomain', 'example.com');
+        $this->assertSame('example.com', $project->fresh()?->cookie_domain);
+        $this->mutate('projects.update', $args(['cookieDomain' => null]))->assertOk()->assertJsonPath('result.cookieDomain', null);
     }
 
     #[Test]
@@ -140,6 +207,40 @@ final class ProjectEditingTest extends TestCase
             ->assertJsonPath('result.tokens.primary', '#0f6b5c');
 
         $this->assertEquals(['layout' => 'bar', 'position' => 'top', 'tokens' => ['primary' => '#0f6b5c', 'radius' => '2px'], 'css' => '.title { font-weight: 600 }'], $project->fresh()?->theme);
+    }
+
+    #[Test]
+    public function the_settings_button_sits_in_a_bottom_corner_or_nowhere(): void
+    {
+        $project = $this->projectFor(ClientRights::ReadOnly);
+        $theme = fn (?string $corner): array => ['id' => $project->id, 'version' => $project->fresh()?->version, 'layout' => 'box', 'position' => 'bottom-right', 'settingsButton' => $corner];
+
+        $this->mutate('projects.updateTheme', $theme('top-left'))->assertJsonValidationErrors('settingsButton');
+        $this->mutate('projects.updateTheme', $theme('bottom-left'))->assertOk()->assertJsonPath('result.settingsButton', 'bottom-left');
+        // assertEquals: MySQL's JSON type keeps no key order.
+        $this->assertEquals(['layout' => 'box', 'position' => 'bottom-right', 'tokens' => [], 'css' => '', 'settingsButton' => 'bottom-left'], $project->fresh()?->theme);
+
+        $this->mutate('projects.updateTheme', $theme(null))->assertOk()->assertJsonPath('result.settingsButton', null);
+        $this->assertEquals(['layout' => 'box', 'position' => 'bottom-right', 'tokens' => [], 'css' => ''], $project->fresh()?->theme);
+    }
+
+    #[Test]
+    public function a_theme_keeps_its_button_style_and_dark_colours_within_the_guardrails(): void
+    {
+        $project = $this->projectFor(ClientRights::ReadOnly);
+        $theme = fn (array $tokens): array => ['id' => $project->id, 'version' => $project->fresh()?->version, 'layout' => 'box', 'position' => 'bottom-right', 'tokens' => $tokens];
+
+        $this->mutate('projects.updateTheme', $theme(['buttons' => 'ghost']))->assertJsonValidationErrors('tokens.buttons');
+        // The light teal on the dark default background passes; the light one there would not (2.6:1).
+        $this->mutate('projects.updateTheme', $theme(['primary' => '#0f6b5c', 'dark' => ['primary' => '#0f6b5c']]))->assertJsonValidationErrors('tokens.dark.primary');
+        // A white light background stays in dark mode under the dark default text.
+        $this->mutate('projects.updateTheme', $theme(['background' => '#ffffff', 'dark' => ['primary' => '#63c7b2']]))->assertJsonValidationErrors('tokens.dark.text');
+
+        $this->mutate('projects.updateTheme', $theme(['buttons' => 'outline', 'primary' => '#0f6b5c', 'dark' => ['primary' => '#63c7b2', 'text' => null]]))
+            ->assertOk()
+            ->assertJsonPath('result.tokens.dark.primary', '#63c7b2');
+
+        $this->assertEquals(['buttons' => 'outline', 'primary' => '#0f6b5c', 'dark' => ['primary' => '#63c7b2']], $project->fresh()?->theme['tokens']);
     }
 
     #[Test]
@@ -266,6 +367,29 @@ final class ProjectEditingTest extends TestCase
             ->assertOk()
             ->assertJsonCount(count(Translations::LOCALES), 'result')
             ->assertJsonPath('result.3.locale', 'de')
-            ->assertJsonPath('result.3.reviewed', false);
+            ->assertJsonPath('result.3.reviewed', false)
+            ->assertJsonPath('result.3.drafts', [])
+            ->assertJsonPath('result.3.tcfDrafts', []);
+    }
+
+    #[Test]
+    public function the_text_sources_name_the_texts_and_tcf_labels_still_drafted_by_ai(): void
+    {
+        $this->copyLocales();
+        app(Translations::class)->write('cs', ['banner.title' => 'Soukromí'], TranslationState::Checked);
+        $tcf = "{$this->locales}/tcf/cs.json";
+        /** @var array{review: array<string, array{state: string, revision: string}>} $labels */
+        $labels = json_decode((string) file_get_contents($tcf), true, 512, JSON_THROW_ON_ERROR);
+        $labels['review'] = array_map(fn (array $entry): array => [...$entry, 'state' => 'checked'], $labels['review']);
+        $labels['review']['labels.intro']['state'] = 'ai-draft';
+        file_put_contents($tcf, json_encode($labels, JSON_THROW_ON_ERROR));
+
+        /** @var array<int, array{locale: string, drafts: array<int, string>, tcfDrafts: array<int, string>}> $sources */
+        $sources = $this->postJson('/rq/subscribe', ['query' => 'projects.textSources'])->assertOk()->json('result');
+        $cs = $sources[array_search('cs', array_column($sources, 'locale'), true)];
+
+        $this->assertNotContains('banner.title', $cs['drafts']);
+        $this->assertContains('banner.description', $cs['drafts']);
+        $this->assertSame(['labels.intro'], $cs['tcfDrafts']);
     }
 }

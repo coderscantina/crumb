@@ -7,14 +7,18 @@ import { Toaster } from 'vue-sonner'
 import CommandPalette from '~/components/CommandPalette.vue'
 import ConfirmDialog from '~/components/ConfirmDialog.vue'
 import KeyboardShortcutsDialog from '~/components/KeyboardShortcutsDialog.vue'
+import { applyBrandAccent, useBrand } from '~/composables/useBrand'
+import { useColorMode } from '~/composables/useColorMode'
 import AppLayout from '~/layouts/AppLayout.vue'
+import DocumentLayout from '~/layouts/DocumentLayout.vue'
 import UnauthenticatedLayout from '~/layouts/UnauthenticatedLayout.vue'
 
 const route = useRoute()
 
-const layout = computed(() =>
-  route.meta.layout === 'unauthenticated' ? UnauthenticatedLayout : AppLayout
-)
+const layout = computed(() => {
+  if (route.meta.layout === 'unauthenticated') return UnauthenticatedLayout
+  return route.meta.layout === 'document' ? DocumentLayout : AppLayout
+})
 
 /**
  * Keyed on the top-level route record, so a page re-enters when the section
@@ -22,6 +26,10 @@ const layout = computed(() =>
  * remount on every keystroke. Nested areas key their own `RouterView`.
  */
 const pageKey = computed(() => route.matched[0]?.path ?? route.path)
+
+const brand = useBrand()
+const { isDark } = useColorMode()
+watchEffect(() => applyBrandAccent(brand.value, isDark.value))
 </script>
 
 <template>

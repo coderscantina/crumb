@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Tcf;
 
+use App\Data\TcfSettingData;
 use App\Enums\ClientRights;
 use App\Models\Project;
 use App\Models\Service;
+use App\Models\TcfList;
 use App\Models\TcfSetting;
 use App\Mutations\TcfSetting\UpdateTcfSetting;
 use App\Queries\TcfSetting\ShowTcfSetting;
@@ -78,6 +80,25 @@ final class TcfSettingsTest extends TestCase
         $this->mutate('tcfSettings.update', $this->args(['version' => 1, 'enabled' => false]))->assertOk()->assertJsonPath('result.version', 2);
         $this->mutate('tcfSettings.update', $this->args(['version' => 1]))->assertStatus(409);
         $this->mutate('tcfSettings.update', $this->args(['version' => 0]))->assertStatus(409);
+    }
+
+    #[Test]
+    public function the_tab_says_what_iabs_cmp_list_knows_of_the_cmp_id(): void
+    {
+        $this->enableTcf();
+        $this->postJson('/rq/subscribe', ['query' => 'tcfSettings.show', 'args' => ['projectId' => $this->project->id]])->assertOk()->assertJsonPath('result.cmpListed', 'unsynced');
+        // The CMP ID is the installation's configuration, which no push follows.
+        $listed = fn (): string => TcfSettingData::fromProject($this->project)->cmpListed;
+
+        TcfList::store(TcfList::CMPS, now(), [2 => ['name' => 'AppConsent', 'deletedDate' => null]]);
+        $this->assertSame('test', $listed());
+
+        config(['crumb.tcf.cmp_id' => 2]);
+        $this->assertSame('listed', $listed());
+        config(['crumb.tcf.cmp_id' => 7]);
+        $this->assertSame('unlisted', $listed());
+        TcfList::store(TcfList::CMPS, now(), [7 => ['name' => 'Gone', 'deletedDate' => now()->subDay()->toIso8601String()]]);
+        $this->assertSame('deleted', $listed());
     }
 
     #[Test]

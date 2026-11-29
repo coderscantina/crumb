@@ -1,7 +1,7 @@
 {
   "locale": "de",
   "reviewed": false,
-  "status": "Quelltext, entworfen in Meilenstein 08 am 2026-11-28. Noch nicht anwaltlich geprüft. Ändert sich nur mit Mikes Freigabe; ein geänderter Text markiert seine Übersetzungen als veraltet.",
+  "status": "Quelltext, entworfen in Meilenstein 08 am 2026-11-28. Noch nicht anwaltlich geprüft. Ändert sich nur mit Mikes Freigabe; ein geänderter Text markiert seine Übersetzungen als veraltet. The cookie information labels and 18 more service descriptions were added on 2026-11-28 and await Mike's approval. The labels cookieChoices and cookieChoicesDescription were added on 2026-11-29 and await Mike's approval.",
   "banner": {
     "title": "Datenschutz-Einstellungen",
     "description": "Wir verwenden Cookies und ähnliche Technologien. Einige sind für den Betrieb dieser Website notwendig. Mit Ihrer Einwilligung nutzen wir und Drittanbieter sie auch für eingebettete Inhalte, zur Analyse der Nutzung und für Werbung. Ihre Einwilligung ist freiwillig: Sie können ebenso einfach ablehnen wie zustimmen und Ihre Wahl jederzeit ändern oder widerrufen. Mehr in unserer {privacyPolicy}.",
@@ -13,7 +13,20 @@
     "placeholder": "Dieser Inhalt von {service} ist blockiert. Wenn Sie ihn laden, verbinden Sie sich mit dem Anbieter, der Cookies setzen und Daten wie Ihre IP-Adresse erhalten kann.",
     "placeholderLoad": "Inhalt laden",
     "privacyPolicy": "Datenschutzerklärung",
-    "imprint": "Impressum"
+    "imprint": "Impressum",
+    "cookieName": "Name",
+    "cookieType": "Art",
+    "cookieRetention": "Speicherdauer",
+    "cookieSession": "Sitzung",
+    "cookiePersistent": "Bis zur Löschung",
+    "cookieProvider": "Anbieter",
+    "consentId": "Ihre Einwilligungs-ID",
+    "consentDate": "Gewählt am",
+    "consentNone": "Sie haben noch keine Auswahl getroffen.",
+    "consentAllowed": "Erlaubte Kategorien",
+    "consentChange": "Cookie-Auswahl ändern",
+    "cookieChoices": "Ihre Cookie-Auswahl",
+    "cookieChoicesDescription": "Speichert Ihre Auswahl im Cookie-Banner, damit die Website nicht auf jeder Seite erneut fragt und nur lädt, was Sie erlaubt haben."
   },
   "categories": {
     "necessary": {
@@ -35,19 +48,29 @@
   },
   "services": {
     "google-analytics": {
-      "description": "Misst, wie Besucher die Website nutzen: aufgerufene Seiten, Verweildauer und Herkunft."
+      "description": "Misst, wie Besucher die Website nutzen: aufgerufene Seiten, Verweildauer und Herkunft. Die Daten gehen an Google, das sie für die Personalisierung von Anzeigen nutzen kann, wenn die Website Analytics mit den Werbeprodukten von Google verknüpft."
     },
     "google-ads": {
-      "description": "Misst, welche Anzeigen zu einem Kauf oder einer Anmeldung geführt haben."
+      "description": "Misst, welche Anzeigen zu einem Kauf oder einer Anmeldung geführt haben. Die Daten gehen an Google, das sie zur Messung von Anzeigen und für die Personalisierung von Anzeigen nutzt."
+    },
+    "google-adsense": {
+      "description": "Zeigt Anzeigen auf der Website. Daten über Ihren Besuch gehen an Google, das sie nutzt, um Anzeigen auszuliefern und zu messen, und mit Ihrer Einwilligung für die Personalisierung von Anzeigen."
+    },
+    "google-ad-manager": {
+      "description": "Zeigt die Anzeigen der Website über Google Ad Manager. Daten über Ihren Besuch gehen an Google, das sie nutzt, um Anzeigen auszuliefern und zu messen, und mit Ihrer Einwilligung für die Personalisierung von Anzeigen."
     },
     "meta-pixel": {
       "description": "Misst die Wirkung von Anzeigen auf Facebook und Instagram und bildet Zielgruppen dafür."
     },
     "youtube": {
-      "description": "Spielt eingebettete Videos ab. YouTube kann Cookies setzen und verfolgen, was Sie ansehen."
+      "description": "Spielt eingebettete Videos ab. YouTube kann Cookies setzen und verfolgen, was Sie ansehen. Die Daten gehen an Google, das sie für die Personalisierung von Anzeigen nutzen kann."
     },
-    "vimeo": { "description": "Spielt eingebettete Videos ab." },
-    "google-maps": { "description": "Zeigt eingebettete Karten." },
+    "vimeo": {
+      "description": "Spielt eingebettete Videos ab."
+    },
+    "google-maps": {
+      "description": "Zeigt eingebettete Karten. Ihre IP-Adresse und wie Sie die Karte nutzen, gehen an Google."
+    },
     "matomo": {
       "description": "Misst, wie Besucher die Website nutzen. Vom Betreiber der Website selbst betrieben."
     },
@@ -63,12 +86,182 @@
     "tiktok-pixel": {
       "description": "Misst die Wirkung von Anzeigen auf TikTok und bildet Zielgruppen dafür."
     },
-    "pinterest-tag": { "description": "Misst die Wirkung von Anzeigen auf Pinterest." },
+    "pinterest-tag": {
+      "description": "Misst die Wirkung von Anzeigen auf Pinterest."
+    },
     "microsoft-ads": {
       "description": "Misst, welche Anzeigen auf Bing zu einem Kauf oder einer Anmeldung geführt haben."
     },
-    "hubspot": { "description": "Verfolgt Besuche und Formulare für Marketing und Vertrieb." },
-    "intercom": { "description": "Betreibt das Chatfenster und merkt sich Ihre Unterhaltung." },
-    "stripe": { "description": "Wickelt Zahlungen ab und verhindert Betrug." }
+    "hubspot": {
+      "description": "Verfolgt Besuche und Formulare für Marketing und Vertrieb."
+    },
+    "intercom": {
+      "description": "Betreibt das Chatfenster und merkt sich Ihre Unterhaltung."
+    },
+    "stripe": {
+      "description": "Wickelt Zahlungen ab und verhindert Betrug."
+    },
+    "google-tag-manager": {
+      "description": "Lädt die Tags, die der Betreiber der Website eingerichtet hat. Sie richten sich nach Ihrer Auswahl hier. Beim Laden geht Ihre IP-Adresse an Google."
+    },
+    "plausible": {
+      "description": "Misst, wie Besucher die Website nutzen, ohne Cookies."
+    },
+    "fathom": {
+      "description": "Misst, wie Besucher die Website nutzen, ohne Cookies."
+    },
+    "mouseflow": {
+      "description": "Zeichnet auf, wie Besucher Seiten nutzen, etwa Klicks und Scrollen, um sie zu verbessern."
+    },
+    "adobe-analytics": {
+      "description": "Misst, wie Besucher die Website nutzen: aufgerufene Seiten, Verweildauer und Herkunft."
+    },
+    "crisp": {
+      "description": "Betreibt das Chatfenster und merkt sich Ihre Unterhaltung."
+    },
+    "zendesk": {
+      "description": "Betreibt das Chatfenster und merkt sich Ihre Unterhaltung."
+    },
+    "tawk": {
+      "description": "Betreibt das Chatfenster und merkt sich Ihre Unterhaltung."
+    },
+    "google-recaptcha": {
+      "description": "Schützt Formulare vor Spam und Missbrauch, indem es Menschen von Bots unterscheidet. Daten über Ihr Gerät und Ihre Nutzung der Seite gehen an Google."
+    },
+    "cloudflare-turnstile": {
+      "description": "Schützt Formulare vor Spam und Missbrauch, indem es Menschen von Bots unterscheidet."
+    },
+    "calendly": {
+      "description": "Zeigt die in die Website eingebettete Terminbuchung."
+    },
+    "typeform": {
+      "description": "Zeigt in die Website eingebettete Formulare und Umfragen."
+    },
+    "snap-pixel": {
+      "description": "Misst die Wirkung von Anzeigen auf Snapchat und bildet Zielgruppen dafür."
+    },
+    "x-pixel": {
+      "description": "Misst die Wirkung von Anzeigen auf X und bildet Zielgruppen dafür."
+    },
+    "reddit-pixel": {
+      "description": "Misst die Wirkung von Anzeigen auf Reddit und bildet Zielgruppen dafür."
+    },
+    "criteo": {
+      "description": "Misst die Wirkung von Anzeigen und zeigt Ihnen auf anderen Websites Anzeigen, die zu Ihren Interessen passen."
+    },
+    "taboola": {
+      "description": "Misst die Wirkung von Anzeigen und zeigt Ihnen auf anderen Websites Anzeigen, die zu Ihren Interessen passen."
+    },
+    "outbrain": {
+      "description": "Misst die Wirkung von Anzeigen und zeigt Ihnen auf anderen Websites Anzeigen, die zu Ihren Interessen passen."
+    },
+    "google-fonts": {
+      "description": "Lädt Schriftarten von Servern von Google."
+    },
+    "google-floodlight": {
+      "description": "Misst, welche Anzeigen zu einem Kauf oder einer Anmeldung geführt haben."
+    },
+    "amazon-ads": {
+      "description": "Misst die Wirkung von Anzeigen auf Amazon und bildet Zielgruppen dafür."
+    },
+    "adform": {
+      "description": "Zeigt personalisierte Anzeigen und misst ihre Wirkung."
+    },
+    "awin": {
+      "description": "Erfasst, welche Partner-Website zu einem Kauf geführt hat."
+    },
+    "piwik-pro": {
+      "description": "Misst, wie Besucher die Website nutzen: aufgerufene Seiten, Verweildauer und Herkunft."
+    },
+    "mixpanel": {
+      "description": "Misst, wie Besucher die Website nutzen: aufgerufene Seiten, Verweildauer und Herkunft."
+    },
+    "amplitude": {
+      "description": "Misst, wie Besucher die Website nutzen: aufgerufene Seiten, Verweildauer und Herkunft."
+    },
+    "heap": {
+      "description": "Misst, wie Besucher die Website nutzen: aufgerufene Seiten, Verweildauer und Herkunft."
+    },
+    "segment": {
+      "description": "Erfasst, wie Besucher die Website nutzen, und gibt die Daten an andere Dienste weiter."
+    },
+    "posthog": {
+      "description": "Misst, wie Besucher die Website nutzen: aufgerufene Seiten, Verweildauer und Herkunft."
+    },
+    "crazy-egg": {
+      "description": "Zeichnet auf, wie Besucher Seiten nutzen, etwa Klicks und Scrollen, um sie zu verbessern."
+    },
+    "lucky-orange": {
+      "description": "Zeichnet auf, wie Besucher Seiten nutzen, etwa Klicks und Scrollen, um sie zu verbessern."
+    },
+    "fullstory": {
+      "description": "Zeichnet auf, wie Besucher Seiten nutzen, etwa Klicks und Scrollen, um sie zu verbessern."
+    },
+    "drift": {
+      "description": "Betreibt das Chatfenster und merkt sich Ihre Unterhaltung."
+    },
+    "livechat": {
+      "description": "Betreibt das Chatfenster und merkt sich Ihre Unterhaltung."
+    },
+    "tidio": {
+      "description": "Betreibt das Chatfenster und merkt sich Ihre Unterhaltung."
+    },
+    "mailchimp": {
+      "description": "Verknüpft Besuche mit Newslettern und betreibt Anmeldeformulare."
+    },
+    "brevo": {
+      "description": "Verknüpft Besuche mit Newslettern und betreibt Anmeldeformulare."
+    },
+    "klaviyo": {
+      "description": "Verknüpft Besuche mit Newslettern und betreibt Anmeldeformulare."
+    },
+    "activecampaign": {
+      "description": "Verknüpft Besuche mit Newslettern und betreibt Anmeldeformulare."
+    },
+    "salesforce-pardot": {
+      "description": "Verfolgt Besuche und Formulare für Marketing und Vertrieb."
+    },
+    "trustpilot": {
+      "description": "Zeigt Bewertungen von Trustpilot."
+    },
+    "spotify": {
+      "description": "Spielt eingebettete Audioinhalte ab."
+    },
+    "soundcloud": {
+      "description": "Spielt eingebettete Audioinhalte ab."
+    },
+    "instagram-embed": {
+      "description": "Zeigt eingebettete Beiträge. Instagram kann Cookies setzen und verfolgen, was Sie ansehen."
+    },
+    "facebook-embed": {
+      "description": "Zeigt eingebettete Beiträge. Facebook kann Cookies setzen und verfolgen, was Sie ansehen."
+    },
+    "x-embed": {
+      "description": "Zeigt eingebettete Beiträge. X kann Cookies setzen und verfolgen, was Sie ansehen."
+    },
+    "linkedin-embed": {
+      "description": "Zeigt eingebettete Beiträge. LinkedIn kann Cookies setzen und verfolgen, was Sie ansehen."
+    },
+    "tiktok-embed": {
+      "description": "Zeigt eingebettete Beiträge. TikTok kann Cookies setzen und verfolgen, was Sie ansehen."
+    },
+    "wistia": {
+      "description": "Spielt eingebettete Videos ab."
+    },
+    "openstreetmap": {
+      "description": "Zeigt eingebettete Karten."
+    },
+    "mapbox": {
+      "description": "Zeigt eingebettete Karten."
+    },
+    "paypal": {
+      "description": "Wickelt Zahlungen ab und verhindert Betrug."
+    },
+    "klarna": {
+      "description": "Wickelt Zahlungen ab und verhindert Betrug."
+    },
+    "hcaptcha": {
+      "description": "Schützt Formulare vor Spam und automatisiertem Missbrauch."
+    }
   }
 }

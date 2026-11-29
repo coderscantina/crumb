@@ -1,7 +1,7 @@
 {
   "locale": "mt",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it.",
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5).",
   "banner": {
     "title": "Settings tal-privatezza",
     "description": "Nużaw cookies u teknoloġiji simili. Uħud minnhom huma meħtieġa biex dan is-sit web jaħdem. Bil-kunsens tiegħek, aħna u fornituri terzi nużawhom ukoll għal kontenut inkorporat, biex nanalizzaw kif jintuża s-sit web u għar-reklamar. Il-kunsens tiegħek huwa volontarju: tista' tirrifjuta faċilment daqs kemm taċċetta, u tibdel jew tirtira l-għażla tiegħek fi kwalunkwe ħin. Aktar informazzjoni: {privacyPolicy}.",
@@ -13,7 +13,20 @@
     "placeholder": "Dan il-kontenut minn {service} huwa mblukkat. Jekk ittellgħu, tikkonnettja mal-fornitur, li jista' jpoġġi cookies u jirċievi data bħall-indirizz IP tiegħek.",
     "placeholderLoad": "Tella' l-kontenut",
     "privacyPolicy": "politika tal-privatezza",
-    "imprint": "informazzjoni legali"
+    "imprint": "informazzjoni legali",
+    "cookieName": "Isem",
+    "cookieType": "Tip",
+    "cookieRetention": "Żmien taż-żamma",
+    "cookieSession": "Sessjoni",
+    "cookiePersistent": "Sakemm jitħassar",
+    "cookieProvider": "Fornitur",
+    "consentId": "L-ID tal-kunsens tiegħek",
+    "consentDate": "Magħżul fi",
+    "consentNone": "Għadek ma għamiltx għażla.",
+    "consentAllowed": "Kategoriji permessi",
+    "consentChange": "Ibdel l-għażliet tal-cookies",
+    "cookieChoices": "L-għażliet tiegħek tal-cookies",
+    "cookieChoicesDescription": "Jiftakar l-għażliet tiegħek fil-banner tal-cookies, biex is-sit web ma jerġax jistaqsik f'kull paġna u jtella' biss dak li ppermettejt."
   },
   "categories": {
     "necessary": {
@@ -35,22 +48,28 @@
   },
   "services": {
     "google-analytics": {
-      "description": "Ikejjel kif il-viżitaturi jużaw is-sit web: il-paġni li ntwerew, il-ħin li qattgħu u minn fejn ġew."
+      "description": "Ikejjel kif il-viżitaturi jużaw is-sit web: paġni mixtrija, il-ħin li jqattgħu u minn fejn ġew. Id-data tmur għand Google, li jista' juża hija għall-personalizzazzjoni tar-reklami meta s-sit jorbot Analytics mal-prodotti tar-reklamar ta' Google."
     },
     "google-ads": {
-      "description": "Ikejjel liema reklami wasslu għal xiri jew reġistrazzjoni."
+      "description": "Ikejjel liema reklami wasslu għal xiri jew reġistrazzjoni. Id-data tmur għand Google, li juża hija biex ikejjel ir-reklami u għall-personalizzazzjoni tar-reklami."
+    },
+    "google-adsense": {
+      "description": "Juri r-reklami fuq is-sit web. Id-data dwar iż-żjara tiegħek tmur għand Google, li juża hija biex juri u jkejjel ir-reklami u, bil-kunsens tiegħek, għall-personalizzazzjoni tar-reklami."
+    },
+    "google-ad-manager": {
+      "description": "Juri r-reklami tas-sit web permezz ta' Google Ad Manager. Id-data dwar iż-żjara tiegħek tmur għand Google, li juża hija biex juri u jkejjel ir-reklami u, bil-kunsens tiegħek, għall-personalizzazzjoni tar-reklami."
     },
     "meta-pixel": {
       "description": "Ikejjel l-effett tar-reklami fuq Facebook u Instagram u jibni udjenzi għalihom."
     },
     "youtube": {
-      "description": "Jdoqq vidjows inkorporati. YouTube jista' jpoġġi cookies u jsegwi x'tara."
+      "description": "Jdoqq vidjows inkorporati. YouTube jista' jpoġġi cookies u jsegwi x'tara. Id-data tmur għand Google, li jista' juża hija għall-personalizzazzjoni tar-reklami."
     },
     "vimeo": {
       "description": "Jdoqq vidjows inkorporati."
     },
     "google-maps": {
-      "description": "Juri mapep inkorporati."
+      "description": "Juri mapep inkorporati. L-indirizz IP tiegħek u kif tuża l-mappa jmorru għand Google."
     },
     "matomo": {
       "description": "Ikejjel kif il-viżitaturi jużaw is-sit web. Imħaddem mill-operatur tas-sit innifsu."
@@ -81,6 +100,168 @@
     },
     "stripe": {
       "description": "Jipproċessa l-pagamenti u jipprevjeni l-frodi."
+    },
+    "google-tag-manager": {
+      "description": "Iħaddem it-tags li stabbilixxa l-operatur tas-sit web. Isegwu l-għażliet li tagħmel hawn. It-tagħbija tagħhom tibgħat l-indirizz IP tiegħek lil Google."
+    },
+    "plausible": {
+      "description": "Ikejjel kif il-viżitaturi jużaw is-sit web, mingħajr cookies."
+    },
+    "fathom": {
+      "description": "Ikejjel kif il-viżitaturi jużaw is-sit web, mingħajr cookies."
+    },
+    "mouseflow": {
+      "description": "Jirreġistra kif il-viżitaturi jużaw il-paġni, bħal klikks u scrolling, biex jitjiebu."
+    },
+    "adobe-analytics": {
+      "description": "Ikejjel kif il-viżitaturi jużaw is-sit web: il-paġni li ntwerew, il-ħin li qattgħu u minn fejn ġew."
+    },
+    "crisp": {
+      "description": "Iħaddem it-tieqa taċ-chat u jiftakar il-konversazzjoni tiegħek."
+    },
+    "zendesk": {
+      "description": "Iħaddem it-tieqa taċ-chat u jiftakar il-konversazzjoni tiegħek."
+    },
+    "tawk": {
+      "description": "Iħaddem it-tieqa taċ-chat u jiftakar il-konversazzjoni tiegħek."
+    },
+    "google-recaptcha": {
+      "description": "Jipproteġi l-formoli mill-ispam u mill-abbuż billi jiddistingwi n-nies mill-bots. Id-data dwar l-apparat tiegħek u dwar kif tuża l-paġna tmur għand Google."
+    },
+    "cloudflare-turnstile": {
+      "description": "Jipproteġi l-formoli mill-ispam u mill-abbuż billi jagħraf in-nies mill-bots."
+    },
+    "calendly": {
+      "description": "Juri l-ibbukkjar tal-appuntamenti inkorporat fis-sit web."
+    },
+    "typeform": {
+      "description": "Juri formoli u stħarriġ inkorporati fis-sit web."
+    },
+    "snap-pixel": {
+      "description": "Ikejjel l-effett tar-reklami fuq Snapchat u jibni udjenzi għalihom."
+    },
+    "x-pixel": {
+      "description": "Ikejjel l-effett tar-reklami fuq X u jibni udjenzi għalihom."
+    },
+    "reddit-pixel": {
+      "description": "Ikejjel l-effett tar-reklami fuq Reddit u jibni udjenzi għalihom."
+    },
+    "criteo": {
+      "description": "Ikejjel l-effett tar-reklami u jurik reklami li jaqblu mal-interessi tiegħek fuq siti web oħra."
+    },
+    "taboola": {
+      "description": "Ikejjel l-effett tar-reklami u jurik reklami li jaqblu mal-interessi tiegħek fuq siti web oħra."
+    },
+    "outbrain": {
+      "description": "Ikejjel l-effett tar-reklami u jurik reklami li jaqblu mal-interessi tiegħek fuq siti web oħra."
+    },
+    "google-fonts": {
+      "description": "Jgħabbi fonts mis-servers ta' Google."
+    },
+    "google-floodlight": {
+      "description": "Ikejjel liema reklami wasslu għal xiri jew reġistrazzjoni."
+    },
+    "amazon-ads": {
+      "description": "Ikejjel l-effett tar-reklami fuq Amazon u jibni udjenzi għalihom."
+    },
+    "adform": {
+      "description": "Juri reklami personalizzati u jkejjel l-effett tagħhom."
+    },
+    "awin": {
+      "description": "Jirreġistra liema sit web sieħeb wassal għal xiri."
+    },
+    "piwik-pro": {
+      "description": "Ikejjel kif il-viżitaturi jużaw is-sit web: il-paġni li ntwerew, il-ħin li qattgħu u minn fejn ġew."
+    },
+    "mixpanel": {
+      "description": "Ikejjel kif il-viżitaturi jużaw is-sit web: il-paġni li ntwerew, il-ħin li qattgħu u minn fejn ġew."
+    },
+    "amplitude": {
+      "description": "Ikejjel kif il-viżitaturi jużaw is-sit web: il-paġni li ntwerew, il-ħin li qattgħu u minn fejn ġew."
+    },
+    "heap": {
+      "description": "Ikejjel kif il-viżitaturi jużaw is-sit web: il-paġni li ntwerew, il-ħin li qattgħu u minn fejn ġew."
+    },
+    "segment": {
+      "description": "Jiġbor kif il-viżitaturi jużaw is-sit web u jgħaddi d-data lil għodod oħra."
+    },
+    "posthog": {
+      "description": "Ikejjel kif il-viżitaturi jużaw is-sit web: il-paġni li ntwerew, il-ħin li qattgħu u minn fejn ġew."
+    },
+    "crazy-egg": {
+      "description": "Jirreġistra kif il-viżitaturi jużaw il-paġni, bħal klikks u scrolling, biex jitjiebu."
+    },
+    "lucky-orange": {
+      "description": "Jirreġistra kif il-viżitaturi jużaw il-paġni, bħal klikks u scrolling, biex jitjiebu."
+    },
+    "fullstory": {
+      "description": "Jirreġistra kif il-viżitaturi jużaw il-paġni, bħal klikks u scrolling, biex jitjiebu."
+    },
+    "drift": {
+      "description": "Iħaddem it-tieqa taċ-chat u jiftakar il-konversazzjoni tiegħek."
+    },
+    "livechat": {
+      "description": "Iħaddem it-tieqa taċ-chat u jiftakar il-konversazzjoni tiegħek."
+    },
+    "tidio": {
+      "description": "Iħaddem it-tieqa taċ-chat u jiftakar il-konversazzjoni tiegħek."
+    },
+    "mailchimp": {
+      "description": "Jgħaqqad il-viżti man-newsletters u jħaddem formoli tar-reġistrazzjoni."
+    },
+    "brevo": {
+      "description": "Jgħaqqad il-viżti man-newsletters u jħaddem formoli tar-reġistrazzjoni."
+    },
+    "klaviyo": {
+      "description": "Jgħaqqad il-viżti man-newsletters u jħaddem formoli tar-reġistrazzjoni."
+    },
+    "activecampaign": {
+      "description": "Jgħaqqad il-viżti man-newsletters u jħaddem formoli tar-reġistrazzjoni."
+    },
+    "salesforce-pardot": {
+      "description": "Isegwi żjarat u formoli għall-marketing u l-bejgħ."
+    },
+    "trustpilot": {
+      "description": "Juri reviżjonijiet minn Trustpilot."
+    },
+    "spotify": {
+      "description": "Jdoqq awdjo inkorporat."
+    },
+    "soundcloud": {
+      "description": "Jdoqq awdjo inkorporat."
+    },
+    "instagram-embed": {
+      "description": "Juri posts inkorporati. Instagram jista' jpoġġi cookies u jsegwi x'tara."
+    },
+    "facebook-embed": {
+      "description": "Juri posts inkorporati. Facebook jista' jpoġġi cookies u jsegwi x'tara."
+    },
+    "x-embed": {
+      "description": "Juri posts inkorporati. X jista' jpoġġi cookies u jsegwi x'tara."
+    },
+    "linkedin-embed": {
+      "description": "Juri posts inkorporati. LinkedIn jista' jpoġġi cookies u jsegwi x'tara."
+    },
+    "tiktok-embed": {
+      "description": "Juri posts inkorporati. TikTok jista' jpoġġi cookies u jsegwi x'tara."
+    },
+    "wistia": {
+      "description": "Jdoqq vidjows inkorporati."
+    },
+    "openstreetmap": {
+      "description": "Juri mapep inkorporati."
+    },
+    "mapbox": {
+      "description": "Juri mapep inkorporati."
+    },
+    "paypal": {
+      "description": "Jipproċessa l-pagamenti u jipprevjeni l-frodi."
+    },
+    "klarna": {
+      "description": "Jipproċessa l-pagamenti u jipprevjeni l-frodi."
+    },
+    "hcaptcha": {
+      "description": "Jipproteġi l-formoli kontra l-ispam u l-abbuż awtomatizzat."
     }
   },
   "review": {
@@ -128,6 +309,58 @@
       "state": "ai-draft",
       "revision": "7d70c87ea9ec"
     },
+    "banner.cookieName": {
+      "state": "ai-draft",
+      "revision": "395fbd90ee6e"
+    },
+    "banner.cookieType": {
+      "state": "ai-draft",
+      "revision": "6ef5ae12d745"
+    },
+    "banner.cookieRetention": {
+      "state": "ai-draft",
+      "revision": "3144fa3fe83d"
+    },
+    "banner.cookieSession": {
+      "state": "ai-draft",
+      "revision": "dde6b6f916e6"
+    },
+    "banner.cookiePersistent": {
+      "state": "ai-draft",
+      "revision": "2964673c314d"
+    },
+    "banner.cookieProvider": {
+      "state": "ai-draft",
+      "revision": "9c94d66fe1a3"
+    },
+    "banner.consentId": {
+      "state": "ai-draft",
+      "revision": "979d1b2ad843"
+    },
+    "banner.consentDate": {
+      "state": "ai-draft",
+      "revision": "b5eda5294a5f"
+    },
+    "banner.consentNone": {
+      "state": "ai-draft",
+      "revision": "e59cc44fe10f"
+    },
+    "banner.consentAllowed": {
+      "state": "ai-draft",
+      "revision": "4a65093e1459"
+    },
+    "banner.consentChange": {
+      "state": "ai-draft",
+      "revision": "adbf0877f10a"
+    },
+    "banner.cookieChoices": {
+      "state": "ai-draft",
+      "revision": "1688511a2db0"
+    },
+    "banner.cookieChoicesDescription": {
+      "state": "ai-draft",
+      "revision": "708dfb4ece0c"
+    },
     "categories.necessary.name": {
       "state": "ai-draft",
       "revision": "b9db5e4ec53f"
@@ -162,11 +395,11 @@
     },
     "services.google-analytics.description": {
       "state": "ai-draft",
-      "revision": "b251c6676616"
+      "revision": "6b301ac4591c"
     },
     "services.google-ads.description": {
       "state": "ai-draft",
-      "revision": "82242c5a9e4a"
+      "revision": "9dbfec8153e9"
     },
     "services.meta-pixel.description": {
       "state": "ai-draft",
@@ -174,7 +407,7 @@
     },
     "services.youtube.description": {
       "state": "ai-draft",
-      "revision": "9ec0f00cc774"
+      "revision": "43d9a060a69e"
     },
     "services.vimeo.description": {
       "state": "ai-draft",
@@ -182,7 +415,7 @@
     },
     "services.google-maps.description": {
       "state": "ai-draft",
-      "revision": "44d26de830cd"
+      "revision": "cacdb2f9fc3d"
     },
     "services.matomo.description": {
       "state": "ai-draft",
@@ -223,6 +456,230 @@
     "services.stripe.description": {
       "state": "ai-draft",
       "revision": "1fa74b5684b5"
+    },
+    "services.google-tag-manager.description": {
+      "state": "ai-draft",
+      "revision": "4459b1e6cc35"
+    },
+    "services.plausible.description": {
+      "state": "ai-draft",
+      "revision": "942396b0e54a"
+    },
+    "services.fathom.description": {
+      "state": "ai-draft",
+      "revision": "942396b0e54a"
+    },
+    "services.mouseflow.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.adobe-analytics.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.crisp.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.zendesk.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.tawk.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.google-recaptcha.description": {
+      "state": "ai-draft",
+      "revision": "32aabbbf2b53"
+    },
+    "services.cloudflare-turnstile.description": {
+      "state": "ai-draft",
+      "revision": "047ccadc1852"
+    },
+    "services.calendly.description": {
+      "state": "ai-draft",
+      "revision": "dbffadeddcb3"
+    },
+    "services.typeform.description": {
+      "state": "ai-draft",
+      "revision": "4b225171e466"
+    },
+    "services.snap-pixel.description": {
+      "state": "ai-draft",
+      "revision": "8e8bd0adfedd"
+    },
+    "services.x-pixel.description": {
+      "state": "ai-draft",
+      "revision": "0c7127b2ce4b"
+    },
+    "services.reddit-pixel.description": {
+      "state": "ai-draft",
+      "revision": "32eb0a8f90bc"
+    },
+    "services.criteo.description": {
+      "state": "ai-draft",
+      "revision": "94638bc6bf79"
+    },
+    "services.taboola.description": {
+      "state": "ai-draft",
+      "revision": "94638bc6bf79"
+    },
+    "services.outbrain.description": {
+      "state": "ai-draft",
+      "revision": "94638bc6bf79"
+    },
+    "services.google-adsense.description": {
+      "state": "ai-draft",
+      "revision": "f4ef78644ca4"
+    },
+    "services.google-ad-manager.description": {
+      "state": "ai-draft",
+      "revision": "0e426082b6c5"
+    },
+    "services.google-fonts.description": {
+      "state": "ai-draft",
+      "revision": "f2eb3a9f5059"
+    },
+    "services.google-floodlight.description": {
+      "state": "ai-draft",
+      "revision": "82242c5a9e4a"
+    },
+    "services.amazon-ads.description": {
+      "state": "ai-draft",
+      "revision": "1b1abfe2d972"
+    },
+    "services.adform.description": {
+      "state": "ai-draft",
+      "revision": "f078891fde0c"
+    },
+    "services.awin.description": {
+      "state": "ai-draft",
+      "revision": "99a8038f3065"
+    },
+    "services.piwik-pro.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.mixpanel.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.amplitude.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.heap.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.segment.description": {
+      "state": "ai-draft",
+      "revision": "757d136811c2"
+    },
+    "services.posthog.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.crazy-egg.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.lucky-orange.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.fullstory.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.drift.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.livechat.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.tidio.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.mailchimp.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.brevo.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.klaviyo.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.activecampaign.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.salesforce-pardot.description": {
+      "state": "ai-draft",
+      "revision": "9c73e3b49410"
+    },
+    "services.trustpilot.description": {
+      "state": "ai-draft",
+      "revision": "873550a62347"
+    },
+    "services.spotify.description": {
+      "state": "ai-draft",
+      "revision": "4a0895b5ed08"
+    },
+    "services.soundcloud.description": {
+      "state": "ai-draft",
+      "revision": "4a0895b5ed08"
+    },
+    "services.instagram-embed.description": {
+      "state": "ai-draft",
+      "revision": "ebfa4c45622a"
+    },
+    "services.facebook-embed.description": {
+      "state": "ai-draft",
+      "revision": "2103629f8ba8"
+    },
+    "services.x-embed.description": {
+      "state": "ai-draft",
+      "revision": "8dc23dd0c15d"
+    },
+    "services.linkedin-embed.description": {
+      "state": "ai-draft",
+      "revision": "6370af028af9"
+    },
+    "services.tiktok-embed.description": {
+      "state": "ai-draft",
+      "revision": "65290e45df11"
+    },
+    "services.wistia.description": {
+      "state": "ai-draft",
+      "revision": "57ede7bada42"
+    },
+    "services.openstreetmap.description": {
+      "state": "ai-draft",
+      "revision": "44d26de830cd"
+    },
+    "services.mapbox.description": {
+      "state": "ai-draft",
+      "revision": "44d26de830cd"
+    },
+    "services.paypal.description": {
+      "state": "ai-draft",
+      "revision": "1fa74b5684b5"
+    },
+    "services.klarna.description": {
+      "state": "ai-draft",
+      "revision": "1fa74b5684b5"
+    },
+    "services.hcaptcha.description": {
+      "state": "ai-draft",
+      "revision": "740becbaf910"
     }
   }
 }

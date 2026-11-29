@@ -13,7 +13,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Spatie\LaravelData\Data;
 
 /**
- * Drafts banner texts in one of the 22 translated languages from the DE and
+ * Drafts banner texts in one of the 25 translated languages from the DE and
  * EN source (decision 0012). The answer is a JSON object by text path;
  * App\Actions\Locales\DraftLocale checks it and stores each text as an
  * `ai-draft` with the source revision it was made from. A person checks it
@@ -29,8 +29,8 @@ final class DraftTranslation extends AiAction
         'bg' => 'Bulgarian', 'cs' => 'Czech', 'da' => 'Danish', 'el' => 'Greek', 'es' => 'Spanish (Spain)',
         'et' => 'Estonian', 'fi' => 'Finnish', 'fr' => 'French (France)', 'ga' => 'Irish', 'hr' => 'Croatian',
         'hu' => 'Hungarian', 'it' => 'Italian', 'lt' => 'Lithuanian', 'lv' => 'Latvian', 'mt' => 'Maltese',
-        'nl' => 'Dutch', 'pl' => 'Polish', 'pt' => 'Portuguese (Portugal)', 'ro' => 'Romanian', 'sk' => 'Slovak',
-        'sl' => 'Slovenian', 'sv' => 'Swedish',
+        'nl' => 'Dutch', 'no' => 'Norwegian (Bokmål)', 'pl' => 'Polish', 'pt' => 'Portuguese (Portugal)', 'ro' => 'Romanian', 'sk' => 'Slovak',
+        'sl' => 'Slovenian', 'sv' => 'Swedish', 'tr' => 'Turkish', 'uk' => 'Ukrainian',
     ];
 
     public function __construct(private readonly Translations $translations) {}

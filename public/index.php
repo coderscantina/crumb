@@ -5,6 +5,12 @@ use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
+// A fresh upload of the shared-host zip has no .env yet: the web installer
+// answers until it has written one (installer/index.php, decision 0014).
+if (! is_file(__DIR__.'/../.env') && is_file(__DIR__.'/../installer/index.php')) {
+    require __DIR__.'/../installer/index.php';
+}
+
 // Determine if the application is in maintenance mode...
 if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php')) {
     require $maintenance;

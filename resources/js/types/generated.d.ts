@@ -29,6 +29,11 @@ declare namespace App {
       uploadedBy: string | null,
       createdAt: string,
     };
+    export type AttentionIssueData = {
+      type: App.Enums.AttentionType,
+      count: number | null,
+      at: string | null,
+    };
     export type AuditChangeData = {
       field: string,
       before: string | null,
@@ -42,6 +47,24 @@ declare namespace App {
       actorAvatarUrl: string | null,
       changes: App.Data.AuditChangeData[],
       createdAt: string,
+    };
+    export type BrandData = {
+      name: string,
+      logoUrl: string | null,
+      accent: string | null,
+      accentForeground: string | null,
+      accentDark: string | null,
+      accentDarkForeground: string | null,
+      supportEmail: string | null,
+      supportUrl: string | null,
+      whiteLabel: boolean,
+    };
+    export type BrandingData = {
+      name: string | null,
+      logoUrl: string | null,
+      accent: string | null,
+      supportEmail: string | null,
+      supportUrl: string | null,
     };
     export type CatalogEntryData = {
       key: string,
@@ -63,12 +86,6 @@ declare namespace App {
       preselected: boolean,
       fixed: boolean,
     };
-    export type CategoryStatData = {
-      key: string,
-      name: string | null,
-      accepted: number,
-      rejected: number,
-    };
     export type ClientData = {
       id: string,
       name: string,
@@ -76,6 +93,13 @@ declare namespace App {
       version: number,
       projects: number,
       people: App.Data.ClientPersonData[],
+      invites: App.Data.ClientInviteData[],
+    };
+    export type ClientInviteData = {
+      id: string,
+      email: string,
+      expiresAt: string,
+      expired: boolean,
     };
     export type ClientPersonData = {
       id: string,
@@ -101,9 +125,33 @@ declare namespace App {
       region: string | null,
       gpc: boolean,
       tcString: string | null,
+      acString: string | null,
       ip: string | null,
       browser: string,
       recordedAt: string,
+      variant: string | null,
+    };
+    export type ConsentRecordPageData = {
+      data: App.Data.ConsentRecordData[],
+      page: number,
+      perPage: number,
+      hasMore: boolean,
+    };
+    export type ConsentSegmentData = {
+      segment: string,
+      name: string | null,
+      records: number,
+      accepted: number,
+      rejected: number,
+      previousRecords: number,
+      previousAccepted: number,
+      previousRejected: number,
+    };
+    export type ConsentSeriesData = {
+      records: number[],
+      accepted: number[],
+      rejected: number[],
+      gpc: number[],
     };
     export type ConsentSettingData = {
       retentionMonths: number,
@@ -111,13 +159,25 @@ declare namespace App {
       maxMonths: number,
     };
     export type ConsentStatsArgs = {
-      projectId: string,
+      projectId: string | null,
+      clientId: string | null,
       days: 7 | 30 | 90 | 365,
     };
     export type ConsentStatsData = {
-      total: number,
-      since: string,
-      categories: App.Data.CategoryStatData[],
+      from: string,
+      days: number,
+      countedUntil: string | null,
+      current: App.Data.ConsentSeriesData,
+      previous: App.Data.ConsentSeriesData,
+      categories: App.Data.ConsentSegmentData[],
+      modes: App.Data.ConsentSegmentData[],
+      regions: App.Data.ConsentSegmentData[],
+      browsers: App.Data.ConsentSegmentData[],
+    };
+    export type CopySettingsProjectArgs = {
+      id: string,
+      sourceId: string,
+      groups: App.Enums.ProjectCopyGroup[],
     };
     export type CreateCategoryArgs = {
       projectId: string,
@@ -130,11 +190,21 @@ declare namespace App {
       name: string,
       rights: App.Enums.ClientRights,
     };
+    export type CreateManagedScriptArgs = {
+      projectId: string,
+      template: string,
+      parameters: Record<string, string>,
+    };
     export type CreateProjectArgs = {
       clientId: string,
       name: string,
       domains: string[],
       defaultLocale: string,
+      copyFrom: string | null,
+      copy: App.Enums.ProjectCopyGroup[],
+    };
+    export type CreateScannerInstallationArgs = {
+      name: string,
     };
     export type CreateServiceArgs = {
       projectId: string,
@@ -150,6 +220,11 @@ declare namespace App {
       storage: App.Data.ServiceStorageData[],
       consentMode: string[],
     };
+    export type CreateTcfSuspensionArgs = {
+      projectId: string | null,
+      teamId: string | null,
+      reason: string,
+    };
     export type DpaData = {
       version: string,
       text: string,
@@ -161,6 +236,34 @@ declare namespace App {
     export type DraftTranslationArgs = {
       locale: string,
       paths: string[],
+    };
+    export type ExperimentCategoryData = {
+      key: string,
+      name: string | null,
+      significant: boolean | null,
+    };
+    export type ExperimentData = {
+      id: string,
+      projectId: string,
+      status: App.Enums.ExperimentStatus,
+      split: number,
+      layout: string,
+      position: string,
+      tokens: App.Data.ThemeTokensData,
+      texts: Record<string, Record<string, string>>,
+      startedAt: string | null,
+      stoppedAt: string | null,
+    };
+    export type ExperimentStatsData = {
+      id: string,
+      status: App.Enums.ExperimentStatus,
+      split: number,
+      startedAt: string | null,
+      stoppedAt: string | null,
+      minimum: number,
+      variants: App.Data.VariantStatData[],
+      acceptAll: boolean | null,
+      categories: App.Data.ExperimentCategoryData[],
     };
     export type FindingData = {
       id: string,
@@ -178,6 +281,7 @@ declare namespace App {
       initiators: string[],
       source: App.Enums.MatchSource | null,
       serviceKey: string | null,
+      serviceCatalogKey: string | null,
       serviceName: string | null,
       category: string | null,
       vendor: string | null,
@@ -207,6 +311,17 @@ declare namespace App {
       status: string,
       createdAt: string,
     };
+    export type LiftTcfSuspensionArgs = {
+      id: string,
+    };
+    export type ListConsentRecordArgs = {
+      projectId: string,
+      from: string | null,
+      to: string | null,
+      outcome: App.Enums.ConsentOutcome | null,
+      region: string | null,
+      page: number,
+    };
     export type ListNotificationsArgs = {
       userId: string,
       status: App.Enums.NotificationStatus | null,
@@ -224,18 +339,29 @@ declare namespace App {
       banner: Record<string, string>,
       categories: Record<string, { name: string, description: string }>,
       services: Record<string, { description: string }>,
+      drafts: string[],
+      tcfDrafts: string[],
     };
     export type LookupConsentRecordArgs = {
       consentId: string,
       clientId: string | null,
+    };
+    export type ManagedScriptData = {
+      id: string,
+      serviceId: string,
+      template: string,
+      parameters: Record<string, string>,
+      version: number,
     };
     export type MeData = {
       user: App.Data.UserData,
       abilities: string[],
       team: App.Data.TeamData | null,
       teams: App.Data.TeamData[],
+      brand: App.Data.BrandData,
       client: App.Data.ClientRefData | null,
       dpaRequired: boolean,
+      upgrade: App.Data.UpgradeData | null,
     };
     export type NotificationChannelData = {
       key: string,
@@ -275,6 +401,23 @@ declare namespace App {
       channels: string[],
       required: string[],
       enabled: string[],
+    };
+    export type OnboardingData = {
+      clients: number,
+      projects: number,
+      projectId: string | null,
+      pointerUrl: string | null,
+      published: boolean,
+      installed: boolean,
+      consented: boolean,
+    };
+    export type PasskeyData = {
+      id: string,
+      name: string,
+      authenticator: string | null,
+      synced: boolean,
+      lastUsedAt: string | null,
+      createdAt: string,
     };
     export type PeoplePageData = {
       data: App.Data.PersonData[],
@@ -327,9 +470,47 @@ declare namespace App {
       problems: string[],
       asksAgain: boolean,
       nextVersion: number,
+      changes: App.Data.PublishChangeData[],
+      unchanged: boolean,
+      pendingChanges: App.Data.PublishChangeData[] | null,
+      pendingAsksAgain: boolean,
+    };
+    export type ProjectActivityData = {
+      id: string,
+      type: 'publish' | 'scan',
+      projectId: string,
+      projectName: string,
+      clientName: string,
+      at: string,
+      version: number | null,
+      by: string | null,
+      violations: number | null,
+      failed: boolean,
     };
     export type ProjectArgs = {
       projectId: string,
+    };
+    export type ProjectAttentionData = {
+      projectId: string,
+      projectName: string,
+      clientName: string,
+      issues: App.Data.AttentionIssueData[],
+    };
+    export type ProjectConsentArgs = {
+      clientId: string | null,
+      days: 7 | 30 | 90 | 365,
+      all: boolean,
+    };
+    export type ProjectConsentData = {
+      projectId: string,
+      projectName: string,
+      clientName: string,
+      records: number,
+      accepted: number,
+      rejected: number,
+      previousRecords: number,
+      previousRejected: number,
+      trend: number[],
     };
     export type ProjectData = {
       id: string,
@@ -343,13 +524,18 @@ declare namespace App {
       locales: string[],
       privacyPolicyUrl: string | null,
       imprintUrl: string | null,
+      cookieDomain: string | null,
       policyDefault: App.Enums.ConsentMode,
       policyRegions: App.Data.RegionModeData[],
       reaskAfterRejectDays: number,
+      reaskAfterAcceptDays: number | null,
+      consentMode: App.Enums.GoogleConsentMode,
+      groupUrl: string | null,
       layout: string,
       position: string,
       tokens: App.Data.ThemeTokensData,
       css: string,
+      settingsButton: 'bottom-left' | 'bottom-right' | null,
       texts: Record<string, Record<string, string>>,
       version: number,
       liveVersion: number | null,
@@ -358,6 +544,15 @@ declare namespace App {
       pending: App.Data.PublicationData | null,
       installCheck: App.Data.InstallCheckData | null,
       pointerUrl: string,
+      isTemplate: boolean,
+    };
+    export type ProjectExperimentData = {
+      projectId: string,
+      experiment: App.Data.ExperimentData | null,
+    };
+    export type ProjectExperimentStatsData = {
+      projectId: string,
+      results: App.Data.ExperimentStatsData | null,
     };
     export type ProjectServicesData = {
       categories: App.Data.CategoryData[],
@@ -373,6 +568,7 @@ declare namespace App {
       liveVersion: number | null,
       publishedAt: string | null,
       awaitingApproval: boolean,
+      isTemplate: boolean,
     };
     export type PublicInviteData = {
       id: string,
@@ -396,10 +592,28 @@ declare namespace App {
       configVersion: number | null,
       scopeVersion: number | null,
       requestedBy: string | null,
+      system: App.Enums.SystemPublication | null,
       decidedBy: string | null,
       decidedAt: string | null,
+      declineReason: string | null,
       publishedAt: string | null,
       createdAt: string,
+    };
+    export type PublishChangeData = {
+      type: App.Enums.PublishChangeType,
+      key: string | null,
+      name: string | null,
+      from: string | null,
+      to: string | null,
+      count: number | null,
+      asksAgain: boolean,
+      diffs: App.Data.PublishDiffData[],
+    };
+    export type PublishDiffData = {
+      key: string,
+      from: string | null,
+      to: string | null,
+      name: string | null,
     };
     export type RecordArgs = {
       type: string,
@@ -409,11 +623,31 @@ declare namespace App {
       region: string,
       mode: App.Enums.ConsentMode,
     };
+    export type RejectPublicationArgs = {
+      id: string,
+      reason: string | null,
+    };
+    export type ReportSubscriptionArgs = {
+      projectId: string,
+      userId: string,
+    };
+    export type ReportSubscriptionData = {
+      scope: App.Enums.ScanReportScope,
+      clientName: string,
+    };
     export type RoleData = {
       key: string,
       name: string,
       level: number,
       abilities: string[],
+    };
+    export type SaveExperimentArgs = {
+      projectId: string,
+      split: number,
+      layout: string,
+      position: string,
+      texts: Record<string, Record<string, string | null>>,
+      tokens: App.Data.ThemeTokensData | null,
     };
     export type SaveWebhookArgs = {
       url: string,
@@ -461,6 +695,65 @@ declare namespace App {
       defaultStartUrls: string[],
       scans: App.Data.ScanData[],
     };
+    export type ScanReportData = {
+      scanId: string,
+      projectName: string,
+      clientName: string,
+      domains: string[],
+      finishedAt: string,
+      pages: string[],
+      findings: App.Data.FindingData[],
+      violations: number,
+      errors: {
+        url: string | null,
+        pass: string | null,
+        message: string,
+      }[],
+      previousFinishedAt: string | null,
+      previousViolations: number | null,
+      appeared: App.Data.ScanReportItemData[],
+      gone: App.Data.ScanReportItemData[],
+      expiresAt: string,
+    };
+    export type ScanReportItemData = {
+      type: App.Enums.FindingType,
+      name: string,
+      scope: string | null,
+      violation: boolean,
+    };
+    export type ScanReportLinkData = {
+      url: string,
+      expiresAt: string,
+    };
+    export type ScannerInstallationData = {
+      id: string,
+      name: string,
+      createdAt: string,
+      lastSeenAt: string | null,
+    };
+    export type ScannerSecretData = {
+      installation: App.Data.ScannerInstallationData,
+      url: string,
+      token: string,
+      secret: string,
+    };
+    export type ScriptParameterData = {
+      key: string,
+      label: string,
+      pattern: string,
+      example: string,
+      default: string | null,
+    };
+    export type ScriptTemplateData = {
+      key: string,
+      name: string,
+      service: string,
+      serviceName: string,
+      category: string,
+      source: string,
+      note: string | null,
+      parameters: App.Data.ScriptParameterData[],
+    };
     export type SecurityEventData = {
       id: string,
       event: string,
@@ -486,6 +779,8 @@ declare namespace App {
       cookies: App.Data.ServiceCookieData[],
       storage: App.Data.ServiceStorageData[],
       consentMode: string[],
+      load: App.Enums.ServiceLoad,
+      tcfVendor: number | null,
       version: number,
     };
     export type ServiceStorageData = {
@@ -500,6 +795,19 @@ declare namespace App {
       createdAt: string,
       current: boolean,
     };
+    export type SetTemplateProjectArgs = {
+      id: string,
+      template: boolean,
+    };
+    export type SubscribeReportScanArgs = {
+      projectId: string,
+      scope: App.Enums.ScanReportScope,
+    };
+    export type TcfAtpData = {
+      id: number,
+      name: string,
+      privacyUrl: string,
+    };
     export type TcfServiceData = {
       id: string,
       key: string,
@@ -513,21 +821,58 @@ declare namespace App {
     export type TcfSettingData = {
       projectId: string,
       cmpId: number | null,
+      cmpListed: 'listed' | 'deleted' | 'unlisted' | 'test' | 'unsynced',
       gvlVersion: number | null,
       gvlUpdatedAt: string | null,
       enabled: boolean,
       vendors: number[],
       publisherCountryCode: string | null,
+      atps: number[],
+      requireConsentPurposes: number[],
+      resurfaceLink: boolean,
+      vendorWarningAt: number,
+      suspendedAt: string | null,
       version: number,
       services: App.Data.TcfServiceData[],
+    };
+    export type TcfSuspensionData = {
+      id: string,
+      teamId: string,
+      teamName: string,
+      projectId: string | null,
+      projectName: string | null,
+      reason: string,
+      suspendedBy: string | null,
+      suspendedAt: string,
+      liftedAt: string | null,
+    };
+    export type TcfSuspensionTargetData = {
+      projectId: string,
+      projectName: string,
+      domains: string[],
+      teamId: string,
+      teamName: string,
     };
     export type TcfVendorData = {
       id: number,
       name: string,
     };
+    export type TcfVendorSuggestionData = {
+      id: number,
+      name: string,
+      services: string[],
+      found: boolean,
+    };
     export type TeamData = {
       id: string,
       name: string,
+    };
+    export type ThemeColorsData = {
+      background: string | null,
+      text: string | null,
+      primary: string | null,
+      secondary: string | null,
+      border: string | null,
     };
     export type ThemeTokensData = {
       background: string | null,
@@ -539,6 +884,8 @@ declare namespace App {
       radius: string | null,
       spacing: string | null,
       shadow: string | null,
+      buttons: 'filled' | 'outline' | null,
+      dark: App.Data.ThemeColorsData | null,
     };
     export type TranslationData = {
       locale: string,
@@ -563,6 +910,12 @@ declare namespace App {
       checked: number,
       stale: number,
     };
+    export type UpdateBrandingArgs = {
+      name: string | null,
+      accent: string | null,
+      supportEmail: string | null,
+      supportUrl: string | null,
+    };
     export type UpdateCategoryArgs = {
       id: string,
       preselected: boolean,
@@ -578,6 +931,11 @@ declare namespace App {
     export type UpdateConsentSettingArgs = {
       retentionMonths: number,
     };
+    export type UpdateManagedScriptArgs = {
+      id: string,
+      version: number,
+      parameters: Record<string, string>,
+    };
     export type UpdateProjectArgs = {
       id: string,
       version: number,
@@ -587,6 +945,8 @@ declare namespace App {
       locales: string[],
       privacyPolicyUrl: string | null,
       imprintUrl: string | null,
+      cookieDomain: string | null,
+      groupUrl?: string | null,
     };
     export type UpdateProjectPolicyArgs = {
       id: string,
@@ -594,6 +954,8 @@ declare namespace App {
       policyDefault: App.Enums.ConsentMode,
       policyRegions: App.Data.RegionModeData[],
       reaskAfterRejectDays: number,
+      reaskAfterAcceptDays?: number | null,
+      consentMode?: App.Enums.GoogleConsentMode,
     };
     export type UpdateProjectTextsArgs = {
       id: string,
@@ -608,6 +970,7 @@ declare namespace App {
       position: string,
       tokens: App.Data.ThemeTokensData | null,
       css: string | null,
+      settingsButton: 'bottom-left' | 'bottom-right' | null,
     };
     export type UpdateScanSettingsArgs = {
       projectId: string,
@@ -626,6 +989,7 @@ declare namespace App {
       cookies: App.Data.ServiceCookieData[],
       storage: App.Data.ServiceStorageData[],
       consentMode: string[],
+      load?: App.Enums.ServiceLoad,
     };
     export type UpdateTcfSettingArgs = {
       projectId: string,
@@ -634,6 +998,14 @@ declare namespace App {
       vendors: number[],
       publisherCountryCode: string | null,
       services: App.Data.TcfServiceVendorArgs[],
+      resurfaceLink?: boolean,
+      atps?: number[],
+      requireConsentPurposes?: number[],
+    };
+    export type UpgradeData = {
+      from: string,
+      to: string,
+      canRun: boolean,
     };
     export type UserData = {
       id: string,
@@ -648,6 +1020,15 @@ declare namespace App {
       lastLoginAt: string | null,
       createdAt: string,
       pendingEmail: string | null,
+    };
+    export type VariantStatData = {
+      variant: 'a' | 'b',
+      answers: number,
+      acceptedAll: number,
+      rejectedAll: number,
+      custom: number,
+      answered: Record<string, number>,
+      accepted: Record<string, number>,
     };
     export type WebhookArgs = {
       id: string,
@@ -682,16 +1063,25 @@ declare namespace App {
     };
   }
   namespace Enums {
+    export type AttentionType = 'violations' | 'install' | 'scan-failed' | 'approval' | 'unpublished' | 'draft' | 'scan-missing' | 'scan-stale' | 'texts';
     export type BeaconResult = 204 | 404 | 422 | 429;
     export type ClientRights = 'read-only' | 'approve' | 'edit';
     export type ConsentMode = 'opt-in' | 'opt-out';
+    export type ConsentOutcome = 'accepted' | 'rejected' | 'partial';
+    export type ExperimentStatus = 'draft' | 'running' | 'stopped' | 'applied';
     export type FindingType = 'cookie' | 'storage' | 'request';
+    export type GoogleConsentMode = 'basic' | 'advanced';
     export type MatchSource = 'service' | 'ocd' | 'ai';
     export type NotificationChannel = 'mail' | 'sms';
     export type NotificationStatus = 'unseen' | 'seen' | 'archived';
+    export type ProjectCopyGroup = 'theme' | 'services' | 'scripts' | 'policy' | 'texts';
     export type PublicationStatus = 'pending' | 'published' | 'rejected' | 'superseded';
+    export type PublishChangeType = 'service-added' | 'service-removed' | 'service-moved' | 'service-changed' | 'category-added' | 'category-removed' | 'category-preselected' | 'script-added' | 'script-removed' | 'script-changed' | 'texts' | 'locale-added' | 'locale-removed' | 'default-locale' | 'links' | 'layout' | 'position' | 'look' | 'settings-button' | 'shared-consent' | 'policy-default' | 'policy-regions' | 'policy-reask' | 'policy-reask-accept' | 'consent-mode' | 'tcf-on' | 'tcf-off' | 'tcf-vendors' | 'tcf-atps' | 'tcf-restrictions';
     export type ScanDriver = 'playwright-worker' | 'cloudflare';
+    export type ScanReportScope = 'none' | 'project' | 'client';
     export type ScanStatus = 'queued' | 'running' | 'done' | 'failed';
+    export type ServiceLoad = 'category' | 'tcf';
+    export type SystemPublication = 'vendor-list' | 'cmp-version' | 'tcf-republished' | 'tcf-suspended';
     export type TranslationState = 'ai-draft' | 'checked';
   }
   namespace Services {
@@ -727,6 +1117,7 @@ declare namespace App {
       },
       echo: App.Support.EchoConfigPayload | null,
       analytics: App.Support.AnalyticsPayload | null,
+      brand: App.Data.BrandData,
     };
     namespace Export {
       export type ExportFormat = 'csv' | 'pdf';
@@ -791,6 +1182,14 @@ declare namespace Kit {
       args: App.Data.RecordArgs
       result: Array<App.Data.AuditEntryData>
     }
+    'branding.show': {
+      args: Record<string, never>
+      result: App.Data.BrandingData
+    }
+    'branding.update': {
+      args: App.Data.UpdateBrandingArgs
+      result: App.Data.BrandingData
+    }
     'categories.create': {
       args: App.Data.CreateCategoryArgs
       result: App.Data.CategoryData
@@ -823,6 +1222,10 @@ declare namespace Kit {
       args: App.Data.UpdateClientArgs
       result: App.Data.ClientData
     }
+    'consentRecords.list': {
+      args: App.Data.ListConsentRecordArgs
+      result: App.Data.ConsentRecordPageData
+    }
     'consentRecords.lookup': {
       args: App.Data.LookupConsentRecordArgs
       result: Array<App.Data.ConsentRecordData>
@@ -838,6 +1241,50 @@ declare namespace Kit {
     'consentSettings.update': {
       args: App.Data.UpdateConsentSettingArgs
       result: App.Data.ConsentSettingData
+    }
+    'experiments.apply': {
+      args: App.Data.IdArgs
+      result: App.Data.ExperimentData
+    }
+    'experiments.results': {
+      args: App.Data.ProjectArgs
+      result: App.Data.ProjectExperimentStatsData
+    }
+    'experiments.save': {
+      args: App.Data.SaveExperimentArgs
+      result: App.Data.ExperimentData
+    }
+    'experiments.show': {
+      args: App.Data.ProjectArgs
+      result: App.Data.ProjectExperimentData
+    }
+    'experiments.start': {
+      args: App.Data.IdArgs
+      result: App.Data.ExperimentData
+    }
+    'experiments.stop': {
+      args: App.Data.IdArgs
+      result: App.Data.ExperimentData
+    }
+    'managedScripts.create': {
+      args: App.Data.CreateManagedScriptArgs
+      result: App.Data.ManagedScriptData
+    }
+    'managedScripts.delete': {
+      args: App.Data.IdArgs
+      result: unknown
+    }
+    'managedScripts.list': {
+      args: App.Data.ProjectArgs
+      result: Array<App.Data.ManagedScriptData>
+    }
+    'managedScripts.templates': {
+      args: Record<string, never>
+      result: Array<App.Data.ScriptTemplateData>
+    }
+    'managedScripts.update': {
+      args: App.Data.UpdateManagedScriptArgs
+      result: App.Data.ManagedScriptData
     }
     'notifications.archive': {
       args: App.Data.NotificationScopeArgs
@@ -863,9 +1310,25 @@ declare namespace Kit {
       args: App.Data.ListPeopleArgs
       result: App.Data.PeoplePageData
     }
+    'projects.activity': {
+      args: App.Data.ListProjectsArgs
+      result: Array<App.Data.ProjectActivityData>
+    }
     'projects.approve': {
       args: App.Data.IdArgs
       result: App.Data.PublicationData
+    }
+    'projects.attention': {
+      args: App.Data.ListProjectsArgs
+      result: Array<App.Data.ProjectAttentionData>
+    }
+    'projects.consent': {
+      args: App.Data.ProjectConsentArgs
+      result: Array<App.Data.ProjectConsentData>
+    }
+    'projects.copySettings': {
+      args: App.Data.CopySettingsProjectArgs
+      result: App.Data.ProjectData
     }
     'projects.create': {
       args: App.Data.CreateProjectArgs
@@ -892,12 +1355,16 @@ declare namespace Kit {
       result: App.Data.PublicationData
     }
     'projects.reject': {
-      args: App.Data.IdArgs
+      args: App.Data.RejectPublicationArgs
       result: App.Data.PublicationData
     }
     'projects.services': {
       args: App.Data.ProjectArgs
       result: App.Data.ProjectServicesData
+    }
+    'projects.setTemplate': {
+      args: App.Data.SetTemplateProjectArgs
+      result: App.Data.ProjectData
     }
     'projects.show': {
       args: App.Data.ProjectArgs
@@ -923,6 +1390,18 @@ declare namespace Kit {
       args: App.Data.UpdateProjectThemeArgs
       result: App.Data.ProjectData
     }
+    'scannerInstallations.create': {
+      args: App.Data.CreateScannerInstallationArgs
+      result: App.Data.ScannerSecretData
+    }
+    'scannerInstallations.list': {
+      args: Record<string, never>
+      result: Array<App.Data.ScannerInstallationData>
+    }
+    'scannerInstallations.revoke': {
+      args: App.Data.IdArgs
+      result: unknown
+    }
     'scans.findings': {
       args: App.Data.ScanArgs
       result: App.Data.ScanFindingsData
@@ -931,9 +1410,21 @@ declare namespace Kit {
       args: App.Data.ProjectArgs
       result: App.Data.ScanOverviewData
     }
+    'scans.reportSubscription': {
+      args: App.Data.ReportSubscriptionArgs
+      result: App.Data.ReportSubscriptionData
+    }
     'scans.request': {
       args: App.Data.ProjectArgs
       result: App.Data.ScanData
+    }
+    'scans.shareReport': {
+      args: App.Data.ScanArgs
+      result: App.Data.ScanReportLinkData
+    }
+    'scans.subscribeReport': {
+      args: App.Data.SubscribeReportScanArgs
+      result: App.Data.ReportSubscriptionData
     }
     'scans.suggest': {
       args: App.Data.ScanArgs
@@ -959,9 +1450,17 @@ declare namespace Kit {
       args: App.Data.UpdateServiceArgs
       result: App.Data.ServiceData
     }
+    'tcfSettings.atps': {
+      args: Record<string, never>
+      result: Array<App.Data.TcfAtpData>
+    }
     'tcfSettings.show': {
       args: App.Data.ProjectArgs
       result: App.Data.TcfSettingData
+    }
+    'tcfSettings.suggestions': {
+      args: App.Data.ProjectArgs
+      result: Array<App.Data.TcfVendorSuggestionData>
     }
     'tcfSettings.update': {
       args: App.Data.UpdateTcfSettingArgs
@@ -970,6 +1469,26 @@ declare namespace Kit {
     'tcfSettings.vendors': {
       args: Record<string, never>
       result: Array<App.Data.TcfVendorData>
+    }
+    'tcfSuspensions.create': {
+      args: App.Data.CreateTcfSuspensionArgs
+      result: App.Data.TcfSuspensionData
+    }
+    'tcfSuspensions.lift': {
+      args: App.Data.LiftTcfSuspensionArgs
+      result: App.Data.TcfSuspensionData
+    }
+    'tcfSuspensions.list': {
+      args: Record<string, never>
+      result: Array<App.Data.TcfSuspensionData>
+    }
+    'tcfSuspensions.targets': {
+      args: Record<string, never>
+      result: Array<App.Data.TcfSuspensionTargetData>
+    }
+    'teams.onboarding': {
+      args: Record<string, never>
+      result: App.Data.OnboardingData
     }
     'webhooks.create': {
       args: App.Data.SaveWebhookArgs

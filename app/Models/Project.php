@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\ConsentMode;
+use App\Enums\GoogleConsentMode;
 use App\Enums\PublicationStatus;
+use App\Enums\ScanStatus;
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\BelongsToTeam;
 use Database\Factories\ProjectFactory;
@@ -33,18 +35,22 @@ use Kit\Reactive\Concurrency\Versioned;
  * @property array<int, string> $locales
  * @property string|null $privacy_policy_url
  * @property string|null $imprint_url
+ * @property string|null $cookie_domain the registrable domain whose subdomains share one consent (0021)
+ * @property string|null $group_url on TCF projects with a cookie domain, the page about that group of sites (0023)
  * @property ConsentMode $policy_default
  * @property array<string, string> $policy_regions region => mode
  * @property int $reask_after_reject_days
- * @property array{layout: string, position: string, tokens: array<string, string>, css: string} $theme
+ * @property int|null $reask_after_accept_days null: the consent model's 365 days
+ * @property GoogleConsentMode $consent_mode
+ * @property array{layout: string, position: string, tokens: array<string, string>, css: string, settingsButton?: string} $theme
  * @property array<string, array<string, string>> $texts locale => text path => override
  * @property int $version
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
 #[Fillable([
-    'client_id', 'name', 'domains', 'default_locale', 'locales', 'privacy_policy_url', 'imprint_url',
-    'policy_default', 'policy_regions', 'reask_after_reject_days', 'theme', 'texts',
+    'client_id', 'name', 'domains', 'default_locale', 'locales', 'privacy_policy_url', 'imprint_url', 'cookie_domain', 'group_url',
+    'policy_default', 'policy_regions', 'reask_after_reject_days', 'reask_after_accept_days', 'consent_mode', 'theme', 'texts',
 ])]
 class Project extends Model
 {
@@ -68,6 +74,7 @@ class Project extends Model
         'policy_default' => 'opt-in',
         'policy_regions' => '{}',
         'reask_after_reject_days' => self::REASK_DAYS,
+        'consent_mode' => 'basic',
         'theme' => '{"layout":"box","position":"bottom-right","tokens":{},"css":""}',
         'texts' => '{}',
     ];
@@ -76,6 +83,11 @@ class Project extends Model
     {
         static::creating(function (self $project): void {
             $project->key ??= self::newKey();
+        });
+
+        static::deleted(function (self $project): void {
+            $team = Team::query()->where('template_project_id', $project->id)->first();
+            $team?->update(['template_project_id' => null]);
         });
 
         // The invariant the config schema states: necessary is always among
@@ -121,6 +133,8 @@ class Project extends Model
             'policy_default' => ConsentMode::class,
             'policy_regions' => 'array',
             'reask_after_reject_days' => 'integer',
+            'reask_after_accept_days' => 'integer',
+            'consent_mode' => GoogleConsentMode::class,
             'theme' => 'array',
             'texts' => 'array',
         ];
@@ -148,6 +162,14 @@ class Project extends Model
     public function services(): HasMany
     {
         return $this->hasMany(Service::class)->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<ManagedScript, $this>
+     */
+    public function managedScripts(): HasMany
+    {
+        return $this->hasMany(ManagedScript::class)->orderBy('id');
     }
 
     /**
@@ -184,6 +206,36 @@ class Project extends Model
     public function installCheck(): HasOne
     {
         return $this->hasOne(InstallCheck::class);
+    }
+
+    /**
+     * The last scan that ended, done or failed.
+     *
+     * @return HasOne<Scan, $this>
+     */
+    public function lastScan(): HasOne
+    {
+        return $this->hasOne(Scan::class)->ofMany(['id' => 'max'], fn ($query) => $query->whereIn('status', [ScanStatus::Done, ScanStatus::Failed]));
+    }
+
+    /**
+     * The latest banner experiment, whatever its status.
+     *
+     * @return HasOne<Experiment, $this>
+     */
+    public function experiment(): HasOne
+    {
+        return $this->hasOne(Experiment::class)->latestOfMany();
+    }
+
+    /**
+     * The experiment the next publish runs: started and not stopped.
+     *
+     * @return HasOne<Experiment, $this>
+     */
+    public function runningExperiment(): HasOne
+    {
+        return $this->hasOne(Experiment::class)->whereNotNull('started_at')->whereNull('stopped_at');
     }
 
     /**

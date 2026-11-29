@@ -41,6 +41,8 @@ final class ShowTcfSetting extends Query
             Dep::eq('tcf_settings', 'project_id', $args->projectId),
             Dep::eq('services', 'project_id', $args->projectId),
             Dep::table('tcf_vendor_lists'),
+            Dep::table('tcf_lists'),
+            Dep::table('tcf_suspensions'),
         ];
     }
 

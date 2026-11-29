@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import Icon from '~/components/Icon.vue'
 import { Button } from '~/components/ui/button'
-import { Card } from '~/components/ui/card'
+import { EmptyState } from '~/components/ui/empty-state'
 import { useI18n } from '~/plugins/i18n'
 
 const { t } = useI18n()
@@ -40,32 +39,29 @@ const isDev = import.meta.env.DEV
 </script>
 
 <template>
-  <Card
+  <!-- The same shape as "not found" and "access is restricted": one mark, what
+       happened, and the ways out. -->
+  <EmptyState
     v-if="error"
-    class="mx-auto max-w-lg p-6"
+    icon="lucide:triangle-alert"
+    tone="error"
+    :title="t('errorBoundary.title')"
+    :description="t('errorBoundary.description')"
+    class="mx-auto max-w-xl"
   >
-    <Icon
-      name="lucide:triangle-alert"
-      size="32"
-      class="mb-3 text-destructive"
-    />
-    <h2 class="mb-2 text-xl font-semibold text-primary">{{ t('errorBoundary.title') }}</h2>
-    <p class="mb-4 text-sm text-muted">{{ t('errorBoundary.description') }}</p>
     <pre
       v-if="isDev"
-      class="mb-4 overflow-x-auto rounded-md bg-fill p-3 text-xs whitespace-pre-wrap text-muted"
+      class="w-full overflow-x-auto rounded-md bg-fill p-3 text-left text-xs whitespace-pre-wrap text-muted"
       >{{ error.message }}</pre>
-    <div class="flex gap-2">
-      <Button
-        variant="primary"
-        @click="retry"
-      >
-        {{ t('errorBoundary.retry') }}
-      </Button>
-      <Button @click="reload">
-        {{ t('errorBoundary.reload') }}
-      </Button>
-    </div>
-  </Card>
+    <Button
+      variant="accent"
+      @click="retry"
+    >
+      {{ t('errorBoundary.retry') }}
+    </Button>
+    <Button @click="reload">
+      {{ t('errorBoundary.reload') }}
+    </Button>
+  </EmptyState>
   <slot v-else />
 </template>

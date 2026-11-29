@@ -14,7 +14,9 @@ const props = defineProps<{
     data-slot="input-group-control"
     :class="
       cn(
-        'flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:outline-none',
+        // The group wears the focus ring; a second one here would draw square
+        // corners inside it.
+        'flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0 focus-visible:outline-none',
         props.class
       )
     "

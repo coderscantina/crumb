@@ -50,6 +50,9 @@ for (const [name, config] of configs) {
       problems.push(`configs/${name}: ${service.key} has TCF vendor ${service.tcfVendor} outside tcf.vendors`);
     }
   }
+  for (const script of config.scripts ?? []) {
+    if (!services.includes(script.service)) problems.push(`configs/${name}: a managed script names the unknown service ${script.service}`);
+  }
   if (!config.locales.available.includes(config.locales.default)) problems.push(`configs/${name}: default locale not available`);
   for (const locale of config.locales.available) {
     const file = Bun.file(`${paths.fixtures}/locales/${name}/${locale}.json`);
@@ -65,6 +68,13 @@ for (const [name, config] of configs) {
     for (const vendor of texts.tcf?.vendors ?? []) {
       if (!config.tcf?.vendors.includes(vendor.id)) problems.push(`locales/${name}/${locale}.json: vendor ${vendor.id} outside tcf.vendors`);
     }
+    const atps: { id: number }[] = texts.tcf?.atps ?? [];
+    if (atps.map((atp) => atp.id).join() !== (config.tcf?.atps ?? []).join()) {
+      problems.push(`locales/${name}/${locale}.json: tcf.atps differ from the config's tcf.atps`);
+    }
+    if (config.tcf && config.cookieDomain && !texts.links?.group) {
+      problems.push(`locales/${name}/${locale}.json: a TCF project with cookieDomain needs links.group`);
+    }
   }
 }
 
@@ -74,6 +84,14 @@ for await (const { file, data } of files("beacons/*.json")) {
   if (!config) problems.push(`${file}: no fixture config for project ${data.project}`);
   else if (data.version !== config.version) problems.push(`${file}: version ${data.version}, config has ${config.version}`);
   else if (!sameKeys(Object.keys(data.choices), optional(config))) problems.push(`${file}: choices differ from the config's categories`);
+  else if (typeof data.acString === "string") {
+    const [, consented = "", disclosed = ""] = data.acString.split("~");
+    const ids = [...consented.split("."), ...disclosed.slice("dv.".length).split(".")].filter(Boolean).map(Number);
+    const atps = config.tcf?.atps ?? [];
+    if (new Set(ids).size !== ids.length || !sameKeys(ids.map(String), atps.map(String))) {
+      problems.push(`${file}: acString must name every ATP of the config's tcf.atps exactly once`);
+    }
+  }
 }
 
 for (const { host, config } of deployments) {

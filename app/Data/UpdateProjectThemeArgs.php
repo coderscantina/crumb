@@ -8,6 +8,7 @@ use Spatie\LaravelData\Attributes\Validation\In;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -28,13 +29,22 @@ final class UpdateProjectThemeArgs extends Data
         public ?ThemeTokensData $tokens = null,
         #[Max(10000)]
         public ?string $css = null,
+        // Null: no settings button.
+        #[In(['bottom-left', 'bottom-right']), LiteralTypeScriptType("'bottom-left' | 'bottom-right' | null")]
+        public ?string $settingsButton = null,
     ) {}
 
     /**
-     * @return array{layout: string, position: string, tokens: array<string, string>, css: string}
+     * @return array{layout: string, position: string, tokens: array<string, string|array<string, string>>, css: string, settingsButton?: string}
      */
     public function theme(): array
     {
-        return ['layout' => $this->layout, 'position' => $this->position, 'tokens' => $this->tokens?->set() ?? [], 'css' => trim($this->css ?? '')];
+        return [
+            'layout' => $this->layout,
+            'position' => $this->position,
+            'tokens' => $this->tokens?->set() ?? [],
+            'css' => trim($this->css ?? ''),
+            ...($this->settingsButton !== null ? ['settingsButton' => $this->settingsButton] : []),
+        ];
     }
 }

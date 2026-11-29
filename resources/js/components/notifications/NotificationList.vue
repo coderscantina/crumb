@@ -51,6 +51,7 @@ const { t } = useI18n()
     tone="error"
     :title="t('notifications.error.title')"
     :description="t('notifications.error.description')"
+    class="border-0"
   />
 
   <EmptyState
@@ -58,12 +59,12 @@ const { t } = useI18n()
     icon="lucide:bell-off"
     :title="emptyTitle"
     :description="emptyDescription"
-    :class="compact ? 'border-0 py-8' : ''"
+    :class="compact ? 'border-0 py-8' : 'border-0'"
   />
 
   <div
     v-else
-    class="grid gap-0.5 p-1"
+    class="grid grid-cols-1 gap-0.5 p-1"
   >
     <NotificationItem
       v-for="notification in notifications"

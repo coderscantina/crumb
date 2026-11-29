@@ -26,8 +26,10 @@
     "security": "Security",
     "assistant": "Assistant",
     "sections": {
-      "manage": "Manage",
-      "account": "Account"
+      "account": "Account",
+      "team": "Team",
+      "installation": "Installation",
+      "manage": "Manage"
     },
     "data": "Your data",
     "notifications": "Notifications",
@@ -36,7 +38,17 @@
     "clients": "Clients",
     "projects": "Projects",
     "translations": "Translations",
-    "consent": "Consent records"
+    "consent": "Consent records",
+    "scanners": "Scanners",
+    "settings": "Settings",
+    "team": "Team details",
+    "backToApp": "Back to the app",
+    "short": {
+      "consent": "Records",
+      "notifications": "Notifications"
+    },
+    "tcfSuspensions": "TCF suspensions",
+    "branding": "Branding"
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -47,8 +59,8 @@
     "language": "Language",
     "menu": "Menu",
     "mobileNavigation": "Quick navigation",
-    "team": "Team",
-    "teamSwitchError": "Could not switch teams: {error}"
+    "teamSwitchError": "Could not switch teams: {error}",
+    "team": "Team"
   },
   "colorMode": {
     "label": "Theme",
@@ -58,7 +70,7 @@
   },
   "commandPalette": {
     "jump": "Jump to anything",
-    "placeholder": "Search pages and commands…",
+    "placeholder": "Search projects, pages and commands…",
     "empty": "Nothing matches.",
     "navigation": "Navigation",
     "open": "Open command palette",
@@ -66,7 +78,10 @@
       "heading": "Commands",
       "light": "Switch to light theme",
       "dark": "Switch to dark theme"
-    }
+    },
+    "project": "This project",
+    "projects": "Projects",
+    "settings": "Settings"
   },
   "auth": {
     "logout": "Sign out",
@@ -75,7 +90,13 @@
       "pointOne": "Live data: what changes on the server changes in the browser.",
       "pointTwo": "Roles and abilities from the first commit.",
       "pointThree": "Keyboard-first, light and dark, on every screen size.",
-      "footer": "By signing in you agree to the terms of service."
+      "footer": "By signing in you agree to the terms of service.",
+      "banner": {
+        "title": "Cookies on this site",
+        "text": "We use cookies for statistics and embedded media. You decide which, and you can change it at any time.",
+        "reject": "Reject all",
+        "accept": "Accept all"
+      }
     },
     "fields": {
       "name": "Name",
@@ -99,7 +120,9 @@
       "totpTitle": "Two-factor code",
       "totpDescription": "Enter the six-digit code from your authenticator app.",
       "totpBack": "Use a different account",
-      "verified": "Your email address is verified. You can sign in now."
+      "verified": "Your email address is verified. You can sign in now.",
+      "passkey": "Sign in with a passkey",
+      "or": "or"
     },
     "register": {
       "title": "Create your account",
@@ -147,6 +170,51 @@
     }
   },
   "dashboard": {
+    "attention": {
+      "title": "Needs attention",
+      "count": "{count} project | {count} projects",
+      "none": "No project needs you right now.",
+      "types": {
+        "violations": "{count} scan violation | {count} scan violations",
+        "install": "Banner missing on {count} domain | Banner missing on {count} domains",
+        "scan-failed": "Last scan failed",
+        "approval": "Waiting for the client since {time}",
+        "approvalOwn": "Waiting for your approval since {time}",
+        "unpublished": "Changes are not live",
+        "draft": "Not published yet",
+        "scan-missing": "Never scanned",
+        "scan-stale": "Last scan {time}",
+        "texts": "{count} language has unchecked texts | {count} languages have unchecked texts"
+      },
+      "client": {
+        "none": "Nothing waits for you right now.",
+        "violations": "The last scan found {count} cookie or request before visitors agreed | The last scan found {count} cookies or requests before visitors agreed",
+        "install": "The banner is missing on {count} of your domains | The banner is missing on {count} of your domains",
+        "approval": "A change waits for approval since {time}"
+      }
+    },
+    "activity": {
+      "title": "Recently",
+      "none": "Nothing was published or scanned yet.",
+      "publish": "Version {version} went live",
+      "publishBy": "Version {version} went live, by {name}",
+      "scanClean": "Scan found nothing",
+      "scanViolations": "Scan found {count} violation | Scan found {count} violations",
+      "scanFailed": "Scan failed"
+    },
+    "projects": {
+      "title": "Projects",
+      "all": "All projects",
+      "label": "Projects by choices in this period",
+      "project": "Project",
+      "client": "Client",
+      "trend": "Trend",
+      "choices": "Choices",
+      "change": "Change",
+      "optIn": "Opt-in",
+      "reject": "Rejected all",
+      "none": "No project has choices in this period."
+    },
     "title": "Hello, {name}.",
     "subtitle": "This page is yours to replace. Here is where to start.",
     "empty": "Nothing here yet. Run `php artisan make:feature` to add your first feature.",
@@ -166,6 +234,96 @@
         "title": "Go anywhere",
         "body": "The command palette reaches every page you may open, and the theme switch."
       }
+    }
+  },
+  "stats": {
+    "period": {
+      "7": "7 days",
+      "30": "30 days",
+      "90": "90 days",
+      "365": "12 months",
+      "label": "Period"
+    },
+    "before": {
+      "7": "against the 7 days before",
+      "30": "against the 30 days before",
+      "90": "against the 90 days before",
+      "365": "against the 12 months before"
+    },
+    "points": "{value} pts",
+    "share": "Share",
+    "other": "Other",
+    "countedUntil": "Counted up to {time}. New choices are added every five minutes.",
+    "notCounted": "Nothing is counted yet. Choices are added every five minutes.",
+    "chart": {
+      "keyboard": "{label}. The arrow keys read the values.",
+      "period": "Period"
+    },
+    "heatmap": {
+      "less": "Less",
+      "more": "More"
+    },
+    "tiles": {
+      "choices": "Choices",
+      "optIn": "Opt-in rate",
+      "reject": "Reject rate",
+      "gpc": "GPC signals",
+      "perDay": "{count} a day",
+      "records": "Consent records",
+      "lowest": "Lowest: {project}, {rate}",
+      "highest": "Highest: {project}, {rate}",
+      "acceptedAll": "{count} accepted everything",
+      "rejectedAll": "{count} rejected everything",
+      "gpcCount": "{count} with a signal",
+      "export": "Export the records",
+      "design": "Banner design",
+      "policy": "Consent policy",
+      "tooFew": "Too few choices to compare projects (under {count} each)"
+    },
+    "choices": {
+      "title": "Choices over time",
+      "show": "Show",
+      "volume": "Choices",
+      "optIn": "Opt-in rate",
+      "accepted": "Accepted all",
+      "custom": "By category",
+      "rejected": "Rejected all",
+      "current": "This period",
+      "previous": "Period before",
+      "volumeLabel": "Choices per step, split into accepted everything, chose per category and rejected everything",
+      "optInLabel": "Opt-in rate per step, this period and the period before"
+    },
+    "categories": {
+      "title": "Acceptance by category",
+      "counts": "{accepted} accepted · {rejected} rejected",
+      "none": "No answers in this period"
+    },
+    "breakdown": {
+      "title": "Where choices come from",
+      "show": "Split by",
+      "regions": "Regions",
+      "browsers": "Browsers",
+      "modes": "Modes",
+      "region": "Region",
+      "browser": "Browser",
+      "mode": "Mode",
+      "choices": "Choices",
+      "optIn": "Opt-in",
+      "unknownRegion": "Unknown",
+      "eea": "EEA",
+      "opt-in": "Opt-in: asked first",
+      "opt-out": "Opt-out: on until refused",
+      "none": "No choices in this period"
+    },
+    "calendar": {
+      "title": "Choices per day",
+      "meta": "12 months",
+      "label": "Choices per day over the last 12 months",
+      "value": "{amount} choice | {amount} choices",
+      "summary": "{amount} in 12 months, the most on {day}"
+    },
+    "export": {
+      "title": "Records as a file"
     }
   },
   "accessDenied": {
@@ -263,8 +421,34 @@
       "overview": {
         "on": "On",
         "off": "Off",
+        "passkey": "On, with a passkey",
         "authenticator": "Authenticator app",
         "devices": "{count} signed-in device | {count} signed-in devices"
+      },
+      "passkeys": {
+        "title": "Passkeys",
+        "description": "Sign in with your fingerprint, face or device PIN instead of a password. A passkey also skips the two-factor code.",
+        "add": "Add a passkey",
+        "addDescription": "Name it after the device or password manager that keeps it. Your browser asks you to confirm next.",
+        "name": "Name",
+        "nameHint": "For example MacBook, iPhone or 1Password.",
+        "renameTitle": "Rename passkey",
+        "renameNamed": "Rename {name}",
+        "removeNamed": "Remove {name}",
+        "removeTitle": "Remove passkey",
+        "removeConfirm": "Remove {name}? It stops working for this account. Delete it from the device or password manager too.",
+        "empty": "No passkeys yet.",
+        "synced": "Synced",
+        "addedOn": "Added {date}",
+        "lastUsed": "Last used {when}",
+        "neverUsed": "Never used",
+        "added": "Passkey added.",
+        "renamed": "Passkey renamed.",
+        "removed": "Passkey removed.",
+        "unsupported": "This browser does not support passkeys.",
+        "duplicate": "This device already holds a passkey for your account.",
+        "failed": "The passkey was not created. Try again.",
+        "error": "Could not change the passkey: {error}"
       }
     },
     "export": {
@@ -386,7 +570,26 @@
         "expired": "expired"
       }
     },
-    "rowActions": "Row actions"
+    "rowActions": "Row actions",
+    "description": "Who works in this team, and what each of them may do.",
+    "roles": {
+      "owner": {
+        "name": "Owner",
+        "hint": "Everything, including the team's name, other people's roles and removing owners."
+      },
+      "admin": {
+        "name": "Admin",
+        "hint": "Invites and removes people, manages clients and webhooks, and decides how long records are kept."
+      },
+      "member": {
+        "name": "Member",
+        "hint": "Builds and publishes banners for every client. Sees clients and consent records."
+      },
+      "client": {
+        "name": "Client",
+        "hint": "One of a client's people. Sees that client's projects only, with the rights the client has."
+      }
+    }
   },
   "mutations": {
     "notifications": {
@@ -425,10 +628,12 @@
         "error": "That did not work: {error}"
       },
       "update": {
-        "error": "That did not work: {error}"
+        "error": "That did not work: {error}",
+        "success": "Client saved."
       },
       "delete": {
-        "error": "That did not work: {error}"
+        "error": "That did not work: {error}",
+        "success": "Client removed."
       },
       "invite": {
         "error": "That did not work: {error}",
@@ -469,6 +674,14 @@
       "reject": {
         "error": "That did not work: {error}",
         "success": "Declined"
+      },
+      "copySettings": {
+        "error": "That did not work: {error}",
+        "success": "Settings copied"
+      },
+      "setTemplate": {
+        "error": "That did not work: {error}",
+        "success": "Template saved"
       }
     },
     "categories": {
@@ -513,6 +726,66 @@
       },
       "suggest": {
         "error": "Something went wrong."
+      },
+      "shareReport": {
+        "error": "Something went wrong."
+      },
+      "subscribeReport": {
+        "error": "Something went wrong.",
+        "success": "Weekly report updated."
+      }
+    },
+    "scannerInstallations": {
+      "create": {
+        "error": "Could not connect the worker: {error}"
+      },
+      "revoke": {
+        "error": "Could not revoke the worker: {error}",
+        "success": "Worker revoked."
+      }
+    },
+    "managedScripts": {
+      "create": {
+        "error": "That did not work: {error}"
+      },
+      "update": {
+        "error": "That did not work: {error}"
+      },
+      "delete": {
+        "error": "That did not work: {error}"
+      }
+    },
+    "tcfSuspensions": {
+      "create": {
+        "error": "Something went wrong.",
+        "success": "TCF suspended."
+      },
+      "lift": {
+        "error": "Something went wrong.",
+        "success": "Suspension lifted."
+      }
+    },
+    "branding": {
+      "update": {
+        "error": "Something went wrong."
+      }
+    },
+    "experiments": {
+      "save": {
+        "error": "That did not work: {error}",
+        "success": "Draft saved"
+      },
+      "start": {
+        "error": "That did not work: {error}",
+        "success": "Experiment started"
+      },
+      "stop": {
+        "error": "That did not work: {error}",
+        "success": "Experiment stopped"
+      },
+      "apply": {
+        "error": "That did not work: {error}",
+        "success": "Variant b applied"
       }
     }
   },
@@ -575,7 +848,8 @@
       "security": "Security",
       "people": "People",
       "general": "General",
-      "scans": "Scans"
+      "scans": "Scans",
+      "publishing": "Publishing"
     },
     "actions": {
       "markAllSeen": "Mark all as seen",
@@ -625,6 +899,37 @@
         "hint": "A scan found something set before consent.",
         "title": "Set before consent on {project}",
         "body": "{count} cookie, storage key or request is set before consent without being necessary. | {count} cookies, storage keys or requests are set before consent without being necessary."
+      },
+      "publishing_approval_requested": {
+        "label": "Approval requests",
+        "hint": "The agency asks you to approve a new version of a banner.",
+        "title": "Approve version {version} of {project}",
+        "body": "{name} asks you to approve it. Nothing changes on the site until you do."
+      },
+      "publishing_approved": {
+        "label": "Version approved",
+        "hint": "A client approved a version you sent them.",
+        "title": "Version {version} of {project} is live",
+        "body": "{name} approved it."
+      },
+      "publishing_declined": {
+        "label": "Version declined",
+        "hint": "A client declined a version you sent them.",
+        "title": "{name} declined version {version} of {project}",
+        "body": "Nothing changed on the site. Change the project and ask again.",
+        "bodyWithReason": "Nothing changed on the site. Reason: {reason}"
+      },
+      "publishing_published_without_approval": {
+        "label": "Published without approval",
+        "hint": "A version went live that changes nothing a visitor would notice.",
+        "title": "Version {version} of {project} is live",
+        "body": "It changes nothing a visitor would notice, so it did not wait for your approval."
+      },
+      "scans_report": {
+        "label": "Weekly scan report",
+        "hint": "The latest scan of the projects you follow, every Monday.",
+        "title": "Your weekly scan report",
+        "body": "{count} project scanned, {violations} with something set before consent. | {count} projects scanned, {violations} with something set before consent."
       }
     }
   },
@@ -721,7 +1026,10 @@
       "sessionRevoked": "Device signed out",
       "dataExported": "Data exported",
       "tokenCreated": "Access token created",
-      "tokenRevoked": "Access token revoked"
+      "tokenRevoked": "Access token revoked",
+      "passkeyAdded": "Passkey added",
+      "passkeyRemoved": "Passkey removed",
+      "signedInPasskey": "Signed in with a passkey"
     }
   },
   "sessions": {
@@ -932,7 +1240,8 @@
     },
     "attempts": "{count} attempt | {count} attempts",
     "payload": "Payload",
-    "response": "Response"
+    "response": "Response",
+    "emptyHint": "An endpoint gets a signed POST whenever a client, a project or a person changes. New endpoint adds one."
   },
   "unsaved": {
     "title": "Discard changes?",
@@ -957,7 +1266,8 @@
       "rights": "Their rights",
       "people": "People",
       "projects": "Projects",
-      "email": "Email"
+      "email": "Email",
+      "client": "Client"
     },
     "rights": {
       "read-only": "Read-only",
@@ -968,6 +1278,32 @@
       "read-only": "They see their projects and what is published.",
       "approve": "Nothing of theirs goes live until one of them approves it.",
       "edit": "They change and publish their projects themselves."
+    },
+    "emptyHint": "A client is who a banner is for. Add one, then invite its people to see, approve or edit their own projects.",
+    "listError": "The clients could not be loaded.",
+    "search": "Search clients and their people…",
+    "noMatch": "No client matches this search.",
+    "open": "Open {client}",
+    "details": "Name and rights",
+    "invited": "{count} invited",
+    "nobody": "Nobody yet",
+    "deleteHint": "Its people lose access to this team. Their accounts stay.",
+    "deleteBlocked": "A client with projects cannot be removed. Delete or move its projects first.",
+    "people": {
+      "title": "People",
+      "none": "Nobody from this client can sign in yet.",
+      "inviteLabel": "Invite by email",
+      "invited": "Invited, link expires {when}",
+      "expired": "Invitation expired",
+      "remove": "Remove {name}",
+      "resend": "Send the invitation to {email} again",
+      "revoke": "Revoke the invitation for {email}"
+    },
+    "projects": {
+      "none": "No projects yet.",
+      "count": "{count} project | {count} projects",
+      "unit": "project | projects",
+      "open": "Open projects"
     }
   },
   "projects": {
@@ -985,23 +1321,14 @@
       "state": "Live",
       "defaultLocale": "Default language",
       "privacyPolicyUrl": "Privacy policy",
-      "imprintUrl": "Imprint"
+      "imprintUrl": "Imprint",
+      "cookieDomain": "Shared consent domain",
+      "groupUrl": "Page about the group of sites"
     },
     "state": {
       "live": "Version {version}",
       "draft": "Not published",
       "awaiting": "Waiting for approval"
-    },
-    "tabs": {
-      "overview": "Overview",
-      "services": "Services",
-      "texts": "Texts",
-      "theme": "Theme",
-      "policy": "Policy",
-      "settings": "Settings",
-      "consent": "Consent",
-      "tcf": "TCF",
-      "scans": "Scans"
     },
     "locales": {
       "bg": "Bulgarian",
@@ -1022,43 +1349,68 @@
       "lv": "Latvian",
       "mt": "Maltese",
       "nl": "Dutch",
+      "no": "Norwegian",
       "pl": "Polish",
       "pt": "Portuguese",
       "ro": "Romanian",
       "sk": "Slovak",
       "sl": "Slovenian",
-      "sv": "Swedish"
+      "sv": "Swedish",
+      "tr": "Turkish",
+      "uk": "Ukrainian"
     },
     "problems": {
       "privacyPolicy": "Add the privacy policy link in the settings: the banner links to it.",
-      "imprint": "A text links to the imprint: add its link in the settings."
+      "imprint": "A text links to the imprint: add its link in the settings.",
+      "tcfVendorList": "TCF is on, but no Global Vendor List has been synced yet: run php artisan tcf:sync.",
+      "tcfVendors": "TCF is on, but none of the selected vendors is in the current Global Vendor List.",
+      "tcfCountry": "TCF is on: choose the publisher's country in the TCF tab.",
+      "tcfCmpList": "TCF is on, but IAB's CMP list has not been synced yet: run php artisan tcf:sync.",
+      "tcfCmpUnlisted": "The installation's CMP ID is not on IAB's CMP list: check CRUMB_TCF_CMP_ID.",
+      "tcfCmpDeleted": "IAB has deleted the installation's CMP ID from its CMP list: TCF cannot be published with it.",
+      "tcfLayout": "TCF needs the modal layout, which covers the page until the visitor chooses: change it in the theme.",
+      "tcfSettingsButton": "TCF needs a way back to the settings on every page: turn on the settings button in the theme, or confirm in the TCF tab that every page links to them.",
+      "tcfContrast": "TCF needs a contrast of at least 5:1 for the main buttons: pick a stronger primary colour in the theme.",
+      "tcfCss": "TCF projects cannot use custom CSS, which could hide what visitors must see: empty it in the theme.",
+      "tcfGroupLink": "TCF with consent shared across subdomains needs the page about the group of sites: add its link in the settings.",
+      "tcfLoad": "A service runs governed by TCF without a TCF vendor: link it to its vendor in the TCF tab, or let it wait for its category.",
+      "consentModeAdvanced": "Advanced Consent Mode runs every service with Consent Mode signals before consent, and only Google tags answer with cookieless pings: remove the signals from the other services, or use basic."
     },
     "publish": {
-      "live": "Live on the sites",
       "action": "Publish version {version}",
       "request": "Ask the client to approve",
       "asksAgain": "Visitors who already chose are asked again: a service or category is new or moved.",
       "keepsChoices": "Visitors keep their choice.",
-      "pending": "{name} asked to publish on {when}. It goes live once the client approves.",
       "someone": "Someone",
       "approve": "Approve and publish",
-      "reject": "Decline"
+      "reject": "Decline",
+      "review": "Review and publish",
+      "short": "Publish",
+      "reviewRequest": "Review the request",
+      "live": "Live on the sites",
+      "pending": "{name} asked to publish on {when}. It goes live once the client approves.",
+      "drafts": {
+        "texts": "{count} language ships banner texts an AI drafted and nobody checked: {languages}. They publish labelled unreviewed; this does not block the publish. | {count} languages ship banner texts an AI drafted and nobody checked: {languages}. They publish labelled unreviewed; this does not block the publish.",
+        "tcf": "The TCF labels in {count} language are an AI draft nobody checked: {languages}. | The TCF labels in {count} languages are an AI draft nobody checked: {languages}.",
+        "more": "{languages} and {count} more",
+        "open": "Show"
+      }
     },
     "embed": {
-      "title": "Embed",
       "hint": "First in the <head> of every page, before any tag it controls.",
       "markup": "Mark what waits for consent",
       "copied": "Copied",
-      "checkTitle": "Install check",
       "check": "Check now",
       "checkFailed": "The check did not run: {error}",
-      "noDomains": "Add the domains in the settings to check them.",
       "checked": "Checked {when}",
       "status": {
-        "found": "loads the banner",
-        "missing": "tag not found on the home page",
-        "unreachable": "could not be reached"
-      }
+        "found": "Tag found in the page",
+        "missing": "Tag not found on the home page",
+        "unreachable": "Could not be reached"
+      },
+      "title": "Embed",
+      "checkTitle": "Install check",
+      "noDomains": "Add the domains in the settings to check them."
     },
     "history": {
       "title": "History",
@@ -1070,7 +1422,9 @@
         "published": "Published",
         "rejected": "Declined",
         "superseded": "Replaced"
-      }
+      },
+      "error": "The history could not be loaded.",
+      "request": "Request"
     },
     "categories": {
       "necessary": "Necessary",
@@ -1087,15 +1441,15 @@
         "name": "Name",
         "description": "Description",
         "preselected": "Preselected"
-      }
+      },
+      "removeFirst": "Move or remove its services first"
     },
     "services": {
       "add": "Add service",
       "createTitle": "Add a service",
       "editTitle": "Edit service",
-      "createDescription": "Pick one from the catalogue or describe your own.",
       "catalog": "From the catalogue",
-      "custom": "A service of my own",
+      "custom": "Describe my own",
       "deleteTitle": "Remove service",
       "deleteConfirm": "Remove {service}? Its tags stop running on the next publish.",
       "none": "Nothing here yet.",
@@ -1122,16 +1476,62 @@
         "consentMode": "Google Consent Mode signals"
       },
       "hostCount": "{count} host | {count} hosts",
-      "cookieCount": "{count} cookie | {count} cookies"
+      "cookieCount": "{count} cookie | {count} cookies",
+      "pickHint": "Search the catalogue. Enter picks a service, and the search is ready for the next one.",
+      "search": "Search by name, vendor, cookie or host",
+      "all": "All",
+      "added": "{service} is added",
+      "resultCount": "{count} service | {count} services",
+      "inProject": "Added",
+      "hasTag": "crumb can load this tag",
+      "noMatches": "Nothing in the catalogue matches \"{term}\"",
+      "noMatchesHint": "Try the vendor's name or a cookie the service sets. A service the catalogue does not have can be described by hand.",
+      "customTitle": "A service of your own",
+      "customDescription": "For a tool the catalogue does not have. Visitors read the name, the vendor and the description in the banner.",
+      "backToList": "Back to the catalogue",
+      "managed": "Let crumb load the tag",
+      "managedHint": "The site then needs no code for it. The tag is added once a visitor accepts the category, and never before.",
+      "markHint": "The site keeps the tag in its own code. Mark its script or frame like this, so it waits for consent:",
+      "placement": "In the banner's settings",
+      "alwaysOn": "always on",
+      "addTag": "Add the tag",
+      "retentionUnits": {
+        "session": "session",
+        "days": "{count} day | {count} days",
+        "months": "{count} months",
+        "years": "{count} year | {count} years"
+      },
+      "loadError": "The services could not be loaded",
+      "empty": {
+        "title": "No services yet",
+        "description": "A service is one tool on the site that sets cookies or loads from another company: analytics, an ad pixel, a video player, a map. Visitors accept or reject services by category.",
+        "action": "Add service opens the catalogue of common tools, with their cookies and hosts filled in."
+      },
+      "count": "{count} service | {count} services",
+      "loadedByCrumb": "crumb loads the tag",
+      "changeId": "Change",
+      "loadedBySite": "Tag in the site's code, marked with",
+      "letCrumbLoad": "Let crumb load it",
+      "deleteManagedConfirm": "Remove {service}? crumb stops loading its tag on the next publish, and the managed script goes with it.",
+      "changeDetails": "Change details",
+      "createDescription": "Pick one from the catalogue or describe your own.",
+      "load": {
+        "title": "When it loads",
+        "category": "Wait for the category",
+        "categoryHint": "Runs once the visitor accepts {category}. After a reject the site shows no ads from it.",
+        "tcf": "Load after any choice, governed by TCF",
+        "tcfHint": "Runs once the visitor has chosen, also after a reject, and reads from the TC string what it may do. An ad tag such as AdSense then serves limited ads without consent: no ad cookies, no profile, no personalisation. Visitors are asked again after a change.",
+        "tcfShort": "Loads after any choice, governed by TCF"
+      },
+      "customHint": "Fill in by hand"
     },
     "texts": {
       "banner": "Banner",
-      "bannerHint": "An empty field uses the shipped text shown in it. The description links {'{privacyPolicy}'} and {'{imprint}'}.",
+      "bannerHint": "The description links {'{privacyPolicy}'} and {'{imprint}'}.",
       "categories": "Categories",
       "services": "Services",
       "name": "{of}: name",
       "description": "{of}: description",
-      "unreviewed": "Shipped text is an unreviewed draft",
       "save": "Save texts",
       "keys": {
         "title": "Title",
@@ -1144,19 +1544,66 @@
         "placeholder": "Blocked content",
         "placeholderLoad": "Load content button",
         "privacyPolicy": "Privacy policy link",
-        "imprint": "Imprint link"
-      }
+        "imprint": "Imprint link",
+        "cookieName": "Name column",
+        "cookieType": "Type column",
+        "cookieRetention": "Retention column",
+        "cookieSession": "Session",
+        "cookiePersistent": "Until deleted",
+        "cookieProvider": "Provider",
+        "consentId": "Consent ID",
+        "consentDate": "Date of the choice",
+        "consentNone": "No choice yet",
+        "consentAllowed": "Allowed categories",
+        "consentChange": "Change cookie choices button",
+        "cookieChoices": "Name of crumb's own cookie",
+        "cookieChoicesDescription": "Purpose of crumb's own cookie"
+      },
+      "cookies": "Cookie information",
+      "language": "Language",
+      "compare": "Compare with",
+      "noCompare": "No comparison",
+      "search": "Search the texts",
+      "changedOnly": "Changed only",
+      "changed": "Changed",
+      "changedCount": "{count} text changed | {count} texts changed",
+      "useShipped": "Use shipped text",
+      "shipped": "Shipped:",
+      "noMatches": "No text matches \"{term}\".",
+      "noneChanged": "Nothing changed in this language. All {total} texts are the shipped ones.",
+      "loadError": "The texts could not be loaded",
+      "links": "Links to",
+      "linkUnset": "no address yet, see Project settings",
+      "review": {
+        "source": "This is the source text. It is still waiting for a legal review.",
+        "checked": "A person checked every shipped text in this language against the source. No legal review.",
+        "allDrafts": "Every shipped text in this language is an AI draft nobody checked. It publishes labelled unreviewed; a text typed here replaces it.",
+        "someDrafts": "{count} shipped text in this language is an AI draft nobody checked. It publishes labelled unreviewed; a text typed here replaces it. | {count} shipped texts in this language are AI drafts nobody checked. They publish labelled unreviewed; a text typed here replaces one.",
+        "field": "AI draft",
+        "tab": "Ships AI drafts nobody checked"
+      },
+      "unreviewed": "Shipped text is an unreviewed draft"
     },
     "theme": {
       "layout": "Layout",
       "position": "Position",
+      "presets": "Look",
+      "presetNames": {
+        "ink": "Ink",
+        "outline": "Outline",
+        "accent": "Accent"
+      },
       "colors": "Colours",
-      "colorsHint": "Empty colours follow the visitor's light or dark mode. Setting any colour fixes the palette.",
+      "colorsHint": "Empty colours follow the visitor's light or dark mode. Setting a colour fixes the palette, unless dark mode colours are set too.",
+      "darkColors": "Dark mode colours",
+      "darkColorsHint": "For visitors in dark mode, over the colours above. Empty ones keep the colour above or the dark default.",
       "shape": "Type and shape",
       "default": "Default",
       "css": "Custom CSS",
       "cssHint": "Applies inside the banner only. It may not load files or animate.",
-      "reset": "Reset",
+      "settingsButton": "Settings button",
+      "settingsButtonHint": "Lets visitors change their choice later, from a small button in this corner. Pages with the cookie information do without it.",
+      "settingsButtonOff": "Off",
       "save": "Save theme",
       "firstLayer": "Banner",
       "settingsLayer": "Settings",
@@ -1195,29 +1642,81 @@
         "size": "Reject all and Accept all must be the same size.",
         "weight": "Reject all and Accept all must use the same font weight and size.",
         "colours": "Reject all and Accept all must use the same colours.",
-        "runtime": "This theme has no custom CSS: at this width the banner itself sizes them differently."
-      }
+        "runtime": "This theme has no custom CSS: at this width the banner itself sizes them differently.",
+        "blocked": "Custom CSS makes Reject all and Accept all differ. Fix it to save."
+      },
+      "previewLayer": "Layer",
+      "previewLocale": "Preview language",
+      "previewScheme": "Visitor's colour mode",
+      "previewWidth": "Screen",
+      "previewError": "The preview could not be loaded.",
+      "pickColor": "pick a colour",
+      "useDefault": "Use the default",
+      "presetsHint": "Sets the button style and colour, light and dark. Every token can still be changed afterwards.",
+      "reset": "Reset",
+      "preview": "Preview",
+      "previewDrawing": "Loading the banner",
+      "previewFailed": "The banner did not load.",
+      "previewStale": "The last change did not load. This is the banner before it."
     },
     "policy": {
-      "default": "Default mode",
-      "defaultHint": "Where no region override applies. Without a region signal the banner always asks first.",
+      "default": "How the banner asks",
+      "defaultHint": "This applies wherever no region rule below says otherwise. A visitor whose region is not known is always asked first.",
       "modes": {
         "opt-in": "Opt-in",
         "opt-out": "Opt-out"
       },
       "modesHint": {
-        "opt-in": "Nothing optional runs until the visitor agrees. Required in the EEA, UK and Switzerland.",
-        "opt-out": "Preselected categories run until the visitor objects. A GPC signal counts as an objection."
+        "opt-in": "Nothing optional runs until the visitor agrees. The banner offers Accept all, Reject all and Settings with the same weight. The law requires this in the EEA, the UK and Switzerland.",
+        "opt-out": "The categories you preselect run from the first page view. The banner is a notice with Settings and Reject. A browser that sends Global Privacy Control counts as a reject. Not allowed in the EEA, the UK and Switzerland."
       },
-      "regions": "Region overrides",
-      "regionsHint": "A country code, EEA, UK, CH or a US state such as US-CA.",
-      "noRegions": "No overrides: the default mode applies everywhere.",
-      "region": "Region",
-      "addRegion": "Add region",
+      "regions": "Region rules",
+      "regionsHint": "Countries and US states that are asked the other way. The banner learns the visitor's region from the server that delivers it.",
+      "addRegion": "Add a country or US state",
       "reask": "Asking again",
       "reaskHint": "After a reject the banner stays away this long, then asks again.",
       "reaskLabel": "Wait after a reject",
-      "save": "Save policy"
+      "save": "Save policy",
+      "modeTitles": {
+        "opt-in": "Ask first",
+        "opt-out": "Run until the visitor objects"
+      },
+      "noRegionMatch": "No country or state matches.",
+      "locked": "Always asked first, by law",
+      "groups": {
+        "EEA": "European Economic Area",
+        "UK": "United Kingdom",
+        "CH": "Switzerland"
+      },
+      "summary": {
+        "title": "What visitors get",
+        "everywhere": "Everywhere",
+        "elsewhere": "Everywhere else",
+        "unknown": "Region not known",
+        "beforeOptIn": "Before a choice, only necessary services run.",
+        "beforeOptOut": "Before a choice, these also run: {categories}.",
+        "beforeOptOutNone": "Before a choice, only necessary services run, because no category is preselected yet.",
+        "banner": {
+          "opt-in": "The banner asks with Accept all, Reject all and Settings.",
+          "opt-out": "The banner is a notice with Settings and Reject. Global Privacy Control rejects for the visitor."
+        },
+        "preselectHint": "Which categories run before a choice is set per category, under"
+      },
+      "noRegions": "No overrides: the default mode applies everywhere.",
+      "region": "Region",
+      "acceptLabel": "Ask again after an accept",
+      "months": "{count} months",
+      "acceptDefault": "{count} months (default)",
+      "acceptHint": "An accepted choice holds this long, then the banner asks again, so visitors are reminded they can change it. 13 months is the longest, as IAB's TCF asks.",
+      "acceptTcf": "This project uses TCF, which asks for a reminder at least every 13 months. A shorter wait is fine.",
+      "consentMode": {
+        "title": "Google Consent Mode",
+        "hint": "How Google tags behave before a visitor allows them. Visitors see the same banner either way.",
+        "basic": "Basic",
+        "basicHint": "Google tags wait until the visitor allows them, like every other service. Until then Google receives nothing from them.",
+        "advanced": "Advanced",
+        "advancedHint": "Google tags load from the first page view with every Consent Mode signal denied. Before a choice and after a reject they send Google cookieless pings: no cookies are read or set, but each ping tells Google the page, the time, the browser and its IP address, and that consent is missing. Google uses them to estimate conversions. crumb also turns on ads_data_redaction, which removes ad click identifiers from the pings, and never turns on url_passthrough. Only Google tags may list Consent Mode signals in this mode."
+      }
     },
     "settings": {
       "site": "Site",
@@ -1228,38 +1727,485 @@
       "deleteTitle": "Delete project",
       "deleteHint": "Published files stay online until the tag is removed from the site.",
       "delete": "Delete project",
-      "deleteConfirm": "Delete {project} with its services and history?"
+      "deleteConfirm": "Delete {project} with its services and history?",
+      "siteHint": "The name is for you and the client. The domains are where the banner runs: the install check and the scans visit them.",
+      "cookieDomainHint": "To ask once for every subdomain, such as shop.example.com and blog.example.com, enter example.com. Every domain above has to be under it. Empty: each domain asks on its own.",
+      "languageCount": "{count} of {total} languages",
+      "selectAll": "Select all",
+      "onlyDefault": "Only the default",
+      "default": "Default",
+      "groupUrlHint": "The sites under {domain} share one consent. A page that lists them, which TCF banners link to.",
+      "groupUrlTcf": "The sites under {domain} share one consent, so the TCF banner must link a page that lists them. Required for TCF.",
+      "template": "Template",
+      "templateHint": "New projects of the team start from the template, whatever their client. A team has one.",
+      "useAsTemplate": "Use as template for new projects",
+      "copy": "Copy settings",
+      "copyHint": "Replace parts of this project with another project's. Nothing goes live until you publish.",
+      "copySource": "From project",
+      "copyGroups": "What to copy",
+      "copyNoProjects": "No other project in this team.",
+      "copyTitle": "Copy settings from {source}?",
+      "copyConfirm": "This replaces the following of {project}: {groups}.",
+      "copyScope": "Services and categories are what visitors are asked about. When they change, the banner asks every visitor again after the next publish.",
+      "copyAction": "Replace and copy"
     },
     "tcf": {
       "title": "IAB TCF",
-      "description": "For sites that sell programmatic ads. The banner then shows the purposes and vendors of the IAB Global Vendor List and answers __tcfapi with a TC string.",
-      "off": "TCF is off for this installation. It needs an IAB CMP ID in CRUMB_TCF_CMP_ID; until then nothing of TCF is published.",
-      "cmpId": "CMP ID",
-      "gvl": "Global Vendor List",
+      "description": "For sites that sell programmatic ads. The banner then lists IAB's advertising purposes and the ad vendors the publisher works with, and passes each visitor's choices to those vendors in IAB's standard format.",
+      "cmpId": "IAB registration (CMP ID)",
+      "gvl": "IAB vendor list",
       "gvlVersion": "Version {version}, updated {date}",
       "noGvl": "Not synced yet. Run php artisan tcf:sync.",
       "enabled": "Use TCF on this project",
       "enabledHint": "Visitors are asked again when TCF is turned on or a vendor is added.",
       "country": "Publisher's country",
       "countryHint": "The country whose law applies to the publisher, usually where its business is registered.",
-      "countryLabel": "Country code",
-      "vendors": "Vendors",
-      "vendorsHint": "The ad tech vendors the publisher works with. Only these are shown to visitors and can receive consent.",
-      "noVendors": "No vendors selected.",
-      "removeVendor": "Remove {vendor}",
+      "vendors": "Ad vendors",
+      "vendorsHint": "The ad vendors the publisher works with. Only these are shown to visitors and can receive consent. The list opens on the vendors suggested for this project and the ones selected; search for any other vendor on IAB's list. None is selected for you.",
       "search": "Search vendors by name or ID",
       "noMatches": "No vendor matches.",
       "more": "Showing {shown} of {total}. Search to narrow the list.",
       "services": "Services",
-      "servicesHint": "The vendor each service belongs to. A service still runs only when its category is accepted; its vendor then reads the TCF choices.",
+      "servicesHint": "The ad vendor each service belongs to. A service still runs only when its category is accepted; its vendor then reads the visitor's TCF choices.",
       "noServices": "This project has no services yet.",
-      "noVendor": "No TCF vendor",
-      "save": "Save TCF settings"
+      "noVendor": "No ad vendor",
+      "save": "Save TCF settings",
+      "loadError": "The TCF settings could not be loaded",
+      "countryPlaceholder": "Pick a country",
+      "selectedCount": "{selected} of {total} selected",
+      "selectedOnly": "Selected only",
+      "countryLabel": "Country code",
+      "removeVendor": "Remove {vendor}",
+      "suggested": "Suggested for this project",
+      "suggestedFor": "Suggested for {services}",
+      "nonePicked": "Nothing selected yet.",
+      "notSelected": "{vendor} (not selected)",
+      "tooManyVendors": "{count} vendors are selected. Visitors can hardly weigh more than {limit}: keep the ones the publisher works with.",
+      "resurface": "Pages link to the cookie settings themselves",
+      "resurfaceHint": "TCF needs a way back to the cookie settings on every page, and the floating settings button is off. Turn this on only when every page has its own link to the settings, for example in the footer or in the cookie information.",
+      "resurfaceTheme": "Turn the settings button on instead",
+      "status": {
+        "title": "Status",
+        "gvlAge": "IAB updated it {when}.",
+        "gvlStale": "IAB updated it {when}. It publishes a new list every week, so tcf:sync may have stopped.",
+        "cmp": {
+          "listed": "On IAB's CMP list.",
+          "test": "A test ID. Banners with it publish only on a test install, never on a live site; the TCF guide in crumb's docs has the details.",
+          "unsynced": "IAB's CMP list has not been synced yet: run php artisan tcf:sync.",
+          "unlisted": "Not on IAB's CMP list: TCF does not publish until IAB lists it.",
+          "deleted": "IAB deleted it from its CMP list: TCF cannot be published with it."
+        },
+        "suspendedLabel": "Suspended",
+        "suspended": "Since {date}",
+        "suspendedHint": "The operator of this installation turned TCF off for this project. The banner runs without TCF until the operator lifts the suspension and the project is published again."
+      },
+      "restrictions": {
+        "title": "Consent instead of legitimate interest",
+        "hint": "Vendors may base these purposes on legitimate interest, which visitors have to object to. Turn one on to ask for consent instead, for every vendor that allows both. Visitors are asked again after a change.",
+        "switch": "Ask for consent instead of legitimate interest",
+        "purposes": {
+          "2": {
+            "name": "Use limited data to select advertising",
+            "hint": "Ads picked from the page and a rough location, without a profile."
+          },
+          "7": {
+            "name": "Measure advertising performance",
+            "hint": "Whether ads were delivered, seen and clicked."
+          },
+          "9": {
+            "name": "Understand audiences through statistics or combinations of data from different sources",
+            "hint": "Reports about who sees the content and the ads."
+          },
+          "10": {
+            "name": "Develop and improve services",
+            "hint": "Using the data to build and improve the vendors' own products."
+          }
+        }
+      },
+      "atps": {
+        "title": "Google ad tech providers",
+        "hint": "Companies Google's ad products work with that are not on IAB's vendor list. Visitors are asked about them in Google's own consent list (Additional Consent), beside the IAB choices, and the banner names each with its privacy policy. Pick the ones the publisher's Google ads use; none is picked for you.",
+        "search": "Search providers by name or ID",
+        "privacy": "Privacy policy",
+        "none": "Google's list of ad tech providers has not been synced yet. Run php artisan tcf:sync."
+      },
+      "offInstall": "TCF is off: this crumb installation has no CMP ID registered with IAB yet, so no project can use it. Sites without programmatic ads need none of this.",
+      "offProject": "TCF is off for this project. Sites without programmatic ads need none of this.",
+      "setUp": "Set up TCF",
+      "foundByScan": "Seen on the site by the last scan",
+      "featuredMore": "Search to find any of the other {count} vendors on IAB's list.",
+      "featuredNone": "Nothing suggested or selected yet. Search IAB's list of {total} vendors by name or ID.",
+      "needs": {
+        "title": "What you need",
+        "cmp": "A CMP ID registered with IAB, on this installation",
+        "cmpSet": "CMP ID {id}",
+        "cmpMissing": "Whoever runs this crumb installation registers with IAB and adds the ID. The TCF guide in crumb's docs says how.",
+        "country": "The publisher's country",
+        "countryMissing": "You pick it when you set TCF up.",
+        "vendors": "The ad vendors the publisher works with",
+        "vendorsSuggested": "{count} suggested from this project's services and scans. You pick them when you set TCF up.",
+        "vendorsMissing": "You pick them from IAB's vendor list when you set TCF up."
+      },
+      "languages": {
+        "title": "Languages of the TCF labels",
+        "hint": "The purposes and their descriptions are IAB's own translations. crumb adds the labels around them: the intro, headings, switches and vendor facts.",
+        "drafts": "AI draft nobody checked, in {count} language | AI draft nobody checked, in {count} languages",
+        "source": "Source text, waiting for a legal review",
+        "checked": "Checked by a person, in {count} language | Checked by a person, in {count} languages"
+      },
+      "off": "TCF is off for this installation. It needs an IAB CMP ID in CRUMB_TCF_CMP_ID; until then nothing of TCF is published.",
+      "noVendors": "No vendors selected."
+    },
+    "sections": {
+      "overview": "Overview",
+      "services": "Services",
+      "scripts": "Scripts",
+      "texts": "Texts",
+      "theme": "Theme",
+      "policy": "Policy",
+      "tcf": "TCF",
+      "experiment": "Experiment",
+      "scans": "Scans",
+      "consent": "Consent",
+      "settings": "Project settings"
+    },
+    "groups": {
+      "banner": "Banner",
+      "monitor": "Monitor"
+    },
+    "ofClient": "The banners of {client}.",
+    "emptyClient": "{client} has no projects yet.",
+    "missing": {
+      "title": "Project not found",
+      "description": "It was removed, or it belongs to a team or client you are not signed in to.",
+      "back": "All projects"
+    },
+    "loadError": {
+      "title": "The project could not be loaded",
+      "description": "The server did not answer. Your changes elsewhere are not affected."
+    },
+    "listError": "The projects could not be loaded.",
+    "tabs": {
+      "overview": "Overview",
+      "services": "Services",
+      "texts": "Texts",
+      "theme": "Theme",
+      "policy": "Policy",
+      "settings": "Settings",
+      "consent": "Consent",
+      "tcf": "TCF",
+      "scans": "Scans",
+      "scripts": "Scripts",
+      "experiment": "Experiment"
+    },
+    "cookieEmbed": {
+      "title": "Cookie information for the privacy policy",
+      "hint": "Put this element into the privacy policy page. The banner fills it with the categories, services and cookies in the visitor's language, the visitor's consent ID and a button for the settings. Its code loads only on pages that contain the element."
+    },
+    "scripts": {
+      "intro": "Tags crumb loads on the site itself, once the visitor accepts the category of their service. The site then needs nothing but the crumb snippet.",
+      "add": "Add script",
+      "createTitle": "Add a managed script",
+      "editTitle": "Edit script",
+      "source": "Vendor documentation",
+      "deleteTitle": "Remove script",
+      "deleteConfirm": "Remove {script}? crumb stops loading it on the next publish. Its service stays.",
+      "pickHint": "Pick a service and fill in the ID from the vendor's account. crumb adds the service to the banner too.",
+      "invalid": "That is not a {label}. It looks like {example}.",
+      "required": "Fill in the {label}, for example {example}.",
+      "valid": "Fits",
+      "editDescription": "The new value reaches visitors with the next publish.",
+      "loadError": "The scripts could not be loaded",
+      "empty": {
+        "title": "No managed scripts yet",
+        "action": "Add script picks a tag from the catalogue and asks for its ID."
+      },
+      "toServices": "All services",
+      "missing": "This template is no longer shipped. The tag is not published.",
+      "loadsAlways": "Loads on every page view, as a necessary service",
+      "loadsAfter": "Loads once a visitor accepts {category}",
+      "looksLike": "Looks like {example}",
+      "createDescription": "Pick a template and fill in the IDs from the vendor account.",
+      "template": "Template",
+      "pickTemplate": "Pick a service",
+      "example": "For example {example}",
+      "noParameters": "This template has nothing to fill in.",
+      "runsWith": "Runs with the service {service}, in {category} unless the project puts it elsewhere.",
+      "loadsWith": "Loads with {service} · {category}",
+      "none": "No managed scripts yet."
+    },
+    "changes": {
+      "title": "What changes for visitors",
+      "none": "Nothing a visitor would notice. The published files are brought up to date.",
+      "more": "and {count} more",
+      "asksAgain": "asks again",
+      "service-added": "{name} is added to {to}",
+      "service-removed": "{name} is removed",
+      "service-moved": "{name} moves from {from} to {to}",
+      "service-changed": "{name} has new cookies, hosts or details",
+      "category-added": "{name} is a new category",
+      "category-removed": "The category {name} is removed",
+      "category-preselected-on": "{name} is switched on before a choice where opt-out applies",
+      "category-preselected-off": "{name} is no longer switched on before a choice",
+      "script-added": "crumb loads the {name} tag",
+      "script-removed": "crumb stops loading the {name} tag",
+      "script-changed": "The {name} tag has new settings",
+      "texts": "{language}: {count} text reads differently | {language}: {count} texts read differently",
+      "locale-added": "{language} is added as a language",
+      "locale-removed": "{language} is removed as a language",
+      "default-locale": "The default language changes from {from} to {to}",
+      "links": "The privacy policy, imprint or group of sites link changes",
+      "layout": "The layout changes from {from} to {to}",
+      "position": "The position changes from {from} to {to}",
+      "look": "Colours, buttons or shape look different",
+      "settings-button": "Settings button: {to}",
+      "settings-button-off": "The settings button is removed",
+      "shared-consent": "Consent is shared across the subdomains of {to}",
+      "shared-consent-off": "Consent is no longer shared across subdomains",
+      "policy-default": "The default mode changes from {from} to {to}",
+      "policy-regions": "{count} region follows another mode | {count} regions follow another mode",
+      "policy-reask": "After a reject the banner asks again after {to} days, not {from}",
+      "policy-reask-accept": "After an accept the banner asks again after {to} days, not {from}",
+      "consent-mode": "Google Consent Mode changes from {from} to {to}",
+      "tcf-on": "IAB TCF is switched on",
+      "tcf-off": "IAB TCF is switched off",
+      "tcf-vendors": "{count} TCF vendor is added or removed | {count} TCF vendors are added or removed",
+      "tcf-atps": "{count} Google ad tech provider is added or removed | {count} Google ad tech providers are added or removed",
+      "tcf-restrictions": "Purposes that need consent instead of legitimate interest change from {from} to {to}",
+      "details": "Show before and after",
+      "before": "Before",
+      "after": "After",
+      "unset": "Not set",
+      "linkNames": {
+        "privacyPolicy": "Privacy policy",
+        "imprint": "Imprint",
+        "group": "Group of sites"
+      }
+    },
+    "status": {
+      "liveSince": "Version {version}, published {when}",
+      "loadError": "What would change could not be loaded.",
+      "draft": {
+        "title": "Not published yet",
+        "text": "Visitors see no banner until the project is published and the tag is on the site."
+      },
+      "live": {
+        "title": "Live"
+      },
+      "changed": {
+        "title": "{count} change is not live yet | {count} changes are not live yet"
+      },
+      "pending": {
+        "title": "Waiting for {client}",
+        "text": "{name} asked on {when}. It goes live once one of the client's people approves it.",
+        "movedOn": "The project changed after the request. Ask again to include the newer changes.",
+        "again": "Ask again"
+      },
+      "approve": {
+        "title": "{name} asks you to approve version {version}",
+        "text": "Nothing changes on the site until you approve.",
+        "declineTitle": "Decline this version?",
+        "declineConfirm": "Nothing goes live. The agency sees that you declined and can ask again.",
+        "reasonLabel": "Reason (optional)",
+        "reasonHint": "It goes to the agency with your answer and stays in the project's history."
+      }
+    },
+    "review": {
+      "title": "Publish version {version}",
+      "requestTitle": "Ask {client} to approve version {version}",
+      "description": "Version {version} is live now.",
+      "firstDescription": "The first version of this banner.",
+      "fix": "Fix",
+      "asksAgain": "Visitors who already chose are asked again, because something they were not asked about is new.",
+      "first": {
+        "title": "What goes live",
+        "services": "{count} service in {categories} categories | {count} services in {categories} categories",
+        "languages": "{count} language: {languages} | {count} languages: {languages}",
+        "policy": {
+          "opt-in": "Asks before anything optional runs",
+          "opt-out": "Runs preselected categories until the visitor objects, outside the EEA, the UK and Switzerland"
+        }
+      },
+      "done": {
+        "title": "Version {version} is live",
+        "description": "Sites pick it up within a few minutes, as browsers fetch the new file.",
+        "first": "Add this tag first in the <head> of the site. The banner shows from the next page view.",
+        "scan": "Scan the site now",
+        "close": "Done"
+      },
+      "sent": {
+        "title": "Sent to {client}",
+        "description": "It goes live once one of their people approves it. They find the request on the project's overview."
+      },
+      "noServices": "No service asks for consent yet, so the banner would ask visitors about nothing. Add the services the site uses first, or publish and scan the site to find them.",
+      "addServices": "Add services",
+      "noApproval": "Goes live without {client}'s approval, because nothing changes for visitors. Their people are told in their inbox."
+    },
+    "install": {
+      "title": "Install on the site",
+      "tag": "The crumb tag",
+      "platform": "Platform",
+      "show": "Show",
+      "markupHint": "A tag crumb loads as a managed script needs nothing here. A tag the site keeps in its own code waits for consent once it is marked like this, with the key of its service.",
+      "platforms": {
+        "html": {
+          "name": "HTML",
+          "step1": "Paste the tag right after the opening <head> tag of every page, usually in the site's layout or header template.",
+          "step2": "Keep it above every other script, and without async or defer, so it runs before the tags it controls."
+        },
+        "wordpress": {
+          "name": "WordPress",
+          "step1": "Open the theme's header.php (Appearance, Theme file editor) or a header code plugin such as WPCode.",
+          "step2": "Paste the tag right after <head>, above wp_head() and every other script.",
+          "step3": "Exclude it from the cache or optimisation plugin, so it is not deferred, combined or moved to the footer."
+        },
+        "shopify": {
+          "name": "Shopify",
+          "step1": "In the admin, go to Online Store, Themes, then Edit code on the live theme.",
+          "step2": "Open layout/theme.liquid and paste the tag right after <head>.",
+          "step3": "Save. Switch off Shopify's own cookie banner under Settings, Customer privacy, so visitors are asked once."
+        },
+        "webflow": {
+          "name": "Webflow",
+          "step1": "Open Site settings, Custom code.",
+          "step2": "Paste the tag at the top of Head code.",
+          "step3": "Save and publish the site. Custom code needs a paid site plan."
+        },
+        "gtm": {
+          "name": "Tag Manager",
+          "step1": "Paste the tag into the page itself, above the Google Tag Manager snippet. Do not load crumb from a tag inside the container: it would start after the tags it holds back.",
+          "step2": "crumb sets Google Consent Mode before the container starts. Tags with consent checks then wait for the visitor's choice. To set Consent Mode in the container instead, import crumb's tag template from its repository and fire it on Consent Initialization."
+        }
+      },
+      "collapsed": "For whoever puts the banner on the site.",
+      "hide": "Hide"
+    },
+    "health": {
+      "title": "Health",
+      "install": "Banner on the sites",
+      "unchecked": "Not checked yet",
+      "noDomains": "This project has no domains yet.",
+      "addDomains": "Add them",
+      "scan": "Last scan",
+      "openScans": "Open scans",
+      "scanning": "A scan is running",
+      "scanError": "The scans could not be loaded.",
+      "stale": "{when}, due for a new scan",
+      "installHint": "The check looks for the tag in the HTML. A scan shows whether the banner runs: it reports every page where crumb does not start."
+    },
+    "steps": {
+      "title": "Next steps",
+      "progress": "{done} of {total} done",
+      "services": {
+        "title": "Add the services the site uses",
+        "text": "Analytics, ads, videos, maps, chat: everything that sets cookies or loads from another company.",
+        "action": "Add services"
+      },
+      "publish": {
+        "title": "Publish the first version",
+        "text": "You see what goes live before anything does.",
+        "action": "Review"
+      },
+      "install": {
+        "title": "Put the tag on the site",
+        "text": "Paste it into the site, then run the check on the right.",
+        "action": "How to install"
+      },
+      "scan": {
+        "title": "Scan the site",
+        "text": "A scan shows what the site sets before a visitor chooses.",
+        "action": "Open scans"
+      }
+    },
+    "conflict": {
+      "reloaded": "Someone else saved this while you were editing. The fields now show their version. Make your change again and save."
+    },
+    "editor": {
+      "save": "Save the open section",
+      "unsaved": "Unsaved changes",
+      "discard": "Discard",
+      "conflict": "Someone else changed {count} of the settings you edited. Saving keeps your version of it. | Someone else changed {count} of the settings you edited. Saving keeps your version of them.",
+      "takeTheirs": "Take theirs",
+      "saveMine": "Save mine"
+    },
+    "list": {
+      "search": "Search projects, domains and clients…",
+      "columns": {
+        "project": "Project",
+        "banner": "Banner",
+        "scan": "Last scan",
+        "optIn": "Opt-in, 30 days",
+        "choices": "Choices"
+      },
+      "segments": {
+        "all": "All",
+        "attention": "Needs attention",
+        "approval": "Waiting for approval",
+        "draft": "Not published"
+      },
+      "state": {
+        "live": "Live",
+        "approval": "Waiting for approval",
+        "changed": "Changes not live",
+        "draft": "Not published"
+      },
+      "version": "v{version}",
+      "noDomains": "No domains yet",
+      "scan": {
+        "violations": "{count} violation | {count} violations",
+        "failed": "Failed",
+        "missing": "Never scanned",
+        "stale": "Out of date",
+        "clean": "Nothing found",
+        "none": "Not scanned",
+        "install": "Banner missing on {count} domain | Banner missing on {count} domains"
+      },
+      "select": "Select {project}",
+      "selectAll": "Select every project on this page",
+      "selected": "{count} selected",
+      "scanSelected": "Scan now",
+      "clearSelection": "Clear",
+      "scanQueued": "Scan started for {count} project. | Scans started for {count} projects.",
+      "empty": {
+        "hint": "A project is one banner for one client, on one or more domains. New project starts one.",
+        "filtered": "No project matches",
+        "filteredHint": "Nothing fits this search and these filters.",
+        "reset": "Show all projects"
+      },
+      "scanFilter": {
+        "violations": "Violations",
+        "failed": "Failed",
+        "missing": "Never scanned",
+        "stale": "Out of date",
+        "clean": "Nothing found"
+      },
+      "optInShort": "opt-in",
+      "unchecked": "{count} language unchecked | {count} languages unchecked"
+    },
+    "copy": {
+      "from": "Start from",
+      "none": "The defaults",
+      "hint": "Copied once into the new draft. Later changes in either project stay in that project.",
+      "groups": {
+        "theme": "Theme",
+        "services": "Services",
+        "scripts": "Scripts",
+        "policy": "Policy",
+        "texts": "Text changes"
+      },
+      "hints": {
+        "theme": "Layout, position, colours, shape and custom CSS.",
+        "services": "The categories and the services the site marks itself.",
+        "scripts": "The tags crumb loads, with their services and IDs.",
+        "policy": "Opt-in or opt-out, the region rules and when to ask again.",
+        "texts": "Changed banner texts, for the categories and services the new project has."
+      },
+      "template": "{project} (template)"
     }
   },
   "translations": {
     "title": "Translations",
-    "description": "The shipped banner texts in all 24 EU languages. German and English are the source, the other 22 are translations of it.",
+    "description": "The shipped banner texts in the 24 EU languages, Norwegian, Turkish and Ukrainian. German and English are the source, the other 25 are translations of it.",
     "language": "Language",
     "state": "State",
     "review": "Legal review",
@@ -1330,6 +2276,21 @@
       "field": "Keep records for",
       "unit": "months"
     },
+    "fields": {
+      "recordedAt": "Recorded",
+      "project": "Project",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "mode": "Mode",
+      "network": "Network",
+      "consentId": "Consent ID",
+      "version": "Version",
+      "tcString": "TC string"
+    },
+    "modes": {
+      "opt-in": "Opt-in",
+      "opt-out": "Opt-out"
+    },
     "stats": {
       "title": "Choices",
       "days": "{days} days",
@@ -1339,17 +2300,30 @@
       "counts": "{accepted} accepted · {rejected} rejected",
       "none": "No choices in this period"
     },
-    "fields": {
-      "recordedAt": "Recorded",
-      "project": "Project",
-      "accepted": "Accepted",
-      "rejected": "Rejected",
-      "mode": "Mode",
-      "network": "Network"
-    },
-    "modes": {
-      "opt-in": "Opt-in",
-      "opt-out": "Opt-out"
+    "descriptionClient": "What visitors chose, as proof for you",
+    "records": {
+      "title": "Latest records",
+      "description": "Each choice as it was stored, newest first. Days are in UTC.",
+      "outcome": "Choice",
+      "allOutcomes": "Every choice",
+      "outcomes": {
+        "accepted": "Accepted all",
+        "rejected": "Rejected all",
+        "partial": "Chose per category"
+      },
+      "region": "Region",
+      "allRegions": "Every region",
+      "noRegion": "No region",
+      "noProjects": "No projects yet",
+      "noProject": "Pick a project first.",
+      "empty": "No records for this project yet",
+      "emptyFiltered": "No record matches these filters",
+      "showAll": "Show all",
+      "pages": "Pages of records",
+      "range": "Records {from} to {to}",
+      "newer": "Newer",
+      "older": "Older",
+      "all": "All"
     }
   },
   "scans": {
@@ -1358,8 +2332,8 @@
     "scanNow": "Scan now",
     "status": {
       "queued": "Queued",
-      "running": "Scanning {pages} pages",
-      "done": "Scanned {pages} pages",
+      "running": "Scanning",
+      "done": "Scanned {pages} page | Scanned {pages} pages",
       "failed": "The scan failed"
     },
     "waiting": {
@@ -1371,8 +2345,9 @@
       "manual": "on request"
     },
     "empty": {
-      "title": "No findings yet",
-      "description": "A scan loads each page twice, once without consent and once after Accept all, and lists every cookie, storage key and third-party host it sees."
+      "title": "Not scanned yet",
+      "description": "A scan loads each page twice, once without consent and once after Accept all, and lists every cookie, storage key and third-party host it sees.",
+      "running": "The first scan is on its way"
     },
     "weekly": "Scan every week",
     "weeklyHint": "Once the project is published.",
@@ -1384,8 +2359,9 @@
     "violationCount": "{count} before consent | {count} before consent",
     "violations": {
       "title": "{count} thing set before consent | {count} things set before consent",
-      "description": "Before a visitor chooses, only necessary services may set cookies, use storage or load from other hosts. Add what the site needs as a necessary service and let the rest wait for consent.",
-      "none": "Nothing set before consent"
+      "description": "Before a visitor chooses, only necessary services may set cookies, use storage or load from other companies. Add what the site needs as a necessary service and let the rest wait for consent.",
+      "none": "Nothing set before consent",
+      "missing": "The details of these findings were not kept, so they cannot be listed. The next scan lists them again."
     },
     "uncovered": {
       "title": "Not in any service ({count})",
@@ -1417,12 +2393,14 @@
       "service": "Service {service}",
       "unknown": "Not in any service or the Open Cookie Database.",
       "unknownVendor": "Unknown vendor",
-      "notBlocked": "{service} runs before consent. Mark its tag with data-crumb or list this host in the service.",
+      "notBlocked": "{service} runs before consent. A copy of its tag is still in the site's code without data-crumb, or loads from a host the service does not list.",
       "beforeConsent": "Before consent",
       "afterConsent": "After Accept all",
       "pages": "on {count} of {total} pages",
       "loadedBy": "loaded by {hosts}",
-      "add": "Add as service"
+      "add": "Add as service",
+      "known": "{service}, from the catalogue",
+      "addKnown": "Add {service}"
     },
     "explain": {
       "title": "In plain words",
@@ -1431,7 +2409,46 @@
       "check": "Written by AI. Read it before you pass it on.",
       "badge": "AI"
     },
-    "edit": "Edit"
+    "edit": "Edit",
+    "loadError": "The scans could not be loaded",
+    "schedule": "Schedule",
+    "findingsError": "The findings of this scan could not be loaded",
+    "findingsOf": "Scan of {date}, {pages} page | Scan of {date}, {pages} pages",
+    "report": {
+      "title": "Scan report",
+      "pageTitle": "Scan report for {project}",
+      "ran": "Scanned on {date}, {pages} page covered | Scanned on {date}, {pages} pages covered",
+      "error": "The report could not be loaded",
+      "refused": {
+        "title": "This link no longer opens the report",
+        "description": "Report links expire after 30 days, and a changed link does not open at all. Ask whoever sent it for a new one."
+      },
+      "changes": {
+        "title": "Since the scan before",
+        "first": "This is the first finished scan of the project, so there is nothing to compare with.",
+        "since": "Compared with the scan of {date}.",
+        "violations": "Set before consent: {before} then, {now} now.",
+        "none": "Nothing appeared and nothing went away.",
+        "appeared": "New",
+        "gone": "Gone"
+      },
+      "uncovered": "Seen on the site but not yet asked about in the banner.",
+      "pages": "Pages covered ({count})",
+      "footer": "This report shows the scan as it was. Its link opens without signing in until {date}.",
+      "share": "Share report",
+      "shareTitle": "Share this report",
+      "shareDescription": "Anyone with the link can read this scan's report without signing in, until {date}. It opens nothing else.",
+      "link": "Link",
+      "open": "Open",
+      "done": "Done",
+      "weekly": {
+        "label": "Weekly report by email",
+        "hint": "To you, with a link to each latest report, clean ones included.",
+        "none": "Off",
+        "project": "For this project",
+        "client": "For every project of {client}"
+      }
+    }
   },
   "hosted": {
     "fields": {
@@ -1464,6 +2481,247 @@
       "submit": "Accept and continue",
       "ownerOnly": "An owner of {team} has to accept the agreement before the team can continue.",
       "unavailable": "The agreement could not be loaded. Try again in a moment."
+    }
+  },
+  "scanners": {
+    "title": "Scanners",
+    "description": "The workers that run this install's cookie scans: a GitHub Action, a container or bun.",
+    "create": "Connect a worker",
+    "formDescription": "Name what will run it. The next step shows the three values the worker needs, once.",
+    "name": "Name",
+    "nameHint": "Such as github or office-server. Letters, numbers and dashes read best.",
+    "connect": "Connect",
+    "issuedTitle": "{name} is connected",
+    "issuedDescription": "Set these three values where the worker runs. The token and the secret are not shown again; to replace them, revoke this worker and connect a new one.",
+    "issuedHint": "For GitHub Actions: copy packages/scanner/deploy/github-action.yml from the crumb repository into .github/workflows/ of any repository, set CRUMB_URL as a variable and the token and secret as secrets.",
+    "empty": "No worker is connected yet, so scans wait. Connect one to run them.",
+    "lastSeen": "Last seen {when}",
+    "neverSeen": "Not seen yet",
+    "created": "connected {when}",
+    "revokeTitle": "Revoke the worker?",
+    "revokeConfirm": "{name} stops pulling scans at once. A scan it is running now is handed out again once its claim times out.",
+    "revokeNamed": "Revoke {name}",
+    "emptyHint": "Scans wait until one is. A worker is a GitHub Action, a container or bun on any machine."
+  },
+  "upgrade": {
+    "title": "Update crumb",
+    "description": "Version {to} is uploaded. The database is still on {from}.",
+    "explain": "The update makes the database changes the new version needs. Back up the database first: an update cannot be undone, only restored from the backup.",
+    "run": "Update the database",
+    "confirmTitle": "Update the database now?",
+    "confirmMessage": "crumb runs the changes for {to}. Everyone waits on this page until it is done, which usually takes a few seconds.",
+    "done": "crumb is updated to {to}.",
+    "ownerOnly": "An owner has to run the update. Ask one of them to sign in.",
+    "nothing": "The database is up to date."
+  },
+  "scope": {
+    "recent": "Recent",
+    "team": "Team",
+    "current": "Current",
+    "noProjects": "No projects",
+    "noClients": "No clients yet. Add the first one to start a project.",
+    "nothing": "No projects yet.",
+    "noMatch": "Nothing matches \"{term}\".",
+    "failed": "Clients and projects could not be loaded.",
+    "noTeam": "No team",
+    "more": "{count} more client. Type to find it. | {count} more clients. Type to find one.",
+    "label": "Scope",
+    "client": "Client",
+    "project": "Project",
+    "allClients": "All clients",
+    "findClient": "Find a client…",
+    "projectCount": "{count} project | {count} projects",
+    "pickProject": "Pick a project",
+    "findProject": "Find a project…",
+    "pickClient": "Pick a client",
+    "findTeam": "Find a team…"
+  },
+  "team": {
+    "title": "Team details",
+    "description": "The team this app is open in. Clients, projects and people belong to it.",
+    "saved": "Team saved.",
+    "name": {
+      "title": "Name",
+      "description": "Shown in the team switcher and in invites.",
+      "label": "Team name"
+    }
+  },
+  "onboarding": {
+    "title": "Get your first banner live",
+    "description": "Five steps from an empty team to the first recorded choice. Each one ticks itself off.",
+    "progress": "{done} of {total} done",
+    "done": "Done",
+    "dismiss": "Hide this guide",
+    "steps": {
+      "client": {
+        "title": "Add a client",
+        "body": "A client is who the banner is for. Their people can be invited later to see, approve or edit it.",
+        "ask": "Ask an owner or admin of this team to add the first client."
+      },
+      "project": {
+        "title": "Create a project",
+        "body": "A project is one banner on one or more domains. It starts opt-in everywhere, with the shipped texts."
+      },
+      "publish": {
+        "title": "Publish the banner",
+        "body": "Set the link to the site's privacy policy, add the services the site uses, then publish. Nothing reaches the site before that.",
+        "action": "Open the project"
+      },
+      "snippet": {
+        "title": "Add the snippet to the site",
+        "body": "Put this tag first in the page's <head>, before the scripts it controls. Then let crumb look for it.",
+        "action": "Check the site"
+      },
+      "consent": {
+        "title": "See the first choice come in",
+        "body": "Open the site and answer the banner. The choice is counted here within five minutes.",
+        "waiting": "Waiting for the first choice"
+      }
+    },
+    "snippet": {
+      "copied": "Snippet copied.",
+      "missing": "Not found yet on {domains}.",
+      "checkFailed": "The site could not be checked: {error}"
+    },
+    "client": {
+      "title": "Welcome, {name}",
+      "intro": "{team} runs the cookie banners of {client} here.",
+      "rights": {
+        "read-only": "You can see each banner, what is live, its scans and the consent records.",
+        "approve": "Nothing of yours goes live until one of you approves it. What waits for you is listed here.",
+        "edit": "You can change and publish your banners yourself."
+      },
+      "dismiss": "Got it",
+      "waiting": "{count} publish waits for your approval | {count} publishes wait for your approval",
+      "since": "asked {time}",
+      "review": "Review"
+    }
+  },
+  "tcfSuspensions": {
+    "title": "TCF suspensions",
+    "description": "Turn TCF off at once for a publisher who misuses it, as IAB's TCF Policy expects of a CMP.",
+    "create": "Suspend TCF",
+    "formDescription": "For one project, or for every project of a team. Tell IAB about the publisher as well.",
+    "scopes": {
+      "project": "Project",
+      "projectHint": "Only this project's banner loses TCF.",
+      "team": "Team",
+      "teamHint": "Every project of the team loses TCF, also ones it turns TCF on for later."
+    },
+    "pickProject": "Pick a project with TCF",
+    "pickTeam": "Pick a team",
+    "noTargets": "No project with TCF matches.",
+    "teamOption": "{team} · {count} with TCF",
+    "projectTarget": "{project} of {team}",
+    "teamTarget": "Every project of {team}, {count} with TCF now",
+    "target": "Suspend TCF for",
+    "reason": "Reason",
+    "reasonPlaceholder": "What the publisher did, and where IAB or a visitor reported it.",
+    "reasonHint": "Kept on record with your name, also after lifting. The publisher's team only sees since when.",
+    "next": "Review",
+    "back": "Back",
+    "reviewTitle": "Suspend TCF?",
+    "consequences": {
+      "now": "Each live banner is published again without TCF at once, without the client's approval.",
+      "pending": "A request waiting for approval that would bring TCF back is set aside.",
+      "lift": "Lifting it later publishes nothing: the next publish of each project brings TCF back."
+    },
+    "confirm": "Suspend TCF",
+    "groups": {
+      "active": "Active",
+      "lifted": "Lifted"
+    },
+    "wholeTeam": "Every project of {team}",
+    "suspendedBy": "Suspended on {date} by {name}",
+    "someone": "a removed account",
+    "liftedOn": "lifted on {date}",
+    "lift": "Lift",
+    "liftTitle": "Lift the suspension?",
+    "liftConfirm": "TCF can come back for {target}. Nothing is published now: the next publish of each project brings TCF back.",
+    "empty": "No publisher has been suspended",
+    "emptyHint": "A suspension turns TCF off at once for a project or a team, and stays on record here."
+  },
+  "branding": {
+    "title": "Branding",
+    "description": "What your team and your clients see in the admin and in mails. Empty fields keep the install's brand.",
+    "saved": "Branding saved.",
+    "logo": {
+      "title": "Logo",
+      "description": "Shown in the sidebar and at the top of mails, on a white tile.",
+      "upload": "Upload logo",
+      "replace": "Replace logo",
+      "current": "Current logo",
+      "hint": "PNG, WebP or JPEG, up to 512 KB and 2048 px. SVG is not accepted.",
+      "saved": "Logo updated.",
+      "failed": "The logo could not be saved."
+    },
+    "identity": {
+      "title": "Name and accent",
+      "description": "The name stands next to the logo and in the tab title. The accent colours buttons and highlights.",
+      "name": "Display name",
+      "accent": "Accent colour",
+      "accentHint": "#rrggbb. Text on it has to stay readable, so very mid-tone colours are refused.",
+      "accentDefault": "Default",
+      "accentPick": "Pick accent colour"
+    },
+    "support": {
+      "title": "Support contact",
+      "description": "Where your client people go with questions. Shown in their account menu and under every mail.",
+      "email": "Support email",
+      "url": "Support page",
+      "menu": "Contact support"
+    }
+  },
+  "experiments": {
+    "title": "Banner experiment",
+    "intro": "Test one variant of your banner against the current one and compare how new visitors answer. Variant b can change the layout, position, colours and first-layer texts.",
+    "honesty": "Both designs must be honest. Reject all and Accept all stay equal on the first layer of both, and variant b passes the same contrast, focus and layout checks as the main banner. Use an experiment to find a clearer banner, never one that hides or weakens Reject all.",
+    "publishNote": "Starting, stopping and applying take effect with the next publish. Nobody who already chose is asked again, and visitors keep the variant they answered.",
+    "none": "No experiment yet.",
+    "new": "New experiment",
+    "status": {
+      "draft": "Draft",
+      "running": "Running",
+      "stopped": "Stopped",
+      "applied": "Applied"
+    },
+    "split": "Visitors on variant b",
+    "splitHint": "Percent of new visitors, 10 to 90. The others see the main banner.",
+    "splitSummary": "{split}% of new visitors see variant b.",
+    "look": "Layout and colours",
+    "lookHint": "Prefilled from the main banner. An empty field uses the runtime's default; custom CSS is always the main banner's.",
+    "texts": "First-layer texts",
+    "textsHint": "An empty field uses the main banner's text.",
+    "save": "Save draft",
+    "start": "Start",
+    "startTitle": "Start the experiment?",
+    "startConfirm": "Variant b no longer changes once it runs. New visitors see it from the next publish on.",
+    "stop": "Stop",
+    "stopTitle": "Stop the experiment?",
+    "stopConfirm": "From the next publish on everyone sees the main banner. The results stay.",
+    "discard": "Discard draft",
+    "apply": "Apply variant b",
+    "applyTitle": "Apply variant b?",
+    "applyConfirm": "Variant b's layout, colours and texts become the main banner and the experiment ends. Publish to show it to visitors.",
+    "variants": {
+      "a": "Main banner",
+      "b": "Variant b"
+    },
+    "results": {
+      "title": "Experiment results",
+      "since": "since {date}",
+      "ran": "{from} to {to}",
+      "answers": "Answers",
+      "acceptAll": "Accept all",
+      "rejectAll": "Reject all",
+      "custom": "Own choice",
+      "difference": "Difference",
+      "notEnough": "Not enough data yet",
+      "notEnoughHint": "A difference is judged once each variant has {minimum} answers.",
+      "significant": "Significant",
+      "similar": "No clear difference",
+      "caveat": "Counts are first answers of new visitors. Visitors who left without choosing are not counted, so there is no shown count. Significant means a two-proportion z-test at 95%.",
+      "empty": "No answers yet. Variant b reaches visitors after the next publish."
     }
   }
 }

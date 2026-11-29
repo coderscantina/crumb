@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "locale": "en",
+  "reviewed": false,
+  "banner": {
+    "title": "Privacy settings",
+    "description": "Fixture text, not reviewed legal copy. More in our {privacyPolicy}.",
+    "acceptAll": "Accept all",
+    "rejectAll": "Reject all",
+    "settings": "Settings",
+    "save": "Save choices",
+    "close": "Close",
+    "placeholder": "{service} loads content from a third party.",
+    "placeholderLoad": "Load content",
+    "privacyPolicy": "privacy policy",
+    "cookieName": "Name",
+    "cookieType": "Type",
+    "cookieRetention": "Retention",
+    "cookieSession": "Session",
+    "cookiePersistent": "Until deleted",
+    "cookieProvider": "Provider",
+    "consentId": "Your consent ID",
+    "consentDate": "Chosen on",
+    "consentNone": "You have not made a choice yet.",
+    "consentAllowed": "Allowed categories",
+    "consentChange": "Change cookie choices",
+    "cookieChoices": "Your cookie choices",
+    "cookieChoicesDescription": "Remembers your choices in the cookie banner, so the website does not ask again on every page and loads only what you allowed."
+  },
+  "links": {
+    "privacyPolicy": "http://crumb.localhost/fixture/privacy"
+  },
+  "categories": {
+    "necessary": {
+      "name": "Necessary",
+      "description": "Needed to run the website."
+    },
+    "functional": {
+      "name": "Functional",
+      "description": "Convenience features."
+    },
+    "analytics": {
+      "name": "Analytics",
+      "description": "Anonymous usage statistics."
+    },
+    "marketing": {
+      "name": "Marketing",
+      "description": "Advertising and embedded content."
+    }
+  },
+  "services": {
+    "session": {
+      "name": "Session",
+      "vendor": "Fixture site",
+      "description": "Fixture service.",
+      "privacyPolicyUrl": "http://crumb.localhost/fixture/privacy"
+    },
+    "ga4": {
+      "name": "Google Analytics 4",
+      "vendor": "Google Ireland Limited",
+      "description": "Fixture service.",
+      "privacyPolicyUrl": "http://crumb.localhost/fixture/privacy"
+    },
+    "meta-pixel": {
+      "name": "Meta Pixel",
+      "vendor": "Meta Platforms Ireland Limited",
+      "description": "Fixture service.",
+      "privacyPolicyUrl": "http://crumb.localhost/fixture/privacy"
+    }
+  }
+}

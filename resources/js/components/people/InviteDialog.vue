@@ -1,20 +1,13 @@
 <script setup lang="ts">
 import { api } from '~/api'
 import FormField from '~/components/FormField.vue'
+import RoleField from '~/components/people/RoleField.vue'
 import { Button } from '~/components/ui/button'
 import { Dialog, DialogContent, DialogHeaderCombined } from '~/components/ui/dialog'
-import { Label } from '~/components/ui/label'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '~/components/ui/select'
 import { useFormErrors } from '~/composables/useFormErrors'
 import { useI18n } from '~/plugins/i18n'
 
-const props = defineProps<{ roles: App.Data.RoleData[] }>()
+defineProps<{ roles: App.Data.RoleData[] }>()
 
 const open = defineModel<boolean>('open', { default: false })
 const emit = defineEmits<{ invited: [email: string] }>()
@@ -25,8 +18,6 @@ const errors = useFormErrors()
 const email = ref('')
 const role = ref('member')
 const sending = ref(false)
-
-const roleName = computed(() => props.roles.find((entry) => entry.key === role.value)?.name ?? '')
 
 const reset = () => {
   email.value = ''
@@ -55,7 +46,7 @@ const submit = async () => {
 
 <template>
   <Dialog v-model:open="open">
-    <DialogContent class="max-w-md">
+    <DialogContent class="max-w-lg">
       <DialogHeaderCombined
         :title="t('users.invites.title')"
         :description="t('users.invites.description')"
@@ -74,29 +65,11 @@ const submit = async () => {
           required
           autofocus
         />
-        <div class="grid gap-1.5">
-          <Label for="invite-role">{{ t('users.role') }}</Label>
-          <Select v-model="role">
-            <SelectTrigger id="invite-role">
-              <SelectValue>{{ roleName }}</SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem
-                v-for="entry in roles"
-                :key="entry.key"
-                :value="entry.key"
-              >
-                {{ entry.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-          <p
-            v-if="errors.fields.value.role"
-            class="text-xs text-destructive"
-          >
-            {{ errors.fields.value.role }}
-          </p>
-        </div>
+        <RoleField
+          v-model="role"
+          :roles="roles"
+          :error="errors.fields.value.role"
+        />
         <p
           v-if="errors.message.value"
           class="text-sm text-destructive"

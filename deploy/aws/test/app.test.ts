@@ -123,7 +123,10 @@ test('web, horizon, scheduler and setup share one environment and differ in thei
     APP_DEBUG: 'false',
     KIT_AUTO_SETUP: 'false',
     CRUMB_PUBLISH_DISK: 'crumb-s3',
-    TRUSTED_PROXIES: 'VpcCidr',
+    // The bucket's keys under crumb/, the path CloudFront sends to it (edge.yaml).
+    CRUMB_S3_ROOT: 'crumb',
+    // The load balancer and the CloudFront edges in front of it.
+    TRUSTED_PROXIES: '${VpcCidr},${CloudFrontRanges}',
   })
 })
 

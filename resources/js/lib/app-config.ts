@@ -17,7 +17,10 @@ import type { AppRouteName } from '~/lib/access-control'
  */
 
 export interface BrandConfig {
-  /** Shown in the sidebar, the document title suffix and the auth pages. */
+  /**
+   * crumb's own name. What the shell shows comes from the server
+   * (`useBrand`): an install or a team may replace it.
+   */
   name: string
   /** Used where the full name does not fit, e.g. the collapsed rail. */
   shortName?: string
@@ -45,8 +48,7 @@ export interface SidebarConfig {
   sections: SidebarSection[]
   /**
    * Index of the section unlisted items land in. Clamped to a real section.
-   * Account pages never land here: they live in `accountNavigationItems` and
-   * hang off the account menu instead.
+   * Settings pages never land here: they live in `settingsNavigation`.
    */
   overflowSection: number
   /** Collapse to an icon rail. `false` pins the sidebar open and hides the toggle. */
@@ -61,8 +63,9 @@ export interface SidebarConfig {
 
 export interface MobileConfig {
   /**
-   * How many nav items the bottom tab bar shows before the trailing "Menu"
-   * tab, which opens the full drawer. Four is what fits a phone in one row.
+   * How many items of the current place (the team, a project, settings) the
+   * bottom tab bar shows before the trailing "Menu" tab, which opens the
+   * full drawer. Four is what fits a phone in one row.
    */
   tabBarItems: number
 }
@@ -99,8 +102,8 @@ export interface AppConfig {
    * `resources/views/app.blade.php`, or the first paint flashes the default.
    */
   defaultAccent: AccentColor
-  /** `%s` is the page title. Pages without a title get the brand name alone. */
-  titleTemplate: (title: string) => string
+  /** The document title from the page title and the brand name. Pages without a title get the brand name alone. */
+  titleTemplate: (title: string, brandName: string) => string
 }
 
 /** Identity with a type annotation, so a typo in a derived app is a build error. */
@@ -115,11 +118,10 @@ export const appConfig = defineAppConfig({
     homeRouteName: 'dashboard',
   },
   sidebar: {
-    sections: [
-      { items: ['dashboard', 'projects', 'clients', 'consent'] },
-      { labelKey: 'nav.sections.manage', items: ['users', 'assistant'] },
-    ],
-    overflowSection: 1,
+    // The team's own pages, as one group. People, webhooks and the rest of
+    // the administration live in the settings area (`settingsNavigation`).
+    sections: [{ items: ['dashboard', 'projects', 'clients', 'consent', 'assistant'] }],
+    overflowSection: 0,
     collapsible: true,
     defaultCollapsed: false,
     resizable: true,
@@ -140,5 +142,5 @@ export const appConfig = defineAppConfig({
   density: 'comfortable',
   defaultColorMode: 'system',
   defaultAccent: 'blue',
-  titleTemplate: (title) => `${title} · crumb`,
+  titleTemplate: (title, brandName) => `${title} · ${brandName}`,
 })

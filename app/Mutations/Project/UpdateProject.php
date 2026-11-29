@@ -11,10 +11,12 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Kit\Reactive\Attributes\ReactiveMutation;
 use Kit\Reactive\Mutation;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 
 /**
- * Changes a project's settings: name, domains, locales and the privacy
- * policy and imprint links. Visitors see it after the next publish.
+ * Changes a project's settings: name, domains, locales, the privacy
+ * policy and imprint links, and the domain whose subdomains share one
+ * consent. Visitors see it after the next publish.
  *
  * @extends Mutation<UpdateProjectArgs>
  */
@@ -42,6 +44,8 @@ final class UpdateProject extends Mutation
             'locales' => array_values($args->locales),
             'privacy_policy_url' => $args->privacyPolicyUrl,
             'imprint_url' => $args->imprintUrl,
+            'cookie_domain' => $args->cookieDomain,
+            ...($args->groupUrl instanceof Optional ? [] : ['group_url' => $args->groupUrl]),
         ])->save();
 
         return ProjectData::fromModel($project->load(ProjectData::WITH));

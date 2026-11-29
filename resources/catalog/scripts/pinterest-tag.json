@@ -1,0 +1,19 @@
+{
+  "key": "pinterest-tag",
+  "name": "Pinterest Tag",
+  "service": "pinterest-tag",
+  "source": "https://help.pinterest.com/en/business/article/install-the-base-code",
+  "parameters": [
+    {
+      "key": "tagId",
+      "label": "Tag ID",
+      "pattern": "^[0-9]{10,16}$",
+      "example": "2612345678901"
+    }
+  ],
+  "scripts": [
+    {
+      "inline": "!function(e){if(!window.pintrk){window.pintrk=function(){window.pintrk.queue.push(Array.prototype.slice.call(arguments))};var n=window.pintrk;n.queue=[],n.version=\"3.0\";var t=document.createElement(\"script\");t.async=!0,t.src=e;var r=document.getElementsByTagName(\"script\")[0];r.parentNode.insertBefore(t,r)}}(\"https://s.pinimg.com/ct/core.js\");pintrk('load','{{tagId}}');pintrk('page');"
+    }
+  ]
+}

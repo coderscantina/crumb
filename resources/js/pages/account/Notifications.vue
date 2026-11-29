@@ -29,7 +29,7 @@ const { t } = useI18n()
 
 usePageMeta(() => ({
   title: t('account.notificationsPage.title'),
-  breadcrumbs: [{ label: t('account.title') }, { label: t('account.notificationsPage.title') }],
+  description: t('account.notificationsPage.description'),
 }))
 
 const settings = ref<App.Data.NotificationSettingsData | null>(null)
@@ -90,7 +90,7 @@ const onPhoneChanged = (phone: App.Data.PhoneData) => {
 </script>
 
 <template>
-  <SettingsPage :description="t('account.notificationsPage.description')">
+  <SettingsPage>
     <NotificationPreferencesSection
       v-if="settings"
       :settings="settings"

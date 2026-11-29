@@ -1,0 +1,20 @@
+{
+  "key": "adobe-analytics",
+  "name": "Adobe Analytics",
+  "service": "adobe-analytics",
+  "source": "https://experienceleague.adobe.com/en/docs/platform-learn/implement-in-websites/configure-tags/add-embed-code",
+  "note": "Adobe Analytics is deployed through Adobe Experience Platform Tags. The embed URL is the script address in the environment's install instructions.",
+  "parameters": [
+    {
+      "key": "embedUrl",
+      "label": "Embed code URL",
+      "pattern": "^https://assets\\.adobedtm\\.com/[A-Za-z0-9/_-]+\\.min\\.js$",
+      "example": "https://assets.adobedtm.com/launch-EN93497c30fdf0424eb678d5f4ffac66dc.min.js"
+    }
+  ],
+  "scripts": [
+    {
+      "src": "{{embedUrl}}"
+    }
+  ]
+}

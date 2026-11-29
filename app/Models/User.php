@@ -26,6 +26,8 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Kit\Reactive\Invalidation\HasReactiveInvalidation;
+use Laravel\Passkeys\Contracts\PasskeyUser;
+use Laravel\Passkeys\PasskeyAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
 use Laravel\Sanctum\PersonalAccessToken;
 use Laravel\Sanctum\TransientToken;
@@ -50,7 +52,7 @@ use Laravel\Sanctum\TransientToken;
  */
 #[Fillable(['name', 'email', 'password', 'locale'])]
 #[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_backup_codes'])]
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     use Auditable;
     use Filterable;
@@ -69,6 +71,9 @@ class User extends Authenticatable implements MustVerifyEmail
     use HasReactiveInvalidation;
     use HasUlids;
     use Notifiable;
+
+    /** passkeys(), the WebAuthn user handle and the names an authenticator shows. */
+    use PasskeyAuthenticatable;
 
     /**
      * @var array<string, mixed>

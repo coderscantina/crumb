@@ -1,18 +1,63 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 
 import { useAuth } from '~/composables/useAuth'
+import { rememberAppRoute } from '~/composables/useNavigation'
 import { canAccessRouteByName, getRouteAccessRequirement } from '~/lib/access-control'
+import { projectSectionRouteName, projectSections } from '~/lib/project-sections'
 
 declare module 'vue-router' {
   interface RouteMeta {
-    /** Resolved by app.vue: `app` (sidebar shell) or `unauthenticated`. */
-    layout?: 'app' | 'unauthenticated'
+    /**
+     * Resolved by app.vue: `app` (sidebar shell), `unauthenticated`, or
+     * `document` (a page that stands alone, such as a shared report).
+     */
+    layout?: 'app' | 'unauthenticated' | 'document'
     /** Only for signed-out visitors; signed-in users bounce to the dashboard. */
     guest?: boolean
     /** Reachable with or without a session. */
     public?: boolean
+    /**
+     * The place a page belongs to, inherited from its parent record. The
+     * sidebar shows that place's navigation instead of the team's.
+     */
+    area?: 'project' | 'settings'
+    /** A settings page that is a form, not a table: it reads at column width. */
+    narrow?: boolean
+    /** A signed-out page that holds a text to read, not a short form. */
+    wide?: boolean
   }
 }
+
+/**
+ * `/projects/:id/<section>`, one child per entry of `lib/project-sections.ts`.
+ * The first section is the index, and it still answers the `?tab=` links that
+ * mails and bookmarks from before the sections had routes carry.
+ */
+const projectSectionRoutes: RouteRecordRaw[] = projectSections.map((section, index) =>
+  index === 0
+    ? {
+        path: '',
+        name: projectSectionRouteName(section.name),
+        component: section.component,
+        beforeEnter: (to) => {
+          const { tab, ...query } = to.query
+          const legacy = projectSections.find((entry) => entry.name === tab)
+          return legacy
+            ? {
+                name: projectSectionRouteName(legacy.name),
+                params: to.params,
+                query,
+                replace: true,
+              }
+            : true
+        },
+      }
+    : {
+        path: section.name,
+        name: projectSectionRouteName(section.name),
+        component: section.component,
+      }
+)
 
 const routes: RouteRecordRaw[] = [
   {
@@ -75,7 +120,21 @@ const routes: RouteRecordRaw[] = [
     path: '/dpa',
     name: 'dpa',
     component: () => import('~/pages/hosted/Dpa.vue'),
+    meta: { layout: 'unauthenticated', wide: true },
+  },
+  {
+    // New code on a zip install: an owner runs the migrations (decision 0014).
+    path: '/upgrade',
+    name: 'upgrade',
+    component: () => import('~/pages/install/Upgrade.vue'),
     meta: { layout: 'unauthenticated' },
+  },
+  {
+    // A scan report sent to a client: the signed link is the credential.
+    path: '/reports/scans/:scan',
+    name: 'scan-report',
+    component: () => import('~/pages/reports/ScanReport.vue'),
+    meta: { layout: 'document', public: true },
   },
   {
     path: '/access-denied',
@@ -84,50 +143,104 @@ const routes: RouteRecordRaw[] = [
     meta: { layout: 'app' },
   },
   {
-    path: '/users',
-    name: 'users',
-    component: () => import('~/pages/people/Index.vue'),
-    meta: { layout: 'app' },
-  },
-  {
-    // One parent for the account area, so the sub-nav and the identity block
-    // stay mounted while the page under them changes.
-    path: '/account',
-    component: () => import('~/pages/account/Layout.vue'),
+    // Everything about the person, the team and the installation, out of the
+    // way of the product. One parent, so the sidebar shows the settings
+    // navigation for all of it; each child keeps its own ability.
+    path: '/settings',
+    name: 'settings',
+    component: () => import('~/pages/settings/Layout.vue'),
+    meta: { layout: 'app', area: 'settings' },
+    // The one settings page everybody may open.
     redirect: { name: 'account-profile' },
-    meta: { layout: 'app' },
     children: [
       {
         path: 'profile',
         name: 'account-profile',
         component: () => import('~/pages/account/Profile.vue'),
-        meta: { layout: 'app' },
+        meta: { narrow: true },
       },
       {
         path: 'security',
         name: 'account-security',
         component: () => import('~/pages/account/Security.vue'),
-        meta: { layout: 'app' },
+        meta: { narrow: true },
       },
       {
         path: 'notifications',
         name: 'account-notifications',
         component: () => import('~/pages/account/Notifications.vue'),
-        meta: { layout: 'app' },
+        meta: { narrow: true },
       },
       {
         path: 'data',
         name: 'account-data',
         component: () => import('~/pages/account/Data.vue'),
-        meta: { layout: 'app' },
+        meta: { narrow: true },
       },
       {
         path: 'api',
         name: 'account-api',
         component: () => import('~/pages/account/Api.vue'),
-        meta: { layout: 'app' },
+        meta: { narrow: true },
+      },
+      {
+        path: 'team',
+        name: 'team-settings',
+        component: () => import('~/pages/settings/Team.vue'),
+        meta: { narrow: true },
+      },
+      {
+        path: 'users',
+        name: 'users',
+        component: () => import('~/pages/people/Index.vue'),
+      },
+      {
+        path: 'webhooks',
+        name: 'webhooks',
+        component: () => import('~/pages/webhooks/Index.vue'),
+      },
+      {
+        path: 'branding',
+        name: 'branding',
+        component: () => import('~/pages/branding/Index.vue'),
+        meta: { narrow: true },
+      },
+      {
+        path: 'translations',
+        name: 'translations',
+        component: () => import('~/pages/translations/Index.vue'),
+      },
+      {
+        path: 'translations/:locale',
+        name: 'translation',
+        component: () => import('~/pages/translations/Show.vue'),
+      },
+      {
+        path: 'scanners',
+        name: 'scanners',
+        component: () => import('~/pages/scanners/Index.vue'),
+      },
+      {
+        path: 'tcf',
+        name: 'tcf-suspensions',
+        component: () => import('~/pages/tcf/Suspensions.vue'),
       },
     ],
+  },
+  // Where these pages lived before the settings area. Mails and bookmarks
+  // still point here.
+  { path: '/account', redirect: { name: 'account-profile' } },
+  ...['profile', 'security', 'notifications', 'data', 'api'].map((page): RouteRecordRaw => ({
+    path: `/account/${page}`,
+    redirect: (to) => ({ name: `account-${page}`, query: to.query, hash: to.hash }),
+  })),
+  ...['users', 'webhooks', 'translations', 'scanners'].map((page): RouteRecordRaw => ({
+    path: `/${page}`,
+    redirect: (to) => ({ name: page, query: to.query, hash: to.hash }),
+  })),
+  {
+    path: '/translations/:locale',
+    redirect: (to) => ({ name: 'translation', params: to.params }),
   },
   {
     // The inbox. Not in the sidebar: it hangs off the bell in the header,
@@ -135,12 +248,6 @@ const routes: RouteRecordRaw[] = [
     path: '/notifications',
     name: 'notifications',
     component: () => import('~/pages/notifications/Index.vue'),
-    meta: { layout: 'app' },
-  },
-  {
-    path: '/webhooks',
-    name: 'webhooks',
-    component: () => import('~/pages/webhooks/Index.vue'),
     meta: { layout: 'app' },
   },
   {
@@ -171,22 +278,12 @@ const routes: RouteRecordRaw[] = [
     meta: { layout: 'app' },
   },
   {
+    // A project is a place: the layout loads it once and the sidebar lists
+    // its sections while it is open.
     path: '/projects/:id',
-    name: 'project',
-    component: () => import('~/pages/projects/Show.vue'),
-    meta: { layout: 'app' },
-  },
-  {
-    path: '/translations',
-    name: 'translations',
-    component: () => import('~/pages/translations/Index.vue'),
-    meta: { layout: 'app' },
-  },
-  {
-    path: '/translations/:locale',
-    name: 'translation',
-    component: () => import('~/pages/translations/Show.vue'),
-    meta: { layout: 'app' },
+    component: () => import('~/pages/projects/Layout.vue'),
+    meta: { layout: 'app', area: 'project' },
+    children: projectSectionRoutes,
   },
   {
     path: '/consent',
@@ -235,6 +332,11 @@ router.beforeEach(async (to) => {
     return { name: 'dpa' }
   }
 
+  // The database waits for the new code's migrations: nothing else opens.
+  if (auth.me.value?.upgrade && !to.meta.public && routeName !== 'upgrade') {
+    return { name: 'upgrade' }
+  }
+
   if (routeName === 'access-denied' || !routeName || !getRouteAccessRequirement(routeName)) {
     return true
   }
@@ -245,3 +347,5 @@ router.beforeEach(async (to) => {
 
   return true
 })
+
+router.afterEach((to) => rememberAppRoute(to))

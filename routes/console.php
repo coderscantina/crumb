@@ -12,11 +12,18 @@ Schedule::command('notifications:prune')->daily();
 Schedule::command('reactive:gc')->everyFifteenMinutes();
 // Audit entries past their retention and old webhook deliveries.
 Schedule::command('model:prune')->daily();
-// Consent records past their team's retention, and the monthly DB-IP file
-// once an operator has fetched the first one (docs/consent-records.md).
+// Consent records past their team's retention (docs/consent-records.md).
 Schedule::command('consent:purge')->dailyAt('03:00')->withoutOverlapping(60);
+// New records into the daily statistics the dashboard reads; each run counts
+// what arrived since the last one.
+Schedule::command('consent:rollup')->everyFiveMinutes()->withoutOverlapping(30);
+// The monthly DB-IP file, once an operator has fetched the first one.
 Schedule::command('geo:download')->monthlyOn(4, '04:00')
     ->when(fn (): bool => is_file((string) config('crumb.geo.database')));
+// The database cache keeps expired rows, among them the consent endpoint's
+// per-network counters, until something deletes them.
+Schedule::command('cache:prune-database')->hourly()
+    ->when(fn (): bool => config('cache.stores.'.config('cache.default').'.driver') === 'database');
 
 // The IAB Global Vendor List; the command asks IAB only once the cached
 // copy has expired, and never while TCF is off (docs/tcf.md).
@@ -25,6 +32,8 @@ Schedule::command('tcf:sync')->hourly();
 // Weekly cookie scans (milestone 06). Hourly, so a project is scanned within
 // an hour of its week running out.
 Schedule::command('scans:schedule')->hourly();
+// The weekly scan report for everyone who asked for one, Monday morning.
+Schedule::command('scans:reports')->weeklyOn(1, '07:00');
 
 // Shared-host mode has no Horizon: the cron line that runs `schedule:run`
 // every minute also drains the database queue, then exits before the next

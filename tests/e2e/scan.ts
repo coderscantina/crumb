@@ -15,7 +15,9 @@
  * (packages/scanner/test/fake-cloudflare.ts). Every stored result must equal
  * the expected one (compareScans), no consent beacon may reach the fixture
  * install, the blog's late chat widget must be a violation that alerted the
- * team, and a tampered result must be refused.
+ * team, and a tampered result must be refused. A finished scan's report
+ * opens from its signed link without signing in, refuses a changed link,
+ * and reaches a subscriber in the weekly email.
  *
  * With --screenshots, the findings UI is shot at 360 and 1280 px in light
  * and dark into evidence/m06/, for the agency and for the client, with an
@@ -162,7 +164,7 @@ try {
   // the finding names the new service as soon as it exists.
   const agency = await signedIn('owner', 'light', 1280)
   const admin = await agency.newPage()
-  await admin.goto(`${app}/projects/${setup.projects['blog.localhost']}?tab=scans`)
+  await admin.goto(`${app}/projects/${setup.projects['blog.localhost']}/scans`)
   await admin.getByRole('button', { name: 'Add as service' }).first().click()
   const dialog = admin.getByRole('dialog')
   const prefilled = (await dialog.getByLabel('Key').inputValue()).startsWith('s-')
@@ -188,6 +190,69 @@ try {
     prefilled && cookie >= 1 && (await admin.getByText('runs before consent').count()) === 1,
     'Add as service opens a prefilled dialog, and the finding then names its new service'
   )
+  check(
+    (await admin.locator('#app-page-actions [data-scan-now]').count()) === 1,
+    'Scan now sits in the title row'
+  )
+
+  // A finished scan's report goes to a client as a signed link that needs no login.
+  await admin.locator('[data-share-report]').click()
+  const link = await admin.locator('[data-report-link] input').inputValue()
+  await admin.keyboard.press('Escape')
+  const visitor = await browser.newContext({ locale: 'en-GB' })
+  const reader = await visitor.newPage()
+  await reader.goto(link)
+  await reader.locator('[data-scan-report]').waitFor()
+  const report = (await reader.locator('main').innerText()).replace(/\s+/g, ' ')
+  check(
+    link.startsWith(`${app}/reports/scans/`) &&
+      report.includes('Scan report') &&
+      report.includes('things set before consent') &&
+      report.includes('chat_uid') &&
+      /Pages covered \(\d+\)/.test(report) &&
+      report.includes('Since the scan before'),
+    'the shared link opens the report without signing in: findings, pages, changes'
+  )
+  await reader.goto(
+    link.replace(/signature=([0-9a-f])/, (_, first) => `signature=${first === '0' ? '1' : '0'}`)
+  )
+  check(
+    await reader
+      .getByText('This link no longer opens the report')
+      .waitFor({ timeout: 10_000 })
+      .then(() => true)
+      .catch(() => false),
+    'a changed link opens no report'
+  )
+  await visitor.close()
+
+  // The weekly email, opted into on the project, links to the latest report.
+  await admin.getByRole('combobox', { name: 'Weekly report by email' }).click()
+  await admin.getByRole('option', { name: 'For this project' }).click()
+  await admin.getByText('Weekly report updated.').waitFor()
+  await run(['php', 'artisan', 'scans:reports'])
+  const mail = await capture(['php', 'artisan', 'queue:work', '--stop-when-empty', '--tries=1'], {
+    MAIL_MAILER: 'log',
+    LOG_CHANNEL: 'stderr',
+  })
+  const mailed = mail.match(
+    /http:\/\/127\.0\.0\.1:\d+\/reports\/scans\/[0-9a-z]+\?expires=\d+&(?:amp;)?signature=[0-9a-f]+/
+  )?.[0]
+  const reader2 = await browser.newContext({ locale: 'en-GB' })
+  const opened = await reader2.newPage()
+  if (mailed) await opened.goto(mailed.replace('&amp;', '&'))
+  const shown =
+    mailed !== undefined &&
+    (await opened
+      .locator('[data-scan-report]')
+      .waitFor({ timeout: 10_000 })
+      .then(() => true)
+      .catch(() => false))
+  check(
+    mail.includes('Your weekly scan report') && mailed !== undefined && shown,
+    'the weekly email reaches the subscriber with a working report link'
+  )
+  await reader2.close()
   await agency.close()
 } finally {
   if (server?.pid) process.kill(-server.pid)
@@ -259,7 +324,7 @@ async function compareRound(driver: string): Promise<void> {
 async function screenshots(projectId: string, base: string): Promise<void> {
   const out = join(root, 'evidence/m06')
   await mkdir(out, { recursive: true })
-  const url = `${base}/projects/${projectId}?tab=scans`
+  const url = `${base}/projects/${projectId}/scans`
 
   // The agency asks for AI suggestions once; they stay on the findings.
   const agency = await signedIn('owner', 'light', 1280)
@@ -380,6 +445,17 @@ async function run(command: string[], extra: Record<string, string> = {}): Promi
   })
   const code = await new Promise<number | null>((resolve) => child.on('exit', resolve))
   if (code !== 0) throw new Error(`${command.join(' ')} exited with ${code}`)
+}
+
+/** Runs a command and returns what it wrote to stdout and stderr. */
+async function capture(command: string[], extra: Record<string, string> = {}): Promise<string> {
+  const child = spawn(command[0] ?? '', command.slice(1), { cwd: root, env: { ...env, ...extra } })
+  let out = ''
+  child.stdout.on('data', (chunk) => (out += chunk))
+  child.stderr.on('data', (chunk) => (out += chunk))
+  const code = await new Promise<number | null>((resolve) => child.on('exit', resolve))
+  if (code !== 0) throw new Error(`${command.join(' ')} exited with ${code}: ${out}`)
+  return out
 }
 
 async function waitFor(url: string): Promise<void> {

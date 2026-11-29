@@ -1,7 +1,7 @@
 {
   "locale": "ga",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it.",
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5).",
   "banner": {
     "title": "Socruithe príobháideachta",
     "description": "Úsáidimid fianáin agus teicneolaíochtaí comhchosúla. Tá cuid acu riachtanach chun go n-oibreoidh an suíomh gréasáin seo. Le do thoiliú, úsáidimidne agus soláthraithe tríú páirtí iad freisin le haghaidh ábhar leabaithe, chun anailís a dhéanamh ar úsáid an tsuímh agus le haghaidh fógraíochta. Is deonach do thoiliú: is féidir leat diúltú chomh héasca agus a ghlacann tú leis, agus do rogha a athrú nó a tharraingt siar am ar bith. Tuilleadh eolais: {privacyPolicy}.",
@@ -13,7 +13,20 @@
     "placeholder": "Tá an t-ábhar seo ó {service} blocáilte. Má lódálann tú é, ceanglaíonn tú leis an soláthraí, ar féidir leis fianáin a shocrú agus sonraí ar nós do sheoladh IP a fháil.",
     "placeholderLoad": "Lódáil an t-ábhar",
     "privacyPolicy": "polasaí príobháideachta",
-    "imprint": "faisnéis dhlíthiúil"
+    "imprint": "faisnéis dhlíthiúil",
+    "cookieName": "Ainm",
+    "cookieType": "Cineál",
+    "cookieRetention": "Tréimhse stórála",
+    "cookieSession": "Seisiún",
+    "cookiePersistent": "Go dtí go scriostar é",
+    "cookieProvider": "Soláthraí",
+    "consentId": "D'aitheantas toilithe",
+    "consentDate": "Roghnaithe an",
+    "consentNone": "Níl rogha déanta agat go fóill.",
+    "consentAllowed": "Catagóirí ceadaithe",
+    "consentChange": "Athraigh roghanna fianán",
+    "cookieChoices": "Do roghanna fianán",
+    "cookieChoicesDescription": "Cuimhníonn sé ar do roghanna sa bhratach fianán, ionas nach n-iarrann an suíomh gréasáin arís ar gach leathanach agus nach lódálann sé ach a bhfuil ceadaithe agat."
   },
   "categories": {
     "necessary": {
@@ -35,22 +48,28 @@
   },
   "services": {
     "google-analytics": {
-      "description": "Tomhaiseann sé conas a úsáideann cuairteoirí an suíomh: leathanaigh a breathnaíodh orthu, an t-am a caitheadh agus cá as ar tháinig siad."
+      "description": "Tomhaiseann sé conas a úsáideann cuairteoirí an suíomh: leathanaigh a amharcadh, an t-am a caitheadh agus as a dtáinig siad. Téann na sonraí chuig Google, a fhéadfaidh iad a úsáid le haghaidh pearsanú fógraí nuair a nascann an suíomh Analytics le táirgí fógraíochta Google."
     },
     "google-ads": {
-      "description": "Tomhaiseann sé cé na fógraí a d'fhág ceannach nó clárú."
+      "description": "Tomhaiseann sé cé na fógraí a d'fhág ceannach nó clárú. Téann na sonraí chuig Google, a úsáideann iad chun fógraí a thomhas agus le haghaidh pearsanú fógraí."
+    },
+    "google-adsense": {
+      "description": "Taispeánann sé fógraí ar an suíomh. Téann sonraí faoi do chuairt chuig Google, a úsáideann iad chun fógraí a thaispeáint agus a thomhas agus, le do thoiliú, le haghaidh pearsanú fógraí."
+    },
+    "google-ad-manager": {
+      "description": "Taispeánann sé fógraí an tsuímh trí Google Ad Manager. Téann sonraí faoi do chuairt chuig Google, a úsáideann iad chun fógraí a thaispeáint agus a thomhas agus, le do thoiliú, le haghaidh pearsanú fógraí."
     },
     "meta-pixel": {
       "description": "Tomhaiseann sé éifeacht fógraí ar Facebook agus Instagram agus cruthaíonn sé lucht féachana dóibh."
     },
     "youtube": {
-      "description": "Seinneann sé físeáin leabaithe. Is féidir le YouTube fianáin a shocrú agus an méid a fhéachann tú air a rianú."
+      "description": "Seinneann sé físeáin leabaithe. Is féidir le YouTube fianáin a shocrú agus an méid a fhéachann tú air a rianú. Téann na sonraí chuig Google, a fhéadfaidh iad a úsáid le haghaidh pearsanú fógraí."
     },
     "vimeo": {
       "description": "Seinneann sé físeáin leabaithe."
     },
     "google-maps": {
-      "description": "Taispeánann sé léarscáileanna leabaithe."
+      "description": "Taispeánann sé léarscáileanna leabaithe. Téann do sheoladh IP agus an chaoi a n-úsáideann tú an léarscáil chuig Google."
     },
     "matomo": {
       "description": "Tomhaiseann sé conas a úsáideann cuairteoirí an suíomh. Is é oibreoir an tsuímh féin a ritheann é."
@@ -81,6 +100,168 @@
     },
     "stripe": {
       "description": "Próiseálann sé íocaíochtaí agus cuireann sé cosc ar chalaois."
+    },
+    "google-tag-manager": {
+      "description": "Luchtaíonn sé na clibeanna a leag oibreoir an tsuímh ar bun. Leanann siad na roghanna a dhéanann tú anseo. Seolann a luchtú do sheoladh IP chuig Google."
+    },
+    "plausible": {
+      "description": "Tomhaiseann sé conas a úsáideann cuairteoirí an suíomh, gan fianáin."
+    },
+    "fathom": {
+      "description": "Tomhaiseann sé conas a úsáideann cuairteoirí an suíomh, gan fianáin."
+    },
+    "mouseflow": {
+      "description": "Taifeadann sé conas a úsáideann cuairteoirí leathanaigh, mar shampla cliceanna agus scrollú, chun iad a fheabhsú."
+    },
+    "adobe-analytics": {
+      "description": "Tomhaiseann sé conas a úsáideann cuairteoirí an suíomh: leathanaigh a breathnaíodh orthu, an t-am a caitheadh agus cá as ar tháinig siad."
+    },
+    "crisp": {
+      "description": "Ritheann sé an fhuinneog chomhrá agus meabhraíonn sé do chomhrá."
+    },
+    "zendesk": {
+      "description": "Ritheann sé an fhuinneog chomhrá agus meabhraíonn sé do chomhrá."
+    },
+    "tawk": {
+      "description": "Ritheann sé an fhuinneog chomhrá agus meabhraíonn sé do chomhrá."
+    },
+    "google-recaptcha": {
+      "description": "Cosnaíonn sé foirmeacha ar spam agus ar mhí-úsáid trí dhaoine a idirdhealú ó róbónna. Téann sonraí faoi do ghléas agus faoin gcaoi a n-úsáideann tú an leathanach chuig Google."
+    },
+    "cloudflare-turnstile": {
+      "description": "Cosnaíonn sé foirmeacha ar thurscar agus ar mhí-úsáid trí dhaoine a aithint ó róbónna."
+    },
+    "calendly": {
+      "description": "Taispeánann sé an áirithint coinní atá leabaithe sa suíomh."
+    },
+    "typeform": {
+      "description": "Taispeánann sé foirmeacha agus suirbhéanna atá leabaithe sa suíomh."
+    },
+    "snap-pixel": {
+      "description": "Tomhaiseann sé éifeacht fógraí ar Snapchat agus cruthaíonn sé lucht féachana dóibh."
+    },
+    "x-pixel": {
+      "description": "Tomhaiseann sé éifeacht fógraí ar X agus cruthaíonn sé lucht féachana dóibh."
+    },
+    "reddit-pixel": {
+      "description": "Tomhaiseann sé éifeacht fógraí ar Reddit agus cruthaíonn sé lucht féachana dóibh."
+    },
+    "criteo": {
+      "description": "Tomhaiseann sé éifeacht fógraí agus taispeánann sé fógraí duit ar shuíomhanna eile a oireann do do chuid spéiseanna."
+    },
+    "taboola": {
+      "description": "Tomhaiseann sé éifeacht fógraí agus taispeánann sé fógraí duit ar shuíomhanna eile a oireann do do chuid spéiseanna."
+    },
+    "outbrain": {
+      "description": "Tomhaiseann sé éifeacht fógraí agus taispeánann sé fógraí duit ar shuíomhanna eile a oireann do do chuid spéiseanna."
+    },
+    "google-fonts": {
+      "description": "Lódálann sé clónna ó fhreastalaithe Google."
+    },
+    "google-floodlight": {
+      "description": "Tomhaiseann sé cé na fógraí a d'fhág ceannach nó clárú."
+    },
+    "amazon-ads": {
+      "description": "Tomhaiseann sé éifeacht fógraí ar Amazon agus cruthaíonn sé lucht féachana dóibh."
+    },
+    "adform": {
+      "description": "Taispeánann sé fógraí pearsantaithe agus tomhaiseann sé a n-éifeacht."
+    },
+    "awin": {
+      "description": "Taifeadann sé cén suíomh gréasáin comhpháirtíochta a d'fhág ceannach."
+    },
+    "piwik-pro": {
+      "description": "Tomhaiseann sé conas a úsáideann cuairteoirí an suíomh: leathanaigh a breathnaíodh orthu, an t-am a caitheadh agus cá as ar tháinig siad."
+    },
+    "mixpanel": {
+      "description": "Tomhaiseann sé conas a úsáideann cuairteoirí an suíomh: leathanaigh a breathnaíodh orthu, an t-am a caitheadh agus cá as ar tháinig siad."
+    },
+    "amplitude": {
+      "description": "Tomhaiseann sé conas a úsáideann cuairteoirí an suíomh: leathanaigh a breathnaíodh orthu, an t-am a caitheadh agus cá as ar tháinig siad."
+    },
+    "heap": {
+      "description": "Tomhaiseann sé conas a úsáideann cuairteoirí an suíomh: leathanaigh a breathnaíodh orthu, an t-am a caitheadh agus cá as ar tháinig siad."
+    },
+    "segment": {
+      "description": "Bailíonn sé conas a úsáideann cuairteoirí an suíomh gréasáin agus cuireann sé na sonraí ar aghaidh chuig uirlisí eile."
+    },
+    "posthog": {
+      "description": "Tomhaiseann sé conas a úsáideann cuairteoirí an suíomh: leathanaigh a breathnaíodh orthu, an t-am a caitheadh agus cá as ar tháinig siad."
+    },
+    "crazy-egg": {
+      "description": "Taifeadann sé conas a úsáideann cuairteoirí leathanaigh, mar shampla cliceanna agus scrollú, chun iad a fheabhsú."
+    },
+    "lucky-orange": {
+      "description": "Taifeadann sé conas a úsáideann cuairteoirí leathanaigh, mar shampla cliceanna agus scrollú, chun iad a fheabhsú."
+    },
+    "fullstory": {
+      "description": "Taifeadann sé conas a úsáideann cuairteoirí leathanaigh, mar shampla cliceanna agus scrollú, chun iad a fheabhsú."
+    },
+    "drift": {
+      "description": "Ritheann sé an fhuinneog chomhrá agus meabhraíonn sé do chomhrá."
+    },
+    "livechat": {
+      "description": "Ritheann sé an fhuinneog chomhrá agus meabhraíonn sé do chomhrá."
+    },
+    "tidio": {
+      "description": "Ritheann sé an fhuinneog chomhrá agus meabhraíonn sé do chomhrá."
+    },
+    "mailchimp": {
+      "description": "Nascann sé cuairteanna le nuachtlitreacha agus ritheann sé foirmeacha clárúcháin."
+    },
+    "brevo": {
+      "description": "Nascann sé cuairteanna le nuachtlitreacha agus ritheann sé foirmeacha clárúcháin."
+    },
+    "klaviyo": {
+      "description": "Nascann sé cuairteanna le nuachtlitreacha agus ritheann sé foirmeacha clárúcháin."
+    },
+    "activecampaign": {
+      "description": "Nascann sé cuairteanna le nuachtlitreacha agus ritheann sé foirmeacha clárúcháin."
+    },
+    "salesforce-pardot": {
+      "description": "Rianaíonn sé cuairteanna agus foirmeacha le haghaidh margaíochta agus díolachán."
+    },
+    "trustpilot": {
+      "description": "Taispeánann sé léirmheasanna ó Trustpilot."
+    },
+    "spotify": {
+      "description": "Seinneann sé fuaim leabaithe."
+    },
+    "soundcloud": {
+      "description": "Seinneann sé fuaim leabaithe."
+    },
+    "instagram-embed": {
+      "description": "Taispeánann sé postálacha leabaithe. Is féidir le Instagram fianáin a shocrú agus an méid a fhéachann tú air a rianú."
+    },
+    "facebook-embed": {
+      "description": "Taispeánann sé postálacha leabaithe. Is féidir le Facebook fianáin a shocrú agus an méid a fhéachann tú air a rianú."
+    },
+    "x-embed": {
+      "description": "Taispeánann sé postálacha leabaithe. Is féidir le X fianáin a shocrú agus an méid a fhéachann tú air a rianú."
+    },
+    "linkedin-embed": {
+      "description": "Taispeánann sé postálacha leabaithe. Is féidir le LinkedIn fianáin a shocrú agus an méid a fhéachann tú air a rianú."
+    },
+    "tiktok-embed": {
+      "description": "Taispeánann sé postálacha leabaithe. Is féidir le TikTok fianáin a shocrú agus an méid a fhéachann tú air a rianú."
+    },
+    "wistia": {
+      "description": "Seinneann sé físeáin leabaithe."
+    },
+    "openstreetmap": {
+      "description": "Taispeánann sé léarscáileanna leabaithe."
+    },
+    "mapbox": {
+      "description": "Taispeánann sé léarscáileanna leabaithe."
+    },
+    "paypal": {
+      "description": "Próiseálann sé íocaíochtaí agus cuireann sé cosc ar chalaois."
+    },
+    "klarna": {
+      "description": "Próiseálann sé íocaíochtaí agus cuireann sé cosc ar chalaois."
+    },
+    "hcaptcha": {
+      "description": "Cosnaíonn sé foirmeacha ar thurscar agus ar mhí-úsáid uathoibrithe."
     }
   },
   "review": {
@@ -128,6 +309,58 @@
       "state": "ai-draft",
       "revision": "7d70c87ea9ec"
     },
+    "banner.cookieName": {
+      "state": "ai-draft",
+      "revision": "395fbd90ee6e"
+    },
+    "banner.cookieType": {
+      "state": "ai-draft",
+      "revision": "6ef5ae12d745"
+    },
+    "banner.cookieRetention": {
+      "state": "ai-draft",
+      "revision": "3144fa3fe83d"
+    },
+    "banner.cookieSession": {
+      "state": "ai-draft",
+      "revision": "dde6b6f916e6"
+    },
+    "banner.cookiePersistent": {
+      "state": "ai-draft",
+      "revision": "2964673c314d"
+    },
+    "banner.cookieProvider": {
+      "state": "ai-draft",
+      "revision": "9c94d66fe1a3"
+    },
+    "banner.consentId": {
+      "state": "ai-draft",
+      "revision": "979d1b2ad843"
+    },
+    "banner.consentDate": {
+      "state": "ai-draft",
+      "revision": "b5eda5294a5f"
+    },
+    "banner.consentNone": {
+      "state": "ai-draft",
+      "revision": "e59cc44fe10f"
+    },
+    "banner.consentAllowed": {
+      "state": "ai-draft",
+      "revision": "4a65093e1459"
+    },
+    "banner.consentChange": {
+      "state": "ai-draft",
+      "revision": "adbf0877f10a"
+    },
+    "banner.cookieChoices": {
+      "state": "ai-draft",
+      "revision": "1688511a2db0"
+    },
+    "banner.cookieChoicesDescription": {
+      "state": "ai-draft",
+      "revision": "708dfb4ece0c"
+    },
     "categories.necessary.name": {
       "state": "ai-draft",
       "revision": "b9db5e4ec53f"
@@ -162,11 +395,11 @@
     },
     "services.google-analytics.description": {
       "state": "ai-draft",
-      "revision": "b251c6676616"
+      "revision": "6b301ac4591c"
     },
     "services.google-ads.description": {
       "state": "ai-draft",
-      "revision": "82242c5a9e4a"
+      "revision": "9dbfec8153e9"
     },
     "services.meta-pixel.description": {
       "state": "ai-draft",
@@ -174,7 +407,7 @@
     },
     "services.youtube.description": {
       "state": "ai-draft",
-      "revision": "9ec0f00cc774"
+      "revision": "43d9a060a69e"
     },
     "services.vimeo.description": {
       "state": "ai-draft",
@@ -182,7 +415,7 @@
     },
     "services.google-maps.description": {
       "state": "ai-draft",
-      "revision": "44d26de830cd"
+      "revision": "cacdb2f9fc3d"
     },
     "services.matomo.description": {
       "state": "ai-draft",
@@ -223,6 +456,230 @@
     "services.stripe.description": {
       "state": "ai-draft",
       "revision": "1fa74b5684b5"
+    },
+    "services.google-tag-manager.description": {
+      "state": "ai-draft",
+      "revision": "4459b1e6cc35"
+    },
+    "services.plausible.description": {
+      "state": "ai-draft",
+      "revision": "942396b0e54a"
+    },
+    "services.fathom.description": {
+      "state": "ai-draft",
+      "revision": "942396b0e54a"
+    },
+    "services.mouseflow.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.adobe-analytics.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.crisp.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.zendesk.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.tawk.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.google-recaptcha.description": {
+      "state": "ai-draft",
+      "revision": "32aabbbf2b53"
+    },
+    "services.cloudflare-turnstile.description": {
+      "state": "ai-draft",
+      "revision": "047ccadc1852"
+    },
+    "services.calendly.description": {
+      "state": "ai-draft",
+      "revision": "dbffadeddcb3"
+    },
+    "services.typeform.description": {
+      "state": "ai-draft",
+      "revision": "4b225171e466"
+    },
+    "services.snap-pixel.description": {
+      "state": "ai-draft",
+      "revision": "8e8bd0adfedd"
+    },
+    "services.x-pixel.description": {
+      "state": "ai-draft",
+      "revision": "0c7127b2ce4b"
+    },
+    "services.reddit-pixel.description": {
+      "state": "ai-draft",
+      "revision": "32eb0a8f90bc"
+    },
+    "services.criteo.description": {
+      "state": "ai-draft",
+      "revision": "94638bc6bf79"
+    },
+    "services.taboola.description": {
+      "state": "ai-draft",
+      "revision": "94638bc6bf79"
+    },
+    "services.outbrain.description": {
+      "state": "ai-draft",
+      "revision": "94638bc6bf79"
+    },
+    "services.google-adsense.description": {
+      "state": "ai-draft",
+      "revision": "f4ef78644ca4"
+    },
+    "services.google-ad-manager.description": {
+      "state": "ai-draft",
+      "revision": "0e426082b6c5"
+    },
+    "services.google-fonts.description": {
+      "state": "ai-draft",
+      "revision": "f2eb3a9f5059"
+    },
+    "services.google-floodlight.description": {
+      "state": "ai-draft",
+      "revision": "82242c5a9e4a"
+    },
+    "services.amazon-ads.description": {
+      "state": "ai-draft",
+      "revision": "1b1abfe2d972"
+    },
+    "services.adform.description": {
+      "state": "ai-draft",
+      "revision": "f078891fde0c"
+    },
+    "services.awin.description": {
+      "state": "ai-draft",
+      "revision": "99a8038f3065"
+    },
+    "services.piwik-pro.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.mixpanel.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.amplitude.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.heap.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.segment.description": {
+      "state": "ai-draft",
+      "revision": "757d136811c2"
+    },
+    "services.posthog.description": {
+      "state": "ai-draft",
+      "revision": "b251c6676616"
+    },
+    "services.crazy-egg.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.lucky-orange.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.fullstory.description": {
+      "state": "ai-draft",
+      "revision": "60bf64499951"
+    },
+    "services.drift.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.livechat.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.tidio.description": {
+      "state": "ai-draft",
+      "revision": "e33bc5275df4"
+    },
+    "services.mailchimp.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.brevo.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.klaviyo.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.activecampaign.description": {
+      "state": "ai-draft",
+      "revision": "6a38728b59b5"
+    },
+    "services.salesforce-pardot.description": {
+      "state": "ai-draft",
+      "revision": "9c73e3b49410"
+    },
+    "services.trustpilot.description": {
+      "state": "ai-draft",
+      "revision": "873550a62347"
+    },
+    "services.spotify.description": {
+      "state": "ai-draft",
+      "revision": "4a0895b5ed08"
+    },
+    "services.soundcloud.description": {
+      "state": "ai-draft",
+      "revision": "4a0895b5ed08"
+    },
+    "services.instagram-embed.description": {
+      "state": "ai-draft",
+      "revision": "ebfa4c45622a"
+    },
+    "services.facebook-embed.description": {
+      "state": "ai-draft",
+      "revision": "2103629f8ba8"
+    },
+    "services.x-embed.description": {
+      "state": "ai-draft",
+      "revision": "8dc23dd0c15d"
+    },
+    "services.linkedin-embed.description": {
+      "state": "ai-draft",
+      "revision": "6370af028af9"
+    },
+    "services.tiktok-embed.description": {
+      "state": "ai-draft",
+      "revision": "65290e45df11"
+    },
+    "services.wistia.description": {
+      "state": "ai-draft",
+      "revision": "57ede7bada42"
+    },
+    "services.openstreetmap.description": {
+      "state": "ai-draft",
+      "revision": "44d26de830cd"
+    },
+    "services.mapbox.description": {
+      "state": "ai-draft",
+      "revision": "44d26de830cd"
+    },
+    "services.paypal.description": {
+      "state": "ai-draft",
+      "revision": "1fa74b5684b5"
+    },
+    "services.klarna.description": {
+      "state": "ai-draft",
+      "revision": "1fa74b5684b5"
+    },
+    "services.hcaptcha.description": {
+      "state": "ai-draft",
+      "revision": "740becbaf910"
     }
   }
 }

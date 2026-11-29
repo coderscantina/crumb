@@ -14,10 +14,6 @@ return [
         'required' => 'Dein Team muss zuerst den Auftragsverarbeitungsvertrag annehmen.',
     ],
 
-    'limits' => [
-        'projects' => 'Ein Team auf dem gehosteten crumb hat bis zu :limit Projekte. Lösche eines oder frag uns nach mehr.',
-    ],
-
     'mail' => [
         'subject' => 'Dein Team auf :app ist bereit',
         'line' => 'Du kannst jetzt das Team deiner Agentur auf :app anlegen.',

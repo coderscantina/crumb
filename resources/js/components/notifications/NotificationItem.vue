@@ -4,7 +4,12 @@ import { computed } from 'vue'
 import Icon from '~/components/Icon.vue'
 import { Button } from '~/components/ui/button'
 import { useFormat } from '~/composables/useFormat'
-import { messageKeyFor, notificationChannelIcons, presentationFor } from '~/lib/notifications'
+import {
+  messageKeyFor,
+  notificationChannelIcons,
+  notificationRoute,
+  presentationFor,
+} from '~/lib/notifications'
 import { useI18n } from '~/plugins/i18n'
 
 /**
@@ -36,6 +41,7 @@ const { t, te } = useI18n()
 const format = useFormat()
 
 const presentation = computed(() => presentationFor(props.notification.type))
+const to = computed(() => notificationRoute(props.notification))
 const messageKey = computed(() => `notifications.types.${messageKeyFor(props.notification.type)}`)
 
 const title = computed(() => {
@@ -44,8 +50,11 @@ const title = computed(() => {
   return te(key) ? t(key, props.notification.data) : props.notification.type
 })
 
+/** A row whose data carries a reason reads the copy that quotes it, where the type has one. */
 const body = computed(() => {
-  const key = `${messageKey.value}.body`
+  const withReason = `${messageKey.value}.bodyWithReason`
+  const key =
+    props.notification.data.reason && te(withReason) ? withReason : `${messageKey.value}.body`
 
   return te(key) ? t(key, props.notification.data) : ''
 })
@@ -61,8 +70,8 @@ const delivered = computed(() =>
 
 <template>
   <component
-    :is="presentation.to ? 'RouterLink' : 'div'"
-    :to="presentation.to"
+    :is="to ? 'RouterLink' : 'div'"
+    :to="to"
     class="group relative flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left transition-colors duration-200 ease-butter hover:bg-secondary/70"
     :class="unseen ? 'bg-secondary/40' : ''"
     @click="emit('open', notification)"
@@ -82,7 +91,7 @@ const delivered = computed(() =>
       />
     </span>
 
-    <span class="grid min-w-0 flex-1 gap-0.5">
+    <span class="grid min-w-0 flex-1 grid-cols-1 gap-0.5">
       <span class="flex items-baseline gap-2">
         <span
           class="min-w-0 flex-1 truncate text-sm text-primary"
@@ -97,7 +106,7 @@ const delivered = computed(() =>
 
       <span
         v-if="body"
-        class="text-xs text-pretty text-muted"
+        class="text-xs text-pretty break-words text-muted"
         :class="compact ? 'line-clamp-2' : ''"
       >
         {{ body }}

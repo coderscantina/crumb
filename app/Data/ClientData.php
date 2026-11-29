@@ -6,21 +6,24 @@ namespace App\Data;
 
 use App\Enums\ClientRights;
 use App\Models\Client;
+use App\Models\Invite;
 use App\Models\Membership;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A client on the clients page: its rights, how many projects it has and
- * who of its people can sign in. Load `projects_count` and
- * `memberships.user` before mapping a list.
+ * A client on the clients page: its rights, how many projects it has, who
+ * of its people can sign in and who was invited and has not answered. Load
+ * `projects_count`, `memberships.user` and `openInvites` before mapping a
+ * list.
  */
 #[TypeScript]
 final class ClientData extends Data
 {
     /**
      * @param  array<int, ClientPersonData>  $people
+     * @param  array<int, ClientInviteData>  $invites
      */
     public function __construct(
         public string $id,
@@ -30,6 +33,8 @@ final class ClientData extends Data
         public int $projects,
         #[DataCollectionOf(ClientPersonData::class)]
         public array $people,
+        #[DataCollectionOf(ClientInviteData::class)]
+        public array $invites,
     ) {}
 
     public static function fromModel(Client $client): self
@@ -44,6 +49,11 @@ final class ClientData extends Data
             people: $client->memberships
                 ->map(fn (Membership $membership): ClientPersonData => new ClientPersonData($membership->user->id, $membership->user->name, $membership->user->email))
                 ->sortBy('name')
+                ->values()
+                ->all(),
+            invites: $client->openInvites
+                ->map(fn (Invite $invite): ClientInviteData => new ClientInviteData($invite->id, $invite->email, $invite->expires_at->toIso8601String(), $invite->expires_at->isPast()))
+                ->sortBy('email')
                 ->values()
                 ->all(),
         );

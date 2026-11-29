@@ -9,6 +9,7 @@ use App\Models\Concerns\Auditable;
 use App\Models\Concerns\BelongsToTeam;
 use Database\Factories\ClientFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
@@ -26,6 +27,7 @@ use Kit\Reactive\Concurrency\Versioned;
  * @property int $version
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Collection<int, Invite> $openInvites
  */
 #[Fillable(['name', 'rights'])]
 class Client extends Model
@@ -67,5 +69,16 @@ class Client extends Model
     public function memberships(): HasMany
     {
         return $this->hasMany(Membership::class);
+    }
+
+    /**
+     * Invitations to this client nobody has answered, expired ones included:
+     * they can still be sent again.
+     *
+     * @return HasMany<Invite, $this>
+     */
+    public function openInvites(): HasMany
+    {
+        return $this->hasMany(Invite::class)->whereNull('accepted_at')->whereNull('declined_at');
     }
 }
