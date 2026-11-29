@@ -816,6 +816,16 @@
               "type": "string",
               "minLength": 1,
               "description": "Cookie information and the settings button: label of the button that opens the settings layer after a choice."
+            },
+            "cookieChoices": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information: heading of the entry for crumb's own storage under the necessary category, the choice in the cookie crumb and on TCF projects the TC string in crumb-tcf. Optional, added in schema 1."
+            },
+            "cookieChoicesDescription": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie information: what the storage under cookieChoices is for. Optional, added in schema 1."
             }
           }
         },
@@ -1064,6 +1074,11 @@
               "type": "string",
               "minLength": 1,
               "description": "Shown when Google (vendor 755) is selected: how Google uses the data, with ads personalisation named, and the link to Google's privacy page (the vendor's privacyUrl). Optional, added in schema 1 (0023)."
+            },
+            "vendorSearch": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Label and placeholder of the field that filters the settings layer's partners by name. Without it the field is left out. Optional, added in schema 1."
             }
           }
         },

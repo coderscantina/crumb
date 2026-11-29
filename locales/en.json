@@ -1,7 +1,7 @@
 {
   "locale": "en",
   "reviewed": false,
-  "status": "Source text, drafted in milestone 08 on 2026-11-28. Not reviewed by a lawyer yet. Changes only with Mike's approval; a changed text marks its translations stale. The cookie information labels and 18 more service descriptions were added on 2026-11-28 and await Mike's approval.",
+  "status": "Source text, drafted in milestone 08 on 2026-11-28. Not reviewed by a lawyer yet. Changes only with Mike's approval; a changed text marks its translations stale. The cookie information labels and 18 more service descriptions were added on 2026-11-28 and await Mike's approval. The labels cookieChoices and cookieChoicesDescription were added on 2026-11-29 and await Mike's approval.",
   "banner": {
     "title": "Privacy settings",
     "description": "We use cookies and similar technologies. Some are necessary for this website to work. With your consent, we and third-party providers also use them for embedded content, to analyse how the website is used and for advertising. Your consent is voluntary: you can reject as easily as accept, and change or withdraw your choice at any time. More in our {privacyPolicy}.",
@@ -24,7 +24,9 @@
     "consentDate": "Chosen on",
     "consentNone": "You have not made a choice yet.",
     "consentAllowed": "Allowed categories",
-    "consentChange": "Change cookie choices"
+    "consentChange": "Change cookie choices",
+    "cookieChoices": "Your cookie choices",
+    "cookieChoicesDescription": "Remembers your choices in the cookie banner, so the website does not ask again on every page and loads only what you allowed."
   },
   "categories": {
     "necessary": {

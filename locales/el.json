@@ -1,7 +1,7 @@
 {
   "locale": "el",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5).",
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5).",
   "banner": {
     "title": "Ρυθμίσεις απορρήτου",
     "description": "Χρησιμοποιούμε cookies και παρόμοιες τεχνολογίες. Ορισμένα είναι απαραίτητα για τη λειτουργία αυτού του ιστότοπου. Με τη συγκατάθεσή σας, εμείς και τρίτοι πάροχοι τα χρησιμοποιούμε επίσης για ενσωματωμένο περιεχόμενο, για την ανάλυση της χρήσης του ιστότοπου και για διαφήμιση. Η συγκατάθεσή σας είναι προαιρετική: μπορείτε να την αρνηθείτε εξίσου εύκολα όσο και να τη δώσετε, και να αλλάξετε ή να ανακαλέσετε την επιλογή σας ανά πάσα στιγμή. Περισσότερα: {privacyPolicy}.",
@@ -24,7 +24,9 @@
     "consentDate": "Επιλέχθηκε στις",
     "consentNone": "Δεν έχετε κάνει ακόμη επιλογή.",
     "consentAllowed": "Επιτρεπόμενες κατηγορίες",
-    "consentChange": "Αλλαγή επιλογών cookies"
+    "consentChange": "Αλλαγή επιλογών cookies",
+    "cookieChoices": "Οι επιλογές σας για τα cookies",
+    "cookieChoicesDescription": "Θυμάται τις επιλογές σας στο banner των cookies, ώστε ο ιστότοπος να μη σας ρωτά ξανά σε κάθε σελίδα και να φορτώνει μόνο ό,τι επιτρέψατε."
   },
   "categories": {
     "necessary": {
@@ -242,6 +244,14 @@
     "banner.consentChange": {
       "state": "ai-draft",
       "revision": "adbf0877f10a"
+    },
+    "banner.cookieChoices": {
+      "state": "ai-draft",
+      "revision": "1688511a2db0"
+    },
+    "banner.cookieChoicesDescription": {
+      "state": "ai-draft",
+      "revision": "708dfb4ece0c"
     },
     "categories.necessary.name": {
       "state": "ai-draft",

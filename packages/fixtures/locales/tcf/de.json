@@ -89,7 +89,8 @@
       "storageDisclosure": "Details zur Gerätespeicherung",
       "additionalConsent": "Werbepartner außerhalb des IAB-Rahmenwerks",
       "additionalConsentIntro": "Werbepartner von Google außerhalb des IAB Transparency and Consent Framework: {providers}. Wenn Sie alle akzeptieren, willigen Sie auch für diese ein; in den Einstellungen können Sie jeden einzeln wählen.",
-      "google": "Diese Website gibt Daten an Google weiter. Google nutzt sie, um Werbung anzuzeigen, auch personalisierte, und um sie zu messen, und kann sie mit anderen Daten verbinden, die Google über Sie hat."
+      "google": "Diese Website gibt Daten an Google weiter. Google nutzt sie, um Werbung anzuzeigen, auch personalisierte, und um sie zu messen, und kann sie mit anderen Daten verbinden, die Google über Sie hat.",
+      "vendorSearch": "Partner suchen"
     },
     "purposes": {
       "1": {

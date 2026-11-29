@@ -23,7 +23,9 @@
     "consentDate": "Chosen on",
     "consentNone": "You have not made a choice yet.",
     "consentAllowed": "Allowed categories",
-    "consentChange": "Change cookie choices"
+    "consentChange": "Change cookie choices",
+    "cookieChoices": "Your cookie choices",
+    "cookieChoicesDescription": "Remembers your choices in the cookie banner, so the website does not ask again on every page and loads only what you allowed."
   },
   "links": {
     "privacyPolicy": "http://crumb.localhost/fixture/privacy"

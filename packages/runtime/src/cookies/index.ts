@@ -5,6 +5,7 @@
  * to choose, so the banner does not cover the declaration, and afterwards shows the choice with a button to change it.
  */
 import type { CookiesFactory, CrumbGlobals } from "../types.ts";
+import { keepDays, NAME } from "../state.ts";
 import { description, h, important, tokenStyle } from "../ui/theme.ts";
 
 const createCookies: CookiesFactory = ({ config, texts, asking, chosen }) => {
@@ -21,6 +22,41 @@ const createCookies: CookiesFactory = ({ config, texts, asking, chosen }) => {
 
   const row = (name: string, type: string, kept: string): HTMLElement =>
     h("tr", {}, h("th", { scope: "row" }, name), h("td", {}, type), h("td", {}, kept));
+
+  /** A service's cookies and storage keys: name, type and retention. */
+  const table = (id: string, rows: HTMLElement[]): HTMLElement =>
+    h(
+      "table",
+      { "aria-labelledby": id },
+      h(
+        "thead",
+        {},
+        h(
+          "tr",
+          {},
+          h("th", { scope: "col" }, labels.cookieName ?? "Name"),
+          h("th", { scope: "col" }, labels.cookieType ?? "Type"),
+          h("th", { scope: "col" }, labels.cookieRetention ?? "Retention"),
+        ),
+      ),
+      h("tbody", {}, ...rows),
+    );
+
+  /**
+   * crumb's own storage, as src/state.ts and src/tcf/index.ts write it: the choice in the cookie crumb, mirrored to
+   * localStorage unless consent is shared across subdomains, and on TCF projects the TC string in crumb-tcf, a cookie
+   * when shared and localStorage otherwise. The cookies last as long as a choice is kept.
+   */
+  const own = (index: number): HTMLElement[] => {
+    const id = `crumb-${index}-${NAME}`;
+    const days = retention(keepDays(config.policy));
+    const stored = (key: string) => (config.cookieDomain ? row(key, "Cookie", days) : row(key, "localStorage", labels.cookiePersistent ?? "Until deleted"));
+    return [
+      h("h4", { id }, labels.cookieChoices ?? "Your cookie choices"),
+      h("p", {}, labels.cookieChoicesDescription ?? "Remembers your choices in the cookie banner, so the website does not ask again on every page and loads only what you allowed."),
+      table(id, [row(NAME, "Cookie", days), ...(config.cookieDomain ? [] : [stored(NAME)]), ...(config.tcf ? [stored(`${NAME}-tcf`)] : [])]),
+    ];
+  };
 
   const action = (label: string, className: string, act: () => void): HTMLButtonElement => {
     const element = h("button", { type: "button", class: className }, label);
@@ -86,7 +122,7 @@ const createCookies: CookiesFactory = ({ config, texts, asking, chosen }) => {
     const root = h("div", { class: "cookies", lang: texts.locale }, status);
     for (const { key } of config.categories) {
       const text = texts.categories[key];
-      const section = h("section", {}, h("h3", {}, text?.name ?? key), h("p", {}, text?.description ?? ""));
+      const section = h("section", {}, h("h3", {}, text?.name ?? key), h("p", {}, text?.description ?? ""), ...(key === "necessary" ? own(index) : []));
       for (const service of config.services.filter((service) => service.category === key)) {
         const about = texts.services[service.key];
         const id = `crumb-${index}-${service.key}`;
@@ -105,29 +141,12 @@ const createCookies: CookiesFactory = ({ config, texts, asking, chosen }) => {
         }
         if (!service.cookies.length && !service.storage.length) continue;
         section.append(
-          h(
-            "table",
-            { "aria-labelledby": id },
-            h(
-              "thead",
-              {},
-              h(
-                "tr",
-                {},
-                h("th", { scope: "col" }, labels.cookieName ?? "Name"),
-                h("th", { scope: "col" }, labels.cookieType ?? "Type"),
-                h("th", { scope: "col" }, labels.cookieRetention ?? "Retention"),
-              ),
+          table(id, [
+            ...service.cookies.map((cookie) => row(cookie.name, "Cookie", retention(cookie.retentionDays))),
+            ...service.storage.map(({ type, key }) =>
+              row(key, `${type}Storage`, type === "local" ? (labels.cookiePersistent ?? "Until deleted") : retention(null)),
             ),
-            h(
-              "tbody",
-              {},
-              ...service.cookies.map((cookie) => row(cookie.name, "Cookie", retention(cookie.retentionDays))),
-              ...service.storage.map(({ type, key }) =>
-                row(key, `${type}Storage`, type === "local" ? (labels.cookiePersistent ?? "Until deleted") : retention(null)),
-              ),
-            ),
-          ),
+          ]),
         );
       }
       root.append(section);

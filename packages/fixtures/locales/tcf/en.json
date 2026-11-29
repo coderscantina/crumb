@@ -89,7 +89,8 @@
       "storageDisclosure": "Device storage details",
       "additionalConsent": "Ad partners outside the IAB framework",
       "additionalConsentIntro": "Ad partners of Google outside the IAB Transparency and Consent Framework: {providers}. Accepting all also consents to them; you can choose each one in the settings.",
-      "google": "This website shares data with Google. Google uses it to show ads, including personalised ads, and to measure them, and may combine it with other data it holds about you."
+      "google": "This website shares data with Google. Google uses it to show ads, including personalised ads, and to measure them, and may combine it with other data it holds about you.",
+      "vendorSearch": "Search partners"
     },
     "purposes": {
       "1": {

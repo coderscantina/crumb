@@ -426,6 +426,14 @@ export interface LocaleFile {
      * Cookie information and the settings button: label of the button that opens the settings layer after a choice.
      */
     consentChange?: string;
+    /**
+     * Cookie information: heading of the entry for crumb's own storage under the necessary category, the choice in the cookie crumb and on TCF projects the TC string in crumb-tcf. Optional, added in schema 1.
+     */
+    cookieChoices?: string;
+    /**
+     * Cookie information: what the storage under cookieChoices is for. Optional, added in schema 1.
+     */
+    cookieChoicesDescription?: string;
   };
   links?: {
     privacyPolicy?: string;
@@ -557,6 +565,10 @@ export interface TcfTexts {
      * Shown when Google (vendor 755) is selected: how Google uses the data, with ads personalisation named, and the link to Google's privacy page (the vendor's privacyUrl). Optional, added in schema 1 (0023).
      */
     google?: string;
+    /**
+     * Label and placeholder of the field that filters the settings layer's partners by name. Without it the field is left out. Optional, added in schema 1.
+     */
+    vendorSearch?: string;
   };
   /**
    * GVL purposes by ID.
@@ -764,6 +776,10 @@ export interface TcfTexts1 {
      * Shown when Google (vendor 755) is selected: how Google uses the data, with ads personalisation named, and the link to Google's privacy page (the vendor's privacyUrl). Optional, added in schema 1 (0023).
      */
     google?: string;
+    /**
+     * Label and placeholder of the field that filters the settings layer's partners by name. Without it the field is left out. Optional, added in schema 1.
+     */
+    vendorSearch?: string;
   };
   /**
    * GVL purposes by ID.

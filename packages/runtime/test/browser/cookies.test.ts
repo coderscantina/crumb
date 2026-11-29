@@ -77,7 +77,7 @@ test("lists categories, services, vendors and cookies with their retention", asy
 
   expect(await loadedChunk(page)).toBe(true);
   expect(await embed(page).getByRole("heading", { level: 3 }).allTextContents()).toEqual(["Necessary", "Functional", "Analytics", "Marketing"]);
-  expect(await embed(page).getByRole("heading", { level: 4 }).allTextContents()).toEqual(["Session", "Google Analytics 4", "Meta Pixel"]);
+  expect(await embed(page).getByRole("heading", { level: 4 }).allTextContents()).toEqual(["Your cookie choices", "Session", "Google Analytics 4", "Meta Pixel"]);
   expect(await embed(page).getByRole("columnheader").first().locator("xpath=..").locator("th").allTextContents()).toEqual(["Name", "Type", "Retention"]);
   expect(await rows(page, "Session")).toEqual([
     ["sid", "Cookie", "Session"],
@@ -92,6 +92,21 @@ test("lists categories, services, vendors and cookies with their retention", asy
   expect(await embed(page).getByText("Provider: Google Ireland Limited").count()).toBe(1);
   const policy = embed(page).getByRole("link", { name: "privacy policy: Meta Pixel" });
   expect(await policy.getAttribute("href")).toMatch(/\/fixture\/privacy$/);
+});
+
+test("lists crumb's own storage first under Necessary, for as long as the project keeps a choice", async () => {
+  const page = await visit("/privacy", { edit: (config) => ({ ...config, policy: { ...config.policy, reaskAfterAcceptDays: 200 } }) });
+  const necessary = embed(page).locator("section").first();
+  expect(await necessary.getByRole("heading", { level: 4 }).first().textContent()).toBe("Your cookie choices");
+  expect(await rows(page, "Your cookie choices")).toEqual([
+    ["crumb", "Cookie", "200 days"],
+    ["crumb", "localStorage", "Until deleted"],
+  ]);
+});
+
+test("with consent shared across subdomains crumb's choice is a cookie only, as the runtime keeps it", async () => {
+  const page = await visit("/privacy", { edit: (config) => ({ ...config, cookieDomain: "localhost" }) });
+  expect(await rows(page, "Your cookie choices")).toEqual([["crumb", "Cookie", "1 year"]]);
 });
 
 test("renders in the page's language", async () => {
