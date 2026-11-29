@@ -224,7 +224,18 @@ final class CompileTcf
             'cookieMaxAgeSeconds' => ($vendor['usesCookies'] ?? false) ? ($vendor['cookieMaxAgeSeconds'] ?? null) : null,
             'cookieRefresh' => (bool) ($vendor['cookieRefresh'] ?? false),
             'usesNonCookieAccess' => (bool) ($vendor['usesNonCookieAccess'] ?? false),
+            // Optional in the schema: absent where the GVL gives none or no web URL.
+            ...(($disclosure = self::web(self::trimmed($vendor['deviceStorageDisclosureUrl'] ?? null))) !== null ? ['deviceStorageDisclosureUrl' => $disclosure] : []),
         ];
+    }
+
+    /**
+     * A GVL string without the white space around it, Unicode spaces too:
+     * some vendors' URLs start with a non-breaking space.
+     */
+    private static function trimmed(mixed $value): ?string
+    {
+        return is_string($value) ? (string) preg_replace('/^[\s\x{00A0}\x{FEFF}]+|[\s\x{00A0}\x{FEFF}]+$/u', '', $value) : null;
     }
 
     /** The URL when it is an absolute http or https URL, else null. */
@@ -237,7 +248,8 @@ final class CompileTcf
 
     /**
      * crumb's own labels around the GVL texts, from locales/tcf/<locale>.json,
-     * English for a locale without its own file yet.
+     * with English for every label the locale lacks, or for all of them
+     * when it has no file yet: the runtime carries no fallback texts.
      *
      * @return array<string, string>
      */
@@ -248,7 +260,18 @@ final class CompileTcf
         }
 
         $directory = rtrim((string) config('crumb.locales_path'), '/').'/tcf/';
-        $file = is_file("{$directory}{$locale}.json") ? "{$directory}{$locale}.json" : "{$directory}en.json";
+        $english = self::labelsIn("{$directory}en.json");
+
+        return $this->labels[$locale] = $locale !== 'en' && is_file("{$directory}{$locale}.json")
+            ? [...$english, ...array_filter(self::labelsIn("{$directory}{$locale}.json"), fn (string $label): bool => trim($label) !== '')]
+            : $english;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private static function labelsIn(string $file): array
+    {
         $source = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
         if (! is_array($source) || ! is_array($source['labels'] ?? null)) {
             throw new RuntimeException("{$file} has no labels.");
@@ -257,6 +280,6 @@ final class CompileTcf
         /** @var array<string, string> $labels */
         $labels = $source['labels'];
 
-        return $this->labels[$locale] = $labels;
+        return $labels;
     }
 }

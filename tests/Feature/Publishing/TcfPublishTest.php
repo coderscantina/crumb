@@ -18,6 +18,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Kit\Reactive\Testing\InteractsWithReactive;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\CopiesLocales;
 use Tests\Concerns\PublishesProjects;
 use Tests\Concerns\SyncsVendorList;
 use Tests\TestCase;
@@ -29,6 +30,7 @@ use Tests\TestCase;
 #[CoversClass(Theme::class)]
 final class TcfPublishTest extends TestCase
 {
+    use CopiesLocales;
     use InteractsWithReactive;
     use PublishesProjects;
     use RefreshDatabase;
@@ -104,9 +106,12 @@ final class TcfPublishTest extends TestCase
     {
         $this->publish();
 
+        // The `tcf` fixtures leave out the optional fields of 0023, compared below.
         foreach (['de', 'en'] as $locale) {
             $published = json_decode((string) $this->disk->get("l/{$this->project->key}.v1/{$locale}.json"), true);
             $fixture = json_decode((string) file_get_contents(base_path("packages/fixtures/locales/tcf/{$locale}.json")), true);
+            $published['tcf']['labels'] = array_intersect_key($published['tcf']['labels'], $fixture['tcf']['labels']);
+            $published['tcf']['vendors'] = array_map(fn (array $vendor): array => array_diff_key($vendor, ['deviceStorageDisclosureUrl' => true]), $published['tcf']['vendors']);
             $this->assertSame($fixture['tcf'], $published['tcf'], $locale);
         }
         $german = json_decode((string) $this->disk->get("l/{$this->project->key}.v1/de.json"), true);
@@ -131,6 +136,36 @@ final class TcfPublishTest extends TestCase
         $this->saveTcf([21, 52, 755], enabled: false);
         $this->assertSame([5, 3], $this->publish(), 'TCF turned off');
         $this->assertNull(json_decode($this->configIn((string) $this->disk->get("p_{$this->project->key}.v5.js")), true)['tcf']);
+    }
+
+    #[Test]
+    public function each_vendor_links_its_device_storage_disclosure_trimmed_and_refresh_is_kept(): void
+    {
+        $this->publish();
+
+        $vendors = json_decode((string) $this->disk->get("l/{$this->project->key}.v1/en.json"), true)['tcf']['vendors'];
+        $fixture = json_decode((string) file_get_contents(base_path('packages/fixtures/locales/tcf-google/en.json')), true)['tcf']['vendors'];
+        $this->assertSame(
+            array_column($fixture, 'deviceStorageDisclosureUrl', 'id'),
+            array_column($vendors, 'deviceStorageDisclosureUrl', 'id'),
+            'vendor 21 starts with a non-breaking space in the GVL',
+        );
+        $this->assertSame([8 => false, 21 => true, 755 => false], array_column($vendors, 'cookieRefresh', 'id'));
+    }
+
+    #[Test]
+    public function a_label_a_locale_lacks_is_filled_from_english(): void
+    {
+        $this->copyLocales();
+        $english = json_decode((string) file_get_contents("{$this->locales}/tcf/en.json"), true);
+        $english['labels']['specialPurposesNotice'] = 'You cannot object to special purposes.';
+        file_put_contents("{$this->locales}/tcf/en.json", json_encode($english));
+
+        $this->publish();
+
+        $labels = json_decode((string) $this->disk->get("l/{$this->project->key}.v1/de.json"), true)['tcf']['labels'];
+        $this->assertSame('You cannot object to special purposes.', $labels['specialPurposesNotice']);
+        $this->assertSame(json_decode((string) file_get_contents(base_path('locales/tcf/de.json')), true)['labels']['intro'], $labels['intro'], 'its own labels stay');
     }
 
     #[Test]

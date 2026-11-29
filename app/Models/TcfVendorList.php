@@ -28,6 +28,7 @@ use Illuminate\Support\Carbon;
  *     cookieMaxAgeSeconds?: int|null,
  *     cookieRefresh?: bool,
  *     usesNonCookieAccess?: bool,
+ *     deviceStorageDisclosureUrl?: string,
  *     deletedDate?: string|null,
  * }
  * @phpstan-type Document array{
