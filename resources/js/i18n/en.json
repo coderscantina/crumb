@@ -2066,7 +2066,23 @@
           "name": "Shopify",
           "step1": "In the admin, go to Online Store, Themes, then Edit code on the live theme.",
           "step2": "Open layout/theme.liquid and paste the tag right after <head>.",
-          "step3": "Save. Switch off Shopify's own cookie banner under Settings, Customer privacy, so visitors are asked once."
+          "step3": "Paste the consent bridge below right after the tag. It passes each visitor's choice to Shopify, so Shopify's analytics and pixels follow it.",
+          "step4": "Save. Under Settings, Customer privacy, Cookie banner, remove Shopify's own banner, so visitors are asked once. Keep consent regions set for every region where crumb is opt-in. Elsewhere Shopify allows tracking before a choice.",
+          "code": "Shopify consent bridge"
+        },
+        "shopware": {
+          "name": "Shopware",
+          "step1": "In a theme or plugin of your own, create src/Resources/views/storefront/layout/meta.html.twig with the code below. In an app theme the path starts at Resources/views. If the file exists, add only the block.",
+          "step2": "Run bin/console cache:clear, and check that the theme is assigned to the sales channel.",
+          "step3": "Under Settings, Basic information, switch off Use default cookie notification, so visitors are asked once.",
+          "code": "Shopware template"
+        },
+        "react": {
+          "name": "React / Next.js",
+          "step1": "In Next.js, put the tag first in <head> of app/layout.tsx, or of pages/_document.tsx, as a plain script without async or defer. next/script does not promise to run before every other script, not even with beforeInteractive. Without Next.js, paste the tag into index.html.",
+          "step2": "A script or iframe of your own waits for consent with data-crumb and its service key: a script also gets type=\"text/plain\", an iframe gets data-src in place of src. A managed script needs no markup.",
+          "step3": "Keep marked scripts in the root layout or index.html. One that a component adds later does not run for a visitor who already accepted. crumb changes marked tags before React hydrates, so give them suppressHydrationWarning.",
+          "code": "Next.js root layout"
         },
         "webflow": {
           "name": "Webflow",
