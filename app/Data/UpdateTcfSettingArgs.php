@@ -22,6 +22,7 @@ final class UpdateTcfSettingArgs extends Data
     /**
      * @param  array<int, int>  $vendors
      * @param  array<int, TcfServiceVendorArgs>  $services
+     * @param  array<int, int>|Optional  $atps
      */
     public function __construct(
         #[Ulid]
@@ -35,6 +36,8 @@ final class UpdateTcfSettingArgs extends Data
         public array $services,
         /** Every page links to the settings, so no settings button is needed. */
         public bool|Optional $resurfaceLink = new Optional,
+        /** Google's ad tech providers for Additional Consent, from tcfSettings.atps. */
+        public array|Optional $atps = new Optional,
     ) {}
 
     /**
@@ -47,6 +50,8 @@ final class UpdateTcfSettingArgs extends Data
             'vendors.*' => ['integer', 'min:1', 'distinct'],
             'services' => ['present', 'array', 'max:500'],
             'services.*.id' => ['distinct'],
+            'atps' => ['array', 'max:2000'],
+            'atps.*' => ['integer', 'min:1', 'distinct'],
         ];
     }
 }

@@ -12,7 +12,7 @@ namespace App\Actions\Tcf;
 final readonly class CompiledTcf
 {
     /**
-     * @param  array{cmpId: int, cmpVersion: int, gvlVersion: int, policyVersion: int, vendors: array<int, int>, publisherCountryCode: string}  $config
+     * @param  array{cmpId: int, cmpVersion: int, gvlVersion: int, policyVersion: int, vendors: array<int, int>, publisherCountryCode: string, atps?: array<int, int>}  $config
      * @param  array<string, array<string, mixed>>  $locales  locale => `$defs/TcfTexts`
      */
     public function __construct(
@@ -21,11 +21,11 @@ final readonly class CompiledTcf
     ) {}
 
     /**
-     * @return array{vendors: array<int, int>, policyVersion: int}
+     * @return array{vendors: array<int, int>, policyVersion: int, atps: array<int, int>}
      */
     public function scope(): array
     {
-        return ['vendors' => $this->config['vendors'], 'policyVersion' => $this->config['policyVersion']];
+        return ['vendors' => $this->config['vendors'], 'policyVersion' => $this->config['policyVersion'], 'atps' => $this->config['atps'] ?? []];
     }
 
     public function hasVendor(?int $vendor): bool

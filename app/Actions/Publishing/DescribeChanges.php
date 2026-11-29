@@ -347,10 +347,16 @@ final readonly class DescribeChanges
             };
         }
 
-        $added = array_diff($after['vendors'], $before['vendors']);
-        $count = count($added) + count(array_diff($before['vendors'], $after['vendors']));
+        $changes = [];
+        foreach ([[Type::TcfVendors, 'vendors'], [Type::TcfAtps, 'atps']] as [$type, $key]) {
+            $added = array_diff($after[$key] ?? [], $before[$key] ?? []);
+            $count = count($added) + count(array_diff($before[$key] ?? [], $after[$key] ?? []));
+            if ($count > 0) {
+                $changes[] = new PublishChangeData($type, count: $count, asksAgain: $added !== []);
+            }
+        }
 
-        return $count > 0 ? [new PublishChangeData(Type::TcfVendors, count: $count, asksAgain: $added !== [])] : [];
+        return $changes;
     }
 
     /**

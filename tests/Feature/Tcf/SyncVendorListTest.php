@@ -96,9 +96,9 @@ final class SyncVendorListTest extends TestCase
         }
     }
 
-    /** The CMP list, the vendor list and one translation per shipped locale other than English. */
+    /** The CMP list, the ad tech providers, the vendor list and one translation per shipped locale other than English. */
     private function requestsPerSync(): int
     {
-        return 2 + count(array_diff(app(LocaleSources::class)->locales(), ['en']));
+        return 3 + count(array_diff(app(LocaleSources::class)->locales(), ['en']));
     }
 }

@@ -8,6 +8,7 @@ use App\Data\TcfServiceVendorArgs;
 use App\Data\TcfSettingData;
 use App\Data\UpdateTcfSettingArgs;
 use App\Models\Project;
+use App\Models\TcfList;
 use App\Models\TcfSetting;
 use App\Models\TcfVendorList;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -22,7 +23,9 @@ use Spatie\LaravelData\Optional;
  * Saves a project's TCF settings and which GVL vendor each of its services
  * belongs to. Turning TCF on needs the installation's CMP ID, a synced
  * Global Vendor List, at least one vendor from it and the publisher's
- * country (decision 0007). The settings row is created on the first save.
+ * country (decision 0007). Ad tech providers must be on Google's list and
+ * not on the GVL. The settings row is created on the first save; a setting
+ * the request leaves out keeps its value.
  *
  * @extends Mutation<UpdateTcfSettingArgs>
  */
@@ -47,7 +50,11 @@ final class UpdateTcfSetting extends Mutation
         $project = Project::query()->with(['tcfSetting', 'services'])->findOrFail($args->projectId);
         $vendors = array_values(array_unique($args->vendors));
         sort($vendors);
-        $this->validate($project, $args, $vendors);
+        $atps = $args->atps instanceof Optional ? $args->atps : array_values(array_unique($args->atps));
+        if (is_array($atps)) {
+            sort($atps);
+        }
+        $this->validate($project, $args, $vendors, $atps);
 
         $setting = $project->tcfSetting;
         if ($setting === null) {
@@ -64,7 +71,7 @@ final class UpdateTcfSetting extends Mutation
             'enabled' => $args->enabled,
             'vendors' => $vendors,
             'publisher_country_code' => $args->publisherCountryCode,
-            ...self::given(['resurface_link' => $args->resurfaceLink]),
+            ...self::given(['resurface_link' => $args->resurfaceLink, 'atps' => $atps]),
         ])->save();
 
         $chosen = collect($args->services)->mapWithKeys(fn (TcfServiceVendorArgs $service): array => [$service->id => $service->tcfVendor]);
@@ -95,8 +102,9 @@ final class UpdateTcfSetting extends Mutation
 
     /**
      * @param  array<int, int>  $vendors
+     * @param  array<int, int>|Optional  $atps
      */
-    private function validate(Project $project, UpdateTcfSettingArgs $args, array $vendors): void
+    private function validate(Project $project, UpdateTcfSettingArgs $args, array $vendors, array|Optional $atps): void
     {
         $errors = [];
 
@@ -113,6 +121,12 @@ final class UpdateTcfSetting extends Mutation
             $unknown = array_diff($vendors, array_keys($list->activeVendors()));
             if ($unknown !== []) {
                 $errors['vendors'] = __('projects.tcf.unknownVendors', ['ids' => implode(', ', $unknown)]);
+            }
+        }
+        if (is_array($atps) && $atps !== []) {
+            $unknown = array_diff($atps, array_keys(TcfList::atps($list) ?? []));
+            if ($unknown !== []) {
+                $errors['atps'] = __('projects.tcf.unknownAtps', ['ids' => implode(', ', $unknown)]);
             }
         }
         if ($args->enabled && $vendors === []) {

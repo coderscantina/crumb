@@ -699,6 +699,11 @@ declare namespace App {
       projectId: string,
       scope: App.Enums.ScanReportScope,
     };
+    export type TcfAtpData = {
+      id: number,
+      name: string,
+      privacyUrl: string,
+    };
     export type TcfServiceData = {
       id: string,
       key: string,
@@ -717,6 +722,7 @@ declare namespace App {
       enabled: boolean,
       vendors: number[],
       publisherCountryCode: string | null,
+      atps: number[],
       resurfaceLink: boolean,
       version: number,
       services: App.Data.TcfServiceData[],
@@ -851,6 +857,7 @@ declare namespace App {
       publisherCountryCode: string | null,
       services: App.Data.TcfServiceVendorArgs[],
       resurfaceLink?: boolean,
+      atps?: number[],
     };
     export type UpgradeData = {
       from: string,
@@ -915,7 +922,7 @@ declare namespace App {
     export type NotificationStatus = 'unseen' | 'seen' | 'archived';
     export type ProjectCopyGroup = 'theme' | 'services' | 'scripts' | 'policy' | 'texts';
     export type PublicationStatus = 'pending' | 'published' | 'rejected' | 'superseded';
-    export type PublishChangeType = 'service-added' | 'service-removed' | 'service-moved' | 'service-changed' | 'category-added' | 'category-removed' | 'category-preselected' | 'script-added' | 'script-removed' | 'script-changed' | 'texts' | 'locale-added' | 'locale-removed' | 'default-locale' | 'links' | 'layout' | 'position' | 'look' | 'settings-button' | 'shared-consent' | 'policy-default' | 'policy-regions' | 'policy-reask' | 'tcf-on' | 'tcf-off' | 'tcf-vendors';
+    export type PublishChangeType = 'service-added' | 'service-removed' | 'service-moved' | 'service-changed' | 'category-added' | 'category-removed' | 'category-preselected' | 'script-added' | 'script-removed' | 'script-changed' | 'texts' | 'locale-added' | 'locale-removed' | 'default-locale' | 'links' | 'layout' | 'position' | 'look' | 'settings-button' | 'shared-consent' | 'policy-default' | 'policy-regions' | 'policy-reask' | 'tcf-on' | 'tcf-off' | 'tcf-vendors' | 'tcf-atps';
     export type ScanDriver = 'playwright-worker' | 'cloudflare';
     export type ScanReportScope = 'none' | 'project' | 'client';
     export type ScanStatus = 'queued' | 'running' | 'done' | 'failed';
@@ -1246,6 +1253,10 @@ declare namespace Kit {
     'services.update': {
       args: App.Data.UpdateServiceArgs
       result: App.Data.ServiceData
+    }
+    'tcfSettings.atps': {
+      args: Record<string, never>
+      result: Array<App.Data.TcfAtpData>
     }
     'tcfSettings.show': {
       args: App.Data.ProjectArgs

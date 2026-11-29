@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Actions\Publishing\Compiled;
 use App\Enums\PublicationStatus;
 use App\Enums\SystemPublication;
 use App\Models\Concerns\BelongsToTeam;
@@ -18,6 +19,8 @@ use stdClass;
  * version stamps are set when the files are written. A published row is
  * what visitors of its config version were asked.
  *
+ * @phpstan-import-type TcfScope from Compiled
+ *
  * @property string $id
  * @property string $team_id
  * @property string $project_id
@@ -26,7 +29,7 @@ use stdClass;
  * @property int|null $scope_version
  * @property stdClass $config `$defs/Config`, decoded as objects so empty maps stay `{}`
  * @property stdClass $locales locale => `$defs/LocaleFile`
- * @property array{categories: array<int, string>, services: array<string, string>, tcf?: array{vendors: array<int, int>, policyVersion: int}|null} $scope
+ * @property array{categories: array<int, string>, services: array<string, string>, tcf?: TcfScope|null} $scope
  * @property string|null $requested_by
  * @property SystemPublication|null $system why crumb published by itself, null when a person asked
  * @property string|null $decided_by

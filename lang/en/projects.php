@@ -60,6 +60,7 @@ return [
         'off' => 'TCF is off for this installation: it needs an IAB CMP ID in CRUMB_TCF_CMP_ID.',
         'noVendorList' => 'No Global Vendor List has been synced yet: run php artisan tcf:sync.',
         'unknownVendors' => 'Not in the current Global Vendor List: :ids.',
+        'unknownAtps' => 'Not on Google\'s list of ad tech providers outside the Global Vendor List: :ids.',
         'noVendors' => 'Select at least one vendor.',
         'country' => 'Choose the country whose law applies to the publisher.',
         'service' => 'That service is not part of this project.',

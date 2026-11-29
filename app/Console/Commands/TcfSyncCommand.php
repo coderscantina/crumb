@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Actions\Tcf\RepublishTcfProjects;
+use App\Actions\Tcf\SyncAtpList;
 use App\Actions\Tcf\SyncCmpList;
 use App\Actions\Tcf\SyncVendorList;
 use App\Models\TcfVendorList;
@@ -13,7 +14,7 @@ use Throwable;
 
 /**
  * Fetches each list TCF depends on once its cached copy has expired: IAB's
- * CMP list and the Global Vendor List. A new vendor list republishes every
+ * CMP list, Google's ad tech providers and the Global Vendor List. A new vendor list republishes every
  * TCF project as a system publication (0023). One list failing does not
  * stop the others.
  */
@@ -21,9 +22,9 @@ class TcfSyncCommand extends Command
 {
     protected $signature = 'tcf:sync';
 
-    protected $description = 'Fetch the IAB lists TCF depends on when their cached copies have expired, and republish TCF projects on a new vendor list';
+    protected $description = 'Fetch the lists TCF depends on when their cached copies have expired, and republish TCF projects on a new vendor list';
 
-    public function handle(SyncCmpList $cmps, SyncVendorList $vendors, RepublishTcfProjects $republish): int
+    public function handle(SyncCmpList $cmps, SyncAtpList $atps, SyncVendorList $vendors, RepublishTcfProjects $republish): int
     {
         if (config('crumb.tcf.cmp_id') === null) {
             $this->components->info('TCF is off: CRUMB_TCF_CMP_ID is not set.');
@@ -45,6 +46,11 @@ class TcfSyncCommand extends Command
         $attempt('CMP list', function () use ($cmps): void {
             $list = $cmps->execute();
             $this->components->info($list !== null ? 'Stored the CMP list with '.count($list->entries).' CMPs.' : 'CMP list still fresh.');
+        });
+
+        $attempt('Ad tech provider list', function () use ($atps): void {
+            $list = $atps->execute();
+            $this->components->info($list !== null ? 'Stored Google\'s ad tech provider list with '.count($list->entries).' providers.' : 'Ad tech provider list still fresh.');
         });
 
         $attempt('Global Vendor List', function () use ($vendors, $republish, &$failed): void {

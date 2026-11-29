@@ -1750,6 +1750,7 @@
       "tcf-on": "IAB TCF wird eingeschaltet",
       "tcf-off": "IAB TCF wird ausgeschaltet",
       "tcf-vendors": "{count} TCF-Anbieter kommt dazu oder entfällt | {count} TCF-Anbieter kommen dazu oder entfallen",
+      "tcf-atps": "{count} Google-Werbepartner kommt dazu oder entfällt | {count} Google-Werbepartner kommen dazu oder entfallen",
       "details": "Vorher und nachher zeigen",
       "before": "Vorher",
       "after": "Nachher",

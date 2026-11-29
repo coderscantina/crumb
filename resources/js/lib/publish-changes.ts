@@ -31,6 +31,7 @@ const PLACES = {
   'tcf-on': ['tcf', 'lucide:megaphone'],
   'tcf-off': ['tcf', 'lucide:megaphone-off'],
   'tcf-vendors': ['tcf', 'lucide:megaphone'],
+  'tcf-atps': ['tcf', 'lucide:megaphone'],
 } as const satisfies Record<App.Enums.PublishChangeType, readonly [ProjectSection, string]>
 
 const FIXED_CATEGORIES = new Set(['necessary', 'functional', 'analytics', 'marketing'])
@@ -92,6 +93,7 @@ export function describeChange(change: Change, t: Translate) {
     'tcf-on': {},
     'tcf-off': {},
     'tcf-vendors': { count: change.count },
+    'tcf-atps': { count: change.count },
   }
 
   // The preselected switch reads differently on and off, and so do the

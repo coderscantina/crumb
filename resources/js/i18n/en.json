@@ -1750,6 +1750,7 @@
       "tcf-on": "IAB TCF is switched on",
       "tcf-off": "IAB TCF is switched off",
       "tcf-vendors": "{count} TCF vendor is added or removed | {count} TCF vendors are added or removed",
+      "tcf-atps": "{count} Google ad tech provider is added or removed | {count} Google ad tech providers are added or removed",
       "details": "Show before and after",
       "before": "Before",
       "after": "After",

@@ -46,7 +46,7 @@ final class CompileTcf
             return 'projects.problems.tcfCountry';
         }
 
-        return $this->compile(array_map(intval(...), $settings->vendors), $settings->publisher_country_code, $project->locales);
+        return $this->compile(array_map(intval(...), $settings->vendors), $settings->publisher_country_code, array_map(intval(...), $settings->atps), $project->locales);
     }
 
     /**
@@ -65,17 +65,20 @@ final class CompileTcf
 
         /** @var array<int, int> $vendors */
         $vendors = $tcf->vendors;
+        /** @var array<int, int> $atps */
+        $atps = $tcf->atps ?? [];
         /** @var array<int, string> $locales */
         $locales = $config->locales->available;
 
-        return $this->compile($vendors, $tcf->publisherCountryCode, $locales);
+        return $this->compile($vendors, $tcf->publisherCountryCode, $atps, $locales);
     }
 
     /**
-     * @param  array<int, int>  $selected
+     * @param  array<int, int>  $selected  GVL vendor IDs
+     * @param  array<int, int>  $selectedAtps  Google ad tech provider IDs
      * @param  array<int, string>  $locales
      */
-    private function compile(array $selected, string $country, array $locales): CompiledTcf|string
+    private function compile(array $selected, string $country, array $selectedAtps, array $locales): CompiledTcf|string
     {
         $cmp = self::cmpProblem((int) config('crumb.tcf.cmp_id'));
         if ($cmp !== null) {
@@ -94,9 +97,14 @@ final class CompileTcf
             return 'projects.problems.tcfVendors';
         }
 
+        $atps = self::atps($list, $selectedAtps);
         $texts = [];
         foreach ($locales as $locale) {
-            $texts[$locale] = $this->texts($list, $locale, array_map(fn (int $id): array => $active[$id], $vendors));
+            $texts[$locale] = [
+                ...$this->texts($list, $locale, array_map(fn (int $id): array => $active[$id], $vendors)),
+                // Optional in the schema: present exactly when the config has atps.
+                ...($atps !== [] ? ['atps' => $atps] : []),
+            ];
         }
 
         return new CompiledTcf(
@@ -107,9 +115,33 @@ final class CompileTcf
                 'policyVersion' => $list->policy_version,
                 'vendors' => $vendors,
                 'publisherCountryCode' => $country,
+                ...($atps !== [] ? ['atps' => array_column($atps, 'id')] : []),
             ],
             locales: $texts,
         );
+    }
+
+    /**
+     * The selected ad tech providers Google's list still has and the GVL
+     * does not, with a web privacy URL, in ID order: the banner names each
+     * with its privacy link, which Google's AC spec requires.
+     *
+     * @param  array<int, int>  $selected
+     * @return array<int, array{id: int, name: string, privacyUrl: string}>
+     */
+    private static function atps(TcfVendorList $list, array $selected): array
+    {
+        $providers = TcfList::atps($list) ?? [];
+        $atps = [];
+        foreach (array_unique($selected) as $id) {
+            $url = self::web($providers[$id]['privacyUrl'] ?? null);
+            if ($url !== null) {
+                $atps[$id] = ['id' => $id, 'name' => $providers[$id]['name'], 'privacyUrl' => $url];
+            }
+        }
+        ksort($atps);
+
+        return array_values($atps);
     }
 
     /**

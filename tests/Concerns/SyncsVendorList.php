@@ -13,8 +13,9 @@ use RuntimeException;
 /**
  * TCF with a test CMP ID and the fixture Global Vendor List
  * (packages/fixtures/tcf), synced through the real sync against a faked
- * IAB, never the live one. IAB's CMP list is trimmed from the real one of
- * 2026-11-26 (tests/Fixtures/tcf).
+ * IAB, never the live one. IAB's CMP list and Google's ad tech providers
+ * are trimmed from the real ones of 2026-11-26 and 2026-11-12
+ * (tests/Fixtures/tcf).
  */
 trait SyncsVendorList
 {
@@ -24,6 +25,8 @@ trait SyncsVendorList
     protected const string GVL_URL = 'https://gvl.iab.test/v3';
 
     protected const string CMP_LIST_URL = 'https://cmp-list.iab.test/v2/cmp-list.json';
+
+    protected const string ATP_URL = 'https://atp.google.test/additional-consent-providers.csv';
 
     /** A look a TCF project may publish with: a modal and the settings button (0023). */
     protected const array TCF_THEME = ['layout' => 'modal', 'position' => 'center', 'tokens' => [], 'css' => '', 'settingsButton' => 'bottom-left'];
@@ -35,6 +38,7 @@ trait SyncsVendorList
             'crumb.tcf.cmp_version' => 1,
             'crumb.tcf.gvl_url' => self::GVL_URL,
             'crumb.tcf.cmp_list_url' => self::CMP_LIST_URL,
+            'crumb.tcf.atp_url' => self::ATP_URL,
         ]);
     }
 
@@ -52,6 +56,7 @@ trait SyncsVendorList
             self::GVL_URL.'/vendor-list.json' => Http::response($list, 200, ['Cache-Control' => $cacheControl]),
             self::GVL_URL.'/purposes-de.json' => Http::response($this->fixtureGvl('purposes-de.json')),
             self::CMP_LIST_URL => Http::response((string) file_get_contents(base_path('tests/Fixtures/tcf/cmp-list.json')), 200, ['Cache-Control' => 'max-age=604800']),
+            self::ATP_URL => Http::response((string) file_get_contents(base_path('tests/Fixtures/tcf/additional-consent-providers.csv')), 200, ['Cache-Control' => 'max-age=604800']),
             '*' => Http::response('', 404),
         ]);
     }

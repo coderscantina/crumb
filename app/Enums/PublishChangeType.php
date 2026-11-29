@@ -47,4 +47,6 @@ enum PublishChangeType: string
     case TcfOff = 'tcf-off';
     /** `count` vendors added or removed. */
     case TcfVendors = 'tcf-vendors';
+    /** `count` of Google's ad tech providers added or removed. */
+    case TcfAtps = 'tcf-atps';
 }

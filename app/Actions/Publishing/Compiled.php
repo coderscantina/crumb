@@ -10,13 +10,15 @@ use stdClass;
  * A project compiled into the published formats, before the version stamps.
  * Objects rather than arrays, so an empty map encodes as `{}` the way the
  * schema wants it.
+ *
+ * @phpstan-type TcfScope array{vendors: array<int, int>, policyVersion: int, atps?: array<int, int>}
  */
 final readonly class Compiled
 {
     /**
      * @param  stdClass  $config  `$defs/Config` with version, scopeVersion and locales.base unset
      * @param  stdClass  $locales  locale => `$defs/LocaleFile`
-     * @param  array{categories: array<int, string>, services: array<string, string>, tcf?: array{vendors: array<int, int>, policyVersion: int}|null}  $scope
+     * @param  array{categories: array<int, string>, services: array<string, string>, tcf?: TcfScope|null}  $scope
      * @param  array<int, string>  $problems  translation keys of what blocks a publish
      */
     public function __construct(
@@ -29,10 +31,11 @@ final readonly class Compiled
     /**
      * Whether visitors who answered `$before` must be asked again: a category
      * was added, a service was added or moved to another category, or on a
-     * TCF project a vendor was added or the TCF policy version changed. A
-     * removal changes nothing for them (consent model, terms).
+     * TCF project a vendor or an ad tech provider was added or the TCF
+     * policy version changed. A removal changes nothing for them (consent
+     * model, terms).
      *
-     * @param  array{categories?: array<int, string>, services?: array<string, string>, tcf?: array{vendors: array<int, int>, policyVersion: int}|null}|null  $before
+     * @param  array{categories?: array<int, string>, services?: array<string, string>, tcf?: TcfScope|null}|null  $before
      */
     public function scopeChangedFrom(?array $before): bool
     {
@@ -56,7 +59,10 @@ final readonly class Compiled
         }
         $previous = $before['tcf'] ?? null;
 
-        return $previous === null || $previous['policyVersion'] !== $tcf['policyVersion'] || array_diff($tcf['vendors'], $previous['vendors']) !== [];
+        return $previous === null
+            || $previous['policyVersion'] !== $tcf['policyVersion']
+            || array_diff($tcf['vendors'], $previous['vendors']) !== []
+            || array_diff($tcf['atps'] ?? [], $previous['atps'] ?? []) !== [];
     }
 
     /**
