@@ -47,6 +47,9 @@ return [
         'tcfVendorList' => 'TCF ist an, aber es wurde noch keine Global Vendor List synchronisiert: php artisan tcf:sync ausführen.',
         'tcfVendors' => 'TCF ist an, aber keiner der gewählten Anbieter steht in der aktuellen Global Vendor List.',
         'tcfCountry' => 'TCF ist an: Wähle im TCF-Tab das Land des Publishers.',
+        'tcfCmpList' => 'TCF ist an, aber die CMP-Liste von IAB wurde noch nicht synchronisiert: php artisan tcf:sync ausführen.',
+        'tcfCmpUnlisted' => 'Die CMP-ID der Installation steht nicht auf der CMP-Liste von IAB: prüfe CRUMB_TCF_CMP_ID.',
+        'tcfCmpDeleted' => 'IAB hat die CMP-ID der Installation von seiner CMP-Liste gelöscht: TCF lässt sich damit nicht veröffentlichen.',
         'sharedTcf' => 'Eine gemeinsame Einwilligung für Subdomains geht noch nicht mit TCF: Leere in den Einstellungen die gemeinsame Einwilligungs-Domain oder schalte TCF aus.',
     ],
     'tcf' => [

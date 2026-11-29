@@ -13,7 +13,8 @@ use RuntimeException;
 /**
  * TCF with a test CMP ID and the fixture Global Vendor List
  * (packages/fixtures/tcf), synced through the real sync against a faked
- * IAB, never the live one.
+ * IAB, never the live one. IAB's CMP list is trimmed from the real one of
+ * 2026-11-26 (tests/Fixtures/tcf).
  */
 trait SyncsVendorList
 {
@@ -22,9 +23,16 @@ trait SyncsVendorList
 
     protected const string GVL_URL = 'https://gvl.iab.test/v3';
 
+    protected const string CMP_LIST_URL = 'https://cmp-list.iab.test/v2/cmp-list.json';
+
     protected function enableTcf(): void
     {
-        config(['crumb.tcf.cmp_id' => self::TEST_CMP_ID, 'crumb.tcf.cmp_version' => 1, 'crumb.tcf.gvl_url' => self::GVL_URL]);
+        config([
+            'crumb.tcf.cmp_id' => self::TEST_CMP_ID,
+            'crumb.tcf.cmp_version' => 1,
+            'crumb.tcf.gvl_url' => self::GVL_URL,
+            'crumb.tcf.cmp_list_url' => self::CMP_LIST_URL,
+        ]);
     }
 
     /**
@@ -40,6 +48,7 @@ trait SyncsVendorList
         Http::fake([
             self::GVL_URL.'/vendor-list.json' => Http::response($list, 200, ['Cache-Control' => $cacheControl]),
             self::GVL_URL.'/purposes-de.json' => Http::response($this->fixtureGvl('purposes-de.json')),
+            self::CMP_LIST_URL => Http::response((string) file_get_contents(base_path('tests/Fixtures/tcf/cmp-list.json')), 200, ['Cache-Control' => 'max-age=604800']),
             '*' => Http::response('', 404),
         ]);
     }

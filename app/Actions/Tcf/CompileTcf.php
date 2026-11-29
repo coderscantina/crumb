@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Actions\Tcf;
 
 use App\Models\Project;
+use App\Models\TcfList;
 use App\Models\TcfVendorList;
+use Illuminate\Support\Carbon;
 use RuntimeException;
 use stdClass;
 
@@ -21,6 +23,12 @@ use stdClass;
  */
 final class CompileTcf
 {
+    /**
+     * The test CMP ID of tests and fixtures, the largest a TC string holds
+     * and on no IAB list (docs/tcf.md). Accepted only in local and testing.
+     */
+    public const int TEST_CMP_ID = 4095;
+
     /** @var array<string, array<string, string>> locale => crumb's TCF labels */
     private array $labels = [];
 
@@ -69,6 +77,11 @@ final class CompileTcf
      */
     private function compile(array $selected, string $country, array $locales): CompiledTcf|string
     {
+        $cmp = self::cmpProblem((int) config('crumb.tcf.cmp_id'));
+        if ($cmp !== null) {
+            return $cmp;
+        }
+
         $list = TcfVendorList::latest();
         if ($list === null) {
             return 'projects.problems.tcfVendorList';
@@ -97,6 +110,27 @@ final class CompileTcf
             ],
             locales: $texts,
         );
+    }
+
+    /**
+     * What is wrong with the CMP ID by IAB's CMP list: not synced yet, not
+     * on it, or deleted from it (controls catalogue tech 5).
+     */
+    public static function cmpProblem(int $cmpId): ?string
+    {
+        if ($cmpId === self::TEST_CMP_ID && app()->environment(['local', 'testing'])) {
+            return null;
+        }
+
+        $cmps = TcfList::cmps();
+        $deleted = $cmps[$cmpId]['deletedDate'] ?? null;
+
+        return match (true) {
+            $cmps === null => 'projects.problems.tcfCmpList',
+            ! isset($cmps[$cmpId]) => 'projects.problems.tcfCmpUnlisted',
+            $deleted !== null && Carbon::parse($deleted)->isPast() => 'projects.problems.tcfCmpDeleted',
+            default => null,
+        };
     }
 
     /**

@@ -501,6 +501,17 @@ return new class extends Migration
             $table->timestamps();
         });
 
+        // The other lists tcf:sync keeps for the whole installation, one row
+        // each: `cmps` is IAB's CMP list (CMP ID => name and deletedDate),
+        // checked before a TCF publish, and `atps` Google's ad tech providers
+        // for Additional Consent (provider ID => name and privacy URL).
+        Schema::create('tcf_lists', function (Blueprint $table) {
+            $table->string('name', 8)->primary();
+            $table->timestamp('last_updated')->nullable();
+            $table->longText('entries');
+            $table->timestamps();
+        });
+
         // A project's TCF settings: whether it uses TCF, the GVL vendors the
         // publisher works with and the country whose law applies to the
         // publisher. TCF only reaches the published config when the
@@ -655,6 +666,7 @@ return new class extends Migration
         Schema::dropIfExists('scan_settings');
         Schema::dropIfExists('scanner_installations');
         Schema::dropIfExists('tcf_settings');
+        Schema::dropIfExists('tcf_lists');
         Schema::dropIfExists('tcf_vendor_lists');
         Schema::dropIfExists('consent_rollup_cursor');
         Schema::dropIfExists('consent_daily_stats');
