@@ -107,15 +107,17 @@ try {
   await admin.goto(`${projectUrl}?tab=services`)
   await admin.getByRole('button', { name: 'Add service' }).first().click()
   const dialog = admin.getByRole('dialog')
-  await dialog.getByLabel('From the catalogue').click()
-  await admin.getByRole('option', { name: /^Google Analytics 4 ·/ }).click()
+  await dialog
+    .getByRole('group', { name: 'From the catalogue' })
+    .getByRole('button', { name: /^Google Analytics 4 / })
+    .click()
   await dialog.getByLabel('Key').fill('ga4')
   await dialog.getByLabel('Hosts').fill('tags.localhost')
   await dialog.getByRole('button', { name: 'Add service' }).click()
   await dialog.waitFor({ state: 'detached' })
 
   await admin.goto(`${projectUrl}?tab=settings`)
-  await admin.getByLabel('Privacy policy').fill(`${crumbHost}/privacy`)
+  await admin.getByLabel('Privacy policy', { exact: true }).fill(`${crumbHost}/privacy`)
   await admin.getByRole('button', { name: 'Save', exact: true }).click()
   await admin.getByText('Settings saved').waitFor()
 

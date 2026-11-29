@@ -109,7 +109,7 @@ try {
   await addFromCatalogue(admin, projectUrl, 'Meta Pixel', 'meta-pixel', 'pixel.localhost')
 
   await admin.goto(`${projectUrl}?tab=settings`)
-  await admin.getByLabel('Privacy policy').fill(`${crumbHost}/privacy`)
+  await admin.getByLabel('Privacy policy', { exact: true }).fill(`${crumbHost}/privacy`)
   await admin.getByRole('button', { name: 'Save', exact: true }).click()
   await admin.getByText('Settings saved').waitFor()
 
@@ -211,8 +211,10 @@ async function addFromCatalogue(
   await page.goto(`${projectUrl}?tab=services`)
   await page.getByRole('button', { name: 'Add service' }).first().click()
   const dialog = page.getByRole('dialog')
-  await dialog.getByLabel('From the catalogue').click()
-  await page.getByRole('option', { name: new RegExp(`^${name} ·`) }).click()
+  await dialog
+    .getByRole('group', { name: 'From the catalogue' })
+    .getByRole('button', { name: new RegExp(`^${name} `) })
+    .click()
   await dialog.getByLabel('Key').fill(key)
   // The fake vendors live on *.localhost hosts instead of the real ones.
   await dialog.getByLabel('Hosts').fill(host)
