@@ -908,7 +908,7 @@ async function firstVisit(browser: Browser, install: Install, texts: LocaleFile)
     'crumb.acceptAll(), crumb.accept() and Escape write no consent, store nothing, send no record and leave the banner up'
   )
   check(
-    'F4',
+    'F1, F4',
     !loaded(requests, 'ads.localhost') &&
       !loaded(requests, 'tags.localhost') &&
       (await lastUpdate(page)) === undefined,
@@ -1092,7 +1092,7 @@ async function firstVisit(browser: Browser, install: Install, texts: LocaleFile)
   )
   const denied = await lastUpdate(page)
   check(
-    'F2',
+    'F1, F2',
     denied?.ad_storage === 'denied' &&
       denied.ad_user_data === 'denied' &&
       denied.ad_personalization === 'denied',
@@ -1445,7 +1445,7 @@ async function choices(browser: Browser, install: Install): Promise<void> {
   )
   const granted = await lastUpdate(page)
   check(
-    'F2',
+    'F1, F2',
     granted?.ad_storage === 'granted' &&
       granted.ad_user_data === 'granted' &&
       granted.ad_personalization === 'granted',
