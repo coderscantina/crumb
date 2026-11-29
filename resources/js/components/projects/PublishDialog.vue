@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '~/compone
 import { Skeleton } from '~/components/ui/skeleton'
 import { useProjectPublish } from '~/composables/useProjectPublish'
 import { projectRoute } from '~/lib/project-routes'
+import { problemSection } from '~/lib/publish-problems'
 import { useReactiveMutation } from '~/lib/reactive'
 import { useI18n } from '~/plugins/i18n'
 
@@ -213,7 +214,8 @@ const scanNow = () => {
               />
               <span class="min-w-0 flex-1">{{ t(problem) }}</span>
               <RouterLink
-                :to="projectRoute(project.id, 'settings')"
+                :to="projectRoute(project.id, problemSection(problem))"
+                :data-problem-link="problemSection(problem)"
                 class="shrink-0 font-medium underline underline-offset-4"
                 @click="open = false"
               >

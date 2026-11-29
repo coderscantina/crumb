@@ -32,6 +32,8 @@ const access = useProjectAccess(() => props.project)
 const data = useReactiveQuery('projects.services', () => ({ projectId: props.project.id }))
 const scripts = useReactiveQuery('managedScripts.list', () => ({ projectId: props.project.id }))
 const templates = useReactiveQuery('managedScripts.templates')
+const tcf = useReactiveQuery('tcfSettings.show', () => ({ projectId: props.project.id }))
+const usesTcf = computed(() => tcf.data.value?.enabled === true && tcf.data.value.cmpId !== null)
 
 const categories = computed(() => data.data.value?.categories ?? [])
 const total = computed(() => data.data.value?.services.length ?? 0)
@@ -241,6 +243,18 @@ const categoryName = (row: App.Data.CategoryData) => row.name ?? t(`projects.cat
                 {{ t('projects.services.hostCount', { count: row.service.hosts.length }) }}
               </p>
               <p
+                v-if="usesTcf && row.service.load === 'tcf' && row.service.tcfVendor !== null"
+                class="flex items-center gap-2 text-sm text-primary"
+                data-load="tcf"
+              >
+                <Icon
+                  name="lucide:megaphone"
+                  class="shrink-0 text-muted"
+                  aria-hidden="true"
+                />
+                {{ t('projects.services.load.tcfShort') }}
+              </p>
+              <p
                 v-if="row.script"
                 class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-primary"
                 data-loading="managed"
@@ -337,6 +351,7 @@ const categoryName = (row: App.Data.CategoryData) => row.name ?? t(`projects.cat
       :service="service"
       :draft="draft"
       :draft-catalog-key="draft?.key"
+      :uses-tcf="usesTcf"
     />
     <CategoryDialog
       v-model:open="categoryOpen"

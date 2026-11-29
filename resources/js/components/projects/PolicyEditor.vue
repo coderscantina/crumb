@@ -24,10 +24,11 @@ import { useI18n } from '~/plugins/i18n'
 
 /**
  * The consent policy: how the banner asks where no rule applies, the
- * regions that are asked the other way, and how long a reject holds. The
- * EEA, the UK and Switzerland stay opt-in (decision 0006): with opt-out as
- * the default they are listed as fixed rules, and the server refuses
- * opt-out there. The summary says what a visitor of each region gets.
+ * regions that are asked the other way, how long a reject and an accept
+ * hold, and how Google tags run (Consent Mode, 0023). The EEA, the UK and
+ * Switzerland stay opt-in (decision 0006): with opt-out as the default they
+ * are listed as fixed rules, and the server refuses opt-out there. The
+ * summary says what a visitor of each region gets.
  */
 const props = defineProps<{ project: App.Data.ProjectData }>()
 
@@ -35,15 +36,53 @@ const { t, locale } = useI18n()
 const access = useProjectAccess(() => props.project)
 
 const MODES: App.Enums.ConsentMode[] = ['opt-in', 'opt-out']
+const GOOGLE_MODES: App.Enums.GoogleConsentMode[] = ['basic', 'advanced']
 type Rule = App.Data.RegionModeData
 
+/**
+ * The re-ask after an accept in months, 6 to 13 (0023). Stored as days;
+ * 12 months is the default and stored as null.
+ */
+const ACCEPT_MONTHS = [6, 7, 8, 9, 10, 11, 12, 13] as const
+const DEFAULT_ACCEPT_MONTHS = 12
+const monthsToDays = (months: number) => Math.round((months * 365.25) / 12)
+const daysToMonths = (days: number | null) =>
+  days === null ? DEFAULT_ACCEPT_MONTHS : Math.round((days * 12) / 365.25)
+
 const form = useReactiveForm(() => props.project, {
-  fields: ['policyDefault', 'policyRegions', 'reaskAfterRejectDays'],
+  fields: [
+    'policyDefault',
+    'policyRegions',
+    'reaskAfterRejectDays',
+    'reaskAfterAcceptDays',
+    'consentMode',
+  ],
   equals: sameJson,
 })
 const policy = form.fields
 
 const services = useReactiveQuery('projects.services', () => ({ projectId: props.project.id }))
+const tcfSettings = useReactiveQuery('tcfSettings.show', () => ({ projectId: props.project.id }))
+const usesTcf = computed(
+  () => tcfSettings.data.value?.enabled === true && tcfSettings.data.value.cmpId !== null
+)
+
+const acceptMonths = computed({
+  get: () => String(daysToMonths(policy.reaskAfterAcceptDays)),
+  set: (value: string) => {
+    const months = Number(value)
+    policy.reaskAfterAcceptDays = months === DEFAULT_ACCEPT_MONTHS ? null : monthsToDays(months)
+  },
+})
+const acceptOptions = computed(() =>
+  ACCEPT_MONTHS.map((months) => ({
+    value: String(months),
+    label:
+      months === DEFAULT_ACCEPT_MONTHS
+        ? t('projects.policy.acceptDefault', { count: months })
+        : t('projects.policy.months', { count: months }),
+  }))
+)
 
 const groupNames = computed(() =>
   Object.fromEntries(OPT_IN_GROUPS.map((group) => [group, t(`projects.policy.groups.${group}`)]))
@@ -156,6 +195,8 @@ const submit = () => {
       (rule) => rule.mode !== policy.policyDefault || locked(rule)
     ),
     reaskAfterRejectDays: Number(policy.reaskAfterRejectDays),
+    reaskAfterAcceptDays: policy.reaskAfterAcceptDays,
+    consentMode: policy.consentMode,
   })
 }
 </script>
@@ -323,6 +364,75 @@ const submit = () => {
             class="text-sm text-destructive"
           >
             {{ fieldError('reaskAfterRejectDays') }}
+          </p>
+          <div
+            class="grid gap-1.5 border-t border-border pt-4"
+            data-policy-accept
+          >
+            <div class="max-w-56">
+              <SelectField
+                id="policy-reask-accept"
+                v-model="acceptMonths"
+                name="reaskAfterAcceptDays"
+                :label="t('projects.policy.acceptLabel')"
+                :disabled="!access.canEdit.value"
+                :options="acceptOptions"
+                :error="fieldError('reaskAfterAcceptDays')"
+              />
+            </div>
+            <p class="text-sm text-pretty text-muted">{{ t('projects.policy.acceptHint') }}</p>
+            <p
+              v-if="usesTcf"
+              class="flex items-start gap-2.5 text-sm text-pretty text-primary"
+              data-policy-accept-tcf
+            >
+              <Icon
+                name="lucide:info"
+                class="mt-0.5 shrink-0 text-muted"
+                aria-hidden="true"
+              />
+              {{ t('projects.policy.acceptTcf') }}
+            </p>
+          </div>
+        </div>
+      </StatPanel>
+
+      <StatPanel
+        :title="t('projects.policy.consentMode.title')"
+        data-policy-consent-mode
+      >
+        <div class="grid gap-3">
+          <p class="text-sm text-pretty text-muted">{{ t('projects.policy.consentMode.hint') }}</p>
+          <RadioGroup
+            v-model="policy.consentMode"
+            class="grid gap-2"
+            :disabled="!access.canEdit.value"
+          >
+            <label
+              v-for="mode in GOOGLE_MODES"
+              :key="mode"
+              class="flex cursor-pointer items-start gap-3 rounded-control px-3 py-3 shadow-[inset_0_0_0_1px_var(--color-border)] transition-colors duration-100 hover:bg-fill has-data-[state=checked]:bg-fill has-data-[state=checked]:shadow-[inset_0_0_0_1px_var(--color-border-strong)]"
+              :data-consent-mode="mode"
+            >
+              <RadioGroupItem
+                :value="mode"
+                class="mt-1"
+              />
+              <span class="grid gap-1">
+                <span class="font-medium text-primary">{{
+                  t(`projects.policy.consentMode.${mode}`)
+                }}</span>
+                <span class="text-sm text-pretty text-muted">{{
+                  t(`projects.policy.consentMode.${mode}Hint`)
+                }}</span>
+              </span>
+            </label>
+          </RadioGroup>
+          <p
+            v-if="fieldError('consentMode')"
+            class="text-sm text-destructive"
+          >
+            {{ fieldError('consentMode') }}
           </p>
         </div>
       </StatPanel>

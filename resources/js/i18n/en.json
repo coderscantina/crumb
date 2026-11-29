@@ -46,7 +46,8 @@
     "short": {
       "consent": "Records",
       "notifications": "Notifications"
-    }
+    },
+    "tcfSuspensions": "TCF suspensions"
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -719,10 +720,12 @@
     },
     "tcfSuspensions": {
       "create": {
-        "error": "Something went wrong."
+        "error": "Something went wrong.",
+        "success": "TCF suspended."
       },
       "lift": {
-        "error": "Something went wrong."
+        "error": "Something went wrong.",
+        "success": "Suspension lifted."
       }
     }
   },
@@ -1255,7 +1258,8 @@
       "defaultLocale": "Default language",
       "privacyPolicyUrl": "Privacy policy",
       "imprintUrl": "Imprint",
-      "cookieDomain": "Shared consent domain"
+      "cookieDomain": "Shared consent domain",
+      "groupUrl": "Page about the group of sites"
     },
     "state": {
       "live": "Version {version}",
@@ -1440,7 +1444,15 @@
       "letCrumbLoad": "Let crumb load it",
       "deleteManagedConfirm": "Remove {service}? crumb stops loading its tag on the next publish, and the managed script goes with it.",
       "changeDetails": "Change details",
-      "createDescription": "Pick one from the catalogue or describe your own."
+      "createDescription": "Pick one from the catalogue or describe your own.",
+      "load": {
+        "title": "When it loads",
+        "category": "Wait for the category",
+        "categoryHint": "Runs once the visitor accepts {category}. After a reject the site shows no ads from it.",
+        "tcf": "Load after any choice, governed by TCF",
+        "tcfHint": "Runs once the visitor has chosen, also after a reject, and reads from the TC string what it may do. An ad tag such as AdSense then serves limited ads without consent: no ad cookies, no profile, no personalisation. Visitors are asked again after a change.",
+        "tcfShort": "Loads after any choice, governed by TCF"
+      }
     },
     "texts": {
       "banner": "Banner",
@@ -1610,7 +1622,20 @@
         "preselectHint": "Which categories run before a choice is set per category, under"
       },
       "noRegions": "No overrides: the default mode applies everywhere.",
-      "region": "Region"
+      "region": "Region",
+      "acceptLabel": "Ask again after an accept",
+      "months": "{count} months",
+      "acceptDefault": "{count} months (default)",
+      "acceptHint": "An accepted choice holds this long, then the banner asks again, so visitors are reminded they can change it. 13 months is the longest, as IAB's TCF asks.",
+      "acceptTcf": "This project uses TCF, which asks for a reminder at least every 13 months. A shorter wait is fine.",
+      "consentMode": {
+        "title": "Google Consent Mode",
+        "hint": "How Google tags behave before a visitor allows them. Visitors see the same banner either way.",
+        "basic": "Basic",
+        "basicHint": "Google tags wait until the visitor allows them, like every other service. Until then Google receives nothing from them.",
+        "advanced": "Advanced",
+        "advancedHint": "Google tags load from the first page view with every Consent Mode signal denied. Before a choice and after a reject they send Google cookieless pings: no cookies are read or set, but each ping tells Google the page, the time, the browser and its IP address, and that consent is missing. Google uses them to estimate conversions. crumb also turns on ads_data_redaction, which removes ad click identifiers from the pings, and never turns on url_passthrough. Only Google tags may list Consent Mode signals in this mode."
+      }
     },
     "settings": {
       "site": "Site",
@@ -1627,7 +1652,9 @@
       "languageCount": "{count} of {total} languages",
       "selectAll": "Select all",
       "onlyDefault": "Only the default",
-      "default": "Default"
+      "default": "Default",
+      "groupUrlHint": "The sites under {domain} share one consent. A page that lists them, which TCF banners link to.",
+      "groupUrlTcf": "The sites under {domain} share one consent, so the TCF banner must link a page that lists them. Required for TCF."
     },
     "tcf": {
       "title": "IAB TCF",
@@ -1642,7 +1669,7 @@
       "country": "Publisher's country",
       "countryHint": "The country whose law applies to the publisher, usually where its business is registered.",
       "vendors": "Vendors",
-      "vendorsHint": "The ad tech vendors the publisher works with. Only these are shown to visitors and can receive consent.",
+      "vendorsHint": "The ad tech vendors the publisher works with. Only these are shown to visitors and can receive consent. Suggestions for this project's services come first; none is selected for you.",
       "noVendors": "No vendors selected.",
       "search": "Search vendors by name or ID",
       "noMatches": "No vendor matches.",
@@ -1658,7 +1685,60 @@
       "selectedCount": "{selected} of {total} selected",
       "selectedOnly": "Selected only",
       "countryLabel": "Country code",
-      "removeVendor": "Remove {vendor}"
+      "removeVendor": "Remove {vendor}",
+      "suggested": "Suggested for this project",
+      "suggestedFor": "Suggested for {services}",
+      "nonePicked": "Nothing selected yet.",
+      "notSelected": "{vendor} (not selected)",
+      "tooManyVendors": "{count} vendors are selected. Visitors can hardly weigh more than {limit}: keep the ones the publisher works with.",
+      "resurface": "Every page links to the cookie settings",
+      "resurfaceHint": "TCF needs a way back to the settings from every page, and the settings button is off. Confirm this when each page links to the settings, for example through the cookie information or a footer link.",
+      "resurfaceTheme": "Use the settings button instead",
+      "status": {
+        "title": "Status",
+        "gvlAge": "IAB updated it {when}.",
+        "gvlStale": "IAB updated it {when}. It publishes a new list every week, so tcf:sync may have stopped.",
+        "cmp": {
+          "listed": "On IAB's CMP list.",
+          "test": "The test ID: it publishes only with APP_ENV local or testing, never in production.",
+          "unsynced": "IAB's CMP list has not been synced yet: run php artisan tcf:sync.",
+          "unlisted": "Not on IAB's CMP list: TCF does not publish until IAB lists it.",
+          "deleted": "IAB deleted it from its CMP list: TCF cannot be published with it."
+        },
+        "suspendedLabel": "Suspended",
+        "suspended": "Since {date}",
+        "suspendedHint": "The operator of this installation turned TCF off for this project. The banner runs without TCF until the operator lifts the suspension and the project is published again."
+      },
+      "restrictions": {
+        "title": "Publisher restrictions",
+        "hint": "Vendors may base these purposes on legitimate interest, which visitors have to object to. Turn one on to ask for consent instead, for every vendor that allows both. Visitors are asked again after a change.",
+        "switch": "Ask for consent instead of legitimate interest",
+        "purposes": {
+          "2": {
+            "name": "Use limited data to select advertising",
+            "hint": "Ads picked from the page and a rough location, without a profile."
+          },
+          "7": {
+            "name": "Measure advertising performance",
+            "hint": "Whether ads were delivered, seen and clicked."
+          },
+          "9": {
+            "name": "Understand audiences through statistics or combinations of data from different sources",
+            "hint": "Reports about who sees the content and the ads."
+          },
+          "10": {
+            "name": "Develop and improve services",
+            "hint": "Using the data to build and improve the vendors' own products."
+          }
+        }
+      },
+      "atps": {
+        "title": "Google ad tech providers",
+        "hint": "Companies Google's ad products work with that are not on IAB's vendor list. Visitors are asked about them through Google's Additional Consent, beside the TC string, and the banner names each with its privacy policy. Pick the ones the publisher's Google ads use; none is picked for you.",
+        "search": "Search providers by name or ID",
+        "privacy": "Privacy policy",
+        "none": "Google's list of ad tech providers has not been synced yet. Run php artisan tcf:sync."
+      }
     },
     "sections": {
       "overview": "Overview",
@@ -2389,5 +2469,49 @@
       "since": "asked {time}",
       "review": "Review"
     }
+  },
+  "tcfSuspensions": {
+    "title": "TCF suspensions",
+    "description": "Turn TCF off at once for a publisher who misuses it, as IAB's TCF Policy expects of a CMP.",
+    "create": "Suspend TCF",
+    "formDescription": "For one project, or for every project of a team. Tell IAB about the publisher as well.",
+    "scopes": {
+      "project": "Project",
+      "projectHint": "Only this project's banner loses TCF.",
+      "team": "Team",
+      "teamHint": "Every project of the team loses TCF, also ones it turns TCF on for later."
+    },
+    "pickProject": "Pick a project with TCF",
+    "pickTeam": "Pick a team",
+    "noTargets": "No project with TCF matches.",
+    "teamOption": "{team} · {count} with TCF",
+    "projectTarget": "{project} of {team}",
+    "teamTarget": "Every project of {team}, {count} with TCF now",
+    "target": "Suspend TCF for",
+    "reason": "Reason",
+    "reasonPlaceholder": "What the publisher did, and where IAB or a visitor reported it.",
+    "reasonHint": "Kept on record with your name, also after lifting. The publisher's team only sees since when.",
+    "next": "Review",
+    "back": "Back",
+    "reviewTitle": "Suspend TCF?",
+    "consequences": {
+      "now": "Each live banner is published again without TCF at once, without the client's approval.",
+      "pending": "A request waiting for approval that would bring TCF back is set aside.",
+      "lift": "Lifting it later publishes nothing: the next publish of each project brings TCF back."
+    },
+    "confirm": "Suspend TCF",
+    "groups": {
+      "active": "Active",
+      "lifted": "Lifted"
+    },
+    "wholeTeam": "Every project of {team}",
+    "suspendedBy": "Suspended on {date} by {name}",
+    "someone": "a removed account",
+    "liftedOn": "lifted on {date}",
+    "lift": "Lift",
+    "liftTitle": "Lift the suspension?",
+    "liftConfirm": "TCF can come back for {target}. Nothing is published now: the next publish of each project brings TCF back.",
+    "empty": "No publisher has been suspended",
+    "emptyHint": "A suspension turns TCF off at once for a project or a team, and stays on record here."
   }
 }
