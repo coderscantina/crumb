@@ -178,7 +178,7 @@ try {
     await dialog.getByLabel('Vendor').fill('Fixture Chat')
     await dialog.getByLabel('Description').fill('The chat widget.')
   }
-  await dialog.getByLabel('Privacy policy', { exact: true }).fill('https://chat.example/privacy')
+  await dialog.getByLabel('Privacy policy').fill('https://chat.example/privacy')
   await dialog.getByRole('button', { name: 'Add service' }).click()
   await dialog.waitFor({ state: 'detached' })
   await admin

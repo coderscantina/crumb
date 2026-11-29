@@ -408,7 +408,7 @@ async function postInstall(
 async function signIn(page: Page): Promise<void> {
   await page.locator('#email').fill(owner.email)
   await page.locator('#password').fill(owner.password)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await page.waitForURL(`${app}/`)
 }
 

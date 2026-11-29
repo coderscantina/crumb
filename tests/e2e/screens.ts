@@ -131,7 +131,7 @@ const guest: View[] = [
     async (page) => {
       await page.getByLabel('Email').fill('nobody@crumb.test')
       await page.getByLabel('Password').first().fill('not-the-password')
-      await page.getByRole('button', { name: 'Sign in' }).click()
+      await page.getByRole('button', { name: 'Sign in', exact: true }).click()
       await page.getByRole('alert').first().waitFor()
     },
   ],

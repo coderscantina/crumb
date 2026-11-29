@@ -86,6 +86,8 @@ try {
   await teamStep.click()
   await options.filter({ hasText: 'Werkstatt Süd' }).waitFor()
   await page.keyboard.press('Escape')
+  // The closing list fades out; the next step must not count its rows.
+  await page.waitForFunction(() => document.querySelector('[role="option"]') === null)
   await clientStep.click()
   await options.filter({ hasText: 'Hafenkino' }).waitFor()
   check(
@@ -94,6 +96,8 @@ try {
     'the team step lists the teams, the client step every client and Add client'
   )
   await page.keyboard.press('Escape')
+  // The closing list fades out; the next step must not count its rows.
+  await page.waitForFunction(() => document.querySelector('[role="option"]') === null)
   await selector.click()
   await search.waitFor()
   await options.filter({ hasText: 'Buchungsportal' }).waitFor()
@@ -293,7 +297,7 @@ try {
   await page.keyboard.press('Enter')
   await page.waitForURL(`${projectUrl}/scans`)
   await page.keyboard.press('ControlOrMeta+k')
-  await page.getByPlaceholder('Search projects, pages and commands…').fill('filialfinder')
+  await page.getByPlaceholder('Search projects, pages and commands…').fill('onlineshop')
   await page.keyboard.press('Enter')
   await page.waitForURL(/\/projects\/[0-9a-z]{26}\/scans$/i)
   check(
@@ -326,6 +330,7 @@ try {
   await clientPage.goto(`${app}/projects`)
   await clientPage.getByRole('button', { name: /^Project:/ }).click()
   await clientPage.getByPlaceholder('Find a project…').waitFor()
+  await clientPage.getByRole('option').filter({ hasText: 'Demo shop' }).waitFor()
   const clientOptions = await clientPage.getByRole('option').allTextContents()
   check(
     clientOptions.some((label) => label.includes('Demo shop')) &&

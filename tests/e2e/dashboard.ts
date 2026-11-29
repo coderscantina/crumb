@@ -268,7 +268,7 @@ try {
   await sommerPage.goto(`${app}/login`)
   await sommerPage.getByLabel('Email').fill('client-3@crumb.test')
   await sommerPage.getByLabel('Password').first().fill('password')
-  await sommerPage.getByRole('button', { name: 'Sign in' }).click()
+  await sommerPage.getByRole('button', { name: 'Sign in', exact: true }).click()
   await sommerPage.waitForURL(`${app}/`)
   await settled(sommerPage)
   const sommerText = await text(sommerPage)

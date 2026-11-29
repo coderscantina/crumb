@@ -178,7 +178,7 @@ async function logIn(page: Page): Promise<void> {
   await page.goto(`${app}/login`)
   await page.getByLabel('Email').fill(email)
   await page.locator('#password').fill(password)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await page.waitForURL(`${app}/dpa`)
 }
 
