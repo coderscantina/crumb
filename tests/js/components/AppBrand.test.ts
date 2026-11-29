@@ -34,6 +34,7 @@ const signInWith = (brand: Partial<App.Data.BrandData>) => {
     brand: { ...runtimeConfig.brand, ...brand },
     client: null,
     dpaRequired: false,
+    upgrade: null,
   }
 }
 
