@@ -28,7 +28,8 @@ the edges under a sticky top bar.
 - **Page title row.** The first row of the canvas: the page title, a bullet and
   its description, and the page's actions at the right end, with a hairline
   below. From `sm` up it is one row: the description truncates before it would
-  wrap, so keep it to one short sentence. The shell renders it from
+  wrap, so keep it to one short sentence. Actions that do not fit beside the
+  title move to rows of their own, right aligned, at any width. The shell renders it from
   `usePageMeta`, so a page never renders its own `<h1>`, and a settings page
   passes its description there like any other.
 

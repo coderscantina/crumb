@@ -557,8 +557,7 @@ try {
         const box = element.getBoundingClientRect()
         if (box.width === 0 || box.height === 0 || hidden(element)) continue
         let parent = element.parentElement
-        // The title row's actions belong to the shell's page header, not to the section.
-        let inside = element.closest('#app-page-actions') !== null
+        let inside = false
         while (parent && parent !== main) {
           if (contains(parent)) inside = true
           parent = parent.parentElement

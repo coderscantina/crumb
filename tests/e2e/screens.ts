@@ -7,8 +7,9 @@
  * data (`DemoSeeder`) and tests/e2e/screens-seed.php, then shoots every page
  * of the team, the settings area, the shell's overlays, the sign-in pages
  * and a client's person's view at 360, 768 and 1280 px in light and dark
- * into evidence/ux/app/. It checks only that no page scrolls sideways and
- * no table cuts a column off inside its own box; tests/e2e/shell.ts and
+ * into evidence/ux/app/. It checks only that no page scrolls sideways,
+ * nothing reaches past the canvas (the title row's actions included) and no
+ * table cuts a column off inside its own box; tests/e2e/shell.ts and
  * onboarding.ts check behaviour, and onboarding.ts --screenshots adds the
  * first-run screens. The pictures still have to be looked at.
  */
@@ -167,6 +168,34 @@ try {
           )
           if (overflow > 0)
             problems.push(`${name} at ${width} px scrolls sideways by ${overflow}px`)
+
+          // The canvas clips or scrolls what reaches past it, so the document
+          // can hold still while a title row action is cut off.
+          const past = await page.evaluate(() => {
+            const main = document.querySelector('main')
+            if (!main) return 0
+            const edge = main.getBoundingClientRect().right
+            // Visually hidden text is a 1 px clip; inside a scroller or a clipping box, that box decides.
+            const hidden = (element: Element) => {
+              const style = getComputedStyle(element)
+              return style.clipPath !== 'none' || style.clip !== 'auto'
+            }
+            let most = 0
+            for (const element of main.querySelectorAll('*')) {
+              const box = element.getBoundingClientRect()
+              if (box.width === 0 || box.height === 0 || hidden(element)) continue
+              let parent = element.parentElement
+              let contained = false
+              while (parent && parent !== main) {
+                if (hidden(parent) || getComputedStyle(parent).overflowX !== 'visible')
+                  contained = true
+                parent = parent.parentElement
+              }
+              if (!contained) most = Math.max(most, Math.round(box.right - edge))
+            }
+            return most
+          })
+          if (past > 0) problems.push(`${name} at ${width} px reaches ${past}px past the canvas`)
 
           // A table scrolls inside its own box, so the page can hold still
           // while a column is cut off. None of these lists should.

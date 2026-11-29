@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { api } from '~/api'
-import FormField from '~/components/FormField.vue'
 import { Button } from '~/components/ui/button'
 import { type ExportFormat, TableExport } from '~/components/ui/data-table'
-import { SelectField } from '~/components/ui/form'
+import { InputField, SelectField } from '~/components/ui/form'
 import {
   Table,
   TableBody,
@@ -169,16 +168,18 @@ const first = computed(() => (page.value - 1) * (list.data.value?.perPage ?? 25)
         class="sm:col-span-2 lg:col-span-1"
         @update:model-value="(value) => write({ project: value ?? null })"
       />
-      <FormField
+      <InputField
         id="records-from"
         :model-value="from"
+        name="from"
         type="date"
         :label="t('consent.export.from')"
         @update:model-value="(value) => write({ from: value || null })"
       />
-      <FormField
+      <InputField
         id="records-to"
         :model-value="to"
+        name="to"
         type="date"
         :label="t('consent.export.to')"
         @update:model-value="(value) => write({ to: value || null })"
