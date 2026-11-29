@@ -7,9 +7,10 @@ Updated 2026-11-29. Read by agents at the start of a thread; rewrite it before h
 - `main` (pushed to [coderscantina/crumb](https://github.com/coderscantina/crumb)) holds milestones 01 to 08, the repo side of 09 and the local part of 10. CI's Tests workflow is green on it.
 - `integration` is `main` plus everything since, not merged into `main` or pushed:
   - the release wave: decisions 0014 to 0018 and amendments, consent records outliving deletion with a per-network rate limit, fair-use limits removed, the runtime Reject/Accept guardrail and the 4/5/5 KB budgets, the single-host edge at `consent.coderscantina.com`, TCF labels in 24 locales, the hosted DPA draft, the shared-host zip with its web installer, the Scanners page, the banner look presets;
-  - the UX overhaul: scope selector and project sections as routes ([shell](../evidence/ux/shell.md)), dashboard and statistics on a daily rollup ([dashboard](../evidence/ux/dashboard.md)), managed scripts with 33 templates and the cookie information embed ([managed scripts](managed-scripts.md)), the polished project workspace with a publish review ([project](../evidence/ux/project.md)), onboarding, lists, settings, sign-in and shell polish ([app](../evidence/ux/app.md)).
+  - the UX overhaul: scope selector and project sections as routes ([shell](../evidence/ux/shell.md)), dashboard and statistics on a daily rollup ([dashboard](../evidence/ux/dashboard.md)), managed scripts with 33 templates and the cookie information embed ([managed scripts](managed-scripts.md)), the polished project workspace with a publish review ([project](../evidence/ux/project.md)), onboarding, lists, settings, sign-in and shell polish ([app](../evidence/ux/app.md));
+  - council round 2 fixes: TCF strings outside the current and penultimate vendor list ask again, a Google legitimate interest objection denies `ad_user_data`, a fixed choices footer in both settings layers, switches visible in forced colours, the TCF first layer led by its notice with a partner search, crumb's own cookies in the cookie information, the client sees the changes before approving and can give a reason when declining, unchecked AI drafts shown per language in Texts, TCF and the publish review, and the TCF section set up from what it needs.
 
-  Green on it: `bin/gate`, `bin/smoke-shared-host`, the fixtures, runtime and scanner checks, and `bun tests/e2e/{onboarding,screens,shell,project,publish,managed,consent,dashboard,scan,hosted,release,locales}.ts`. Waiting for Mike to merge it into `main` and push.
+  Green on it: `bin/gate`, `bin/smoke-shared-host`, the fixtures, runtime and scanner checks, and `bun tests/e2e/{tcf-validate,onboarding,screens,shell,project,publish,managed,consent,dashboard,scan,hosted,release,locales}.ts` and `locales.ts --tcf`. Waiting for Mike to merge it into `main` and push.
 
 ## Uncommitted work
 
@@ -18,11 +19,18 @@ None.
 ## Running
 
 - Demo at https://consent.crumb.test and https://site.crumb.test (Mike's nginx, `/opt/homebrew/etc/nginx/sites-enabled/40-crumb.conf`; MySQL `crumb_demo`; brew `php@8.5`; `CRUMB_TCF_CMP_ID=4095` with IAB's live vendor list), served from this worktree. `php artisan schedule:work` plays cron, PID in `.demo/pids`. `.demo/seed-project.ts` recreates the "Demo site" project after a fresh seed.
-- Council round 2 (Opus and Sol, read-only) scoring UX, design, CookieFirst parity, user centricity and compliance.
+- The demo's MySQL database predates the `decline_reason` column: it needs `migrate:fresh --seed` and `.demo/seed-project.ts` (Mike's go, it wipes the demo data).
+
+## Unmerged branches
+
+- `t3/shopify-consent-install-guide` (worktree `~/.t3/worktrees/crumb/t3-4cedd6e9-03a452e999c3bc83`): the Shopify Customer Privacy bridge and Shopware and React install tabs, a WIP commit `e8c9542` from an agent stopped by the Claude weekly limit. Unchecked; finish it, run `bin/gate` and `tests/e2e/project.ts`, then merge.
 
 ## Waiting on Mike
 
 - Merging `integration` into `main` and pushing. Recommended: yes.
+- Approving the new EN and DE texts `cookieChoices`, `cookieChoicesDescription` and `vendorSearch` (locales/en.json, de.json, tcf); the other 25 locales carry AI drafts.
+- A client's decline reason is free text kept on the publication and visible to everyone who sees the project history.
+- Per-service choices in the standard banner (both reviewers mark it needed for 9 on parity): category defaults stay, a visitor may override single services, and the overrides go into tag gating, withdrawal and the consent record. Recommended: yes, as an opt-in project setting.
 - TCF projects: lock the TCF wording and button labels (recommended), and warn in the publish review when a hand-started publish ships a runtime without a raised `CRUMB_TCF_CMP_VERSION` (recommended).
 - Approving the rewritten DE and EN descriptions of the Google services (commit `988637b`).
 - Proposed records [0019](decisions/0019-consent-statistics-rollup.md) (statistics rollup) and [0020](decisions/0020-managed-scripts-and-cookie-information.md) (managed scripts and cookie information). Recommended: adopt both.
@@ -32,6 +40,7 @@ None.
 
 ## Next
 
-1. Council round 2 findings: implement the "needed for 9" items in parallel worktrees, then round 3, until every axis is 9 from both reviewers.
+1. Finish the install paths branch, then council round 3, until every axis is 9 from both reviewers. Per-service choices wait on Mike.
+   Follow-ups: `bin/gate --changed` fails pint on `public/index.php` (the full gate excludes it); `lang/*/projects.php` `projects.tcf.off` still names `CRUMB_TCF_CMP_ID`; one flaky `InvalidationTest` run (`array_keys` turning digit keys into integers, suspected).
 2. After the merge into `main`: the first release.
 3. Follow-ups in the milestone index's known gaps.
