@@ -25,7 +25,8 @@ const MAX_DAYS = 396;
  * https://developers.google.com/tag-platform/security/guides/implement-TCF-strings and
  * https://support.google.com/admanager/answer/9805023 (Google needs consent for 1, 3 and 4; 7 is flexible).
  * A signal needs each purpose with consent or, where TCF and the publisher allow it, legitimate interest not objected
- * to, and consent to Google as a vendor.
+ * to, on the purpose and for Google as a vendor. Every signal has a consent-only purpose (1, 3 or 4), so none is granted
+ * without consent to Google. analytics_storage has no TCF purpose and stays with the categories.
  */
 const SIGNALS: [ConsentModeSignal, number[]][] = [
   ["ad_storage", [1]],
@@ -75,14 +76,16 @@ const createTcf: TcfFactory = (host) => {
     if (!domain || !document.cookie.includes(value)) attempt(() => localStorage.setItem(KEY, value));
   };
 
-  // A stored TC string counts only if this CMP wrote it under the current policy version, for vendors the project
-  // still has, within the last 13 months. Anything else is dropped and the banner asks again.
+  // A stored TC string counts only if this CMP wrote it under the current policy version, from the published or the
+  // previous vendor list (IAB numbers them in sequence, controls catalogue tech 7), for vendors the project still has,
+  // within the last 13 months. Anything else is dropped and the banner asks again.
   const [stored = "", ...ac] = load().split("~");
   let model = attempt(() => decode(stored));
   if (
     model &&
     (model.cmpId !== tcf.cmpId ||
       model.policyVersion !== policyVersion ||
+      model.vendorListVersion < tcf.gvlVersion - 1 ||
       day(new Date()) - model.updated >= days * 864000 ||
       [...model.vendorConsents, ...model.vendorLegitimateInterests, ...model.disclosedVendors].some((id) => !tcf.vendors.includes(id)))
   ) {
@@ -168,16 +171,18 @@ const createTcf: TcfFactory = (host) => {
    * that the visitor's categories allow or that leaves its signals to TCF.
    */
   const consentMode = (): void => {
-    const google = !!model?.vendorConsents.includes(GOOGLE);
+    // Google's legal basis for a purpose holds on both levels: consent to the purpose and to Google, or legitimate
+    // interest in the purpose and Google's, not objected to and without a publisher restriction for Google.
     const allows = (purpose: number): boolean =>
       !!model &&
-      (model.purposeConsents.includes(purpose) ||
+      ((model.purposeConsents.includes(purpose) && model.vendorConsents.includes(GOOGLE)) ||
         (model.purposeLegitimateInterests.includes(purpose) &&
+          model.vendorLegitimateInterests.includes(GOOGLE) &&
           !model.restrictions.some((restriction) => restriction.purpose === purpose && restriction.vendors.includes(GOOGLE))));
     const update = Object.fromEntries(
       SIGNALS.map(([signal, needs]) => [
         signal,
-        google && needs.every(allows) && config.services.some((service) => service.consentMode.includes(signal) && (service.load === "tcf" || host.consents(service)))
+        needs.every(allows) && config.services.some((service) => service.consentMode.includes(signal) && (service.load === "tcf" || host.consents(service)))
           ? "granted"
           : "denied",
       ]),

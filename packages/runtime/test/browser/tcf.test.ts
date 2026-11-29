@@ -342,6 +342,7 @@ describe("signal integrity", () => {
     ["A12: a TC string of another policy version", { policyVersion: 4 }],
     ["A12, CC tech 12: a TC string with a signal for a vendor the project no longer has", { vendorConsents: [8, 21, 52, 755], disclosedVendors: [8, 21, 52, 755] }],
     ["D1: a TC string older than the wait after an accepted choice, 365 days", { updated: day(new Date(Date.now() - 365 * 86400_000)) }],
+    ["A13, CC tech 7: a TC string from a vendor list before the penultimate", { vendorListVersion: 170 }],
   ];
   for (const [name, change] of invalid) {
     test(`${name} asks again`, async () => {
@@ -357,6 +358,18 @@ describe("signal integrity", () => {
       expect(decoded(shown.tcString)).toMatchObject({ cmpId: 4095, policyVersion: 5, purposeConsents: [], vendorConsents: [], vendorsDisclosed: [8, 21, 755] });
     });
   }
+
+  test("A13, CC tech 7: a TC string from the penultimate vendor list is kept", async () => {
+    const { server, page } = await visit(browser, BLOG);
+    await banner(page).getByRole("button", { name: "Accept all" }).click();
+    await until(page, "useractioncomplete");
+    const penultimate = tcStringWith({ vendorListVersion: 171 });
+    await page.evaluate((value) => localStorage.setItem("crumb-tcf", value), penultimate);
+    await visit(browser, BLOG, { server, page });
+    await page.waitForTimeout(300);
+
+    expect(await events(page)).toEqual([{ eventStatus: "tcloaded", tcString: penultimate, listenerId: 1 }]);
+  });
 
   test("D1: a TC string one day inside the wait is kept", async () => {
     const { server, page } = await visit(browser, BLOG);
@@ -566,6 +579,26 @@ describe("limited ads and Consent Mode", () => {
     await until(page, "useractioncomplete");
 
     expect((await dataLayer(page)).at(-1)).toEqual(["consent", "update", { ad_storage: "granted", ad_user_data: "granted", ad_personalization: "denied" }]);
+  });
+
+  test("F2: an objection to Google's legitimate interest denies ad_user_data, though purpose 7's stays on", async () => {
+    const { page } = await visit(browser, BLOG);
+    await banner(page).getByRole("button", { name: /^Partners \(3\)$/ }).click();
+    const settings = settingsLayer(page);
+    for (const name of ["Functional", "Analytics", "Marketing"]) await settings.getByRole("switch", { name, exact: true }).check();
+    const off = ["p7", "w755"];
+    for (const toggle of await settings.locator("[data-tcf]").all()) {
+      const key = await toggle.getAttribute("data-tcf");
+      await (off.includes(key ?? "") ? toggle.uncheck() : toggle.check());
+    }
+    await settings.getByRole("button", { name: "Save choices" }).click();
+    const done = await until(page, "useractioncomplete");
+
+    const model = decoded(done.tcString);
+    expect(model.purposeLegitimateInterests).toContain(7);
+    expect(model.vendorLegitimateInterests).not.toContain(755);
+    expect(model.vendorConsents).toContain(755);
+    expect((await dataLayer(page)).at(-1)).toEqual(["consent", "update", { ad_storage: "granted", ad_user_data: "denied", ad_personalization: "granted" }]);
   });
 
   test("F2: ad signals stay denied when Google has no consent", async () => {
