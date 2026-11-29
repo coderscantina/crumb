@@ -6,16 +6,19 @@ import { Button } from '~/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '~/components/ui/dialog'
 import { Skeleton } from '~/components/ui/skeleton'
 import { useProjectPublish } from '~/composables/useProjectPublish'
+import { shippedDrafts } from '~/lib/locale-drafts'
 import { projectRoute } from '~/lib/project-routes'
 import { problemSection } from '~/lib/publish-problems'
-import { useReactiveMutation } from '~/lib/reactive'
+import { useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
 import { useI18n } from '~/plugins/i18n'
 
 /**
  * The review before a publish, and what happened after it. It lists what
  * changes for visitors, says whether they are asked again and what still
- * blocks the publish. Once sent it stays open on the outcome: the version
- * is live, or the request is with the client.
+ * blocks the publish. Languages that ship texts or TCF labels an AI
+ * drafted and nobody checked are named as a warning, never a blocker: they
+ * publish labelled unreviewed. Once sent it stays open on the outcome: the
+ * version is live, or the request is with the client.
  */
 const props = defineProps<{ project: App.Data.ProjectData }>()
 const open = defineModel<boolean>('open', { default: false })
@@ -80,6 +83,61 @@ const summary = computed(() => {
       text: t(`projects.review.first.policy.${config.policy.default}`),
     },
   ]
+})
+
+// Mounted with every project page: ask only once the review opens.
+const sources = useReactiveQuery('projects.textSources', undefined, { enabled: open })
+const services = useReactiveQuery('projects.services', () => ({ projectId: props.project.id }), {
+  enabled: open,
+})
+
+/** How many languages a warning names before it says how many more. */
+const NAMED = 4
+
+const languageList = (codes: readonly string[]) => {
+  const names = codes.map((code) => t(`projects.locales.${code}`))
+  return names.length > NAMED
+    ? t('projects.publish.drafts.more', {
+        languages: names.slice(0, NAMED).join(', '),
+        count: names.length - NAMED,
+      })
+    : names.join(', ')
+}
+
+/** The published languages that ship unchecked AI drafts, of the banner texts and the TCF labels. */
+const drafts = computed(() => {
+  const config = preview.value?.config
+  const all = sources.data.value
+  if (!config || !all) return []
+  const byLocale = new Map(all.map((source) => [source.locale, source]))
+  const codes = config.locales.available
+  const texts = codes.filter(
+    (code) =>
+      shippedDrafts(
+        byLocale.get(code),
+        props.project.texts[code] ?? {},
+        services.data.value?.services ?? []
+      ).length > 0
+  )
+  const labels = config.tcf
+    ? codes.filter((code) => (byLocale.get(code)?.tcfDrafts.length ?? 0) > 0)
+    : []
+
+  /** One line per kind, named after the section that shows them. */
+  const line = (key: 'texts' | 'tcf', drafted: readonly string[]) =>
+    drafted.length === 0
+      ? []
+      : [
+          {
+            key,
+            text: t(`projects.publish.drafts.${key}`, {
+              count: drafted.length,
+              languages: languageList(drafted),
+            }),
+          },
+        ]
+
+  return [...line('texts', texts), ...line('tcf', labels)]
 })
 
 const snippet = computed(() => `<script src="${props.project.pointerUrl}"><` + `/script>`)
@@ -184,6 +242,33 @@ const scanNow = () => {
               {{ t('projects.review.addServices') }}
             </RouterLink>
           </p>
+
+          <ul
+            v-if="drafts.length > 0"
+            class="grid gap-2 rounded-control border border-warning/30 bg-warning/8 px-3 py-2.5"
+            data-review-drafts
+          >
+            <li
+              v-for="line in drafts"
+              :key="line.key"
+              class="flex flex-wrap items-start gap-x-2.5 gap-y-1 text-primary"
+              :data-review-draft="line.key"
+            >
+              <Icon
+                name="lucide:sparkles"
+                class="mt-1 shrink-0 text-warning"
+                aria-hidden="true"
+              />
+              <span class="min-w-0 flex-1 basis-60 text-pretty">{{ line.text }}</span>
+              <RouterLink
+                :to="projectRoute(project.id, line.key)"
+                class="shrink-0 font-medium underline underline-offset-4"
+                @click="open = false"
+              >
+                {{ t('projects.publish.drafts.open') }}
+              </RouterLink>
+            </li>
+          </ul>
 
           <p
             v-if="skipsApproval"

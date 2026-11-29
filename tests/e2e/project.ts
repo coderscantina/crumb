@@ -415,8 +415,21 @@ try {
     'the overview shows the install check per domain, the scan and the new service waiting'
   )
 
-  // TCF: the vendor list is searched, and a selection is kept.
+  // TCF off: the status and what turning it on needs, no form until it is set up.
   await page.goto(`${shop}/tcf`)
+  const off = page.locator('[data-tcf-off]')
+  await off.waitFor()
+  check(
+    (await off.locator('[data-need="cmp"][data-done="true"]').count()) === 1 &&
+      (await off.locator('[data-need="country"][data-done="false"]').count()) === 1 &&
+      (await off.locator('[data-tcf-status]').count()) === 1 &&
+      (await page.locator('[data-tcf-vendors]').count()) === 0,
+    'TCF off shows the status and what it needs instead of the setup form'
+  )
+  const setUp = page.getByRole('button', { name: 'Set up TCF' })
+
+  // TCF: the vendor list opens on the suggestions, is searched, and a selection is kept.
+  await setUp.click()
   const vendors = page.locator('[data-tcf-vendors]')
   await vendors.getByText('0 of 6 selected').waitFor()
   await vendors.getByRole('searchbox').fill('trade')
@@ -427,10 +440,11 @@ try {
     'the vendor list narrows to the search and counts the selection'
   )
   await page.getByRole('button', { name: 'Discard' }).click()
+  await off.waitFor()
+  await setUp.click()
   await vendors.getByText('0 of 6 selected').waitFor()
 
   // TCF on: suggestions lead unticked, restrictions, ad tech providers and the way back to the settings.
-  await vendors.getByRole('searchbox').fill('')
   const first = vendors.locator('[data-pick]').first()
   await vendors
     .getByText(/^Suggested for/)
@@ -443,7 +457,11 @@ try {
       (await vendors.getByRole('checkbox', { checked: true }).count()) === 0,
     'the TCF tab offers Google first, for the project’s Google service, and selects nothing'
   )
-  await page.getByRole('switch', { name: /Use TCF on this project/ }).click()
+  check(
+    (await vendors.locator('[data-pick]').count()) < 6 &&
+      (await vendors.locator('[data-pick-rest]').count()) === 1,
+    'the vendor list opens on the suggestions, with a search for the rest'
+  )
   await page.getByLabel("Publisher's country").fill('Austria')
   await page.getByRole('option', { name: 'Austria', exact: true }).click()
   await first.getByRole('checkbox').check()
@@ -910,6 +928,19 @@ async function screenshots(
       await page.goto(urls.draft)
       await settled(page)
       await shot('overview-new')
+
+      // TCF off: the status and what turning it on needs.
+      await page.goto(`${urls.draft}/tcf`)
+      await page.locator('[data-tcf-off]').waitFor()
+      await settled(page)
+      await shot('tcf-off')
+
+      // A translation that ships AI drafts nobody checked.
+      await page.goto(`${urls.shop}/texts`)
+      await page.getByRole('tab', { name: /Danish/ }).click()
+      await page.locator('[data-locale-review]').waitFor()
+      await settled(page)
+      await shot('texts-drafts', false)
 
       await page.goto(`${urls.shop}/services`)
       await settled(page)

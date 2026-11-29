@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Tcf;
 
 use App\Enums\ClientRights;
+use App\Enums\ScanStatus;
 use App\Models\Project;
 use App\Models\Service;
 use App\Queries\TcfSetting\SuggestionsTcfSetting;
@@ -12,6 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Concerns\PublishesProjects;
+use Tests\Concerns\ScansProjects;
 use Tests\Concerns\SyncsVendorList;
 use Tests\TestCase;
 
@@ -21,6 +23,7 @@ final class VendorSuggestionsTest extends TestCase
 {
     use PublishesProjects;
     use RefreshDatabase;
+    use ScansProjects;
     use SyncsVendorList;
 
     private Project $project;
@@ -34,7 +37,7 @@ final class VendorSuggestionsTest extends TestCase
         $this->project = $this->projectFor(ClientRights::ReadOnly);
     }
 
-    /** @return array<int, array{id: int, name: string, services: array<int, string>}> */
+    /** @return array<int, array{id: int, name: string, services: array<int, string>, found: bool}> */
     private function suggestions(): array
     {
         return $this->postJson('/rq/subscribe', ['query' => 'tcfSettings.suggestions', 'args' => ['projectId' => $this->project->id]])->assertOk()->json('result');
@@ -43,7 +46,7 @@ final class VendorSuggestionsTest extends TestCase
     #[Test]
     public function google_is_offered_and_nothing_is_selected(): void
     {
-        $this->assertSame([['id' => 755, 'name' => 'Google Advertising Products', 'services' => []]], $this->suggestions());
+        $this->assertEquals([['id' => 755, 'name' => 'Google Advertising Products', 'services' => [], 'found' => false]], $this->suggestions());
 
         $this->postJson('/rq/subscribe', ['query' => 'tcfSettings.show', 'args' => ['projectId' => $this->project->id]])
             ->assertOk()
@@ -60,6 +63,18 @@ final class VendorSuggestionsTest extends TestCase
         Service::factory()->create(['project_id' => $this->project->id, 'key' => 'stats', 'vendor' => 'Plausible Insights OÜ']);
 
         $this->assertSame([[21, ['ttd']], [52, ['magnite']], [755, ['ads']]], array_map(fn (array $vendor): array => [$vendor['id'], $vendor['services']], $this->suggestions()));
+    }
+
+    #[Test]
+    public function the_vendors_the_last_finished_scan_saw_are_offered(): void
+    {
+        $older = $this->scanOf($this->project, ScanStatus::Done, attributes: ['finished_at' => now()->subWeek()]);
+        $this->findingOf($older, ['name' => 'old', 'ocd' => ['category' => 'marketing', 'platform' => 'Magnite', 'vendor' => 'Magnite, Inc.', 'description' => '', 'retention' => '', 'privacyPolicyUrl' => '']]);
+        $last = $this->scanOf($this->project, ScanStatus::Done, attributes: ['finished_at' => now()]);
+        $this->findingOf($last, ['name' => 'ttd', 'ai' => ['category' => 'marketing', 'vendor' => 'The UK Trade Desk Ltd.', 'description' => '']]);
+        $this->findingOf($last, ['name' => '_gcl_au', 'ocd' => ['category' => 'marketing', 'platform' => 'Google Ads', 'vendor' => 'Google', 'description' => '', 'retention' => '', 'privacyPolicyUrl' => '']]);
+
+        $this->assertSame([[21, true], [755, true]], array_map(fn (array $vendor): array => [$vendor['id'], $vendor['found']], $this->suggestions()));
     }
 
     #[Test]

@@ -9,7 +9,9 @@ import { useI18n } from '~/plugins/i18n'
  * A long list of IDs to pick from, as the TCF tab has two: the vendors of
  * the Global Vendor List and Google's ad tech providers. Search by name or
  * ID, a switch for the picked ones, and at most `SHOWN` rows drawn at once.
- * Items come in the order given, so suggestions can lead.
+ * Items come in the order given, so suggestions can lead. With `featured`,
+ * an empty search shows only those and the picked ones, and the search
+ * reaches the rest.
  */
 export interface PickItem {
   id: number
@@ -27,6 +29,8 @@ const props = defineProps<{
   searchLabel: string
   /** The link text for `href`. */
   linkLabel?: string
+  /** The IDs an empty search shows besides the picked ones. */
+  featured?: ReadonlySet<number>
 }>()
 const picked = defineModel<number[]>({ required: true })
 
@@ -39,11 +43,15 @@ const search = ref('')
 const pickedOnly = ref(false)
 const set = computed(() => new Set(picked.value))
 
+/** An empty search on a featured list: only the featured and picked items. */
+const short = computed(() => props.featured !== undefined && search.value.trim() === '')
+
 const matches = computed(() => {
   const term = search.value.trim().toLowerCase()
   const found = props.items.filter(
     (item) =>
       (!pickedOnly.value || set.value.has(item.id)) &&
+      (!short.value || set.value.has(item.id) || props.featured?.has(item.id)) &&
       (term === '' || item.name.toLowerCase().includes(term) || String(item.id) === term)
   )
   return { shown: found.slice(0, SHOWN), total: found.length }
@@ -137,12 +145,14 @@ const toggle = (id: number, on: boolean) => {
       </li>
       <li
         v-if="matches.total === 0"
-        class="px-2 py-8 text-center text-muted"
+        class="px-2 py-8 text-center text-pretty text-muted"
       >
         {{
           pickedOnly && search.trim() === ''
             ? t('projects.tcf.nonePicked')
-            : t('projects.tcf.noMatches')
+            : short
+              ? t('projects.tcf.featuredNone', { total: items.length })
+              : t('projects.tcf.noMatches')
         }}
       </li>
       <li
@@ -150,6 +160,13 @@ const toggle = (id: number, on: boolean) => {
         class="px-2 py-2 text-sm text-muted"
       >
         {{ t('projects.tcf.more', { shown: matches.shown.length, total: matches.total }) }}
+      </li>
+      <li
+        v-else-if="short && !pickedOnly && matches.total > 0 && items.length > matches.total"
+        class="px-2 py-2 text-sm text-pretty text-muted"
+        data-pick-rest
+      >
+        {{ t('projects.tcf.featuredMore', { count: items.length - matches.total }) }}
       </li>
     </ul>
   </div>

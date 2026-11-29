@@ -6,6 +6,7 @@ namespace Tests\Feature\Project;
 
 use App\Actions\Projects\CopyProjectSettings;
 use App\Enums\ClientRights;
+use App\Enums\TranslationState;
 use App\Models\Category;
 use App\Models\Client;
 use App\Models\ManagedScript;
@@ -36,6 +37,7 @@ use Kit\Reactive\Facades\Reactive;
 use Kit\Reactive\Testing\InteractsWithReactive;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\CopiesLocales;
 use Tests\Concerns\PublishesProjects;
 use Tests\TestCase;
 
@@ -61,6 +63,7 @@ use Tests\TestCase;
 #[CoversClass(Theme::class)]
 final class ProjectEditingTest extends TestCase
 {
+    use CopiesLocales;
     use InteractsWithReactive;
     use PublishesProjects;
     use RefreshDatabase;
@@ -356,6 +359,29 @@ final class ProjectEditingTest extends TestCase
             ->assertOk()
             ->assertJsonCount(count(Translations::LOCALES), 'result')
             ->assertJsonPath('result.3.locale', 'de')
-            ->assertJsonPath('result.3.reviewed', false);
+            ->assertJsonPath('result.3.reviewed', false)
+            ->assertJsonPath('result.3.drafts', [])
+            ->assertJsonPath('result.3.tcfDrafts', []);
+    }
+
+    #[Test]
+    public function the_text_sources_name_the_texts_and_tcf_labels_still_drafted_by_ai(): void
+    {
+        $this->copyLocales();
+        app(Translations::class)->write('cs', ['banner.title' => 'Soukromí'], TranslationState::Checked);
+        $tcf = "{$this->locales}/tcf/cs.json";
+        /** @var array{review: array<string, array{state: string, revision: string}>} $labels */
+        $labels = json_decode((string) file_get_contents($tcf), true, 512, JSON_THROW_ON_ERROR);
+        $labels['review'] = array_map(fn (array $entry): array => [...$entry, 'state' => 'checked'], $labels['review']);
+        $labels['review']['labels.intro']['state'] = 'ai-draft';
+        file_put_contents($tcf, json_encode($labels, JSON_THROW_ON_ERROR));
+
+        /** @var array<int, array{locale: string, drafts: array<int, string>, tcfDrafts: array<int, string>}> $sources */
+        $sources = $this->postJson('/rq/subscribe', ['query' => 'projects.textSources'])->assertOk()->json('result');
+        $cs = $sources[array_search('cs', array_column($sources, 'locale'), true)];
+
+        $this->assertNotContains('banner.title', $cs['drafts']);
+        $this->assertContains('banner.description', $cs['drafts']);
+        $this->assertSame(['labels.intro'], $cs['tcfDrafts']);
     }
 }

@@ -1325,7 +1325,13 @@
       "short": "Publish",
       "reviewRequest": "Review the request",
       "live": "Live on the sites",
-      "pending": "{name} asked to publish on {when}. It goes live once the client approves."
+      "pending": "{name} asked to publish on {when}. It goes live once the client approves.",
+      "drafts": {
+        "texts": "{count} language ships banner texts an AI drafted and nobody checked: {languages}. They publish labelled unreviewed; this does not block the publish. | {count} languages ship banner texts an AI drafted and nobody checked: {languages}. They publish labelled unreviewed; this does not block the publish.",
+        "tcf": "The TCF labels in {count} language are an AI draft nobody checked: {languages}. | The TCF labels in {count} languages are an AI draft nobody checked: {languages}.",
+        "more": "{languages} and {count} more",
+        "open": "Show"
+      }
     },
     "embed": {
       "hint": "First in the <head> of every page, before any tag it controls.",
@@ -1462,7 +1468,6 @@
       "services": "Services",
       "name": "{of}: name",
       "description": "{of}: description",
-      "unreviewed": "Shipped text is an unreviewed draft",
       "save": "Save texts",
       "keys": {
         "title": "Title",
@@ -1502,7 +1507,15 @@
       "noneChanged": "Nothing changed in this language. All {total} texts are the shipped ones.",
       "loadError": "The texts could not be loaded",
       "links": "Links to",
-      "linkUnset": "no address yet, see Project settings"
+      "linkUnset": "no address yet, see Project settings",
+      "review": {
+        "source": "This is the source text. It is still waiting for a legal review.",
+        "checked": "A person checked every shipped text in this language against the source. No legal review.",
+        "allDrafts": "Every shipped text in this language is an AI draft nobody checked. It publishes labelled unreviewed; a text typed here replaces it.",
+        "someDrafts": "{count} shipped text in this language is an AI draft nobody checked. It publishes labelled unreviewed; a text typed here replaces it. | {count} shipped texts in this language are AI drafts nobody checked. They publish labelled unreviewed; a text typed here replaces one.",
+        "field": "AI draft",
+        "tab": "Ships AI drafts nobody checked"
+      }
     },
     "theme": {
       "layout": "Layout",
@@ -1659,27 +1672,25 @@
     },
     "tcf": {
       "title": "IAB TCF",
-      "description": "For sites that sell programmatic ads. The banner then shows the purposes and vendors of the IAB Global Vendor List and answers __tcfapi with a TC string.",
-      "off": "IAB TCF is for sites that sell programmatic ads. Whoever runs this crumb installation turns it on with an IAB CMP ID (CRUMB_TCF_CMP_ID). Until then nothing of TCF is published, and nothing is missing for sites without such ads.",
-      "cmpId": "CMP ID",
-      "gvl": "Global Vendor List",
+      "description": "For sites that sell programmatic ads. The banner then lists IAB's advertising purposes and the ad vendors the publisher works with, and passes each visitor's choices to those vendors in IAB's standard format.",
+      "cmpId": "IAB registration (CMP ID)",
+      "gvl": "IAB vendor list",
       "gvlVersion": "Version {version}, updated {date}",
       "noGvl": "Not synced yet. Run php artisan tcf:sync.",
       "enabled": "Use TCF on this project",
       "enabledHint": "Visitors are asked again when TCF is turned on or a vendor is added.",
       "country": "Publisher's country",
       "countryHint": "The country whose law applies to the publisher, usually where its business is registered.",
-      "vendors": "Vendors",
-      "vendorsHint": "The ad tech vendors the publisher works with. Only these are shown to visitors and can receive consent. Suggestions for this project's services come first; none is selected for you.",
+      "vendors": "Ad vendors",
+      "vendorsHint": "The ad vendors the publisher works with. Only these are shown to visitors and can receive consent. The list opens on the vendors suggested for this project and the ones selected; search for any other vendor on IAB's list. None is selected for you.",
       "search": "Search vendors by name or ID",
       "noMatches": "No vendor matches.",
       "more": "Showing {shown} of {total}. Search to narrow the list.",
       "services": "Services",
-      "servicesHint": "The vendor each service belongs to. A service still runs only when its category is accepted; its vendor then reads the TCF choices.",
+      "servicesHint": "The ad vendor each service belongs to. A service still runs only when its category is accepted; its vendor then reads the visitor's TCF choices.",
       "noServices": "This project has no services yet.",
-      "noVendor": "No TCF vendor",
+      "noVendor": "No ad vendor",
       "save": "Save TCF settings",
-      "offTitle": "TCF is off for this installation",
       "loadError": "The TCF settings could not be loaded",
       "countryPlaceholder": "Pick a country",
       "selectedCount": "{selected} of {total} selected",
@@ -1691,16 +1702,16 @@
       "nonePicked": "Nothing selected yet.",
       "notSelected": "{vendor} (not selected)",
       "tooManyVendors": "{count} vendors are selected. Visitors can hardly weigh more than {limit}: keep the ones the publisher works with.",
-      "resurface": "Every page links to the cookie settings",
-      "resurfaceHint": "TCF needs a way back to the settings from every page, and the settings button is off. Confirm this when each page links to the settings, for example through the cookie information or a footer link.",
-      "resurfaceTheme": "Use the settings button instead",
+      "resurface": "Pages link to the cookie settings themselves",
+      "resurfaceHint": "TCF needs a way back to the cookie settings on every page, and the floating settings button is off. Turn this on only when every page has its own link to the settings, for example in the footer or in the cookie information.",
+      "resurfaceTheme": "Turn the settings button on instead",
       "status": {
         "title": "Status",
         "gvlAge": "IAB updated it {when}.",
         "gvlStale": "IAB updated it {when}. It publishes a new list every week, so tcf:sync may have stopped.",
         "cmp": {
           "listed": "On IAB's CMP list.",
-          "test": "The test ID: it publishes only with APP_ENV local or testing, never in production.",
+          "test": "A test ID. Banners with it publish only on a test install, never on a live site; the TCF guide in crumb's docs has the details.",
           "unsynced": "IAB's CMP list has not been synced yet: run php artisan tcf:sync.",
           "unlisted": "Not on IAB's CMP list: TCF does not publish until IAB lists it.",
           "deleted": "IAB deleted it from its CMP list: TCF cannot be published with it."
@@ -1710,7 +1721,7 @@
         "suspendedHint": "The operator of this installation turned TCF off for this project. The banner runs without TCF until the operator lifts the suspension and the project is published again."
       },
       "restrictions": {
-        "title": "Publisher restrictions",
+        "title": "Consent instead of legitimate interest",
         "hint": "Vendors may base these purposes on legitimate interest, which visitors have to object to. Turn one on to ask for consent instead, for every vendor that allows both. Visitors are asked again after a change.",
         "switch": "Ask for consent instead of legitimate interest",
         "purposes": {
@@ -1734,10 +1745,34 @@
       },
       "atps": {
         "title": "Google ad tech providers",
-        "hint": "Companies Google's ad products work with that are not on IAB's vendor list. Visitors are asked about them through Google's Additional Consent, beside the TC string, and the banner names each with its privacy policy. Pick the ones the publisher's Google ads use; none is picked for you.",
+        "hint": "Companies Google's ad products work with that are not on IAB's vendor list. Visitors are asked about them in Google's own consent list (Additional Consent), beside the IAB choices, and the banner names each with its privacy policy. Pick the ones the publisher's Google ads use; none is picked for you.",
         "search": "Search providers by name or ID",
         "privacy": "Privacy policy",
         "none": "Google's list of ad tech providers has not been synced yet. Run php artisan tcf:sync."
+      },
+      "offInstall": "TCF is off: this crumb installation has no CMP ID registered with IAB yet, so no project can use it. Sites without programmatic ads need none of this.",
+      "offProject": "TCF is off for this project. Sites without programmatic ads need none of this.",
+      "setUp": "Set up TCF",
+      "foundByScan": "Seen on the site by the last scan",
+      "featuredMore": "Search to find any of the other {count} vendors on IAB's list.",
+      "featuredNone": "Nothing suggested or selected yet. Search IAB's list of {total} vendors by name or ID.",
+      "needs": {
+        "title": "What you need",
+        "cmp": "A CMP ID registered with IAB, on this installation",
+        "cmpSet": "CMP ID {id}",
+        "cmpMissing": "Whoever runs this crumb installation registers with IAB and adds the ID. The TCF guide in crumb's docs says how.",
+        "country": "The publisher's country",
+        "countryMissing": "You pick it when you set TCF up.",
+        "vendors": "The ad vendors the publisher works with",
+        "vendorsSuggested": "{count} suggested from this project's services and scans. You pick them when you set TCF up.",
+        "vendorsMissing": "You pick them from IAB's vendor list when you set TCF up."
+      },
+      "languages": {
+        "title": "Languages of the TCF labels",
+        "hint": "The purposes and their descriptions are IAB's own translations. crumb adds the labels around them: the intro, headings, switches and vendor facts.",
+        "drafts": "AI draft nobody checked, in {count} language | AI draft nobody checked, in {count} languages",
+        "source": "Source text, waiting for a legal review",
+        "checked": "Checked by a person, in {count} language | Checked by a person, in {count} languages"
       }
     },
     "sections": {

@@ -286,6 +286,8 @@ declare namespace App {
       banner: Record<string, string>,
       categories: Record<string, { name: string, description: string }>,
       services: Record<string, { description: string }>,
+      drafts: string[],
+      tcfDrafts: string[],
     };
     export type LookupConsentRecordArgs = {
       consentId: string,
@@ -775,6 +777,7 @@ declare namespace App {
       id: number,
       name: string,
       services: string[],
+      found: boolean,
     };
     export type TeamData = {
       id: string,
