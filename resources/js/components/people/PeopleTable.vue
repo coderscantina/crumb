@@ -145,8 +145,8 @@ const emptyLabel = computed(() => {
                 <div class="flex min-w-0 items-center gap-1.5 font-medium">
                   <span class="truncate">{{ person.name ?? person.email }}</span>
                   <SimpleTooltip
-                    v-if="person.twoFactorEnabled"
-                    :tooltip="t('users.twoFactorOn')"
+                    v-if="person.twoFactorEnabled || person.hasPasskey"
+                    :tooltip="t(person.twoFactorEnabled ? 'users.twoFactorOn' : 'users.passkeyOn')"
                   >
                     <Icon
                       name="lucide:shield-check"

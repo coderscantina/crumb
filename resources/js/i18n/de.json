@@ -533,6 +533,7 @@
     "removeConfirm": "{name} aus diesem Team entfernen? Das Konto und andere Teams bleiben bestehen.",
     "removeTitle": "Aus dem Team entfernen",
     "twoFactorOn": "Zwei-Faktor-Authentifizierung ist aktiv",
+    "passkeyOn": "Meldet sich mit einem Passkey an",
     "invitedPerson": "Eingeladen, noch nicht registriert",
     "expires": "Läuft ab {when}",
     "searchPlaceholder": "Nach Name oder E-Mail suchen…",

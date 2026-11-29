@@ -167,7 +167,7 @@ class PeopleDirectory
         foreach ($rows->chunk(self::HYDRATION_CHUNK) as $chunk) {
             $idsOf = fn (string $kind): array => $chunk->where('kind', $kind)->pluck('id')->map(strval(...))->all();
 
-            $users = User::query()->with('role')->findMany($idsOf('user'))->keyBy('id');
+            $users = User::query()->with(['role', 'passkeys:id,user_id'])->findMany($idsOf('user'))->keyBy('id');
             $invites = Invite::query()->with(['role', 'inviter'])->findMany($idsOf('invite'))->keyBy('id');
 
             foreach ($chunk as $row) {

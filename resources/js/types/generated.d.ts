@@ -444,6 +444,7 @@ declare namespace App {
       isRoot: boolean,
       emailVerified: boolean,
       twoFactorEnabled: boolean,
+      hasPasskey: boolean,
       lastLoginAt: string | null,
       invitedBy: string | null,
       expiresAt: string | null,

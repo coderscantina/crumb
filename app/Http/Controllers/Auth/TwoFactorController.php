@@ -10,6 +10,7 @@ use App\Models\SecurityEvent;
 use App\Models\User;
 use App\Services\Account\SecurityLog;
 use App\Services\Auth\TwoFactorAuthService;
+use App\Support\Brand;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -41,7 +42,7 @@ class TwoFactorController extends Controller
 
         return response()->json([
             'secret' => $secret,
-            'url' => $this->twoFactor->otpauthUrl((string) config('app.name'), $user->email, $secret),
+            'url' => $this->twoFactor->otpauthUrl(Brand::forUser($user)->name, $user->email, $secret),
         ]);
     }
 

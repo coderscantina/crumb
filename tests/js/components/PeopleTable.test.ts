@@ -14,6 +14,7 @@ const person = (overrides: Partial<App.Data.PersonData> = {}): App.Data.PersonDa
   isRoot: false,
   emailVerified: true,
   twoFactorEnabled: false,
+  hasPasskey: false,
   lastLoginAt: null,
   invitedBy: null,
   expiresAt: null,

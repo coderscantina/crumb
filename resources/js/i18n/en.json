@@ -533,6 +533,7 @@
     "removeConfirm": "Remove {name} from this team? Their account and their other teams stay.",
     "removeTitle": "Remove from team",
     "twoFactorOn": "Two-factor authentication is on",
+    "passkeyOn": "Signs in with a passkey",
     "invitedPerson": "Invited, not signed up yet",
     "expires": "Expires {when}",
     "searchPlaceholder": "Search by name or email…",

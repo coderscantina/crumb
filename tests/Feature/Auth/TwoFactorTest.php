@@ -7,7 +7,9 @@ namespace Tests\Feature\Auth;
 use App\Http\Controllers\Auth\PasswordConfirmController;
 use App\Http\Controllers\Auth\TwoFactorController;
 use App\Http\Middleware\RequirePasswordVerification;
+use App\Models\Branding;
 use App\Services\Auth\TwoFactorAuthService;
+use App\Support\CurrentTeam;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -37,6 +39,19 @@ final class TwoFactorTest extends TestCase
         $this->postJson('/auth/password/confirm', ['password' => 'password'])->assertOk();
 
         $this->postJson('/auth/2fa/setup')->assertOk()->assertJsonStructure(['secret', 'url']);
+    }
+
+    #[Test]
+    public function the_authenticator_app_names_the_team_brand(): void
+    {
+        $this->createAndActAs(role: 'member');
+        app(CurrentTeam::class)->run($this->team(), fn () => Branding::query()->create(['name' => 'Acme Agency']));
+        $this->postJson('/auth/password/confirm', ['password' => 'password'])->assertOk();
+
+        $url = (string) $this->postJson('/auth/2fa/setup')->assertOk()->json('url');
+
+        $this->assertStringStartsWith('otpauth://totp/Acme%20Agency:', $url);
+        $this->assertStringContainsString('issuer=Acme%20Agency', $url);
     }
 
     #[Test]
