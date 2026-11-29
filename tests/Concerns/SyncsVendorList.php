@@ -17,8 +17,8 @@ use RuntimeException;
  */
 trait SyncsVendorList
 {
-    /** A test ID: the hosted instance has no IAB registration yet (decision 0007). */
-    protected const int TEST_CMP_ID = 2;
+    /** A test ID that is not in IAB's CMP list (docs/tcf.md): the hosted instance has no IAB registration yet. */
+    protected const int TEST_CMP_ID = 4095;
 
     protected const string GVL_URL = 'https://gvl.iab.test/v3';
 

@@ -121,7 +121,7 @@ describe("loading", () => {
       apiVersion: "2.2",
     });
     expect(await call(page, "ping")).toEqual([
-      { gdprApplies: true, cmpLoaded: true, cmpStatus: "loaded", displayStatus: "visible", apiVersion: "2.2", cmpVersion: 1, cmpId: 2, gvlVersion: 172, tcfPolicyVersion: 5 },
+      { gdprApplies: true, cmpLoaded: true, cmpStatus: "loaded", displayStatus: "visible", apiVersion: "2.2", cmpVersion: 1, cmpId: 4095, gvlVersion: 172, tcfPolicyVersion: 5 },
       true,
     ]);
     expect(await page.evaluate(() => document.querySelector<HTMLIFrameElement>("iframe[name=__tcfapiLocator]")?.hidden)).toBe(true);
@@ -144,7 +144,7 @@ describe("choices", () => {
     await until(page, "cmpuishown");
     const [shown] = await events(page);
     expect(decoded(shown?.tcString ?? "")).toEqual({
-      cmpId: 2,
+      cmpId: 4095,
       vendorListVersion: 172,
       policyVersion: 5,
       isServiceSpecific: true,
@@ -254,7 +254,7 @@ describe("frames and Consent Mode", () => {
         }),
     );
 
-    expect(answer).toMatchObject({ pong: { callId: "c1", success: true, returnValue: { cmpLoaded: true, cmpId: 2 } } });
+    expect(answer).toMatchObject({ pong: { callId: "c1", success: true, returnValue: { cmpLoaded: true, cmpId: 4095 } } });
   });
 
   test("ad signals stay denied by default and follow the TCF choices for Google", async () => {
