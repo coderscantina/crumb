@@ -1,45 +1,58 @@
 <script setup lang="ts">
 import { type ConflictError, ValidationError } from '@kit/reactive-vue'
 
-import Icon from '~/components/Icon.vue'
 import EditorBar from '~/components/projects/EditorBar.vue'
 import SectionError from '~/components/projects/SectionError.vue'
+import TcfPickList, { type PickItem } from '~/components/projects/TcfPickList.vue'
+import TcfRestrictions from '~/components/projects/TcfRestrictions.vue'
+import TcfStatus from '~/components/projects/TcfStatus.vue'
 import StatPanel from '~/components/stats/StatPanel.vue'
-import { Checkbox } from '~/components/ui/checkbox'
+import { Alert } from '~/components/ui/alert'
 import { EmptyState } from '~/components/ui/empty-state'
 import { ComboboxField, SelectField } from '~/components/ui/form'
 import { Skeleton } from '~/components/ui/skeleton'
 import { Switch } from '~/components/ui/switch'
-import { useFormat } from '~/composables/useFormat'
 import { useProjectAccess } from '~/composables/useProjectAccess'
 import { useUnsavedChanges } from '~/composables/useUnsavedChanges'
+import { projectRoute } from '~/lib/project-routes'
 import { useReactiveForm, useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
 import { countryOptions } from '~/lib/regions'
 import { sameJson } from '~/lib/same-json'
 import { useI18n } from '~/plugins/i18n'
 
 /**
- * IAB TCF for one project (decision 0007): whether the banner runs TCF, the
- * vendors of the Global Vendor List the publisher works with, the
- * publisher's country, and which vendor each service belongs to. TCF only
- * reaches the published banner when the installation has a CMP ID; without
- * one this section only says so.
+ * IAB TCF for one project (decisions 0007 and 0023): whether the banner
+ * runs TCF, the vendors of the Global Vendor List the publisher works with,
+ * the publisher's country, publisher restrictions, Google's ad tech
+ * providers, the way back to the settings, and which vendor each service
+ * belongs to. Nothing is picked for the agency: suggestions lead the vendor
+ * list unticked. TCF only reaches the published banner when the
+ * installation has a CMP ID; without one this section only says so.
  */
 const props = defineProps<{ project: App.Data.ProjectData }>()
 
 const { t, locale } = useI18n()
-const { date } = useFormat()
 const access = useProjectAccess(() => props.project)
 
-/** How many vendors the list draws at once; the search narrows the rest. */
-const SHOWN = 60
 const NONE = 'none'
 
 const data = useReactiveQuery('tcfSettings.show', () => ({ projectId: props.project.id }))
 const list = useReactiveQuery('tcfSettings.vendors')
+const suggestions = useReactiveQuery('tcfSettings.suggestions', () => ({
+  projectId: props.project.id,
+}))
+const atps = useReactiveQuery('tcfSettings.atps')
 
 const form = useReactiveForm(() => data.data.value, {
-  fields: ['enabled', 'vendors', 'publisherCountryCode', 'services'],
+  fields: [
+    'enabled',
+    'vendors',
+    'publisherCountryCode',
+    'services',
+    'atps',
+    'requireConsentPurposes',
+    'resurfaceLink',
+  ],
   identity: (row) => row.projectId,
   equals: sameJson,
 })
@@ -50,31 +63,33 @@ const names = computed(
 )
 const selected = computed(() => new Set(tcf.vendors ?? []))
 
-const search = ref('')
-const selectedOnly = ref(false)
-const matches = computed(() => {
-  const term = search.value.trim().toLowerCase()
-  const found = (list.data.value ?? [])
-    .filter((vendor) => !selectedOnly.value || selected.value.has(vendor.id))
-    .filter(
-      (vendor) =>
-        term === '' || vendor.name.toLowerCase().includes(term) || String(vendor.id) === term
-    )
-  return { shown: found.slice(0, SHOWN), total: found.length }
+/** The whole list, the project's suggestions first with what they are suggested for. */
+const vendorItems = computed<PickItem[]>(() => {
+  const suggested = new Map((suggestions.data.value ?? []).map((item) => [item.id, item]))
+  const serviceNames = new Map((tcf.services ?? []).map((service) => [service.key, service.name]))
+  const all = list.data.value ?? []
+  return [
+    ...all
+      .filter((vendor) => suggested.has(vendor.id))
+      .map((vendor) => {
+        const keys = suggested.get(vendor.id)?.services ?? []
+        return {
+          ...vendor,
+          note:
+            keys.length > 0
+              ? t('projects.tcf.suggestedFor', {
+                  services: keys.map((key) => serviceNames.get(key) ?? key).join(', '),
+                })
+              : t('projects.tcf.suggested'),
+        }
+      }),
+    ...all.filter((vendor) => !suggested.has(vendor.id)),
+  ]
 })
 
-const toggleVendor = (id: number, on: boolean) => {
-  const vendors = new Set(tcf.vendors)
-  if (on) vendors.add(id)
-  else vendors.delete(id)
-  tcf.vendors = [...vendors].sort((a, b) => a - b)
-  // A service cannot belong to a vendor the project no longer works with.
-  tcf.services = tcf.services.map((service) =>
-    service.tcfVendor !== null && !vendors.has(service.tcfVendor)
-      ? { ...service, tcfVendor: null }
-      : service
-  )
-}
+const atpItems = computed<PickItem[]>(() =>
+  (atps.data.value ?? []).map((atp) => ({ id: atp.id, name: atp.name, href: atp.privacyUrl }))
+)
 
 const setServiceVendor = (id: string, value: string) => {
   tcf.services = tcf.services.map((service) =>
@@ -104,18 +119,34 @@ const submit = () => {
     enabled: tcf.enabled,
     vendors: tcf.vendors,
     publisherCountryCode: tcf.publisherCountryCode || null,
-    services: tcf.services.map(({ id, tcfVendor }) => ({ id, tcfVendor })),
+    // A service linked to a vendor that is not selected keeps its link: the
+    // server leaves out services the request does not name.
+    services: tcf.services
+      .filter((service) => service.tcfVendor === null || selected.value.has(service.tcfVendor))
+      .map(({ id, tcfVendor }) => ({ id, tcfVendor })),
+    atps: tcf.atps,
+    requireConsentPurposes: tcf.requireConsentPurposes,
+    resurfaceLink: tcf.resurfaceLink,
   })
 }
 
 const countries = computed(() => countryOptions(locale.value))
-const serviceOptions = computed(() => [
-  { value: NONE, label: t('projects.tcf.noVendor') },
-  ...(tcf.vendors ?? []).map((id) => ({
-    value: String(id),
-    label: names.value.get(id) ?? `#${id}`,
-  })),
-])
+const serviceOptions = (service: App.Data.TcfServiceData) => {
+  const linked = service.tcfVendor
+  const name = (id: number) => names.value.get(id) ?? `#${id}`
+  return [
+    { value: NONE, label: t('projects.tcf.noVendor') },
+    ...(tcf.vendors ?? []).map((id) => ({ value: String(id), label: name(id) })),
+    ...(linked !== null && !selected.value.has(linked)
+      ? [
+          {
+            value: String(linked),
+            label: t('projects.tcf.notSelected', { vendor: name(linked) }),
+          },
+        ]
+      : []),
+  ]
+}
 </script>
 
 <template>
@@ -173,6 +204,29 @@ const serviceOptions = computed(() => [
             {{ fieldError('enabled') }}
           </p>
 
+          <label
+            v-if="project.settingsButton === null"
+            class="flex cursor-pointer items-start justify-between gap-4 rounded-control px-3 py-3 shadow-[inset_0_0_0_1px_var(--color-border)]"
+            data-tcf-resurface
+          >
+            <span class="grid gap-0.5">
+              <span class="font-medium text-primary">{{ t('projects.tcf.resurface') }}</span>
+              <span class="text-sm text-pretty text-muted">
+                {{ t('projects.tcf.resurfaceHint') }}
+                <RouterLink
+                  :to="projectRoute(project.id, 'theme')"
+                  class="font-medium text-primary underline underline-offset-4"
+                  >{{ t('projects.tcf.resurfaceTheme') }}</RouterLink
+                >
+              </span>
+            </span>
+            <Switch
+              v-model="tcf.resurfaceLink"
+              class="mt-1"
+              :disabled="!access.canEdit.value"
+            />
+          </label>
+
           <ComboboxField
             id="tcf-country"
             name="publisherCountryCode"
@@ -189,27 +243,15 @@ const serviceOptions = computed(() => [
               (code) => (tcf.publisherCountryCode = (Array.isArray(code) ? code[0] : code) ?? null)
             "
           />
-
-          <dl
-            class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 border-t border-border pt-4 text-sm"
-          >
-            <dt class="text-muted">{{ t('projects.tcf.cmpId') }}</dt>
-            <dd class="text-primary tabular-nums">{{ form.base.value.cmpId }}</dd>
-            <dt class="text-muted">{{ t('projects.tcf.gvl') }}</dt>
-            <dd class="text-primary">
-              <template v-if="form.base.value.gvlVersion !== null && form.base.value.gvlUpdatedAt">
-                {{
-                  t('projects.tcf.gvlVersion', {
-                    version: form.base.value.gvlVersion,
-                    date: date(form.base.value.gvlUpdatedAt),
-                  })
-                }}
-              </template>
-              <template v-else>{{ t('projects.tcf.noGvl') }}</template>
-            </dd>
-          </dl>
         </div>
       </StatPanel>
+
+      <TcfStatus :settings="form.base.value" />
+
+      <TcfRestrictions
+        v-model="tcf.requireConsentPurposes"
+        :disabled="!access.canEdit.value"
+      />
 
       <StatPanel :title="t('projects.tcf.services')">
         <div class="grid gap-3">
@@ -224,6 +266,7 @@ const serviceOptions = computed(() => [
             v-for="service in tcf.services"
             :key="service.id"
             class="grid items-center gap-x-3 gap-y-1.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,13rem)]"
+            :data-tcf-service="service.key"
           >
             <label
               :for="`tcf-service-${service.id}`"
@@ -235,7 +278,7 @@ const serviceOptions = computed(() => [
               :model-value="String(service.tcfVendor ?? NONE)"
               :name="`tcf-service-${service.id}`"
               :disabled="!access.canEdit.value"
-              :options="serviceOptions"
+              :options="serviceOptions(service)"
               @update:model-value="(value) => setServiceVendor(service.id, value)"
             />
           </div>
@@ -260,107 +303,99 @@ const serviceOptions = computed(() => [
       />
     </div>
 
-    <StatPanel
-      :title="t('projects.tcf.vendors')"
-      :meta="
-        list.data.value
-          ? t('projects.tcf.selectedCount', {
-              selected: selected.size,
-              total: list.data.value.length,
-            })
-          : undefined
-      "
-      data-tcf-vendors
-    >
-      <div class="grid gap-3">
-        <p class="text-sm text-pretty text-muted">{{ t('projects.tcf.vendorsHint') }}</p>
-        <p
-          v-if="form.base.value.gvlVersion === null"
-          class="rounded-control border border-warning/30 bg-warning/8 px-3 py-2.5 text-sm text-primary"
-        >
-          {{ t('projects.tcf.noGvl') }}
-        </p>
-        <template v-else>
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <div
-              class="flex h-9 min-w-40 flex-1 items-center gap-2 rounded-control bg-input px-3 focus-within:shadow-[inset_0_0_0_1px_var(--color-ring)]"
-            >
-              <Icon
-                name="lucide:search"
-                class="shrink-0 text-muted"
-                aria-hidden="true"
-              />
-              <input
-                v-model="search"
-                type="search"
-                data-shortcut-search
-                class="h-full min-w-0 flex-1 bg-transparent text-primary outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
-                :aria-label="t('projects.tcf.search')"
-                :placeholder="t('projects.tcf.search')"
-              />
-            </div>
-            <label class="flex items-center gap-2 text-sm text-primary select-none">
-              <Switch v-model="selectedOnly" />
-              {{ t('projects.tcf.selectedOnly') }}
-            </label>
-          </div>
-          <div
-            v-if="list.isPending.value"
-            class="grid gap-1.5"
-            aria-busy="true"
+    <div class="grid content-start gap-3">
+      <StatPanel
+        :title="t('projects.tcf.vendors')"
+        :meta="
+          list.data.value
+            ? t('projects.tcf.selectedCount', {
+                selected: selected.size,
+                total: list.data.value.length,
+              })
+            : undefined
+        "
+        data-tcf-vendors
+      >
+        <div class="grid gap-3">
+          <p class="text-sm text-pretty text-muted">{{ t('projects.tcf.vendorsHint') }}</p>
+          <Alert
+            v-if="form.base.value.gvlVersion === null"
+            color="warning"
+            icon="lucide:triangle-alert"
+            class="text-primary"
           >
-            <Skeleton
-              v-for="row in 6"
-              :key="row"
-              class="h-9"
-            />
-          </div>
-          <ul
-            v-else
-            class="-mx-2 grid h-[min(26rem,50dvh)] content-start overflow-y-auto"
-          >
-            <li
-              v-for="vendor in matches.shown"
-              :key="vendor.id"
-            >
-              <label
-                class="flex min-h-9 cursor-pointer items-center gap-3 rounded-control px-2 py-1.5 transition-colors duration-100 hover:bg-fill has-focus-visible:bg-fill"
-              >
-                <Checkbox
-                  :model-value="selected.has(vendor.id)"
-                  :disabled="!access.canEdit.value"
-                  @update:model-value="(on) => toggleVendor(vendor.id, on === true)"
-                />
-                <span class="min-w-0 flex-1 truncate text-primary">{{ vendor.name }}</span>
-                <span class="text-sm text-muted tabular-nums">{{ vendor.id }}</span>
-              </label>
-            </li>
-            <li
-              v-if="matches.total === 0"
-              class="px-2 py-8 text-center text-muted"
+            {{ t('projects.tcf.noGvl') }}
+          </Alert>
+          <template v-else>
+            <Alert
+              v-if="selected.size > form.base.value.vendorWarningAt"
+              color="warning"
+              icon="lucide:triangle-alert"
+              class="text-primary"
+              data-tcf-vendor-warning
             >
               {{
-                selectedOnly && search.trim() === ''
-                  ? t('projects.tcf.noVendors')
-                  : t('projects.tcf.noMatches')
+                t('projects.tcf.tooManyVendors', {
+                  count: selected.size,
+                  limit: form.base.value.vendorWarningAt,
+                })
               }}
-            </li>
-            <li
-              v-if="matches.total > matches.shown.length"
-              class="px-2 py-2 text-sm text-muted"
-            >
-              {{ t('projects.tcf.more', { shown: matches.shown.length, total: matches.total }) }}
-            </li>
-          </ul>
-        </template>
-        <p
-          v-if="fieldError('vendors')"
-          class="text-sm text-destructive"
-        >
-          {{ fieldError('vendors') }}
-        </p>
-      </div>
-    </StatPanel>
+            </Alert>
+            <TcfPickList
+              v-model="tcf.vendors"
+              :items="vendorItems"
+              :loading="list.isPending.value"
+              :disabled="!access.canEdit.value"
+              :search-label="t('projects.tcf.search')"
+            />
+          </template>
+          <p
+            v-if="fieldError('vendors')"
+            class="text-sm text-destructive"
+          >
+            {{ fieldError('vendors') }}
+          </p>
+        </div>
+      </StatPanel>
+
+      <StatPanel
+        :title="t('projects.tcf.atps.title')"
+        :meta="
+          atps.data.value && atps.data.value.length > 0
+            ? t('projects.tcf.selectedCount', {
+                selected: tcf.atps.length,
+                total: atps.data.value.length,
+              })
+            : undefined
+        "
+        data-tcf-atps
+      >
+        <div class="grid gap-3">
+          <p class="text-sm text-pretty text-muted">{{ t('projects.tcf.atps.hint') }}</p>
+          <p
+            v-if="!atps.isPending.value && atpItems.length === 0"
+            class="text-muted"
+          >
+            {{ t('projects.tcf.atps.none') }}
+          </p>
+          <TcfPickList
+            v-else
+            v-model="tcf.atps"
+            :items="atpItems"
+            :loading="atps.isPending.value"
+            :disabled="!access.canEdit.value"
+            :search-label="t('projects.tcf.atps.search')"
+            :link-label="t('projects.tcf.atps.privacy')"
+          />
+          <p
+            v-if="fieldError('atps')"
+            class="text-sm text-destructive"
+          >
+            {{ fieldError('atps') }}
+          </p>
+        </div>
+      </StatPanel>
+    </div>
 
     <EditorBar
       v-if="access.canEdit.value"

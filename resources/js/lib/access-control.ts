@@ -67,6 +67,7 @@ export const navigationIcons: Record<string, string> = {
   scan: 'lucide:scan-search',
   settings: 'lucide:settings',
   team: 'lucide:briefcase-business',
+  suspend: 'lucide:shield-off',
 }
 
 export const navigationIcon = (icon: string): string => navigationIcons[icon] ?? icon
@@ -138,6 +139,7 @@ export const settingsNavigation: NavigationGroup[] = [
         activeRouteNames: ['translation'],
       },
       { labelKey: 'nav.scanners', icon: 'scan', routeName: 'scanners' },
+      { labelKey: 'nav.tcfSuspensions', icon: 'suspend', routeName: 'tcf-suspensions' },
     ],
   },
 ]
@@ -219,6 +221,8 @@ export const routeAccessRequirements: Record<AppRouteName, RouteAccessRequiremen
   consent: { abilities: 'consent.view' },
   // A scanner worker serves every team: only is_root holds this.
   scanners: { abilities: 'scanners.manage' },
+  // Suspending TCF acts across every team: only is_root holds this.
+  'tcf-suspensions': { abilities: 'tcf.suspend' },
   // kit:access
 }
 

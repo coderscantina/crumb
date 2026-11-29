@@ -24,6 +24,8 @@ use Illuminate\Container\Attributes\Singleton;
  *     cookies: array<int, array{name: string, retentionDays: int|null}>,
  *     storage: array<int, array{type: string, key: string}>,
  *     consentMode: array<int, string>,
+ *     tcfVendor?: int,
+ *     load?: 'tcf',
  * }
  */
 #[Singleton]

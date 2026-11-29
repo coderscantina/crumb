@@ -15,6 +15,7 @@ import {
   InputGroupText,
 } from '~/components/ui/input-group'
 import { Label } from '~/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '~/components/ui/radio-group'
 import { Textarea } from '~/components/ui/textarea'
 import { lines } from '~/lib/lines'
 import { useReactiveMutation } from '~/lib/reactive'
@@ -24,12 +25,15 @@ import { useI18n } from '~/plugins/i18n'
  * Describes a service by hand, or edits one. Services from the catalogue
  * are added through AddServiceDialog. The key is what `data-crumb` names in
  * the site markup, so it is set once. `draft` prefills a new service, as a
- * scan finding does.
+ * scan finding does. On a TCF project an ad service with a TCF vendor can
+ * run governed by TCF instead of waiting for its category (0023).
  */
 const props = defineProps<{
   projectId: string
   categories: App.Data.CategoryData[]
   service: App.Data.ServiceData | null
+  /** The project publishes TCF: a service with a TCF vendor may load governed by it. */
+  usesTcf?: boolean
   draft?: App.Data.CatalogEntryData | null
   /** Set when the draft is a catalogue entry: the service keeps its shipped descriptions. */
   draftCatalogKey?: string | null
@@ -62,7 +66,26 @@ const form = reactive({
   cookies: [] as App.Data.ServiceCookieData[],
   storage: [] as App.Data.ServiceStorageData[],
   consentMode: [] as string[],
+  load: 'category' as App.Enums.ServiceLoad,
   version: 1,
+})
+
+const LOADS: App.Enums.ServiceLoad[] = ['category', 'tcf']
+
+/**
+ * Only an ad service with a TCF vendor on a TCF project can run governed by
+ * TCF; one that already does keeps the choice, so it can be taken back.
+ */
+const offersLoad = computed(
+  () =>
+    props.usesTcf === true &&
+    props.service?.tcfVendor != null &&
+    (props.categories.find((category) => category.id === form.categoryId)?.key === 'marketing' ||
+      props.service.load === 'tcf')
+)
+const categoryLabel = computed(() => {
+  const category = props.categories.find((row) => row.id === form.categoryId)
+  return category ? (category.name ?? t(`projects.categories.${category.key}`)) : ''
 })
 
 const categoryFor = (key: string) =>
@@ -83,6 +106,7 @@ const fill = (service: App.Data.ServiceData | App.Data.CatalogEntryData | null) 
   form.cookies = (service?.cookies ?? []).map((cookie) => ({ ...cookie }))
   form.storage = (service?.storage ?? []).map((item) => ({ ...item }))
   form.consentMode = [...(service?.consentMode ?? [])]
+  form.load = row?.load ?? 'category'
   form.version = row?.version ?? 1
 }
 
@@ -134,7 +158,13 @@ const save = () => {
     consentMode: form.consentMode,
   }
 
-  if (props.service) update.mutate({ ...fields, id: props.service.id, version: form.version })
+  if (props.service)
+    update.mutate({
+      ...fields,
+      id: props.service.id,
+      version: form.version,
+      ...(offersLoad.value ? { load: form.load } : {}),
+    })
   else
     create.mutate({
       ...fields,
@@ -372,6 +402,46 @@ const save = () => {
               <code class="font-mono text-xs">{{ signal }}</code>
             </label>
           </div>
+        </fieldset>
+
+        <fieldset
+          v-if="offersLoad"
+          class="grid gap-2"
+          data-service-load
+        >
+          <legend class="mb-1 text-sm font-medium text-primary">
+            {{ t('projects.services.load.title') }}
+          </legend>
+          <RadioGroup
+            v-model="form.load"
+            class="grid gap-2"
+          >
+            <label
+              v-for="load in LOADS"
+              :key="load"
+              class="flex cursor-pointer items-start gap-3 rounded-control px-3 py-3 shadow-[inset_0_0_0_1px_var(--color-border)] transition-colors duration-100 hover:bg-fill has-data-[state=checked]:bg-fill has-data-[state=checked]:shadow-[inset_0_0_0_1px_var(--color-border-strong)]"
+              :data-load="load"
+            >
+              <RadioGroupItem
+                :value="load"
+                class="mt-1"
+              />
+              <span class="grid gap-1">
+                <span class="font-medium text-primary">{{
+                  t(`projects.services.load.${load}`)
+                }}</span>
+                <span class="text-sm text-pretty text-muted">{{
+                  t(`projects.services.load.${load}Hint`, { category: categoryLabel })
+                }}</span>
+              </span>
+            </label>
+          </RadioGroup>
+          <p
+            v-if="fieldError('load')"
+            class="text-xs text-destructive"
+          >
+            {{ fieldError('load') }}
+          </p>
         </fieldset>
 
         <div class="flex justify-end gap-2">

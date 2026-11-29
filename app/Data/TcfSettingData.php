@@ -4,20 +4,26 @@ declare(strict_types=1);
 
 namespace App\Data;
 
+use App\Actions\Tcf\CompileTcf;
 use App\Models\Project;
 use App\Models\Service;
+use App\Models\TcfList;
 use App\Models\TcfSetting;
 use App\Models\TcfSuspension;
 use App\Models\TcfVendorList;
+use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A project's TCF settings for the TCF tab, with what the installation
  * offers: whether it has a CMP ID and which Global Vendor List it holds.
- * `version` is 0 until the settings were first saved; nothing is selected
- * before (0023). `vendorWarningAt` is the selection size above which the
+ * `cmpListed` says what IAB's CMP list knows of the CMP ID: `listed`,
+ * `deleted`, `unlisted`, `test` for the test ID 4095, or `unsynced` before
+ * the first sync. `version` is 0 until the settings were first saved;
+ * nothing is selected before (0023). `vendorWarningAt` is the selection size above which the
  * editor warns that visitors can hardly weigh that many vendors.
  */
 #[TypeScript]
@@ -34,6 +40,8 @@ final class TcfSettingData extends Data
     public function __construct(
         public string $projectId,
         public ?int $cmpId,
+        #[LiteralTypeScriptType("'listed' | 'deleted' | 'unlisted' | 'test' | 'unsynced'")]
+        public string $cmpListed,
         public ?int $gvlVersion,
         public ?string $gvlUpdatedAt,
         public bool $enabled,
@@ -66,6 +74,7 @@ final class TcfSettingData extends Data
         return new self(
             projectId: $project->id,
             cmpId: is_int($cmpId) ? $cmpId : null,
+            cmpListed: is_int($cmpId) ? self::cmpListed($cmpId) : 'unsynced',
             gvlVersion: $list?->version,
             gvlUpdatedAt: $list?->last_updated->toIso8601String(),
             enabled: $setting->enabled ?? false,
@@ -84,5 +93,18 @@ final class TcfSettingData extends Data
                 tcfVendor: $service->tcf_vendor,
             ))->values()->all(),
         );
+    }
+
+    private static function cmpListed(int $cmpId): string
+    {
+        $cmps = TcfList::cmps();
+        $deleted = $cmps[$cmpId]['deletedDate'] ?? null;
+
+        return match (true) {
+            $cmps === null => 'unsynced',
+            isset($cmps[$cmpId]) => $deleted !== null && Carbon::parse($deleted)->isPast() ? 'deleted' : 'listed',
+            $cmpId === CompileTcf::TEST_CMP_ID => 'test',
+            default => 'unlisted',
+        };
     }
 }

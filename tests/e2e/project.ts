@@ -429,6 +429,143 @@ try {
   await page.getByRole('button', { name: 'Discard' }).click()
   await vendors.getByText('0 of 6 selected').waitFor()
 
+  // TCF on: suggestions lead unticked, restrictions, ad tech providers and the way back to the settings.
+  await vendors.getByRole('searchbox').fill('')
+  const first = vendors.locator('[data-pick]').first()
+  await vendors
+    .getByText(/^Suggested for/)
+    .first()
+    .waitFor()
+  check(
+    (await first.getAttribute('data-pick')) === '755' &&
+      (await first.getByText(/^Suggested for .*Google Analytics/).count()) === 1 &&
+      !(await first.getByRole('checkbox').isChecked()) &&
+      (await vendors.getByRole('checkbox', { checked: true }).count()) === 0,
+    'the TCF tab offers Google first, for the project’s Google service, and selects nothing'
+  )
+  await page.getByRole('switch', { name: /Use TCF on this project/ }).click()
+  await page.getByLabel("Publisher's country").fill('Austria')
+  await page.getByRole('option', { name: 'Austria', exact: true }).click()
+  await first.getByRole('checkbox').check()
+  await page.locator('[data-tcf-restrictions] [data-purpose="2"]').getByRole('switch').click()
+  const atps = page.locator('[data-tcf-atps]')
+  await atps.getByRole('searchbox').fill('adpred')
+  await atps.getByRole('checkbox').check()
+  await page.locator('[data-tcf-resurface]').getByRole('switch').click()
+  await page.getByRole('button', { name: 'Save TCF settings' }).click()
+  await page.locator('[data-dirty="false"]').first().waitFor()
+  await page.reload()
+  await vendors.getByText('1 of 6 selected').waitFor()
+  const tcfStatus = page.locator('[data-tcf-status]')
+  const kept = {
+    vendor: await vendors.locator('[data-pick="755"]').getByRole('checkbox').isChecked(),
+    purpose2: await page
+      .locator('[data-tcf-restrictions] [data-purpose="2"] [role="switch"]')
+      .isChecked(),
+    purpose7: await page
+      .locator('[data-tcf-restrictions] [data-purpose="7"] [role="switch"]')
+      .isChecked(),
+    atps: await shown(atps.getByText('1 of 3 selected')),
+    resurface: await page.locator('[data-tcf-resurface] [role="switch"]').isChecked(),
+  }
+  check(
+    kept.vendor && kept.purpose2 && !kept.purpose7 && kept.atps && kept.resurface,
+    'TCF keeps the picked vendor, one publisher restriction, one ad tech provider and the confirmed way back'
+  )
+  check(
+    (await tcfStatus.locator('[data-status="cmp"]').getByText('4095').count()) === 1 &&
+      (await tcfStatus.locator('[data-status="cmp"]').getAttribute('data-tone')) === 'warn' &&
+      (await tcfStatus.locator('[data-status="gvl"]').getByText('Version 172').count()) === 1 &&
+      (await tcfStatus.locator('[data-status="suspended"]').count()) === 0,
+    'the status panel names the vendor list, the test CMP ID as a warning and no suspension'
+  )
+
+  // AdSense from the catalogue, the site's own tag: it runs governed by TCF on this TCF project.
+  await page.goto(`${shop}/services`)
+  await page.locator('[data-add-service]').click()
+  await dialog.getByRole('combobox', { name: /Search by name/ }).fill('adsense')
+  await dialog.getByRole('option', { name: /^Google AdSense/ }).click()
+  await dialog.getByRole('switch', { name: /Let crumb load the tag/ }).click()
+  await dialog.getByRole('button', { name: /^Add/ }).last().click()
+  await dialog.getByText('Google AdSense is added').waitFor()
+  await page.keyboard.press('Escape')
+  const adsense = page.locator('[data-service="google-adsense"]')
+  await adsense.locator('[data-load="tcf"]').waitFor()
+  await adsense.getByLabel('Edit service: Google AdSense').click()
+  const load = page.locator('[data-service-load]')
+  check(
+    (await load.locator('[data-load="tcf"] [role="radio"]').getAttribute('aria-checked')) ===
+      'true' &&
+      (await page.locator('[data-service="meta-pixel"]').locator('[data-load="tcf"]').count()) ===
+        0,
+    'an ad tag added from the catalogue loads after any choice, governed by TCF, and says so'
+  )
+  await page.keyboard.press('Escape')
+  await page.goto(`${shop}/tcf`)
+  check(
+    await shown(
+      page.locator('[data-tcf-service="google-adsense"]').getByText('Google Advertising Products')
+    ),
+    'the catalogue links the new service to its TCF vendor'
+  )
+
+  // Policy: the re-ask after an accept, capped for TCF, and advanced Consent Mode explained.
+  await page.goto(`${shop}/policy`)
+  const reaccept = page.locator('[data-policy-accept]')
+  await reaccept.getByText('12 months (default)').waitFor()
+  check(
+    (await shown(page.locator('[data-policy-accept-tcf]'))) &&
+      (await page
+        .locator('[data-consent-mode="advanced"]')
+        .getByText('never turns on url_passthrough')
+        .count()) === 1,
+    'the policy offers the re-ask after an accept, says TCF caps it, and explains advanced Consent Mode'
+  )
+  await reaccept.getByRole('combobox').click()
+  await page.getByRole('option', { name: '13 months' }).click()
+  await page.locator('[data-consent-mode="advanced"]').click()
+  await page.getByRole('button', { name: 'Save policy' }).click()
+  await page.getByText('Policy saved').waitFor()
+  await page.reload()
+  await reaccept.getByRole('combobox').getByText('13 months').waitFor()
+  check(
+    (await page
+      .locator('[data-consent-mode="advanced"] [role="radio"]')
+      .getAttribute('aria-checked')) === 'true',
+    'thirteen months and advanced Consent Mode are kept'
+  )
+
+  // Consent shared across subdomains: a TCF project needs the page about the group of sites.
+  await page.goto(`${shop}/settings`)
+  await page.getByLabel('Shared consent domain').fill('nordlicht-outdoor.example')
+  const group = page.getByLabel('Page about the group of sites')
+  await group.waitFor()
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  check(
+    (await group.evaluate((input: HTMLInputElement) => input.validity.valueMissing)) &&
+      (await page.getByText('Required for TCF.', { exact: false }).count()) === 1,
+    'sharing consent asks for the page about the group of sites, and a TCF project cannot save without it'
+  )
+  await group.fill('https://nordlicht-outdoor.example/unsere-seiten')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await page.getByText('Settings saved').waitFor()
+
+  // The review names what blocks the TCF publish and leads to the section that fixes it.
+  await page.goto(shop)
+  await page.getByRole('button', { name: 'Review and publish' }).first().click()
+  const blocked = page.getByRole('dialog')
+  const fixes = blocked.locator('[data-problem-link]')
+  await fixes.first().waitFor()
+  const sections = await fixes.evaluateAll((links) =>
+    links.map((link) => link.getAttribute('data-problem-link'))
+  )
+  check(
+    sections.length > 0 && sections.every((section) => section === 'theme'),
+    `the TCF banner rules left link to the theme, which fixes them (${sections.join(', ')})`
+  )
+  await fixes.first().click()
+  await page.waitForURL(`${shop}/theme`)
+
   // The client's person sees what is asked of them, and approves.
   const agencyPage = await owner.newPage()
   await agencyPage.goto(`${magazine}/settings`)

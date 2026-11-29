@@ -46,7 +46,8 @@
     "short": {
       "consent": "Nachweise",
       "notifications": "Mitteilungen"
-    }
+    },
+    "tcfSuspensions": "TCF-Sperren"
   },
   "shell": {
     "skipToContent": "Zum Inhalt springen",
@@ -719,10 +720,12 @@
     },
     "tcfSuspensions": {
       "create": {
-        "error": "Etwas ist schiefgelaufen."
+        "error": "Etwas ist schiefgelaufen.",
+        "success": "TCF gesperrt."
       },
       "lift": {
-        "error": "Etwas ist schiefgelaufen."
+        "error": "Etwas ist schiefgelaufen.",
+        "success": "Sperre aufgehoben."
       }
     }
   },
@@ -1255,7 +1258,8 @@
       "defaultLocale": "Standardsprache",
       "privacyPolicyUrl": "Datenschutzerklärung",
       "imprintUrl": "Impressum",
-      "cookieDomain": "Gemeinsame Einwilligungs-Domain"
+      "cookieDomain": "Gemeinsame Einwilligungs-Domain",
+      "groupUrl": "Seite über die Gruppe von Websites"
     },
     "state": {
       "live": "Version {version}",
@@ -1440,7 +1444,15 @@
       "letCrumbLoad": "Von crumb laden lassen",
       "deleteManagedConfirm": "{service} entfernen? crumb lädt das Tag ab der nächsten Veröffentlichung nicht mehr, und das verwaltete Skript wird mit entfernt.",
       "changeDetails": "Angaben ändern",
-      "createDescription": "Wähle einen aus dem Katalog oder beschreibe deinen eigenen."
+      "createDescription": "Wähle einen aus dem Katalog oder beschreibe deinen eigenen.",
+      "load": {
+        "title": "Wann er lädt",
+        "category": "Auf die Kategorie warten",
+        "categoryHint": "Läuft, sobald der Besucher {category} akzeptiert. Nach einer Ablehnung zeigt die Website keine Werbung von ihm.",
+        "tcf": "Nach jeder Auswahl laden, gesteuert über TCF",
+        "tcfHint": "Läuft, sobald der Besucher gewählt hat, auch nach einer Ablehnung, und liest am TC-String ab, was er darf. Ein Werbe-Tag wie AdSense liefert ohne Einwilligung dann eingeschränkte Anzeigen aus: keine Werbe-Cookies, kein Profil, keine Personalisierung. Nach einer Änderung werden Besucher erneut gefragt.",
+        "tcfShort": "Lädt nach jeder Auswahl, gesteuert über TCF"
+      }
     },
     "texts": {
       "banner": "Banner",
@@ -1610,7 +1622,20 @@
         "preselectHint": "Welche Kategorien vor einer Auswahl laufen, legst du je Kategorie fest, unter"
       },
       "noRegions": "Keine Abweichungen: Der Standardmodus gilt überall.",
-      "region": "Region"
+      "region": "Region",
+      "acceptLabel": "Erneut fragen nach Zustimmung",
+      "months": "{count} Monate",
+      "acceptDefault": "{count} Monate (Standard)",
+      "acceptHint": "Eine Zustimmung gilt so lange, dann fragt das Banner erneut, damit Besucher daran erinnert werden, dass sie ihre Wahl ändern können. 13 Monate sind das Längste, wie es IAB TCF verlangt.",
+      "acceptTcf": "Dieses Projekt verwendet TCF, das mindestens alle 13 Monate eine Erinnerung verlangt. Eine kürzere Wartezeit ist in Ordnung.",
+      "consentMode": {
+        "title": "Google Consent Mode",
+        "hint": "Wie sich Google-Tags verhalten, bevor ein Besucher sie erlaubt. Besucher sehen in beiden Fällen dasselbe Banner.",
+        "basic": "Einfach",
+        "basicHint": "Google-Tags warten, bis der Besucher sie erlaubt, wie jeder andere Dienst. Bis dahin erhält Google nichts von ihnen.",
+        "advanced": "Erweitert",
+        "advancedHint": "Google-Tags laden ab dem ersten Seitenaufruf, alle Consent-Mode-Signale auf abgelehnt. Vor einer Auswahl und nach einer Ablehnung senden sie Google cookielose Pings: Es werden keine Cookies gelesen oder gesetzt, aber jeder Ping teilt Google die Seite, die Uhrzeit, den Browser und dessen IP-Adresse mit, und dass die Einwilligung fehlt. Google schätzt damit Conversions. crumb schaltet außerdem ads_data_redaction ein, das Klick-IDs von Anzeigen aus den Pings entfernt, und schaltet url_passthrough nie ein. In diesem Modus dürfen nur Google-Tags Consent-Mode-Signale angeben."
+      }
     },
     "settings": {
       "site": "Site",
@@ -1627,7 +1652,9 @@
       "languageCount": "{count} von {total} Sprachen",
       "selectAll": "Alle auswählen",
       "onlyDefault": "Nur die Standardsprache",
-      "default": "Standard"
+      "default": "Standard",
+      "groupUrlHint": "Die Websites unter {domain} teilen eine Einwilligung. Eine Seite, die sie aufzählt und auf die TCF-Banner verlinken.",
+      "groupUrlTcf": "Die Websites unter {domain} teilen eine Einwilligung, deshalb muss das TCF-Banner auf eine Seite verlinken, die sie aufzählt. Für TCF erforderlich."
     },
     "tcf": {
       "title": "IAB TCF",
@@ -1642,7 +1669,7 @@
       "country": "Land des Publishers",
       "countryHint": "Das Land, dessen Recht für den Publisher gilt, meist der Sitz des Unternehmens.",
       "vendors": "Anbieter",
-      "vendorsHint": "Die Ad-Tech-Anbieter, mit denen der Publisher arbeitet. Nur diese werden Besuchern gezeigt und können eine Einwilligung erhalten.",
+      "vendorsHint": "Die Ad-Tech-Anbieter, mit denen der Publisher arbeitet. Nur diese werden Besuchern gezeigt und können eine Einwilligung erhalten. Vorschläge für die Dienste dieses Projekts stehen oben; gewählt wird keiner für dich.",
       "noVendors": "Keine Anbieter gewählt.",
       "search": "Anbieter nach Name oder ID suchen",
       "noMatches": "Kein Anbieter passt.",
@@ -1658,7 +1685,60 @@
       "selectedCount": "{selected} von {total} gewählt",
       "selectedOnly": "Nur gewählte",
       "countryLabel": "Ländercode",
-      "removeVendor": "{vendor} entfernen"
+      "removeVendor": "{vendor} entfernen",
+      "suggested": "Für dieses Projekt vorgeschlagen",
+      "suggestedFor": "Vorgeschlagen für {services}",
+      "nonePicked": "Noch nichts gewählt.",
+      "notSelected": "{vendor} (nicht gewählt)",
+      "tooManyVendors": "{count} Anbieter sind gewählt. Mehr als {limit} können Besucher kaum abwägen: Behalte die, mit denen der Publisher arbeitet.",
+      "resurface": "Jede Seite verlinkt die Cookie-Einstellungen",
+      "resurfaceHint": "TCF braucht auf jeder Seite einen Weg zurück zu den Einstellungen, und der Einstellungs-Button ist aus. Bestätige das, wenn jede Seite auf die Einstellungen verlinkt, etwa über die Cookie-Informationen oder einen Link im Footer.",
+      "resurfaceTheme": "Lieber den Einstellungs-Button verwenden",
+      "status": {
+        "title": "Status",
+        "gvlAge": "IAB hat sie {when} aktualisiert.",
+        "gvlStale": "IAB hat sie {when} aktualisiert. IAB veröffentlicht jede Woche eine neue Liste, tcf:sync läuft also womöglich nicht mehr.",
+        "cmp": {
+          "listed": "Auf der CMP-Liste von IAB.",
+          "test": "Die Test-ID: Sie wird nur mit APP_ENV local oder testing veröffentlicht, nie im Betrieb.",
+          "unsynced": "Die CMP-Liste von IAB ist noch nicht synchronisiert: php artisan tcf:sync ausführen.",
+          "unlisted": "Nicht auf der CMP-Liste von IAB: TCF wird nicht veröffentlicht, bis IAB sie führt.",
+          "deleted": "IAB hat sie von seiner CMP-Liste gelöscht: Mit ihr lässt sich TCF nicht veröffentlichen."
+        },
+        "suspendedLabel": "Gesperrt",
+        "suspended": "Seit {date}",
+        "suspendedHint": "Wer diese Installation betreibt, hat TCF für dieses Projekt abgeschaltet. Das Banner läuft ohne TCF, bis die Sperre aufgehoben und das Projekt erneut veröffentlicht ist."
+      },
+      "restrictions": {
+        "title": "Publisher-Beschränkungen",
+        "hint": "Anbieter dürfen diese Zwecke auf berechtigtes Interesse stützen, dem Besucher widersprechen müssen. Schalte einen ein, um stattdessen nach einer Einwilligung zu fragen, bei jedem Anbieter, der beides zulässt. Nach einer Änderung werden Besucher erneut gefragt.",
+        "switch": "Einwilligung statt berechtigtem Interesse",
+        "purposes": {
+          "2": {
+            "name": "Verwendung reduzierter Daten zur Auswahl von Werbeanzeigen",
+            "hint": "Werbung nach dem Inhalt der Seite und einem ungefähren Standort, ohne Profil."
+          },
+          "7": {
+            "name": "Messung der Werbeleistung",
+            "hint": "Ob Werbung ausgeliefert, gesehen und angeklickt wurde."
+          },
+          "9": {
+            "name": "Analyse von Zielgruppen durch Statistiken oder Kombinationen von Daten aus verschiedenen Quellen",
+            "hint": "Berichte darüber, wer die Inhalte und die Werbung sieht."
+          },
+          "10": {
+            "name": "Entwicklung und Verbesserung der Angebote",
+            "hint": "Die Daten nutzen, um die eigenen Produkte der Anbieter zu bauen und zu verbessern."
+          }
+        }
+      },
+      "atps": {
+        "title": "Ad-Tech-Anbieter von Google",
+        "hint": "Unternehmen, mit denen die Werbeprodukte von Google arbeiten und die nicht auf der Anbieterliste von IAB stehen. Besucher werden über das Additional Consent von Google nach ihnen gefragt, neben dem TC-String, und das Banner nennt jeden mit seiner Datenschutzerklärung. Wähle die, die die Google-Anzeigen des Publishers nutzen; gewählt wird keiner für dich.",
+        "search": "Anbieter nach Name oder ID suchen",
+        "privacy": "Datenschutzerklärung",
+        "none": "Die Liste der Ad-Tech-Anbieter von Google ist noch nicht synchronisiert. php artisan tcf:sync ausführen."
+      }
     },
     "sections": {
       "overview": "Übersicht",
@@ -2389,5 +2469,49 @@
       "since": "angefragt {time}",
       "review": "Prüfen"
     }
+  },
+  "tcfSuspensions": {
+    "title": "TCF-Sperren",
+    "description": "Schalte TCF für einen Publisher, der es missbraucht, sofort ab, wie es die TCF Policy von IAB von einer CMP erwartet.",
+    "create": "TCF sperren",
+    "formDescription": "Für ein Projekt oder für alle Projekte eines Teams. Melde den Publisher außerdem an IAB.",
+    "scopes": {
+      "project": "Projekt",
+      "projectHint": "Nur das Banner dieses Projekts verliert TCF.",
+      "team": "Team",
+      "teamHint": "Alle Projekte des Teams verlieren TCF, auch solche, für die es TCF später einschaltet."
+    },
+    "pickProject": "Projekt mit TCF wählen",
+    "pickTeam": "Team wählen",
+    "noTargets": "Kein Projekt mit TCF passt.",
+    "teamOption": "{team} · {count} mit TCF",
+    "projectTarget": "{project} von {team}",
+    "teamTarget": "Alle Projekte von {team}, jetzt {count} mit TCF",
+    "target": "TCF sperren für",
+    "reason": "Grund",
+    "reasonPlaceholder": "Was der Publisher getan hat und wo IAB oder ein Besucher es gemeldet hat.",
+    "reasonHint": "Bleibt mit deinem Namen festgehalten, auch nach dem Aufheben. Das Team des Publishers sieht nur, seit wann.",
+    "next": "Prüfen",
+    "back": "Zurück",
+    "reviewTitle": "TCF sperren?",
+    "consequences": {
+      "now": "Jedes Live-Banner wird sofort ohne TCF neu veröffentlicht, ohne Freigabe des Kunden.",
+      "pending": "Eine Anfrage, die auf Freigabe wartet und TCF zurückbringen würde, wird beiseitegelegt.",
+      "lift": "Das spätere Aufheben veröffentlicht nichts: Die nächste Veröffentlichung jedes Projekts bringt TCF zurück."
+    },
+    "confirm": "TCF sperren",
+    "groups": {
+      "active": "Aktiv",
+      "lifted": "Aufgehoben"
+    },
+    "wholeTeam": "Alle Projekte von {team}",
+    "suspendedBy": "Gesperrt am {date} von {name}",
+    "someone": "einem gelöschten Konto",
+    "liftedOn": "aufgehoben am {date}",
+    "lift": "Aufheben",
+    "liftTitle": "Sperre aufheben?",
+    "liftConfirm": "TCF kann für {target} zurückkommen. Jetzt wird nichts veröffentlicht: Die nächste Veröffentlichung jedes Projekts bringt TCF zurück.",
+    "empty": "Noch kein Publisher gesperrt",
+    "emptyHint": "Eine Sperre schaltet TCF für ein Projekt oder ein Team sofort ab und bleibt hier festgehalten."
   }
 }

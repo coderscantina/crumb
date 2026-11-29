@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Projects;
 
+use App\Enums\ServiceLoad;
 use App\Models\Project;
 use App\Models\Service;
 use App\Support\LocaleSources;
@@ -14,6 +15,8 @@ use Illuminate\Validation\ValidationException;
  * Gives a project a catalogue service, in the category the catalogue names,
  * unless it already has one added from that entry. Used where the server
  * adds the service itself: a managed script brings its service along.
+ *
+ * @phpstan-import-type Entry from ServiceCatalog
  */
 final readonly class AddCatalogService
 {
@@ -38,7 +41,7 @@ final readonly class AddCatalogService
         $category = $project->categories()->where('key', $entry['category'])->first()
             ?? throw ValidationException::withMessages(['template' => __('projects.scripts.category', ['category' => $entry['category']])]);
 
-        return $project->services()->create([
+        $service = $project->services()->make([
             'category_id' => $category->id,
             'key' => $entry['key'],
             'catalog_key' => $entry['key'],
@@ -52,5 +55,25 @@ final readonly class AddCatalogService
             'storage' => $entry['storage'],
             'consent_mode' => $entry['consentMode'],
         ]);
+        self::tcf($service, $project, $entry)->save();
+
+        return $service;
+    }
+
+    /**
+     * What a catalogue entry says about TCF: the vendor of the Global Vendor
+     * List it belongs to, and on a TCF project when it runs. An ad tag that
+     * can serve limited ads runs governed by TCF there (0023); everywhere
+     * else a service waits for its category.
+     *
+     * @param  Entry  $entry
+     */
+    public static function tcf(Service $service, Project $project, array $entry): Service
+    {
+        $governed = ($entry['load'] ?? null) === ServiceLoad::Tcf->value && ($project->tcfSetting->enabled ?? false);
+        $service->tcf_vendor = $entry['tcfVendor'] ?? null;
+        $service->load = $governed ? ServiceLoad::Tcf : ServiceLoad::Category;
+
+        return $service;
     }
 }

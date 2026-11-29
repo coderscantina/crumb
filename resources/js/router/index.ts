@@ -214,6 +214,11 @@ const routes: RouteRecordRaw[] = [
         name: 'scanners',
         component: () => import('~/pages/scanners/Index.vue'),
       },
+      {
+        path: 'tcf',
+        name: 'tcf-suspensions',
+        component: () => import('~/pages/tcf/Suspensions.vue'),
+      },
     ],
   },
   // Where these pages lived before the settings area. Mails and bookmarks

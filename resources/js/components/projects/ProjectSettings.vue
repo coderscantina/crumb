@@ -18,7 +18,11 @@ import { useReactiveForm, useReactiveMutation, useReactiveQuery } from '~/lib/re
 import { sameJson } from '~/lib/same-json'
 import { useI18n } from '~/plugins/i18n'
 
-/** Name, domains, shared consent, languages and the two links every banner carries. */
+/**
+ * Name, domains, shared consent, languages and the links every banner
+ * carries. With consent shared across subdomains a TCF banner also links
+ * the page about the group of sites (0023), so that field shows there.
+ */
 const props = defineProps<{ project: App.Data.ProjectData }>()
 
 const { t } = useI18n()
@@ -26,6 +30,8 @@ const router = useRouter()
 const { confirm } = useConfirm()
 const access = useProjectAccess(() => props.project)
 const sources = useReactiveQuery('projects.textSources')
+const tcf = useReactiveQuery('tcfSettings.show', () => ({ projectId: props.project.id }))
+const usesTcf = computed(() => tcf.data.value?.enabled === true && tcf.data.value.cmpId !== null)
 
 const form = useReactiveForm(() => props.project, {
   fields: [
@@ -36,6 +42,7 @@ const form = useReactiveForm(() => props.project, {
     'locales',
     'privacyPolicyUrl',
     'imprintUrl',
+    'groupUrl',
   ],
   equals: sameJson,
 })
@@ -97,6 +104,7 @@ const submit = () => {
     privacyPolicyUrl: settings.privacyPolicyUrl || null,
     imprintUrl: settings.imprintUrl || null,
     cookieDomain: settings.cookieDomain?.trim().toLowerCase() || null,
+    groupUrl: settings.groupUrl || null,
   })
 }
 
@@ -156,6 +164,23 @@ const destroy = async () => {
           :error="fieldError('cookieDomain')"
           :readonly="!access.canEdit.value"
           @update:model-value="(domain) => (settings.cookieDomain = domain)"
+        />
+        <FormField
+          v-if="settings.cookieDomain?.trim()"
+          id="settings-group-url"
+          :model-value="settings.groupUrl ?? ''"
+          type="url"
+          :label="t('projects.fields.groupUrl')"
+          :description="
+            t(usesTcf ? 'projects.settings.groupUrlTcf' : 'projects.settings.groupUrlHint', {
+              domain: settings.cookieDomain.trim(),
+            })
+          "
+          :error="fieldError('groupUrl')"
+          :readonly="!access.canEdit.value"
+          :required="usesTcf"
+          data-settings-group
+          @update:model-value="(url) => (settings.groupUrl = url)"
         />
       </SettingsSection>
 
