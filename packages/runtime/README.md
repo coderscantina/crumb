@@ -60,6 +60,7 @@ The types are `CrumbApi` and `ConsentState` in `src/types.ts`.
 - With `theme.floatingButton`, a 44 px button in that corner reopens the settings layer once the visitor has chosen. It lives in the UI chunk, so a returning visitor loads the UI chunk and the locale file after the page's load event. Its name is the banner text `cookieSettings`.
 - Revoking a category deletes the first-party cookies and storage keys its services list and, if one of their scripts already ran, reloads the page.
 - The beacon goes to `endpoint` with `navigator.sendBeacon` as a JSON string, so the request is `text/plain` and needs no CORS preflight.
+- Banner experiments: with `experiment` in the config, the consent ID is created when the loader starts (stored only with the choice) and FNV-1a over the experiment id and the consent ID picks variant a or b by `split`. Variant b uses `experiment.theme` and loads `<locales.base><locale>.b.json`. A stored choice older than `experiment.since` keeps the main banner. The first choice after the banner was shown sends `variant` in the beacon. `src/experiment.ts` has the pick.
 
 ## TCF
 

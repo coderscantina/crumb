@@ -76,6 +76,10 @@ export type Region = string;
  * Random v4 UUID generated in the browser and kept in the consent state.
  */
 export type ConsentId = string;
+/**
+ * The experiment variant whose first layer the visitor answered: a is the main banner, b the experiment's variant. The beacon carries it only on a visitor's first choice while the config runs an experiment.
+ */
+export type Variant = "a" | "b";
 export type Ulid = string;
 export type ScanPass = "no-consent" | "accept-all";
 export type Driver = "playwright-worker" | "cloudflare";
@@ -116,6 +120,7 @@ export interface Config {
    * Null on projects without TCF. The runtime then loads no TCF code.
    */
   tcf: TcfConfig | null;
+  experiment?: Experiment;
 }
 export interface Policy {
   default: Mode;
@@ -253,6 +258,24 @@ export interface TcfConfig {
   publisherCountryCode: string;
 }
 /**
+ * Present while the project runs a banner experiment, absent otherwise: variant b against the main banner (variant a). The runtime picks the variant from a hash of the experiment id and the consent ID, so it needs no storage of its own. theme is variant b's, with the main banner's custom CSS; its texts are full locale files at <locales.base><locale>.b.json.
+ */
+export interface Experiment {
+  /**
+   * The experiment's ULID, lowercase as the control plane stores it.
+   */
+  id: string;
+  /**
+   * The first config version that ran this experiment. A visitor whose stored choice is older keeps the main banner.
+   */
+  since: number;
+  /**
+   * Percent of visitors shown variant b.
+   */
+  split: number;
+  theme: Theme;
+}
+/**
  * Sent by the runtime with navigator.sendBeacon after each choice. No cookies, no auth. The server adds the timestamp, the truncated IP and the browser family.
  */
 export interface Beacon {
@@ -276,6 +299,7 @@ export interface Beacon {
    * The TC string on TCF projects, else null.
    */
   tcString: string | null;
+  variant?: Variant;
 }
 /**
  * One entry per non-necessary category of the config: true when accepted.

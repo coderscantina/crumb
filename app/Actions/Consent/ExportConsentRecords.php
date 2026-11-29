@@ -112,6 +112,7 @@ final class ExportConsentRecords
                 $record->tc_string ?? '',
                 $record->ip ?? '',
                 $record->browser,
+                $record->variant ?? '',
             ];
         }
     }

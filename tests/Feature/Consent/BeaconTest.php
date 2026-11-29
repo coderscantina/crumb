@@ -151,6 +151,19 @@ final class BeaconTest extends TestCase
     }
 
     #[Test]
+    public function the_variant_is_stored_only_for_a_version_that_ran_an_experiment(): void
+    {
+        $project = $this->publishedProject(versions: 2);
+        Publication::query()->withoutTeamScope()->where('project_id', $project->id)->where('config_version', 2)->update(['experiment_id' => '01jdx7q3m4n5p6r7s8t9v0w1x2']);
+
+        $this->sendBeacon($this->beaconFor($project, ['version' => 2, 'variant' => 'b']))->assertNoContent();
+        $this->sendBeacon($this->beaconFor($project, ['version' => 2]))->assertNoContent();
+        $this->sendBeacon($this->beaconFor($project, ['variant' => 'a']))->assertStatus(422);
+
+        $this->assertSame(['b', null], ConsentRecord::query()->withoutTeamScope()->orderBy('id')->pluck('variant')->all());
+    }
+
+    #[Test]
     public function the_rate_limit_counts_per_project_and_per_minute(): void
     {
         config(['crumb.consent.rate_limit' => 2]);

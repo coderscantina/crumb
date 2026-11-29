@@ -569,6 +569,24 @@
       "update": {
         "error": "Something went wrong."
       }
+    },
+    "experiments": {
+      "save": {
+        "error": "That did not work: {error}",
+        "success": "Draft saved"
+      },
+      "start": {
+        "error": "That did not work: {error}",
+        "success": "Experiment started"
+      },
+      "stop": {
+        "error": "That did not work: {error}",
+        "success": "Experiment stopped"
+      },
+      "apply": {
+        "error": "That did not work: {error}",
+        "success": "Variant b applied"
+      }
     }
   },
   "ai": {
@@ -1061,7 +1079,8 @@
       "settings": "Settings",
       "consent": "Consent",
       "tcf": "TCF",
-      "scans": "Scans"
+      "scans": "Scans",
+      "experiment": "Experiment"
     },
     "locales": {
       "bg": "Bulgarian",
@@ -1590,6 +1609,58 @@
       "email": "Support email",
       "url": "Support page",
       "menu": "Contact support"
+    }
+  },
+  "experiments": {
+    "title": "Banner experiment",
+    "intro": "Test one variant of your banner against the current one and compare how new visitors answer. Variant b can change the layout, position, colours and first-layer texts.",
+    "honesty": "Both designs must be honest. Reject all and Accept all stay equal on the first layer of both, and variant b passes the same contrast, focus and layout checks as the main banner. Use an experiment to find a clearer banner, never one that hides or weakens Reject all.",
+    "publishNote": "Starting, stopping and applying take effect with the next publish. Nobody who already chose is asked again, and visitors keep the variant they answered.",
+    "none": "No experiment yet.",
+    "new": "New experiment",
+    "status": {
+      "draft": "Draft",
+      "running": "Running",
+      "stopped": "Stopped",
+      "applied": "Applied"
+    },
+    "split": "Visitors on variant b",
+    "splitHint": "Percent of new visitors, 10 to 90. The others see the main banner.",
+    "splitSummary": "{split}% of new visitors see variant b.",
+    "look": "Layout and colours",
+    "lookHint": "Prefilled from the main banner. An empty field uses the runtime's default; custom CSS is always the main banner's.",
+    "texts": "First-layer texts",
+    "textsHint": "An empty field uses the main banner's text.",
+    "save": "Save draft",
+    "start": "Start",
+    "startTitle": "Start the experiment?",
+    "startConfirm": "Variant b no longer changes once it runs. New visitors see it from the next publish on.",
+    "stop": "Stop",
+    "stopTitle": "Stop the experiment?",
+    "stopConfirm": "From the next publish on everyone sees the main banner. The results stay.",
+    "discard": "Discard draft",
+    "apply": "Apply variant b",
+    "applyTitle": "Apply variant b?",
+    "applyConfirm": "Variant b's layout, colours and texts become the main banner and the experiment ends. Publish to show it to visitors.",
+    "variants": {
+      "a": "Main banner",
+      "b": "Variant b"
+    },
+    "results": {
+      "title": "Experiment results",
+      "since": "since {date}",
+      "ran": "{from} to {to}",
+      "answers": "Answers",
+      "acceptAll": "Accept all",
+      "rejectAll": "Reject all",
+      "custom": "Own choice",
+      "difference": "Difference",
+      "notEnough": "Not enough data yet",
+      "notEnoughHint": "A difference is judged once each variant has {minimum} answers.",
+      "significant": "Significant",
+      "similar": "No clear difference",
+      "caveat": "Counts are first answers of new visitors. Visitors who left without choosing are not counted, so there is no shown count. Significant means a two-proportion z-test at 95%.",
+      "empty": "No answers yet. Variant b reaches visitors after the next publish."
     }
   }
 }

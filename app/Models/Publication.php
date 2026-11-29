@@ -30,6 +30,7 @@ use stdClass;
  * @property string|null $decided_by
  * @property Carbon|null $decided_at
  * @property Carbon|null $published_at
+ * @property string|null $experiment_id the banner experiment it ran
  * @property Carbon|null $created_at
  */
 #[Fillable(['project_id', 'status', 'config', 'locales', 'scope', 'requested_by'])]

@@ -16,6 +16,7 @@ The formats are defined in [schema.v1.json](schema.v1.json) as `$defs/Config`, `
 - **Config version**: a monotonically increasing integer per project, raised on every publish.
 - **Consent scope**: the set of categories and services a visitor was asked about. A publish that adds a service, adds a category, or moves a service to another category changes the scope. A text or theme change does not.
 - **Consent state**: what the visitor chose, stored by the runtime in a first-party cookie `crumb` (and mirrored to localStorage) after the choice.
+- **Banner experiment**: variant b of the banner (layout, position, theme tokens, first-layer texts) shown to a share of new visitors, against the main banner as variant a ([0017](../decisions/0017-banner-experiments.md)). Starting, stopping or changing one is not a scope change.
 
 ## Modes
 
@@ -66,6 +67,8 @@ One file per project and version, `p_<projectKey>.v<version>.js`, which is the r
 
 Texts are not inlined. Each locale is its own static file at `<locales.base><locale>.json` (`$defs/LocaleFile`), served with `Access-Control-Allow-Origin: *` and loaded with the banner UI only when there is no stored consent or a blocked iframe needs a placeholder. It holds the banner texts, a name and description per category, and name, vendor, description and privacy policy URL per service. The config keeps only what the loader needs to act: each service's category, hosts, cookie and storage names, Consent Mode signals and TCF vendor.
 
+While a project runs a banner experiment, the config carries `experiment` (`$defs/Experiment`): its `id`, `split` (percent of visitors on variant b, 10 to 90), `since` (the first config version that ran it) and variant b's `theme`, whose custom CSS is the main banner's. Variant b's texts are full locale files at `<locales.base><locale>.b.json`. The runtime picks the variant from FNV-1a over the experiment id and the consent ID, which it creates when it starts and stores only with the choice, so a variant needs no storage. A visitor whose stored choice is older than `since` keeps the main banner.
+
 Every service lists the `hosts` its scripts and iframes come from, so the runtime can block tags injected after load without markup. `necessary` is always among the categories. `preselected` only has an effect in opt-out regions.
 
 ## Shared consent
@@ -115,8 +118,10 @@ Sent with `navigator.sendBeacon` after each choice to the config's `endpoint`, a
 { "project": "abc123", "version": 42, "consentId": "<random v4 uuid>", "choices": { "analytics": true, "marketing": false }, "mode": "opt-in", "region": "AT", "gpc": false, "tcString": null }
 ```
 
+During an experiment the beacon of a visitor's first choice after the banner was shown carries `variant` (`a` or `b`); later choices, returning visitors and a GPC reject without a banner carry none. A `variant` for a version without an experiment is refused.
+
 The server records a beacon only for a published config version of the project, with choices for that version's categories, and answers `204`; the runtime ignores the answer. It adds the timestamp, the truncated IP and the browser family. The consent ID is generated in the browser and stored in the consent state, so a visitor can quote it in a data request.
 
 ## Consent records
 
-Append-only rows: consent ID, project, config version, choices, mode, region, GPC flag, TC string when present, timestamp, IP truncated to /24 or /48, browser family. Retention defaults to 3 years after the record, set per team. Exports per client as CSV and PDF.
+Append-only rows: consent ID, project, config version, choices, mode, region, GPC flag, TC string when present, experiment variant when present, timestamp, IP truncated to /24 or /48, browser family. Retention defaults to 3 years after the record, set per team. Exports per client as CSV and PDF.

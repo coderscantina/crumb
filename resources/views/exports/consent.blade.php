@@ -26,7 +26,8 @@
         &middot; {{ $columns['accepted'] }}: {{ $row[7] !== '' ? $row[7] : '–' }}
         &middot; {{ $columns['rejected'] }}: {{ $row[8] !== '' ? $row[8] : '–' }}
         @if ($row[9] !== '')&middot; {{ $columns['tcString'] }}: {{ $row[9] }}@endif
-        &middot; {{ $row[10] !== '' ? $row[10] : '–' }} &middot; {{ $row[11] }}</span>
+        &middot; {{ $row[10] !== '' ? $row[10] : '–' }} &middot; {{ $row[11] }}
+        @if ($row[12] !== '')&middot; {{ $columns['variant'] }} {{ $row[12] }}@endif</span>
     </p>
 @endforeach
 </body>

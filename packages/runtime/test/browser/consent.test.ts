@@ -1,7 +1,7 @@
 /** Modes, geo, GPC, re-ask, beacons and the public API, in Chromium against the fixture sites. */
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
 import { type Browser, chromium, type Page } from "playwright";
-import type { Beacon, Config } from "../../src/contract.ts";
+import type { Beacon, Config, Experiment, LocaleFile } from "../../src/contract.ts";
 import type { ConsentState } from "../../src/types.ts";
 import { type FixtureServer, readFixture } from "../../../fixtures/src/index.ts";
 import { banner, open, serve } from "./harness.ts";
@@ -327,5 +327,65 @@ describe("shared consent", () => {
     expect(new URL(page.url()).search).toBe("");
     expect((await state(page)).consentId).toBeNull();
     await expect(banner(page).isVisible()).resolves.toBe(true);
+  });
+});
+
+describe("experiments", () => {
+  const experiment: Experiment = {
+    id: "01jdx7q3m4n5p6r7s8t9v0w1x4",
+    since: 3,
+    split: 50,
+    theme: { layout: "bar", position: "top", tokens: {}, css: "" },
+  };
+  const edit = (config: Config): Config => (config.project === "fxshop" ? { ...config, experiment } : config);
+  // The runtime's random bytes are all 7s, so the consent ID is fixed; this experiment puts it in variant b.
+  const id = "07070707-0707-4707-8707-070707070707";
+
+  async function visitVariant(stored?: string) {
+    const server = await serve({ edit });
+    servers.push(server);
+    const context = await browser.newContext();
+    await context.addInitScript(() => {
+      Object.defineProperty(crypto, "getRandomValues", { value: (array: Uint8Array) => array.fill(7) });
+    });
+    if (stored) await context.addCookies([{ name: "crumb", value: stored, url: server.url("http://shop.localhost/") }]);
+    const texts: LocaleFile = await readFixture("LocaleFile", "locales/opt-in-eu/en.json");
+    const variantTexts: string[] = [];
+    await context.route("**/l/fxshop.v3/en.b.json", (route) => {
+      variantTexts.push(route.request().url());
+      return route.fulfill({ json: { ...texts, banner: { ...texts.banner, title: "Variant b" } }, headers: { "access-control-allow-origin": "*" } });
+    });
+    const page = await context.newPage();
+    pages.push(page);
+    await page.goto(server.url("http://shop.localhost/"), { waitUntil: "load" });
+    return { server, page, texts, variantTexts };
+  }
+
+  test("a new visitor in variant b sees its layout and texts, and only the first choice carries the variant", async () => {
+    const { server, page } = await visitVariant();
+    await expect(banner(page).getAttribute("data-layout")).resolves.toBe("bar");
+    await expect(banner(page).locator(".title").textContent()).resolves.toBe("Variant b");
+    await banner(page).getByRole("button", { name: "Accept all" }).click();
+    await page.evaluate(() => (window as unknown as { crumb: { rejectAll(): void } }).crumb.rejectAll());
+    await settle(page);
+    expect(server.beacons).toHaveLength(2);
+    expect(server.beacons.map((beacon) => beacon.valid)).toEqual([true, true]);
+    expect(server.beacons[0]?.body).toMatchObject({ consentId: id, variant: "b" });
+    expect(server.beacons[1]?.body).not.toHaveProperty("variant");
+  });
+
+  test("a visitor who chose before the experiment keeps the main banner", async () => {
+    const { server, page, texts, variantTexts } = await visitVariant(`${id}.2.2.${Math.floor(Date.now() / 1000)}.functional+analytics+marketing`);
+    await settle(page);
+    expect(await banner(page).count()).toBe(0);
+    await page.evaluate(() => (window as unknown as { crumb: { open(): void } }).crumb.open());
+    await settle(page);
+    const settings = page.getByRole("dialog");
+    await expect(settings.locator(".title").textContent()).resolves.toBe(texts.banner.title);
+    await settings.getByRole("button", { name: "Save choices" }).click();
+    await settle(page);
+    expect(server.beacons).toHaveLength(1);
+    expect(server.beacons[0]?.body).not.toHaveProperty("variant");
+    expect(variantTexts).toEqual([]);
   });
 });

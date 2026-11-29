@@ -351,6 +351,9 @@ return new class extends Migration
             $table->timestamp('decided_at')->nullable();
             $table->timestamp('published_at')->nullable();
             $table->timestamps();
+            // The banner experiment this publish ran, if any. No foreign key:
+            // experiments are created further down, and both go with the project.
+            $table->ulid('experiment_id')->nullable();
 
             $table->index(['project_id', 'status']);
         });
@@ -427,6 +430,9 @@ return new class extends Migration
             $table->string('ip', 39)->nullable();
             $table->string('browser', 24);
             $table->timestamp('created_at');
+            // The experiment variant, `a` or `b`, on a visitor's first answer
+            // while the publication ran an experiment (decision 0017).
+            $table->char('variant', 1)->nullable();
 
             $table->index('consent_id');
             $table->index(['project_id', 'created_at']);
@@ -601,10 +607,30 @@ return new class extends Migration
             $table->string('support_url', 2048)->nullable();
             $table->timestamps();
         });
+
+        // Banner experiments (decision 0017): variant b of a project's banner
+        // against the main one. At most one per project is a draft or running;
+        // stopped ones stay for their results. `theme` is layout, position and
+        // tokens; `texts` locale => first-layer text path => override.
+        Schema::create('experiments', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignUlid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->unsignedTinyInteger('split');
+            $table->json('theme');
+            $table->json('texts');
+            $table->timestamp('started_at')->nullable();
+            $table->timestamp('stopped_at')->nullable();
+            $table->timestamp('applied_at')->nullable();
+            $table->timestamps();
+
+            $table->index(['project_id', 'created_at']);
+        });
     }
 
     public function down(): void
     {
+        Schema::dropIfExists('experiments');
         Schema::dropIfExists('brandings');
         Schema::dropIfExists('dpa_acceptances');
         Schema::dropIfExists('signups');

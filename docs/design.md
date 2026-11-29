@@ -20,6 +20,7 @@ Owns the visual rules for the banner and the admin.
 - Themeable through tokens only: colours (background, text, primary, secondary, border), font stack (system fonts by default), radius, spacing, shadow, position. A scoped custom CSS field covers the rest.
 - Guardrails the editor enforces and the runtime keeps: "Reject all" and "Accept all" on the first layer with the same size, weight and contrast; text contrast at least 4.5:1; focus rings stay visible; no animation with `prefers-reduced-motion`.
 - The banner never shifts page layout. It overlays and reserves no space.
+- A banner experiment's variant b passes the same guardrails and checks as the main banner and uses its custom CSS ([0017](decisions/0017-banner-experiments.md)).
 - Click-to-load placeholders follow the banner theme.
 - The default look gets a design pass with the `design-variants` skill before milestone 03 closes. It avoids the generic defaults: cream backgrounds, pill buttons, monospace labels.
 

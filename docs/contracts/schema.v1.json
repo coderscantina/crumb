@@ -90,6 +90,9 @@
             }
           ],
           "description": "Null on projects without TCF. The runtime then loads no TCF code."
+        },
+        "experiment": {
+          "$ref": "#/$defs/Experiment"
         }
       }
     },
@@ -543,6 +546,9 @@
           "type": ["string", "null"],
           "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
           "description": "The TC string on TCF projects, else null."
+        },
+        "variant": {
+          "$ref": "#/$defs/Variant"
         }
       }
     },
@@ -1258,6 +1264,38 @@
           "minLength": 1
         }
       }
+    },
+    "Experiment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "since", "split", "theme"],
+      "description": "Present while the project runs a banner experiment, absent otherwise: variant b against the main banner (variant a). The runtime picks the variant from a hash of the experiment id and the consent ID, so it needs no storage of its own. theme is variant b's, with the main banner's custom CSS; its texts are full locale files at <locales.base><locale>.b.json.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-hjkmnp-tv-z]{26}$",
+          "description": "The experiment's ULID, lowercase as the control plane stores it."
+        },
+        "since": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The first config version that ran this experiment. A visitor whose stored choice is older keeps the main banner."
+        },
+        "split": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 90,
+          "description": "Percent of visitors shown variant b."
+        },
+        "theme": {
+          "$ref": "#/$defs/Theme"
+        }
+      }
+    },
+    "Variant": {
+      "type": "string",
+      "enum": ["a", "b"],
+      "description": "The experiment variant whose first layer the visitor answered: a is the main banner, b the experiment's variant. The beacon carries it only on a visitor's first choice while the config runs an experiment."
     }
   }
 }
