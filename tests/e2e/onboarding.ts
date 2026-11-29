@@ -148,16 +148,18 @@ try {
   await theirs.waitForURL(projectUrl)
   await theirs.getByRole('button', { name: 'Approve and publish' }).click()
   await theirs.getByText('Version 1').first().waitFor()
-  await run(['php', 'artisan', 'queue:work', '--queue=reactive,default', '--stop-when-empty'])
-  await page.goto(`${app}/notifications`)
-  check(
-    await page
-      .getByText('Version 1 of Onlineshop is live')
-      .waitFor({ timeout: 10_000 })
+  // The notification is queued once the approval's response has gone out: drain the queue until it arrives.
+  const inbox = page.getByText('Version 1 of Onlineshop is live')
+  let heard = false
+  for (let attempt = 0; attempt < 5 && !heard; attempt++) {
+    await run(['php', 'artisan', 'queue:work', '--queue=reactive,default', '--stop-when-empty'])
+    await page.goto(`${app}/notifications`)
+    heard = await inbox
+      .waitFor({ timeout: 2_000 })
       .then(() => true)
-      .catch(() => false),
-    'the owner hears in their inbox that the client approved the first version'
-  )
+      .catch(() => false)
+  }
+  check(heard, 'the owner hears in their inbox that the client approved the first version')
   await theirs.goto(app)
   await welcome.getByRole('button', { name: 'Got it' }).click()
   await welcome.waitFor({ state: 'detached' })
