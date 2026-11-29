@@ -6,7 +6,7 @@ A managed script is a tag crumb hosts for a project. The agency picks a template
 
 - In the admin, a managed script is added from the catalogue dialog that the Services and the Scripts section of a project share: pick the service, leave "Let crumb load the tag" on and fill the ID, which is checked against the template's pattern while it is typed. Adding one adds the template's catalogue service to the project when it is not there yet, with its hosts, cookies and Consent Mode signals, in the catalogue's category or the one picked in the dialog. The Services section shows for every service whether crumb loads its tag or the site marks it with `data-crumb`; the Scripts section lists the managed tags alone. The service is edited like any other, so the agency can move it to another category.
 - Publishing renders every managed script from its template and parameters into the config. A script whose template is gone, or whose stored parameters no longer fit it, is left out.
-- The runtime adds a script to the page when its service is allowed and never before ([runtime](../packages/runtime/README.md#behaviour)). Google tags run in basic Consent Mode: crumb pushes the denied default when the page starts and the update before it adds the tag.
+- The runtime adds a script to the page when its service runs and never before ([runtime](../packages/runtime/README.md#behaviour)): once its category is accepted, or on TCF projects after any choice for a service with `load: "tcf"`, or from page start under advanced Consent Mode for a service that lists Consent Mode signals ([load modes](contracts/consent-model.md#load-modes)). crumb pushes the denied Consent Mode default when the page starts and the update before it adds a tag. [Google tags](#google-tags) has what each Google template does in each mode.
 - Deleting a managed script keeps its service. Deleting the service deletes its managed scripts.
 
 ## Template format
@@ -33,7 +33,7 @@ One JSON file per template in `resources/catalog/scripts/`, read by `App\Support
 | Field | Is |
 | --- | --- |
 | `key` | The template's name in `managed_scripts.template`. Never rename a shipped one |
-| `service` | Key of an entry in `resources/catalog/services.json`. The category, hosts, cookies, storage keys and Consent Mode signals come from there, and its description from the locale sources |
+| `service` | Key of an entry in `resources/catalog/services.json`. The category, hosts, cookies, storage keys, Consent Mode signals, TCF vendor (`tcfVendor`) and load mode (`load`) come from there, and its description from the locale sources. `load: "tcf"` applies on TCF projects only; elsewhere the service waits for its category |
 | `source` | The page of the vendor's own documentation the code was taken from |
 | `note` | English text for the admin: what the template leaves to the site, or where the code comes from when the vendor shows it only in a dashboard |
 | `parameters` | What the agency fills. `pattern` is a regular expression the value must match, `example` a value that does, `default` an optional prefill |
@@ -60,7 +60,9 @@ Where a vendor's loader only creates a script element for a fixed URL on a host 
 | Criteo OneTag | `criteo` | marketing | Partner ID (`12345`) | <https://help.criteo.com/kb/guide/en/capture-online-store-intent-with-criteo-onetag-qRtjqWgKzF/Steps/775618> |
 | Fathom Analytics | `fathom` | analytics | Site ID (`ABCDEFG`) | <https://usefathom.com/docs/script/embed> |
 | Google Ads | `google-ads` | marketing | Google tag ID (`AW-123456789`) | <https://support.google.com/google-ads/answer/7548399> |
+| Google AdSense (auto ads) | `google-adsense` | marketing, `load: "tcf"` | Publisher ID (`ca-pub-1234567890123456`) | <https://support.google.com/adsense/answer/9274516> |
 | Google Analytics 4 | `google-analytics` | analytics | Measurement ID (`G-XXXXXXXXXX`) | <https://developers.google.com/tag-platform/security/guides/consent> |
+| Google Publisher Tag (Ad Manager) | `google-publisher-tag` | marketing, `load: "tcf"` | Network code (`6355419`), ad unit path (`Travel/Europe/France/Paris`), width (`300`), height (`250`), div ID (`banner-ad`) | <https://developers.google.com/publisher-tag/guides/get-started> |
 | Google Maps JavaScript API | `google-maps` | functional | API key (`AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX`) | <https://developers.google.com/maps/documentation/javascript/load-maps-js-api> |
 | Google reCAPTCHA v3 | `google-recaptcha` | functional | Site key (`6LXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX`) | <https://developers.google.com/recaptcha/docs/v3> |
 | Google Tag Manager | `google-tag-manager` | analytics | Container ID (`GTM-XXXXXXX`) | <https://support.google.com/tagmanager/answer/14847097> |
@@ -88,3 +90,36 @@ Where a vendor's loader only creates a script element for a fixed URL on a host 
 | Zendesk Web Widget | `zendesk` | functional | Widget key (`18d3ed2d-b8d1-4abc-988f-8c109efc88bf`) | <https://developer.zendesk.com/documentation/zendesk-web-widget-sdks/sdks/web/messaging-web-widget-qs/> |
 
 Three templates do not carry the vendor's dashboard snippet verbatim, because the vendor shows it only to signed-in customers: Hotjar (the code of Hotjar's own `@hotjar/browser` package), Tawk.to (the script of its own WordPress plugin) and Reddit (the calls its own Google Tag Manager template makes). Their notes say so. Google Tag Manager is the classic snippet split into its dataLayer push and its script URL.
+
+## Google tags
+
+Every Google service in the catalogue links Google's Business Data Responsibility page, <https://business.safety.google/privacy/>, as its privacy policy, because Google's EU User Consent Policy asks publishers and advertisers to link it ([help page](https://www.google.com/about/company/user-consent-policy-help/)). Their descriptions say that the data goes to Google and, for the ad and measurement services, that Google can use it for ads personalisation.
+
+### What each tag reads
+
+| Tag | Reads the TC string | Reads Consent Mode | Needs from crumb |
+| --- | --- | --- | --- |
+| Google Analytics 4, Google Ads (gtag.js) | No. The Google tag reads it only with `gtag_enable_tcf_support` or `enableAdvertiserConsentMode`, which crumb does not set | Yes: `analytics_storage`; `ad_storage`, `ad_user_data`, `ad_personalization`; `ads_data_redaction` | The denied default before the tag and an update after every choice. On TCF projects the TCF module sets the ad signals from Google's purpose mapping, with consent for Google (vendor 755) |
+| Google Tag Manager | No | Yes, for tags with built-in consent checks | The default before the container. Or the [crumb Consent Mode template](../packages/gtm-template/README.md) when the container owns Consent Mode |
+| Google AdSense, Google Publisher Tag | Yes, from `__tcfapi` without any setting | Not documented for publisher products; Google names only the TCF | A TCF project with Google (755) among the vendors and in the disclosed vendors segment; `__tcfapi` answering `addEventListener` at once; `load: "tcf"`, so the tag runs after a reject too. Personalised ads in the EEA, the UK and Switzerland need a Google-certified CMP ID |
+| YouTube, Google Maps, reCAPTCHA | No | No | Category gating only |
+
+AdSense and the Google Publisher Tag need no `gdpr`, `gdpr_consent`, `npa`, `requestNonPersonalizedAds` or `setPrivacySettings`: Google's tags forward the TC string themselves, and those parameters are for tagless requests or pages without a CMP ([Ad Manager](https://support.google.com/admanager/answer/9805023), [AdSense](https://support.google.com/adsense/answer/9804260)). If one were set, Google would apply the stricter of it and the TC string. Ad Manager waits for a valid TC string before it requests ads; AdSense serves no ad for an invalid one.
+
+### Limited ads
+
+With `load: "tcf"` an ad tag runs after any choice. After a reject, without consent for purpose 1, Google can still serve limited ads when the TC string establishes transparency for special purposes 1 and 2 and for Google as a vendor ([Ad Manager](https://support.google.com/admanager/answer/9882911), [AdSense](https://support.google.com/adsense/answer/14210870)). Both products have limited ads on by default. Google's AdSense TCF page also says that without consent for purpose 1 "you should not call Google's ad tag", while its own table on the same page says limited ads can serve then; crumb follows the table and the limited ads pages. A project that wants no ad call after a reject sets the service back to category gating. Before a choice the tag does not run, which Google lists as an option for a CMP ([AdSense](https://support.google.com/adsense/answer/7670312)).
+
+### Basic and advanced Consent Mode
+
+A project's `consentMode` ([consent model](contracts/consent-model.md#consent-mode)) changes only services that list Consent Mode signals. Advanced never sets `url_passthrough`, and crumb sets `ads_data_redaction` with the default ([0023](decisions/0023-tcf-certification-choices.md)).
+
+| Template | Basic | Advanced |
+| --- | --- | --- |
+| Google Analytics 4 | Loads once its category is accepted, after the update | Loads at page start with `analytics_storage` denied and sends cookieless pings until the visitor allows analytics, also after a reject |
+| Google Ads | Loads once its category is accepted, after the update | Loads at page start with the ad signals denied; with `ads_data_redaction` the tag redacts ad click identifiers while `ad_storage` is denied |
+| Google Tag Manager | Loads once its category is accepted | The same: its service lists no signal, because the container holds tags of any vendor. For Google tags in the container to run before a choice, load the container on the site and use the crumb Consent Mode template with "Advanced Consent Mode" |
+| Google AdSense, Google Publisher Tag | On TCF projects after any choice, elsewhere once the category is accepted | The same: they read the TC string, not Consent Mode |
+| YouTube, Google Maps, reCAPTCHA | Once the category is accepted | The same |
+
+The GA4 and Google Ads templates are the same code in both modes: crumb pushes the default before the tag runs, so `gtag('config')` sees denied signals until the update.
