@@ -421,6 +421,7 @@
       "overview": {
         "on": "On",
         "off": "Off",
+        "passkey": "On, with a passkey",
         "authenticator": "Authenticator app",
         "devices": "{count} signed-in device | {count} signed-in devices"
       },
