@@ -11,22 +11,56 @@ TCF stays off for every project until the installation has an IAB CMP ID. Every 
 | `CRUMB_TCF_CMP_ID` | unset | The IAB CMP ID. Unset: no project publishes TCF, `tcf:sync` never calls IAB |
 | `CRUMB_TCF_CMP_VERSION` | `1` | The CMP version in every TC string. Raise it when the banner changes in a way vendors should tell apart |
 | `CRUMB_TCF_GVL_URL` | `https://vendor-list.consensu.org/v3` | Where `tcf:sync` reads `vendor-list.json` and `purposes-<lang>.json` |
+| `CRUMB_TCF_CMP_LIST_URL` | `https://cmp-list.consensu.org/v2/cmp-list.json` | IAB's list of registered CMPs, which a TCF publish checks the CMP ID against |
+| `CRUMB_TCF_ATP_URL` | `https://storage.googleapis.com/tcfac/additional-consent-providers.csv` | Google's ad tech providers for Additional Consent |
 
-Then, per project, the TCF tab: switch TCF on, pick the vendors the publisher works with, enter the publisher's country, and link each service to its vendor. A publish writes the TCF config, the TCF texts in every locale file, the `__tcfapi` stub in the project file, and `crumb-tcf.<hash>.js` beside it ([publishing](publishing.md)).
+Then, per project, the TCF tab: switch TCF on, pick the vendors the publisher works with, enter the publisher's country, and link each service to its vendor. The editor offers Google (755) and the vendors the project's services belong to (`tcfSettings.suggestions`, by the linked vendor or the company's name), never the whole list, selects nothing by itself, and warns above `vendorWarningAt` (100) selected vendors ([0023](decisions/0023-tcf-certification-choices.md)). A publish writes the TCF config, the TCF texts in every locale file, the `__tcfapi` stub in the project file, and `crumb-tcf.<hash>.js` beside it ([publishing](publishing.md)).
+
+A publish refuses TCF while the installation's CMP ID is not on IAB's CMP list or IAB deleted it. The test ID 4095 passes only with `APP_ENV` `local` or `testing`.
+
+## What a TCF project publishes
+
+TCF projects follow stricter rules than others. The compiler enforces one and the review names the rest as publish problems, so nothing changes silently:
+
+- Opt-in in every region: the compiler writes `opt-in` for the default and every region override, whatever the policy tab says. TCF traffic never uses opt-out behaviour.
+- The modal layout, which covers the page until the visitor chooses (controls catalogue pol 1).
+- A way back to the settings from every page (pol 31): the settings button, or the agency's confirmation in the TCF tab that every page links to them, for example through the cookie information embed or a footer link (`tcfSettings.update` with `resurfaceLink`).
+- At least 5:1 for the main buttons, light and dark (pol 11), where every other theme needs 4.5:1.
+- No custom CSS, which could hide what visitors must see (Google's requirement that every customisation meets the criteria).
+- With consent shared across subdomains (`cookieDomain`), the page about the group of sites in the settings, published as `links.group` (TCF Policy Appendix B C(b)(VII)).
+- A service that runs governed by TCF (`load: "tcf"`, for limited ads) needs its TCF vendor. Without TCF it waits for its category.
+- Advanced Consent Mode (`consentMode: "advanced"`) is refused while a service that is not one of the catalogue's Google tags lists Consent Mode signals: advanced runs such services before consent, and only Google tags answer with cookieless pings.
+
+The project's publisher restrictions (purposes 2, 7, 9 and 10 that flexible vendors must ask consent for), Google's ad tech providers and the re-ask after an accept (183 to 396 days) are compiled as the [consent model](contracts/consent-model.md#tcf) describes. A TCF label a locale lacks comes from English, and each vendor's `deviceStorageDisclosureUrl` is trimmed of the white space the GVL sometimes has around it.
 
 ## The Global Vendor List
 
 `php artisan tcf:sync` runs hourly from the scheduler. IAB requires CMPs to fetch the GVL on the server and to honour its `Cache-Control`, so the command asks IAB only once the `max-age` of the last answer has passed (a week when IAB sends none), and does nothing without a CMP ID. It stores the newest `vendor-list.json` and the purpose translations for every shipped locale (`purposes-<lang>.json`, English for a locale IAB does not translate) in `tcf_vendor_lists`. A newer version replaces the stored one; what earlier publishes compiled stays in `publications`.
 
-Browsers never load the GVL: a publish compiles the selected vendors' declarations and the purpose texts into the project's locale files. Projects pick up a new GVL version on their next publish. Adding a vendor or a new TCF policy version asks visitors again; a new GVL version alone does not, which the spec leaves to the CMP.
+The same command keeps two more lists in `tcf_lists`, each fetched once its own `max-age` has passed: IAB's CMP list (a week) and Google's ad tech providers (an hour). The ad tech provider picker (`tcfSettings.atps`) leaves out providers the GVL lists under the same company name, since they take part through the TC string. One list failing does not stop the others; the command then exits with an error.
 
-crumb's own labels around the GVL texts are in `locales/tcf/<locale>.json`; a locale without that file uses English.
+Browsers never load the GVL: a publish compiles the selected vendors' declarations and the purpose texts into the project's locale files. When `tcf:sync` stores a new GVL version, every project whose live publication has TCF is republished at once as a system publication ([0023](decisions/0023-tcf-certification-choices.md)), so the list in use is always the current or the penultimate one (controls catalogue tech 6 and 7). Only the TCF part of the live publication is compiled again, with the vendors and country it was published with, so the project's unpublished edits stay unpublished and no client approves it; a request waiting for approval moves to the new list too. A vendor that left the list leaves its services. Adding a vendor or an ad tech provider, changing the publisher restrictions or a new TCF policy version asks visitors again; a new GVL version alone does not, which the spec leaves to the CMP. A project the command could not republish is named in its output.
+
+crumb's own labels around the GVL texts are in `locales/tcf/<locale>.json`; a locale without that file, or a label a locale lacks, uses English.
+
+## Suspending a publisher
+
+The TCF Policy expects a CMP to stop a publisher who misuses it and to tell IAB. The operator's switch turns TCF off at once for one project or every project of a team:
+
+```
+php artisan tcf:suspend --project=<key> --reason="…"   # or --team=<team id>
+php artisan tcf:suspend                                  # the active suspensions
+php artisan tcf:suspend --project=<key> --lift
+```
+
+Root does the same in the admin through `tcfSuspensions.create`, `tcfSuspensions.lift` and `tcfSuspensions.list` (ability `tcf.suspend`, which no role grants). Suspending writes each affected live publication again without TCF, as a system publication, and supersedes a request waiting for approval that would bring TCF back; who and why stay on record, also after lifting. While suspended a publish compiles no TCF, and the TCF tab shows since when (`suspendedAt`). Lifting publishes nothing: the next publish brings TCF back.
 
 ## Not done yet
 
 - No IAB registration, so no real CMP ID. Tests and fixtures use CMP ID 4095, the largest a TC string can hold, as a test ID: IAB's CMP list (https://cmp-list.consensu.org/v2/cmp-list.json, `lastUpdated` 2026-11-26, read 2026-11-29) has no CMP 4095, its highest ID is 529. It must not be used in production. The earlier test ID 2 is AppConsent by SFBX, a registered CMP.
 - IAB's CMP Validator (a browser extension against a live site) was not run; see `evidence/m07-tcf.md` for what was checked instead.
-- The contract has publisher restrictions, Additional Consent, the re-ask after an accepted choice, the limited ads load mode, advanced Consent Mode, group scope and the new TCF labels ([0023](decisions/0023-tcf-certification-choices.md), [consent model](contracts/consent-model.md#tcf)); the runtime and the control plane do not implement them yet. The table below tracks that.
+- The contract has publisher restrictions, Additional Consent, the re-ask after an accepted choice, the limited ads load mode, advanced Consent Mode, group scope and the new TCF labels ([0023](decisions/0023-tcf-certification-choices.md), [consent model](contracts/consent-model.md#tcf)). The control plane compiles and records them; the runtime and the admin screens do not use them all yet. The table below tracks that.
+- The GVL's standard text for features (`standardTexts.features`, "These means of processing can be used solely in pursuit of …") has no place in the locale file yet, so it is not compiled.
 - No publisher TC segment, no stacks on the first layer, no `getVendorList` command.
 
 ## Certification readiness
@@ -49,11 +83,11 @@ Every requirement of IAB TCF CMP validation and of Google's CMP certification th
 | A10 | Consent only after a clear affirmative action in the UI | CC tech 1, 3; POL 5(3) | W1: public API on TCF projects; a lost TC string asks again | Open (W1, W7). Today `test/browser/tcf.test.ts` asserts the opposite (the crumb API's `acceptAll`) |
 | A11 | Reject all sets every consent signal off | CC tech 2 | TCF module | `test/browser/tcf.test.ts`: Reject all withholds every consent |
 | A12 | Signals match the disclosures, deleted vendors 0 | CC tech 3, 12; POL 5(8) | W1: validation on restore | Open (W1) |
-| A13 | GVL in use is current or penultimate | CC tech 6, 7 | W2: system republish on a new GVL | Open (W2) |
+| A13 | GVL in use is current or penultimate | CC tech 6, 7 | `app/Actions/Tcf/RepublishTcfProjects.php`: system republish on a new GVL (W2) | `tests/Feature/Tcf/RepublishTcfProjectsTest.php` |
 | A14 | GVL fetched on the server, cached | STR | `app/Actions/Tcf/SyncVendorList.php` | `tests/Feature/Tcf/SyncVendorListTest.php` |
-| A15 | A policy version change asks again | STR; POL 5(7) | Consent scope | `tests/Feature/Publishing/TcfPublishTest.php`: a new policy version asks again |
-| A16 | Registered CMP ID, not deleted; no real CMP's ID in tests | CC tech 5; G-ERR 3.1 | Fixture CMP ID 4095 (W0); W2: CMP list guard | `bun run validate` in `packages/fixtures`; guard open (W2) |
-| A17 | Publisher restrictions | POL 5(9); G-TCF | `TcfConfig.requireConsentPurposes` (W0); W1 encoding; W5 editor | Fixture `beacons/tcf-google-accept.json`; open (W1) |
+| A15 | A policy version change asks again | STR; POL 5(7) | Consent scope; the system republish | `tests/Feature/Publishing/TcfPublishTest.php`: a new policy version asks again; `RepublishTcfProjectsTest`: a new policy version asks again |
+| A16 | Registered CMP ID, not deleted; no real CMP's ID in tests | CC tech 5; G-ERR 3.1 | Fixture CMP ID 4095 (W0); `app/Actions/Tcf/SyncCmpList.php`, `CompileTcf::cmpProblem` (W2) | `bun run validate` in `packages/fixtures`; `tests/Feature/Tcf/CmpListTest.php` |
+| A17 | Publisher restrictions | POL 5(9); G-TCF | `TcfConfig.requireConsentPurposes` (W0), compiled from `tcf_settings.require_consent_purposes` (W2); W1 encoding; W5 editor | `tests/Feature/Tcf/TcfOptionsTest.php`: publisher restrictions; fixture `beacons/tcf-google-accept.json`; encoding open (W1) |
 | A19 | Valid language code, publisher country | G-ERR 7.7 | `src/tcf/tcstring.ts` | `test/unit/tcstring.test.ts` |
 | A20 | Special-purpose-only vendors without a legitimate interest bit | STR | TCF module | `test/unit/tcstring.test.ts`: the reference drops such signals, crumb never sets them |
 
@@ -62,30 +96,30 @@ Every requirement of IAB TCF CMP validation and of Google's CMP certification th
 | # | Requirement | Source | Field or code | Check |
 | --- | --- | --- | --- | --- |
 | B1 | ACv2 string `2~<consented>~dv.<disclosed>`, no repeats | G-AC | `Beacon.acString` pattern (W0); W4 encoder | Invalid fixtures `invalid/Beacon/ac-string-*`; encoder open (W4) |
-| B2 | Only IDs from Google's ATP file, none the GVL lists | G-AC | `TcfConfig.atps` (W0); W4 sync of the provider list | Open (W4) |
+| B2 | Only IDs from Google's ATP file, none the GVL lists | G-AC | `TcfConfig.atps` (W0); `app/Actions/Tcf/SyncAtpList.php`, `TcfList::atps`, `CompileTcf` (W2) | `tests/Feature/Tcf/AdditionalConsentTest.php` |
 | B3 | `addtlConsent` in `TCData` | G-AC | W4 | Open (W4) |
-| B4 | Only beside a TC string; each provider named with its privacy link | G-AC | `Beacon` rule (W0); `TcfTexts.atps` (W0); W4 UI | Invalid fixture `invalid/Beacon/ac-string-without-tc-string.json`; UI open (W4) |
+| B4 | Only beside a TC string; each provider named with its privacy link | G-AC | `Beacon` rule (W0); `TcfTexts.atps` compiled with name and privacy URL (W2); W4 UI | Invalid fixture `invalid/Beacon/ac-string-without-tc-string.json`; `AdditionalConsentTest`: the picked providers are compiled; UI open (W4) |
 | B5 | Providers outside the TCF visibly separate | G-AC | Labels `additionalConsent`, `additionalConsentIntro` (W0); W4 UI | Open (W4) |
-| B6 | AC string in the records | G-AC | `Beacon.acString` (W0); W4 endpoint and records | Open (W4) |
+| B6 | AC string in the records | G-AC | `Beacon.acString` (W0); `RecordConsent`, `consent_records.ac_string`, the exports (W2); W4 runtime | `tests/Feature/Consent/BeaconTest.php`: an Additional Consent string is recorded; `ExportTest`; sending open (W4) |
 
 ### UI and disclosures
 
 | # | Requirement | Source | Field or code | Check |
 | --- | --- | --- | --- | --- |
-| C1 | Modal or banner covering substantially all content | CC pol 1 | W2: publish problem for other layouts | Open (W2) |
+| C1 | Modal or banner covering substantially all content | CC pol 1 | `CompileProject::tcfProblems`: publish problem for other layouts (W2) | `tests/Feature/Publishing/TcfPublishTest.php`: the banner rules of TCF are publish problems |
 | C2 | First layer: storage, personal data, vendor count, vendor list link, purposes, special features, scope | CC pol 3-8, 12 | TCF module, label `intro`; group scope: `cookieDomain`, label `groupScope` (W0) | `test/browser/tcf.test.ts`; locales: C13 |
 | C3 | First layer says how to resurface the UI | CC pol 9 | Label `resurface` (W0); W3 | Open (W3) |
 | C4 | Calls to action to consent and to customise | CC pol 10 | Banner | `test/browser/tcf.test.ts` |
-| C5 | Primary buttons share treatment, 5:1 contrast | CC pol 11 | W2: 5:1 publish problem on TCF projects | Open (W2) |
+| C5 | Primary buttons share treatment, 5:1 contrast | CC pol 11 | `Theme::buttonContrast`, publish problem on TCF projects (W2); shared treatment: runtime | `TcfPublishTest`: the main buttons need five to one in both modes |
 | C6 | Legitimate interest notice, right to object, link from the first layer | CC pol 17, 18 | Label `legitimateInterestLink` (W0); W3 | Open (W3) |
-| C7 | Standard names and texts; features without controls; special purposes notice | CC pol 14, 15; POL B(f) | `TcfText.description`; label `specialPurposesNotice` (W0); W2 sync of feature texts; W3 | Open (W2, W3) |
+| C7 | Standard names and texts; features without controls; special purposes notice | CC pol 14, 15; POL B(f) | `TcfText.description` from the GVL; label `specialPurposesNotice` (W0), filled from English where a locale lacks it (W2); W3 | `TcfPublishTest`: a label a locale lacks is filled from English; the features standard text needs a schema field (see Not done yet); UI open (W3) |
 | C8 | Vendors per purpose by consent and legitimate interest | CC pol 25 | Labels `consentVendors`, `legitimateInterestVendors` (W0); W3 | Open (W3) |
 | C9 | Vendor list details and switches, defaults off | CC pol 19-27 | Settings layer | `test/browser/tcf.test.ts`: the settings layer saves single vendors |
-| C10 | Data categories with standard text | CC pol 28 | `TcfTexts.dataCategories` descriptions; W3 | Open (W3) |
-| C11 | Device storage: duration, refresh, details | CC pol 24 | `TcfVendor.cookieRefresh`, `TcfVendor.deviceStorageDisclosureUrl`, labels `cookieRefresh`, `storageDisclosure` (W0); W2 compile; W3 | Open (W2, W3) |
+| C10 | Data categories with standard text | CC pol 28 | `TcfTexts.dataCategories` with the GVL's descriptions, compiled (W2); W3 | `TcfPublishTest`: the TCF texts match the fixture locale files; UI open (W3) |
+| C11 | Device storage: duration, refresh, details | CC pol 24 | `TcfVendor.cookieRefresh`, `TcfVendor.deviceStorageDisclosureUrl` compiled and trimmed (W2); labels `cookieRefresh`, `storageDisclosure` (W0); W3 | `TcfPublishTest`: each vendor links its device storage disclosure; UI open (W3) |
 | C12 | How and how long the CMP stores the TC string | CC pol 30; POL B D(c)(VII); G-CMP | Label `storage` (W0); W3 | Open (W3) |
-| C13 | Every translation and customisation meets the criteria | G-AGR 3(a) | W2: checked locales and no custom CSS on TCF projects | Open (W2); `bun tests/e2e/locales.ts --tcf` for overflow |
-| C14 | Resurface from every page | CC pol 31 | `theme.settingsButton`; W2: required on TCF projects | Open (W2) |
+| C13 | Every translation and customisation meets the criteria | G-AGR 3(a) | No custom CSS on TCF projects (W2); all 27 locales allowed, unreviewed (0023) | `TcfPublishTest`: the banner rules of TCF are publish problems; `bun tests/e2e/locales.ts --tcf` for overflow |
+| C14 | Resurface from every page | CC pol 31 | `theme.settingsButton` or `tcf_settings.resurface_link`, else a publish problem (W2) | `TcfPublishTest`: the banner rules of TCF are publish problems |
 | C15 | Withdraw as easily as accept | CC pol 32 | Settings layer | `test/browser/tcf.test.ts` |
 | C16 | Google: ads personalisation named, data sharing disclosed, business.safety.google/privacy link | G-UCP | Label `google` (W0); W3; W6 catalogue links | Open (W3, W6) |
 
@@ -93,16 +127,16 @@ Every requirement of IAB TCF CMP validation and of Google's CMP certification th
 
 | # | Requirement | Source | Field or code | Check |
 | --- | --- | --- | --- | --- |
-| D1 | Remind users at least every 13 months | STR; regulators | `Policy.reaskAfterAcceptDays`, 183 to 396 (W0); W1 | Invalid fixtures `invalid/Config/reask-after-accept-*`; runtime open (W1) |
-| D2 | Records of consent | POL | Consent records with the TC string; AC string: B6 | `bun tests/e2e/consent.ts` |
+| D1 | Remind users at least every 13 months | STR; regulators | `Policy.reaskAfterAcceptDays`, 183 to 396 (W0), compiled from `projects.reask_after_accept_days` (W2); W1 | Invalid fixtures `invalid/Config/reask-after-accept-*`; `TcfOptionsTest`: the re-ask after an accept; runtime open (W1) |
+| D2 | Records of consent | POL | Consent records with the TC string and the AC string | `bun tests/e2e/consent.ts`; B6 |
 
 ### Scope and regions
 
 | # | Requirement | Source | Field or code | Check |
 | --- | --- | --- | --- | --- |
 | E1 | Banner for EEA, UK and Swiss users | POL | `gdprApplies` always true | `test/browser/tcf.test.ts` |
-| E2 | TCF traffic never uses opt-out behaviour | POL; 0023 | W1 and W2: opt-in in every region on TCF projects | Open (W1, W2) |
-| E3 | Group scope with its notice and link | POL I(1)(20)(b), B C(b)(VII), D(c)(II) | `cookieDomain` on a TCF config, `LocaleFile.links.group`, labels `groupScope`, `groupInfo` (W0); W1 storage; W2 stops refusing it; W3 notice | Fixture `configs/tcf-shared-domain.json`; open (W1, W2, W3) |
+| E2 | TCF traffic never uses opt-out behaviour | POL; 0023 | `CompileProject`: opt-in for every region on TCF projects (W2); W1 | `TcfPublishTest`: a TCF project is opt-in in every region; runtime open (W1) |
+| E3 | Group scope with its notice and link | POL I(1)(20)(b), B C(b)(VII), D(c)(II) | `cookieDomain` on a TCF config, `LocaleFile.links.group` from `projects.group_url`, required with `cookieDomain` (W2); labels `groupScope`, `groupInfo` (W0); W1 storage; W3 notice | Fixture `configs/tcf-shared-domain.json`; `TcfPublishTest`: a TCF project shares consent across subdomains; open (W1, W3) |
 | E4 | Swiss PurposeOneTreatment | STR | n/a | None |
 
 ### Consent Mode
@@ -110,10 +144,10 @@ Every requirement of IAB TCF CMP validation and of Google's CMP certification th
 | # | Requirement | Source | Field or code | Check |
 | --- | --- | --- | --- | --- |
 | F1 | Default before any tag, update after each choice | G-CM | Loader | `bun run test:browser` in `packages/runtime` |
-| F2 | TCF mapping to Consent Mode signals | G-CM | TCF module | `test/browser/tcf.test.ts`: ad signals follow the TCF choices for Google |
+| F2 | TCF mapping to Consent Mode signals | G-CM | TCF module; the config has no `enableAdvertiserConsentMode` (schema) | `test/browser/tcf.test.ts`: ad signals follow the TCF choices for Google |
 | F3 | Tag Manager template | G-CM | Gallery submission (Mike) | None |
-| F4 | Limited ads after a reject | G-LTD | `Service.load: "tcf"` (W0); W1; W6 templates | Fixture `configs/tcf-google.json`, invalid fixture `invalid/Config/limited-ads-without-tcf.json`; open (W1, W6) |
-| F5 | Advanced mode with `ads_data_redaction` | G-CM | `Config.consentMode: "advanced"` (W0); W1; W5 editor | Fixture `configs/consent-mode-advanced.json`; open (W1, W5) |
+| F4 | Limited ads after a reject | G-LTD | `Service.load: "tcf"` (W0), compiled from `services.load` with a TCF vendor only (W2); W1; W6 templates | Fixture `configs/tcf-google.json`, invalid fixture `invalid/Config/limited-ads-without-tcf.json`; `TcfOptionsTest`: an ad service can run governed by TCF; runtime open (W1, W6) |
+| F5 | Advanced mode with `ads_data_redaction` | G-CM | `Config.consentMode: "advanced"` (W0), compiled from `projects.consent_mode`, refused with signals on non-Google services (W2); W1; W5 editor | Fixture `configs/consent-mode-advanced.json`; `TcfOptionsTest`: advanced Consent Mode; runtime open (W1, W5) |
 
 ### Operations and process
 
@@ -121,7 +155,7 @@ Every requirement of IAB TCF CMP validation and of Google's CMP certification th
 | --- | --- | --- | --- | --- |
 | G1 | IAB CMP membership and ID after a passed validator CSV | JOIN, VAL | Operator | None (operator) |
 | G2 | Public attestation naming the CMP ID | JOIN | Operator | None (operator) |
-| G3 | Suspend publishers who misuse the CMP, notify IAB | POL | W5: operator suspension switch; W8 runbook | Open (W5, W8) |
+| G3 | Suspend publishers who misuse the CMP, notify IAB | POL | `app/Actions/Tcf/SuspendTcf.php`, `tcf:suspend`, `tcfSuspensions.*` (W2); W5 switch; W8 runbook | `tests/Feature/Tcf/TcfSuspensionTest.php`; open (W5, W8) |
 | G4 | Fix breaches within 10 business days | POL | W8 runbook | Open (W8) |
 | G5 | Google application: CMP ID, documentation, test login, live sites | G-FORM | W8 publisher documentation; operator | Open (W8) |
 | G6 | Recertify every 12 months, notify Google before material changes | G-CMP | W8 process | Open (W8) |
