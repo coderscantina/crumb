@@ -8,10 +8,7 @@
       "google": true,
       "category": "analytics",
       "privacyPolicyUrl": "https://business.safety.google/privacy/",
-      "hosts": [
-        "www.googletagmanager.com",
-        "*.google-analytics.com"
-      ],
+      "hosts": ["www.googletagmanager.com", "*.google-analytics.com"],
       "cookies": [
         {
           "name": "_ga",
@@ -27,9 +24,7 @@
         }
       ],
       "storage": [],
-      "consentMode": [
-        "analytics_storage"
-      ]
+      "consentMode": ["analytics_storage"]
     },
     {
       "key": "google-ads",
@@ -38,10 +33,7 @@
       "google": true,
       "category": "marketing",
       "privacyPolicyUrl": "https://business.safety.google/privacy/",
-      "hosts": [
-        "www.googleadservices.com",
-        "googleads.g.doubleclick.net"
-      ],
+      "hosts": ["www.googleadservices.com", "googleads.g.doubleclick.net"],
       "cookies": [
         {
           "name": "_gcl_au",
@@ -57,11 +49,7 @@
         }
       ],
       "storage": [],
-      "consentMode": [
-        "ad_storage",
-        "ad_user_data",
-        "ad_personalization"
-      ]
+      "consentMode": ["ad_storage", "ad_user_data", "ad_personalization"]
     },
     {
       "key": "google-adsense",
@@ -70,10 +58,7 @@
       "google": true,
       "category": "marketing",
       "privacyPolicyUrl": "https://business.safety.google/privacy/",
-      "hosts": [
-        "pagead2.googlesyndication.com",
-        "tpc.googlesyndication.com"
-      ],
+      "hosts": ["pagead2.googlesyndication.com", "tpc.googlesyndication.com"],
       "cookies": [
         {
           "name": "__gads",
@@ -100,9 +85,7 @@
       "google": true,
       "category": "marketing",
       "privacyPolicyUrl": "https://business.safety.google/privacy/",
-      "hosts": [
-        "securepubads.g.doubleclick.net"
-      ],
+      "hosts": ["securepubads.g.doubleclick.net"],
       "cookies": [
         {
           "name": "__gads",
@@ -128,9 +111,7 @@
       "vendor": "Meta Platforms Ireland Limited",
       "category": "marketing",
       "privacyPolicyUrl": "https://www.facebook.com/privacy/policy/",
-      "hosts": [
-        "connect.facebook.net"
-      ],
+      "hosts": ["connect.facebook.net"],
       "cookies": [
         {
           "name": "_fbp",
@@ -150,10 +131,7 @@
       "vendor": "Google Ireland Limited",
       "category": "marketing",
       "privacyPolicyUrl": "https://business.safety.google/privacy/",
-      "hosts": [
-        "www.youtube.com",
-        "www.youtube-nocookie.com"
-      ],
+      "hosts": ["www.youtube.com", "www.youtube-nocookie.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -164,9 +142,7 @@
       "vendor": "Vimeo.com, Inc.",
       "category": "functional",
       "privacyPolicyUrl": "https://vimeo.com/privacy",
-      "hosts": [
-        "player.vimeo.com"
-      ],
+      "hosts": ["player.vimeo.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -177,10 +153,7 @@
       "vendor": "Google Ireland Limited",
       "category": "functional",
       "privacyPolicyUrl": "https://business.safety.google/privacy/",
-      "hosts": [
-        "maps.googleapis.com",
-        "maps.google.com"
-      ],
+      "hosts": ["maps.googleapis.com", "maps.google.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -215,10 +188,7 @@
       "vendor": "Hotjar Ltd.",
       "category": "analytics",
       "privacyPolicyUrl": "https://www.hotjar.com/legal/policies/privacy/",
-      "hosts": [
-        "static.hotjar.com",
-        "script.hotjar.com"
-      ],
+      "hosts": ["static.hotjar.com", "script.hotjar.com"],
       "cookies": [
         {
           "name": "_hjid",
@@ -242,10 +212,7 @@
       "vendor": "Microsoft Ireland Operations Limited",
       "category": "analytics",
       "privacyPolicyUrl": "https://privacy.microsoft.com/privacystatement",
-      "hosts": [
-        "www.clarity.ms",
-        "*.clarity.ms"
-      ],
+      "hosts": ["www.clarity.ms", "*.clarity.ms"],
       "cookies": [
         {
           "name": "_clck",
@@ -265,10 +232,7 @@
       "vendor": "LinkedIn Ireland Unlimited Company",
       "category": "marketing",
       "privacyPolicyUrl": "https://www.linkedin.com/legal/privacy-policy",
-      "hosts": [
-        "snap.licdn.com",
-        "px.ads.linkedin.com"
-      ],
+      "hosts": ["snap.licdn.com", "px.ads.linkedin.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -279,9 +243,7 @@
       "vendor": "TikTok Technology Limited",
       "category": "marketing",
       "privacyPolicyUrl": "https://www.tiktok.com/legal/page/eea/privacy-policy/en",
-      "hosts": [
-        "analytics.tiktok.com"
-      ],
+      "hosts": ["analytics.tiktok.com"],
       "cookies": [
         {
           "name": "_ttp",
@@ -301,10 +263,7 @@
       "vendor": "Pinterest Europe Limited",
       "category": "marketing",
       "privacyPolicyUrl": "https://policy.pinterest.com/privacy-policy",
-      "hosts": [
-        "s.pinimg.com",
-        "ct.pinterest.com"
-      ],
+      "hosts": ["s.pinimg.com", "ct.pinterest.com"],
       "cookies": [
         {
           "name": "_pinterest_ct",
@@ -324,9 +283,7 @@
       "vendor": "Microsoft Ireland Operations Limited",
       "category": "marketing",
       "privacyPolicyUrl": "https://privacy.microsoft.com/privacystatement",
-      "hosts": [
-        "bat.bing.com"
-      ],
+      "hosts": ["bat.bing.com"],
       "cookies": [
         {
           "name": "_uetsid",
@@ -346,11 +303,7 @@
       "vendor": "HubSpot Ireland Limited",
       "category": "marketing",
       "privacyPolicyUrl": "https://legal.hubspot.com/privacy-policy",
-      "hosts": [
-        "js.hs-scripts.com",
-        "js.hs-analytics.net",
-        "js.hs-banner.com"
-      ],
+      "hosts": ["js.hs-scripts.com", "js.hs-analytics.net", "js.hs-banner.com"],
       "cookies": [
         {
           "name": "__hstc",
@@ -374,10 +327,7 @@
       "vendor": "Intercom R&D Unlimited Company",
       "category": "functional",
       "privacyPolicyUrl": "https://www.intercom.com/legal/privacy",
-      "hosts": [
-        "widget.intercom.io",
-        "js.intercomcdn.com"
-      ],
+      "hosts": ["widget.intercom.io", "js.intercomcdn.com"],
       "cookies": [
         {
           "name": "intercom-id-*",
@@ -401,9 +351,7 @@
       "vendor": "Stripe Payments Europe, Limited",
       "category": "necessary",
       "privacyPolicyUrl": "https://stripe.com/privacy",
-      "hosts": [
-        "js.stripe.com"
-      ],
+      "hosts": ["js.stripe.com"],
       "cookies": [
         {
           "name": "__stripe_mid",
@@ -435,9 +383,7 @@
       "vendor": "Plausible Insights OÜ",
       "category": "analytics",
       "privacyPolicyUrl": "https://plausible.io/privacy",
-      "hosts": [
-        "plausible.io"
-      ],
+      "hosts": ["plausible.io"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -448,9 +394,7 @@
       "vendor": "Conva Ventures Inc.",
       "category": "analytics",
       "privacyPolicyUrl": "https://usefathom.com/legal/privacy",
-      "hosts": [
-        "cdn.usefathom.com"
-      ],
+      "hosts": ["cdn.usefathom.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -461,10 +405,7 @@
       "vendor": "Mouseflow ApS",
       "category": "analytics",
       "privacyPolicyUrl": "https://mouseflow.com/legal/privacy-policy/",
-      "hosts": [
-        "cdn.mouseflow.com",
-        "*.mouseflow.com"
-      ],
+      "hosts": ["cdn.mouseflow.com", "*.mouseflow.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -475,9 +416,7 @@
       "vendor": "Adobe Systems Software Ireland Limited",
       "category": "analytics",
       "privacyPolicyUrl": "https://www.adobe.com/privacy/policy.html",
-      "hosts": [
-        "assets.adobedtm.com"
-      ],
+      "hosts": ["assets.adobedtm.com"],
       "cookies": [
         {
           "name": "s_vi*",
@@ -509,9 +448,7 @@
       "vendor": "Crisp IM SAS",
       "category": "functional",
       "privacyPolicyUrl": "https://crisp.chat/en/privacy/",
-      "hosts": [
-        "client.crisp.chat"
-      ],
+      "hosts": ["client.crisp.chat"],
       "cookies": [
         {
           "name": "crisp-client/*",
@@ -527,9 +464,7 @@
       "vendor": "Zendesk, Inc.",
       "category": "functional",
       "privacyPolicyUrl": "https://www.zendesk.com/company/agreements-and-terms/privacy-notice/",
-      "hosts": [
-        "static.zdassets.com"
-      ],
+      "hosts": ["static.zdassets.com"],
       "cookies": [
         {
           "name": "__zlcmid",
@@ -545,9 +480,7 @@
       "vendor": "tawk.to inc.",
       "category": "functional",
       "privacyPolicyUrl": "https://www.tawk.to/privacy-policy/",
-      "hosts": [
-        "embed.tawk.to"
-      ],
+      "hosts": ["embed.tawk.to"],
       "cookies": [
         {
           "name": "__tawkuuid",
@@ -578,9 +511,7 @@
       "vendor": "Cloudflare, Inc.",
       "category": "functional",
       "privacyPolicyUrl": "https://www.cloudflare.com/privacypolicy/",
-      "hosts": [
-        "challenges.cloudflare.com"
-      ],
+      "hosts": ["challenges.cloudflare.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -591,10 +522,7 @@
       "vendor": "Calendly LLC",
       "category": "functional",
       "privacyPolicyUrl": "https://calendly.com/legal/privacy-notice",
-      "hosts": [
-        "assets.calendly.com",
-        "calendly.com"
-      ],
+      "hosts": ["assets.calendly.com", "calendly.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -605,10 +533,7 @@
       "vendor": "TYPEFORM SL",
       "category": "functional",
       "privacyPolicyUrl": "https://www.typeform.com/legal",
-      "hosts": [
-        "embed.typeform.com",
-        "form.typeform.com"
-      ],
+      "hosts": ["embed.typeform.com", "form.typeform.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -619,10 +544,7 @@
       "vendor": "Snap Inc.",
       "category": "marketing",
       "privacyPolicyUrl": "https://values.snap.com/privacy/privacy-policy",
-      "hosts": [
-        "sc-static.net",
-        "tr.snapchat.com"
-      ],
+      "hosts": ["sc-static.net", "tr.snapchat.com"],
       "cookies": [
         {
           "name": "_scid",
@@ -646,10 +568,7 @@
       "vendor": "X Corp.",
       "category": "marketing",
       "privacyPolicyUrl": "https://x.com/en/privacy",
-      "hosts": [
-        "static.ads-twitter.com",
-        "analytics.twitter.com"
-      ],
+      "hosts": ["static.ads-twitter.com", "analytics.twitter.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -660,10 +579,7 @@
       "vendor": "Reddit, Inc.",
       "category": "marketing",
       "privacyPolicyUrl": "https://www.reddit.com/policies/privacy-policy",
-      "hosts": [
-        "www.redditstatic.com",
-        "alb.reddit.com"
-      ],
+      "hosts": ["www.redditstatic.com", "alb.reddit.com"],
       "cookies": [
         {
           "name": "_rdt_uuid",
@@ -679,11 +595,7 @@
       "vendor": "Criteo SA",
       "category": "marketing",
       "privacyPolicyUrl": "https://www.criteo.com/privacy/",
-      "hosts": [
-        "dynamic.criteo.com",
-        "*.criteo.com",
-        "*.criteo.net"
-      ],
+      "hosts": ["dynamic.criteo.com", "*.criteo.com", "*.criteo.net"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -694,10 +606,7 @@
       "vendor": "Taboola.com Ltd.",
       "category": "marketing",
       "privacyPolicyUrl": "https://policies.taboola.com/privacy-policy/",
-      "hosts": [
-        "cdn.taboola.com",
-        "trc.taboola.com"
-      ],
+      "hosts": ["cdn.taboola.com", "trc.taboola.com"],
       "cookies": [
         {
           "name": "t_pt_gid",
@@ -713,10 +622,7 @@
       "vendor": "Outbrain Inc.",
       "category": "marketing",
       "privacyPolicyUrl": "https://www.outbrain.com/privacy/",
-      "hosts": [
-        "amplify.outbrain.com",
-        "tr.outbrain.com"
-      ],
+      "hosts": ["amplify.outbrain.com", "tr.outbrain.com"],
       "cookies": [
         {
           "name": "outbrain_dicbo_id",
@@ -732,10 +638,7 @@
       "vendor": "Google Ireland Limited",
       "category": "functional",
       "privacyPolicyUrl": "https://policies.google.com/privacy",
-      "hosts": [
-        "fonts.googleapis.com",
-        "fonts.gstatic.com"
-      ],
+      "hosts": ["fonts.googleapis.com", "fonts.gstatic.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -746,10 +649,7 @@
       "vendor": "Google Ireland Limited",
       "category": "marketing",
       "privacyPolicyUrl": "https://policies.google.com/privacy",
-      "hosts": [
-        "ad.doubleclick.net",
-        "*.fls.doubleclick.net"
-      ],
+      "hosts": ["ad.doubleclick.net", "*.fls.doubleclick.net"],
       "cookies": [
         {
           "name": "_gcl_dc",
@@ -757,11 +657,7 @@
         }
       ],
       "storage": [],
-      "consentMode": [
-        "ad_storage",
-        "ad_user_data",
-        "ad_personalization"
-      ]
+      "consentMode": ["ad_storage", "ad_user_data", "ad_personalization"]
     },
     {
       "key": "snapchat-pixel",
@@ -769,10 +665,7 @@
       "vendor": "Snap B.V.",
       "category": "marketing",
       "privacyPolicyUrl": "https://values.snap.com/privacy/privacy-policy",
-      "hosts": [
-        "sc-static.net",
-        "tr.snapchat.com"
-      ],
+      "hosts": ["sc-static.net", "tr.snapchat.com"],
       "cookies": [
         {
           "name": "_scid",
@@ -796,9 +689,7 @@
       "vendor": "Amazon Europe Core S.à r.l.",
       "category": "marketing",
       "privacyPolicyUrl": "https://advertising.amazon.com/legal/privacy-notice",
-      "hosts": [
-        "*.amazon-adsystem.com"
-      ],
+      "hosts": ["*.amazon-adsystem.com"],
       "cookies": [
         {
           "name": "__trf.src",
@@ -814,9 +705,7 @@
       "vendor": "Adform A/S",
       "category": "marketing",
       "privacyPolicyUrl": "https://site.adform.com/privacy-center/overview/",
-      "hosts": [
-        "*.adform.net"
-      ],
+      "hosts": ["*.adform.net"],
       "cookies": [
         {
           "name": "adformfrpid",
@@ -832,10 +721,7 @@
       "vendor": "AWIN AG",
       "category": "marketing",
       "privacyPolicyUrl": "https://www.awin.com/gb/privacy",
-      "hosts": [
-        "www.dwin1.com",
-        "*.awin1.com"
-      ],
+      "hosts": ["www.dwin1.com", "*.awin1.com"],
       "cookies": [
         {
           "name": "AwinChannelCookie",
@@ -855,9 +741,7 @@
       "vendor": "Piwik PRO GmbH",
       "category": "analytics",
       "privacyPolicyUrl": "https://piwik.pro/privacy-policy/",
-      "hosts": [
-        "*.piwik.pro"
-      ],
+      "hosts": ["*.piwik.pro"],
       "cookies": [
         {
           "name": "_pk_id.*",
@@ -897,10 +781,7 @@
       "vendor": "Mixpanel, Inc.",
       "category": "analytics",
       "privacyPolicyUrl": "https://mixpanel.com/legal/privacy-policy/",
-      "hosts": [
-        "cdn.mxpnl.com",
-        "*.mixpanel.com"
-      ],
+      "hosts": ["cdn.mxpnl.com", "*.mixpanel.com"],
       "cookies": [
         {
           "name": "mp_*",
@@ -916,9 +797,7 @@
       "vendor": "Amplitude, Inc.",
       "category": "analytics",
       "privacyPolicyUrl": "https://amplitude.com/privacy",
-      "hosts": [
-        "*.amplitude.com"
-      ],
+      "hosts": ["*.amplitude.com"],
       "cookies": [
         {
           "name": "AMP_*",
@@ -938,10 +817,7 @@
       "vendor": "Contentsquare SAS",
       "category": "analytics",
       "privacyPolicyUrl": "https://contentsquare.com/privacy-policy/",
-      "hosts": [
-        "cdn.heapanalytics.com",
-        "heapanalytics.com"
-      ],
+      "hosts": ["cdn.heapanalytics.com", "heapanalytics.com"],
       "cookies": [
         {
           "name": "_hp2_id*",
@@ -961,10 +837,7 @@
       "vendor": "Twilio Inc.",
       "category": "analytics",
       "privacyPolicyUrl": "https://www.twilio.com/en-us/legal/privacy",
-      "hosts": [
-        "cdn.segment.com",
-        "api.segment.io"
-      ],
+      "hosts": ["cdn.segment.com", "api.segment.io"],
       "cookies": [
         {
           "name": "ajs_anonymous_id",
@@ -984,9 +857,7 @@
       "vendor": "PostHog Inc.",
       "category": "analytics",
       "privacyPolicyUrl": "https://posthog.com/privacy",
-      "hosts": [
-        "*.posthog.com"
-      ],
+      "hosts": ["*.posthog.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -997,9 +868,7 @@
       "vendor": "Crazy Egg, Inc.",
       "category": "analytics",
       "privacyPolicyUrl": "https://www.crazyegg.com/privacy",
-      "hosts": [
-        "script.crazyegg.com"
-      ],
+      "hosts": ["script.crazyegg.com"],
       "cookies": [
         {
           "name": "_ce.s",
@@ -1043,10 +912,7 @@
       "vendor": "Lucky Orange LLC",
       "category": "analytics",
       "privacyPolicyUrl": "https://www.luckyorange.com/legal/privacy-policy",
-      "hosts": [
-        "*.luckyorange.com",
-        "*.luckyorange.net"
-      ],
+      "hosts": ["*.luckyorange.com", "*.luckyorange.net"],
       "cookies": [
         {
           "name": "_lo_uid",
@@ -1090,9 +956,7 @@
       "vendor": "FullStory, Inc.",
       "category": "analytics",
       "privacyPolicyUrl": "https://www.fullstory.com/legal/privacy-policy/",
-      "hosts": [
-        "*.fullstory.com"
-      ],
+      "hosts": ["*.fullstory.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -1103,10 +967,7 @@
       "vendor": "Zendesk, Inc.",
       "category": "functional",
       "privacyPolicyUrl": "https://www.zendesk.com/company/agreements-and-terms/privacy-notice/",
-      "hosts": [
-        "*.zdassets.com",
-        "*.zopim.com"
-      ],
+      "hosts": ["*.zdassets.com", "*.zopim.com"],
       "cookies": [],
       "storage": [
         {
@@ -1122,9 +983,7 @@
       "vendor": "tawk.to inc.",
       "category": "functional",
       "privacyPolicyUrl": "https://www.tawk.to/privacy-policy/",
-      "hosts": [
-        "*.tawk.to"
-      ],
+      "hosts": ["*.tawk.to"],
       "cookies": [
         {
           "name": "__tawkuuid",
@@ -1148,10 +1007,7 @@
       "vendor": "Salesloft, Inc.",
       "category": "functional",
       "privacyPolicyUrl": "https://www.salesloft.com/legal/privacy-policies",
-      "hosts": [
-        "js.driftt.com",
-        "*.drift.com"
-      ],
+      "hosts": ["js.driftt.com", "*.drift.com"],
       "cookies": [
         {
           "name": "drift_*",
@@ -1167,9 +1023,7 @@
       "vendor": "Text S.A.",
       "category": "functional",
       "privacyPolicyUrl": "https://www.livechat.com/legal/privacy-policy/",
-      "hosts": [
-        "*.livechatinc.com"
-      ],
+      "hosts": ["*.livechatinc.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -1180,9 +1034,7 @@
       "vendor": "Tidio LLC",
       "category": "functional",
       "privacyPolicyUrl": "https://www.tidio.com/privacy-policy/",
-      "hosts": [
-        "*.tidio.co"
-      ],
+      "hosts": ["*.tidio.co"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -1193,10 +1045,7 @@
       "vendor": "The Rocket Science Group LLC",
       "category": "marketing",
       "privacyPolicyUrl": "https://www.intuit.com/privacy/statement/",
-      "hosts": [
-        "chimpstatic.com",
-        "*.list-manage.com"
-      ],
+      "hosts": ["chimpstatic.com", "*.list-manage.com"],
       "cookies": [
         {
           "name": "mc_cid",
@@ -1220,10 +1069,7 @@
       "vendor": "Brevo SAS",
       "category": "marketing",
       "privacyPolicyUrl": "https://www.brevo.com/legal/privacypolicy/",
-      "hosts": [
-        "*.sibautomation.com",
-        "cdn.brevo.com"
-      ],
+      "hosts": ["*.sibautomation.com", "cdn.brevo.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -1234,9 +1080,7 @@
       "vendor": "Klaviyo, Inc.",
       "category": "marketing",
       "privacyPolicyUrl": "https://privacy.klaviyo.com/policies/?name=klaviyo-privacy-policy",
-      "hosts": [
-        "*.klaviyo.com"
-      ],
+      "hosts": ["*.klaviyo.com"],
       "cookies": [
         {
           "name": "__kla_id",
@@ -1252,10 +1096,7 @@
       "vendor": "ActiveCampaign, LLC",
       "category": "marketing",
       "privacyPolicyUrl": "https://www.activecampaign.com/legal/privacy-policy",
-      "hosts": [
-        "*.app-us1.com",
-        "trackcmp.net"
-      ],
+      "hosts": ["*.app-us1.com", "trackcmp.net"],
       "cookies": [
         {
           "name": "prism_*",
@@ -1275,9 +1116,7 @@
       "vendor": "Salesforce, Inc.",
       "category": "marketing",
       "privacyPolicyUrl": "https://www.salesforce.com/company/legal/privacy/",
-      "hosts": [
-        "*.pardot.com"
-      ],
+      "hosts": ["*.pardot.com"],
       "cookies": [
         {
           "name": "visitor_id*",
@@ -1293,10 +1132,7 @@
       "vendor": "Trustpilot A/S",
       "category": "functional",
       "privacyPolicyUrl": "https://corporate.trustpilot.com/legal",
-      "hosts": [
-        "widget.trustpilot.com",
-        "invitejs.trustpilot.com"
-      ],
+      "hosts": ["widget.trustpilot.com", "invitejs.trustpilot.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -1307,10 +1143,7 @@
       "vendor": "Spotify AB",
       "category": "functional",
       "privacyPolicyUrl": "https://www.spotify.com/legal/privacy-policy/",
-      "hosts": [
-        "open.spotify.com",
-        "embed.spotify.com"
-      ],
+      "hosts": ["open.spotify.com", "embed.spotify.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -1321,9 +1154,7 @@
       "vendor": "SoundCloud Global Limited & Co. KG",
       "category": "functional",
       "privacyPolicyUrl": "https://soundcloud.com/pages/privacy",
-      "hosts": [
-        "w.soundcloud.com"
-      ],
+      "hosts": ["w.soundcloud.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -1334,9 +1165,7 @@
       "vendor": "Meta Platforms Ireland Limited",
       "category": "marketing",
       "privacyPolicyUrl": "https://privacycenter.instagram.com/policy",
-      "hosts": [
-        "www.instagram.com"
-      ],
+      "hosts": ["www.instagram.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -1347,9 +1176,7 @@
       "vendor": "Meta Platforms Ireland Limited",
       "category": "marketing",
       "privacyPolicyUrl": "https://www.facebook.com/privacy/policy/",
-      "hosts": [
-        "www.facebook.com"
-      ],
+      "hosts": ["www.facebook.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -1360,10 +1187,7 @@
       "vendor": "Twitter International Unlimited Company",
       "category": "marketing",
       "privacyPolicyUrl": "https://x.com/en/privacy",
-      "hosts": [
-        "platform.twitter.com",
-        "syndication.twitter.com"
-      ],
+      "hosts": ["platform.twitter.com", "syndication.twitter.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -1374,10 +1198,7 @@
       "vendor": "LinkedIn Ireland Unlimited Company",
       "category": "marketing",
       "privacyPolicyUrl": "https://www.linkedin.com/legal/privacy-policy",
-      "hosts": [
-        "www.linkedin.com",
-        "platform.linkedin.com"
-      ],
+      "hosts": ["www.linkedin.com", "platform.linkedin.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -1388,9 +1209,7 @@
       "vendor": "TikTok Technology Limited",
       "category": "marketing",
       "privacyPolicyUrl": "https://www.tiktok.com/legal/page/eea/privacy-policy/en",
-      "hosts": [
-        "www.tiktok.com"
-      ],
+      "hosts": ["www.tiktok.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -1401,10 +1220,7 @@
       "vendor": "Wistia, Inc.",
       "category": "functional",
       "privacyPolicyUrl": "https://wistia.com/privacy",
-      "hosts": [
-        "*.wistia.com",
-        "*.wistia.net"
-      ],
+      "hosts": ["*.wistia.com", "*.wistia.net"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -1415,11 +1231,7 @@
       "vendor": "OpenStreetMap Foundation",
       "category": "functional",
       "privacyPolicyUrl": "https://osmfoundation.org/wiki/Privacy_Policy",
-      "hosts": [
-        "www.openstreetmap.org",
-        "tile.openstreetmap.org",
-        "*.tile.openstreetmap.org"
-      ],
+      "hosts": ["www.openstreetmap.org", "tile.openstreetmap.org", "*.tile.openstreetmap.org"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -1430,10 +1242,7 @@
       "vendor": "Mapbox, Inc.",
       "category": "functional",
       "privacyPolicyUrl": "https://www.mapbox.com/legal/privacy",
-      "hosts": [
-        "api.mapbox.com",
-        "events.mapbox.com"
-      ],
+      "hosts": ["api.mapbox.com", "events.mapbox.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -1444,10 +1253,7 @@
       "vendor": "PayPal (Europe) S.à r.l. et Cie, S.C.A.",
       "category": "necessary",
       "privacyPolicyUrl": "https://www.paypal.com/de/legalhub/paypal/privacy-full",
-      "hosts": [
-        "www.paypal.com",
-        "www.paypalobjects.com"
-      ],
+      "hosts": ["www.paypal.com", "www.paypalobjects.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -1458,10 +1264,7 @@
       "vendor": "Klarna Bank AB (publ)",
       "category": "necessary",
       "privacyPolicyUrl": "https://www.klarna.com/international/privacy-policy/",
-      "hosts": [
-        "x.klarnacdn.net",
-        "js.klarna.com"
-      ],
+      "hosts": ["x.klarnacdn.net", "js.klarna.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -1472,9 +1275,7 @@
       "vendor": "Intuition Machines, Inc.",
       "category": "functional",
       "privacyPolicyUrl": "https://www.hcaptcha.com/privacy",
-      "hosts": [
-        "*.hcaptcha.com"
-      ],
+      "hosts": ["*.hcaptcha.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []
