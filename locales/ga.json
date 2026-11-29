@@ -13,8 +13,7 @@
     "placeholder": "Tá an t-ábhar seo ó {service} blocáilte. Má lódálann tú é, ceanglaíonn tú leis an soláthraí, ar féidir leis fianáin a shocrú agus sonraí ar nós do sheoladh IP a fháil.",
     "placeholderLoad": "Lódáil an t-ábhar",
     "privacyPolicy": "polasaí príobháideachta",
-    "imprint": "faisnéis dhlíthiúil",
-    "cookieSettings": "Socruithe fianán"
+    "imprint": "faisnéis dhlíthiúil"
   },
   "categories": {
     "necessary": {
@@ -293,10 +292,6 @@
     "banner.imprint": {
       "state": "ai-draft",
       "revision": "7d70c87ea9ec"
-    },
-    "banner.cookieSettings": {
-      "state": "ai-draft",
-      "revision": "1eb3cb8d4590"
     },
     "categories.necessary.name": {
       "state": "ai-draft",

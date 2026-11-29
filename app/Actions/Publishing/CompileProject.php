@@ -10,7 +10,6 @@ use App\Models\Category;
 use App\Models\Project;
 use App\Models\Service;
 use App\Support\LocaleSources;
-use App\Support\Sharing;
 use App\Support\Theme;
 
 /**
@@ -48,7 +47,6 @@ final readonly class CompileProject
                 'default' => $project->policy_default->value,
                 'regions' => (object) collect($project->policy_regions)->sortKeys()->all(),
                 'reaskAfterRejectDays' => $project->reask_after_reject_days,
-                'consentLifetimeDays' => $project->consent_lifetime_days,
             ],
             'categories' => $categories->map(fn (Category $category): array => [
                 'key' => $category->key,
@@ -74,16 +72,9 @@ final readonly class CompileProject
                 'position' => $project->theme['position'],
                 'tokens' => (object) collect(Theme::tokens($project->theme))->sortKeys()->all(),
                 'css' => $project->theme['css'],
-                ...array_filter(['floatingButton' => $project->theme['floatingButton'] ?? null]),
             ],
-            'sharing' => Sharing::config($project),
             'tcf' => $tcf?->config,
         ];
-
-        // Optional in the schema: left out when the project shares nothing, so every page view loads fewer bytes.
-        if ($config['sharing'] === null) {
-            unset($config['sharing']);
-        }
 
         // Decision 0017. `since` is stamped by WritePublication.
         $experiment = $project->runningExperiment;

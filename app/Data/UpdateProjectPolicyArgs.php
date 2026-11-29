@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace App\Data;
 
 use App\Enums\ConsentMode;
-use App\Models\Project;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Between;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-/** The arguments `projects.updatePolicy` takes: the default mode, the region overrides, the re-ask wait, the consent lifetime. */
+/** The arguments `projects.updatePolicy` takes: the default mode, the region overrides, the re-ask wait. */
 #[TypeScript]
 final class UpdateProjectPolicyArgs extends Data
 {
@@ -28,8 +27,6 @@ final class UpdateProjectPolicyArgs extends Data
         public array $policyRegions,
         #[Between(1, 3650)]
         public int $reaskAfterRejectDays,
-        #[Between(1, Project::MAX_LIFETIME_DAYS)]
-        public int $consentLifetimeDays = Project::LIFETIME_DAYS,
     ) {}
 
     /**

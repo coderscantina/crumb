@@ -13,8 +13,7 @@
     "placeholder": "Šis {service} saturs ir bloķēts. Ja to ielādēsiet, jūs izveidosiet savienojumu ar pakalpojuma sniedzēju, kas var iestatīt sīkdatnes un saņemt datus, piemēram, jūsu IP adresi.",
     "placeholderLoad": "Ielādēt saturu",
     "privacyPolicy": "privātuma politika",
-    "imprint": "juridiskā informācija",
-    "cookieSettings": "Sīkdatņu iestatījumi"
+    "imprint": "juridiskā informācija"
   },
   "categories": {
     "necessary": {
@@ -293,10 +292,6 @@
     "banner.imprint": {
       "state": "ai-draft",
       "revision": "7d70c87ea9ec"
-    },
-    "banner.cookieSettings": {
-      "state": "ai-draft",
-      "revision": "1eb3cb8d4590"
     },
     "categories.necessary.name": {
       "state": "ai-draft",

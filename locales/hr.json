@@ -13,8 +13,7 @@
     "placeholder": "Ovaj sadržaj usluge {service} je blokiran. Ako ga učitate, povezujete se s pružateljem usluge, koji može postaviti kolačiće i primiti podatke poput vaše IP adrese.",
     "placeholderLoad": "Učitaj sadržaj",
     "privacyPolicy": "politika privatnosti",
-    "imprint": "pravne informacije",
-    "cookieSettings": "Postavke kolačića"
+    "imprint": "pravne informacije"
   },
   "categories": {
     "necessary": {
@@ -293,10 +292,6 @@
     "banner.imprint": {
       "state": "ai-draft",
       "revision": "7d70c87ea9ec"
-    },
-    "banner.cookieSettings": {
-      "state": "ai-draft",
-      "revision": "1eb3cb8d4590"
     },
     "categories.necessary.name": {
       "state": "ai-draft",

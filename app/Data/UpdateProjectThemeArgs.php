@@ -28,22 +28,13 @@ final class UpdateProjectThemeArgs extends Data
         public ?ThemeTokensData $tokens = null,
         #[Max(10000)]
         public ?string $css = null,
-        // Null: no floating button.
-        #[In(['bottom-left', 'bottom-right'])]
-        public ?string $floatingButton = null,
     ) {}
 
     /**
-     * @return array{layout: string, position: string, tokens: array<string, string>, css: string, floatingButton: string|null}
+     * @return array{layout: string, position: string, tokens: array<string, string>, css: string}
      */
     public function theme(): array
     {
-        return [
-            'layout' => $this->layout,
-            'position' => $this->position,
-            'tokens' => $this->tokens?->set() ?? [],
-            'css' => trim($this->css ?? ''),
-            'floatingButton' => $this->floatingButton,
-        ];
+        return ['layout' => $this->layout, 'position' => $this->position, 'tokens' => $this->tokens?->set() ?? [], 'css' => trim($this->css ?? '')];
     }
 }

@@ -85,11 +85,8 @@ final class PublishTest extends TestCase
         $project->update([
             'imprint_url' => 'https://example.com/imprint',
             'policy_regions' => ['EEA' => 'opt-in', 'US-CA' => 'opt-out'],
-            'theme' => ['layout' => 'bar', 'position' => 'bottom', 'tokens' => ['primary' => '#0f6b5c', 'radius' => '4px'], 'css' => '.title { letter-spacing: 0; }', 'floatingButton' => 'bottom-left'],
+            'theme' => ['layout' => 'bar', 'position' => 'bottom', 'tokens' => ['primary' => '#0f6b5c', 'radius' => '4px'], 'css' => '.title { letter-spacing: 0; }'],
             'texts' => ['de' => ['banner.title' => 'Datenschutz']],
-            'domains' => ['shop.example.com', 'example.de'],
-            'cookie_domain' => 'example.com',
-            'link_handoff' => true,
         ]);
         Service::factory()->create(['project_id' => $project->id, 'key' => 'ga4', 'consent_mode' => ['analytics_storage'], 'storage' => [['type' => 'local', 'key' => '_ga*']]]);
         Service::factory()->in('necessary')->create(['project_id' => $project->id, 'key' => 'session', 'hosts' => [], 'cookies' => [['name' => 'sid', 'retentionDays' => null]]]);
@@ -115,30 +112,6 @@ final class PublishTest extends TestCase
         $this->assertSame(4, $configs, 'two versioned files and two pointers');
         $this->assertNotSame([], $this->schemaErrors('Config', '{"schema":1}'), 'the validator rejects what the schema rejects');
         $this->assertSame(4, $locales, 'de and en for both projects');
-    }
-
-    #[Test]
-    public function the_config_carries_the_consent_lifetime_the_floating_button_and_shared_consent_only_when_set(): void
-    {
-        $project = $this->projectFor(ClientRights::ReadOnly);
-        $project->update([
-            'domains' => ['shop.example.com', 'example.de'],
-            'consent_lifetime_days' => 200,
-            'cookie_domain' => 'example.com',
-            'link_handoff' => true,
-            'theme' => [...$project->theme, 'floatingButton' => 'bottom-right'],
-        ]);
-
-        $config = app(CompileProject::class)->execute($project->fresh() ?? $project)->config;
-        $this->assertSame(200, $config->policy->consentLifetimeDays);
-        $this->assertSame('bottom-right', $config->theme->floatingButton);
-        $this->assertEquals((object) ['cookieDomain' => 'example.com', 'handoff' => ['shop.example.com', 'example.de']], $config->sharing);
-
-        // One domain has nowhere to hand to; a theme without the key has no button.
-        $project->update(['domains' => ['shop.example.com'], 'cookie_domain' => null, 'theme' => ['layout' => 'box', 'position' => 'bottom-right', 'tokens' => [], 'css' => '']]);
-        $config = app(CompileProject::class)->execute($project->fresh() ?? $project)->config;
-        $this->assertObjectNotHasProperty('sharing', $config);
-        $this->assertObjectNotHasProperty('floatingButton', $config->theme);
     }
 
     #[Test]

@@ -13,8 +13,7 @@
     "placeholder": "Ta vsebina storitve {service} je blokirana. Če jo naložite, se povežete s ponudnikom, ki lahko nastavi piškotke in prejme podatke, kot je vaš naslov IP.",
     "placeholderLoad": "Naloži vsebino",
     "privacyPolicy": "politika zasebnosti",
-    "imprint": "pravno obvestilo",
-    "cookieSettings": "Nastavitve piškotkov"
+    "imprint": "pravno obvestilo"
   },
   "categories": {
     "necessary": {
@@ -293,10 +292,6 @@
     "banner.imprint": {
       "state": "ai-draft",
       "revision": "7d70c87ea9ec"
-    },
-    "banner.cookieSettings": {
-      "state": "ai-draft",
-      "revision": "1eb3cb8d4590"
     },
     "categories.necessary.name": {
       "state": "ai-draft",

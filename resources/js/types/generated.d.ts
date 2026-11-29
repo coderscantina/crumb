@@ -406,14 +406,10 @@ declare namespace App {
       policyDefault: App.Enums.ConsentMode,
       policyRegions: App.Data.RegionModeData[],
       reaskAfterRejectDays: number,
-      consentLifetimeDays: number,
-      cookieDomain: string | null,
-      linkHandoff: boolean,
       layout: string,
       position: string,
       tokens: App.Data.ThemeTokensData,
       css: string,
-      floatingButton: string | null,
       texts: Record<string, Record<string, string>>,
       version: number,
       liveVersion: number | null,
@@ -675,8 +671,6 @@ declare namespace App {
       locales: string[],
       privacyPolicyUrl: string | null,
       imprintUrl: string | null,
-      cookieDomain: string | null,
-      linkHandoff: boolean,
     };
     export type UpdateProjectPolicyArgs = {
       id: string,
@@ -684,7 +678,6 @@ declare namespace App {
       policyDefault: App.Enums.ConsentMode,
       policyRegions: App.Data.RegionModeData[],
       reaskAfterRejectDays: number,
-      consentLifetimeDays: number,
     };
     export type UpdateProjectTextsArgs = {
       id: string,
@@ -699,7 +692,6 @@ declare namespace App {
       position: string,
       tokens: App.Data.ThemeTokensData | null,
       css: string | null,
-      floatingButton: string | null,
     };
     export type UpdateScanSettingsArgs = {
       projectId: string,

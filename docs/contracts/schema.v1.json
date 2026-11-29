@@ -77,9 +77,6 @@
         "theme": {
           "$ref": "#/$defs/Theme"
         },
-        "sharing": {
-          "$ref": "#/$defs/Sharing"
-        },
         "tcf": {
           "anyOf": [
             {
@@ -136,37 +133,8 @@
           "type": "integer",
           "minimum": 1,
           "description": "Days after a reject before the banner asks again."
-        },
-        "consentLifetimeDays": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 395,
-          "description": "Days after any choice before the banner asks again, and how long the consent cookie lives. Chromium caps cookies at 400 days. The runtime uses 365 when absent."
         }
       }
-    },
-    "Sharing": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "How one choice reaches the project's other hosts. Absent when the project shares nothing.",
-      "properties": {
-        "cookieDomain": {
-          "$ref": "#/$defs/Hostname",
-          "description": "Parent domain the consent cookie is stored on, so its subdomains share one choice. Never a public suffix. The runtime uses it only on hosts under it."
-        },
-        "handoff": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Hostname"
-          },
-          "description": "Domains links hand the stored choice to, in a crumb query parameter. The receiving runtime adopts it only when the referrer is one of them."
-        }
-      }
-    },
-    "Hostname": {
-      "type": "string",
-      "pattern": "^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])?$",
-      "description": "A lowercase hostname with at least two labels, without a port."
     },
     "Category": {
       "type": "object",
@@ -354,11 +322,6 @@
         "css": {
           "type": "string",
           "description": "Custom CSS, already scoped to the banner root and sanitized by the control plane."
-        },
-        "floatingButton": {
-          "type": "string",
-          "enum": ["bottom-left", "bottom-right"],
-          "description": "Where a small button that reopens the settings layer shows after the visitor chose. Absent: no button."
         }
       },
       "allOf": [
@@ -647,11 +610,6 @@
               "type": "string",
               "minLength": 1,
               "description": "Text of the {imprint} link. Without it the link shows the URL's host."
-            },
-            "cookieSettings": {
-              "type": "string",
-              "minLength": 1,
-              "description": "Accessible name of the floating button that reopens the settings layer. Without it the button uses settings."
             }
           }
         },

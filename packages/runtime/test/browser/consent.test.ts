@@ -86,17 +86,6 @@ describe("opt-in", () => {
     expect((await consent())[1]).toEqual(["consent", "update", expect.objectContaining({ analytics_storage: "granted", ad_storage: "denied" })]);
   });
 
-  test("sets Microsoft UET consent mode on projects with ad services", async () => {
-    const { page } = await visit("http://shop.localhost/");
-    const uetq = () => page.evaluate(() => (window as unknown as { uetq?: unknown[] }).uetq);
-    expect(await uetq()).toEqual(["consent", "default", { ad_storage: "denied" }]);
-    await page.evaluate(() => (window as unknown as { crumb: { acceptAll(): void } }).crumb.acceptAll());
-    expect((await uetq())?.slice(3)).toEqual(["consent", "update", { ad_storage: "granted" }]);
-
-    const { page: blog } = await visit("http://blog.localhost/");
-    expect(await blog.evaluate(() => "uetq" in window)).toBe(false);
-  });
-
   test("ignores GPC, which changes nothing where nothing runs before a choice", async () => {
     const { server, page } = await visit("http://shop.localhost/", { gpc: true });
     await expect(banner(page).isVisible()).resolves.toBe(true);
@@ -161,29 +150,6 @@ describe("asking again", () => {
     expect(await banner(page).count()).toBe(0);
 
     await page.clock.setSystemTime(new Date(start.getTime() + 182 * 86400_000));
-    await page.reload({ waitUntil: "load" });
-    await expect(banner(page).isVisible()).resolves.toBe(true);
-  });
-
-  test("after an accept, once the consent lifetime has passed, with the cookie living as long", async () => {
-    const start = new Date("2026-01-01T12:00:00Z");
-    const server = await serve({ edit: (config) => ({ ...config, policy: { ...config.policy, consentLifetimeDays: 30 } }) });
-    servers.push(server);
-    const context = await browser.newContext();
-    const page = await context.newPage();
-    pages.push(page);
-    await page.clock.install({ time: start });
-    await page.goto(server.url("http://shop.localhost/"));
-    await banner(page).getByRole("button", { name: "Accept all" }).click();
-    const cookie = (await context.cookies()).find((cookie) => cookie.name === "crumb");
-    expect((cookie?.expires ?? 0) - Date.now() / 1000).toBeWithin(30 * 86400 - 60, 30 * 86400 + 1);
-
-    await page.clock.setSystemTime(new Date(start.getTime() + 29 * 86400_000));
-    await page.reload({ waitUntil: "load" });
-    await settle(page);
-    expect(await banner(page).count()).toBe(0);
-
-    await page.clock.setSystemTime(new Date(start.getTime() + 30 * 86400_000));
     await page.reload({ waitUntil: "load" });
     await expect(banner(page).isVisible()).resolves.toBe(true);
   });
@@ -258,75 +224,6 @@ describe("public API", () => {
     await settings.getByRole("switch", { name: "Marketing" }).check();
     await settings.getByRole("button", { name: "Save choices" }).click();
     expect((await change).choices).toEqual({ functional: false, analytics: false, marketing: true });
-  });
-});
-
-describe("floating button", () => {
-  const withButton = { edit: (config: Config): Config => ({ ...config, theme: { ...config.theme, floatingButton: "bottom-left" } }) };
-  const floating = (page: Page) => page.getByRole("button", { name: "Cookie settings" });
-
-  test("shows after a choice and on the next page view, and reopens the settings layer", async () => {
-    const { page } = await visit("http://shop.localhost/", withButton);
-    expect(await floating(page).count()).toBe(0);
-    await banner(page).getByRole("button", { name: "Reject all" }).click();
-    await floating(page).waitFor();
-
-    await page.goto(page.url().replace(/\/$/, "/product"), { waitUntil: "load" });
-    await floating(page).waitFor();
-    const box = await floating(page).boundingBox();
-    expect(box).toMatchObject({ x: 12, width: 44, height: 44 });
-    await floating(page).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Accept all" }).click();
-    await settle(page);
-    expect((await state(page)).choices).toEqual({ functional: true, analytics: true, marketing: true });
-    await expect(floating(page).isVisible()).resolves.toBe(true);
-  });
-
-  test("is absent unless the project turns it on", async () => {
-    const { page } = await visit("http://shop.localhost/");
-    await banner(page).getByRole("button", { name: "Reject all" }).click();
-    await page.reload({ waitUntil: "load" });
-    await settle(page);
-    expect(await page.locator("[data-crumb-banner]").count()).toBe(0);
-  });
-});
-
-describe("shared consent", () => {
-  test("stores the cookie on the shared parent domain", async () => {
-    const { page } = await visit("http://shop.localhost/", { edit: (config) => ({ ...config, sharing: { cookieDomain: "shop.localhost" } }) });
-    await banner(page).getByRole("button", { name: "Reject all" }).click();
-    const cookies = (await page.context().cookies()).filter((cookie) => cookie.name === "crumb");
-    expect(cookies.map((cookie) => cookie.domain)).toEqual([".shop.localhost"]);
-  });
-
-  test("hands the choice to another listed domain through a link, which adopts it and strips the parameter", async () => {
-    const handoff = ["shop.localhost", "blog.localhost"];
-    const { server, page } = await visit("http://shop.localhost/", { edit: (config) => ({ ...config, scopeVersion: 9, sharing: { handoff } }) });
-    await banner(page).getByRole("button", { name: "Accept all" }).click();
-    const { consentId } = await state(page);
-    await page.evaluate((href) => {
-      const link = document.createElement("a");
-      link.href = href;
-      link.textContent = "Blog";
-      document.body.append(link);
-    }, server.url("http://blog.localhost/"));
-    await Promise.all([page.waitForEvent("load"), page.getByRole("link", { name: "Blog" }).click()]);
-    await settle(page);
-
-    expect(new URL(page.url()).search).toBe("");
-    expect(await banner(page).count()).toBe(0);
-    expect(await state(page)).toMatchObject({ consentId, choices: { analytics: true, marketing: true } });
-    expect(server.beacons).toHaveLength(1);
-  });
-
-  test("ignores a handed choice that does not come from a listed domain", async () => {
-    const value = `3f2b8c1e-7a4d-4e9b-9c2a-5d6e7f8a9b0c.9.3.${Math.floor(Date.now() / 1000)}.functional+analytics+marketing`;
-    const { page } = await visit(`http://blog.localhost/?crumb=${value}`, {
-      edit: (config) => ({ ...config, scopeVersion: 9, sharing: { handoff: ["shop.localhost", "blog.localhost"] } }),
-    });
-    expect(new URL(page.url()).search).toBe("");
-    expect((await state(page)).consentId).toBeNull();
-    await expect(banner(page).isVisible()).resolves.toBe(true);
   });
 });
 

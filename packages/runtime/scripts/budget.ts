@@ -40,11 +40,6 @@ try {
   await requests(browser, "http://shop.localhost/", "http://shop.localhost/product");
   console.log("\nRequests, blog-tcf.localhost (opt-in, TCF), Chromium cache on");
   await requests(browser, "http://blog-tcf.localhost/", "http://blog-tcf.localhost/post");
-  console.log("\nRequests, shop.localhost with the floating button, Chromium cache on");
-  await requests(browser, "http://shop.localhost/", "http://shop.localhost/product", (config) => ({
-    ...config,
-    theme: { ...config.theme, floatingButton: "bottom-left" },
-  }));
 
   console.log(`\nMain thread with 4x CPU throttling and fast 4G: tasks over ${LONG_TASK_MS} ms, and CLS, first visit with banner`);
   for (const [name, layout, position] of layouts) {
@@ -70,8 +65,8 @@ try {
 process.exit(sizes.loader <= LOADER_BUDGET ? 0 : 1);
 
 /** Counts what each visit fetches from the network, and what it takes from the browser cache. */
-async function requests(browser: Browser, first: string, second: string, edit?: (config: Config) => Config): Promise<void> {
-  const server = await serve({ edit });
+async function requests(browser: Browser, first: string, second: string): Promise<void> {
+  const server = await serve();
   const context = await browser.newContext();
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);

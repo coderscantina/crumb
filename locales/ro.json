@@ -13,8 +13,7 @@
     "placeholder": "Acest conținut de la {service} este blocat. Dacă îl încărcați, vă conectați la furnizor, care poate plasa cookie-uri și poate primi date precum adresa dumneavoastră IP.",
     "placeholderLoad": "Încarcă conținutul",
     "privacyPolicy": "politica de confidențialitate",
-    "imprint": "informații legale",
-    "cookieSettings": "Setări cookie-uri"
+    "imprint": "informații legale"
   },
   "categories": {
     "necessary": {
@@ -293,10 +292,6 @@
     "banner.imprint": {
       "state": "ai-draft",
       "revision": "7d70c87ea9ec"
-    },
-    "banner.cookieSettings": {
-      "state": "ai-draft",
-      "revision": "1eb3cb8d4590"
     },
     "categories.necessary.name": {
       "state": "ai-draft",

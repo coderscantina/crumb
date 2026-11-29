@@ -13,8 +13,7 @@
     "placeholder": "See sisu teenusest {service} on blokeeritud. Kui selle laadite, loote ühenduse teenusepakkujaga, kes võib seada küpsiseid ja saada andmeid, näiteks teie IP-aadressi.",
     "placeholderLoad": "Laadi sisu",
     "privacyPolicy": "privaatsuspoliitika",
-    "imprint": "õiguslik teave",
-    "cookieSettings": "Küpsiste seaded"
+    "imprint": "õiguslik teave"
   },
   "categories": {
     "necessary": {
@@ -293,10 +292,6 @@
     "banner.imprint": {
       "state": "ai-draft",
       "revision": "7d70c87ea9ec"
-    },
-    "banner.cookieSettings": {
-      "state": "ai-draft",
-      "revision": "1eb3cb8d4590"
     },
     "categories.necessary.name": {
       "state": "ai-draft",

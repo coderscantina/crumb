@@ -42,8 +42,7 @@ A region's mode is its own override, then its country's, then its group's (`EEA`
 The runtime asks again when:
 
 - the stored state's config version has a different consent scope from the current config (the published config lists the scope version separately from the config version), or
-- the visitor rejected and the policy's re-ask wait has passed. Default 6 months, set per project, so a change in law is a config change, or
-- the policy's consent lifetime (`consentLifetimeDays`) has passed since any choice, accept or reject. Default 365 days, at most 395, since Chromium caps cookies at 400 days. The consent cookie lives as long.
+- the visitor rejected and the policy's re-ask wait has passed. Default 6 months, set per project, so a change in law is a config change.
 
 ## Published config
 
@@ -56,7 +55,7 @@ One file per project and version, `p_<projectKey>.v<version>.js`, which is the r
   "version": 42,
   "scopeVersion": 7,
   "endpoint": "https://crumb.example/api/consent",
-  "policy": { "default": "opt-in", "regions": { "US-CA": "opt-out" }, "reaskAfterRejectDays": 182, "consentLifetimeDays": 365 },
+  "policy": { "default": "opt-in", "regions": { "US-CA": "opt-out" }, "reaskAfterRejectDays": 182 },
   "categories": [{ "key": "analytics", "preselected": false }],
   "services": [{ "key": "ga4", "category": "analytics", "consentMode": ["analytics_storage"], "tcfVendor": null }],
   "locales": { "default": "de", "available": ["de", "en", "fr"], "base": "https://cdn.example/l/abc123.v42/" },
@@ -70,13 +69,6 @@ Texts are not inlined. Each locale is its own static file at `<locales.base><loc
 While a project runs a banner experiment, the config carries `experiment` (`$defs/Experiment`): its `id`, `split` (percent of visitors on variant b, 10 to 90), `since` (the first config version that ran it) and variant b's `theme`, whose custom CSS is the main banner's. Variant b's texts are full locale files at `<locales.base><locale>.b.json`. The runtime picks the variant from FNV-1a over the experiment id and the consent ID, which it creates when it starts and stores only with the choice, so a variant needs no storage. A visitor whose stored choice is older than `since` keeps the main banner.
 
 Every service lists the `hosts` its scripts and iframes come from, so the runtime can block tags injected after load without markup. `necessary` is always among the categories. `preselected` only has an effect in opt-out regions.
-
-## Shared consent
-
-A project can share one choice across its domains ([0016](../decisions/0016-shared-consent-across-domains.md), proposed). `sharing` (`$defs/Sharing`) is absent unless the project turns something on.
-
-- `cookieDomain`: the consent cookie is stored on this parent domain on every host under it, so subdomains share one choice. The control plane accepts only a parent of one of the project's domains, never a public suffix.
-- `handoff`: the project's domains. Links to another of them carry the stored choice in a `crumb` query parameter. The target adopts it when it is newer and the referrer is another listed domain, then removes the parameter from the address. This puts the consent ID in the URL, so it is off by default.
 
 ## Site markup
 
@@ -107,7 +99,6 @@ Projects that sell programmatic ads can enable IAB TCF 2.3 ([0007](../decisions/
 - Before a choice the banner announces `cmpuishown` with legitimate interests established and no consent. Accept all consents to every purpose, special feature and vendor the selected vendors declare for consent and keeps their legitimate interests. Reject all withholds every consent and objects to every legitimate interest. The settings layer sets each one; switching a legitimate interest off objects to it. Without the visitor's own TCF switches (the `crumb` API, a GPC reject), the TCF choices are all when every category was accepted and none otherwise.
 - Categories still decide what crumb unblocks: a service with a `tcfVendor` runs when its category is accepted, and the vendor reads its TCF signals through `__tcfapi`.
 - The TC string is stored in localStorage under `crumb-tcf` and sent as the beacon's `tcString`. Changing the vendor selection or the policy version changes the consent scope, so visitors are asked again.
-- Microsoft UET consent mode: on projects with a service that lists `ad_storage` or loads from `bat.bing.com`, the loader also pushes `uetq.push("consent", "default" | "update", { ad_storage })`, granted when such a service is allowed. It follows the categories, also on TCF projects.
 - Consent Mode v2 alongside TCF: on TCF projects the loader keeps `ad_storage`, `ad_user_data` and `ad_personalization` denied; the TCF module grants each from Google's mapping (purpose 1; purposes 1 and 7; purposes 3 and 4, by consent or a legitimate interest not objected to), only with consent for Google (vendor 755) and only when an accepted service lists the signal.
 
 ## Consent beacon

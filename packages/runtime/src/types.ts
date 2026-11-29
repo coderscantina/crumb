@@ -41,10 +41,7 @@ export interface UiHost {
 export interface Ui {
   /** Shows the first layer, or the settings layer with `settings`. */
   show(settings: boolean): void;
-  /** Closes the layers. The floating button stays. */
   close(): void;
-  /** Shows the floating button that reopens the settings layer. */
-  button(): void;
   placeholder(frame: HTMLIFrameElement): void;
 }
 
@@ -90,6 +87,4 @@ export interface CrumbGlobals {
   __tcfapi?: TcfApi;
   crumb?: CrumbApi;
   dataLayer?: unknown[];
-  /** Microsoft UET's queue, an array until the UET tag replaces it with its own object. */
-  uetq?: { push(...args: unknown[]): unknown };
 }

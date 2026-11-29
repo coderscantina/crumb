@@ -53,17 +53,9 @@ export type Theme = {
    * Custom CSS, already scoped to the banner root and sanitized by the control plane.
    */
   css: string;
-  /**
-   * Where a small button that reopens the settings layer shows after the visitor chose. Absent: no button.
-   */
-  floatingButton?: "bottom-left" | "bottom-right";
 };
 export type Color = string;
 export type Length = string;
-/**
- * A lowercase hostname with at least two labels, without a port.
- */
-export type Hostname = string;
 /**
  * Category or service key.
  */
@@ -115,7 +107,6 @@ export interface Config {
   services: Service[];
   locales: Locales;
   theme: Theme;
-  sharing?: Sharing;
   /**
    * Null on projects without TCF. The runtime then loads no TCF code.
    */
@@ -134,10 +125,6 @@ export interface Policy {
    * Days after a reject before the banner asks again.
    */
   reaskAfterRejectDays: number;
-  /**
-   * Days after any choice before the banner asks again, and how long the consent cookie lives. Chromium caps cookies at 400 days. The runtime uses 365 when absent.
-   */
-  consentLifetimeDays?: number;
 }
 export interface Category {
   /**
@@ -220,19 +207,6 @@ export interface ThemeTokens {
    * A box-shadow value. Never loads a resource.
    */
   shadow?: string;
-}
-/**
- * How one choice reaches the project's other hosts. Absent when the project shares nothing.
- */
-export interface Sharing {
-  /**
-   * Parent domain the consent cookie is stored on, so its subdomains share one choice. Never a public suffix. The runtime uses it only on hosts under it.
-   */
-  cookieDomain?: string;
-  /**
-   * Domains links hand the stored choice to, in a crumb query parameter. The receiving runtime adopts it only when the referrer is one of them.
-   */
-  handoff?: Hostname[];
 }
 /**
  * The installation's CMP and the project's vendor selection. Inlined into every page view of a TCF project, so it holds only what the loader and the __tcfapi ping need; texts and vendor declarations are in LocaleFile.tcf.
@@ -344,10 +318,6 @@ export interface LocaleFile {
      * Text of the {imprint} link. Without it the link shows the URL's host.
      */
     imprint?: string;
-    /**
-     * Accessible name of the floating button that reopens the settings layer. Without it the button uses settings.
-     */
-    cookieSettings?: string;
   };
   links?: {
     privacyPolicy?: string;

@@ -79,10 +79,6 @@ final class ProjectEditingTest extends TestCase
             ->assertOk()
             ->assertJsonPath('result.locales', Translations::LOCALES)
             ->assertJsonPath('result.policyDefault', 'opt-in')
-            ->assertJsonPath('result.consentLifetimeDays', 365)
-            ->assertJsonPath('result.floatingButton', 'bottom-left')
-            ->assertJsonPath('result.cookieDomain', null)
-            ->assertJsonPath('result.linkHandoff', false)
             ->assertJsonPath('result.liveVersion', null)
             ->json('result');
 
@@ -107,26 +103,6 @@ final class ProjectEditingTest extends TestCase
     }
 
     #[Test]
-    public function a_shared_cookie_domain_is_a_parent_of_a_project_domain_and_never_a_public_suffix(): void
-    {
-        $project = $this->projectFor(ClientRights::ReadOnly);
-        $args = fn (array $domains, ?string $cookieDomain): array => [
-            'id' => $project->id, 'version' => $project->fresh()?->version, 'name' => 'Shop', 'defaultLocale' => 'en', 'locales' => ['en'],
-            'domains' => $domains, 'cookieDomain' => $cookieDomain, 'linkHandoff' => true,
-        ];
-
-        $this->mutate('projects.update', $args(['shop.example.co.uk'], 'co.uk'))->assertJsonValidationErrors('cookieDomain');
-        $this->mutate('projects.update', $args(['me.github.io'], 'github.io'))->assertJsonValidationErrors('cookieDomain');
-        $this->mutate('projects.update', $args(['shop.example.com'], 'example.org'))->assertJsonValidationErrors('cookieDomain');
-        $this->mutate('projects.update', $args(['shop.example.com'], 'https://example.com'))->assertJsonValidationErrors('cookieDomain');
-
-        $this->mutate('projects.update', $args(['shop.example.co.uk', 'example.de'], 'example.co.uk'))
-            ->assertOk()
-            ->assertJsonPath('result.cookieDomain', 'example.co.uk')
-            ->assertJsonPath('result.linkHandoff', true);
-    }
-
-    #[Test]
     public function the_eea_uk_and_switzerland_stay_opt_in(): void
     {
         $project = $this->projectFor(ClientRights::ReadOnly);
@@ -145,18 +121,6 @@ final class ProjectEditingTest extends TestCase
     }
 
     #[Test]
-    public function the_consent_lifetime_stays_under_the_browser_cookie_cap(): void
-    {
-        $project = $this->projectFor(ClientRights::ReadOnly);
-        $args = fn (int $days): array => ['id' => $project->id, 'version' => $project->fresh()?->version, 'policyDefault' => 'opt-in', 'policyRegions' => [], 'reaskAfterRejectDays' => 182, 'consentLifetimeDays' => $days];
-
-        $this->mutate('projects.updatePolicy', $args(0))->assertJsonValidationErrors('consentLifetimeDays');
-        $this->mutate('projects.updatePolicy', $args(396))->assertJsonValidationErrors('consentLifetimeDays');
-        $this->mutate('projects.updatePolicy', $args(395))->assertOk()->assertJsonPath('result.consentLifetimeDays', 395);
-        $this->assertSame(395, $project->fresh()?->consent_lifetime_days);
-    }
-
-    #[Test]
     public function the_theme_editor_enforces_the_guardrails(): void
     {
         $project = $this->projectFor(ClientRights::ReadOnly);
@@ -170,14 +134,12 @@ final class ProjectEditingTest extends TestCase
         $this->mutate('projects.updateTheme', $theme(['tokens' => ['primary' => '#ZZZ']]))->assertJsonValidationErrors('tokens.primary');
         $this->mutate('projects.updateTheme', $theme(['css' => '.layer { background: url(https://tracker.example/x.png) }']))->assertJsonValidationErrors('css');
         $this->mutate('projects.updateTheme', $theme(['css' => '.button { transition: all 1s }']))->assertJsonValidationErrors('css');
-        $this->mutate('projects.updateTheme', $theme(['floatingButton' => 'top']))->assertJsonValidationErrors('floatingButton');
 
-        $this->mutate('projects.updateTheme', $theme(['layout' => 'bar', 'position' => 'top', 'tokens' => ['primary' => '#0f6b5c', 'radius' => '2px'], 'css' => ' .title { font-weight: 600 } ', 'floatingButton' => 'bottom-right']))
+        $this->mutate('projects.updateTheme', $theme(['layout' => 'bar', 'position' => 'top', 'tokens' => ['primary' => '#0f6b5c', 'radius' => '2px'], 'css' => ' .title { font-weight: 600 } ']))
             ->assertOk()
-            ->assertJsonPath('result.tokens.primary', '#0f6b5c')
-            ->assertJsonPath('result.floatingButton', 'bottom-right');
+            ->assertJsonPath('result.tokens.primary', '#0f6b5c');
 
-        $this->assertEquals(['layout' => 'bar', 'position' => 'top', 'tokens' => ['primary' => '#0f6b5c', 'radius' => '2px'], 'css' => '.title { font-weight: 600 }', 'floatingButton' => 'bottom-right'], $project->fresh()?->theme);
+        $this->assertEquals(['layout' => 'bar', 'position' => 'top', 'tokens' => ['primary' => '#0f6b5c', 'radius' => '2px'], 'css' => '.title { font-weight: 600 }'], $project->fresh()?->theme);
     }
 
     #[Test]

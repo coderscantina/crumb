@@ -36,10 +36,7 @@ use Kit\Reactive\Concurrency\Versioned;
  * @property ConsentMode $policy_default
  * @property array<string, string> $policy_regions region => mode
  * @property int $reask_after_reject_days
- * @property int $consent_lifetime_days
- * @property string|null $cookie_domain parent domain the consent cookie is shared on
- * @property bool $link_handoff
- * @property array{layout: string, position: string, tokens: array<string, string>, css: string, floatingButton?: string|null} $theme
+ * @property array{layout: string, position: string, tokens: array<string, string>, css: string} $theme
  * @property array<string, array<string, string>> $texts locale => text path => override
  * @property int $version
  * @property Carbon|null $created_at
@@ -47,7 +44,7 @@ use Kit\Reactive\Concurrency\Versioned;
  */
 #[Fillable([
     'client_id', 'name', 'domains', 'default_locale', 'locales', 'privacy_policy_url', 'imprint_url',
-    'policy_default', 'policy_regions', 'reask_after_reject_days', 'consent_lifetime_days', 'cookie_domain', 'link_handoff', 'theme', 'texts',
+    'policy_default', 'policy_regions', 'reask_after_reject_days', 'theme', 'texts',
 ])]
 class Project extends Model
 {
@@ -62,12 +59,6 @@ class Project extends Model
     /** Six months, the re-ask wait the consent model defaults to. */
     public const int REASK_DAYS = 182;
 
-    /** A year, how long a choice holds before the banner asks again. Chromium caps cookies at 400 days. */
-    public const int LIFETIME_DAYS = 365;
-
-    /** The longest consent lifetime: under Chromium's 400 day cookie cap, with room for clock skew. */
-    public const int MAX_LIFETIME_DAYS = 395;
-
     /**
      * @var array<string, mixed>
      */
@@ -77,11 +68,7 @@ class Project extends Model
         'policy_default' => 'opt-in',
         'policy_regions' => '{}',
         'reask_after_reject_days' => self::REASK_DAYS,
-        'consent_lifetime_days' => self::LIFETIME_DAYS,
-        'link_handoff' => false,
-        // New projects show the floating button, so visitors can always
-        // change or withdraw their choice; a theme without the key has none.
-        'theme' => '{"layout":"box","position":"bottom-right","tokens":{},"css":"","floatingButton":"bottom-left"}',
+        'theme' => '{"layout":"box","position":"bottom-right","tokens":{},"css":""}',
         'texts' => '{}',
     ];
 
@@ -139,8 +126,6 @@ class Project extends Model
             'policy_default' => ConsentMode::class,
             'policy_regions' => 'array',
             'reask_after_reject_days' => 'integer',
-            'consent_lifetime_days' => 'integer',
-            'link_handoff' => 'boolean',
             'theme' => 'array',
             'texts' => 'array',
         ];

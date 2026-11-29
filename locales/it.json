@@ -13,8 +13,7 @@
     "placeholder": "Questo contenuto di {service} è bloccato. Caricandolo ti colleghi al fornitore, che può impostare cookie e ricevere dati come il tuo indirizzo IP.",
     "placeholderLoad": "Carica contenuto",
     "privacyPolicy": "informativa sulla privacy",
-    "imprint": "note legali",
-    "cookieSettings": "Impostazioni dei cookie"
+    "imprint": "note legali"
   },
   "categories": {
     "necessary": {
@@ -293,10 +292,6 @@
     "banner.imprint": {
       "state": "ai-draft",
       "revision": "7d70c87ea9ec"
-    },
-    "banner.cookieSettings": {
-      "state": "ai-draft",
-      "revision": "1eb3cb8d4590"
     },
     "categories.necessary.name": {
       "state": "ai-draft",

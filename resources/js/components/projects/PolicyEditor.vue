@@ -16,7 +16,7 @@ import { useI18n } from '~/plugins/i18n'
 
 /**
  * The consent policy: the mode where no override applies, the mode per
- * region, how long a reject holds and how long any choice holds. The EEA, the UK and Switzerland stay
+ * region, and how long a reject holds. The EEA, the UK and Switzerland stay
  * opt-in (decision 0006): picking opt-out as the default adds their
  * overrides, and the server refuses opt-out there.
  */
@@ -32,14 +32,12 @@ type Policy = {
   policyDefault: App.Enums.ConsentMode
   policyRegions: App.Data.RegionModeData[]
   reaskAfterRejectDays: number
-  consentLifetimeDays: number
 }
 
 const fromProject = (project: App.Data.ProjectData): Policy => ({
   policyDefault: project.policyDefault,
   policyRegions: project.policyRegions.map((override) => ({ ...override })),
   reaskAfterRejectDays: project.reaskAfterRejectDays,
-  consentLifetimeDays: project.consentLifetimeDays,
 })
 
 const policy = ref<Policy>(fromProject(props.project))
@@ -215,31 +213,6 @@ const submit = () =>
               >{{ t('projects.services.days') }}</span
             >
           </div>
-        </div>
-        <div class="grid max-w-48 gap-1.5">
-          <Label for="policy-lifetime">{{ t('projects.policy.lifetimeLabel') }}</Label>
-          <div class="relative">
-            <Input
-              id="policy-lifetime"
-              :model-value="policy.consentLifetimeDays"
-              type="number"
-              min="1"
-              max="395"
-              class="pr-12 tabular-nums"
-              :readonly="!access.canEdit.value"
-              @update:model-value="(value) => (policy.consentLifetimeDays = Number(value))"
-            />
-            <span
-              class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted"
-              >{{ t('projects.services.days') }}</span
-            >
-          </div>
-          <p
-            v-if="fieldError('consentLifetimeDays')"
-            class="text-xs text-destructive"
-          >
-            {{ fieldError('consentLifetimeDays') }}
-          </p>
         </div>
       </SettingsSection>
     </div>
