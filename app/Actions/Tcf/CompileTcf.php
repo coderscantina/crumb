@@ -29,6 +29,9 @@ final class CompileTcf
      */
     public const int TEST_CMP_ID = 4095;
 
+    /** The purposes a publisher restriction may require consent for (0023). */
+    public const array RESTRICTABLE_PURPOSES = [2, 7, 9, 10];
+
     /** @var array<string, array<string, string>> locale => crumb's TCF labels */
     private array $labels = [];
 
@@ -46,7 +49,13 @@ final class CompileTcf
             return 'projects.problems.tcfCountry';
         }
 
-        return $this->compile(array_map(intval(...), $settings->vendors), $settings->publisher_country_code, array_map(intval(...), $settings->atps), $project->locales);
+        return $this->compile(
+            selected: array_map(intval(...), $settings->vendors),
+            country: $settings->publisher_country_code,
+            selectedAtps: array_map(intval(...), $settings->atps),
+            restrictions: array_map(intval(...), $settings->require_consent_purposes),
+            locales: $project->locales,
+        );
     }
 
     /**
@@ -67,18 +76,21 @@ final class CompileTcf
         $vendors = $tcf->vendors;
         /** @var array<int, int> $atps */
         $atps = $tcf->atps ?? [];
+        /** @var array<int, int> $restrictions */
+        $restrictions = $tcf->requireConsentPurposes ?? [];
         /** @var array<int, string> $locales */
         $locales = $config->locales->available;
 
-        return $this->compile($vendors, $tcf->publisherCountryCode, $atps, $locales);
+        return $this->compile($vendors, $tcf->publisherCountryCode, $atps, $restrictions, $locales);
     }
 
     /**
      * @param  array<int, int>  $selected  GVL vendor IDs
      * @param  array<int, int>  $selectedAtps  Google ad tech provider IDs
+     * @param  array<int, int>  $restrictions  purposes flexible vendors must ask consent for
      * @param  array<int, string>  $locales
      */
-    private function compile(array $selected, string $country, array $selectedAtps, array $locales): CompiledTcf|string
+    private function compile(array $selected, string $country, array $selectedAtps, array $restrictions, array $locales): CompiledTcf|string
     {
         $cmp = self::cmpProblem((int) config('crumb.tcf.cmp_id'));
         if ($cmp !== null) {
@@ -98,6 +110,7 @@ final class CompileTcf
         }
 
         $atps = self::atps($list, $selectedAtps);
+        $restrictions = array_values(array_intersect(self::RESTRICTABLE_PURPOSES, $restrictions));
         $texts = [];
         foreach ($locales as $locale) {
             $texts[$locale] = [
@@ -115,6 +128,8 @@ final class CompileTcf
                 'policyVersion' => $list->policy_version,
                 'vendors' => $vendors,
                 'publisherCountryCode' => $country,
+                // Optional in the schema, like atps: absent means none.
+                ...($restrictions !== [] ? ['requireConsentPurposes' => $restrictions] : []),
                 ...($atps !== [] ? ['atps' => array_column($atps, 'id')] : []),
             ],
             locales: $texts,

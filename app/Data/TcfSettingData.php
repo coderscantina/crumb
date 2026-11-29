@@ -23,6 +23,7 @@ final class TcfSettingData extends Data
     /**
      * @param  array<int, int>  $vendors
      * @param  array<int, int>  $atps  Google's ad tech providers for Additional Consent
+     * @param  array<int, int>  $requireConsentPurposes  publisher restrictions
      * @param  array<int, TcfServiceData>  $services
      */
     public function __construct(
@@ -34,6 +35,7 @@ final class TcfSettingData extends Data
         public array $vendors,
         public ?string $publisherCountryCode,
         public array $atps,
+        public array $requireConsentPurposes,
         public bool $resurfaceLink,
         public int $version,
         #[DataCollectionOf(TcfServiceData::class)]
@@ -62,6 +64,7 @@ final class TcfSettingData extends Data
             vendors: array_values(array_map(intval(...), $setting->vendors ?? [])),
             publisherCountryCode: $setting?->publisher_country_code,
             atps: array_values(array_map(intval(...), $setting->atps ?? [])),
+            requireConsentPurposes: array_values(array_map(intval(...), $setting->require_consent_purposes ?? [])),
             resurfaceLink: $setting->resurface_link ?? false,
             version: $setting->version ?? 0,
             services: $project->services->map(fn (Service $service): TcfServiceData => new TcfServiceData(

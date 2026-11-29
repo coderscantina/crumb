@@ -112,18 +112,24 @@ final readonly class RepublishTcfProjects
     /**
      * The publication's files with their TCF part replaced: the TCF config,
      * the services' vendors (a vendor that left the list leaves its
-     * services), and the TCF texts of every locale file.
+     * services, which then wait for their category), and the TCF texts of
+     * every locale file.
      */
     private static function withTcf(Publication $publication, CompiledTcf $tcf): Compiled
     {
         $config = Compiled::object($publication->config);
         $config->tcf = Compiled::object($tcf->config);
+        $scope = [...$publication->scope, 'tcf' => $tcf->scope()];
 
         /** @var stdClass $service */
         foreach ($config->services as $service) {
             if (! $tcf->hasVendor($service->tcfVendor)) {
                 $service->tcfVendor = null;
-                unset($service->load);
+                // Without its vendor it waits for its category again (CompileProject).
+                if (isset($service->load)) {
+                    unset($service->load);
+                    $scope['services'][$service->key] = $service->category;
+                }
             }
         }
 
@@ -133,6 +139,6 @@ final readonly class RepublishTcfProjects
             $file->tcf = Compiled::object($tcf->locales[$locale]);
         }
 
-        return new Compiled($config, $locales, [...$publication->scope, 'tcf' => $tcf->scope()], []);
+        return new Compiled($config, $locales, $scope, []);
     }
 }

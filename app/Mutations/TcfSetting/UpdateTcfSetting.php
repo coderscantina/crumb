@@ -50,10 +50,7 @@ final class UpdateTcfSetting extends Mutation
         $project = Project::query()->with(['tcfSetting', 'services'])->findOrFail($args->projectId);
         $vendors = array_values(array_unique($args->vendors));
         sort($vendors);
-        $atps = $args->atps instanceof Optional ? $args->atps : array_values(array_unique($args->atps));
-        if (is_array($atps)) {
-            sort($atps);
-        }
+        $atps = is_array($args->atps) ? self::sorted($args->atps) : $args->atps;
         $this->validate($project, $args, $vendors, $atps);
 
         $setting = $project->tcfSetting;
@@ -71,7 +68,11 @@ final class UpdateTcfSetting extends Mutation
             'enabled' => $args->enabled,
             'vendors' => $vendors,
             'publisher_country_code' => $args->publisherCountryCode,
-            ...self::given(['resurface_link' => $args->resurfaceLink, 'atps' => $atps]),
+            ...self::given([
+                'resurface_link' => $args->resurfaceLink,
+                'atps' => $atps,
+                'require_consent_purposes' => is_array($args->requireConsentPurposes) ? self::sorted($args->requireConsentPurposes) : $args->requireConsentPurposes,
+            ]),
         ])->save();
 
         $chosen = collect($args->services)->mapWithKeys(fn (TcfServiceVendorArgs $service): array => [$service->id => $service->tcfVendor]);
@@ -87,6 +88,18 @@ final class UpdateTcfSetting extends Mutation
         }
 
         return TcfSettingData::fromProject($project->setRelation('tcfSetting', $setting));
+    }
+
+    /**
+     * @param  array<int, int>  $ids
+     * @return array<int, int>
+     */
+    private static function sorted(array $ids): array
+    {
+        $ids = array_values(array_unique($ids));
+        sort($ids);
+
+        return $ids;
     }
 
     /**

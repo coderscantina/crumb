@@ -22,10 +22,11 @@ use Kit\Reactive\Concurrency\Versioned;
  * @property array<int, int> $vendors
  * @property string|null $publisher_country_code
  * @property array<int, int> $atps Google's ad tech provider IDs for Additional Consent
+ * @property array<int, int> $require_consent_purposes publisher restrictions: of 2, 7, 9 and 10, the purposes flexible vendors must ask consent for
  * @property bool $resurface_link every page links to the settings, so no settings button is needed (0023)
  * @property int $version
  */
-#[Fillable(['project_id', 'enabled', 'vendors', 'publisher_country_code', 'atps', 'resurface_link'])]
+#[Fillable(['project_id', 'enabled', 'vendors', 'publisher_country_code', 'atps', 'require_consent_purposes', 'resurface_link'])]
 class TcfSetting extends Model
 {
     use Auditable;
@@ -39,6 +40,7 @@ class TcfSetting extends Model
         'enabled' => false,
         'vendors' => '[]',
         'atps' => '[]',
+        'require_consent_purposes' => '[]',
         'resurface_link' => false,
     ];
 
@@ -47,7 +49,7 @@ class TcfSetting extends Model
      */
     protected function casts(): array
     {
-        return ['enabled' => 'boolean', 'vendors' => 'array', 'atps' => 'array', 'resurface_link' => 'boolean'];
+        return ['enabled' => 'boolean', 'vendors' => 'array', 'atps' => 'array', 'require_consent_purposes' => 'array', 'resurface_link' => 'boolean'];
     }
 
     /**

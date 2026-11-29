@@ -48,6 +48,9 @@ final readonly class DescribeChanges
                 : []),
             ...$this->look($before['theme'], $after['theme']),
             ...$this->policy($before['policy'], $after['policy']),
+            ...(($before['consentMode'] ?? 'basic') !== ($after['consentMode'] ?? 'basic')
+                ? [new PublishChangeData(Type::ConsentMode, from: $before['consentMode'] ?? 'basic', to: $after['consentMode'] ?? 'basic')]
+                : []),
             ...$this->tcf($before['tcf'] ?? null, $after['tcf'] ?? null),
         ];
     }
@@ -91,7 +94,8 @@ final readonly class DescribeChanges
             } elseif ($old['category'] !== $service['category']) {
                 $changes[] = new PublishChangeData(Type::ServiceMoved, (string) $key, $name, from: $old['category'], to: $service['category'], asksAgain: true);
             } elseif (self::canonical($old) !== self::canonical($service) || self::canonical($this->about($oldTexts, (string) $key)) !== self::canonical($this->about($newTexts, (string) $key))) {
-                $changes[] = new PublishChangeData(Type::ServiceChanged, (string) $key, $name);
+                // Running governed by TCF, or no longer, changes what visitors were told.
+                $changes[] = new PublishChangeData(Type::ServiceChanged, (string) $key, $name, asksAgain: ($old['load'] ?? 'category') !== ($service['load'] ?? 'category'));
             }
         }
 
@@ -227,7 +231,7 @@ final readonly class DescribeChanges
         $oldLinks = $was[$before['locales']['default']]['links'] ?? [];
         $newLinks = $now[$after['locales']['default']]['links'] ?? [];
         $diffs = [];
-        foreach (['privacyPolicy', 'imprint'] as $link) {
+        foreach (['privacyPolicy', 'imprint', 'group'] as $link) {
             if (($oldLinks[$link] ?? null) !== ($newLinks[$link] ?? null)) {
                 $diffs[] = new PublishDiffData($link, $oldLinks[$link] ?? null, $newLinks[$link] ?? null);
             }
@@ -329,6 +333,12 @@ final readonly class DescribeChanges
             $changes[] = new PublishChangeData(Type::PolicyReask, from: (string) $before['reaskAfterRejectDays'], to: (string) $after['reaskAfterRejectDays']);
         }
 
+        // Absent means the consent model's 365 days.
+        [$was, $now] = [$before['reaskAfterAcceptDays'] ?? 365, $after['reaskAfterAcceptDays'] ?? 365];
+        if ($was !== $now) {
+            $changes[] = new PublishChangeData(Type::PolicyReaskAccept, from: (string) $was, to: (string) $now);
+        }
+
         return $changes;
     }
 
@@ -354,6 +364,11 @@ final readonly class DescribeChanges
             if ($count > 0) {
                 $changes[] = new PublishChangeData($type, count: $count, asksAgain: $added !== []);
             }
+        }
+
+        $restrictions = [$before['requireConsentPurposes'] ?? [], $after['requireConsentPurposes'] ?? []];
+        if ($restrictions[0] !== $restrictions[1]) {
+            $changes[] = new PublishChangeData(Type::TcfRestrictions, from: implode(', ', $restrictions[0]), to: implode(', ', $restrictions[1]), asksAgain: true);
         }
 
         return $changes;

@@ -253,11 +253,17 @@ return new class extends Migration
             $table->json('locales');
             $table->string('privacy_policy_url', 2048)->nullable();
             $table->string('imprint_url', 2048)->nullable();
-            // The registrable domain whose subdomains share one consent (0021).
+            // The registrable domain whose subdomains share one consent (0021),
+            // and on TCF projects the page about that group of sites (0023).
             $table->string('cookie_domain', 253)->nullable();
+            $table->string('group_url', 2048)->nullable();
             $table->string('policy_default', 8)->default('opt-in');
             $table->json('policy_regions');
             $table->unsignedSmallInteger('reask_after_reject_days')->default(182);
+            // Null: the consent model's 365 days (0023).
+            $table->unsignedSmallInteger('reask_after_accept_days')->nullable();
+            // Google Consent Mode: basic or advanced (GoogleConsentMode, 0023).
+            $table->string('consent_mode', 8)->default('basic');
             $table->json('theme');
             $table->json('texts');
             $table->unsignedInteger('version')->default(1);
@@ -305,6 +311,8 @@ return new class extends Migration
             $table->json('storage');
             $table->json('consent_mode');
             $table->unsignedInteger('tcf_vendor')->nullable();
+            // When it runs (ServiceLoad): `tcf` only takes effect with a TCF vendor.
+            $table->string('load', 8)->default('category');
             $table->unsignedInteger('version')->default(1);
             $table->timestamps();
 
@@ -519,7 +527,9 @@ return new class extends Migration
         // publisher. TCF only reaches the published config when the
         // installation has a CMP ID (config crumb.tcf.cmp_id).
         // `atps` are Google's ad tech providers for Additional Consent, none
-        // preselected. `resurface_link` says the agency confirmed that every page links to
+        // preselected. `require_consent_purposes` are the publisher
+        // restrictions: purposes of 2, 7, 9 and 10 for which flexible vendors
+        // must ask for consent instead of relying on legitimate interest. `resurface_link` says the agency confirmed that every page links to
         // the settings (the cookie information embed or a footer link), which
         // stands in for the settings button (0023).
         Schema::create('tcf_settings', function (Blueprint $table) {
@@ -530,6 +540,7 @@ return new class extends Migration
             $table->json('vendors');
             $table->string('publisher_country_code', 2)->nullable();
             $table->json('atps');
+            $table->json('require_consent_purposes');
             $table->boolean('resurface_link')->default(false);
             $table->unsignedInteger('version')->default(1);
             $table->timestamps();

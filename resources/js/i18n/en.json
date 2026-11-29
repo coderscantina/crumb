@@ -1286,7 +1286,19 @@
     "problems": {
       "privacyPolicy": "Add the privacy policy link in the settings: the banner links to it.",
       "imprint": "A text links to the imprint: add its link in the settings.",
-      "sharedTcf": "Shared consent across subdomains does not work with TCF yet: empty the shared consent domain in the settings, or turn TCF off."
+      "tcfVendorList": "TCF is on, but no Global Vendor List has been synced yet: run php artisan tcf:sync.",
+      "tcfVendors": "TCF is on, but none of the selected vendors is in the current Global Vendor List.",
+      "tcfCountry": "TCF is on: choose the publisher's country in the TCF tab.",
+      "tcfCmpList": "TCF is on, but IAB's CMP list has not been synced yet: run php artisan tcf:sync.",
+      "tcfCmpUnlisted": "The installation's CMP ID is not on IAB's CMP list: check CRUMB_TCF_CMP_ID.",
+      "tcfCmpDeleted": "IAB has deleted the installation's CMP ID from its CMP list: TCF cannot be published with it.",
+      "tcfLayout": "TCF needs the modal layout, which covers the page until the visitor chooses: change it in the theme.",
+      "tcfSettingsButton": "TCF needs a way back to the settings on every page: turn on the settings button in the theme, or confirm in the TCF tab that every page links to them.",
+      "tcfContrast": "TCF needs a contrast of at least 5:1 for the main buttons: pick a stronger primary colour in the theme.",
+      "tcfCss": "TCF projects cannot use custom CSS, which could hide what visitors must see: empty it in the theme.",
+      "tcfGroupLink": "TCF with consent shared across subdomains needs the page about the group of sites: add its link in the settings.",
+      "tcfLoad": "A service runs governed by TCF without a TCF vendor: link it to its vendor in the TCF tab, or let it wait for its category.",
+      "consentModeAdvanced": "Advanced Consent Mode runs every service with Consent Mode signals before consent, and only Google tags answer with cookieless pings: remove the signals from the other services, or use basic."
     },
     "publish": {
       "action": "Publish version {version}",
@@ -1736,7 +1748,7 @@
       "locale-added": "{language} is added as a language",
       "locale-removed": "{language} is removed as a language",
       "default-locale": "The default language changes from {from} to {to}",
-      "links": "The privacy policy or imprint link changes",
+      "links": "The privacy policy, imprint or group of sites link changes",
       "layout": "The layout changes from {from} to {to}",
       "position": "The position changes from {from} to {to}",
       "look": "Colours, buttons or shape look different",
@@ -1747,17 +1759,21 @@
       "policy-default": "The default mode changes from {from} to {to}",
       "policy-regions": "{count} region follows another mode | {count} regions follow another mode",
       "policy-reask": "After a reject the banner asks again after {to} days, not {from}",
+      "policy-reask-accept": "After an accept the banner asks again after {to} days, not {from}",
+      "consent-mode": "Google Consent Mode changes from {from} to {to}",
       "tcf-on": "IAB TCF is switched on",
       "tcf-off": "IAB TCF is switched off",
       "tcf-vendors": "{count} TCF vendor is added or removed | {count} TCF vendors are added or removed",
       "tcf-atps": "{count} Google ad tech provider is added or removed | {count} Google ad tech providers are added or removed",
+      "tcf-restrictions": "Purposes that need consent instead of legitimate interest change from {from} to {to}",
       "details": "Show before and after",
       "before": "Before",
       "after": "After",
       "unset": "Not set",
       "linkNames": {
         "privacyPolicy": "Privacy policy",
-        "imprint": "Imprint"
+        "imprint": "Imprint",
+        "group": "Group of sites"
       }
     },
     "status": {

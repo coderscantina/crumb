@@ -11,6 +11,7 @@ use App\Rules\ShippedLocale;
 use Spatie\LaravelData\Attributes\Validation\Rule;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -37,6 +38,8 @@ final class UpdateProjectArgs extends Data
         public ?string $privacyPolicyUrl = null,
         public ?string $imprintUrl = null,
         public ?string $cookieDomain = null,
+        /** On TCF projects with a cookie domain, the page about the group of sites (0023). Left out: kept. */
+        public string|null|Optional $groupUrl = new Optional,
     ) {}
 
     /**
@@ -53,6 +56,7 @@ final class UpdateProjectArgs extends Data
             'privacyPolicyUrl' => ['nullable', 'string', 'max:2048', 'url:http,https'],
             'imprintUrl' => ['nullable', 'string', 'max:2048', 'url:http,https'],
             'cookieDomain' => ['nullable', 'string', new Domain, new CookieDomain],
+            'groupUrl' => ['nullable', 'string', 'max:2048', 'url:http,https'],
         ];
     }
 }

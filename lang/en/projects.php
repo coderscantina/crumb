@@ -54,7 +54,9 @@ return [
         'tcfSettingsButton' => 'TCF needs a way back to the settings on every page: turn on the settings button in the theme, or confirm in the TCF tab that every page links to them.',
         'tcfContrast' => 'TCF needs a contrast of at least 5:1 for the main buttons: pick a stronger primary colour in the theme.',
         'tcfCss' => 'TCF projects cannot use custom CSS, which could hide what visitors must see: empty it in the theme.',
-        'sharedTcf' => 'Shared consent across subdomains does not work with TCF yet: empty the shared consent domain in the settings, or turn TCF off.',
+        'tcfGroupLink' => 'TCF with consent shared across subdomains needs the page about the group of sites: add its link in the settings.',
+        'tcfLoad' => 'A service runs governed by TCF without a TCF vendor: link it to its vendor in the TCF tab, or let it wait for its category.',
+        'consentModeAdvanced' => 'Advanced Consent Mode runs every service with Consent Mode signals before consent, and only Google tags answer with cookieless pings: remove the signals from the other services, or use basic.',
     ],
     'tcf' => [
         'off' => 'TCF is off for this installation: it needs an IAB CMP ID in CRUMB_TCF_CMP_ID.',

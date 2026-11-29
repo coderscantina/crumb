@@ -201,15 +201,28 @@ final class TcfPublishTest extends TestCase
     }
 
     #[Test]
-    public function a_tcf_project_cannot_share_consent_across_subdomains(): void
+    public function a_tcf_project_shares_consent_across_subdomains_with_a_page_about_the_group(): void
     {
-        // The TC string is stored per origin, so a subdomain could keep an older TCF choice than the shared cookie.
+        // The group-scope notice links a page about the sites that share the TC string (0023).
         $this->project->update(['cookie_domain' => 'example.com']);
-
         $this->mutate('projects.publish', ['id' => $this->project->id])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['project' => 'Shared consent across subdomains does not work with TCF yet']);
+            ->assertJsonValidationErrors(['project' => 'TCF with consent shared across subdomains needs the page about the group of sites']);
         $this->assertSame([], $this->disk->allFiles());
+
+        $this->mutate('projects.update', [
+            'id' => $this->project->id, 'version' => $this->project->refresh()->version, 'name' => $this->project->name,
+            'domains' => ['www.example.com', 'shop.example.com'], 'defaultLocale' => 'en', 'locales' => ['en', 'de'],
+            'privacyPolicyUrl' => 'https://example.com/privacy', 'cookieDomain' => 'example.com', 'groupUrl' => 'https://example.com/our-sites',
+        ])->assertOk()->assertJsonPath('result.groupUrl', 'https://example.com/our-sites');
+        $this->publish();
+
+        $config = $this->configIn((string) $this->disk->get("p_{$this->project->key}.v1.js"));
+        $this->assertSame(['example.com', 8], [json_decode($config, true)['cookieDomain'], json_decode($config, true)['tcf']['vendors'][0]]);
+        $this->assertSame([], $this->schemaErrors('Config', $config));
+        $english = (string) $this->disk->get("l/{$this->project->key}.v1/en.json");
+        $this->assertSame('https://example.com/our-sites', json_decode($english, true)['links']['group']);
+        $this->assertSame([], $this->schemaErrors('LocaleFile', $english));
     }
 
     #[Test]

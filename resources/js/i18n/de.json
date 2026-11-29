@@ -1286,7 +1286,19 @@
     "problems": {
       "privacyPolicy": "Trage in den Einstellungen den Link zur Datenschutzerklärung ein: Das Banner verlinkt sie.",
       "imprint": "Ein Text verlinkt das Impressum: Trage seinen Link in den Einstellungen ein.",
-      "sharedTcf": "Eine gemeinsame Einwilligung für Subdomains geht noch nicht mit TCF: Leere in den Einstellungen die gemeinsame Einwilligungs-Domain oder schalte TCF aus."
+      "tcfVendorList": "TCF ist an, aber es wurde noch keine Global Vendor List synchronisiert: php artisan tcf:sync ausführen.",
+      "tcfVendors": "TCF ist an, aber keiner der gewählten Anbieter steht in der aktuellen Global Vendor List.",
+      "tcfCountry": "TCF ist an: Wähle im TCF-Tab das Land des Publishers.",
+      "tcfCmpList": "TCF ist an, aber die CMP-Liste von IAB wurde noch nicht synchronisiert: php artisan tcf:sync ausführen.",
+      "tcfCmpUnlisted": "Die CMP-ID der Installation steht nicht auf der CMP-Liste von IAB: prüfe CRUMB_TCF_CMP_ID.",
+      "tcfCmpDeleted": "IAB hat die CMP-ID der Installation von seiner CMP-Liste gelöscht: TCF lässt sich damit nicht veröffentlichen.",
+      "tcfLayout": "TCF braucht das Modal-Layout, das die Seite bis zur Entscheidung abdeckt: Ändere es in der Gestaltung.",
+      "tcfSettingsButton": "TCF braucht auf jeder Seite einen Weg zurück zu den Einstellungen: Schalte in der Gestaltung den Einstellungs-Button ein oder bestätige im TCF-Tab, dass jede Seite darauf verlinkt.",
+      "tcfContrast": "TCF braucht für die Hauptbuttons einen Kontrast von mindestens 5:1: Wähle in der Gestaltung eine kräftigere Hauptfarbe.",
+      "tcfCss": "TCF-Projekte können kein eigenes CSS verwenden, weil es verbergen könnte, was Besucher sehen müssen: Leere es in der Gestaltung.",
+      "tcfGroupLink": "TCF mit einer Einwilligung für alle Subdomains braucht die Seite über die Seitengruppe: Trage ihren Link in den Einstellungen ein.",
+      "tcfLoad": "Ein Dienst läuft nach TCF ohne TCF-Anbieter: Verknüpfe ihn im TCF-Tab mit seinem Anbieter oder lass ihn auf seine Kategorie warten.",
+      "consentModeAdvanced": "Der erweiterte Consent Mode startet jeden Dienst mit Consent-Mode-Signalen vor der Einwilligung, und nur Google-Tags antworten mit cookielosen Pings: Entferne die Signale bei den anderen Diensten oder nutze den einfachen Modus."
     },
     "publish": {
       "action": "Version {version} veröffentlichen",
@@ -1736,7 +1748,7 @@
       "locale-added": "{language} kommt als Sprache dazu",
       "locale-removed": "{language} entfällt als Sprache",
       "default-locale": "Die Standardsprache wechselt von {from} zu {to}",
-      "links": "Der Link zur Datenschutzerklärung oder zum Impressum ändert sich",
+      "links": "Der Link zur Datenschutzerklärung, zum Impressum oder zur Seitengruppe ändert sich",
       "layout": "Das Layout wechselt von {from} zu {to}",
       "position": "Die Position wechselt von {from} zu {to}",
       "look": "Farben, Schaltflächen oder Form sehen anders aus",
@@ -1747,17 +1759,21 @@
       "policy-default": "Der Standardmodus wechselt von {from} zu {to}",
       "policy-regions": "{count} Region folgt einem anderen Modus | {count} Regionen folgen einem anderen Modus",
       "policy-reask": "Nach einer Ablehnung fragt das Banner nach {to} Tagen erneut, nicht nach {from}",
+      "policy-reask-accept": "Nach einer Zustimmung fragt das Banner nach {to} Tagen erneut, nicht nach {from}",
+      "consent-mode": "Google Consent Mode wechselt von {from} zu {to}",
       "tcf-on": "IAB TCF wird eingeschaltet",
       "tcf-off": "IAB TCF wird ausgeschaltet",
       "tcf-vendors": "{count} TCF-Anbieter kommt dazu oder entfällt | {count} TCF-Anbieter kommen dazu oder entfallen",
       "tcf-atps": "{count} Google-Werbepartner kommt dazu oder entfällt | {count} Google-Werbepartner kommen dazu oder entfallen",
+      "tcf-restrictions": "Zwecke, die Einwilligung statt berechtigtem Interesse brauchen, wechseln von {from} zu {to}",
       "details": "Vorher und nachher zeigen",
       "before": "Vorher",
       "after": "Nachher",
       "unset": "Nicht gesetzt",
       "linkNames": {
         "privacyPolicy": "Datenschutzerklärung",
-        "imprint": "Impressum"
+        "imprint": "Impressum",
+        "group": "Seitengruppe"
       }
     },
     "status": {

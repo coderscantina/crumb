@@ -456,6 +456,9 @@ declare namespace App {
       policyDefault: App.Enums.ConsentMode,
       policyRegions: App.Data.RegionModeData[],
       reaskAfterRejectDays: number,
+      reaskAfterAcceptDays: number | null,
+      consentMode: App.Enums.GoogleConsentMode,
+      groupUrl: string | null,
       layout: string,
       position: string,
       tokens: App.Data.ThemeTokensData,
@@ -681,6 +684,7 @@ declare namespace App {
       cookies: App.Data.ServiceCookieData[],
       storage: App.Data.ServiceStorageData[],
       consentMode: string[],
+      load: App.Enums.ServiceLoad,
       version: number,
     };
     export type ServiceStorageData = {
@@ -723,6 +727,7 @@ declare namespace App {
       vendors: number[],
       publisherCountryCode: string | null,
       atps: number[],
+      requireConsentPurposes: number[],
       resurfaceLink: boolean,
       version: number,
       services: App.Data.TcfServiceData[],
@@ -808,6 +813,7 @@ declare namespace App {
       privacyPolicyUrl: string | null,
       imprintUrl: string | null,
       cookieDomain: string | null,
+      groupUrl?: string | null,
     };
     export type UpdateProjectPolicyArgs = {
       id: string,
@@ -815,6 +821,8 @@ declare namespace App {
       policyDefault: App.Enums.ConsentMode,
       policyRegions: App.Data.RegionModeData[],
       reaskAfterRejectDays: number,
+      reaskAfterAcceptDays?: number | null,
+      consentMode?: App.Enums.GoogleConsentMode,
     };
     export type UpdateProjectTextsArgs = {
       id: string,
@@ -848,6 +856,7 @@ declare namespace App {
       cookies: App.Data.ServiceCookieData[],
       storage: App.Data.ServiceStorageData[],
       consentMode: string[],
+      load?: App.Enums.ServiceLoad,
     };
     export type UpdateTcfSettingArgs = {
       projectId: string,
@@ -858,6 +867,7 @@ declare namespace App {
       services: App.Data.TcfServiceVendorArgs[],
       resurfaceLink?: boolean,
       atps?: number[],
+      requireConsentPurposes?: number[],
     };
     export type UpgradeData = {
       from: string,
@@ -917,15 +927,17 @@ declare namespace App {
     export type ConsentMode = 'opt-in' | 'opt-out';
     export type ConsentOutcome = 'accepted' | 'rejected' | 'partial';
     export type FindingType = 'cookie' | 'storage' | 'request';
+    export type GoogleConsentMode = 'basic' | 'advanced';
     export type MatchSource = 'service' | 'ocd' | 'ai';
     export type NotificationChannel = 'mail' | 'sms';
     export type NotificationStatus = 'unseen' | 'seen' | 'archived';
     export type ProjectCopyGroup = 'theme' | 'services' | 'scripts' | 'policy' | 'texts';
     export type PublicationStatus = 'pending' | 'published' | 'rejected' | 'superseded';
-    export type PublishChangeType = 'service-added' | 'service-removed' | 'service-moved' | 'service-changed' | 'category-added' | 'category-removed' | 'category-preselected' | 'script-added' | 'script-removed' | 'script-changed' | 'texts' | 'locale-added' | 'locale-removed' | 'default-locale' | 'links' | 'layout' | 'position' | 'look' | 'settings-button' | 'shared-consent' | 'policy-default' | 'policy-regions' | 'policy-reask' | 'tcf-on' | 'tcf-off' | 'tcf-vendors' | 'tcf-atps';
+    export type PublishChangeType = 'service-added' | 'service-removed' | 'service-moved' | 'service-changed' | 'category-added' | 'category-removed' | 'category-preselected' | 'script-added' | 'script-removed' | 'script-changed' | 'texts' | 'locale-added' | 'locale-removed' | 'default-locale' | 'links' | 'layout' | 'position' | 'look' | 'settings-button' | 'shared-consent' | 'policy-default' | 'policy-regions' | 'policy-reask' | 'policy-reask-accept' | 'consent-mode' | 'tcf-on' | 'tcf-off' | 'tcf-vendors' | 'tcf-atps' | 'tcf-restrictions';
     export type ScanDriver = 'playwright-worker' | 'cloudflare';
     export type ScanReportScope = 'none' | 'project' | 'client';
     export type ScanStatus = 'queued' | 'running' | 'done' | 'failed';
+    export type ServiceLoad = 'category' | 'tcf';
     export type SystemPublication = 'vendor-list' | 'tcf-suspended';
     export type TranslationState = 'ai-draft' | 'checked';
   }

@@ -11,6 +11,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Kit\Reactive\Attributes\ReactiveMutation;
 use Kit\Reactive\Mutation;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 
 /**
  * Changes a project's settings: name, domains, locales, the privacy
@@ -44,6 +45,7 @@ final class UpdateProject extends Mutation
             'privacy_policy_url' => $args->privacyPolicyUrl,
             'imprint_url' => $args->imprintUrl,
             'cookie_domain' => $args->cookieDomain,
+            ...($args->groupUrl instanceof Optional ? [] : ['group_url' => $args->groupUrl]),
         ])->save();
 
         return ProjectData::fromModel($project->load(ProjectData::WITH));

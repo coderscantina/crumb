@@ -14,6 +14,7 @@ use Illuminate\Validation\ValidationException;
 use Kit\Reactive\Attributes\ReactiveMutation;
 use Kit\Reactive\Mutation;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 
 /**
  * Edits a service. Its key stays, since site markup names it; moving it to
@@ -52,6 +53,7 @@ final class UpdateService extends Mutation
             'cookies' => array_map(fn (ServiceCookieData $cookie): array => $cookie->toArray(), $args->cookies),
             'storage' => array_map(fn (ServiceStorageData $storage): array => $storage->toArray(), $args->storage),
             'consent_mode' => array_values($args->consentMode),
+            ...($args->load instanceof Optional ? [] : ['load' => $args->load]),
         ])->save();
 
         return ServiceData::fromModel($service);
