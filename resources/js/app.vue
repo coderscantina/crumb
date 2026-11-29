@@ -8,6 +8,7 @@ import CommandPalette from '~/components/CommandPalette.vue'
 import ConfirmDialog from '~/components/ConfirmDialog.vue'
 import KeyboardShortcutsDialog from '~/components/KeyboardShortcutsDialog.vue'
 import { applyBrandAccent, useBrand } from '~/composables/useBrand'
+import { useColorMode } from '~/composables/useColorMode'
 import AppLayout from '~/layouts/AppLayout.vue'
 import UnauthenticatedLayout from '~/layouts/UnauthenticatedLayout.vue'
 
@@ -25,7 +26,8 @@ const layout = computed(() =>
 const pageKey = computed(() => route.matched[0]?.path ?? route.path)
 
 const brand = useBrand()
-watchEffect(() => applyBrandAccent(brand.value))
+const { isDark } = useColorMode()
+watchEffect(() => applyBrandAccent(brand.value, isDark.value))
 </script>
 
 <template>

@@ -23,6 +23,8 @@ window.__APP_CONFIG__ = {
     logoUrl: null,
     accent: null,
     accentForeground: null,
+    accentDark: null,
+    accentDarkForeground: null,
     supportEmail: null,
     supportUrl: null,
     whiteLabel: false,

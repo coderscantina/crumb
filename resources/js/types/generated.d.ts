@@ -48,6 +48,8 @@ declare namespace App {
       logoUrl: string | null,
       accent: string | null,
       accentForeground: string | null,
+      accentDark: string | null,
+      accentDarkForeground: string | null,
       supportEmail: string | null,
       supportUrl: string | null,
       whiteLabel: boolean,

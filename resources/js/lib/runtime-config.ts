@@ -29,6 +29,8 @@ export const runtimeConfig = {
     logoUrl: null,
     accent: null,
     accentForeground: null,
+    accentDark: null,
+    accentDarkForeground: null,
     supportEmail: null,
     supportUrl: null,
     whiteLabel: false,

@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Support\Brand;
 use App\Support\CurrentTeam;
 use App\Support\RuntimeConfigPayload;
+use App\Support\Theme;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Facades\Mail;
@@ -47,6 +48,19 @@ final class BrandTest extends TestCase
             ->assertJsonPath('brand.accentForeground', '#ffffff')
             ->assertJsonPath('brand.supportEmail', 'help@acme.test')
             ->assertJsonPath('brand.whiteLabel', true);
+    }
+
+    #[Test]
+    public function a_dark_accent_gets_a_lighter_variant_for_dark_mode(): void
+    {
+        config(['crumb.brand.accent' => '#1d4ed8']);
+        $brand = Brand::install();
+
+        // Blue-700 reaches only 2.4:1 on the dark canvas, so dark mode gets a lighter blue that stands out and still carries text.
+        $this->assertSame('#1d4ed8', $brand->accent);
+        $this->assertNotSame('#1d4ed8', $brand->accentDark);
+        $this->assertGreaterThanOrEqual(3.0, Theme::contrast((string) $brand->accentDark, '#131316'));
+        $this->assertNotNull($brand->accentDarkForeground);
     }
 
     #[Test]

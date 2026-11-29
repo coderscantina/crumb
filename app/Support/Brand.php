@@ -22,6 +22,14 @@ final class Brand
 
     public const string ACCENT_PATTERN = '/^#[0-9a-f]{6}$/i';
 
+    /** The canvas behind accent text: `--card` in light mode, `--surface` (gray-925) in dark mode. */
+    private const string LIGHT_SURFACE = '#ffffff';
+
+    private const string DARK_SURFACE = '#131316';
+
+    /** Accent text and focus rings must stand out from the canvas, the WCAG bar for large text and UI parts. */
+    private const float SURFACE_CONTRAST = 3.0;
+
     public static function install(): BrandData
     {
         $logo = config('crumb.brand.logo_url');
@@ -98,16 +106,54 @@ final class Brand
         return $light >= $dark ? self::ON_ACCENT_LIGHT : self::ON_ACCENT_DARK;
     }
 
+    /**
+     * The accent as shown on one mode's canvas: the brand colour itself when it
+     * stands out at 3:1, else the first step towards white (dark mode) or black
+     * (light mode) that does and still carries text at 4.5:1. A navy brand gets
+     * a lighter navy in dark mode instead of being refused.
+     */
+    public static function onSurface(string $accent, bool $dark): string
+    {
+        [$surface, $towards] = $dark ? [self::DARK_SURFACE, '#ffffff'] : [self::LIGHT_SURFACE, '#000000'];
+
+        for ($step = 0; $step <= 20; $step++) {
+            $candidate = self::mix($accent, $towards, 1 - $step / 20);
+
+            if (Theme::contrast($candidate, $surface) >= self::SURFACE_CONTRAST && self::usableAccent($candidate)) {
+                return $candidate;
+            }
+        }
+
+        return $accent;
+    }
+
     private static function make(string $name, ?string $logoUrl, ?string $accent, ?string $supportEmail, ?string $supportUrl, bool $whiteLabel): BrandData
     {
+        $light = $accent === null ? null : self::onSurface($accent, dark: false);
+        $dark = $accent === null ? null : self::onSurface($accent, dark: true);
+
         return new BrandData(
             name: $name,
             logoUrl: $logoUrl,
-            accent: $accent,
-            accentForeground: $accent === null ? null : self::onAccent($accent),
+            accent: $light,
+            accentForeground: $light === null ? null : self::onAccent($light),
+            accentDark: $dark,
+            accentDarkForeground: $dark === null ? null : self::onAccent($dark),
             supportEmail: $supportEmail,
             supportUrl: $supportUrl,
             whiteLabel: $whiteLabel,
         );
+    }
+
+    /** `$share` of `$a` mixed with `$b` in sRGB, as `#rrggbb`. */
+    private static function mix(string $a, string $b, float $share): string
+    {
+        $channels = static fn (string $hex): array => array_map(hexdec(...), str_split(ltrim($hex, '#'), 2));
+
+        return '#'.implode('', array_map(
+            static fn (int|float $x, int|float $y): string => str_pad(dechex((int) round($x * $share + $y * (1 - $share))), 2, '0', STR_PAD_LEFT),
+            $channels($a),
+            $channels($b),
+        ));
     }
 }

@@ -14,17 +14,19 @@ export function useBrand() {
   return computed<App.Data.BrandData>(() => auth.me.value?.brand ?? runtimeConfig.brand)
 }
 
-/** Sets the accent tokens on <html> from the brand; a brand without one hands back to the picker. */
-export function applyBrandAccent(brand: App.Data.BrandData): void {
+/**
+ * Sets the accent tokens on <html> from the brand, in the variant made for the
+ * current mode; a brand without one hands back to the picker.
+ */
+export function applyBrandAccent(brand: App.Data.BrandData, dark: boolean): void {
   const style = document.documentElement.style
+  const accent = dark ? brand.accentDark : brand.accent
+  const foreground = dark ? brand.accentDarkForeground : brand.accentForeground
 
-  if (brand.accent && brand.accentForeground) {
-    style.setProperty('--accent', brand.accent)
-    style.setProperty(
-      '--accent-hover',
-      `color-mix(in oklch, ${brand.accent} 85%, ${brand.accentForeground})`
-    )
-    style.setProperty('--accent-foreground', brand.accentForeground)
+  if (accent && foreground) {
+    style.setProperty('--accent', accent)
+    style.setProperty('--accent-hover', `color-mix(in oklch, ${accent} 85%, ${foreground})`)
+    style.setProperty('--accent-foreground', foreground)
     return
   }
 
