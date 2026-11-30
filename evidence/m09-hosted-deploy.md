@@ -74,7 +74,7 @@ The full run of the repository's checks is in the completion report, with each r
 
 In the order Mike would run it. **Needs yes** marks every step that changes the account or GitHub. **Shared** marks a step that touches something other apps use: Aurora `nb`, the shared Valkey, the shared load balancer, DNS for `coderscantina.com`. **IAM** marks a step that creates or changes IAM. Commands assume `AWS_PROFILE=coderscantina` and `AWS_REGION=eu-west-1`.
 
-**Prerequisite for steps 10 and 14:** the new shared ElastiCache Valkey exists, with cluster mode off, TLS and AUTH ([docs/hosted.md](../docs/hosted.md#valkey)). Three apps share it. It is not built yet, and its plan is still being written. From it come `RedisHost` (the primary endpoint), `RedisSecurityGroup`, the AUTH token and crumb's two database numbers.
+**Prerequisite for steps 10 and 14:** the shared Valkey, barkeep's stack `platform-valkey` (created and rehearsed on 2026-11-30, roadie runs on it). From its outputs come `RedisHost` (`PrimaryEndpoint`), `RedisSecurityGroup` (`SecurityGroupId`) and the secret `CrumbSecretArn`, whose `password` is crumb's user password; crumb's databases are 6 and 7 ([docs/hosted.md](../docs/hosted.md#valkey)).
 
 ### Before anything (read only)
 
@@ -110,6 +110,9 @@ In the order Mike would run it. **Needs yes** marks every step that changes the 
 4. The public repository `coderscantina/crumb` exists. Leave the repository variable `AWS_DEPLOY_ROLE_ARN` unset until step 13: until then every push runs Deploy as two skipped jobs, green.
 
 ### 1. Certificates (checks only)
+
+Batch 1 ran on 2026-11-30: both certificates `ISSUED` for `coderscantina.com` and `*.coderscantina.com` (us-east-1 until 2027-01-23, the listener's until 2027-01-28), priorities 700 and 710 free, no OIDC provider, SES out of the sandbox with `coderscantina.com` verified, `consent.coderscantina.com` not resolving, no `crumb*` stacks.
+
 
 5. **Check:** `aws acm describe-certificate --region us-east-1 --certificate-arn <CertificateArn from step 2>` shows `ISSUED` and `*.coderscantina.com` among its names. Nothing to request. It is the `CertificateArn` of step 8. On 2026-11-30 it ran until 2027-01-23, with renewal succeeding.
 6. **Check:** the listener's default certificate (`aws elbv2 describe-listener-certificates --listener-arn <ListenerArn>`, then `aws acm describe-certificate` on it) is `ISSUED` and covers `*.coderscantina.com`. CloudFront checks it against `consent.coderscantina.com`. Nothing to request or add. On 2026-11-30 it ran until 2027-01-28, DNS validated, with renewal succeeding.
