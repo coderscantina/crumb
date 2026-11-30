@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-11-29. Read by agents at the start of a thread; rewrite it before handing back.
+Updated 2026-11-30. Read by agents at the start of a thread; rewrite it before handing back.
 
 ## Branches
 
@@ -26,26 +26,21 @@ None. Outside Git: the integration worktree's `.demo/seed-project.ts` now writes
 
 ## Unmerged branches
 
-- `t3/shopify-consent-install-guide` (worktree `~/.t3/worktrees/crumb/t3-4cedd6e9-03a452e999c3bc83`): the Shopify Customer Privacy bridge and Shopware and React install tabs, a WIP commit `e8c9542` from an agent stopped by the Claude weekly limit. Unchecked; finish it, run `bin/gate` and `tests/e2e/project.ts`, then merge.
+- `t3/grill-internal-beta-readiness`: `main` plus decisions [0025](decisions/0025-internal-beta.md) (internal beta) and [0026](decisions/0026-environments.md) (environments), the milestone 11 brief, 0019 and 0020 adopted. Docs only.
+- Four delegate branches started 2026-11-30 from `t3/grill-internal-beta-readiness`, each in its own worktree: the Shopify install guide (rebuilt from the WIP `e8c9542` onto current code), the scanner settling on network idle, approval notifications, and milestone 11. They share the lock `/tmp/crumb-e2e.lock` for the fixed-port e2e scripts.
+- `t3/shopify-consent-install-guide` (worktree `~/.t3/worktrees/crumb/t3-4cedd6e9-03a452e999c3bc83`, with uncommitted screenshots that aren't ours): replaced by the rebuilt branch above. Drop it once that merges.
 
 ## Waiting on Mike
 
-- Pushing `main`, which runs CI on everything since milestone 10's local part. Recommended: yes, after reviewing the demo.
-- Approving the new EN and DE texts `cookieChoices`, `cookieChoicesDescription` and `vendorSearch` (locales/en.json, de.json, tcf); the other 25 locales carry AI drafts.
-- A client's decline reason is free text kept on the publication and visible to everyone who sees the project history.
-- Per-service choices in the standard banner (both reviewers mark it needed for 9 on parity): category defaults stay, a visitor may override single services, and the overrides go into tag gating, withdrawal and the consent record. Recommended: yes, as an opt-in project setting.
-- TCF projects: lock the TCF wording and button labels (recommended), and warn in the publish review when a hand-started publish ships a runtime without a raised `CRUMB_TCF_CMP_VERSION` (recommended).
-- Approving the rewritten DE and EN descriptions of the Google services (commit `988637b`).
-- Proposed records [0019](decisions/0019-consent-statistics-rollup.md) (statistics rollup) and [0020](decisions/0020-managed-scripts-and-cookie-information.md) (managed scripts and cookie information). Recommended: adopt both.
-- The design rules the UX wave wrote into [design.md](design.md) as proposed, and the other open decisions in the [milestone index](milestones/README.md#open-decisions), among them notifications for pending approvals and the installer setup code.
-- Assumptions of the agency wave: copying settings and the team template reach every project of the team, not only the client's; UET's `ad_storage` follows the visitor's categories on TCF projects too; the published config gains an optional `uet` field (schema 1); the `microsoft-ads` script template no longer sends its own consent lines.
-- Assumptions of the follow-ups: the Links copy group starts unticked; copying TCF leaves out `resurface_link` (the agency's confirmation that every page links to the settings) and removes the target's TCF settings when the source has none; auditing experiments also sends `experiments.*` events to webhooks.
-- Filling the 19 `[MIKE: ...]` blanks in `resources/legal/dpa/2026-11-draft.md` before the first hosted invite.
-- The AWS apply of milestone 09, step by step, Mike's yes before every IAM step and every change to a shared resource ([evidence/m09-hosted-deploy.md](../evidence/m09-hosted-deploy.md)).
+- The schema decision for a test environment's own consent state name ([0026](decisions/0026-environments.md)). Milestone 11 proposes it.
+- The new EN and DE strings from the four branches above, once they report.
+- The AWS apply in four batches ([0025](decisions/0025-internal-beta.md)): certificates and DNS, IAM and CI, the stacks, go-live. The read-only inventory for step 2 is being collected.
+- Filling the 19 `[MIKE: ...]` blanks in the DPA before the first outside agency (not needed for the beta).
+- Per-service choices, TCF wording lock and CMP version warning, and the other items [0025](decisions/0025-internal-beta.md) moved past the beta.
 
 ## Next
 
-1. Finish the install paths branch, then council round 3, until every axis is 9 from both reviewers. Per-service choices wait on Mike.
-   Follow-ups: `bin/gate --changed` fails pint on `public/index.php` (the full gate excludes it); `lang/*/projects.php` `projects.tcf.off` still names `CRUMB_TCF_CMP_ID`; one flaky `InvalidationTest` run (`array_keys` turning digit keys into integers, suspected). One flaky `TcfSuspensionTest` run: `liftedAt` compared with `now()` one second later.
-2. After the merge into `main`: the first release.
-3. Follow-ups in the milestone index's known gaps.
+1. Merge the four branches into one integration branch, run `bin/gate` and the e2e scripts on it, merge into `main` and push (Mike's go is part of 0025). Then the first CI run.
+2. The AWS apply in four batches, then step 19's smoke test with one environment promote, and the Safari and Firefox spot check.
+3. Coder's Cantina's own sites for one week, then clients one at a time.
+4. Follow-ups: `bin/gate --changed` fails pint on `public/index.php` (the full gate excludes it); `lang/*/projects.php` `projects.tcf.off` still names `CRUMB_TCF_CMP_ID`; flaky `InvalidationTest` and `TcfSuspensionTest` runs; the milestone index's known gaps.
