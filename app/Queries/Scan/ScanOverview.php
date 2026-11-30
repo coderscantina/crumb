@@ -59,6 +59,7 @@ final class ScanOverview extends Query
             startUrls: $settings->start_urls,
             defaultStartUrls: ScanSettings::defaultStartUrls($project),
             scans: ScanData::collect(Scan::query()->where('project_id', $project->id)->with('requester')->orderByDesc('id')->limit(10)->get()->all()),
+            basicAuthUsername: $settings->basic_auth['username'] ?? null,
         );
     }
 }

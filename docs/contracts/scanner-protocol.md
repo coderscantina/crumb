@@ -21,6 +21,8 @@ The worker pulls jobs from the app (`GET /api/scanner/jobs`, authenticated with 
 
 Pages come from the project's sitemaps, then the start URLs, capped at 50 per project by default. Scans run weekly and on demand.
 
+A test environment's site often sits behind basic auth ([0026](../decisions/0026-environments.md)). Its job then carries `basicAuth`: the user name, the password and the environment's domains. A driver gives the credentials only to a page on one of those domains or a subdomain of one, and only for that page's own origin, so the browser never answers another host's challenge with them. The app sends them the same way when it reads robots.txt and sitemaps. They are stored encrypted and never shown again in the admin.
+
 ## Passes
 
 Every page gets a fresh browser context per pass, so each finding belongs to exactly one page and results don't depend on page order.
