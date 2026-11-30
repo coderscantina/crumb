@@ -102,10 +102,14 @@ final readonly class CompileProject
 
         // Optional too (0021). On a TCF project it makes the TC string
         // group-specific, and the banner links the page about the group (0023).
-        // A test environment never shares production's consent (0026).
+        // A test environment never shares production's consent (0026): no
+        // shared cookie, and its choice stored under a name of its own.
         $cookieDomain = $project->isTest() ? null : $project->cookie_domain;
         if ($cookieDomain !== null) {
             $config['cookieDomain'] = $cookieDomain;
+        }
+        if ($project->isTest()) {
+            $config['state'] = "crumb-{$project->key}";
         }
 
         // Optional too, absent means basic (0023).

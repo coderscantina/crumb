@@ -103,6 +103,11 @@
           "pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$",
           "description": "The registrable domain whose subdomains share one consent, such as example.com: the runtime writes its crumb cookie with Domain=<cookieDomain> and does not use its localStorage mirror. Where a browser refuses that cookie, on a page outside the domain or for a public suffix, the page's host keeps its own. On a TCF project it also makes the TC string group-specific: it moves into the shared cookie and the banner shows the group-scope notice (0023). Optional, added in schema 1 (0021): without it the cookie belongs to the page's host alone."
         },
+        "state": {
+          "type": "string",
+          "pattern": "^crumb-[a-z0-9]{6,32}$",
+          "description": "The name the runtime stores the visitor's choice under, as its cookie and localStorage mirror, in place of crumb. Only test environments publish it, as crumb-<project key>, so their choice never meets production's, even under a shared cookieDomain (0026). Optional, added in schema 1: without it the name is crumb."
+        },
         "consentMode": {
           "type": "string",
           "enum": [

@@ -90,6 +90,7 @@ final class CreateEnvironmentProjectTest extends TestCase
         $this->assertSame($environment->key, $config['project']);
         $this->assertArrayNotHasKey('cookieDomain', $config, 'a test environment never shares consent');
         $this->assertFalse($this->disk->exists("p_{$production->key}.js"), 'production waits for its client');
+        $this->assertSame("crumb-{$environment->key}", $config['state']);
     }
 
     #[Test]

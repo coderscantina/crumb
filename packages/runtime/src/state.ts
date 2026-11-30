@@ -1,6 +1,6 @@
 import type { Config, Policy } from "./contract.ts";
 
-/** Name of the consent cookie and of its localStorage mirror. */
+/** Name of the consent cookie and of its localStorage mirror, unless the config names its own (`state`). */
 export const NAME = "crumb";
 const DAY = 86400;
 
@@ -34,29 +34,29 @@ export function parse(value: string | null | undefined): Stored | null {
 }
 
 /**
- * Reads the newest choice from the cookies and, unless consent is shared across subdomains (`domain`), from the
- * localStorage mirror for browsers that dropped the cookie. A host's own cookie can sit beside the shared one from
+ * Reads the newest choice stored under `state` from the cookies and, unless consent is shared across subdomains
+ * (`cookieDomain`), from the localStorage mirror for browsers that dropped the cookie. A host's own cookie can sit beside the shared one from
  * before sharing was turned on or after it was turned off, so the newest wins.
  */
-export function read(domain?: string): Stored | null {
-  const values = document.cookie.split("; ").map((cookie) => (cookie.startsWith(`${NAME}=`) ? cookie.slice(6) : ""));
-  if (!domain) values.push(attempt(() => localStorage.getItem(NAME)) ?? "");
+export function read(cookieDomain?: string, state = NAME): Stored | null {
+  const values = document.cookie.split("; ").map((cookie) => cookie.split("=")).map(([name, value]) => (name === state ? value : ""));
+  if (!cookieDomain) values.push(attempt(() => localStorage.getItem(state)) ?? "");
   return values.map(parse).reduce<Stored | null>((newest, stored) => (stored && stored.at >= (newest?.at ?? 0) ? stored : newest), null);
 }
 
 /**
- * Writes the cookie for `days` days, for every subdomain of `domain` when given. A browser drops that cookie on a
- * page outside the domain or for a public suffix; then, as without a domain, the page's host keeps its own cookie and
- * its localStorage mirror.
+ * Writes the cookie `state` for `days` days, for every subdomain of `cookieDomain` when given. A browser drops that cookie on
+ * a page outside the domain or for a public suffix; then, as without a domain, the page's host keeps its own cookie
+ * and its localStorage mirror.
  */
-export function write(stored: Stored, days: number, domain?: string): void {
+export function write(stored: Stored, days: number, cookieDomain?: string, state = NAME): void {
   const value = serialize(stored);
   const set = (scope: string): unknown =>
-    (document.cookie = `${NAME}=${value}; path=/; max-age=${days * DAY}; samesite=lax${scope}${location.protocol === "https:" ? "; secure" : ""}`);
-  if (domain) set(`; domain=${domain}`);
-  if (!domain || !document.cookie.includes(value)) {
+    (document.cookie = `${state}=${value}; path=/; max-age=${days * DAY}; samesite=lax${scope}${location.protocol === "https:" ? "; secure" : ""}`);
+  if (cookieDomain) set(`; domain=${cookieDomain}`);
+  if (!cookieDomain || !document.cookie.includes(value)) {
     set("");
-    attempt(() => localStorage.setItem(NAME, value));
+    attempt(() => localStorage.setItem(state, value));
   }
 }
 

@@ -15,7 +15,7 @@ The formats are defined in [schema.v1.json](schema.v1.json) as `$defs/Config`, `
 - **Policy**: the project's consent mode per region. A default mode plus region overrides.
 - **Config version**: a monotonically increasing integer per project, raised on every publish.
 - **Consent scope**: the set of categories and services a visitor was asked about. A publish that adds a service, adds a category, or moves a service to another category changes the scope. So does moving a service to `load: "tcf"`, which runs it after a reject too, and adding TCF vendors or ad tech providers or changing the TCF policy version or the publisher restrictions. Moving a service back to category gating runs it less, so it does not change the scope, also when the operator suspends TCF on a project with such a service. A text or theme change does not, and neither does `consentMode` or a re-ask wait.
-- **Consent state**: what the visitor chose, stored by the runtime in a first-party cookie `crumb` (and mirrored to localStorage) after the choice.
+- **Consent state**: what the visitor chose, stored by the runtime in a first-party cookie `crumb` (and mirrored to localStorage) after the choice. A test environment stores it under its own name, see [test environments](#test-environments).
 
 ## Modes
 
@@ -79,6 +79,10 @@ Texts are not inlined. Each locale is its own static file at `<locales.base><loc
 On a TCF project `cookieDomain` makes the TC string group-specific ([0023](../decisions/0023-tcf-certification-choices.md)): the runtime (W1) keeps it in a cookie with `Domain=<cookieDomain>` instead of localStorage, so no subdomain holds an older TCF choice than the shared cookie, and every subdomain can open the settings and change the choice for the whole group. The first layer shows the TCF label `groupIntro` in place of `intro`: the same text with a scope sentence that names `cookieDomain` and its subdomains instead of this website only, followed by a link to the locale file's `links.group`, a page about the group of sites (TCF Policy Appendix B, C(b)(VII) and D(c)(II)). The legitimate interest controls show `groupScope` (with `{domain}` replaced by `cookieDomain`) with the same link. A locale file without `groupIntro` gets `intro` and `groupScope` on the first layer. There is no separate flag: `tcf` and `cookieDomain` together are the group scope. The control plane publishes `cookieDomain` on TCF projects and requires `links.group` there.
 
 Every service lists the `hosts` its scripts and iframes come from, so the runtime can block tags injected after load without markup. `necessary` is always among the categories. `preselected` only has an effect in opt-out regions.
+
+### Test environments
+
+A test environment ([0026](../decisions/0026-environments.md)) publishes `state`, `crumb-<project key>`, and no `cookieDomain`. The runtime reads and writes its cookie and localStorage mirror under `state` instead of `crumb`, so a choice on the test environment's host never changes production's, and production's choice never answers the test environment, also where production shares its cookie across subdomains. The TC string stays under `crumb-tcf`, which without `cookieDomain` lives in localStorage and belongs to one origin. Added in schema 1 as an optional field; without it the name is `crumb`.
 
 ### Load modes
 
