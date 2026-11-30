@@ -6,7 +6,7 @@
   const send = () => {
     const privacy = window.Shopify?.customerPrivacy
     const { consentId, choices } = crumb.state()
-    // Only a choice the visitor made is recorded. Before it, Shopify's settings per region apply.
+    // Nothing is sent before the first choice. Until then Shopify's settings per region apply.
     if (!privacy?.setTrackingConsent || consentId === null) return
     const consent = {
       analytics: choices.analytics,
