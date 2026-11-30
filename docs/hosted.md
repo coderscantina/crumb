@@ -8,12 +8,12 @@ How the free hosted instance runs at `consent.coderscantina.com` on the codersca
 | --- | --- | --- |
 | One host | CloudFront distribution from `crumb-edge` for `consent.coderscantina.com`: `/crumb/*` from the banner bucket, the rest from the shared load balancer | `deploy/aws/edge.yaml` |
 | Admin, API, consent endpoint | ECS service `crumb-web` on `nb-clients01`, Octane on FrankenPHP, behind CloudFront and the cluster's shared load balancer | `deploy/aws/app.yaml` |
-| Queue worker | ECS service `crumb-horizon`, Horizon on Valkey `b10cks` | `deploy/aws/app.yaml` |
+| Queue worker | ECS service `crumb-horizon`, Horizon on the shared Valkey | `deploy/aws/app.yaml` |
 | Scheduler | ECS service `crumb-scheduler`, `schedule:work`, exactly one task | `deploy/aws/app.yaml` |
 | Migrations | ECS task `crumb-setup` (`kit:setup --force`), run by the deploy workflow before the services move | `deploy/aws/app.yaml`, `.github/workflows/deploy.yml` |
 | Scanner | ECS task `crumb-scanner` (`packages/scanner --once --public-only`), started by EventBridge Scheduler every 30 minutes | `deploy/aws/app.yaml` |
 | Database | Aurora MySQL `nb`, database and user `crumb` | created by hand, see the checklist |
-| Cache, sessions, queues | Valkey `b10cks`, databases 6 and 7 (b10cks is shared) | `deploy/aws/app.yaml` parameters |
+| Cache, sessions, queues | A shared ElastiCache Valkey, not built yet ([Valkey](#valkey)) | `deploy/aws/app.yaml` parameters |
 | Banner files | S3 bucket from `crumb-edge`, keys under `crumb/`, private, read by CloudFront through origin access control | `deploy/aws/edge.yaml` |
 | Pointer with region | CloudFront Function `pointer-region` and Lambda `PointerFunction` behind a function URL | `deploy/aws/edge.yaml` |
 | Avatars, attachments | S3 bucket `FilesBucket`, private | `deploy/aws/app.yaml` |
@@ -21,6 +21,26 @@ How the free hosted instance runs at `consent.coderscantina.com` on the codersca
 | Deploys | GitHub Actions on `main`, OIDC role `crumb-deploy` | `deploy/aws/ci.yaml`, `.github/workflows/deploy.yml` |
 
 Reverb is not run: the admin polls every 30 seconds, as in shared-host mode. Presence is off.
+
+The three services, the one-off tasks and the scanner schedule run with the Fargate launch type (`LaunchType: FARGATE`, `--launch-type FARGATE`). `nb-clients01` has no capacity providers, so a capacity provider strategy would fail, and crumb does not change the shared cluster to add one.
+
+## Network
+
+crumb runs in the account's default VPC. It has public subnets only, no NAT gateway and no VPC endpoints.
+
+- Every task gets a public address (`AssignPublicIp`, default `ENABLED`). Without it a task cannot reach ECR, SSM, CloudWatch Logs, SES or the internet.
+- `Subnets` takes only the subnets in availability zones the shared load balancer is enabled in: eu-west-1a and eu-west-1c. A web task in another zone would get no traffic from it.
+- A public address opens nothing by itself. The app tasks accept port 8000 from the load balancer's security group only, and the scanner accepts nothing.
+- The scanner's task sends to public IPv4 on port 443 only, so private addresses, the VPC's included, are closed to it.
+
+## Valkey
+
+Cache, sessions, queues and the reactive registry live on a new ElastiCache Valkey that crumb shares with two other apps. It is not built yet, and its plan is still being written, so no endpoint is named here. The stack needs it first.
+
+- Cluster mode off. Horizon does not run on Redis Cluster, and cluster mode before Valkey 9.0 has database 0 only.
+- TLS and an AUTH token, the template's defaults: `RedisScheme=tls` and `RedisAuth=true`, with the token in SSM as `/crumb/REDIS_PASSWORD`. The template passes a token without a user name.
+- Its endpoint is `RedisHost` and its security group `RedisSecurityGroup`.
+- `RedisDb` and `RedisCacheDb` default to 6 and 7. Check them against the other two apps' numbers. crumb's keys also carry the prefix `crumb-database-`.
 
 ## One host
 
@@ -55,7 +75,7 @@ The task environment is in `deploy/aws/app.yaml`, the same for web, Horizon, sch
 | `TRUSTED_PROXIES` | the VPC CIDR and CloudFront's origin-facing ranges | The load balancer and the edges ([the visitor's address](#the-visitors-address)) |
 | `CRUMB_PUBLISH_DISK`, `CRUMB_S3_BUCKET`, `CRUMB_S3_ROOT`, `CRUMB_PUBLISH_URL` | `crumb-s3`, from `crumb-edge`, `crumb`, `https://consent.coderscantina.com/crumb` | [Publishing](publishing.md#s3-and-cloudfront-hosted) |
 
-Secrets are SSM SecureString parameters under `/crumb/`, named in the task definitions and read by the execution role: `APP_KEY`, `DB_PASSWORD`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `CRUMB_SCANNER_TOKEN`, `CRUMB_SCANNER_SECRET`, and `REDIS_PASSWORD` when b10cks wants an AUTH token. No value is in the repository or the templates.
+Secrets are SSM SecureString parameters under `/crumb/`, named in the task definitions and read by the execution role: `APP_KEY`, `DB_PASSWORD`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `CRUMB_SCANNER_TOKEN`, `CRUMB_SCANNER_SECRET` and `REDIS_PASSWORD` (the Valkey's AUTH token, left out with `RedisAuth=false`). No value is in the repository or the templates.
 
 ## Signup and the DPA
 
@@ -92,12 +112,12 @@ Commands on hosted run as a one-off task of `crumb-setup` with a command overrid
 
 ```sh
 aws ecs run-task --cluster nb-clients01 --task-definition crumb-setup \
-  --capacity-provider-strategy capacityProvider=FARGATE,weight=1 \
+  --launch-type FARGATE \
   --network-configuration "$(aws ecs describe-services --cluster nb-clients01 --services crumb-scheduler --query 'services[0].networkConfiguration')" \
   --overrides '{"containerOverrides":[{"name":"app","command":["php","/app/artisan","hosted:invite","someone@agency.example"]}]}'
 ```
 
-The output is in the log group `/ecs/crumb`, stream prefix `setup`.
+The network configuration comes from the scheduler service, so the task gets the same subnets, security group and public address. The output is in the log group `/ecs/crumb`, stream prefix `setup`.
 
 | Task | Command |
 | --- | --- |
@@ -144,11 +164,11 @@ crumb:
     scheduled: crumb-scanner (EventBridge Scheduler group crumb, every 30 minutes)
     one-off: crumb-setup (migrations, artisan commands)
   database: Aurora MySQL nb, database crumb, user crumb
-  cache: Valkey b10cks, databases 6 and 7, prefix crumb-database-
+  cache: shared ElastiCache Valkey (cluster mode off, TLS, AUTH; shared with two other apps), databases 6 and 7, prefix crumb-database-
   load-balancer: shared nb-clients01 listener, host consent.coderscantina.com (reached through CloudFront), rules for /api/consent* and the rest
   cdn: CloudFront distribution from crumb-edge, alias consent.coderscantina.com, ACM certificate in us-east-1
-  dns: consent.coderscantina.com CNAME to the distribution
-  secrets: SSM /crumb/* (APP_KEY, DB_PASSWORD, MAIL_USERNAME, MAIL_PASSWORD, CRUMB_SCANNER_TOKEN, CRUMB_SCANNER_SECRET, REDIS_PASSWORD if AUTH)
+  dns: consent.coderscantina.com CNAME to the distribution, at Namecheap
+  secrets: SSM /crumb/* (APP_KEY, DB_PASSWORD, MAIL_USERNAME, MAIL_PASSWORD, CRUMB_SCANNER_TOKEN, CRUMB_SCANNER_SECRET, REDIS_PASSWORD)
   logs: CloudWatch /ecs/crumb (web, horizon, scheduler, setup, scanner), /aws/lambda/<pointer function>
   alarms: crumb-5xx-rate, crumb-consent-latency, crumb-queue-depth, crumb-scanner-not-started, scanner task failure rule
   runbook: docs/hosted.md in the crumb repository

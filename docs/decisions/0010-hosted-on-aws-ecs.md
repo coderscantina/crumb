@@ -28,3 +28,7 @@ Run hosted crumb as an ECS service on `nb-clients01` in full kit mode with Auror
 ## Affected contracts
 
 None directly.
+
+## Amendment, 2026-11-30
+
+- Hosted crumb's Valkey is a new ElastiCache Valkey with cluster mode off, TLS and AUTH, shared by three apps. The Valkey the constraints name has cluster mode on, which Horizon does not run on, and has database 0 only. The new one is not built yet ([hosted](../hosted.md#valkey)).

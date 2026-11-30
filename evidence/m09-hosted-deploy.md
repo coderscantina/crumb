@@ -6,6 +6,7 @@
 - Machine: Apple M1 Pro, macOS 27.2.1. PHP 8.5.13, Bun 1.4.5, Playwright 1.65.1 (Chromium headless shell), cfn-lint 1.58.0 (bundled with the SAM CLI 1.174.1), actionlint 1.7.12 with shellcheck 0.11.0. Docker was not running and was not used.
 - Runbook and architecture: [docs/hosted.md](../docs/hosted.md).
 - Updated on branch `rw-hosted-edge` for [0018](../docs/decisions/0018-hosted-domain.md) (one host, `consent.coderscantina.com`, one distribution in front of app and banner files) and the [0013](../docs/decisions/0013-hosted-signup-and-dpa.md) amendment (no fair-use limits; another task removes their code). The tables below describe the code as it is after that update.
+- Updated 2026-11-30 after a read-only inventory of the target account (describe, list and get calls and public DNS lookups, nothing changed): Fargate by launch type, public subnets with public task addresses, a new shared Valkey with TLS and AUTH, and the [apply checklist](#apply-checklist) with the account's facts.
 
 ## What exists
 
@@ -14,7 +15,7 @@
 | Known gap from 05 | `TRUSTED_PROXIES` read through `config/trustedproxy.php`, which Laravel's TrustProxies middleware reads, so it survives `config:cache` | `config/trustedproxy.php`, `bootstrap/app.php` |
 | 2. S3 publishing | `league/flysystem-aws-s3-v3` and the `crumb-s3` disk: private canned ACL, SDK default credentials (the task role), `Content-Type` and `Cache-Control` per object as before | `config/filesystems.php`, `composer.json` |
 | 2. CloudFront | One distribution for `consent.coderscantina.com`: the app's load balancer as the default origin (uncached, all headers, cookies and query strings), and under `/crumb/` a private bucket with origin access control, a CloudFront Function for the region, a Lambda pointer origin behind a function URL with origin access control, pointer cache and geo origin request policies, managed SimpleCORS on `crumb/l/*`. The app writes the bucket under `crumb/` (`CRUMB_S3_ROOT`) and trusts CloudFront's origin-facing ranges | `deploy/aws/edge.yaml`, `deploy/aws/app.yaml`, `config/filesystems.php` |
-| 1, 3. ECS | Task definitions `crumb-web` (Octane), `crumb-horizon`, `crumb-scheduler`, `crumb-setup`, `crumb-scanner`; services on `nb-clients01`; listener rules on the shared load balancer (one for the consent endpoint, so it has its own metrics); EventBridge Scheduler for the scanner every 30 minutes; secrets as SSM references; a files bucket for avatars and attachments | `deploy/aws/app.yaml`, `docker/entrypoint.sh` |
+| 1, 3. ECS | Task definitions `crumb-web` (Octane), `crumb-horizon`, `crumb-scheduler`, `crumb-setup`, `crumb-scanner`; services on `nb-clients01` with the Fargate launch type; listener rules on the shared load balancer (one for the consent endpoint, so it has its own metrics); EventBridge Scheduler for the scanner every 30 minutes; secrets as SSM references; a files bucket for avatars and attachments | `deploy/aws/app.yaml`, `docker/entrypoint.sh` |
 | 3. Scanner network | Security group: TCP 443 to public IPv4 only (51 CIDRs, 0.0.0.0/0 without RFC 1918, 100.64/10, link-local, loopback, 0/8, multicast and reserved), no IPv6, no task role. In the worker: `--public-only` sends Chromium through a forward proxy that resolves every host, refuses non-public addresses and connects to the address it checked | `deploy/aws/app.yaml`, `packages/scanner/src/guard.ts`, `cli.ts`, `worker.ts` |
 | 4. Deploys | `deploy.yml`: tests, OIDC role through `aws-actions/configure-aws-credentials` with `role-to-assume`, both images to ECR, migrations as a one-off task, then a stack update that changes `ImageTag` only. `ci.yaml`: ECR repositories, the optional OIDC provider and the role, trusted for `repo:coderscantina/crumb:ref:refs/heads/main` only. Kit's `staging.yml` (GHCR on every push to `main`) is removed | `.github/workflows/deploy.yml`, `deploy/aws/ci.yaml` |
 | 5. Signup | `CRUMB_HOSTED`: waitlist page, `hosted:invite` and `hosted:waitlist`, signup link that creates a team with its owner, open registration closed. Clickwrap DPA step stored per team with version, person and time; the placeholder text says in its first line that it is not the DPA | `app/Actions/Hosted`, `app/Http/Controllers/Hosted`, `app/Support/Hosted.php`, `app/Models/Signup.php`, `app/Models/DpaAcceptance.php`, `resources/js/pages/hosted`, `resources/legal/dpa/placeholder.md`, `create_app_tables` (`signups`, `dpa_acceptances`) |
@@ -48,7 +49,7 @@ The cost: the CloudFront Function and the pointer Lambda live inline in `edge.ya
 | --- | --- |
 | `tests/Feature/Consent/TrustedProxiesTest.php`: `config:cache` in a subprocess with `TRUSTED_PROXIES` set, then a second process without the variable runs the real TrustProxies middleware on the cached config | Passes; fails against the old `bootstrap/app.php` (it then answers the proxy's 10.0.3.7) |
 | `tests/Feature/Publishing/S3PublishTest.php`: a real publish through the real S3 driver and AWS SDK, with the hosted key prefix `crumb/`. **The S3 stand-in is in-process**: the SDK's HTTP handler is a small fake bucket in the test (PUT, HEAD, GET, list), not Docker, MinIO or Laravel's fake disk. It checks every PUT's path, `Content-Type`, `Cache-Control` and `x-amz-acl: private`, and that a republish skips the UI chunk and moves the pointer | Passes |
-| `bun test deploy/aws` (13 tests): the CloudFront Function and the Lambda source taken from `edge.yaml` and run in Bun (countries, `US-<state>`, a visitor's own header dropped, malformed and injected values, the function's output as the Lambda's input, 404s, other S3 errors surfacing), the distribution's path order (banner files under `crumb/`, the rest to the app uncached), the scanner's 51 egress rules against the internal ranges, no task role on the scanner, one environment for the four app tasks, secrets as SSM references, the OIDC trust condition | 13 pass |
+| `bun test deploy/aws` (14 tests): the CloudFront Function and the Lambda source taken from `edge.yaml` and run in Bun (countries, `US-<state>`, a visitor's own header dropped, malformed and injected values, the function's output as the Lambda's input, 404s, other S3 errors surfacing), the distribution's path order (banner files under `crumb/`, the rest to the app uncached), the scanner's 51 egress rules against the internal ranges, no task role on the scanner, the Fargate launch type and public task addresses, one environment for the four app tasks, secrets as SSM references, the OIDC trust condition | 14 pass |
 | cfn-lint 1.58.0 on `edge.yaml`, `app.yaml`, `ci.yaml`, run with empty AWS config and credentials files | Clean |
 | actionlint 1.7.12 (with shellcheck) on `deploy.yml` and the remaining workflows | Clean |
 | `deploy/aws/check` runs the three above | Green |
@@ -63,7 +64,7 @@ The full run of the repository's checks is in the completion report, with each r
 
 - Nothing on AWS: no stack was created, so neither the templates' runtime behaviour (IAM evaluation, CloudFront reaching the shared load balancer with `consent.coderscantina.com` as Host and SNI, the ALB appending the edge's address to `X-Forwarded-For`, the scheduler starting the task from a revisioned ARN, CloudFront computing the cache key after the viewer function, origin access control signing for the function URL, the Lambda needing both `lambda:InvokeFunctionUrl` and `lambda:InvokeFunction` for CloudFront) nor the costs were seen. cfn-lint checks shapes and references, not permissions.
 - The CloudFront Function ran in Bun, not in CloudFront's `cloudfront-js-2.0` runtime. It uses only ES5 syntax and `delete`, which that runtime supports.
-- Whether `nb-clients01` runs Fargate (the templates assume the `FARGATE` capacity provider), whether its subnets have a NAT route, the shared load balancer's listener ARN and security group, Aurora and Valkey security groups, whether b10cks uses TLS and AUTH, and which Valkey databases are free. These are template parameters.
+- The inventory of 2026-11-30 answered what the templates had assumed about the cluster, network, load balancer, certificates, DNS and mail; the [apply checklist](#apply-checklist) has the answers. No connection to Aurora or Valkey was opened. The shared Valkey is not built, so crumb has not run against it with TLS and AUTH, and its endpoint, security group and free database numbers are not known. IAM and load balancer quota headroom were not checked.
 - No Docker image was built: neither the app image (the entrypoint changed: given a command it runs that instead of supervisord) nor the scanner's.
 - The deploy workflow never ran, and the OIDC role was never assumed.
 - Mail on hosted (the templates assume SES SMTP with credentials in SSM).
@@ -71,37 +72,65 @@ The full run of the repository's checks is in the completion report, with each r
 
 ## Apply checklist
 
-In the order Mike would run it. **Needs yes** marks every step that changes the account or GitHub. **Shared** marks a step that touches something other apps use: Aurora `nb`, Valkey `b10cks`, the shared load balancer, DNS for `coderscantina.com`. **IAM** marks a step that creates or changes IAM. Commands assume `AWS_PROFILE` for coderscantina and `AWS_REGION=eu-west-1`.
+In the order Mike would run it. **Needs yes** marks every step that changes the account or GitHub. **Shared** marks a step that touches something other apps use: Aurora `nb`, the shared Valkey, the shared load balancer, DNS for `coderscantina.com`. **IAM** marks a step that creates or changes IAM. Commands assume `AWS_PROFILE=coderscantina` and `AWS_REGION=eu-west-1`.
+
+**Prerequisite for steps 10 and 14:** the new shared ElastiCache Valkey exists, with cluster mode off, TLS and AUTH ([docs/hosted.md](../docs/hosted.md#valkey)). Three apps share it. It is not built yet, and its plan is still being written. From it come `RedisHost` (the primary endpoint), `RedisSecurityGroup`, the AUTH token and crumb's two database numbers.
 
 ### Before anything (read only)
 
 1. The domain is `consent.coderscantina.com` ([0018](../docs/decisions/0018-hosted-domain.md)).
-2. From the barkeep inventory, collect: the shared load balancer's DNS name, its HTTPS listener ARN and security group, whether that listener already has a certificate covering `consent.coderscantina.com` (a `*.coderscantina.com` one would), two free listener rule priorities, the VPC id and CIDR, the private subnets the cluster uses, the Aurora `nb` writer endpoint and security group, the Valkey `b10cks` endpoint, security group, TLS and AUTH settings and two free database numbers, whether `token.actions.githubusercontent.com` already exists as an IAM identity provider, and where the DNS for `coderscantina.com` is hosted.
+2. The account as the inventory of 2026-11-30 found it. This repository is public, so the account id, the ARNs that contain it and the database endpoint are not written here; the commands below the table read them.
+
+   | What | Found |
+   | --- | --- |
+   | ECS cluster `nb-clients01` | No capacity providers and no default strategy, so the templates use the Fargate launch type |
+   | VPC | The default VPC `vpc-96df41f2`, `172.31.0.0/16`. Public subnets only, no NAT gateway, no VPC endpoints, so `AssignPublicIp=ENABLED` (the default) |
+   | Subnets | `subnet-e7e05ebf` (1a) and `subnet-bfcda5c9` (1c). Not `subnet-26196542` (1b): the load balancer is not enabled in 1b |
+   | Load balancer `nb-clients` | `nb-clients-406653055.eu-west-1.elb.amazonaws.com`. `LoadBalancerSecurityGroup=sg-4a776d32` (`web_access`, on the load balancer only). Not its other group `sg-31485249`, which other resources share |
+   | HTTPS listener | Its default certificate covers `*.coderscantina.com`. Priorities 700 and 710 are free |
+   | Certificate in us-east-1 | An issued one covers `*.coderscantina.com` |
+   | Aurora `nb` | MySQL 8.0 compatible, `DatabaseSecurityGroup=sg-31485249` (`int_access`, shared) |
+   | Valkey | The one that exists has cluster mode on, which Horizon does not run on. crumb waits for the new one (prerequisite) |
+   | IAM OIDC providers | None, so `CreateOidcProvider=true` |
+   | SES | `coderscantina.com` is verified with DKIM, and the account is out of the sandbox. No SMTP user for crumb |
+   | DNS for `coderscantina.com` | Namecheap's own DNS, no Route 53 zone. `consent.coderscantina.com` does not resolve yet, and there is no wildcard record |
+   | Names starting with `crumb` | None taken (stacks, ECR, S3, SSM, IAM roles, ECS, logs, Lambda, SNS, alarms, rules, schedules, security groups, CloudFront) |
+
+   ```sh
+   # ListenerArn
+   aws elbv2 describe-listeners --load-balancer-arn "$(aws elbv2 describe-load-balancers --names nb-clients --query 'LoadBalancers[0].LoadBalancerArn' --output text)" --query 'Listeners[?Port==`443`].ListenerArn' --output text
+   # CertificateArn
+   aws acm list-certificates --region us-east-1 --query 'CertificateSummaryList[?contains(DomainName, `coderscantina.com`)].[DomainName,CertificateArn]' --output text
+   # DatabaseHost
+   aws rds describe-db-clusters --db-cluster-identifier nb --query 'DBClusters[0].Endpoint' --output text
+   ```
+
+   Before applying, check that the two priorities are still free: `aws elbv2 describe-rules --listener-arn <ListenerArn> --query 'Rules[].Priority'`.
 3. CloudFront's origin-facing ranges for `CloudFrontRanges`, from AWS's public file (no AWS API call): `curl -s https://ip-ranges.amazonaws.com/ip-ranges.json | jq -r '[.prefixes[] | select(.service == "CLOUDFRONT_ORIGIN_FACING") | .ip_prefix] | join(",")'`.
 4. The public repository `coderscantina/crumb` exists. Leave the repository variable `AWS_DEPLOY_ROLE_ARN` unset until step 13: until then every push runs Deploy as two skipped jobs, green.
 
-### 1. Certificates
+### 1. Certificates (checks only)
 
-5. **Needs yes (ACM; Shared: DNS for coderscantina.com):** `aws acm request-certificate --region us-east-1 --domain-name consent.coderscantina.com --validation-method DNS`, add the validation CNAME it names to the `coderscantina.com` zone, and wait until it is `ISSUED`. Note its ARN for `CertificateArn`.
-6. **Needs yes (ACM; Shared: the load balancer, DNS for coderscantina.com), only if step 2 found no certificate for the host on the listener:** request one in eu-west-1 the same way, validate it, and `aws elbv2 add-listener-certificates --listener-arn … --certificates CertificateArn=…`. CloudFront checks the load balancer's certificate against `consent.coderscantina.com`.
+5. **Check:** `aws acm describe-certificate --region us-east-1 --certificate-arn <CertificateArn from step 2>` shows `ISSUED` and `*.coderscantina.com` among its names. Nothing to request. It is the `CertificateArn` of step 8. On 2026-11-30 it ran until 2027-01-23, with renewal succeeding.
+6. **Check:** the listener's default certificate (`aws elbv2 describe-listener-certificates --listener-arn <ListenerArn>`, then `aws acm describe-certificate` on it) is `ISSUED` and covers `*.coderscantina.com`. CloudFront checks it against `consent.coderscantina.com`. Nothing to request or add. On 2026-11-30 it ran until 2027-01-28, DNS validated, with renewal succeeding.
 
 ### 2. CI stack (`crumb-ci`)
 
-7. **Needs yes (IAM, ECR):** `aws cloudformation deploy --stack-name crumb-ci --template-file deploy/aws/ci.yaml --capabilities CAPABILITY_NAMED_IAM --parameter-overrides CreateOidcProvider=<true|false>`. Creates:
-   - the IAM OIDC identity provider `token.actions.githubusercontent.com` (only with `CreateOidcProvider=true`),
+7. **Needs yes (IAM, ECR):** `aws cloudformation deploy --stack-name crumb-ci --template-file deploy/aws/ci.yaml --capabilities CAPABILITY_NAMED_IAM --parameter-overrides CreateOidcProvider=true`. Creates:
+   - the IAM OIDC identity provider `token.actions.githubusercontent.com` (the account has none; check with `aws iam list-open-id-connect-providers`),
    - the IAM role `crumb-deploy`, assumable only by `repo:coderscantina/crumb:ref:refs/heads/main` with audience `sts.amazonaws.com`, allowed to: push to the two ECR repositories; `ecr:GetAuthorizationToken`; `ecs:RegisterTaskDefinition`, `DeregisterTaskDefinition`, `DescribeTaskDefinition` (no resource scoping exists for these); `ecs:RunTask` on `crumb-setup:*` in `nb-clients01`; `ecs:DescribeTasks`, `DescribeServices`, `UpdateService` on `crumb-*` services and tasks in `nb-clients01`; `cloudformation:DescribeStacks`, `DescribeStackEvents`, `UpdateStack` on `crumb-app`; `scheduler:GetSchedule`, `UpdateSchedule` on `crumb/crumb-scanner`; `iam:PassRole` on `crumb-ecs-execution` and `crumb-app-task` (to ECS tasks) and `crumb-scanner-scheduler` (to EventBridge Scheduler),
    - ECR repositories `crumb` and `crumb-scanner` (immutable tags, scan on push, keep 30 images).
 
 ### 3. Edge stack (`crumb-edge`)
 
-8. **Needs yes (IAM, S3, CloudFront, Lambda):** `aws cloudformation deploy --stack-name crumb-edge --template-file deploy/aws/edge.yaml --capabilities CAPABILITY_IAM --parameter-overrides CertificateArn=<step 5> LoadBalancerDomain=<the shared load balancer's DNS name>`. Creates the private banner bucket and its policy (CloudFront reads, TLS only), two origin access controls, the CloudFront Function `crumb-edge-pointer-region`, the IAM role for the pointer Lambda (read `crumb/p_*` from the bucket, write its logs), the Lambda with its function URL (IAM auth) and two permissions for this distribution only, a cache policy, an origin request policy, the distribution for `consent.coderscantina.com` (PriceClass_100, the load balancer as its default origin) and a log group. Nothing points at the distribution yet, so this changes nothing anyone sees.
+8. **Needs yes (IAM, S3, CloudFront, Lambda):** `aws cloudformation deploy --stack-name crumb-edge --template-file deploy/aws/edge.yaml --capabilities CAPABILITY_IAM --parameter-overrides CertificateArn=<step 5> LoadBalancerDomain=nb-clients-406653055.eu-west-1.elb.amazonaws.com`. Creates the private banner bucket and its policy (CloudFront reads, TLS only), two origin access controls, the CloudFront Function `crumb-edge-pointer-region`, the IAM role for the pointer Lambda (read `crumb/p_*` from the bucket, write its logs), the Lambda with its function URL (IAM auth) and two permissions for this distribution only, a cache policy, an origin request policy, the distribution for `consent.coderscantina.com` (PriceClass_100, the load balancer as its default origin) and a log group. Another distribution in the account holds the alias `*.coderscantina.com`. CloudFront allows the more specific alias on a second distribution in the same account, and the specific one wins. No DNS record points `consent.coderscantina.com` anywhere yet, so this changes nothing anyone sees.
 
 ### 4. Data and secrets
 
 9. **Needs yes (Shared: Aurora nb):** on `nb`, `CREATE DATABASE crumb CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;` and a user `crumb` with all privileges on `crumb.*` only.
-10. **Needs yes (SSM):** SecureString parameters `/crumb/APP_KEY` (`php artisan key:generate --show`), `/crumb/DB_PASSWORD`, `/crumb/MAIL_USERNAME`, `/crumb/MAIL_PASSWORD`, `/crumb/REDIS_PASSWORD` if b10cks uses AUTH, and placeholders for `/crumb/CRUMB_SCANNER_TOKEN` and `/crumb/CRUMB_SCANNER_SECRET` (filled in step 17).
-11. **Needs yes (IAM), if no SES SMTP user exists:** an IAM user for SES SMTP; its SMTP credentials are `/crumb/MAIL_USERNAME` and `/crumb/MAIL_PASSWORD`.
-12. **Needs yes (SES; Shared: DNS for coderscantina.com), if the sender domain is not verified:** verify the domain of `MailFromAddress` and add its DKIM records.
+10. **Needs yes (SSM):** SecureString parameters `/crumb/APP_KEY` (`php artisan key:generate --show`), `/crumb/DB_PASSWORD`, `/crumb/MAIL_USERNAME`, `/crumb/MAIL_PASSWORD`, `/crumb/REDIS_PASSWORD` (the shared Valkey's AUTH token), and placeholders for `/crumb/CRUMB_SCANNER_TOKEN` and `/crumb/CRUMB_SCANNER_SECRET` (filled in step 17).
+11. **Needs yes (IAM):** a new IAM user for crumb's SES SMTP; its SMTP credentials are `/crumb/MAIL_USERNAME` and `/crumb/MAIL_PASSWORD`. Create it before step 10 stores them.
+12. **Check:** `aws sesv2 get-email-identity --email-identity coderscantina.com` shows it verified with DKIM `SUCCESS`, and `aws sesv2 get-account` shows production access. That covers the sender `noreply@coderscantina.com`; nothing to add to DNS.
 
 ### 5. First images
 
@@ -109,10 +138,28 @@ In the order Mike would run it. **Needs yes** marks every step that changes the 
 
 ### 6. App stack (`crumb-app`)
 
-14. **Needs yes (IAM; Shared: Aurora nb, Valkey b10cks, the load balancer; ECS, EC2 security groups, S3, Scheduler, CloudWatch, SNS, EventBridge):** `aws cloudformation deploy --stack-name crumb-app --template-file deploy/aws/app.yaml --capabilities CAPABILITY_NAMED_IAM --parameter-overrides ImageTag=sha-<commit> VpcId=… VpcCidr=… CloudFrontRanges=<step 3> Subnets=… ListenerArn=… LoadBalancerSecurityGroup=… ConsentRulePriority=… WebRulePriority=… DatabaseHost=… DatabaseSecurityGroup=… RedisHost=… RedisSecurityGroup=… [RedisScheme=… RedisAuth=… RedisDb=… RedisCacheDb=…] MailFromAddress=… AlarmEmail=…` (`AppDomain` defaults to `consent.coderscantina.com`). Review the change set first (`--no-execute-changeset`). Creates:
+14. **Needs yes (IAM; Shared: Aurora nb, the shared Valkey, the load balancer; ECS, EC2 security groups, S3, Scheduler, CloudWatch, SNS, EventBridge):** with the prerequisite in place, run the command below with `--no-execute-changeset` added, review the change set, then run it as written. `<…>` is what you fill in.
+
+    ```sh
+    aws cloudformation deploy --stack-name crumb-app --template-file deploy/aws/app.yaml \
+      --capabilities CAPABILITY_NAMED_IAM --parameter-overrides \
+      ImageTag=sha-<commit from step 13> \
+      VpcId=vpc-96df41f2 VpcCidr=172.31.0.0/16 \
+      Subnets=subnet-e7e05ebf,subnet-bfcda5c9 AssignPublicIp=ENABLED \
+      CloudFrontRanges=<step 3> \
+      ListenerArn=<step 2> LoadBalancerSecurityGroup=sg-4a776d32 \
+      ConsentRulePriority=700 WebRulePriority=710 \
+      DatabaseHost=<step 2> DatabaseSecurityGroup=sg-31485249 \
+      RedisHost=<shared Valkey primary endpoint> RedisSecurityGroup=<its security group> \
+      RedisScheme=tls RedisAuth=true RedisDb=<crumb's> RedisCacheDb=<crumb's> \
+      MailFromAddress=noreply@coderscantina.com \
+      AlarmEmail=m.wallner@coderscantina.com
+    ```
+
+    `AppDomain` defaults to `consent.coderscantina.com`. Creates:
     - IAM roles `crumb-ecs-execution` (pull images, write logs, read `/crumb/*` from SSM), `crumb-app-task` (read and write the banner bucket and the files bucket, nothing else), `crumb-scanner-scheduler` (run `crumb-scanner` in `nb-clients01`, pass the execution role),
     - security groups for the app tasks (in: 8000 from the load balancer) and the scanner (out: 443 to public IPv4 only),
-    - **changes to shared resources:** an ingress rule on the Aurora `nb` security group (3306 from the crumb app tasks), one on the Valkey `b10cks` security group (6379 from the crumb app tasks), and two listener rules on the shared load balancer for the host `consent.coderscantina.com` (`/api/consent*`, and the rest),
+    - **changes to shared resources:** an ingress rule on the Aurora `nb` security group (3306 from the crumb app tasks), one on the shared Valkey's security group (6379 from the crumb app tasks), and two listener rules on the shared load balancer for the host `consent.coderscantina.com` (`/api/consent*`, and the rest),
     - two target groups, five task definitions, three services on `nb-clients01`, the schedule group `crumb` and schedule `crumb-scanner`, the files bucket, the log group `/ecs/crumb` (30 days), the SNS topic `crumb-alerts` with an email subscription, four CloudWatch alarms and one EventBridge rule.
 15. Confirm the SNS subscription mail.
 16. **Needs yes (ECS task on Shared: Aurora nb):** run `kit:setup --force` once as a `crumb-setup` task ([runbook](../docs/hosted.md#runbook)).
@@ -120,7 +167,7 @@ In the order Mike would run it. **Needs yes** marks every step that changes the 
 
 ### 7. DNS
 
-18. **Needs yes (Shared: DNS for coderscantina.com):** a CNAME `consent.coderscantina.com` to the `DistributionDomain` output of `crumb-edge` (an alias record if the zone is in Route 53). Not to the load balancer: the app and the banner files both come through CloudFront.
+18. **Needs yes (Shared: DNS for coderscantina.com):** at Namecheap, which hosts the zone, add a CNAME record: host `consent`, value the `DistributionDomain` output of `crumb-edge`. Not the load balancer: the app and the banner files both come through CloudFront. Namecheap's API call `setHosts` replaces every record of the domain, so through the API: read all records first, keep them all, the mail records included, and show Mike the list before and after.
 
 ### 8. First team
 
