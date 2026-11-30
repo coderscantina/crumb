@@ -11,9 +11,11 @@ use App\Enums\ClientRights;
 use App\Enums\PublicationStatus;
 use App\Models\Category;
 use App\Models\ManagedScript;
+use App\Models\Membership;
 use App\Models\Project;
 use App\Models\Publication;
 use App\Models\Service;
+use App\Models\Team;
 use App\Models\User;
 use App\Mutations\Project\ApprovePublication;
 use App\Mutations\Project\PublishProject;
@@ -22,6 +24,7 @@ use App\Notifications\ApprovalRequestedNotification;
 use App\Notifications\PublishApprovedNotification;
 use App\Notifications\PublishDeclinedNotification;
 use App\Notifications\PublishedWithoutApprovalNotification;
+use App\Services\Auth\AuthorizationService;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -285,7 +288,7 @@ final class PublishTest extends TestCase
         $first = $this->mutate('projects.publish', ['id' => $project->id])->json('result.id');
 
         Notification::assertSentTo($approver, ApprovalRequestedNotification::class, function (ApprovalRequestedNotification $notification) use ($approver, $project): bool {
-            $this->assertSame(['database', 'mail'], $notification->via($approver), 'inbox first, mail if it stays unseen');
+            $this->assertSame(['database', 'mail'], $notification->via($approver), 'inbox and mail go out together');
             $this->assertSame(['projectId' => $project->id, 'project' => $project->name, 'version' => 1, 'name' => $this->admin->name], $notification->toArray($approver));
             $this->assertStringEndsWith("/projects/{$project->id}", (string) $notification->toMail($approver)->actionUrl);
 
@@ -308,6 +311,48 @@ final class PublishTest extends TestCase
             return true;
         });
         Notification::assertNotSentTo($approver, PublishApprovedNotification::class);
+    }
+
+    #[Test]
+    public function a_decision_does_not_reach_someone_who_can_no_longer_see_the_project(): void
+    {
+        Notification::fake();
+        $project = $this->projectFor(ClientRights::Approve);
+        $approver = $this->clientPerson($project->client);
+        [$removed, $moved] = User::factory()->count(2)->create()->all();
+        $this->assignRole($removed, 'admin');
+        $this->assignRole($moved, 'admin');
+        $elsewhere = $this->projectFor(ClientRights::Approve)->client;
+
+        foreach ([$removed, $moved] as $requester) {
+            $this->actingAs($requester);
+            $id = $this->mutate('projects.publish', ['id' => $project->id])->json('result.id');
+            $membership = Membership::query()->withoutTeamScope()->where('user_id', $requester->id);
+            // Gone from the team, or now one of another client's people, while the request waits.
+            $requester->is($removed) ? $membership->delete() : $membership->update(['client_id' => $elsewhere->id]);
+            app(AuthorizationService::class)->invalidateUser($requester);
+            $this->actingAs($approver);
+            $this->mutate('projects.reject', ['id' => $id, 'reason' => 'Not yet'])->assertOk();
+        }
+
+        Notification::assertNotSentTo([$removed, $moved], PublishDeclinedNotification::class);
+    }
+
+    #[Test]
+    public function a_waiting_publish_asks_nobody_of_another_team(): void
+    {
+        Notification::fake();
+        $project = $this->projectFor(ClientRights::Approve);
+        $approver = $this->clientPerson($project->client);
+        $otherTeam = Team::factory()->create();
+        $outsiders = [$this->clientPerson($this->projectFor(ClientRights::Approve, $otherTeam)->client), User::factory()->create()];
+        $this->assignRole($outsiders[1], 'owner', $otherTeam);
+        $this->actingAs($this->admin);
+
+        $this->mutate('projects.publish', ['id' => $project->id])->assertJsonPath('result.status', 'pending');
+
+        Notification::assertSentTo($approver, ApprovalRequestedNotification::class);
+        Notification::assertNotSentTo($outsiders, ApprovalRequestedNotification::class);
     }
 
     #[Test]
