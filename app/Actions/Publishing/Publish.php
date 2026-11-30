@@ -28,7 +28,7 @@ use Illuminate\Validation\ValidationException;
  * A request that changes nothing a visitor would notice skips the wait and
  * the client's people are told afterwards (0003, amendment of 2026-11-29).
  * The client's people are asked by notification, and the person who asked
- * hears back once they decide.
+ * hears back once they decide, if they can still see the project then.
  */
 final readonly class Publish
 {
@@ -134,12 +134,16 @@ final readonly class Publish
     private function tellRequester(Publication $publication, User $by, int $version, bool $approved): void
     {
         $requester = $publication->requester;
+        $project = $publication->project;
 
-        if ($requester === null || $requester->is($by)) {
+        // They may have left the team or become another client's person since
+        // they asked. Membership is checked too: a root user passes every gate.
+        if ($requester === null || $requester->is($by)
+            || ! $requester->isMemberOf($project->team_id)
+            || ! Gate::forUser($requester)->allows('view', $project)) {
             return;
         }
 
-        $project = $publication->project;
         $notification = $approved
             ? new PublishApprovedNotification($project->id, $project->name, $version, $by->name)
             : new PublishDeclinedNotification($project->id, $project->name, $version, $by->name, $publication->decline_reason);
