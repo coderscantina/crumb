@@ -153,7 +153,6 @@ final class CreateEnvironmentProjectTest extends TestCase
         $this->mutate('projects.createEnvironment', ['projectId' => $production->id, 'name' => 'mine', 'copy' => true])->assertForbidden();
         $this->mutate('projects.promote', ['id' => $theirs->id])->assertForbidden();
         $this->mutate('projects.delete', ['id' => $theirs->id])->assertForbidden();
-        $this->mutate('scans.updateBasicAuth', ['projectId' => $theirs->id, 'username' => 'u', 'password' => 'p'])->assertForbidden();
         $this->postJson('/rq/subscribe', ['query' => 'projects.promoteReview', 'args' => ['projectId' => $theirs->id]])->assertForbidden();
 
         $this->assertSame(1, Project::query()->whereNotNull('parent_id')->count());

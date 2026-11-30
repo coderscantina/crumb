@@ -1604,30 +1604,6 @@
           "items": {
             "$ref": "#/$defs/ScanPass"
           }
-        },
-        "basicAuth": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["username", "password", "domains"],
-          "description": "A test environment's basic auth credentials (0026). A driver sends them only for pages on one of domains, or a subdomain of one, and only to the page's own origin. Optional, added in schema 1.",
-          "properties": {
-            "username": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
-            "password": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
-            "domains": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
         }
       }
     },

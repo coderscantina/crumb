@@ -742,10 +742,6 @@
       "subscribeReport": {
         "error": "Etwas ist schiefgelaufen.",
         "success": "Wöchentlicher Bericht aktualisiert."
-      },
-      "updateBasicAuth": {
-        "error": "Das hat nicht geklappt: {error}",
-        "success": "Basic Auth gespeichert"
       }
     },
     "scannerInstallations": {
@@ -2519,15 +2515,6 @@
         "project": "Für dieses Projekt",
         "client": "Für jedes Projekt von {client}"
       }
-    },
-    "basicAuth": {
-      "title": "Basic Auth",
-      "description": "Benutzername und Passwort, nach denen deine Staging-Seite fragt. Scans senden sie nur an die Domains dieser Umgebung. Das Passwort wird verschlüsselt gespeichert und nie wieder angezeigt.",
-      "username": "Benutzername",
-      "password": "Passwort",
-      "remove": "Entfernen",
-      "set": "Scans melden sich als {username} an.",
-      "none": "Keine. Trag sie ein, wenn die Staging-Seite nach einem Passwort fragt."
     }
   },
   "hosted": {

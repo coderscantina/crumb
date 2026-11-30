@@ -51,7 +51,6 @@ final class CrossTeamScansTest extends TestCase
         $mutations = [
             'scans.request' => ['projectId' => $project->id],
             'scans.updateSettings' => ['projectId' => $project->id, 'startUrls' => [], 'weekly' => false],
-            'scans.updateBasicAuth' => ['projectId' => $project->id, 'username' => 'taken', 'password' => 'taken'],
             'scans.suggest' => ['scanId' => $scan->id],
             'scans.shareReport' => ['scanId' => $scan->id],
             'scans.subscribeReport' => ['projectId' => $project->id, 'scope' => 'client'],

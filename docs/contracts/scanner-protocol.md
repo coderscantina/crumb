@@ -21,14 +21,12 @@ The worker pulls jobs from the app (`GET /api/scanner/jobs`, authenticated with 
 
 Pages come from the project's sitemaps, then the start URLs, capped at 50 per project by default. Scans run weekly and on demand.
 
-A test environment's site often sits behind basic auth ([0026](../decisions/0026-environments.md)). Its job then carries `basicAuth`: the user name, the password and the environment's domains. A driver gives the credentials only to a page on one of those domains or a subdomain of one, and only for that page's own origin, so the browser never answers another host's challenge with them. The app sends them the same way when it reads robots.txt and sitemaps. They are stored encrypted and never shown again in the admin.
-
 ## Passes
 
 Every page gets a fresh browser context per pass, so each finding belongs to exactly one page and results don't depend on page order.
 
 1. **no-consent**: load the page, no interaction. Everything set here except crumb's own state and `necessary` services is a **violation**.
-2. **accept-all**: load the page, accept everything, then load the page again. Accepting is a call to `window.crumb.acceptAll()`. On a TCF project, where the public API cannot grant consent, it is a click on the real Accept all button on the banner's first layer ([0023](../decisions/0023-tcf-certification-choices.md)). A page where crumb is not running, or a TCF page whose banner does not show, is an error for that page and pass.
+2. **accept-all**: load the page, accept everything, then load the page again. Accepting is a call to `window.crumb.acceptAll()`. On a TCF project, where the public API cannot grant consent, it is a click on the real Accept all button on the banner's first layer ([0023](../decisions/0023-tcf-certification-choices.md)). A page where crumb is not running, or a TCF page whose banner does not show, is an error for that page and pass. So is a page that answers with an error status. One that answers 401 asks for a login, and its error says so: crumb does not scan pages behind a login, so a test environment behind one is not scanned ([0026](../decisions/0026-environments.md)).
 
 A load means the `load` event, then 2 seconds to settle, so tags injected after load are caught. Then record:
 

@@ -880,14 +880,6 @@ export interface ScanJob {
    * @minItems 1
    */
   passes: [ScanPass, ...ScanPass[]];
-  /**
-   * A test environment's basic auth credentials (0026). A driver sends them only for pages on one of domains, or a subdomain of one, and only to the page's own origin. Optional, added in schema 1.
-   */
-  basicAuth?: {
-    username: string;
-    password: string;
-    domains: string[];
-  };
 }
 /**
  * Posted to POST /api/scanner/results, signed with HMAC-SHA256 over the raw body in X-Crumb-Signature.
