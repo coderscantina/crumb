@@ -16,7 +16,7 @@ Mark a milestone complete only after its acceptance criteria pass and an evidenc
 | 08 | [24 locales and the translation pipeline](08-locales-and-ai.md) | 04 | Compliance | Complete on branch, [evidence](../../evidence/m08-locales-and-ai.md) |
 | 09 | [Hosted crumb on AWS](09-hosted-deploy.md) | 04, 05, 06 | Platform | Repo side done, not deployed: waits for Mike's yes on AWS, IAM and GitHub, [evidence](../../evidence/m09-hosted-deploy.md) |
 | 10 | [Integrated release gate](10-release-gate.md) | 02 to 09 | Platform | Local part done, release steps wait for Mike and for 09 on AWS, [evidence](../../evidence/m10-release-gate.md) |
-| 11 | [Environments](11-environments.md) | 04, 05, 06 | Control plane | Complete on branch except the runtime's consent state name, which waits for Mike's pick ([proposal](../../evidence/m11-environments.md#item-4-proposal-for-the-consent-state-name)), [evidence](../../evidence/m11-environments.md); needed before the internal beta ([0025](../decisions/0025-internal-beta.md)) |
+| 11 | [Environments](11-environments.md) | 04, 05, 06 | Control plane | Complete on branch, with the follow-ups of 2026-11-30 (the consent state name as an optional `state` field, no scans behind a login, links copied on create), [evidence](../../evidence/m11-environments.md); needed before the internal beta ([0025](../decisions/0025-internal-beta.md)) |
 
 ## Waves
 
@@ -40,7 +40,6 @@ Waiting for Mike.
 - A tombstone for deleted projects and teams. Their consent records survive ([0016](../decisions/0016-consent-record-lifecycle.md)), but the project's name, key and publications are gone, so a record no longer shows what the visitor saw. Recommended: keep name, key and publications of deleted projects until their last record is purged.
 - Two DPA promises without a tool: closing a team, and deleting single consent records on a controller's instruction. Recommended: build both before the first hosted invite, as owner-only actions with a confirmation.
 - Agency users' account data in the DPA. The draft treats it as processed for the agency; many SaaS DPAs treat it as the provider's own controller data. Recommended: the provider's own, with a short privacy notice for hosted users.
-- How a test environment's runtime gets its own consent state name ([0026](../decisions/0026-environments.md)): an optional schema 1 field or a rule derived from the key. Milestone 11 recommends the optional field, +19 B in the loader against +53 B ([proposal](../../evidence/m11-environments.md#item-4-proposal-for-the-consent-state-name)).
 - Deferred past the internal beta ([0025](../decisions/0025-internal-beta.md)): the setup code, the tombstone, the two DPA tools and the agency users' data above, and TCF's `enableAdvertiserConsentMode` below.
 - Google's TCF integration flag `enableAdvertiserConsentMode`. crumb pushes its own Consent Mode updates on TCF projects and doesn't set the flag; Google doesn't document how the two interact. Recommended: leave it unset until a client's ad setup needs it.
 
@@ -48,7 +47,7 @@ Settled on 2026-11-28: shared-host zip with web installer ([0014](../decisions/0
 
 Settled on 2026-11-29: banner experiments ([0024](../decisions/0024-banner-experiments.md)), adopted by Mike: one variant b against the main banner inside the same guardrails, the variant on a visitor's first answer in the consent record, results read from the records with a z-test at 95 %, and the experiment code only in the files of projects that run one.
 
-Settled on 2026-11-30: the internal beta ([0025](../decisions/0025-internal-beta.md)): own and 3 to 5 client sites on hosted AWS, TCF off, all 24 locales, records [0019](../decisions/0019-consent-statistics-rollup.md) and [0020](../decisions/0020-managed-scripts-and-cookie-information.md), the design rules, the agency wave assumptions and the new EN and DE texts adopted as built; environments ([0026](../decisions/0026-environments.md)) before the beta.
+Settled on 2026-11-30: the internal beta ([0025](../decisions/0025-internal-beta.md)): own and 3 to 5 client sites on hosted AWS, TCF off, all 24 locales, records [0019](../decisions/0019-consent-statistics-rollup.md) and [0020](../decisions/0020-managed-scripts-and-cookie-information.md), the design rules, the agency wave assumptions and the new EN and DE texts adopted as built; environments ([0026](../decisions/0026-environments.md)) before the beta. Then for environments: a test environment's consent state name as an optional `state` field in schema 1, no scans of test environments behind a login, links copied when a test environment is created, and the off-production bar rule ([design](../design.md)).
 
 ## Known gaps
 
