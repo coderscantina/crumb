@@ -12,6 +12,7 @@ import { isPublicAddress } from '../../../packages/scanner/src/guard.ts'
 
 type Properties = Record<string, unknown>
 interface Template {
+  Parameters: Record<string, { Default?: unknown }>
   Resources: Record<string, { Type: string; Properties: Properties }>
 }
 
@@ -100,6 +101,23 @@ test('the scanner task has no task role and runs public-only', () => {
   expect(schedule.EcsParameters.NetworkConfiguration.AwsvpcConfiguration.SecurityGroups).toEqual([
     'ScannerSecurityGroup',
   ])
+})
+
+// The cluster has no capacity providers, and its VPC has public subnets only, without NAT or VPC endpoints.
+test('services and the scanner use the Fargate launch type with a public address', () => {
+  const services = Object.values(app.Resources).filter(({ Type }) => Type === 'AWS::ECS::Service')
+  expect(services).toHaveLength(3)
+  const schedule = app.Resources.ScannerSchedule?.Properties.Target as {
+    EcsParameters: Properties
+  }
+  for (const launch of [...services.map((service) => service.Properties), schedule.EcsParameters]) {
+    expect(launch.LaunchType).toBe('FARGATE')
+    expect(launch.CapacityProviderStrategy).toBeUndefined()
+    expect(launch.NetworkConfiguration).toMatchObject({
+      AwsvpcConfiguration: { AssignPublicIp: 'AssignPublicIp' },
+    })
+  }
+  expect(app.Parameters.AssignPublicIp?.Default).toBe('ENABLED')
 })
 
 test('web, horizon, scheduler and setup share one environment and differ in their command', () => {

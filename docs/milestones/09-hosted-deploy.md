@@ -10,7 +10,7 @@ Requires 04, 05 and 06. Platform owns `docker/`, deploy workflows and the barkee
 
 ## Work
 
-1. ECS service on `nb-clients01`, database on Aurora `nb`, Valkey `b10cks` ([0010](../decisions/0010-hosted-on-aws-ecs.md)).
+1. ECS service on `nb-clients01`, database on Aurora `nb`, the shared ElastiCache Valkey ([0010](../decisions/0010-hosted-on-aws-ecs.md) and its amendment).
 2. S3 bucket and CloudFront distribution for banner files, with `CloudFront-Viewer-Country` forwarded.
 3. Scanner worker as an ECS scheduled task.
 4. GitHub Actions deploy through an OIDC role (IAM change needs Mike's yes).
