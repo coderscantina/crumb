@@ -73,17 +73,12 @@ class Scan extends Model
     }
 
     /**
-     * The job a driver runs, `$defs/ScanJob`. A test environment's basic
-     * auth credentials ride along with the domains they may be sent to.
+     * The job a driver runs, `$defs/ScanJob`.
      *
-     * @return array{job: string, project: string, configUrl: string, pages: array<int, string>, maxPages: int, passes: array<int, string>, basicAuth?: array{username: string, password: string, domains: array<int, string>}}
+     * @return array{job: string, project: string, configUrl: string, pages: array<int, string>, maxPages: int, passes: array<int, string>}
      */
     public function job(): array
     {
-        $auth = $this->project->isTest()
-            ? ScanSettings::query()->withoutTeamScope()->where('project_id', $this->project_id)->first()?->basic_auth
-            : null;
-
         return [
             'job' => $this->jobId(),
             'project' => $this->project->key,
@@ -91,7 +86,6 @@ class Scan extends Model
             'pages' => $this->pages,
             'maxPages' => (int) config('scanner.max_pages'),
             'passes' => self::PASSES,
-            ...($auth !== null ? ['basicAuth' => [...$auth, 'domains' => array_values($this->project->domains)]] : []),
         ];
     }
 

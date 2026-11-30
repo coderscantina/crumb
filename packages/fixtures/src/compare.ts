@@ -3,10 +3,11 @@ import type { FoundCookie, PageScan, ScanResult } from "../../runtime/src/contra
 /** Lifetimes count from when the page settled, so two runs differ by the time between them. */
 const LIFETIME_TOLERANCE_SECONDS = 60;
 
-/** The runtime's own consent state: the cookie and storage key `crumb`. It is runtime-owned and never a finding. */
-export const OWN_STATE_NAME = "crumb";
-/** The storage key of the TC string on TCF projects, also crumb's own state. */
-export const OWN_TCF_STATE_NAME = "crumb-tcf";
+/**
+ * The runtime's own state, never a finding: the choice in the cookie and storage key `crumb`, or `crumb-<project key>`
+ * on a test environment, and the TC string under `crumb-tcf` on TCF projects.
+ */
+export const OWN_STATE = /^crumb(-tcf|-[a-z0-9]{6,32})?$/;
 
 /**
  * Compares two scan results the way milestone 06's acceptance reads "equal".
@@ -48,7 +49,7 @@ function comparePage(key: string, actual: PageScan, expected: PageScan): string[
   }
 
   const storage = (page: PageScan) =>
-    page.storage.filter((item) => item.key !== OWN_STATE_NAME && item.key !== OWN_TCF_STATE_NAME).map((item) => `${item.type}:${item.key}`);
+    page.storage.filter((item) => !OWN_STATE.test(item.key)).map((item) => `${item.type}:${item.key}`);
   differences.push(...compareSets(`${key}: storage`, storage(actual), storage(expected)));
   differences.push(
     ...compareSets(
@@ -71,7 +72,7 @@ export function withoutPort(url: string): string {
 }
 
 function withoutOwnState(cookies: FoundCookie[]): FoundCookie[] {
-  return cookies.filter((cookie) => cookie.name !== OWN_STATE_NAME && cookie.name !== OWN_TCF_STATE_NAME);
+  return cookies.filter((cookie) => !OWN_STATE.test(cookie.name));
 }
 
 function cookieKey(cookie: FoundCookie): string {

@@ -738,7 +738,6 @@ declare namespace App {
       startUrls: string[],
       defaultStartUrls: string[],
       scans: App.Data.ScanData[],
-      basicAuthUsername: string | null,
     };
     export type ScanReportData = {
       scanId: string,
@@ -954,11 +953,6 @@ declare namespace App {
       drafts: number,
       checked: number,
       stale: number,
-    };
-    export type UpdateBasicAuthScanArgs = {
-      projectId: string,
-      username: string | null,
-      password: string | null,
     };
     export type UpdateBrandingArgs = {
       name: string | null,
@@ -1491,10 +1485,6 @@ declare namespace Kit {
     'scans.suggest': {
       args: App.Data.ScanArgs
       result: App.Data.ScanData
-    }
-    'scans.updateBasicAuth': {
-      args: App.Data.UpdateBasicAuthScanArgs
-      result: App.Data.ScanOverviewData
     }
     'scans.updateSettings': {
       args: App.Data.UpdateScanSettingsArgs

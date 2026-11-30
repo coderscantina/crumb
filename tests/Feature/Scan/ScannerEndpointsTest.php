@@ -103,7 +103,7 @@ final class ScannerEndpointsTest extends TestCase
         $scan = $this->scanOf($project, ScanStatus::Running, attributes: ['pages' => [$page], 'installation_id' => $installation->id, 'claimed_at' => now()]);
 
         $body = json_encode($this->resultFor($scan, [
-            $this->pageScan($page, 'no-consent', cookies: ['sid', 'crumb', 'chat_uid'], storage: ['crumb', 'chat:visitor'], hosts: ['widget.example', 'cdn.crumb.test']),
+            $this->pageScan($page, 'no-consent', cookies: ['sid', 'crumb', 'crumb-abc123def456', 'chat_uid'], storage: ['crumb', 'crumb-abc123def456', 'chat:visitor'], hosts: ['widget.example', 'cdn.crumb.test']),
             $this->pageScan($page, 'accept-all', cookies: ['sid', '_ga', '_ga_X1', 'crumb-tcf'], storage: ['crumb-tcf'], hosts: ['tags.example']),
         ]), JSON_THROW_ON_ERROR);
 
@@ -112,7 +112,7 @@ final class ScannerEndpointsTest extends TestCase
         $scan->refresh();
         $this->assertSame([ScanStatus::Done, 3], [$scan->status, $scan->violations]);
         $findings = ScanFinding::query()->withoutTeamScope()->where('scan_id', $scan->id)->get()->keyBy('name');
-        // crumb's own state and its own hosts are never findings.
+        // crumb's own state, a test environment's included, and its own hosts are never findings.
         $this->assertEqualsCanonicalizing(['sid', 'chat_uid', '_ga', '_ga_X1', 'chat:visitor', 'widget.example', 'tags.example'], $findings->keys()->all());
         $this->assertTrue($findings['chat_uid']->before_consent);
         $this->assertFalse($findings['_ga']->before_consent);

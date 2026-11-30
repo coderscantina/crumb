@@ -11,17 +11,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * How a project is scanned: weekly or on demand only, and the start URLs.
  * Without a row, or with no start URLs, each domain's home page is the start.
- * A test environment can hold basic auth credentials, encrypted, which the
- * scanner sends only to the environment's own domains (0026).
  *
  * @property string $id
  * @property string $team_id
  * @property string $project_id
  * @property array<int, string> $start_urls
  * @property bool $weekly
- * @property array{username: string, password: string}|null $basic_auth
  */
-#[Fillable(['project_id', 'start_urls', 'weekly', 'basic_auth'])]
+#[Fillable(['project_id', 'start_urls', 'weekly'])]
 class ScanSettings extends Model
 {
     use BelongsToTeam;
@@ -31,14 +28,14 @@ class ScanSettings extends Model
     /**
      * @var array<string, mixed>
      */
-    protected $attributes = ['start_urls' => '[]', 'weekly' => true, 'basic_auth' => null];
+    protected $attributes = ['start_urls' => '[]', 'weekly' => true];
 
     /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
-        return ['start_urls' => 'array', 'weekly' => 'boolean', 'basic_auth' => 'encrypted:array'];
+        return ['start_urls' => 'array', 'weekly' => 'boolean'];
     }
 
     /** The project's row, or an unsaved one with the defaults. */

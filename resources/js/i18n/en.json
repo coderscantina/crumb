@@ -742,10 +742,6 @@
       "subscribeReport": {
         "error": "Something went wrong.",
         "success": "Weekly report updated."
-      },
-      "updateBasicAuth": {
-        "error": "That did not work: {error}",
-        "success": "Basic auth saved"
       }
     },
     "scannerInstallations": {
@@ -2251,7 +2247,7 @@
         "empty": "An empty banner"
       },
       "startsHint": {
-        "copy": "Services, scripts, texts, look, policy, languages and TCF. Domains and links are the staging site's own.",
+        "copy": "Services, scripts, texts, look, policy, languages, TCF and the privacy policy and imprint links. Domains are the staging site's own.",
         "empty": "The four categories and the default look, like a new project."
       },
       "createAction": "Create test environment",
@@ -2519,15 +2515,6 @@
         "project": "For this project",
         "client": "For every project of {client}"
       }
-    },
-    "basicAuth": {
-      "title": "Basic auth",
-      "description": "The user name and password your staging site asks for. Scans send them only to this environment's domains. The password is stored encrypted and never shown again.",
-      "username": "User name",
-      "password": "Password",
-      "remove": "Remove",
-      "set": "Scans sign in as {username}.",
-      "none": "None. Add it when the staging site asks for a password."
     }
   },
   "hosted": {

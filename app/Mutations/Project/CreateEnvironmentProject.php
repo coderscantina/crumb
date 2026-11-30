@@ -8,6 +8,7 @@ use App\Actions\Projects\CopyProjectSettings;
 use App\Actions\Projects\PromoteEnvironment;
 use App\Data\CreateEnvironmentProjectArgs;
 use App\Data\ProjectData;
+use App\Enums\ProjectCopyGroup;
 use App\Models\Project;
 use App\Support\LocaleSources;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -18,10 +19,10 @@ use Spatie\LaravelData\Data;
 
 /**
  * Adds a test environment below a production project (0026): a project of
- * its own with a new key and no domains, links or cookie domain, for the
- * same client. As a copy it takes every group a promote brings back
- * (PromoteEnvironment::GROUPS); empty, it starts like a new project.
- * Nothing is published.
+ * its own with a new key and no domains or cookie domain, for the same
+ * client. As a copy it takes every group a promote brings back
+ * (PromoteEnvironment::GROUPS) and the links, which a promote leaves alone;
+ * empty, it starts like a new project. Nothing is published.
  *
  * @extends Mutation<CreateEnvironmentProjectArgs>
  */
@@ -68,7 +69,7 @@ final class CreateEnvironmentProject extends Mutation
         $environment->save();
 
         if ($args->copy) {
-            $this->copy->execute($production, $environment, PromoteEnvironment::GROUPS);
+            $this->copy->execute($production, $environment, [...PromoteEnvironment::GROUPS, ProjectCopyGroup::Links]);
         }
 
         return ProjectData::fromModel($environment->load(ProjectData::WITH));

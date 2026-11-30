@@ -13,24 +13,18 @@
  * flight for 500 ms. A page that never gets there, such as one that long polls, is waited for 10 s and no longer.
  *
  * Records every cookie in the context (never a value), the page origin's storage keys and every other host that
- * received a request, with the initiating script where Chromium reports one. Throws when the page cannot be scanned.
- *
- * A test environment's basic auth credentials are given to the context only when the page is on one of its domains,
- * and only for the page's own origin, so Chromium never answers another host's challenge with them.
+ * received a request, with the initiating script where Chromium reports one. Throws when the page cannot be scanned,
+ * also when it asks for a login: a test environment behind one is not scanned (0026).
  *
  * @param {import("playwright").Browser} browser
- * @param {{ url: string, pass: "no-consent" | "accept-all", settleMs: number, basicAuth?: import("../../runtime/src/contract.ts").ScanJob["basicAuth"] }} input
+ * @param {{ url: string, pass: "no-consent" | "accept-all", settleMs: number }} input
  * @returns {Promise<import("../../runtime/src/contract.ts").PageScan>}
  */
-export async function scanPage(browser, { url, pass, settleMs, basicAuth }) {
-  const target = new URL(url);
-  const own = basicAuth?.domains.some((domain) => target.hostname === domain || target.hostname.endsWith(`.${domain}`));
-  const context = await browser.newContext(
-    basicAuth && own ? { httpCredentials: { username: basicAuth.username, password: basicAuth.password, origin: target.origin } } : {},
-  );
+export async function scanPage(browser, { url, pass, settleMs }) {
+  const context = await browser.newContext();
   try {
     const page = await context.newPage();
-    const pageHost = target.hostname;
+    const pageHost = new URL(url).hostname;
     /** @type {Set<string>} */
     const requested = new Set();
     /** @type {Map<string, string>} */
@@ -80,6 +74,7 @@ export async function scanPage(browser, { url, pass, settleMs, basicAuth }) {
       inFlight.clear();
       quietSince = Date.now();
       const response = await page.goto(url, { waitUntil: "load", timeout: 30_000 });
+      if (response?.status() === 401) throw new Error("the page asks for a login (401), and crumb does not scan pages behind a login");
       if (response && response.status() >= 400) throw new Error(`the page answered ${response.status()}`);
       await settle();
     };

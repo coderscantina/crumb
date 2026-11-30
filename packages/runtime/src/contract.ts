@@ -127,6 +127,10 @@ export interface Config {
    */
   cookieDomain?: string;
   /**
+   * The name the runtime stores the visitor's choice under, as its cookie and localStorage mirror, in place of crumb. Only test environments publish it, as crumb-<project key>, so their choice never meets production's, even under a shared cookieDomain (0026). Optional, added in schema 1: without it the name is crumb.
+   */
+  state?: string;
+  /**
    * Google Consent Mode implementation. basic: a service runs only once it is allowed, as every service does. advanced: every service that lists Consent Mode signals runs from the start of the page view, whatever its category and load mode, with its signals denied until it is allowed, so Google tags send cookieless pings before a choice and after a reject; ads_data_redaction is set to true with the default. Optional, added in schema 1 (0023): absent means basic.
    */
   consentMode?: "basic" | "advanced";
@@ -880,14 +884,6 @@ export interface ScanJob {
    * @minItems 1
    */
   passes: [ScanPass, ...ScanPass[]];
-  /**
-   * A test environment's basic auth credentials (0026). A driver sends them only for pages on one of domains, or a subdomain of one, and only to the page's own origin. Optional, added in schema 1.
-   */
-  basicAuth?: {
-    username: string;
-    password: string;
-    domains: string[];
-  };
 }
 /**
  * Posted to POST /api/scanner/results, signed with HMAC-SHA256 over the raw body in X-Crumb-Signature.

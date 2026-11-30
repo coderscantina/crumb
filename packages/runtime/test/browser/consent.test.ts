@@ -369,6 +369,34 @@ describe("shared consent across subdomains (0021)", () => {
     expect((await state(page)).choices).toEqual({ functional: false, analytics: false, marketing: false });
   });
 
+  test("a test environment's choice and production's never meet, though production shares its cookie (0026)", async () => {
+    // Cookies ignore ports, so two fixture servers share the browser's cookies: production on one, on the other the
+    // test environment the control plane publishes, with a state name of its own and no cookieDomain.
+    const production = await serve();
+    const test = await serve({ edit: ({ cookieDomain: _, ...config }) => ({ ...config, state: "crumb-fxsharedtest" }) });
+    servers.push(production, test);
+    const page = await (await browser.newContext()).newPage();
+    pages.push(page);
+    const choices = async () => (await state(page)).choices;
+    const none = { functional: false, analytics: false, marketing: false };
+    const all = { functional: true, analytics: true, marketing: true };
+
+    await page.goto(test.url("http://shop.shared.localhost/"), { waitUntil: "load" });
+    await banner(page).getByRole("button", { name: "Reject all" }).click();
+    await page.goto(production.url("http://www.shared.localhost/"), { waitUntil: "load" });
+    await banner(page).waitFor();
+    await banner(page).getByRole("button", { name: "Accept all" }).click();
+
+    await page.goto(test.url("http://shop.shared.localhost/"), { waitUntil: "load" });
+    await settle(page);
+    expect(await banner(page).count()).toBe(0);
+    expect(await choices()).toEqual(none);
+    await page.goto(production.url("http://shop.shared.localhost/"), { waitUntil: "load" });
+    expect(await choices()).toEqual(all);
+    const cookies = (await page.context().cookies()).filter(({ name }) => name.startsWith("crumb"));
+    expect(cookies.map(({ name, domain }) => `${name} ${domain}`).sort()).toEqual(["crumb .shared.localhost", "crumb-fxsharedtest shop.shared.localhost"]);
+  });
+
   test("a page outside the shared domain keeps a cookie of its own", async () => {
     const { page } = await visit("http://shop.localhost/", { edit: (config) => ({ ...config, cookieDomain: "shared.localhost" }) });
     await banner(page).getByRole("button", { name: "Reject all" }).click();

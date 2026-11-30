@@ -53,7 +53,7 @@ export async function runJob(browser: Browser, job: ScanJob, options: RunOptions
         const verdict = await verdicts.get(host);
         if (verdict && "refused" in verdict) throw new Error(verdict.refused);
       }
-      pages.push(await scanPage(browser, { url, pass, settleMs, basicAuth: job.basicAuth }));
+      pages.push(await scanPage(browser, { url, pass, settleMs }));
     } catch (error) {
       errors.push({ url, pass, message: messageOf(error) });
     }
@@ -115,12 +115,7 @@ function assertJob(value: unknown): ScanJob {
     !job.pages.every(isPage) ||
     typeof job.maxPages !== "number" ||
     !Array.isArray(job.passes) ||
-    !job.passes.every((pass) => passes.includes(pass)) ||
-    (job.basicAuth !== undefined &&
-      (typeof job.basicAuth?.username !== "string" ||
-        typeof job.basicAuth.password !== "string" ||
-        !Array.isArray(job.basicAuth.domains) ||
-        !job.basicAuth.domains.every((domain) => typeof domain === "string")))
+    !job.passes.every((pass) => passes.includes(pass))
   ) {
     throw new Error("GET /api/scanner/jobs answered something that is not a scan job");
   }

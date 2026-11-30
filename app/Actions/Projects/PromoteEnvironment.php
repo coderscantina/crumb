@@ -25,7 +25,7 @@ use App\Models\User;
  */
 final readonly class PromoteEnvironment
 {
-    /** What a promote copies, and what a copy of production starts with. */
+    /** What a promote copies. A copy of production starts with these and the links. */
     public const array GROUPS = [
         ProjectCopyGroup::Theme,
         ProjectCopyGroup::Services,

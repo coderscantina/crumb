@@ -168,56 +168,25 @@ test("a page that cannot be scanned is reported as an error, and the rest still 
   );
 });
 
-test("a test environment behind basic auth is scanned, and its credentials reach no other host", async () => {
-  const authorization = `Basic ${btoa("agency:s3cret")}`;
-  const seenElsewhere: (string | null)[] = [];
-  const elsewhere = Bun.serve({
+test("a page behind a login fails with a message that says so", async () => {
+  const locked = Bun.serve({
     hostname: "127.0.0.1",
     port: 0,
-    fetch(request) {
-      seenElsewhere.push(request.headers.get("authorization"));
-      // A challenge of its own: the browser must not answer it with the staging site's credentials.
-      return new Response(null, { status: 401, headers: { "www-authenticate": 'Basic realm="elsewhere"' } });
-    },
+    fetch: () => new Response("locked", { status: 401, headers: { "www-authenticate": 'Basic realm="staging"' } }),
   });
-  const staging = Bun.serve({
-    hostname: "127.0.0.1",
-    port: 0,
-    fetch(request) {
-      if (request.headers.get("authorization") !== authorization) {
-        return new Response("locked", { status: 401, headers: { "www-authenticate": 'Basic realm="staging"' } });
-      }
-      const html = `<!doctype html><title>Staging</title><img src="http://elsewhere.localhost:${elsewhere.port}/pixel.gif">`;
-      return new Response(html, { headers: { "content-type": "text/html", "set-cookie": "staging_session=1; Path=/; Max-Age=3600" } });
-    },
-  });
-  const page = `http://staging.localhost:${staging.port}/`;
-  const job: ScanJob = {
-    job: "01JDQ2X3Y4Z5A6B7C8D9E0F1G3",
-    project: "stagingkey01",
-    configUrl: "http://cdn.localhost/p_stagingkey01.js",
-    pages: [page],
-    maxPages: 1,
-    passes: ["no-consent"],
-    basicAuth: { username: "agency", password: "s3cret", domains: ["staging.localhost"] },
-  };
-  const { basicAuth: _, ...withoutAuth } = job;
-  const app = fakeApp([job, { ...withoutAuth, job: "01JDQ2X3Y4Z5A6B7C8D9E0F1G4" }], "t", "s");
+  const page = `http://staging.localhost:${locked.port}/`;
+  const job = await readFixture("ScanJob", "scan-jobs/shop.localhost.json");
+  const app = fakeApp([{ ...job, pages: [page], passes: ["no-consent"] }], "t", "s");
   try {
     await drain(browser, { url: app.url, token: "t", secret: "s" });
   } finally {
     await app.stop();
-    await staging.stop(true);
-    await elsewhere.stop(true);
+    await locked.stop(true);
   }
-
-  const [scanned, locked] = app.results;
-  expect(scanned?.errors).toEqual([]);
-  expect(scanned?.pages[0]?.cookies.map((cookie) => cookie.name)).toContain("staging_session");
-  expect(scanned?.pages[0]?.requests.map((request) => request.host)).toContain("elsewhere.localhost");
-  expect(seenElsewhere.length).toBeGreaterThan(0);
-  expect(seenElsewhere.every((header) => header === null)).toBe(true);
-  expect(locked?.errors.map((error) => error.message)).toEqual(["the page answered 401"]);
+  expect(app.results[0]?.pages).toEqual([]);
+  expect(app.results[0]?.errors).toEqual([
+    { url: page, pass: "no-consent", message: "the page asks for a login (401), and crumb does not scan pages behind a login" },
+  ]);
 });
 
 test("the signature is HMAC-SHA256 over the exact body, so changing one byte changes it", () => {

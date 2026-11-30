@@ -21,15 +21,18 @@ use Illuminate\Support\Facades\Notification;
  * Stores a verified result: the result itself, one finding per cookie,
  * storage key and third-party host with what the Open Cookie Database knows
  * about it, and the violation count. crumb's own state (the `crumb` cookie
- * and storage key) and requests to crumb's own hosts or the project's own
+ * and storage key, `crumb-<key>` on a test environment) and requests to crumb's own hosts or the project's own
  * domains are never findings. Violations alert the agency's people.
  *
  * `$result` is a `$defs/ScanResult` already checked against the scan's job.
  */
 final readonly class IngestScanResult
 {
-    /** crumb's own state, the choice and on TCF projects the TC string, which is never a finding (scanner protocol). */
-    public const array OWN_STATE = ['crumb', 'crumb-tcf'];
+    /**
+     * crumb's own state, which is never a finding (scanner protocol): the choice under `crumb`, or `crumb-<project key>`
+     * on a test environment, and on TCF projects the TC string under `crumb-tcf`.
+     */
+    public const string OWN_STATE = '/^crumb(-tcf|-[a-z0-9]{6,32})?$/';
 
     public function __construct(
         private OpenCookieDatabase $ocd,
@@ -105,7 +108,7 @@ final readonly class IngestScanResult
 
         foreach ($pages as $page) {
             foreach ($page['cookies'] as $cookie) {
-                if (! in_array($cookie['name'], self::OWN_STATE, true)) {
+                if (preg_match(self::OWN_STATE, $cookie['name']) !== 1) {
                     $add(FindingType::Cookie, $cookie['name'], $cookie['domain'], $page, [
                         'path' => $cookie['path'], 'lifetime' => $cookie['lifetime'], 'httpOnly' => $cookie['httpOnly'],
                         'secure' => $cookie['secure'], 'sameSite' => $cookie['sameSite'],
@@ -113,7 +116,7 @@ final readonly class IngestScanResult
                 }
             }
             foreach ($page['storage'] as $item) {
-                if (! in_array($item['key'], self::OWN_STATE, true)) {
+                if (preg_match(self::OWN_STATE, $item['key']) !== 1) {
                     $add(FindingType::Storage, $item['key'], $item['type'], $page, []);
                 }
             }

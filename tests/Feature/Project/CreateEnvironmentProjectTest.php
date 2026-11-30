@@ -39,7 +39,7 @@ final class CreateEnvironmentProjectTest extends TestCase
     }
 
     #[Test]
-    public function a_copy_of_production_takes_every_group_but_links_domains_and_the_cookie_domain(): void
+    public function a_copy_of_production_takes_every_group_and_the_links_but_no_domains_or_cookie_domain(): void
     {
         $production = $this->production();
 
@@ -48,7 +48,8 @@ final class CreateEnvironmentProjectTest extends TestCase
             ->assertJsonPath('result.environment', 'relaunch')
             ->assertJsonPath('result.parentId', $production->id)
             ->assertJsonPath('result.domains', [])
-            ->assertJsonPath('result.privacyPolicyUrl', null)
+            ->assertJsonPath('result.privacyPolicyUrl', 'https://www.example.com/privacy')
+            ->assertJsonPath('result.imprintUrl', 'https://www.example.com/imprint')
             ->assertJsonPath('result.cookieDomain', null)
             ->assertJsonPath('result.layout', 'bar')
             ->assertJsonPath('result.policyDefault', 'opt-out')
@@ -89,6 +90,7 @@ final class CreateEnvironmentProjectTest extends TestCase
         $config = json_decode($this->configIn((string) $this->disk->get("p_{$environment->key}.js")), true);
         $this->assertSame($environment->key, $config['project']);
         $this->assertArrayNotHasKey('cookieDomain', $config, 'a test environment never shares consent');
+        $this->assertSame("crumb-{$environment->key}", $config['state']);
         $this->assertFalse($this->disk->exists("p_{$production->key}.js"), 'production waits for its client');
     }
 
@@ -153,7 +155,6 @@ final class CreateEnvironmentProjectTest extends TestCase
         $this->mutate('projects.createEnvironment', ['projectId' => $production->id, 'name' => 'mine', 'copy' => true])->assertForbidden();
         $this->mutate('projects.promote', ['id' => $theirs->id])->assertForbidden();
         $this->mutate('projects.delete', ['id' => $theirs->id])->assertForbidden();
-        $this->mutate('scans.updateBasicAuth', ['projectId' => $theirs->id, 'username' => 'u', 'password' => 'p'])->assertForbidden();
         $this->postJson('/rq/subscribe', ['query' => 'projects.promoteReview', 'args' => ['projectId' => $theirs->id]])->assertForbidden();
 
         $this->assertSame(1, Project::query()->whereNotNull('parent_id')->count());
@@ -164,6 +165,8 @@ final class CreateEnvironmentProjectTest extends TestCase
         $production = Project::factory()->create([
             'domains' => ['www.example.com'],
             'cookie_domain' => 'example.com',
+            'privacy_policy_url' => 'https://www.example.com/privacy',
+            'imprint_url' => 'https://www.example.com/imprint',
             'theme' => ['layout' => 'bar', 'position' => 'bottom', 'tokens' => [], 'css' => ''],
             'policy_default' => 'opt-out',
             'texts' => ['en' => ['banner.title' => 'Ours']],

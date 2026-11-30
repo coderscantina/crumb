@@ -621,15 +621,12 @@ return new class extends Migration
 
         // How a project is scanned. A missing row means the defaults: weekly,
         // starting from https://<domain>/ for each of its domains.
-        // `basic_auth` is a test environment's user name and password for
-        // its own domains, encrypted (0026).
         Schema::create('scan_settings', function (Blueprint $table) {
             $table->ulid('id')->primary();
             $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
             $table->foreignUlid('project_id')->unique()->constrained('projects')->cascadeOnDelete();
             $table->json('start_urls');
             $table->boolean('weekly')->default(true);
-            $table->text('basic_auth')->nullable();
             $table->timestamps();
         });
 

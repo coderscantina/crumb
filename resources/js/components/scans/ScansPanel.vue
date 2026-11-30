@@ -2,7 +2,6 @@
 import PageActions from '~/components/app/PageActions.vue'
 import Icon from '~/components/Icon.vue'
 import SectionError from '~/components/projects/SectionError.vue'
-import BasicAuthDialog from '~/components/scans/BasicAuthDialog.vue'
 import ScanFindings from '~/components/scans/ScanFindings.vue'
 import ScanReportShare from '~/components/scans/ScanReportShare.vue'
 import ScanSettingsDialog from '~/components/scans/ScanSettingsDialog.vue'
@@ -44,7 +43,6 @@ const settings = useReactiveMutation('scans.updateSettings', {
     })),
 })
 const settingsOpen = ref(false)
-const basicAuthOpen = ref(false)
 
 const scans = computed(() => overview.data.value?.scans ?? [])
 const latest = computed(() => scans.value[0] ?? null)
@@ -263,32 +261,6 @@ const setWeekly = (weekly: boolean) =>
               {{ t('scans.startUrlsDefault') }}
             </p>
           </div>
-          <div
-            v-if="project.parentId"
-            class="grid gap-1.5 border-t border-border pt-4"
-            data-basic-auth
-          >
-            <div class="flex min-h-8 items-center justify-between gap-3">
-              <p class="text-sm font-medium text-muted select-none">
-                {{ t('scans.basicAuth.title') }}
-              </p>
-              <Button
-                v-if="access.canEdit.value && overview.data.value"
-                variant="default"
-                size="sm"
-                @click="basicAuthOpen = true"
-              >
-                {{ t('scans.edit') }}
-              </Button>
-            </div>
-            <p class="text-pretty text-primary">
-              {{
-                overview.data.value?.basicAuthUsername
-                  ? t('scans.basicAuth.set', { username: overview.data.value.basicAuthUsername })
-                  : t('scans.basicAuth.none')
-              }}
-            </p>
-          </div>
         </div>
       </StatPanel>
 
@@ -340,12 +312,6 @@ const setWeekly = (weekly: boolean) =>
     <ScanSettingsDialog
       v-if="overview.data.value"
       v-model:open="settingsOpen"
-      :project="project"
-      :overview="overview.data.value"
-    />
-    <BasicAuthDialog
-      v-if="overview.data.value && project.parentId"
-      v-model:open="basicAuthOpen"
       :project="project"
       :overview="overview.data.value"
     />

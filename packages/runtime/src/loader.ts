@@ -37,7 +37,7 @@ function start(config: Config): void {
 
   let region = readRegion(globals.crumbRegion);
   let mode = pick();
-  let stored = read(config.cookieDomain);
+  let stored = read(config.cookieDomain, config.state);
   // A TCF choice whose TC string is lost, foreign or out of date is no choice.
   let asking = asks(stored, config, now()) || (!!tcf && !tcf.valid);
   let accepted = (!asking && stored?.accepted) || [];
@@ -121,7 +121,7 @@ function start(config: Config): void {
     accepted = optional.filter(({ key }) => categories.includes(key)).map(({ key }) => key);
     stored = { id: stored?.id ?? experiment?.id ?? uuid(), scope: config.scopeVersion, version: config.version, at: now(), accepted };
     asking = false;
-    write(stored, days, config.cookieDomain);
+    write(stored, days, config.cookieDomain, config.state);
     // The TCF core reads the visitor's TCF switches before their layer closes.
     const strings = tcf && tcf.choose(accepted, saved);
     ui?.close();

@@ -9,7 +9,6 @@ use App\Models\Project;
 use App\Models\ScanSettings;
 use App\Services\Security\OutboundUrlGuard;
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
 use SimpleXMLElement;
 
@@ -19,11 +18,7 @@ use SimpleXMLElement;
  * ones each start URL's robots.txt names, or /sitemap.xml, plus one level of
  * sitemap index. Only pages on the project's domains count. Every request
  * goes through OutboundUrlGuard, pinned to the addresses it approved, with
- * redirects followed by hand so each hop is checked too. A test
- * environment's basic auth credentials go with a hop only when its host is
- * on the environment's domains (0026).
- *
- * @phpstan-type Auth array{username: string, password: string, domains: array<int, string>}|null
+ * redirects followed by hand so each hop is checked too.
  */
 final readonly class ResolvePages
 {
@@ -46,12 +41,10 @@ final readonly class ResolvePages
 
         $found = [];
         $origins = array_unique(array_filter(array_map(self::origin(...), $start)));
-        $credentials = $project->isTest() ? ScanSettings::for($project)->basic_auth : null;
-        $auth = $credentials === null ? null : [...$credentials, 'domains' => $project->domains];
 
         foreach ($origins as $origin) {
-            foreach ($this->sitemapsOf($origin, $auth) as $sitemap) {
-                foreach ($this->pagesIn($sitemap, $auth) as $page) {
+            foreach ($this->sitemapsOf($origin) as $sitemap) {
+                foreach ($this->pagesIn($sitemap) as $page) {
                     if (count($found) >= $room) {
                         break 3;
                     }
@@ -68,12 +61,11 @@ final readonly class ResolvePages
     /**
      * Sitemaps robots.txt names, or the conventional one.
      *
-     * @param  Auth  $auth
      * @return array<int, string>
      */
-    private function sitemapsOf(string $origin, ?array $auth): array
+    private function sitemapsOf(string $origin): array
     {
-        preg_match_all('/^\s*sitemap:\s*(\S+)/mi', (string) $this->fetch("{$origin}/robots.txt", $auth), $matches);
+        preg_match_all('/^\s*sitemap:\s*(\S+)/mi', (string) $this->fetch("{$origin}/robots.txt"), $matches);
         $named = array_filter($matches[1], fn (string $url): bool => self::origin($url) === $origin);
 
         return array_slice($named !== [] ? array_values(array_unique($named)) : ["{$origin}/sitemap.xml"], 0, self::MAX_SITEMAPS);
@@ -82,12 +74,11 @@ final readonly class ResolvePages
     /**
      * Page URLs of a sitemap, following one level of sitemap index.
      *
-     * @param  Auth  $auth
      * @return iterable<int, string>
      */
-    private function pagesIn(string $sitemap, ?array $auth, bool $index = true): iterable
+    private function pagesIn(string $sitemap, bool $index = true): iterable
     {
-        $xml = self::parse($this->fetch($sitemap, $auth));
+        $xml = self::parse($this->fetch($sitemap));
 
         if ($xml === null) {
             return;
@@ -98,7 +89,7 @@ final readonly class ResolvePages
             foreach ($children as $child) {
                 $url = trim((string) $child);
                 if (self::origin($url) === self::origin($sitemap)) {
-                    yield from $this->pagesIn($url, $auth, false);
+                    yield from $this->pagesIn($url, false);
                 }
             }
         }
@@ -144,10 +135,7 @@ final readonly class ResolvePages
         return strtolower($parts['scheme']).'://'.strtolower($parts['host']).(isset($parts['port']) ? ':'.$parts['port'] : '');
     }
 
-    /**
-     * @param  Auth  $auth
-     */
-    private function fetch(string $url, ?array $auth): ?string
+    private function fetch(string $url): ?string
     {
         for ($hop = 0; $hop <= self::MAX_REDIRECTS; $hop++) {
             try {
@@ -159,7 +147,6 @@ final readonly class ResolvePages
                     ->connectTimeout(5)
                     ->timeout(15)
                     ->withUserAgent(config('app.name').' scanner')
-                    ->when($auth !== null && self::onDomains($url, $auth['domains']), fn (PendingRequest $request) => $request->withBasicAuth((string) $auth['username'], (string) $auth['password']))
                     ->get($url);
             } catch (UnsafeUrlException|ConnectionException) {
                 return null;
