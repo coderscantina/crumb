@@ -995,7 +995,8 @@ Resources:
       PolicyDocument:
         Version: '2012-10-17'
         Statement:
-          - Effect: Allow
+          - Sid: ScannerFailures
+            Effect: Allow
             Principal:
               Service: events.amazonaws.com
             Action: sns:Publish
@@ -1003,7 +1004,8 @@ Resources:
             Condition:
               ArnEquals:
                 aws:SourceArn: !GetAtt ScannerFailures.Arn
-          - Effect: Allow
+          - Sid: Alarms
+            Effect: Allow
             Principal:
               Service: cloudwatch.amazonaws.com
             Action: sns:Publish
