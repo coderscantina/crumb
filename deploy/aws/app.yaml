@@ -32,11 +32,16 @@ Parameters:
     AllowedPattern: '^[0-9.]+/[0-9]+(,[0-9.]+/[0-9]+)*$'
   Subnets:
     Type: List<AWS::EC2::Subnet::Id>
-    Description: Subnets for the tasks. They need a route to the internet (NAT) unless AssignPublicIp is ENABLED.
+    Description: >-
+      Subnets for the tasks, only from availability zones the shared load balancer is enabled in: a web task in
+      another zone gets no traffic. The VPC has public subnets only, without NAT or VPC endpoints.
   AssignPublicIp:
     Type: String
-    Default: DISABLED
+    Default: ENABLED
     AllowedValues: [DISABLED, ENABLED]
+    Description: >-
+      ENABLED gives each task a public address, which it needs to reach ECR, SSM, SES and the internet without
+      NAT. DISABLED only for subnets with a NAT route.
   ListenerArn:
     Type: String
     Description: >-
@@ -63,23 +68,29 @@ Parameters:
     Default: crumb
   RedisHost:
     Type: String
-    Description: The primary endpoint of Valkey b10cks.
+    Description: >-
+      The primary endpoint of the shared ElastiCache Valkey (cluster mode off, TLS and AUTH). Horizon does not
+      run on cluster mode, and cluster mode has only database 0.
   RedisSecurityGroup:
     Type: AWS::EC2::SecurityGroup::Id
   RedisScheme:
     Type: String
     Default: tls
     AllowedValues: [tls, tcp]
-    Description: tls when b10cks has encryption in transit.
+    Description: tls, the shared Valkey has encryption in transit. tcp only for a Valkey without it.
   RedisAuth:
     Type: String
-    Default: 'false'
+    Default: 'true'
     AllowedValues: ['true', 'false']
-    Description: Whether b10cks wants an AUTH token, read from SSM <SecretsPrefix>/REDIS_PASSWORD.
+    Description: >-
+      Whether the Valkey wants an AUTH token, read from SSM <SecretsPrefix>/REDIS_PASSWORD. false only for a
+      Valkey without AUTH.
   RedisDb:
     Type: Number
     Default: 6
-    Description: Valkey database for queues and the reactive registry. b10cks is shared, so not one another app uses.
+    Description: >-
+      Valkey database for queues and the reactive registry. The Valkey is shared with other apps, so not one they
+      use.
   RedisCacheDb:
     Type: Number
     Default: 7
@@ -820,9 +831,7 @@ Resources:
       Cluster: !Ref ClusterName
       TaskDefinition: !Ref WebTask
       DesiredCount: !Ref WebCount
-      CapacityProviderStrategy:
-        - CapacityProvider: FARGATE
-          Weight: 1
+      LaunchType: FARGATE
       HealthCheckGracePeriodSeconds: 60
       DeploymentConfiguration:
         MinimumHealthyPercent: 100
@@ -850,9 +859,7 @@ Resources:
       Cluster: !Ref ClusterName
       TaskDefinition: !Ref HorizonTask
       DesiredCount: 1
-      CapacityProviderStrategy:
-        - CapacityProvider: FARGATE
-          Weight: 1
+      LaunchType: FARGATE
       DeploymentConfiguration:
         MinimumHealthyPercent: 100
         MaximumPercent: 200
@@ -873,9 +880,7 @@ Resources:
       Cluster: !Ref ClusterName
       TaskDefinition: !Ref SchedulerTask
       DesiredCount: 1
-      CapacityProviderStrategy:
-        - CapacityProvider: FARGATE
-          Weight: 1
+      LaunchType: FARGATE
       DeploymentConfiguration:
         MinimumHealthyPercent: 0
         MaximumPercent: 100

@@ -108,7 +108,7 @@ jobs:
           revision=$(aws ecs register-task-definition --cli-input-json "$definition" --query taskDefinition.taskDefinitionArn --output text)
           network=$(aws ecs describe-services --cluster "$CLUSTER" --services crumb-scheduler --query 'services[0].networkConfiguration')
           task=$(aws ecs run-task --cluster "$CLUSTER" --task-definition "$revision" \
-            --capacity-provider-strategy capacityProvider=FARGATE,weight=1 \
+            --launch-type FARGATE \
             --network-configuration "$network" --started-by "github-${GITHUB_RUN_ID}" \
             --query 'tasks[0].taskArn' --output text)
           echo "Migrating in $task"
