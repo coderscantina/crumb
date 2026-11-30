@@ -13,7 +13,7 @@ crumb is an open source, multi-tenant cookie consent platform. This set of docs 
 7. [Kit conventions](kit/conventions.md): layers, generators, data paths, migrations and team tenancy in the app.
 8. [Decisions](decisions/): the records behind the briefing. Read the ones your milestone links.
 
-[Platform integrations](integrations.md) has the Shopify consent bridge and the notes behind the install guide's platform tabs.
+[Platform integrations](integrations.md) has the notes behind the install guide's platform tabs.
 
 ## Requirements that drive the design
 

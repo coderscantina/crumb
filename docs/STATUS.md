@@ -26,11 +26,11 @@ None. Outside Git: the integration worktree's `.demo/seed-project.ts` now writes
 
 ## Unmerged branches
 
-- `t3/finish-shopify-install-guide`: the Shopify Customer Privacy bridge and the Shopware and React install tabs ([integrations](integrations.md)), finished and checked on 2026-11-30, ready to merge. Not tried on a live shop or app. It replaces `t3/shopify-consent-install-guide` (WIP `e8c9542`, worktree `~/.t3/worktrees/crumb/t3-4cedd6e9-03a452e999c3bc83`, which holds uncommitted files and was left untouched).
+- `t3/install-tabs-shopware-react`: ships the Shopware and React install tabs ([integrations](integrations.md)) and the fix for long install steps at 360 px, ready to merge. Not tried on a live shop or app. The Shopify consent bridge is parked on `t3/finish-shopify-install-guide` (`c410c71`) for the re-ask problem: when crumb asks again in an opt-out region, the bridge sends the preselected categories to Shopify before the visitor answers. It waits for a runtime change and is not shipped. That branch replaces `t3/shopify-consent-install-guide` (WIP `e8c9542`, worktree `~/.t3/worktrees/crumb/t3-4cedd6e9-03a452e999c3bc83`, which holds uncommitted files and was left untouched).
 
 ## Waiting on Mike
 
-- The Shopify bridge: approving the new EN and DE install guide texts (`projects.install.platforms.shopify.step3`, `step4`, `code`, and all of `shopware` and `react`). And one privacy call: when crumb asks a returning visitor again in an opt-out region, the bridge sends the preselected categories to Shopify, `sale_of_data` included, before the visitor answers, which can replace an earlier opt-out. `crumb.state()` has no field that tells this apart from a stored choice.
+- Approving the new EN and DE install guide texts (`projects.install.platforms.shopware` and `react`).
 - Pushing `main`, which runs CI on everything since milestone 10's local part. Recommended: yes, after reviewing the demo.
 - Approving the new EN and DE texts `cookieChoices`, `cookieChoicesDescription` and `vendorSearch` (locales/en.json, de.json, tcf); the other 25 locales carry AI drafts.
 - A client's decline reason is free text kept on the publication and visible to everyone who sees the project history.
@@ -46,7 +46,7 @@ None. Outside Git: the integration worktree's `.demo/seed-project.ts` now writes
 
 ## Next
 
-1. Finish the install paths branch, then council round 3, until every axis is 9 from both reviewers. Per-service choices wait on Mike.
+1. Merge the install tabs branch, then council round 3, until every axis is 9 from both reviewers. Per-service choices wait on Mike.
    Follow-ups: `tests/e2e/project.ts` check "the scripts section lists the two tags" is flaky (failed in five of six full runs on 2026-11-30, one of them with the install guide components of `9bc5ff5`); `bin/gate --changed` fails pint on `public/index.php` (the full gate excludes it); `lang/*/projects.php` `projects.tcf.off` still names `CRUMB_TCF_CMP_ID`; one flaky `InvalidationTest` run (`array_keys` turning digit keys into integers, suspected). One flaky `TcfSuspensionTest` run: `liftedAt` compared with `now()` one second later.
 2. After the merge into `main`: the first release.
 3. Follow-ups in the milestone index's known gaps.

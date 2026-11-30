@@ -6,7 +6,6 @@ import StatPanel from '~/components/stats/StatPanel.vue'
 import { Button } from '~/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { useI18n } from '~/plugins/i18n'
-import shopifyBridge from '~/snippets/shopify-consent.js?raw'
 
 /**
  * How the banner gets onto a site: the tag with where to paste it on the
@@ -25,7 +24,7 @@ type Platform = (typeof PLATFORMS)[number]
 const STEPS: Record<Platform, number> = {
   html: 2,
   wordpress: 3,
-  shopify: 4,
+  shopify: 3,
   shopware: 3,
   react: 3,
   webflow: 3,
@@ -81,7 +80,6 @@ const reactLayout = computed(
 )
 /** The code a platform's steps refer to, below them. */
 const platformCode = computed<Partial<Record<Platform, string>>>(() => ({
-  shopify: `<script>\n${shopifyBridge.trim()}\n${END}`,
   shopware: shopwareTemplate.value,
   react: reactLayout.value,
 }))

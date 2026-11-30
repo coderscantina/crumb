@@ -2066,9 +2066,7 @@
           "name": "Shopify",
           "step1": "In the admin, go to Online Store, Themes, then Edit code on the live theme.",
           "step2": "Open layout/theme.liquid and paste the tag right after <head>.",
-          "step3": "Paste the consent bridge below right after the tag. It passes each visitor's choice to Shopify, so Shopify's analytics and pixels follow it.",
-          "step4": "Save. Under Settings, Customer privacy, Cookie banner, remove Shopify's own banner, so visitors are asked once. Keep consent regions set for every region where crumb is opt-in. Elsewhere Shopify allows tracking before a choice.",
-          "code": "Shopify consent bridge"
+          "step3": "Save. Switch off Shopify's own cookie banner under Settings, Customer privacy, so visitors are asked once."
         },
         "shopware": {
           "name": "Shopware",

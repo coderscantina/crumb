@@ -2066,9 +2066,7 @@
           "name": "Shopify",
           "step1": "Geh im Admin zu Onlineshop, Themes und beim Live-Theme auf Code bearbeiten.",
           "step2": "Öffne layout/theme.liquid und füge das Tag direkt nach <head> ein.",
-          "step3": "Füge die Einwilligungs-Brücke unten direkt nach dem Tag ein. Sie gibt die Wahl jedes Besuchers an Shopify weiter, damit Shopifys Analysen und Pixel ihr folgen.",
-          "step4": "Speichern. Entferne unter Einstellungen, Kundendatenschutz, Cookie-Banner Shopifys eigenes Banner, damit Besucher nur einmal gefragt werden. Lass die Einwilligungsregionen für jede Region eingestellt, in der crumb Opt-in verwendet. Anderswo erlaubt Shopify das Tracking schon vor einer Wahl.",
-          "code": "Shopify-Einwilligungs-Brücke"
+          "step3": "Speichern. Schalte Shopifys eigenes Cookie-Banner unter Einstellungen, Kundendatenschutz aus, damit Besucher nur einmal gefragt werden."
         },
         "shopware": {
           "name": "Shopware",
