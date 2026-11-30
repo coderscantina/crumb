@@ -52,7 +52,6 @@ Settled on 2026-11-30: the internal beta ([0025](../decisions/0025-internal-beta
 
 ## Known gaps
 
-- Runtime: a blocked iframe whose service is already allowed while the page is parsed never loads in Chromium (seen in headless Chromium with and without Playwright, so check Chrome, Firefox and Safari). `blocking.ts` sets `src` from its MutationObserver callback, which sends no request there, and removes `data-src`, so the `DOMContentLoaded` pass skips the frame. A returning visitor who accepted sees an empty frame. Setting `src` in a later task loads it. The fixture scans don't depend on it: the accept-all pass records what loads right after accepting.
 - Council round 1: a scan report link cannot be revoked before its 30 days run out, short of rotating `APP_KEY`, which kills every link.
 - Council round 1: TCF and shared subdomain consent are refused together, because the TC string is stored per subdomain.
 - 01: the fixture scan runs in Chromium only, and the Cloudflare driver cannot reach `*.localhost`. Milestone 06 needs a tunnel or a public fixture host for that driver.

@@ -276,6 +276,29 @@ describe("blocking", () => {
     expect(server.beacons).toHaveLength(0);
   });
 
+  test("a returning visitor's allowed iframes load, those the parser adds and those added later", async () => {
+    const { server, page } = await visit("http://blog.localhost/");
+    await page.evaluate(() => (window as unknown as { crumb: { acceptAll(): void } }).crumb.acceptAll());
+
+    const returning = await page.context().newPage();
+    const frames: string[] = [];
+    returning.on("request", (request) => {
+      const { hostname, pathname } = new URL(request.url());
+      if (hostname === "video.localhost") frames.push(pathname);
+    });
+    await returning.goto(server.url("http://blog.localhost/"), { waitUntil: "load" });
+    await settle(returning);
+    expect(frames).toEqual(["/embed/fixture"]);
+
+    // innerHTML goes past the wrapped DOM methods, so only the MutationObserver sees this one, as it does the parser's.
+    await returning.evaluate(() => {
+      const holder = document.body.appendChild(document.createElement("div"));
+      holder.innerHTML = '<iframe data-crumb="youtube" data-src="http://video.localhost/embed/later"></iframe>';
+    });
+    await settle(returning);
+    expect(frames).toEqual(["/embed/fixture", "/embed/later"]);
+  });
+
   test("blocks an iframe added later without markup, by its host", async () => {
     const { page } = await visit("http://blog.localhost/post");
     const requested: string[] = [];
