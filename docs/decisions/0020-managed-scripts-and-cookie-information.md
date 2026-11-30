@@ -1,6 +1,6 @@
 # 0020: Managed scripts and the cookie information embed
 
-Status: Proposed. Built on the branch `ux-scripts-embed` at Mike's request on 2026-11-28; the points under "Open for Mike" wait for him.
+Status: Adopted by Mike on 2026-11-30, as built ([0025](0025-internal-beta.md))
 
 ## Problem
 

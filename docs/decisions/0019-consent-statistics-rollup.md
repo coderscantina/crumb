@@ -1,6 +1,6 @@
 # 0019: Consent statistics are a daily rollup that follows its project and the retention
 
-Status: Proposed on 2026-11-28, built as described
+Status: Adopted by Mike on 2026-11-30, as built ([0025](0025-internal-beta.md))
 
 ## Problem
 
