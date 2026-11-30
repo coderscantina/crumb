@@ -151,7 +151,7 @@ const marked = `<script type="text/plain" data-crumb="google-analytics" src="htt
               <li
                 v-for="step in STEPS[name]"
                 :key="step"
-                class="pl-1 text-pretty wrap-break-word"
+                class="pl-1 text-pretty wrap-anywhere"
               >
                 {{ t(`projects.install.platforms.${name}.step${step}`) }}
               </li>
