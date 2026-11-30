@@ -18,6 +18,7 @@ use stdClass;
  * Turns one consent beacon into a consent record (consent model, consent
  * beacon). The body must be a `$defs/Beacon`, for a published config version
  * of an existing project, with choices only for that version's categories.
+ * A test environment's records are marked `test` (0026).
  * The record keeps the visitor's network and browser family, never the
  * address or the user agent.
  *
@@ -49,13 +50,13 @@ final readonly class RecordConsent
             return BeaconResult::Limited;
         }
 
-        /** @var object{id: string, team_id: string, scope: string, experiment_id: string|null}|null $publication */
+        /** @var object{id: string, team_id: string, parent_id: string|null, scope: string, experiment_id: string|null}|null $publication */
         $publication = DB::table('projects')
             ->join('publications', 'publications.project_id', '=', 'projects.id')
             ->where('projects.key', $beacon->project)
             ->where('publications.status', PublicationStatus::Published->value)
             ->where('publications.config_version', $beacon->version)
-            ->first(['projects.id', 'projects.team_id', 'publications.scope', 'publications.experiment_id']);
+            ->first(['projects.id', 'projects.team_id', 'projects.parent_id', 'publications.scope', 'publications.experiment_id']);
 
         if ($publication === null) {
             return BeaconResult::Unknown;
@@ -96,6 +97,7 @@ final readonly class RecordConsent
             'ip' => $network,
             'browser' => UserAgent::family($userAgent),
             'variant' => $variant,
+            'test' => $publication->parent_id !== null,
             'created_at' => now(),
         ]);
 

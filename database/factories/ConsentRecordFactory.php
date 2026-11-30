@@ -36,6 +36,7 @@ class ConsentRecordFactory extends Factory
             'ac_string' => null,
             'ip' => '203.0.113.0',
             'browser' => 'Firefox',
+            'test' => false,
             'created_at' => now(),
         ];
     }

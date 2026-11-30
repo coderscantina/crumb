@@ -25,6 +25,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * the proof a client hands
  * over. One row per stored record with exactly what was stored; the
  * project's name and key stand in for its id, as long as the project exists.
+ * Records of test environments are never exported (0026).
  */
 final class ExportConsentRecords
 {
@@ -40,7 +41,7 @@ final class ExportConsentRecords
             ? collect([$scope])
             : Project::query()->where('client_id', $scope->id)->get(['id', 'name', 'key']);
 
-        $query = ConsentRecord::query()->whereIn('project_id', $projects->pluck('id'))->narrowed($from, $to, $outcome, $region);
+        $query = ConsentRecord::query()->whereIn('project_id', $projects->pluck('id'))->where('test', false)->narrowed($from, $to, $outcome, $region);
 
         $limit = $format === ExportFormat::Pdf ? self::PDF_ROWS : $format->rowLimit();
         // One record past the cap says the file stops early; counting all of
@@ -90,7 +91,7 @@ final class ExportConsentRecords
      */
     public function writeTeamCsv(string $teamId, string $target, ?Carbon $from = null, ?Carbon $to = null): void
     {
-        $query = ConsentRecord::query()->withoutTeamScope()->where('team_id', $teamId)->narrowed($from, $to);
+        $query = ConsentRecord::query()->withoutTeamScope()->where('team_id', $teamId)->where('test', false)->narrowed($from, $to);
         $projects = Project::query()->withoutTeamScope()->where('team_id', $teamId)->get(['id', 'name', 'key'])->keyBy('id')->all();
 
         ListExport::writeCsv(array_values($this->columns()), $this->rows($query->orderBy('id'), $projects), $target);
