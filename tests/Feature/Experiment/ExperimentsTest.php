@@ -122,8 +122,9 @@ final class ExperimentsTest extends TestCase
         $this->mutate('experiments.apply', ['id' => $id])->assertUnprocessable();
 
         $project = $this->project->fresh();
-        // Applying keeps the project's settings button, which variant b never edits.
-        $this->assertSame(['layout' => 'bar', 'position' => 'bottom', 'tokens' => ['primary' => '#0f6b5c'], 'css' => '', 'settingsButton' => 'bottom-left'], $project?->theme);
+        // Applying keeps the project's settings button, which variant b never edits. assertEquals:
+        // MySQL's JSON columns don't keep key order.
+        $this->assertEquals(['layout' => 'bar', 'position' => 'bottom', 'tokens' => ['primary' => '#0f6b5c'], 'css' => '', 'settingsButton' => 'bottom-left'], $project?->theme);
         $this->assertSame(['en' => ['banner.title' => 'Cookies', 'banner.save' => 'Keep', 'banner.description' => 'We would like to measure visits.']], $project->texts);
 
         // The next one starts as a new draft; the applied one keeps its results.

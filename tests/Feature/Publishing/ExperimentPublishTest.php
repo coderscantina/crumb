@@ -82,7 +82,8 @@ final class ExperimentPublishTest extends TestCase
 
         $this->assertSame([$experiment->id, $experiment->id], [$second->experiment_id, $third->experiment_id]);
         $this->assertSame([1, 1, 1], [$second->scope_version, $third->scope_version, $this->config(4)['scopeVersion']]);
-        $this->assertSame([
+        // assertEquals: MySQL's JSON columns don't keep key order.
+        $this->assertEquals([
             'id' => $experiment->id,
             'since' => 3,
             'split' => 30,
