@@ -54,11 +54,13 @@ class Client extends Model
     }
 
     /**
+     * Production projects; their test environments are counted with them.
+     *
      * @return HasMany<Project, $this>
      */
     public function projects(): HasMany
     {
-        return $this->hasMany(Project::class);
+        return $this->hasMany(Project::class)->whereNull('parent_id');
     }
 
     /**

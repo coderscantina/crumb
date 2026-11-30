@@ -21,7 +21,7 @@ const scope = useScope()
 const { filterState } = useCommand()
 
 const projects = computed(() => {
-  const others = scope.projects.value.filter((project) => project.id !== scope.projectId.value)
+  const others = scope.projects.value.filter((project) => project.id !== scope.project.value?.id)
   if (filterState.search.trim() !== '') return findScopeProjects(others, filterState.search, FOUND)
 
   const recent = scope.recentProjects.value

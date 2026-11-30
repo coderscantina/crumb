@@ -39,6 +39,7 @@ use LogicException;
  * @property string $browser
  * @property Carbon $created_at
  * @property string|null $variant `a` or `b` on a first answer during a banner experiment
+ * @property bool $test from a test environment: kept 30 days, never exported or counted (0026)
  */
 class ConsentRecord extends Model
 {
@@ -48,6 +49,9 @@ class ConsentRecord extends Model
     use HasFactory;
 
     public const null UPDATED_AT = null;
+
+    /** Days a test environment's records are kept (0026). */
+    public const int TEST_RETENTION_DAYS = 30;
 
     /** A region filter: a country, a US state (`US-CA`), or `none` for records without a region. */
     public const string REGION_FILTER = '/^([A-Z]{2}(-[A-Z0-9]{1,3})?|none)$/';
@@ -67,6 +71,7 @@ class ConsentRecord extends Model
             'config_version' => 'integer',
             'mode' => ConsentMode::class,
             'gpc' => 'boolean',
+            'test' => 'boolean',
             'created_at' => 'datetime',
         ];
     }

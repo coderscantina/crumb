@@ -12,6 +12,8 @@ use App\Models\Concerns\Auditable;
 use App\Models\Concerns\BelongsToTeam;
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -25,9 +27,16 @@ use Kit\Reactive\Concurrency\Versioned;
  * and policy. What was published is in `publications`. `key` is the public
  * project key in every published file name and never changes.
  *
+ * A test environment (0026) is a project of its own below production, with
+ * its own key, settings, publications and records. Lists, counts and the
+ * dashboard read production only (`production()`).
+ *
  * @property string $id
  * @property string $team_id
  * @property string $client_id
+ * @property string|null $parent_id production, on a test environment (0026)
+ * @property string|null $environment a test environment's name, null on production
+ * @property Carbon|null $promoted_at when a test environment last went to production
  * @property string $key
  * @property string $name
  * @property array<int, string> $domains
@@ -69,6 +78,9 @@ class Project extends Model
      * @var array<string, mixed>
      */
     protected $attributes = [
+        'parent_id' => null,
+        'environment' => null,
+        'promoted_at' => null,
         'domains' => '[]',
         'locales' => '[]',
         'policy_default' => 'opt-in',
@@ -137,7 +149,45 @@ class Project extends Model
             'consent_mode' => GoogleConsentMode::class,
             'theme' => 'array',
             'texts' => 'array',
+            'promoted_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Production rows only: what lists, counts and the dashboard show.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function production(Builder $query): void
+    {
+        $query->whereNull('parent_id');
+    }
+
+    /** Whether this is a test environment rather than production. */
+    public function isTest(): bool
+    {
+        return $this->parent_id !== null;
+    }
+
+    /**
+     * Production, on a test environment.
+     *
+     * @return BelongsTo<self, $this>
+     */
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    /**
+     * The test environments below production, by name.
+     *
+     * @return HasMany<self, $this>
+     */
+    public function environments(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id')->orderBy('environment')->orderBy('id');
     }
 
     /**

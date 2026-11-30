@@ -34,9 +34,12 @@ export function useProjectPublish(project: MaybeRefOrGetter<App.Data.ProjectData
     return preview.value && !preview.value.unchanged ? 'changed' : 'live'
   })
 
-  /** The agency publishes for a client that approves first. */
+  /** The agency publishes for a client that approves first; a test environment never waits. */
   const clientApproves = computed(
-    () => toValue(project).clientRights === 'approve' && access.isAgency.value
+    () =>
+      toValue(project).clientRights === 'approve' &&
+      access.isAgency.value &&
+      toValue(project).parentId === null
   )
 
   /**

@@ -22,6 +22,7 @@ const project = (
   publishedAt: null,
   awaitingApproval: false,
   isTemplate: false,
+  environmentIds: [],
   ...overrides,
 })
 

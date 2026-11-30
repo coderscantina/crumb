@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
  * Records outlive their project and team (decision 0016), so the purge goes
  * by the team ids the records carry, and a deleted team's settings row keeps
  * its retention until its last record is gone. The daily statistics follow
- * the same retention.
+ * the same retention. Test environments' records go after 30 days (0026).
  */
 class PurgeConsentRecordsCommand extends Command
 {
@@ -33,6 +33,16 @@ class PurgeConsentRecordsCommand extends Command
     public function handle(): int
     {
         $total = 0;
+
+        do {
+            $deleted = ConsentRecord::query()
+                ->withoutTeamScope()
+                ->where('test', true)
+                ->where('created_at', '<', now()->subDays(ConsentRecord::TEST_RETENTION_DAYS))
+                ->limit(self::BATCH)
+                ->delete();
+            $total += $deleted;
+        } while ($deleted === self::BATCH);
 
         foreach (ConsentRecord::query()->withoutTeamScope()->distinct()->pluck('team_id') as $teamId) {
             $cutoff = now()->subMonthsNoOverflow(ConsentSetting::retentionMonths($teamId));

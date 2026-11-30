@@ -67,6 +67,10 @@ return [
         'serviceVendor' => 'A service can only belong to a selected vendor.',
         'stale' => 'Someone else saved these settings meanwhile. Reload and try again.',
     ],
+    'environments' => [
+        'nested' => 'A test environment belongs to production, not to another test environment.',
+        'taken' => 'This project already has a test environment with this name.',
+    ],
     'publishing' => [
         'nothingPending' => 'This publish is no longer waiting for approval.',
         'blocked' => 'Fix what blocks the publish first.',

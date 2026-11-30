@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import FormField from '~/components/FormField.vue'
 import Icon from '~/components/Icon.vue'
+import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import {
   Table,
@@ -105,6 +106,13 @@ const list = (keys: string[]) => (keys.length ? keys.map(category).join(', ') : 
           </TableCell>
           <TableCell :label="t('consent.fields.project')">
             {{ record.projectName }}
+            <Badge
+              v-if="record.test"
+              variant="info"
+              size="sm"
+            >
+              {{ t('consent.records.test') }}
+            </Badge>
             <span class="text-muted">
               · {{ t('consent.lookup.version', { version: record.configVersion }) }}
             </span>

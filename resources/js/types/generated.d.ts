@@ -130,6 +130,7 @@ declare namespace App {
       browser: string,
       recordedAt: string,
       variant: string | null,
+      test: boolean,
     };
     export type ConsentRecordPageData = {
       data: App.Data.ConsentRecordData[],
@@ -190,6 +191,11 @@ declare namespace App {
       name: string,
       rights: App.Enums.ClientRights,
     };
+    export type CreateEnvironmentProjectArgs = {
+      projectId: string,
+      name: string,
+      copy: boolean,
+    };
     export type CreateManagedScriptArgs = {
       projectId: string,
       template: string,
@@ -236,6 +242,10 @@ declare namespace App {
     export type DraftTranslationArgs = {
       locale: string,
       paths: string[],
+    };
+    export type EnvironmentData = {
+      id: string,
+      name: string | null,
     };
     export type ExperimentCategoryData = {
       key: string,
@@ -564,6 +574,9 @@ declare namespace App {
       installCheck: App.Data.InstallCheckData | null,
       pointerUrl: string,
       isTemplate: boolean,
+      parentId: string | null,
+      environment: string | null,
+      environments: App.Data.EnvironmentData[],
     };
     export type ProjectExperimentData = {
       projectId: string,
@@ -589,6 +602,17 @@ declare namespace App {
       publishedAt: string | null,
       awaitingApproval: boolean,
       isTemplate: boolean,
+      environmentIds: string[],
+    };
+    export type PromoteReviewData = {
+      productionId: string,
+      changes: App.Data.PublishChangeData[],
+      asksAgain: boolean,
+      problems: string[],
+      unchanged: boolean,
+      since: string,
+      productionChanges: App.Data.PublishChangeData[],
+      productionPublishes: App.Data.PublicationData[],
     };
     export type PublicInviteData = {
       id: string,
@@ -714,6 +738,7 @@ declare namespace App {
       startUrls: string[],
       defaultStartUrls: string[],
       scans: App.Data.ScanData[],
+      basicAuthUsername: string | null,
     };
     export type ScanReportData = {
       scanId: string,
@@ -929,6 +954,11 @@ declare namespace App {
       drafts: number,
       checked: number,
       stale: number,
+    };
+    export type UpdateBasicAuthScanArgs = {
+      projectId: string,
+      username: string | null,
+      password: string | null,
     };
     export type UpdateBrandingArgs = {
       name: string | null,
@@ -1354,6 +1384,10 @@ declare namespace Kit {
       args: App.Data.CreateProjectArgs
       result: App.Data.ProjectData
     }
+    'projects.createEnvironment': {
+      args: App.Data.CreateEnvironmentProjectArgs
+      result: App.Data.ProjectData
+    }
     'projects.delete': {
       args: App.Data.IdArgs
       result: unknown
@@ -1365,6 +1399,14 @@ declare namespace Kit {
     'projects.preview': {
       args: App.Data.ProjectArgs
       result: App.Data.PreviewData
+    }
+    'projects.promote': {
+      args: App.Data.IdArgs
+      result: App.Data.PublicationData
+    }
+    'projects.promoteReview': {
+      args: App.Data.ProjectArgs
+      result: App.Data.PromoteReviewData
     }
     'projects.publications': {
       args: App.Data.ProjectArgs
@@ -1449,6 +1491,10 @@ declare namespace Kit {
     'scans.suggest': {
       args: App.Data.ScanArgs
       result: App.Data.ScanData
+    }
+    'scans.updateBasicAuth': {
+      args: App.Data.UpdateBasicAuthScanArgs
+      result: App.Data.ScanOverviewData
     }
     'scans.updateSettings': {
       args: App.Data.UpdateScanSettingsArgs

@@ -683,6 +683,14 @@
       "setTemplate": {
         "error": "Das hat nicht geklappt: {error}",
         "success": "Vorlage gespeichert"
+      },
+      "createEnvironment": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Testumgebung angelegt"
+      },
+      "promote": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "In die Produktion übernommen"
       }
     },
     "categories": {
@@ -734,6 +742,10 @@
       "subscribeReport": {
         "error": "Etwas ist schiefgelaufen.",
         "success": "Wöchentlicher Bericht aktualisiert."
+      },
+      "updateBasicAuth": {
+        "error": "Das hat nicht geklappt: {error}",
+        "success": "Basic Auth gespeichert"
       }
     },
     "scannerInstallations": {
@@ -2224,6 +2236,41 @@
         "links": "Die Links zu Datenschutzerklärung und Impressum. Nur wählen, wenn beide Websites diese Seiten teilen."
       },
       "template": "{project} (Vorlage)"
+    },
+    "environments": {
+      "label": "Umgebung",
+      "production": "Produktion",
+      "create": "Neue Testumgebung",
+      "createTitle": "Neue Testumgebung",
+      "createDescription": "Ein eigenes Banner für eine Staging-Seite von {project}, mit eigenem Schlüssel. Die Produktion läuft unverändert weiter, bis du übernimmst.",
+      "name": "Name",
+      "nameHint": "Bis zu 32 Zeichen, etwa relaunch oder staging.",
+      "start": "Beginnen mit",
+      "starts": {
+        "copy": "Einer Kopie der Produktion",
+        "empty": "Einem leeren Banner"
+      },
+      "startsHint": {
+        "copy": "Dienste, Skripte, Texte, Aussehen, Richtlinie, Sprachen und TCF. Domains und Links gehören der Staging-Seite.",
+        "empty": "Die vier Kategorien und das Standardaussehen, wie bei einem neuen Projekt."
+      },
+      "createAction": "Testumgebung anlegen",
+      "bar": "Testumgebung {environment}.",
+      "barHint": " Besucher der Produktion sehen deine Änderungen hier erst, wenn du sie übernimmst.",
+      "delete": "Löschen",
+      "deleteTitle": "Diese Testumgebung löschen?",
+      "deleteConfirm": "Die Testumgebung {environment} wird mit ihren Einstellungen, Scans und ihrem Verlauf gelöscht. Ihre veröffentlichten Dateien bleiben, bis die Staging-Seite das Tag entfernt. Die Produktion ändert sich nicht.",
+      "promote": "In Produktion übernehmen"
+    },
+    "promote": {
+      "title": "{environment} in die Produktion übernehmen",
+      "description": "Die Produktion übernimmt Dienste, Skripte, Texte, Aussehen, Richtlinie, Sprachen und TCF-Einstellungen dieser Umgebung und veröffentlicht. Domains, Links, Scan-Einstellungen und Experimente bleiben, wie sie sind.",
+      "changes": "Was Besucher der Produktion bekommen",
+      "meanwhile": "Die Produktion hat seit {date} {count}-mal veröffentlicht. Die Übernahme überschreibt diese Änderungen, wenn du sie hier nicht auch gemacht hast. | Die Produktion hat seit {date} {count}-mal veröffentlicht. Die Übernahme überschreibt diese Änderungen, wenn du sie hier nicht auch gemacht hast.",
+      "publish": "Version {version}, {date}, von {by}",
+      "system": "crumb",
+      "action": "Übernehmen und veröffentlichen",
+      "request": "Übernehmen und {client} fragen"
     }
   },
   "translations": {
@@ -2346,7 +2393,8 @@
       "range": "Einträge {from} bis {to}",
       "newer": "Neuere",
       "older": "Ältere",
-      "all": "Alle"
+      "all": "Alle",
+      "test": "Test"
     }
   },
   "scans": {
@@ -2471,6 +2519,15 @@
         "project": "Für dieses Projekt",
         "client": "Für jedes Projekt von {client}"
       }
+    },
+    "basicAuth": {
+      "title": "Basic Auth",
+      "description": "Benutzername und Passwort, nach denen deine Staging-Seite fragt. Scans senden sie nur an die Domains dieser Umgebung. Das Passwort wird verschlüsselt gespeichert und nie wieder angezeigt.",
+      "username": "Benutzername",
+      "password": "Passwort",
+      "remove": "Entfernen",
+      "set": "Scans melden sich als {username} an.",
+      "none": "Keine. Trag sie ein, wenn die Staging-Seite nach einem Passwort fragt."
     }
   },
   "hosted": {

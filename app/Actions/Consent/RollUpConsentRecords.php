@@ -25,7 +25,8 @@ use Kit\Reactive\Invalidation\Invalidate;
  * on MySQL, MariaDB and SQLite, because no JSON is taken apart in SQL.
  *
  * Only existing projects are counted: a deleted project's records stay as
- * proof (decision 0016), its statistics go with it (decision 0019).
+ * proof (decision 0016), its statistics go with it (decision 0019). Test
+ * environments' records are never counted (0026).
  */
 final readonly class RollUpConsentRecords
 {
@@ -139,6 +140,7 @@ final readonly class RollUpConsentRecords
             ->join('projects', 'projects.id', '=', 'consent_records.project_id')
             ->where('consent_records.created_at', '>=', $start)
             ->where('consent_records.created_at', '<', $end)
+            ->where('consent_records.test', false)
             ->groupBy('projects.team_id', 'projects.id', 'consent_records.mode', 'consent_records.region', 'consent_records.browser', 'consent_records.gpc', 'consent_records.choices')
             ->selectRaw('projects.team_id, projects.id as project_id, consent_records.mode, consent_records.region, consent_records.browser, consent_records.gpc, consent_records.choices, count(*) as records')
             ->cursor();

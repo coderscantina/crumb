@@ -39,7 +39,7 @@ final class OnboardingTeam extends Query
 
     public function handle(Data $args): OnboardingData
     {
-        $projects = Project::query()->with('livePublication')->oldest()->orderBy('id')->get();
+        $projects = Project::query()->production()->with('livePublication')->oldest()->orderBy('id')->get();
         $live = $projects->first(fn (Project $project): bool => $project->livePublication !== null);
         $current = $live ?? $projects->first();
 

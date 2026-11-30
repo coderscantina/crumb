@@ -47,6 +47,7 @@ final class ListActivity extends Query
     public function handle(Data $args): array
     {
         $projects = Project::query()
+            ->production()
             ->when($args->clientId !== null, fn ($query) => $query->where('client_id', $args->clientId))
             ->with('client')
             ->get()

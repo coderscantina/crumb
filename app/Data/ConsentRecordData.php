@@ -12,7 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One consent record as the admin shows it. `accepted` and `rejected` split
  * the choices into category keys; `ip` is the stored network, never an
- * address. Load `project.client` before mapping.
+ * address. `test` marks a test environment's record (0026). Load
+ * `project.client` before mapping.
  */
 #[TypeScript]
 final class ConsentRecordData extends Data
@@ -40,6 +41,7 @@ final class ConsentRecordData extends Data
         public string $browser,
         public string $recordedAt,
         public ?string $variant,
+        public bool $test,
     ) {}
 
     public static function fromModel(ConsentRecord $record): self
@@ -63,6 +65,7 @@ final class ConsentRecordData extends Data
             browser: $record->browser,
             recordedAt: $record->created_at->toIso8601String(),
             variant: $record->variant,
+            test: $record->test,
         );
     }
 }

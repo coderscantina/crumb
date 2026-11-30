@@ -16,7 +16,9 @@ use App\Support\CurrentTeam;
  * own client's projects only, edit and publish them only when the client has
  * the `edit` right, and approve a waiting publish only with `approve`.
  * Creating, deleting, copying settings and moving projects between clients
- * stays with the agency.
+ * stays with the agency. A test environment (0026) is created, deleted and
+ * published with the right to edit the project; promoting it to production
+ * is a publish of production.
  */
 class ProjectPolicy
 {
@@ -45,6 +47,10 @@ class ProjectPolicy
 
     public function delete(User $user, Project $project): bool
     {
+        if ($project->isTest()) {
+            return $this->update($user, $project);
+        }
+
         return $this->authorization->can($user, 'projects.manage', $project->team_id)
             && $user->clientIdIn($project->team_id) === null;
     }
@@ -60,6 +66,10 @@ class ProjectPolicy
 
     public function publish(User $user, Project $project): bool
     {
+        if ($project->isTest()) {
+            return $this->update($user, $project);
+        }
+
         return $this->authorization->can($user, 'projects.publish', $project->team_id) && $this->edits($user, $project);
     }
 
