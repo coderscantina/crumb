@@ -6,6 +6,8 @@ import { hasAbilityRequirement } from '~/lib/access-control'
 interface ProjectRights {
   clientId: string
   clientRights: App.Enums.ClientRights
+  /** Set on a test environment, which the right to edit publishes and deletes (0026). */
+  parentId?: string | null
 }
 
 /**
@@ -27,11 +29,18 @@ export function useProjectAccess(project: MaybeRefOrGetter<ProjectRights | null 
     )
   })
 
+  const canEdit = computed(() => can('projects.manage') && ownClientEdits.value)
+  const isTest = computed(() => Boolean(toValue(project)?.parentId))
+
   return {
     /** The agency's own people, as opposed to a client's. */
     isAgency: computed(() => client.value === null),
-    canEdit: computed(() => can('projects.manage') && ownClientEdits.value),
-    canPublish: computed(() => can('projects.publish') && ownClientEdits.value),
+    canEdit,
+    canPublish: computed(() =>
+      isTest.value ? canEdit.value : can('projects.publish') && ownClientEdits.value
+    ),
+    /** Promoting a test environment is a publish of production, which shares its client and rights. */
+    canPromote: computed(() => can('projects.publish') && ownClientEdits.value),
     canApprove: computed(() => {
       const row = toValue(project)
       return (

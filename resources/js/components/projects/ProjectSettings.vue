@@ -158,6 +158,7 @@ const destroy = async () => {
           </p>
         </div>
         <FormField
+          v-if="!project.parentId"
           id="settings-cookie-domain"
           :model-value="settings.cookieDomain ?? ''"
           :label="t('projects.fields.cookieDomain')"
@@ -167,7 +168,7 @@ const destroy = async () => {
           @update:model-value="(domain) => (settings.cookieDomain = domain)"
         />
         <FormField
-          v-if="settings.cookieDomain?.trim()"
+          v-if="!project.parentId && settings.cookieDomain?.trim()"
           id="settings-group-url"
           :model-value="settings.groupUrl ?? ''"
           type="url"

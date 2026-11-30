@@ -58,9 +58,16 @@ export function useScope() {
   )
 
   const projectId = computed(() => (route.meta.area === 'project' ? String(route.params.id) : null))
-  const project = computed(
-    () => projects.value.find((entry) => entry.id === projectId.value) ?? null
-  )
+  /** The open project; on a test environment, the production project it belongs to. */
+  const project = computed<ScopeProject | null>(() => {
+    const id = projectId.value
+    if (id === null) return null
+    return (
+      (projectsQuery.data.value ?? []).find(
+        (entry) => entry.id === id || entry.environmentIds.includes(id)
+      ) ?? null
+    )
+  })
 
   /** The client the projects list is narrowed to, when its URL names one. */
   const filteredClientId = computed(() => {
@@ -75,7 +82,7 @@ export function useScope() {
 
   const recentProjects = computed(() =>
     recent.ids.value
-      .filter((id) => id !== projectId.value)
+      .filter((id) => id !== project.value?.id)
       .flatMap((id) => projects.value.find((entry) => entry.id === id) ?? [])
       .slice(0, RECENT_SHOWN)
   )

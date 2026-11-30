@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { api } from '~/api'
+import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { type ExportFormat, TableExport } from '~/components/ui/data-table'
 import { InputField, SelectField } from '~/components/ui/form'
@@ -265,6 +266,15 @@ const first = computed(() => (page.value - 1) * (list.data.value?.perPage ?? 25)
           >
             <TableCell class="font-medium whitespace-nowrap text-primary tabular-nums">
               {{ dateTime(record.recordedAt) }}
+              <Badge
+                v-if="record.test"
+                variant="info"
+                size="sm"
+                class="ml-1.5"
+                data-record-test
+              >
+                {{ t('consent.records.test') }}
+              </Badge>
             </TableCell>
             <TableCell
               :label="t('consent.fields.consentId')"

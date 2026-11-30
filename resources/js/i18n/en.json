@@ -683,6 +683,14 @@
       "setTemplate": {
         "error": "That did not work: {error}",
         "success": "Template saved"
+      },
+      "createEnvironment": {
+        "error": "That did not work: {error}",
+        "success": "Test environment created"
+      },
+      "promote": {
+        "error": "That did not work: {error}",
+        "success": "Promoted to production"
       }
     },
     "categories": {
@@ -734,6 +742,10 @@
       "subscribeReport": {
         "error": "Something went wrong.",
         "success": "Weekly report updated."
+      },
+      "updateBasicAuth": {
+        "error": "That did not work: {error}",
+        "success": "Basic auth saved"
       }
     },
     "scannerInstallations": {
@@ -2210,6 +2222,41 @@
         "links": "The privacy policy and imprint links. Pick them only when both sites share these pages."
       },
       "template": "{project} (template)"
+    },
+    "environments": {
+      "label": "Environment",
+      "production": "Production",
+      "create": "New test environment",
+      "createTitle": "New test environment",
+      "createDescription": "A banner of its own for a staging site of {project}, with its own key. Production keeps running as it is until you promote.",
+      "name": "Name",
+      "nameHint": "Up to 32 characters, such as relaunch or staging.",
+      "start": "Start with",
+      "starts": {
+        "copy": "A copy of production",
+        "empty": "An empty banner"
+      },
+      "startsHint": {
+        "copy": "Services, scripts, texts, look, policy, languages and TCF. Domains and links are the staging site's own.",
+        "empty": "The four categories and the default look, like a new project."
+      },
+      "createAction": "Create test environment",
+      "bar": "Test environment {environment}.",
+      "barHint": " Production's visitors never see what you change here until you promote it.",
+      "delete": "Delete",
+      "deleteTitle": "Delete this test environment?",
+      "deleteConfirm": "The test environment {environment} goes with its settings, scans and history. Its published files stay until the staging site drops the tag. Production does not change.",
+      "promote": "Promote to production"
+    },
+    "promote": {
+      "title": "Promote {environment} to production",
+      "description": "Production takes this environment's services, scripts, texts, look, policy, languages and TCF settings, then publishes. Its domains, links, scan settings and experiments stay as they are.",
+      "changes": "What production's visitors get",
+      "meanwhile": "Production published {count} time since {date}. A promote overwrites these changes unless you made them here too. | Production published {count} times since {date}. A promote overwrites these changes unless you made them here too.",
+      "publish": "Version {version}, {date}, by {by}",
+      "system": "crumb",
+      "action": "Promote and publish",
+      "request": "Promote and ask {client}"
     }
   },
   "translations": {
@@ -2332,7 +2379,8 @@
       "range": "Records {from} to {to}",
       "newer": "Newer",
       "older": "Older",
-      "all": "All"
+      "all": "All",
+      "test": "Test"
     }
   },
   "scans": {
@@ -2457,6 +2505,15 @@
         "project": "For this project",
         "client": "For every project of {client}"
       }
+    },
+    "basicAuth": {
+      "title": "Basic auth",
+      "description": "The user name and password your staging site asks for. Scans send them only to this environment's domains. The password is stored encrypted and never shown again.",
+      "username": "User name",
+      "password": "Password",
+      "remove": "Remove",
+      "set": "Scans sign in as {username}.",
+      "none": "None. Add it when the staging site asks for a password."
     }
   },
   "hosted": {

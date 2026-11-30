@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import PageActions from '~/components/app/PageActions.vue'
+import EnvironmentBar from '~/components/projects/EnvironmentBar.vue'
+import EnvironmentSwitch from '~/components/projects/EnvironmentSwitch.vue'
 import PublishButton from '~/components/projects/PublishButton.vue'
 import PublishDialog from '~/components/projects/PublishDialog.vue'
 import { Button } from '~/components/ui/button'
@@ -21,7 +23,9 @@ import { useI18n } from '~/plugins/i18n'
  * section the URL names. The sections themselves are declared in
  * `lib/project-sections.ts`; the sidebar lists them while this is mounted.
  * Every section but the overview, which has the publish state itself, gets
- * the way to the publish review in its title row.
+ * the way to the publish review in its title row. The environment switch sits
+ * there on every section, and a test environment shows its bar above the
+ * section (0026).
  */
 const { t } = useI18n()
 const route = useRoute()
@@ -42,7 +46,7 @@ const missing = computed(() => {
 })
 
 watch(
-  () => project.value?.id,
+  () => project.value?.parentId ?? project.value?.id,
   (opened) => opened && recent.remember(opened),
   { immediate: true }
 )
@@ -91,12 +95,21 @@ usePageMeta(() => {
   </div>
 
   <template v-else>
-    <PageActions v-if="section?.name !== PROJECT_INDEX_SECTION">
+    <PageActions>
+      <div class="order-first flex">
+        <EnvironmentSwitch :project="project" />
+      </div>
       <PublishButton
+        v-if="section?.name !== PROJECT_INDEX_SECTION"
         :project="project"
         class="order-last"
       />
     </PageActions>
+    <EnvironmentBar
+      v-if="project.parentId"
+      :key="project.id"
+      :project="project"
+    />
     <RouterView v-slot="{ Component }">
       <div
         :key="`${project.id}:${String(route.name)}`"

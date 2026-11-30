@@ -320,7 +320,7 @@ const creatingClient = computed({
               {{ project.domains[0] }}
             </span>
             <Icon
-              v-if="project.id === scope.projectId.value"
+              v-if="project.id === scope.project.value?.id"
               name="lucide:check"
               :aria-label="t('scope.current')"
             />
