@@ -8,7 +8,8 @@ import { type Browser, chromium } from "playwright";
 import type { ScanJob, ScanResult } from "../../runtime/src/contract.ts";
 import { compareScans, deployments, type FixtureServer, readFixture, schemaErrors } from "../../fixtures/src/index.ts";
 import { serve } from "../../runtime/test/browser/harness.ts";
-import { drain, type Installation, sign } from "../src/worker.ts";
+import { scanPage } from "../src/page-scan.js";
+import { drain, type Installation, SETTLE_MS, sign } from "../src/worker.ts";
 
 let browser: Browser;
 let site: FixtureServer;
@@ -95,6 +96,57 @@ test("the late-injected chat widget is caught before consent, with the script th
   const widget = page?.requests.filter((request) => request.host === "widget.localhost") ?? [];
   expect(widget.length).toBeGreaterThan(0);
   expect(widget.some((request) => request.initiator !== null)).toBe(true);
+});
+
+/** A page with a stand-in crumb, whose answers come as late as the test needs them. */
+function slowSite(script: string) {
+  const late = async (ms: number, name: string) => {
+    await Bun.sleep(ms);
+    return new Response("", { headers: { "set-cookie": `${name}=1; Path=/` } });
+  };
+  const server = Bun.serve({
+    hostname: "127.0.0.1",
+    port: 0,
+    idleTimeout: 30,
+    fetch(request) {
+      const { pathname } = new URL(request.url);
+      if (pathname === "/after-load") return late(3000, "after_load");
+      if (pathname === "/after-accept") return late(1000, "after_accept");
+      if (pathname === "/never") return new Promise<Response>(() => {});
+      if (pathname !== "/") return new Response(null, { status: 404 });
+      return new Response(`<!doctype html><script>${script}</script>`, { headers: { "content-type": "text/html" } });
+    },
+  });
+  return { url: `http://127.0.0.1:${server.port}/`, stop: () => server.stop(true) };
+}
+
+test("a page settles until its network is idle, after load and after accepting, before it reloads", async () => {
+  const slow = slowSite(`
+    addEventListener("load", () => setTimeout(() => fetch("/after-load"), 1500));
+    // Only the accept itself starts this request, so the reload would lose it.
+    window.crumb = { acceptAll: () => fetch("/after-accept") };
+  `);
+  try {
+    const noConsent = await scanPage(browser, { url: slow.url, pass: "no-consent", settleMs: SETTLE_MS });
+    expect(noConsent.cookies.map((cookie) => cookie.name)).toEqual(["after_load"]);
+    const accepted = await scanPage(browser, { url: slow.url, pass: "accept-all", settleMs: 0 });
+    expect(accepted.cookies.map((cookie) => cookie.name)).toContain("after_accept");
+  } finally {
+    await slow.stop();
+  }
+});
+
+test("a page whose network is never idle is still recorded, after the 10 s cap", async () => {
+  const slow = slowSite(`fetch("/never"); document.cookie = "seen=1";`);
+  try {
+    const started = performance.now();
+    const result = await scanPage(browser, { url: slow.url, pass: "no-consent", settleMs: SETTLE_MS });
+    expect(result.cookies.map((cookie) => cookie.name)).toEqual(["seen"]);
+    expect(performance.now() - started).toBeGreaterThanOrEqual(10_000);
+    expect(performance.now() - started).toBeLessThan(20_000);
+  } finally {
+    await slow.stop();
+  }
 });
 
 test("a page that cannot be scanned is reported as an error, and the rest still runs", async () => {
