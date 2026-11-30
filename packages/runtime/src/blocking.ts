@@ -65,12 +65,19 @@ export function createBlocker(
     }
   };
 
+  /**
+   * Loads a blocked iframe in a timer task. For a frame the parser just added, the MutationObserver's microtask runs
+   * before Chromium has finished the frame's initial about:blank, and a src set then sends no request. Microtasks all
+   * run that early; a task does not. data-src stays until src is set, so a later pass can still load the frame.
+   */
   const show = (frame: HTMLIFrameElement): void => {
-    const src = frame.dataset.src;
-    if (!src || !permitted(frame.dataset.crumb, true)) return;
-    frame.removeAttribute("srcdoc");
-    frame.removeAttribute("data-src");
-    frame.src = src;
+    setTimeout(() => {
+      const src = frame.dataset.src;
+      if (!src || !permitted(frame.dataset.crumb, true)) return;
+      frame.removeAttribute("srcdoc");
+      frame.removeAttribute("data-src");
+      frame.src = src;
+    });
   };
 
   /** Replaces a blocked script with a live copy, in document order, waiting for external scripts that were not async. */
