@@ -26,15 +26,15 @@ None. Outside Git: the integration worktree's `.demo/seed-project.ts` now writes
 
 ## Unmerged branches
 
-- `t3/grill-internal-beta-readiness`: `main` plus decisions [0025](decisions/0025-internal-beta.md) (internal beta) and [0026](decisions/0026-environments.md) (environments), the milestone 11 brief, 0019 and 0020 adopted. Docs only.
-- Four delegate branches started 2026-11-30 from `t3/grill-internal-beta-readiness`, each in its own worktree: the Shopify install guide (rebuilt from the WIP `e8c9542` onto current code), the scanner settling on network idle, approval notifications, and milestone 11. They share the lock `/tmp/crumb-e2e.lock` for the fixed-port e2e scripts.
-- `t3/shopify-consent-install-guide` (worktree `~/.t3/worktrees/crumb/t3-4cedd6e9-03a452e999c3bc83`, with uncommitted screenshots that aren't ours): replaced by the rebuilt branch above. Drop it once that merges.
+- `beta-integration`: `main` plus decisions [0025](decisions/0025-internal-beta.md) and [0026](decisions/0026-environments.md), the milestone 11 brief, and these merged branches: `t3/client-publish-approval-notifications` (a requester who left the team or moved to another client no longer gets the decision; the notifications themselves existed since `5f2d33f`), `t3/fix-hosted-aws-deploy-assumptions` (Fargate launch type, public IPs, the shared Valkey, the checklist with the inventory's facts), `t3/install-tabs-shopware-react` (Shopware and React install tabs, the 360 px fix). Not merged into `main` or pushed.
+- Still running in their own worktrees: the scanner settling on network idle, and milestone 11. They share the lock `/tmp/crumb-e2e.lock` for the fixed-port e2e scripts.
+- `t3/finish-shopify-install-guide` (`c410c71`): the Shopify consent bridge, parked. During a re-ask in an opt-out region it sends the preselected categories to Shopify before the visitor answers; it waits for a runtime change. It replaces `t3/shopify-consent-install-guide` (WIP `e8c9542`, worktree `~/.t3/worktrees/crumb/t3-4cedd6e9-03a452e999c3bc83`, which holds uncommitted files that aren't ours).
 
 ## Waiting on Mike
 
 - The schema decision for a test environment's own consent state name ([0026](decisions/0026-environments.md)). Milestone 11 proposes it.
-- The new EN and DE strings from the four branches above, once they report.
-- The AWS apply in four batches ([0025](decisions/0025-internal-beta.md)): certificates and DNS, IAM and CI, the stacks, go-live. The read-only inventory found that the shared Valkey `b10cks` runs in cluster mode (only database 0, no Horizon), that `nb-clients01` has no capacity providers, and that there are only public subnets without NAT. A template fix branch is running.
+- Approving EN and DE texts: the approval notification mails and inbox entries (`5f2d33f`), the Shopware and React install tabs (`projects.install.platforms.shopware` and `react`), and milestone 11's once it reports.
+- The AWS apply in four batches ([0025](decisions/0025-internal-beta.md)): certificates and DNS, IAM and CI, the stacks, go-live. The read-only inventory found that the shared Valkey `b10cks` runs in cluster mode (only database 0, no Horizon), that `nb-clients01` has no capacity providers, and that there are only public subnets without NAT. The template fix is merged into `beta-integration`.
 - Mike decided on 2026-11-30: one shared Valkey with cluster mode off, TLS and auth, for crumb, roadie and b10cks. b10cks moves over and the old `b10cks` cluster is deleted. That touches a live app and can't be undone, so every AWS step waits for Mike's yes. The plan and its decisions are in [0025](decisions/0025-internal-beta.md); the code side (barkeep template, Reverb overrides in roadie and b10cks) is being prepared on branches. crumb needs a `REDIS_USERNAME` parameter for its Valkey user. Mail goes from `noreply@coderscantina.com`, alarms go to Mike's work address.
 - Barkeep's WAF note says the shared load balancer has a WAF, but AWS shows none attached. Check whether it was removed on purpose.
 - Filling the 19 `[MIKE: ...]` blanks in the DPA before the first outside agency (not needed for the beta).
@@ -42,7 +42,7 @@ None. Outside Git: the integration worktree's `.demo/seed-project.ts` now writes
 
 ## Next
 
-1. Merge the four branches into one integration branch, run `bin/gate` and the e2e scripts on it, merge into `main` and push (Mike's go is part of 0025). Then the first CI run.
+1. Merge the scanner and milestone 11 branches into `beta-integration`, run `bin/gate` and the e2e scripts on it, merge into `main` and push (Mike's go is part of 0025). Then the first CI run.
 2. The AWS apply in four batches, then step 19's smoke test with one environment promote, and the Safari and Firefox spot check.
 3. Coder's Cantina's own sites for one week, then clients one at a time.
-4. Follow-ups: `bin/gate --changed` fails pint on `public/index.php` (the full gate excludes it); `lang/*/projects.php` `projects.tcf.off` still names `CRUMB_TCF_CMP_ID`; flaky `InvalidationTest` and `TcfSuspensionTest` runs; the milestone index's known gaps.
+4. Follow-ups: the flaky `tests/e2e/project.ts` check "the scripts section lists the two tags" (five of six runs failed on 2026-11-30, also without the new tabs); `bin/gate --changed` fails pint on `public/index.php` (the full gate excludes it); `lang/*/projects.php` `projects.tcf.off` still names `CRUMB_TCF_CMP_ID`; flaky `InvalidationTest` and `TcfSuspensionTest` runs; the milestone index's known gaps.

@@ -19,9 +19,17 @@ const { t } = useI18n()
 // Written in two parts, or the SFC parser takes it for the end of this block.
 const END = '<' + '/script>'
 
-const PLATFORMS = ['html', 'wordpress', 'shopify', 'webflow', 'gtm'] as const
+const PLATFORMS = ['html', 'wordpress', 'shopify', 'shopware', 'react', 'webflow', 'gtm'] as const
 type Platform = (typeof PLATFORMS)[number]
-const STEPS: Record<Platform, number> = { html: 2, wordpress: 3, shopify: 3, webflow: 3, gtm: 2 }
+const STEPS: Record<Platform, number> = {
+  html: 2,
+  wordpress: 3,
+  shopify: 3,
+  shopware: 3,
+  react: 3,
+  webflow: 3,
+  gtm: 2,
+}
 // Every platform's steps share one cell and only the picked one shows, so
 // switching never moves what is below.
 
@@ -44,6 +52,38 @@ const bodyId = useId()
 
 const tag = computed(() => `<script src="${props.project.pointerUrl}">${END}`)
 const embed = '<div data-crumb-cookies></div>'
+
+const shopwareTemplate = computed(
+  () => `{% sw_extends '@Storefront/storefront/layout/meta.html.twig' %}
+
+{% block layout_head_meta_tags_charset %}
+    {{ parent() }}
+    ${tag.value}
+{% endblock %}`
+)
+const reactLayout = computed(
+  () => `// app/layout.tsx
+<html lang="en">
+  <head>
+    {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+    <script src="${props.project.pointerUrl}" />
+  </head>
+  <body>
+    {children}
+    <iframe
+      data-crumb="youtube"
+      data-src="https://www.youtube-nocookie.com/embed/VIDEO"
+      suppressHydrationWarning
+    />
+  </body>
+</html>`
+)
+/** The code a platform's steps refer to, below them. */
+const platformCode = computed<Partial<Record<Platform, string>>>(() => ({
+  shopware: shopwareTemplate.value,
+  react: reactLayout.value,
+}))
+
 const marked = `<script type="text/plain" data-crumb="google-analytics" src="https://www.googletagmanager.com/gtag/js?id=G-XXXX">${END}\n<iframe data-crumb="youtube" data-src="https://www.youtube-nocookie.com/embed/VIDEO"></iframe>`
 </script>
 
@@ -96,23 +136,30 @@ const marked = `<script type="text/plain" data-crumb="google-analytics" src="htt
             </TabsTrigger>
           </TabsList>
         </Tabs>
-        <div class="grid">
-          <ol
+        <div class="grid grid-cols-1">
+          <div
             v-for="name in PLATFORMS"
             :key="name"
-            class="col-start-1 row-start-1 grid list-decimal content-start gap-1.5 pl-5 text-primary marker:text-muted"
+            class="col-start-1 row-start-1 grid min-w-0 content-start gap-3"
             :class="{ invisible: name !== platform }"
             :aria-hidden="name !== platform"
             :data-platform="name"
           >
-            <li
-              v-for="step in STEPS[name]"
-              :key="step"
-              class="pl-1 text-pretty"
-            >
-              {{ t(`projects.install.platforms.${name}.step${step}`) }}
-            </li>
-          </ol>
+            <ol class="grid list-decimal gap-1.5 pl-5 text-primary marker:text-muted">
+              <li
+                v-for="step in STEPS[name]"
+                :key="step"
+                class="pl-1 text-pretty wrap-anywhere"
+              >
+                {{ t(`projects.install.platforms.${name}.step${step}`) }}
+              </li>
+            </ol>
+            <CodeSnippet
+              v-if="platformCode[name]"
+              :code="platformCode[name]"
+              :label="t(`projects.install.platforms.${name}.code`)"
+            />
+          </div>
         </div>
       </div>
 
