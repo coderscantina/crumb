@@ -4,10 +4,13 @@
  * the app's Cloudflare driver sends its source to Cloudflare's /script endpoint (app/Actions/Scanning/CloudflareDriver.php).
  * So it stays plain JavaScript, self-contained and free of imports: nothing outside this function exists there.
  *
- * Opens a fresh browser context, loads the page (the load event, then `settleMs`), and for the accept-all pass accepts
- * everything and loads the page again: with `window.crumb.acceptAll()`, or on a TCF project, where only a click in the
+ * Opens a fresh browser context, loads the page and lets it settle, and for the accept-all pass accepts
+ * everything, lets the page settle again and then reloads it. It accepts with `window.crumb.acceptAll()`, or on a TCF project, where only a click in the
  * banner grants consent, with a click on the first layer's Accept all. Requests to the config's consent endpoint are
  * aborted before that, so a scan never becomes a consent record; the endpoint's `/region` lookup stays allowed.
+ *
+ * The page has settled once `settleMs` have passed since the load event or the accept, and no request has been in
+ * flight for 500 ms. A page that never gets there, such as one that long polls, is waited for 10 s and no longer.
  *
  * Records every cookie in the context (never a value), the page origin's storage keys and every other host that
  * received a request, with the initiating script where Chromium reports one. Throws when the page cannot be scanned.
@@ -33,7 +36,19 @@ export async function scanPage(browser, { url, pass, settleMs, basicAuth }) {
     /** @type {Map<string, string>} */
     const initiators = new Map();
 
+    // Playwright's "networkidle" load state is reached once per navigation, so it would not wait for a tag injected
+    // after an early quiet moment. The page and its frames' requests are counted here instead.
+    /** @type {Set<import("playwright").Request>} */
+    const inFlight = new Set();
+    let quietSince = Date.now();
+    /** @param {import("playwright").Request} request */
+    const done = (request) => {
+      if (inFlight.delete(request) && inFlight.size === 0) quietSince = Date.now();
+    };
+    page.on("requestfinished", done);
+    page.on("requestfailed", done);
     page.on("request", (request) => {
+      inFlight.add(request);
       if (new URL(request.url()).hostname !== pageHost) requested.add(request.url());
     });
 
@@ -52,10 +67,21 @@ export async function scanPage(browser, { url, pass, settleMs, basicAuth }) {
       // No CDP in this browser: initiators are optional in a result.
     }
 
+    const settle = async () => {
+      const since = Date.now();
+      for (let waited = 0; waited < 10_000; waited = Date.now() - since) {
+        if (waited >= settleMs && inFlight.size === 0 && Date.now() - quietSince >= 500) return;
+        await page.waitForTimeout(100);
+      }
+    };
+
     const load = async () => {
+      // A request the previous document left behind may never report its end.
+      inFlight.clear();
+      quietSince = Date.now();
       const response = await page.goto(url, { waitUntil: "load", timeout: 30_000 });
       if (response && response.status() >= 400) throw new Error(`the page answered ${response.status()}`);
-      await page.waitForTimeout(settleMs);
+      await settle();
     };
 
     await load();
@@ -78,6 +104,8 @@ export async function scanPage(browser, { url, pass, settleMs, basicAuth }) {
       } else {
         await page.evaluate(() => /** @type {{ crumb: { acceptAll(): void } }} */ (/** @type {unknown} */ (window)).crumb.acceptAll());
       }
+      // What accepting unblocks has to finish first: the reload would abort it, and its cookies with it.
+      await settle();
       await load();
     }
 

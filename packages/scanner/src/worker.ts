@@ -3,7 +3,7 @@ import type { PageScan, ScanError, ScanJob, ScanPass, ScanResult } from "../../r
 import type { Guard } from "./guard.ts";
 import { scanPage } from "./page-scan.js";
 
-/** How long a page settles after its load event, so tags injected after load are caught. */
+/** The least a page settles after its load event and after accepting. page-scan.js waits longer for a busy network. */
 export const SETTLE_MS = 2000;
 
 export interface Installation {

@@ -25,7 +25,7 @@ return [
     // again, so a worker that died does not hold it forever.
     'claim_timeout_minutes' => (int) env('CRUMB_SCANNER_CLAIM_TIMEOUT', 60),
 
-    // How long a page settles after its load event (scanner protocol).
+    // The least a page settles after its load event and after accepting (scanner protocol).
     'settle_ms' => 2000,
 
     // The page scan both drivers run; the Cloudflare driver sends its source.
