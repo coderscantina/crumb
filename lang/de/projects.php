@@ -67,6 +67,10 @@ return [
         'serviceVendor' => 'Ein Dienst kann nur zu einem gewählten Anbieter gehören.',
         'stale' => 'Jemand anderes hat diese Einstellungen inzwischen gespeichert. Neu laden und noch einmal versuchen.',
     ],
+    'environments' => [
+        'nested' => 'Eine Testumgebung gehört zur Produktion, nicht zu einer anderen Testumgebung.',
+        'taken' => 'Dieses Projekt hat schon eine Testumgebung mit diesem Namen.',
+    ],
     'publishing' => [
         'nothingPending' => 'Diese Veröffentlichung wartet nicht mehr auf Freigabe.',
         'blocked' => 'Behebe zuerst, was die Veröffentlichung blockiert.',

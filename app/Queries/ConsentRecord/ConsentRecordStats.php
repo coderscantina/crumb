@@ -59,6 +59,7 @@ final class ConsentRecordStats extends Query
         $projects = Project::query()
             ->when($args->projectId !== null, fn ($query) => $query->whereKey($args->projectId))
             ->when($args->projectId === null && $args->clientId !== null, fn ($query) => $query->where('client_id', $args->clientId))
+            ->when($args->projectId === null, fn ($query) => $query->production())
             ->pluck('id');
 
         $today = CarbonImmutable::now()->startOfDay();

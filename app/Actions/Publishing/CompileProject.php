@@ -102,8 +102,10 @@ final readonly class CompileProject
 
         // Optional too (0021). On a TCF project it makes the TC string
         // group-specific, and the banner links the page about the group (0023).
-        if ($project->cookie_domain !== null) {
-            $config['cookieDomain'] = $project->cookie_domain;
+        // A test environment never shares production's consent (0026).
+        $cookieDomain = $project->isTest() ? null : $project->cookie_domain;
+        if ($cookieDomain !== null) {
+            $config['cookieDomain'] = $cookieDomain;
         }
 
         // Optional too, absent means basic (0023).
@@ -194,7 +196,7 @@ final readonly class CompileProject
             'projects.problems.tcfSettingsButton' => ! isset($project->theme['settingsButton']) && ! ($project->tcfSetting->resurface_link ?? false),
             'projects.problems.tcfContrast' => Theme::buttonContrast($project->theme) < Theme::TCF_BUTTON_CONTRAST,
             'projects.problems.tcfCss' => trim($project->theme['css']) !== '',
-            'projects.problems.tcfGroupLink' => $project->cookie_domain !== null && $project->group_url === null,
+            'projects.problems.tcfGroupLink' => ! $project->isTest() && $project->cookie_domain !== null && $project->group_url === null,
         ]));
     }
 

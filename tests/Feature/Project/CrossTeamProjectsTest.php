@@ -71,6 +71,7 @@ final class CrossTeamProjectsTest extends TestCase
             'projects.publications' => ['projectId' => $project->id],
             'projects.preview' => ['projectId' => $project->id],
             'managedScripts.list' => ['projectId' => $project->id],
+            'projects.promoteReview' => ['projectId' => $project->id],
         ];
         $mutations = [
             'clients.update' => ['id' => $client->id, 'version' => 1, 'name' => 'Taken', 'rights' => 'edit'],
@@ -84,6 +85,8 @@ final class CrossTeamProjectsTest extends TestCase
             'projects.copySettings' => ['id' => $project->id, 'sourceId' => (string) Str::ulid(), 'groups' => ['theme']],
             'projects.setTemplate' => ['id' => $project->id, 'template' => true],
             'projects.publish' => ['id' => $project->id],
+            'projects.createEnvironment' => ['projectId' => $project->id, 'name' => 'relaunch', 'copy' => true],
+            'projects.promote' => ['id' => $project->id],
             'projects.approve' => ['id' => $publication->id],
             'projects.reject' => ['id' => $publication->id],
             'categories.create' => ['projectId' => $project->id, 'key' => 'taken', 'name' => 'Taken', 'description' => 'Taken.'],

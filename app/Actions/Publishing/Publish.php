@@ -28,7 +28,8 @@ use Illuminate\Validation\ValidationException;
  * A request that changes nothing a visitor would notice skips the wait and
  * the client's people are told afterwards (0003, amendment of 2026-11-29).
  * The client's people are asked by notification, and the person who asked
- * hears back once they decide.
+ * hears back once they decide. A test environment never waits (0026): its
+ * way to visitors is a promote, which publishes production.
  */
 final readonly class Publish
 {
@@ -58,7 +59,7 @@ final readonly class Publish
         ]);
         $publication->team_id = $project->team_id;
 
-        $waits = $project->client->rights === ClientRights::Approve && $by->clientIdIn($project->team_id) === null;
+        $waits = ! $project->isTest() && $project->client->rights === ClientRights::Approve && $by->clientIdIn($project->team_id) === null;
         $live = $project->livePublication()->first();
         $version = ($live->config_version ?? 0) + 1;
         $unnoticed = $live !== null && $this->describe->execute($live->config, $live->locales, $compiled->config, $compiled->locales) === [];

@@ -17,20 +17,22 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One project as its editor reads it. Flat, so each tab's form binds the
  * fields it edits: settings, policy, theme and texts. `pointerUrl` is what
  * the embed snippet loads. `isTemplate` says new projects of the team start
- * from it. Load `team`, `client`, `livePublication`,
- * `pendingPublication.requester` and `installCheck` before mapping.
+ * from it. `environments` are production and its test environments, the
+ * same list on each of them (0026); `parentId` and `environment` are set on
+ * a test environment. Load ProjectData::WITH before mapping.
  */
 #[TypeScript]
 final class ProjectData extends Data
 {
     /** What fromModel() reads besides the row. */
-    public const array WITH = ['team', 'client', 'livePublication', 'pendingPublication.requester', 'installCheck'];
+    public const array WITH = ['team', 'client', 'livePublication', 'pendingPublication.requester', 'installCheck', 'environments', 'parent.environments'];
 
     /**
      * @param  array<int, string>  $domains
      * @param  array<int, string>  $locales
      * @param  array<int, RegionModeData>  $policyRegions
      * @param  array<string, array<string, string>>  $texts
+     * @param  array<int, EnvironmentData>  $environments
      */
     public function __construct(
         public string $id,
@@ -68,6 +70,10 @@ final class ProjectData extends Data
         public ?InstallCheckData $installCheck,
         public string $pointerUrl,
         public bool $isTemplate,
+        public ?string $parentId,
+        public ?string $environment,
+        #[DataCollectionOf(EnvironmentData::class)]
+        public array $environments,
     ) {}
 
     public static function fromModel(Project $project): self
@@ -115,6 +121,21 @@ final class ProjectData extends Data
             installCheck: $project->installCheck ? InstallCheckData::fromModel($project->installCheck) : null,
             pointerUrl: Project::publishUrl()."/p_{$project->key}.js",
             isTemplate: $project->team->template_project_id === $project->id,
+            parentId: $project->parent_id,
+            environment: $project->environment,
+            environments: self::environments($project),
         );
+    }
+
+    /**
+     * Production first, then its test environments by name.
+     *
+     * @return array<int, EnvironmentData>
+     */
+    private static function environments(Project $project): array
+    {
+        $production = $project->parent ?? $project;
+
+        return [EnvironmentData::fromModel($production), ...$production->environments->map(EnvironmentData::fromModel(...))->all()];
     }
 }

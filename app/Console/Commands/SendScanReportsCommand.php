@@ -65,7 +65,7 @@ class SendScanReportsCommand extends Command
         return Project::query()
             ->where(fn ($query) => $query
                 ->whereIn('id', $subscriptions->pluck('project_id')->filter())
-                ->orWhereIn('client_id', $subscriptions->pluck('client_id')->filter()))
+                ->orWhere(fn ($client) => $client->production()->whereIn('client_id', $subscriptions->pluck('client_id')->filter())))
             ->orderBy('name')
             ->get()
             ->filter(fn (Project $project): bool => Gate::forUser($user)->allows('view', $project))

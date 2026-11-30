@@ -49,6 +49,7 @@ final class ListProjects extends Query
     {
         return ProjectSummaryData::collect(
             Project::query()
+                ->production()
                 ->when($args->clientId !== null, fn ($query) => $query->where('client_id', $args->clientId))
                 ->with(ProjectSummaryData::WITH)
                 ->orderBy('name')

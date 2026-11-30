@@ -256,11 +256,17 @@ return new class extends Migration
         // publish never moves it. Texts, theme and policy are edited as
         // wholes, so they are columns rather than rows: `texts` maps a locale
         // to its overrides of the shipped sources, `policy_regions` a region
-        // to its mode.
+        // to its mode. A test environment (0026) is a row of its own with
+        // `parent_id` naming production and `environment` its name; both
+        // are null on production. `promoted_at` is when a test environment
+        // last went to production.
         Schema::create('projects', function (Blueprint $table) {
             $table->ulid('id')->primary();
             $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
             $table->foreignUlid('client_id')->constrained('clients')->restrictOnDelete();
+            $table->foreignUlid('parent_id')->nullable()->constrained('projects')->cascadeOnDelete();
+            $table->string('environment', 32)->nullable();
+            $table->timestamp('promoted_at')->nullable();
             $table->string('key', 32)->unique();
             $table->string('name', 128);
             $table->json('domains');
@@ -285,6 +291,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index(['team_id', 'client_id']);
+            $table->unique(['parent_id', 'environment']);
         });
 
         // A purpose group visitors accept or reject. Every project has
@@ -459,6 +466,9 @@ return new class extends Migration
             // The experiment variant, `a` or `b`, on a visitor's first answer
             // while the publication ran an experiment (decision 0024).
             $table->char('variant', 1)->nullable();
+            // From a test environment (0026): kept 30 days, left out of
+            // exports and statistics.
+            $table->boolean('test')->default(false);
 
             $table->index('consent_id');
             $table->index(['project_id', 'created_at']);
@@ -469,6 +479,8 @@ return new class extends Migration
             // `consent:rollup` reads the records of a time window across
             // every team.
             $table->index('created_at');
+            // `consent:purge` drops test records after 30 days.
+            $table->index(['test', 'created_at']);
         });
 
         // A team's consent settings. No row means the defaults: records are
@@ -609,12 +621,15 @@ return new class extends Migration
 
         // How a project is scanned. A missing row means the defaults: weekly,
         // starting from https://<domain>/ for each of its domains.
+        // `basic_auth` is a test environment's user name and password for
+        // its own domains, encrypted (0026).
         Schema::create('scan_settings', function (Blueprint $table) {
             $table->ulid('id')->primary();
             $table->foreignUlid('team_id')->constrained('teams')->cascadeOnDelete();
             $table->foreignUlid('project_id')->unique()->constrained('projects')->cascadeOnDelete();
             $table->json('start_urls');
             $table->boolean('weekly')->default(true);
+            $table->text('basic_auth')->nullable();
             $table->timestamps();
         });
 
