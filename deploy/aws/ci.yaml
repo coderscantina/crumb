@@ -7,8 +7,10 @@ Description: >-
 Parameters:
   Repository:
     Type: String
-    Default: coderscantina/crumb
-    Description: The GitHub repository allowed to deploy, owner/name.
+    Default: coderscantina@58169749/crumb@1475853591
+    Description: >-
+      The GitHub repository allowed to deploy, as its OIDC subject names it. The repository uses GitHub's immutable
+      subject (owner@owner-id/name@repository-id), which a renamed or re-created repository cannot take over.
   CreateOidcProvider:
     Type: String
     Default: 'true'

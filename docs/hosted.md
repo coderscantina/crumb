@@ -103,7 +103,7 @@ There are no fair-use limits on projects or records: the invite-only gate is the
 
 A push to `main` runs the tests, then `.github/workflows/deploy.yml`:
 
-1. Assumes `crumb-deploy` through GitHub's OIDC provider. The role trusts `repo:coderscantina/crumb:ref:refs/heads/main` only, so pull requests, other branches, tags and forks cannot assume it. No access keys exist.
+1. Assumes `crumb-deploy` through GitHub's OIDC provider. The role trusts `repo:coderscantina@58169749/crumb@1475853591:ref:refs/heads/main` (GitHub's immutable subject for `coderscantina/crumb`) only, so pull requests, other branches, tags and forks cannot assume it. No access keys exist.
 2. Builds and pushes `crumb:sha-<commit>` and `crumb-scanner:sha-<commit>` to ECR (tags are immutable).
 3. Registers a `crumb-setup` revision with the new image, runs it once (`kit:setup --force`: migrations and roles) and stops the deploy if it fails. The old version keeps serving.
 4. Updates the `crumb-app` stack with its previous template and only `ImageTag` changed. CloudFormation moves web, Horizon, the scheduler and the scanner schedule to the new image, waits until the services are stable and rolls back if they are not. Template changes are never applied by CI; they stay a manual apply.
