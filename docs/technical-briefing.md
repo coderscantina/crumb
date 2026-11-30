@@ -20,7 +20,7 @@ Nothing described here is built or measured yet.
 - Tenancy: team, client, project. A project has one or more domains. Client access is set per client: read-only, approve before publish, or edit ([0003](decisions/0003-tenancy.md)).
 - Services and categories per project, with cookies, purposes and vendor data.
 - Banner layouts bar, box, modal and inline; design tokens for colours, font, radius, spacing and position; a scoped custom CSS field; guardrails that keep reject as prominent as accept ([design](design.md)).
-- Script and iframe blocking, including tags injected after load; click-to-load placeholders for embeds.
+- Script and iframe blocking through crumb's markup, with host matching as a safety net for tags injected after load; click-to-load placeholders for embeds.
 - Google Consent Mode v2 on every project.
 - IAB TCF 2.3 as a lazy per-project module ([0007](decisions/0007-tcf-in-v1.md)).
 - Consent modes opt-in and opt-out with per-region overrides, geo from a CDN header or a lookup endpoint, GPC honoured in opt-out regions ([0006](decisions/0006-consent-modes-and-geo.md)).

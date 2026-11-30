@@ -36,7 +36,7 @@ crumb takes the opposite position on each of these:
 
 **The banner**
 - Bar, box, modal and inline layouts, themed with design tokens: colours, font, radius, spacing, position. A scoped custom CSS field covers the rest; it cannot load anything from another host, and contrast below 4.5:1 is refused.
-- Script and iframe blocking that also catches tags injected after page load, plus click-to-load placeholders for YouTube, Maps and other embeds.
+- Script and iframe blocking through crumb's markup (`data-crumb`, with `type="text/plain"` or `data-src`), plus click-to-load placeholders for YouTube, Maps and other embeds. Host matching stops unmarked tags added later from running, but the browser may already have contacted their host, so tags in the page's HTML need the markup ([what host matching misses](packages/runtime/README.md)).
 - Google Consent Mode v2 on every project. IAB TCF 2.3 as a lazy module that only TCF projects load; it needs your own IAB CMP ID. Publishers in the EEA who use Google AdSense, Ad Manager or AdMob need a Google-certified CMP, and crumb is not certified yet. A [Tag Manager template](packages/gtm-template/README.md) sets Consent Mode inside the container.
 - Accessibility: axe finds no WCAG 2.2 AA violation in any layout, light or dark, and the banner works by keyboard alone, with focus kept inside the modal and reduced motion respected.
 
