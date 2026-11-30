@@ -85,6 +85,12 @@ Parameters:
     Description: >-
       Whether the Valkey wants an AUTH token, read from SSM <SecretsPrefix>/REDIS_PASSWORD. false only for a
       Valkey without AUTH.
+  RedisUsername:
+    Type: String
+    Default: crumb
+    Description: >-
+      crumb's own user on the shared Valkey, limited to RedisDb and RedisCacheDb. Empty for a Valkey that only
+      takes an AUTH token.
   RedisDb:
     Type: Number
     Default: 6
@@ -125,6 +131,7 @@ Parameters:
 
 Conditions:
   HasRedisAuth: !Equals [!Ref RedisAuth, 'true']
+  HasRedisUsername: !Not [!Equals [!Ref RedisUsername, '']]
 
 Resources:
   Logs:
@@ -435,6 +442,7 @@ Resources:
             - { Name: DB_DATABASE, Value: !Ref DatabaseName }
             - { Name: DB_USERNAME, Value: !Ref DatabaseUser }
             - { Name: REDIS_HOST, Value: !Ref RedisHost }
+            - !If [HasRedisUsername, { Name: REDIS_USERNAME, Value: !Ref RedisUsername }, !Ref AWS::NoValue]
             - { Name: REDIS_URL, Value: !Sub '${RedisScheme}://${RedisHost}:6379' }
             - { Name: REDIS_DB, Value: !Ref RedisDb }
             - { Name: REDIS_CACHE_DB, Value: !Ref RedisCacheDb }
@@ -535,6 +543,7 @@ Resources:
             - { Name: DB_DATABASE, Value: !Ref DatabaseName }
             - { Name: DB_USERNAME, Value: !Ref DatabaseUser }
             - { Name: REDIS_HOST, Value: !Ref RedisHost }
+            - !If [HasRedisUsername, { Name: REDIS_USERNAME, Value: !Ref RedisUsername }, !Ref AWS::NoValue]
             - { Name: REDIS_URL, Value: !Sub '${RedisScheme}://${RedisHost}:6379' }
             - { Name: REDIS_DB, Value: !Ref RedisDb }
             - { Name: REDIS_CACHE_DB, Value: !Ref RedisCacheDb }
@@ -634,6 +643,7 @@ Resources:
             - { Name: DB_DATABASE, Value: !Ref DatabaseName }
             - { Name: DB_USERNAME, Value: !Ref DatabaseUser }
             - { Name: REDIS_HOST, Value: !Ref RedisHost }
+            - !If [HasRedisUsername, { Name: REDIS_USERNAME, Value: !Ref RedisUsername }, !Ref AWS::NoValue]
             - { Name: REDIS_URL, Value: !Sub '${RedisScheme}://${RedisHost}:6379' }
             - { Name: REDIS_DB, Value: !Ref RedisDb }
             - { Name: REDIS_CACHE_DB, Value: !Ref RedisCacheDb }
@@ -734,6 +744,7 @@ Resources:
             - { Name: DB_DATABASE, Value: !Ref DatabaseName }
             - { Name: DB_USERNAME, Value: !Ref DatabaseUser }
             - { Name: REDIS_HOST, Value: !Ref RedisHost }
+            - !If [HasRedisUsername, { Name: REDIS_USERNAME, Value: !Ref RedisUsername }, !Ref AWS::NoValue]
             - { Name: REDIS_URL, Value: !Sub '${RedisScheme}://${RedisHost}:6379' }
             - { Name: REDIS_DB, Value: !Ref RedisDb }
             - { Name: REDIS_CACHE_DB, Value: !Ref RedisCacheDb }

@@ -128,7 +128,7 @@ In the order Mike would run it. **Needs yes** marks every step that changes the 
 ### 4. Data and secrets
 
 9. **Needs yes (Shared: Aurora nb):** on `nb`, `CREATE DATABASE crumb CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;` and a user `crumb` with all privileges on `crumb.*` only.
-10. **Needs yes (SSM):** SecureString parameters `/crumb/APP_KEY` (`php artisan key:generate --show`), `/crumb/DB_PASSWORD`, `/crumb/MAIL_USERNAME`, `/crumb/MAIL_PASSWORD`, `/crumb/REDIS_PASSWORD` (the shared Valkey's AUTH token), and placeholders for `/crumb/CRUMB_SCANNER_TOKEN` and `/crumb/CRUMB_SCANNER_SECRET` (filled in step 17).
+10. **Needs yes (SSM):** SecureString parameters `/crumb/APP_KEY` (`php artisan key:generate --show`), `/crumb/DB_PASSWORD`, `/crumb/MAIL_USERNAME`, `/crumb/MAIL_PASSWORD`, `/crumb/REDIS_PASSWORD` (the password of crumb's user on the shared Valkey), and placeholders for `/crumb/CRUMB_SCANNER_TOKEN` and `/crumb/CRUMB_SCANNER_SECRET` (filled in step 17).
 11. **Needs yes (IAM):** a new IAM user for crumb's SES SMTP; its SMTP credentials are `/crumb/MAIL_USERNAME` and `/crumb/MAIL_PASSWORD`. Create it before step 10 stores them.
 12. **Check:** `aws sesv2 get-email-identity --email-identity coderscantina.com` shows it verified with DKIM `SUCCESS`, and `aws sesv2 get-account` shows production access. That covers the sender `noreply@coderscantina.com`; nothing to add to DNS.
 
@@ -151,7 +151,7 @@ In the order Mike would run it. **Needs yes** marks every step that changes the 
       ConsentRulePriority=700 WebRulePriority=710 \
       DatabaseHost=<step 2> DatabaseSecurityGroup=sg-31485249 \
       RedisHost=<shared Valkey primary endpoint> RedisSecurityGroup=<its security group> \
-      RedisScheme=tls RedisAuth=true RedisDb=<crumb's> RedisCacheDb=<crumb's> \
+      RedisScheme=tls RedisAuth=true RedisUsername=crumb RedisDb=6 RedisCacheDb=7 \
       MailFromAddress=noreply@coderscantina.com \
       AlarmEmail=m.wallner@coderscantina.com
     ```

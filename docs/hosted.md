@@ -35,12 +35,12 @@ crumb runs in the account's default VPC. It has public subnets only, no NAT gate
 
 ## Valkey
 
-Cache, sessions, queues and the reactive registry live on a new ElastiCache Valkey that crumb shares with two other apps. It is not built yet, and its plan is still being written, so no endpoint is named here. The stack needs it first.
+Cache, sessions, queues and the reactive registry live on a new ElastiCache Valkey that crumb shares with two other apps. It is not built yet, so no endpoint is named here. The stack needs it first. It is the CloudFormation stack `platform-valkey`, owned by barkeep ([0025](decisions/0025-internal-beta.md)).
 
 - Cluster mode off. Horizon does not run on Redis Cluster, and cluster mode before Valkey 9.0 has database 0 only.
-- TLS and an AUTH token, the template's defaults: `RedisScheme=tls` and `RedisAuth=true`, with the token in SSM as `/crumb/REDIS_PASSWORD`. The template passes a token without a user name.
+- TLS and crumb's own Valkey user, the template's defaults: `RedisScheme=tls`, `RedisAuth=true` and `RedisUsername=crumb`, with the user's password in SSM as `/crumb/REDIS_PASSWORD`. The user can only reach crumb's two databases. An empty `RedisUsername` sends the password as a plain AUTH token.
 - Its endpoint is `RedisHost` and its security group `RedisSecurityGroup`.
-- `RedisDb` and `RedisCacheDb` default to 6 and 7. Check them against the other two apps' numbers. crumb's keys also carry the prefix `crumb-database-`.
+- `RedisDb` and `RedisCacheDb` default to 6 and 7, crumb's numbers on the shared Valkey (b10cks has 0 and 1, roadie 2 and 3). crumb's keys also carry the prefix `crumb-database-`.
 
 ## One host
 
