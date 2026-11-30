@@ -25,7 +25,7 @@
     "@internationalized/date": "^3.12.4",
     "@kit/reactive-vue": "workspace:*",
     "@simplewebauthn/browser": "14.0.0",
-    "@tanstack/vue-query": "^5.102.8",
+    "@tanstack/vue-query": "^5.108.4",
     "@vueuse/core": "^14.4.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
