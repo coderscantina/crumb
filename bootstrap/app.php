@@ -8,6 +8,7 @@ use App\Http\Middleware\RequirePasswordVerification;
 use App\Http\Middleware\RequireTotpVerification;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\TrackUserSession;
+use App\Http\Middleware\TrustHostsExceptHealthCheck;
 use App\Http\Middleware\VersionHeader;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
@@ -18,7 +19,6 @@ use Illuminate\Foundation\Http\Middleware\InvokeDeferredCallbacks;
 use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance;
 use Illuminate\Foundation\Http\Middleware\TrimStrings;
 use Illuminate\Http\Middleware\HandleCors;
-use Illuminate\Http\Middleware\TrustHosts;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Middleware\ValidatePathEncoding;
 use Illuminate\Http\Middleware\ValidatePostSize;
@@ -43,7 +43,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->use([
             ValidatePathEncoding::class,
             InvokeDeferredCallbacks::class,
-            TrustHosts::class,
+            TrustHostsExceptHealthCheck::class,
             SecurityHeaders::class,
             VersionHeader::class,
             TrustProxies::class,

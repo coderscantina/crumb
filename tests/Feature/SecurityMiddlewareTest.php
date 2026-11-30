@@ -6,9 +6,11 @@ namespace Tests\Feature;
 
 use App\Http\Middleware\EnsureAppAccess;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\TrustHostsExceptHealthCheck;
 use App\Http\Middleware\VersionHeader;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -17,9 +19,31 @@ use Tests\TestCase;
 #[CoversClass(SecurityHeaders::class)]
 #[CoversClass(VersionHeader::class)]
 #[CoversClass(EnsureAppAccess::class)]
+#[CoversClass(TrustHostsExceptHealthCheck::class)]
 final class SecurityMiddlewareTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function tearDown(): void
+    {
+        Request::setTrustedHosts([]);
+
+        parent::tearDown();
+    }
+
+    #[Test]
+    public function a_health_check_may_send_any_host_and_nothing_else_may(): void
+    {
+        // TrustHosts stands down in tests, so set what it sets in production. The load
+        // balancer's health check sends the task's address as its Host.
+        $trusted = ['^consent\\.example\\.test$'];
+
+        Request::setTrustedHosts($trusted);
+        $this->get('http://10.0.1.23:8000/up')->assertOk();
+
+        Request::setTrustedHosts($trusted);
+        $this->get('http://10.0.1.23:8000/login')->assertBadRequest();
+    }
 
     #[Test]
     public function every_response_carries_the_security_and_version_headers(): void
