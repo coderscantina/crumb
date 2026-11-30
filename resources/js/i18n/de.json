@@ -2247,7 +2247,7 @@
         "empty": "Einem leeren Banner"
       },
       "startsHint": {
-        "copy": "Dienste, Skripte, Texte, Aussehen, Richtlinie, Sprachen und TCF. Domains und Links gehören der Staging-Seite.",
+        "copy": "Dienste, Skripte, Texte, Aussehen, Richtlinie, Sprachen, TCF und die Links zu Datenschutzerklärung und Impressum. Domains gehören der Staging-Seite.",
         "empty": "Die vier Kategorien und das Standardaussehen, wie bei einem neuen Projekt."
       },
       "createAction": "Testumgebung anlegen",

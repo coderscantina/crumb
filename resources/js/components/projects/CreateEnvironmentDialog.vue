@@ -10,8 +10,8 @@ import { useI18n } from '~/plugins/i18n'
 
 /**
  * Adds a test environment to a production project, as a copy of production
- * or empty, and opens it. Domains, links and the cookie domain are the
- * environment's own, so a copy starts without them.
+ * or empty, and opens it. Domains and the cookie domain are the
+ * environment's own, so a copy starts without them; it takes the links.
  */
 const props = defineProps<{ productionId: string; projectName: string }>()
 const open = defineModel<boolean>('open', { default: false })

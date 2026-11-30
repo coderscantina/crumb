@@ -2247,7 +2247,7 @@
         "empty": "An empty banner"
       },
       "startsHint": {
-        "copy": "Services, scripts, texts, look, policy, languages and TCF. Domains and links are the staging site's own.",
+        "copy": "Services, scripts, texts, look, policy, languages, TCF and the privacy policy and imprint links. Domains are the staging site's own.",
         "empty": "The four categories and the default look, like a new project."
       },
       "createAction": "Create test environment",
