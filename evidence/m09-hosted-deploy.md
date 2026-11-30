@@ -119,6 +119,9 @@ Batch 1 ran on 2026-11-30: both certificates `ISSUED` for `coderscantina.com` an
 
 ### 2. CI stack (`crumb-ci`)
 
+Batch 2 ran on 2026-11-30 and 2026-12-01: `crumb-ci` (the trust condition needed GitHub's immutable subject), the SES SMTP user, the repository variable, and a Deploy run that pushed both images and stopped at Migrate as expected. Batch 3 ran on 2026-12-01: `crumb-edge` (distribution `dubsvblavp7b4.cloudfront.net`), the database and user on `nb` from a one-off task, the SSM parameters, `crumb-app`.
+
+
 7. **Needs yes (IAM, ECR):** `aws cloudformation deploy --stack-name crumb-ci --template-file deploy/aws/ci.yaml --capabilities CAPABILITY_NAMED_IAM --parameter-overrides CreateOidcProvider=true`. Creates:
    - the IAM OIDC identity provider `token.actions.githubusercontent.com` (the account has none; check with `aws iam list-open-id-connect-providers`),
    - the IAM role `crumb-deploy`, assumable only by `repo:coderscantina@58169749/crumb@1475853591:ref:refs/heads/main` (GitHub's immutable subject for `coderscantina/crumb`) with audience `sts.amazonaws.com`, allowed to: push to the two ECR repositories; `ecr:GetAuthorizationToken`; `ecs:RegisterTaskDefinition`, `DeregisterTaskDefinition`, `DescribeTaskDefinition` (no resource scoping exists for these); `ecs:RunTask` on `crumb-setup:*` in `nb-clients01`; `ecs:DescribeTasks`, `DescribeServices`, `UpdateService` on `crumb-*` services and tasks in `nb-clients01`; `cloudformation:DescribeStacks`, `DescribeStackEvents`, `UpdateStack` on `crumb-app`; `scheduler:GetSchedule`, `UpdateSchedule` on `crumb/crumb-scanner`; `iam:PassRole` on `crumb-ecs-execution` and `crumb-app-task` (to ECS tasks) and `crumb-scanner-scheduler` (to EventBridge Scheduler),
@@ -158,6 +161,8 @@ Batch 1 ran on 2026-11-30: both certificates `ISSUED` for `coderscantina.com` an
       MailFromAddress=noreply@coderscantina.com \
       AlarmEmail=m.wallner@coderscantina.com
     ```
+
+    `app.yaml` is over the 51,200 bytes `--template-file` takes without an S3 bucket. Deploy a copy without the full-line comments instead (`grep -v -E '^\s*#' deploy/aws/app.yaml > /tmp/app.yaml`, about 48 KB), as on 2026-12-01. The Deploy workflow is not affected: it updates the stack with `--use-previous-template`.
 
     `AppDomain` defaults to `consent.coderscantina.com`. Creates:
     - IAM roles `crumb-ecs-execution` (pull images, write logs, read `/crumb/*` from SSM), `crumb-app-task` (read and write the banner bucket and the files bucket, nothing else), `crumb-scanner-scheduler` (run `crumb-scanner` in `nb-clients01`, pass the execution role),
