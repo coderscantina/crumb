@@ -121,6 +121,13 @@ Parameters:
     Type: Number
     Default: 1
     MinValue: 1
+  StartServices:
+    Type: String
+    Default: 'true'
+    AllowedValues: ['true', 'false']
+    Description: >-
+      false creates the web, Horizon and scheduler services with no tasks, for the first install: run kit:setup as a
+      crumb-setup task, then update the stack with true.
   ScanRate:
     Type: String
     Default: rate(30 minutes)
@@ -132,6 +139,7 @@ Parameters:
 Conditions:
   HasRedisAuth: !Equals [!Ref RedisAuth, 'true']
   HasRedisUsername: !Not [!Equals [!Ref RedisUsername, '']]
+  ServicesStarted: !Equals [!Ref StartServices, 'true']
 
 Resources:
   Logs:
@@ -857,7 +865,7 @@ Resources:
       ServiceName: crumb-web
       Cluster: !Ref ClusterName
       TaskDefinition: !Ref WebTask
-      DesiredCount: !Ref WebCount
+      DesiredCount: !If [ServicesStarted, !Ref WebCount, 0]
       LaunchType: FARGATE
       HealthCheckGracePeriodSeconds: 60
       DeploymentConfiguration:
@@ -885,7 +893,7 @@ Resources:
       ServiceName: crumb-horizon
       Cluster: !Ref ClusterName
       TaskDefinition: !Ref HorizonTask
-      DesiredCount: 1
+      DesiredCount: !If [ServicesStarted, 1, 0]
       LaunchType: FARGATE
       DeploymentConfiguration:
         MinimumHealthyPercent: 100
@@ -906,7 +914,7 @@ Resources:
       ServiceName: crumb-scheduler
       Cluster: !Ref ClusterName
       TaskDefinition: !Ref SchedulerTask
-      DesiredCount: 1
+      DesiredCount: !If [ServicesStarted, 1, 0]
       LaunchType: FARGATE
       DeploymentConfiguration:
         MinimumHealthyPercent: 0
