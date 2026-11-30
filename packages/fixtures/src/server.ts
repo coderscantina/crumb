@@ -28,6 +28,8 @@ export interface FixtureServer {
   url(fixtureUrl: string): string;
   /** Beacons received on POST /api/consent, valid or not, in arrival order. */
   beacons: { body: unknown; valid: boolean }[];
+  /** Every request that reached the server, as host and path such as video.localhost/embed/fixture, in arrival order. */
+  requests: string[];
   stop(): Promise<void>;
 }
 
@@ -51,6 +53,7 @@ export async function startFixtureServer(options: FixtureServerOptions = {}): Pr
   const configs = await readConfigs();
   const publish = options.publish ?? publishWithStub;
   const beacons: FixtureServer["beacons"] = [];
+  const requests: FixtureServer["requests"] = [];
   const byProject = new Map([...configs.values()].map((config) => [config.project, config]));
   const projects = new Map([...deployments, ...unscannedHosts].map((d) => [d.host as string, configs.get(d.config)?.project ?? ""]));
 
@@ -59,6 +62,7 @@ export async function startFixtureServer(options: FixtureServerOptions = {}): Pr
     port: options.port ?? 0,
     async fetch(request): Promise<Response> {
       const url = new URL(request.url);
+      requests.push(`${url.hostname}${url.pathname}`);
       const response =
         url.hostname === CRUMB_HOST ? await crumb(request, url) : await staticFile(url, siteRoot(url.hostname), projects.get(url.hostname));
       return withPorts(response, url.port);
@@ -115,6 +119,7 @@ export async function startFixtureServer(options: FixtureServerOptions = {}): Pr
       return parsed.href;
     },
     beacons,
+    requests,
     stop: () => server.stop(true),
   };
 }
