@@ -2057,7 +2057,7 @@
       "tag": "The crumb tag",
       "platform": "Platform",
       "show": "Show",
-      "markupHint": "A tag crumb loads as a managed script needs nothing here. A tag the site keeps in its own code waits for consent once it is marked like this, with the key of its service.",
+      "markupHint": "A tag crumb loads as a managed script needs nothing here. Any other script or iframe in the page's HTML that waits for consent needs this markup, with the key of its service. Without it, the browser can contact its host before the visitor agrees.",
       "platforms": {
         "html": {
           "name": "HTML",

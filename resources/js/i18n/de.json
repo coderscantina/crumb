@@ -2057,7 +2057,7 @@
       "tag": "Das crumb-Tag",
       "platform": "Plattform",
       "show": "Anzeigen",
-      "markupHint": "Ein Tag, das crumb als verwaltetes Skript lädt, braucht hier nichts. Ein Tag, das im Code der Website bleibt, wartet auf die Einwilligung, sobald es so markiert ist, mit dem Schlüssel seines Dienstes.",
+      "markupHint": "Ein Tag, das crumb als verwaltetes Skript lädt, braucht hier nichts. Jedes andere Skript oder Iframe im HTML der Seite, das auf die Einwilligung warten soll, braucht diese Markierung mit dem Schlüssel seines Dienstes. Ohne sie kann der Browser dessen Server schon vor der Einwilligung kontaktieren.",
       "platforms": {
         "html": {
           "name": "HTML",

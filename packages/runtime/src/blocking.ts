@@ -10,9 +10,11 @@ export interface Blocker {
 }
 
 /**
- * Blocks scripts and iframes of services that may not run yet: markup marked with data-crumb, and tags added
- * later without markup, matched by the services' hosts. Insertions through the DOM methods tag managers use
- * are checked before the browser fetches anything; a MutationObserver catches what the parser adds.
+ * Blocks scripts and iframes of services that may not run yet. Only markup marked with data-crumb is blocked
+ * reliably. Matching tags without markup by the services' hosts is a safety net: insertions through the DOM
+ * methods tag managers use, with src already set, are checked before the browser fetches anything. A
+ * MutationObserver sees other insertions, the parser's included, after the browser may have sent the request,
+ * and it does not see a src set later (README, what host matching misses).
  * Managed scripts of the config are not in the page at all until their service is allowed.
  */
 export function createBlocker(
