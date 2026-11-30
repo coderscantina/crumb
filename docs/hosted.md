@@ -42,6 +42,10 @@ Cache, sessions, queues and the reactive registry live on a new ElastiCache Valk
 - Its endpoint is `RedisHost` and its security group `RedisSecurityGroup`.
 - `RedisDb` and `RedisCacheDb` default to 6 and 7, crumb's numbers on the shared Valkey (b10cks has 0 and 1, roadie 2 and 3). crumb's keys also carry the prefix `crumb-database-`.
 
+## WAF
+
+The distribution reuses the web ACL of the b10cks distributions (`app.b10cks.com`, `api.b10cks.com`), passed as `WebAclArn` to `edge.yaml`: AWS's IP reputation list, the common rule set with its three body rules set to count, and known bad inputs, allowing everything else. One ACL for both apps means a rule change reaches both. Every request to the distribution goes through it, banner files on client sites included, at AWS's price per million requests.
+
 ## One host
 
 App and banner files share `consent.coderscantina.com` ([0018](decisions/0018-hosted-domain.md)). One CloudFront distribution answers it with an ACM certificate from us-east-1. Its path rules, first match wins:

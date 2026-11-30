@@ -23,6 +23,15 @@ Parameters:
     Default: PriceClass_100
     AllowedValues: [PriceClass_100, PriceClass_200, PriceClass_All]
     Description: PriceClass_100 serves from Europe and North America edges only.
+  WebAclArn:
+    Type: String
+    Default: ''
+    Description: >-
+      A WAF web ACL in us-east-1 with CLOUDFRONT scope for the distribution, empty for none. Hosted reuses the ACL of
+      the b10cks distributions (docs/hosted.md).
+
+Conditions:
+  HasWebAcl: !Not [!Equals [!Ref WebAclArn, '']]
 
 Resources:
   # Published files under crumb/ (CRUMB_S3_ROOT), so a key is the URL path without its leading slash. Private:
@@ -269,6 +278,7 @@ Resources:
         HttpVersion: http2and3
         IPV6Enabled: true
         PriceClass: !Ref PriceClass
+        WebACLId: !If [HasWebAcl, !Ref WebAclArn, !Ref AWS::NoValue]
         Aliases: [!Ref Domain]
         ViewerCertificate:
           AcmCertificateArn: !Ref CertificateArn
