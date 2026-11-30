@@ -1,8 +1,10 @@
-import type { Browser } from "playwright";
+import type { Browser, Page, Request } from "playwright";
 import type { FoundCookie, FoundRequest, FoundStorage, PageScan, ScanJob, ScanPass, ScanResult } from "../../runtime/src/contract.ts";
 
-/** How long a page settles after its load event, so tags injected after load are caught. */
-export const SETTLE_MS = 2000;
+/** The protocol's settle rule: at least the floor, then until nothing has been in flight for the quiet time, at most the cap. */
+const SETTLE_FLOOR_MS = 2000;
+const SETTLE_QUIET_MS = 500;
+const SETTLE_CAP_MS = 10_000;
 
 /**
  * Runs a scan job the way the scanner protocol describes, as a check for the fixture sites.
@@ -27,13 +29,16 @@ async function scanPage(browser: Browser, pass: ScanPass, url: string, target: s
       if (host !== pageHost) requests.set(host, { host, initiator: null });
     });
 
-    await load(page, target);
+    const { load, settle } = settling(page, target);
+    await load();
     if (pass === "accept-all") {
       // On a TCF project only a click in the banner grants consent: the first layer's second main choice is Accept all.
       const tcf = await page.evaluate(() => !!(window as unknown as { crumbConfig?: { tcf?: unknown } }).crumbConfig?.tcf);
       if (tcf) await page.locator("[data-crumb-banner] .layer:not(.settings) .actions > .button").nth(1).click();
       else await page.evaluate(() => (window as unknown as { crumb: { acceptAll(): void } }).crumb.acceptAll());
-      await load(page, target);
+      // What accepting unblocks has to finish first: the reload would abort it, and its cookies with it.
+      await settle();
+      await load();
     }
 
     const settledAt = Date.now() / 1000;
@@ -58,7 +63,33 @@ async function scanPage(browser: Browser, pass: ScanPass, url: string, target: s
   }
 }
 
-async function load(page: import("playwright").Page, url: string): Promise<void> {
-  await page.goto(url, { waitUntil: "load" });
-  await page.waitForTimeout(SETTLE_MS);
+/**
+ * Loading and settling as the protocol describes. `settle` waits from its call, so call it right after what it
+ * follows; `load` does after the load event. The requests of the page and its frames count.
+ */
+function settling(page: Page, url: string) {
+  const inFlight = new Set<Request>();
+  let quietSince = Date.now();
+  const done = (request: Request) => {
+    if (inFlight.delete(request) && !inFlight.size) quietSince = Date.now();
+  };
+  page.on("request", (request) => inFlight.add(request));
+  page.on("requestfinished", done);
+  page.on("requestfailed", done);
+
+  const settle = async () => {
+    const since = Date.now();
+    for (let waited = 0; waited < SETTLE_CAP_MS; waited = Date.now() - since) {
+      if (waited >= SETTLE_FLOOR_MS && !inFlight.size && Date.now() - quietSince >= SETTLE_QUIET_MS) return;
+      await page.waitForTimeout(100);
+    }
+  };
+  const load = async () => {
+    // A request the previous document left behind may never report its end.
+    inFlight.clear();
+    quietSince = Date.now();
+    await page.goto(url, { waitUntil: "load" });
+    await settle();
+  };
+  return { load, settle };
 }
