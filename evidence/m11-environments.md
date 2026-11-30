@@ -1,6 +1,6 @@
 # Milestone 11 evidence: environments
 
-Run on 2026-11-30 on branch `t3/add-project-environments`, from `9bc5ff5` (the brief and decision [0026](../docs/decisions/0026-environments.md)). The checks below ran at `0d6fda2`; the commit that holds this report adds only the report and the milestone row. Nothing was pushed or merged.
+Run on 2026-11-30 on branch `t3/add-project-environments`, from `9bc5ff5` (the brief and decision [0026](../docs/decisions/0026-environments.md)). The checks below ran at `0d6fda2`, the full gate again on the commit that adds this report and the milestone row. Nothing was pushed or merged.
 
 Machine: Apple M1 Pro (arm64), macOS 27.2.1. Versions: PHP 8.5.13, Laravel 13.44.1, bun 1.4.5, Playwright 1.65.1 with Chromium headless shell. Databases: SQLite only. MySQL was not run (see what was not verified).
 
@@ -38,7 +38,7 @@ Machine: Apple M1 Pro (arm64), macOS 27.2.1. Versions: PHP 8.5.13, Laravel 13.44
 
 | Command | Result |
 | --- | --- |
-| `bin/gate` | see the last line of this section |
+| `bin/gate` | green: pint, oxlint, oxfmt, PHPStan, locales, vue-tsc, Vitest, PHPUnit, generated types, generator round trip; `tests/Reactive` not run (`REACTIVE_TEST_DB` unset) |
 | `php artisan test` | 707 passed |
 | `bun run check` in `packages/scanner` | 10 pass, 0 fail (actionlint not installed, the action template was not linted) |
 | `bun run build && bun tests/e2e/publish.ts` | green: "published project works on the fixture shop" |
