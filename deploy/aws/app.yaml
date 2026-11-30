@@ -442,7 +442,11 @@ Resources:
             - { Name: DB_DATABASE, Value: !Ref DatabaseName }
             - { Name: DB_USERNAME, Value: !Ref DatabaseUser }
             - { Name: REDIS_HOST, Value: !Ref RedisHost }
-            - !If [HasRedisUsername, { Name: REDIS_USERNAME, Value: !Ref RedisUsername }, !Ref AWS::NoValue]
+            - !If [
+                HasRedisUsername,
+                { Name: REDIS_USERNAME, Value: !Ref RedisUsername },
+                !Ref AWS::NoValue,
+              ]
             - { Name: REDIS_URL, Value: !Sub '${RedisScheme}://${RedisHost}:6379' }
             - { Name: REDIS_DB, Value: !Ref RedisDb }
             - { Name: REDIS_CACHE_DB, Value: !Ref RedisCacheDb }
@@ -543,7 +547,11 @@ Resources:
             - { Name: DB_DATABASE, Value: !Ref DatabaseName }
             - { Name: DB_USERNAME, Value: !Ref DatabaseUser }
             - { Name: REDIS_HOST, Value: !Ref RedisHost }
-            - !If [HasRedisUsername, { Name: REDIS_USERNAME, Value: !Ref RedisUsername }, !Ref AWS::NoValue]
+            - !If [
+                HasRedisUsername,
+                { Name: REDIS_USERNAME, Value: !Ref RedisUsername },
+                !Ref AWS::NoValue,
+              ]
             - { Name: REDIS_URL, Value: !Sub '${RedisScheme}://${RedisHost}:6379' }
             - { Name: REDIS_DB, Value: !Ref RedisDb }
             - { Name: REDIS_CACHE_DB, Value: !Ref RedisCacheDb }
@@ -643,7 +651,11 @@ Resources:
             - { Name: DB_DATABASE, Value: !Ref DatabaseName }
             - { Name: DB_USERNAME, Value: !Ref DatabaseUser }
             - { Name: REDIS_HOST, Value: !Ref RedisHost }
-            - !If [HasRedisUsername, { Name: REDIS_USERNAME, Value: !Ref RedisUsername }, !Ref AWS::NoValue]
+            - !If [
+                HasRedisUsername,
+                { Name: REDIS_USERNAME, Value: !Ref RedisUsername },
+                !Ref AWS::NoValue,
+              ]
             - { Name: REDIS_URL, Value: !Sub '${RedisScheme}://${RedisHost}:6379' }
             - { Name: REDIS_DB, Value: !Ref RedisDb }
             - { Name: REDIS_CACHE_DB, Value: !Ref RedisCacheDb }
@@ -744,7 +756,11 @@ Resources:
             - { Name: DB_DATABASE, Value: !Ref DatabaseName }
             - { Name: DB_USERNAME, Value: !Ref DatabaseUser }
             - { Name: REDIS_HOST, Value: !Ref RedisHost }
-            - !If [HasRedisUsername, { Name: REDIS_USERNAME, Value: !Ref RedisUsername }, !Ref AWS::NoValue]
+            - !If [
+                HasRedisUsername,
+                { Name: REDIS_USERNAME, Value: !Ref RedisUsername },
+                !Ref AWS::NoValue,
+              ]
             - { Name: REDIS_URL, Value: !Sub '${RedisScheme}://${RedisHost}:6379' }
             - { Name: REDIS_DB, Value: !Ref RedisDb }
             - { Name: REDIS_CACHE_DB, Value: !Ref RedisCacheDb }
