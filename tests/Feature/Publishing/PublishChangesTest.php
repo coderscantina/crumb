@@ -161,6 +161,9 @@ final class PublishChangesTest extends TestCase
         $this->assertFalse($preview['pendingAsksAgain']);
         $this->assertEqualsCanonicalizing(['texts', 'service-added'], array_column($preview['changes'], 'type'));
         $this->assertFalse($preview['unchanged'], 'the project moved on from the request');
+        $this->assertSame(1, $preview['live']['config']['version']);
+        $this->assertNotContains('ga4', array_column($preview['pending']['config']['services'], 'key'), 'the client sees the banner they are asked to approve, not the project as it is now');
+        $this->assertContains('ga4', array_column($preview['config']['services'], 'key'));
     }
 
     /** The preview as the client gets it. */

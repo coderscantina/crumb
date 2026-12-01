@@ -581,6 +581,12 @@ try {
     sections.length > 0 && sections.every((section) => section === 'theme'),
     `the TCF banner rules left link to the theme, which fixes them (${sections.join(', ')})`
   )
+  const blockedLabel = (await blocked.locator('[data-publish-blocked]').textContent())?.trim()
+  check(
+    blockedLabel ===
+      `Fix ${sections.length} ${sections.length === 1 ? 'issue' : 'issues'} to publish`,
+    `a blocked publish says on its button how many issues are left (${blockedLabel})`
+  )
   await fixes.first().click()
   await page.waitForURL(`${shop}/theme`)
 
@@ -962,7 +968,7 @@ async function screenshots(
 
       await page.locator('[data-publish]').click()
       await dialog.getByText('What changes for visitors').waitFor()
-      await page.waitForTimeout(300)
+      await bannersDrawn(page)
       await shot('publish-review', false)
       await page.keyboard.press('Escape')
       await dialog.waitFor({ state: 'detached' })
@@ -979,6 +985,7 @@ async function screenshots(
       const approving = await client.newPage()
       await approving.goto(urls.magazine)
       await settled(approving)
+      await bannersDrawn(approving)
       await capture(approving, `overview-client-${width}-${scheme}`, width, height)
       await approving.getByRole('button', { name: 'Decline', exact: true }).click()
       const decline = approving.getByRole('dialog')
@@ -1033,4 +1040,16 @@ async function freePort(): Promise<number> {
   const port = probe.port
   probe.stop(true)
   return port
+}
+
+/** The live and the proposed banner side by side have both drawn. */
+async function bannersDrawn(page: Page): Promise<void> {
+  await page.waitForFunction(() => {
+    const previews = [...document.querySelectorAll('[data-before-after] [data-preview]')]
+    return (
+      previews.length > 0 &&
+      previews.every((preview) => preview.getAttribute('data-drawn') === 'true')
+    )
+  })
+  await page.waitForTimeout(300)
 }

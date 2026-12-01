@@ -21,6 +21,10 @@ import type { Config, LocaleFile } from '../../../../packages/runtime/src/contra
  * cannot keep against custom CSS: Reject all and Accept all must be visible
  * with the same size, weight and colours.
  *
+ * `compact` draws the page at half size in a shorter frame with no tray
+ * around it, as if the visitor's window were twice as wide, so a whole
+ * banner fits a column beside another one (the publish review).
+ *
  * Until the first render it shows that it is drawing. A render that fails
  * (the runtime did not load or drew nothing) keeps the last good one in
  * front and offers to try again.
@@ -32,6 +36,10 @@ const props = defineProps<{
   width: 'full' | 'phone'
   /** The colour scheme the stand-in page reports to the banner. Default: the admin's own. */
   scheme?: 'light' | 'dark'
+  /** Half size, in a shorter frame without the tray. */
+  compact?: boolean
+  /** The frame's accessible name, where more than one preview is on screen. */
+  label?: string
 }>()
 
 const emit = defineEmits<{ guardrails: [problems: string[]] }>()
@@ -60,7 +68,7 @@ const html = (payload: { config: Config; texts: LocaleFile; settings: boolean })
   const loader = new URL('/api/runtime/loader.js', location.origin).href
   return `<!doctype html><html lang="${payload.texts.locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>:root{color-scheme:light dark}body{margin:0;font:15px/1.6 system-ui,sans-serif;background:light-dark(#f4f4f6,#121215);color:light-dark(#3a3a40,#b9b9c0)}
-main{max-width:720px;margin:0 auto;padding:40px 24px;display:grid;gap:16px}i{display:block;height:12px;border-radius:6px;background:light-dark(#dcdce2,#2a2a30)}i:nth-child(1){height:28px;width:60%}i:nth-child(3n){width:85%}</style>
+main{max-width:720px;margin:0 auto;padding:40px 24px;display:grid;gap:16px}${props.compact ? 'html{zoom:.5}' : ''}i{display:block;height:12px;border-radius:6px;background:light-dark(#dcdce2,#2a2a30)}i:nth-child(1){height:28px;width:60%}i:nth-child(3n){width:85%}</style>
 <script>(function(){var p=${data};
 try{document.cookie='crumb=; max-age=0; path=/';localStorage.removeItem('crumb')}catch(e){}
 navigator.sendBeacon=function(){return true};
@@ -200,10 +208,16 @@ const onLoad = (index: number) => {
 </script>
 
 <template>
-  <div class="grid justify-items-center rounded-panel border border-panel-border bg-sidebar p-3">
+  <div
+    class="grid justify-items-center"
+    :class="!compact && 'rounded-panel border border-panel-border bg-sidebar p-3'"
+  >
     <div
-      class="relative h-[min(34rem,70dvh)] overflow-hidden rounded-control border border-border bg-surface transition-[width] duration-300 motion-reduce:transition-none"
-      :class="width === 'phone' ? 'w-[360px] max-w-full' : 'w-full'"
+      class="relative overflow-hidden rounded-control border border-border bg-surface transition-[width] duration-300 motion-reduce:transition-none"
+      :class="[
+        width === 'phone' ? 'w-[360px] max-w-full' : 'w-full',
+        compact ? 'h-[36rem] sm:h-[25rem]' : 'h-[min(34rem,70dvh)]',
+      ]"
       :aria-busy="!drawn && !failed"
       data-preview
       :data-drawn="drawn"
@@ -213,7 +227,7 @@ const onLoad = (index: number) => {
         :key="index"
         ref="frames"
         :srcdoc="sources[index]"
-        :title="t('projects.theme.previewTitle')"
+        :title="label ?? t('projects.theme.previewTitle')"
         class="absolute inset-0 size-full"
         :class="index === front ? '' : 'invisible'"
         :style="scheme ? { colorScheme: scheme } : undefined"

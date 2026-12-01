@@ -7,6 +7,7 @@ namespace App\Queries\Project;
 use App\Actions\Publishing\Compiled;
 use App\Actions\Publishing\CompileProject;
 use App\Actions\Publishing\DescribeChanges;
+use App\Data\PreviewBannerData;
 use App\Data\PreviewData;
 use App\Data\ProjectArgs;
 use App\Models\Project;
@@ -20,7 +21,8 @@ use Spatie\LaravelData\Data;
  * preview and the publish panel: the config and locale files, what blocks a
  * publish, whether it would ask visitors again, and what it changes against
  * the live version. A request waiting for the client is described the same
- * way, so the client's people see what they approve.
+ * way, so the client's people see what they approve, and both the live
+ * banner and the requested one come along to be drawn side by side.
  *
  * @extends Query<ProjectArgs>
  */
@@ -51,9 +53,10 @@ final class PreviewProject extends Query
         $version = ($live->config_version ?? 0) + 1;
         $asksAgain = $compiled->scopeChangedFrom($live?->scope);
         $base = $pending ?? $live;
+        $localesBase = Project::publishUrl()."/l/{$project->key}.v{$version}/";
 
         return new PreviewData(
-            config: Compiled::stamp($compiled->config, $version, $asksAgain ? ($live->scope_version ?? 0) + 1 : (int) $live?->scope_version, Project::publishUrl()."/l/{$project->key}.v{$version}/"),
+            config: Compiled::stamp($compiled->config, $version, $asksAgain ? ($live->scope_version ?? 0) + 1 : (int) $live?->scope_version, $localesBase),
             locales: $compiled->locales,
             problems: $compiled->problems,
             asksAgain: $asksAgain,
@@ -66,6 +69,9 @@ final class PreviewProject extends Query
                 default => $this->describe->execute($live->config, $live->locales, $pending->config, $pending->locales),
             },
             pendingAsksAgain: $pending !== null && (new Compiled($pending->config, $pending->locales, $pending->scope, []))->scopeChangedFrom($live?->scope),
+            live: $live === null ? null : PreviewBannerData::of($live->config, $live->locales),
+            // A request is stored as compiled; stamped like the preview, so it draws the same way.
+            pending: $pending === null ? null : PreviewBannerData::of(Compiled::stamp($pending->config, $version, (int) $live?->scope_version, $localesBase), $pending->locales),
         );
     }
 }

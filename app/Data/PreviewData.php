@@ -18,7 +18,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * a project never published. `unchanged` says there is nothing to publish:
  * the project compiles to what is live, or to what already waits for the
  * client. `pendingChanges` is the same list for the waiting request, null
- * when nothing waits.
+ * when nothing waits. `live` and `pending` are the live banner and the one
+ * the client is asked to approve, null when there is none.
  */
 #[TypeScript]
 final class PreviewData extends Data
@@ -42,5 +43,7 @@ final class PreviewData extends Data
         #[DataCollectionOf(PublishChangeData::class)]
         public ?array $pendingChanges = null,
         public bool $pendingAsksAgain = false,
+        public ?PreviewBannerData $live = null,
+        public ?PreviewBannerData $pending = null,
     ) {}
 }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import Icon from '~/components/Icon.vue'
+import BannerBeforeAfter from '~/components/projects/BannerBeforeAfter.vue'
 import ChangeList from '~/components/projects/ChangeList.vue'
 import DeclineDialog from '~/components/projects/DeclineDialog.vue'
 import { Button } from '~/components/ui/button'
@@ -16,7 +17,8 @@ import { useI18n } from '~/plugins/i18n'
  * Where the banner stands and what waits: live, never published, changes
  * that are not live with what they do to visitors, or a publish with the
  * client. The client's people approve or decline here, below what they are
- * asked to approve.
+ * asked to approve: the changes, then the live and the requested banner side
+ * by side, then the decision with one line on what approving does.
  */
 const props = defineProps<{ project: App.Data.ProjectData }>()
 
@@ -34,6 +36,15 @@ const nextVersion = computed(() => (props.project.liveVersion ?? 0) + 1)
 /** A publish waits and this person is the one to decide it. */
 const deciding = computed(() => props.project.pending !== null && access.canApprove.value)
 const requester = computed(() => pending.value?.requestedBy ?? t('projects.publish.someone'))
+/** What approving does, said next to the button. */
+const effect = computed(() =>
+  props.project.domains.length > 0
+    ? t('projects.status.approve.effect', {
+        version: nextVersion.value,
+        domains: props.project.domains.join(', '),
+      })
+    : t('projects.status.approve.effectNoDomains', { version: nextVersion.value })
+)
 
 const head = computed(() => {
   const live =
@@ -224,22 +235,35 @@ const listed = computed(() =>
     </template>
 
     <template v-if="deciding && pending">
-      <div class="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
-        <Button
-          variant="ghost"
-          @click="declining = true"
-        >
-          {{ t('projects.publish.reject') }}
-        </Button>
-        <Button
-          variant="accent"
-          :loading="approve.isPending.value"
-          @click="approve.mutate({ id: pending.id })"
-        >
-          <Icon name="lucide:check" />
-          {{ t('projects.publish.approve') }}
-        </Button>
-      </div>
+      <BannerBeforeAfter
+        v-if="preview"
+        :live="preview.live"
+        :proposed="preview.pending"
+        :live-version="project.liveVersion"
+        :next-version="nextVersion"
+      />
+      <footer
+        class="flex flex-wrap items-center justify-end gap-x-4 gap-y-3 border-t border-border pt-4"
+        data-approval-footer
+      >
+        <p class="mr-auto min-w-0 basis-72 text-sm text-pretty text-muted">{{ effect }}</p>
+        <div class="flex gap-2">
+          <Button
+            variant="default"
+            @click="declining = true"
+          >
+            {{ t('projects.publish.reject') }}
+          </Button>
+          <Button
+            variant="accent"
+            :loading="approve.isPending.value"
+            @click="approve.mutate({ id: pending.id })"
+          >
+            <Icon name="lucide:check" />
+            {{ t('projects.publish.approve') }}
+          </Button>
+        </div>
+      </footer>
       <DeclineDialog
         v-model:open="declining"
         :publication-id="pending.id"

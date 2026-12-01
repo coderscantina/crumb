@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import Icon from '~/components/Icon.vue'
+import BannerBeforeAfter from '~/components/projects/BannerBeforeAfter.vue'
 import ChangeList from '~/components/projects/ChangeList.vue'
 import CodeSnippet from '~/components/projects/CodeSnippet.vue'
 import { Button } from '~/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '~/components/ui/dialog'
 import { Skeleton } from '~/components/ui/skeleton'
+import { useFormat } from '~/composables/useFormat'
 import { useProjectPublish } from '~/composables/useProjectPublish'
 import { shippedDrafts } from '~/lib/locale-drafts'
 import { projectRoute } from '~/lib/project-routes'
@@ -13,17 +15,21 @@ import { useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
 import { useI18n } from '~/plugins/i18n'
 
 /**
- * The review before a publish, and what happened after it. It lists what
- * changes for visitors, says whether they are asked again and what still
- * blocks the publish. Languages that ship texts or TCF labels an AI
- * drafted and nobody checked are named as a warning, never a blocker: they
- * publish labelled unreviewed. Once sent it stays open on the outcome: the
- * version is live, or the request is with the client.
+ * The review before a publish, and what happened after it. It opens with
+ * three answers: what blocks the publish, what it replaces, and whether
+ * visitors are asked again. Then the live and the proposed banner side by
+ * side, then what changes for visitors as sentences. A blocked publish
+ * button says how many issues are left instead of fading. Languages that
+ * ship texts or TCF labels an AI drafted and nobody checked are named as a
+ * warning, never a blocker: they publish labelled unreviewed. Once sent it
+ * stays open on the outcome: the version is live, or the request is with
+ * the client.
  */
 const props = defineProps<{ project: App.Data.ProjectData }>()
 const open = defineModel<boolean>('open', { default: false })
 
 const { t } = useI18n()
+const { dateTime } = useFormat()
 const {
   access,
   preview,
@@ -58,6 +64,24 @@ watch(
 )
 const version = computed(() => preview.value?.nextVersion ?? 1)
 const blocked = computed(() => problems.value.length > 0)
+
+/** The banner this publish puts live, in its default language. */
+const proposed = computed(() => {
+  const config = preview.value?.config
+  const texts = config && preview.value?.locales[config.locales.default]
+  return config && texts ? { config, texts } : null
+})
+
+/** What the publish replaces: the live version, where it runs. */
+const replaces = computed(() => {
+  const live = t('projects.status.liveSince', {
+    version: props.project.liveVersion,
+    when: dateTime(props.project.publishedAt),
+  })
+  return props.project.domains.length > 0
+    ? t('projects.review.decision.on', { live, domains: props.project.domains.join(', ') })
+    : live
+})
 
 /** A first publish has no version to compare with: say what it puts live. */
 const summary = computed(() => {
@@ -156,7 +180,7 @@ const scanNow = () => {
 <template>
   <Dialog v-model:open="open">
     <DialogContent
-      class="max-w-xl"
+      :class="result === null ? 'max-w-3xl' : 'max-w-xl'"
       submit-shortcut
       @submit="confirm"
     >
@@ -183,45 +207,79 @@ const scanNow = () => {
           class="grid gap-2"
           aria-busy="true"
         >
-          <Skeleton class="h-6 w-3/4" />
-          <Skeleton class="h-6 w-2/3" />
-          <Skeleton class="h-6 w-1/2" />
+          <Skeleton class="h-11 w-full" />
+          <Skeleton class="h-11 w-full" />
+          <Skeleton class="h-11 w-full" />
         </div>
 
         <template v-else>
-          <section class="grid gap-3">
-            <h3 class="text-sm font-medium text-muted select-none">
-              {{ first ? t('projects.review.first.title') : t('projects.changes.title') }}
-            </h3>
-            <ul
-              v-if="first"
-              class="grid gap-2"
+          <dl
+            class="grid border-y border-border text-list"
+            data-review-decision
+          >
+            <div
+              class="grid gap-x-6 gap-y-1 py-3 sm:grid-cols-[10rem_minmax(0,1fr)]"
+              data-review-blocks
             >
-              <li
-                v-for="line in summary"
-                :key="line.icon"
-                class="flex items-start gap-2.5 text-primary"
+              <dt class="text-muted">{{ t('projects.review.decision.blocks') }}</dt>
+              <dd
+                v-if="blocked"
+                class="grid gap-1.5"
               >
-                <Icon
-                  :name="line.icon"
-                  class="mt-1 shrink-0 text-muted"
-                  aria-hidden="true"
-                />
-                {{ line.text }}
-              </li>
-            </ul>
-            <ChangeList
-              v-else-if="changes.length > 0"
-              :changes="changes"
-              class="max-h-72 overflow-y-auto"
-            />
-            <p
-              v-else
-              class="text-primary"
+                <p
+                  v-for="problem in problems"
+                  :key="problem"
+                  class="flex items-start gap-2.5 text-primary"
+                >
+                  <Icon
+                    name="lucide:triangle-alert"
+                    class="mt-0.5 shrink-0 text-warning"
+                    aria-hidden="true"
+                  />
+                  <span class="min-w-0 flex-1 text-pretty">{{ t(problem) }}</span>
+                  <RouterLink
+                    :to="projectRoute(project.id, problemSection(problem))"
+                    :data-problem-link="problemSection(problem)"
+                    class="shrink-0 rounded-sm font-medium underline underline-offset-4"
+                    @click="open = false"
+                  >
+                    {{ t('projects.review.fix') }}
+                  </RouterLink>
+                </p>
+              </dd>
+              <dd
+                v-else
+                class="text-primary"
+              >
+                {{ t('projects.review.decision.nothing') }}
+              </dd>
+            </div>
+            <div
+              class="grid gap-x-6 gap-y-1 border-t border-border py-3 sm:grid-cols-[10rem_minmax(0,1fr)]"
             >
-              {{ t('projects.changes.none') }}
-            </p>
-          </section>
+              <dt class="text-muted">{{ t('projects.review.decision.replaces') }}</dt>
+              <dd class="text-pretty text-primary tabular-nums">
+                {{ first ? t('projects.review.decision.replacesFirst') : replaces }}
+              </dd>
+            </div>
+            <div
+              class="grid gap-x-6 gap-y-1 border-t border-border py-3 sm:grid-cols-[10rem_minmax(0,1fr)]"
+            >
+              <dt class="text-muted">{{ t('projects.review.decision.asks') }}</dt>
+              <dd
+                class="text-pretty text-primary"
+                :data-review-asks="first ? 'first' : preview?.asksAgain ? 'yes' : 'no'"
+              >
+                {{
+                  first
+                    ? t('projects.review.decision.asksFirst')
+                    : preview?.asksAgain
+                      ? t('projects.review.decision.asksYes')
+                      : t('projects.review.decision.asksNo')
+                }}
+              </dd>
+            </div>
+          </dl>
 
           <p
             v-if="first && nothingToConsent && !blocked"
@@ -283,57 +341,51 @@ const scanNow = () => {
             {{ t('projects.review.noApproval', { client: project.clientName }) }}
           </p>
 
-          <ul
-            v-if="blocked"
-            class="grid gap-2 rounded-control border border-warning/30 bg-warning/8 px-3 py-2.5"
-          >
-            <li
-              v-for="problem in problems"
-              :key="problem"
-              class="flex items-start gap-2.5 text-primary"
-            >
-              <Icon
-                name="lucide:triangle-alert"
-                class="mt-1 shrink-0 text-warning"
-                aria-hidden="true"
-              />
-              <span class="min-w-0 flex-1">{{ t(problem) }}</span>
-              <RouterLink
-                :to="projectRoute(project.id, problemSection(problem))"
-                :data-problem-link="problemSection(problem)"
-                class="shrink-0 font-medium underline underline-offset-4"
-                @click="open = false"
-              >
-                {{ t('projects.review.fix') }}
-              </RouterLink>
-            </li>
-          </ul>
+          <BannerBeforeAfter
+            :live="preview?.live ?? null"
+            :proposed="proposed"
+            :live-version="first ? null : project.liveVersion"
+            :next-version="version"
+          />
 
-          <p
-            v-else-if="preview?.asksAgain && !first"
-            class="flex items-start gap-2.5 rounded-control border border-warning/30 bg-warning/8 px-3 py-2.5 text-primary"
-          >
-            <Icon
-              name="lucide:message-circle-question"
-              class="mt-1 shrink-0 text-warning"
-              aria-hidden="true"
+          <section class="grid gap-3">
+            <h3 class="text-sm font-medium text-muted select-none">
+              {{ first ? t('projects.review.first.title') : t('projects.changes.title') }}
+            </h3>
+            <ul
+              v-if="first"
+              class="grid gap-2"
+            >
+              <li
+                v-for="line in summary"
+                :key="line.icon"
+                class="flex items-start gap-2.5 text-primary"
+              >
+                <Icon
+                  :name="line.icon"
+                  class="mt-1 shrink-0 text-muted"
+                  aria-hidden="true"
+                />
+                {{ line.text }}
+              </li>
+            </ul>
+            <ChangeList
+              v-else-if="changes.length > 0"
+              :changes="changes"
             />
-            {{ t('projects.review.asksAgain') }}
-          </p>
-          <p
-            v-else-if="!first"
-            class="flex items-start gap-2.5 text-muted"
-          >
-            <Icon
-              name="lucide:check"
-              class="mt-1 shrink-0"
-              aria-hidden="true"
-            />
-            {{ t('projects.publish.keepsChoices') }}
-          </p>
+            <p
+              v-else
+              class="text-primary"
+            >
+              {{ t('projects.changes.none') }}
+            </p>
+          </section>
         </template>
 
-        <div class="flex flex-wrap justify-end gap-2">
+        <!-- Held at the bottom while the review scrolls above it. -->
+        <div
+          class="sticky bottom-0 flex flex-wrap justify-end gap-2 border-t border-border bg-card pt-4"
+        >
           <Button
             variant="ghost"
             @click="open = false"
@@ -341,9 +393,19 @@ const scanNow = () => {
             {{ t('actions.cancel') }}
           </Button>
           <Button
+            v-if="blocked"
+            variant="default"
+            class="disabled:opacity-100"
+            disabled
+            data-publish-blocked
+          >
+            {{ t('projects.review.blocked', { count: problems.length }) }}
+          </Button>
+          <Button
+            v-else
             variant="accent"
             :loading="publish.isPending.value"
-            :disabled="blocked || isLoading"
+            :disabled="isLoading"
             @click="confirm"
           >
             <Icon :name="needsApproval ? 'lucide:send' : 'lucide:upload'" />

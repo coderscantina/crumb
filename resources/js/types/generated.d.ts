@@ -493,6 +493,10 @@ declare namespace App {
       avatarUrl: string | null,
       color: string,
     };
+    export type PreviewBannerData = {
+      config: import("../../../packages/runtime/src/contract").Config,
+      texts: import("../../../packages/runtime/src/contract").LocaleFile,
+    };
     export type PreviewData = {
       config: import("../../../packages/runtime/src/contract").Config,
       locales: Record<string, import("../../../packages/runtime/src/contract").LocaleFile>,
@@ -503,6 +507,8 @@ declare namespace App {
       unchanged: boolean,
       pendingChanges: App.Data.PublishChangeData[] | null,
       pendingAsksAgain: boolean,
+      live: App.Data.PreviewBannerData | null,
+      pending: App.Data.PreviewBannerData | null,
     };
     export type ProjectActivityData = {
       id: string,

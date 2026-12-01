@@ -2031,7 +2031,9 @@
         "declineTitle": "Decline this version?",
         "declineConfirm": "Nothing goes live. The agency sees that you declined and can ask again.",
         "reasonLabel": "Reason (optional)",
-        "reasonHint": "It goes to the agency with your answer and stays in the project's history."
+        "reasonHint": "It goes to the agency with your answer and stays in the project's history.",
+        "effect": "Approving puts version {version} live on {domains} within a few minutes.",
+        "effectNoDomains": "Approving puts version {version} live within a few minutes."
       }
     },
     "review": {
@@ -2063,7 +2065,24 @@
       },
       "noServices": "No service asks for consent yet, so the banner would ask visitors about nothing. Add the services the site uses first, or publish and scan the site to find them.",
       "addServices": "Add services",
-      "noApproval": "Goes live without {client}'s approval, because nothing changes for visitors. Their people are told in their inbox."
+      "noApproval": "Goes live without {client}'s approval, because nothing changes for visitors. Their people are told in their inbox.",
+      "decision": {
+        "blocks": "Blocks the publish",
+        "nothing": "Nothing",
+        "replaces": "Replaces",
+        "replacesFirst": "Nothing yet: this is the first version.",
+        "on": "{live}, on {domains}",
+        "asks": "Asks visitors again",
+        "asksYes": "Yes. Visitors who already chose see the banner again, because something they were not asked about is new.",
+        "asksNo": "No. Visitors keep their choice.",
+        "asksFirst": "Every visitor sees the banner for the first time."
+      },
+      "banner": {
+        "live": "Live now, version {version}",
+        "proposed": "Version {version}",
+        "label": "The live and the proposed banner"
+      },
+      "blocked": "Fix {count} issue to publish | Fix {count} issues to publish"
     },
     "install": {
       "title": "Install on the site",

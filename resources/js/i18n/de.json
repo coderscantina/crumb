@@ -2031,7 +2031,9 @@
         "declineTitle": "Diese Version ablehnen?",
         "declineConfirm": "Nichts geht live. Die Agentur sieht die Ablehnung und kann erneut anfragen.",
         "reasonLabel": "Begründung (optional)",
-        "reasonHint": "Sie geht mit deiner Antwort an die Agentur und bleibt im Verlauf des Projekts."
+        "reasonHint": "Sie geht mit deiner Antwort an die Agentur und bleibt im Verlauf des Projekts.",
+        "effect": "Mit der Freigabe geht Version {version} innerhalb weniger Minuten auf {domains} live.",
+        "effectNoDomains": "Mit der Freigabe geht Version {version} innerhalb weniger Minuten live."
       }
     },
     "review": {
@@ -2063,7 +2065,24 @@
       },
       "noServices": "Noch kein Dienst fragt nach Einwilligung, das Banner würde Besucher also nach nichts fragen. Füge zuerst die Dienste der Website hinzu, oder veröffentliche und scanne die Website, um sie zu finden.",
       "addServices": "Dienste hinzufügen",
-      "noApproval": "Geht ohne Freigabe von {client} live, weil sich für Besucher nichts ändert. Ihre Leute erfahren es in ihrem Posteingang."
+      "noApproval": "Geht ohne Freigabe von {client} live, weil sich für Besucher nichts ändert. Ihre Leute erfahren es in ihrem Posteingang.",
+      "decision": {
+        "blocks": "Blockiert die Veröffentlichung",
+        "nothing": "Nichts",
+        "replaces": "Ersetzt",
+        "replacesFirst": "Noch nichts: Das ist die erste Version.",
+        "on": "{live}, auf {domains}",
+        "asks": "Fragt Besucher erneut",
+        "asksYes": "Ja. Wer schon gewählt hat, sieht das Banner erneut, weil etwas neu ist, wonach nicht gefragt wurde.",
+        "asksNo": "Nein. Besucher behalten ihre Wahl.",
+        "asksFirst": "Alle Besucher sehen das Banner zum ersten Mal."
+      },
+      "banner": {
+        "live": "Jetzt live, Version {version}",
+        "proposed": "Version {version}",
+        "label": "Das Banner, wie es live ist und wie es werden soll"
+      },
+      "blocked": "{count} Problem beheben, um zu veröffentlichen | {count} Probleme beheben, um zu veröffentlichen"
     },
     "install": {
       "title": "Auf der Website einbauen",
