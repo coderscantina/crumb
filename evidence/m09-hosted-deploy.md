@@ -119,7 +119,7 @@ Batch 1 ran on 2026-11-30: both certificates `ISSUED` for `coderscantina.com` an
 
 ### 2. CI stack (`crumb-ci`)
 
-Batch 2 ran on 2026-11-30 and 2026-12-01: `crumb-ci` (the trust condition needed GitHub's immutable subject), the SES SMTP user, the repository variable, and a Deploy run that pushed both images and stopped at Migrate as expected. Batch 3 ran on 2026-12-01: `crumb-edge` (distribution `dubsvblavp7b4.cloudfront.net`), the database and user on `nb` from a one-off task, the SSM parameters, `crumb-app`.
+Batch 2 ran on 2026-11-30 and 2026-12-01: `crumb-ci` (the trust condition needed GitHub's immutable subject), the SES SMTP user, the repository variable, and a Deploy run that pushed both images and stopped at Migrate as expected. Batch 3 ran on 2026-12-01: `crumb-edge` (distribution `dubsvblavp7b4.cloudfront.net`), the database and user on `nb` from a one-off task, the SSM parameters, `crumb-app`. `crumb-app` needed three tries: the alert topic's policy statements lacked the `Sid`s SNS requires, then the web tasks failed the load balancer's health check because `TrustHosts` answered `/up` from the task's address with 400 (`TrustHostsExceptHealthCheck` now lets `/up` through under any host). A failed create deletes `/ecs/crumb` with it, so the first install creates the services with `StartServices=false`, runs `kit:setup --force` and `scanner:install ecs --json` as `crumb-setup` tasks, then updates the stack with `StartServices=true` and `--use-previous-template`. On 2026-12-01 that left web, Horizon and the scheduler at one task each, both target groups healthy and `/up` answering 200 through the load balancer and through CloudFront.
 
 
 7. **Needs yes (IAM, ECR):** `aws cloudformation deploy --stack-name crumb-ci --template-file deploy/aws/ci.yaml --capabilities CAPABILITY_NAMED_IAM --parameter-overrides CreateOidcProvider=true`. Creates:
@@ -144,7 +144,7 @@ Batch 2 ran on 2026-11-30 and 2026-12-01: `crumb-ci` (the trust condition needed
 
 ### 6. App stack (`crumb-app`)
 
-14. **Needs yes (IAM; Shared: Aurora nb, the shared Valkey, the load balancer; ECS, EC2 security groups, S3, Scheduler, CloudWatch, SNS, EventBridge):** with the prerequisite in place, run the command below with `--no-execute-changeset` added, review the change set, then run it as written. `<…>` is what you fill in.
+14. Create it with `StartServices=false` first (see above). **Needs yes (IAM; Shared: Aurora nb, the shared Valkey, the load balancer; ECS, EC2 security groups, S3, Scheduler, CloudWatch, SNS, EventBridge):** with the prerequisite in place, run the command below with `--no-execute-changeset` added, review the change set, then run it as written. `<…>` is what you fill in.
 
     ```sh
     aws cloudformation deploy --stack-name crumb-app --template-file deploy/aws/app.yaml \
