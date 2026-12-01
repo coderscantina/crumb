@@ -137,7 +137,7 @@ How a site marks what crumb controls. The runtime owns the behaviour, this page 
 <script type="text/plain" data-crumb="ga4" src="https://www.googletagmanager.com/gtag/js?id=G-XXXX"></script>
 
 <!-- an iframe that waits for consent, with a click-to-load placeholder meanwhile -->
-<iframe data-crumb="youtube" data-src="https://www.youtube.com/embed/xyz"></iframe>
+<iframe data-crumb="youtube" data-src="https://www.youtube.com/embed/xyz" style="width:100%;aspect-ratio:16/9;border:0"></iframe>
 
 <!-- in the privacy policy: the project's cookie information -->
 <div data-crumb-cookies></div>

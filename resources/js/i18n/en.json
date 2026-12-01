@@ -2060,7 +2060,7 @@
       "tag": "The crumb tag",
       "platform": "Platform",
       "show": "Show",
-      "markupHint": "A tag crumb loads as a managed script needs nothing here. Any other script or iframe in the page's HTML that waits for consent needs this markup, with the key of its service. Without it, the browser can contact its host before the visitor agrees.",
+      "markupHint": "A tag crumb loads as a managed script needs nothing here. Any other script or iframe in the page's HTML that waits for consent needs this markup, with the key of its service. Without it, the browser can contact its host before the visitor agrees. An iframe sized with width 100% and an aspect ratio fits a phone; a fixed width cuts it off.",
       "platforms": {
         "html": {
           "name": "HTML",
