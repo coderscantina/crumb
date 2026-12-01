@@ -122,7 +122,7 @@ try {
   // YouTube for the placeholder on the shop's unmarked embed, matched by the fixture video host.
   await admin.getByRole('button', { name: 'Add service' }).first().click()
   await dialog.getByRole('combobox', { name: /Search by name/ }).fill('YouTube')
-  await dialog.getByRole('option', { name: /^YouTube/ }).click()
+  await dialog.getByRole('option', { name: /^YouTube(?! \(privacy)/ }).click()
   await dialog.getByRole('button', { name: 'Change details' }).click()
   await dialog.getByLabel('Hosts').fill('video.localhost')
   await dialog.getByRole('button', { name: 'Add service' }).click()

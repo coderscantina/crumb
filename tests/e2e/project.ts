@@ -158,7 +158,7 @@ try {
   await dialog.getByText('Meta Pixel is added').waitFor()
 
   await page.keyboard.type('youtube')
-  await dialog.getByRole('option', { name: /^YouTube/ }).waitFor()
+  await dialog.getByRole('option', { name: /^YouTube(?! \(privacy)/ }).waitFor()
   await page.keyboard.press('Enter')
   await configure.waitFor()
   await page.keyboard.press('Enter')

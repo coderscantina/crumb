@@ -131,13 +131,18 @@
       "vendor": "Google Ireland Limited",
       "category": "marketing",
       "privacyPolicyUrl": "https://business.safety.google/privacy/",
-      "hosts": [
-        "www.youtube.com",
-        "www.youtube-nocookie.com",
-        "img.youtube.com",
-        "*.ytimg.com",
-        "*.googlevideo.com"
-      ],
+      "hosts": ["www.youtube.com", "img.youtube.com", "*.ytimg.com", "*.googlevideo.com"],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "youtube-nocookie",
+      "name": "YouTube (privacy-enhanced)",
+      "vendor": "Google Ireland Limited",
+      "category": "functional",
+      "privacyPolicyUrl": "https://business.safety.google/privacy/",
+      "hosts": ["www.youtube-nocookie.com"],
       "cookies": [],
       "storage": [],
       "consentMode": []

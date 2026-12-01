@@ -213,7 +213,7 @@ async function addFromCatalogue(
   const dialog = page.getByRole('dialog')
   // Picked from the catalogue, then its details changed: the fixture site marks its tags with its own key.
   await dialog.getByRole('combobox', { name: /Search by name/ }).fill(name)
-  await dialog.getByRole('option', { name: new RegExp(`^${name}`) }).click()
+  await dialog.getByRole('option', { name: new RegExp(`^${name}(?! \\()`) }).click()
   await dialog.getByRole('button', { name: 'Change details' }).click()
   await dialog.getByLabel('Key').fill(key)
   // The fake vendors live on *.localhost hosts instead of the real ones.

@@ -1,7 +1,7 @@
 {
   "locale": "no",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written on 2026-11-29 by Claude (claude-opus-5-5) after the amendment to decision 0009. No person has checked it and no lawyer has reviewed it. The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5). The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were drafted the same day by Claude (claude-fable-5-2). The texts settings and placeholder were redrafted and placeholderAllow, alwaysOn and serviceCount drafted on 2026-12-01 by Claude (claude-opus-5-5).",
+  "status": "AI draft of the DE and EN source texts, written on 2026-11-29 by Claude (claude-opus-5-5) after the amendment to decision 0009. No person has checked it and no lawyer has reviewed it. The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5). The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were drafted the same day by Claude (claude-fable-5-2). The texts settings and placeholder were redrafted and placeholderAllow, alwaysOn and serviceCount drafted on 2026-12-01 by Claude (claude-opus-5-5). The description of youtube-nocookie, added to the catalogue on 2026-12-01, was drafted the same day by Claude (claude-opus-5-5).",
   "banner": {
     "title": "Personverninnstillinger",
     "description": "Vi bruker informasjonskapsler og lignende teknologier. Noen er nødvendige for at nettstedet skal fungere. Med ditt samtykke bruker vi og tredjepartsleverandører dem også til innebygd innhold, til å analysere hvordan nettstedet brukes og til annonsering. Samtykket ditt er frivillig: du kan avslå like enkelt som du godtar, og endre eller trekke tilbake valget ditt når som helst. Mer i vår {privacyPolicy}.",
@@ -67,6 +67,9 @@
     },
     "youtube": {
       "description": "Spiller av innebygde videoer. YouTube kan sette informasjonskapsler og spore hva du ser på. Dataene går til Google, som kan bruke dem til annonsepersonalisering."
+    },
+    "youtube-nocookie": {
+      "description": "Spiller av innebygde videoer i YouTubes utvidede personvernmodus, som ikke setter informasjonskapsler før du spiller av en video. Ved avspilling går data som IP-adressen din til Google."
     },
     "vimeo": {
       "description": "Spiller av innebygde videoer."
@@ -457,6 +460,10 @@
     "services.youtube.description": {
       "state": "ai-draft",
       "revision": "43d9a060a69e"
+    },
+    "services.youtube-nocookie.description": {
+      "state": "ai-draft",
+      "revision": "9427c0698301"
     },
     "services.vimeo.description": {
       "state": "ai-draft",

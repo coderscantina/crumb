@@ -1,7 +1,7 @@
 {
   "locale": "ga",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5). The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were drafted the same day by Claude (claude-fable-5-2). The texts settings and placeholder were redrafted and placeholderAllow, alwaysOn and serviceCount drafted on 2026-12-01 by Claude (claude-opus-5-5).",
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5). The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were drafted the same day by Claude (claude-fable-5-2). The texts settings and placeholder were redrafted and placeholderAllow, alwaysOn and serviceCount drafted on 2026-12-01 by Claude (claude-opus-5-5). The description of youtube-nocookie, added to the catalogue on 2026-12-01, was drafted the same day by Claude (claude-opus-5-5).",
   "banner": {
     "title": "Socruithe príobháideachta",
     "description": "Úsáidimid fianáin agus teicneolaíochtaí comhchosúla. Tá cuid acu riachtanach chun go n-oibreoidh an suíomh gréasáin seo. Le do thoiliú, úsáidimidne agus soláthraithe tríú páirtí iad freisin le haghaidh ábhar leabaithe, chun anailís a dhéanamh ar úsáid an tsuímh agus le haghaidh fógraíochta. Is deonach do thoiliú: is féidir leat diúltú chomh héasca agus a ghlacann tú leis, agus do rogha a athrú nó a tharraingt siar am ar bith. Tuilleadh eolais: {privacyPolicy}.",
@@ -67,6 +67,9 @@
     },
     "youtube": {
       "description": "Seinneann sé físeáin leabaithe. Is féidir le YouTube fianáin a shocrú agus an méid a fhéachann tú air a rianú. Téann na sonraí chuig Google, a fhéadfaidh iad a úsáid le haghaidh pearsanú fógraí."
+    },
+    "youtube-nocookie": {
+      "description": "Seinneann sé físeáin leabaithe i mód príobháideachais feabhsaithe YouTube, nach socraíonn fianáin sula seinneann tú físeán. Nuair a sheinntear é, téann sonraí ar nós do sheoladh IP chuig Google."
     },
     "vimeo": {
       "description": "Seinneann sé físeáin leabaithe."
@@ -465,6 +468,10 @@
     "services.youtube.description": {
       "state": "ai-draft",
       "revision": "43d9a060a69e"
+    },
+    "services.youtube-nocookie.description": {
+      "state": "ai-draft",
+      "revision": "9427c0698301"
     },
     "services.vimeo.description": {
       "state": "ai-draft",

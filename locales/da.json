@@ -1,7 +1,7 @@
 {
   "locale": "da",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5). The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were drafted the same day by Claude (claude-fable-5-2). The texts settings and placeholder were redrafted and placeholderAllow, alwaysOn and serviceCount drafted on 2026-12-01 by Claude (claude-opus-5-5).",
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5). The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were drafted the same day by Claude (claude-fable-5-2). The texts settings and placeholder were redrafted and placeholderAllow, alwaysOn and serviceCount drafted on 2026-12-01 by Claude (claude-opus-5-5). The description of youtube-nocookie, added to the catalogue on 2026-12-01, was drafted the same day by Claude (claude-opus-5-5).",
   "banner": {
     "title": "Privatlivsindstillinger",
     "description": "Vi bruger cookies og lignende teknologier. Nogle er nødvendige for, at hjemmesiden fungerer. Med dit samtykke bruger vi og tredjepartsudbydere dem også til indlejret indhold, til at analysere brugen af hjemmesiden og til annoncering. Dit samtykke er frivilligt: Du kan afvise lige så let som at acceptere og til enhver tid ændre eller trække dit valg tilbage. Mere i vores {privacyPolicy}.",
@@ -67,6 +67,9 @@
     },
     "youtube": {
       "description": "Afspiller indlejrede videoer. YouTube kan sætte cookies og spore, hvad du ser. Dataene går til Google, som kan bruge dem til personalisering af annoncer."
+    },
+    "youtube-nocookie": {
+      "description": "Afspiller indlejrede videoer i YouTubes udvidede privatlivstilstand, som ikke sætter cookies, før du afspiller en video. Ved afspilning går data som din IP-adresse til Google."
     },
     "vimeo": {
       "description": "Afspiller indlejrede videoer."
@@ -465,6 +468,10 @@
     "services.youtube.description": {
       "state": "ai-draft",
       "revision": "43d9a060a69e"
+    },
+    "services.youtube-nocookie.description": {
+      "state": "ai-draft",
+      "revision": "9427c0698301"
     },
     "services.vimeo.description": {
       "state": "ai-draft",

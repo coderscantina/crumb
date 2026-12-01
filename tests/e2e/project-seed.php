@@ -114,7 +114,7 @@ app(CurrentTeam::class)->run($team, function (): void {
         $finding(FindingType::Storage, 'nl:recently-viewed', 'local', false),
         $finding(FindingType::Cookie, '_ga', ".{$domain}", false),
         $finding(FindingType::Cookie, '_ga_NORD123456', ".{$domain}", false),
-        $finding(FindingType::Request, 'www.youtube-nocookie.com', null, false),
+        $finding(FindingType::Request, 'www.youtube.com', null, false),
         $finding(FindingType::Cookie, 'nl_store', $domain, false),
     ]);
 });

@@ -1,7 +1,7 @@
 {
   "locale": "sk",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5). The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were drafted the same day by Claude (claude-fable-5-2). The texts settings and placeholder were redrafted and placeholderAllow, alwaysOn and serviceCount drafted on 2026-12-01 by Claude (claude-opus-5-5).",
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5). The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were drafted the same day by Claude (claude-fable-5-2). The texts settings and placeholder were redrafted and placeholderAllow, alwaysOn and serviceCount drafted on 2026-12-01 by Claude (claude-opus-5-5). The description of youtube-nocookie, added to the catalogue on 2026-12-01, was drafted the same day by Claude (claude-opus-5-5).",
   "banner": {
     "title": "Nastavenia súkromia",
     "description": "Používame súbory cookie a podobné technológie. Niektoré sú nevyhnutné na fungovanie tejto webovej stránky. S vaším súhlasom ich my aj externí poskytovatelia používame aj na vložený obsah, na analýzu používania stránky a na reklamu. Súhlas je dobrovoľný: môžete odmietnuť rovnako ľahko ako prijať a svoju voľbu kedykoľvek zmeniť alebo odvolať. Viac informácií: {privacyPolicy}.",
@@ -67,6 +67,9 @@
     },
     "youtube": {
       "description": "Prehráva vložené videá. YouTube môže ukladať súbory cookie a zaznamenávať, čo pozeráte. Údaje idú spoločnosti Google, ktorá ich môže použiť na personalizáciu reklám."
+    },
+    "youtube-nocookie": {
+      "description": "Prehráva vložené videá v režime rozšíreného súkromia YouTube, ktorý pred spustením videa neukladá súbory cookie. Pri prehrávaní idú údaje, ako je vaša IP adresa, spoločnosti Google."
     },
     "vimeo": {
       "description": "Prehráva vložené videá."
@@ -465,6 +468,10 @@
     "services.youtube.description": {
       "state": "ai-draft",
       "revision": "43d9a060a69e"
+    },
+    "services.youtube-nocookie.description": {
+      "state": "ai-draft",
+      "revision": "9427c0698301"
     },
     "services.vimeo.description": {
       "state": "ai-draft",
