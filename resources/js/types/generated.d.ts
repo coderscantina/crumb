@@ -503,6 +503,9 @@ declare namespace App {
       unchanged: boolean,
       pendingChanges: App.Data.PublishChangeData[] | null,
       pendingAsksAgain: boolean,
+      pendingId: string | null,
+      pendingConfig: import("../../../packages/runtime/src/contract").Config | null,
+      pendingLocales: Record<string, import("../../../packages/runtime/src/contract").LocaleFile> | null,
     };
     export type ProjectActivityData = {
       id: string,
@@ -711,6 +714,11 @@ declare namespace App {
     export type ScanArgs = {
       scanId: string,
     };
+    export type ScanCoverageData = {
+      pass: 'no-consent' | 'accept-all',
+      observed: number,
+      total: number,
+    };
     export type ScanData = {
       id: string,
       status: App.Enums.ScanStatus,
@@ -758,6 +766,8 @@ declare namespace App {
       appeared: App.Data.ScanReportItemData[],
       gone: App.Data.ScanReportItemData[],
       expiresAt: string,
+      coverage: App.Data.ScanCoverageData[],
+      complete: boolean,
     };
     export type ScanReportItemData = {
       type: App.Enums.FindingType,

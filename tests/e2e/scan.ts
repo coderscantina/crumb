@@ -209,9 +209,11 @@ try {
       report.includes('Scan report') &&
       report.includes('things set before consent') &&
       report.includes('chat_uid') &&
-      /Pages covered \(\d+\)/.test(report) &&
+      /Pages in this scan \(\d+\)/.test(report) &&
+      /Before consent: \d+ of \d+ pages observed/.test(report) &&
+      /After accepting all: \d+ of \d+ pages observed/.test(report) &&
       report.includes('Since the scan before'),
-    'the shared link opens the report without signing in: findings, pages, changes'
+    'the shared link opens the report without signing in: findings, coverage per pass, pages, changes'
   )
   await reader.goto(
     link.replace(/signature=([0-9a-f])/, (_, first) => `signature=${first === '0' ? '1' : '0'}`)

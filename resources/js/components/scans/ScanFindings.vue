@@ -215,6 +215,16 @@ const add = (finding: App.Data.FindingData) => {
       <p class="text-sm text-primary/72">{{ t('scans.violations.missing') }}</p>
     </section>
     <p
+      v-else-if="errors.length > 0"
+      class="flex items-start gap-2.5 rounded-panel border border-panel-border bg-panel px-4.5 py-3.5 font-medium text-pretty text-primary"
+    >
+      <Icon
+        name="lucide:triangle-alert"
+        class="mt-0.5 shrink-0 text-warning"
+      />
+      {{ t('scans.violations.inconclusive') }}
+    </p>
+    <p
       v-else
       class="flex items-center gap-2.5 rounded-panel border border-panel-border bg-panel px-4.5 py-3.5 font-medium text-primary"
     >

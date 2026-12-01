@@ -2018,7 +2018,8 @@
         "declineTitle": "Diese Version ablehnen?",
         "declineConfirm": "Nichts geht live. Die Agentur sieht die Ablehnung und kann erneut anfragen.",
         "reasonLabel": "Begründung (optional)",
-        "reasonHint": "Sie geht mit deiner Antwort an die Agentur und bleibt im Verlauf des Projekts."
+        "reasonHint": "Sie geht mit deiner Antwort an die Agentur und bleibt im Verlauf des Projekts.",
+        "preview": "Der Banner, wie er zur Freigabe geschickt wurde"
       }
     },
     "review": {
@@ -2428,7 +2429,8 @@
       "title": "{count} Eintrag vor der Einwilligung gesetzt | {count} Einträge vor der Einwilligung gesetzt",
       "description": "Bevor Besucher wählen, dürfen nur notwendige Dienste Cookies setzen, Speicher nutzen oder von fremden Hosts laden. Tragen Sie ein, was die Website braucht, als notwendigen Dienst ein und lassen Sie den Rest auf die Einwilligung warten.",
       "none": "Nichts vor der Einwilligung gesetzt",
-      "missing": "Die Details zu diesen Funden wurden nicht gespeichert und lassen sich nicht auflisten. Der nächste Scan listet sie wieder auf."
+      "missing": "Die Details zu diesen Funden wurden nicht gespeichert und lassen sich nicht auflisten. Der nächste Scan listet sie wieder auf.",
+      "inconclusive": "Auf den beobachteten Seiten wurde nichts vor der Einwilligung gesetzt, aber nicht jede Seite wurde beobachtet, der Scan ist also nicht aussagekräftig. Die Fehler unten nennen den Grund."
     },
     "uncovered": {
       "title": "In keinem Dienst ({count})",
@@ -2484,7 +2486,7 @@
     "report": {
       "title": "Scan-Bericht",
       "pageTitle": "Scan-Bericht für {project}",
-      "ran": "Gescannt am {date}, {pages} Seite abgedeckt | Gescannt am {date}, {pages} Seiten abgedeckt",
+      "ran": "Gescannt am {date} für {pages} Seite | Gescannt am {date} für {pages} Seiten",
       "error": "Der Bericht konnte nicht geladen werden",
       "refused": {
         "title": "Dieser Link öffnet den Bericht nicht mehr",
@@ -2500,7 +2502,7 @@
         "gone": "Weg"
       },
       "uncovered": "Auf der Website gesehen, aber im Banner noch nicht abgefragt.",
-      "pages": "Abgedeckte Seiten ({count})",
+      "pages": "Seiten in diesem Scan ({count})",
       "footer": "Dieser Bericht zeigt den Scan, wie er war. Sein Link öffnet sich bis {date} ohne Anmeldung.",
       "share": "Bericht teilen",
       "shareTitle": "Diesen Bericht teilen",
@@ -2514,6 +2516,10 @@
         "none": "Aus",
         "project": "Für dieses Projekt",
         "client": "Für jedes Projekt von {client}"
+      },
+      "coverage": {
+        "no-consent": "Vor der Einwilligung: {observed} von {total} Seiten beobachtet",
+        "accept-all": "Nach „Alle akzeptieren“: {observed} von {total} Seiten beobachtet"
       }
     }
   },
