@@ -26,7 +26,7 @@ usePageMeta(() => ({ title: t(`accessDenied.${scope.value}.title`) }))
   >
     <Button
       v-if="fallback"
-      variant="accent"
+      variant="primary"
       as-child
     >
       <RouterLink :to="fallback">{{ t('accessDenied.back') }}</RouterLink>

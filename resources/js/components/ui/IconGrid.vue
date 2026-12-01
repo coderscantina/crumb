@@ -188,7 +188,7 @@ const selectFirstMatch = () => {
                   :title="icon"
                   :class="[
                     'inline-flex size-8 cursor-pointer items-center justify-center rounded-md p-1 transition-colors hover:bg-fill',
-                    icon === selectedIcon && 'bg-accent/15 text-accent hover:bg-accent/20',
+                    icon === selectedIcon && 'bg-secondary text-primary hover:bg-fill-strong',
                   ]"
                   @click="select(icon)"
                 >

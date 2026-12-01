@@ -118,7 +118,7 @@ const toggleDefault = async (view: App.Data.SavedViewData) => {
         >
           <Icon
             :name="active ? 'lucide:bookmark-check' : 'lucide:bookmark'"
-            :class="active ? 'text-accent' : ''"
+            :class="active ? 'text-primary' : ''"
             aria-hidden="true"
           />
         </Button>
@@ -157,7 +157,7 @@ const toggleDefault = async (view: App.Data.SavedViewData) => {
         <span class="flex shrink-0 items-center">
           <button
             type="button"
-            class="rounded p-1 text-muted opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 hover:text-primary aria-pressed:text-accent aria-pressed:opacity-100"
+            class="rounded p-1 text-muted opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 hover:text-primary aria-pressed:text-primary aria-pressed:opacity-100"
             :aria-pressed="view.isDefault"
             :aria-label="t('views.makeDefault', { name: view.name })"
             @click.stop.prevent="toggleDefault(view)"
@@ -206,7 +206,7 @@ const toggleDefault = async (view: App.Data.SavedViewData) => {
             {{ t('actions.cancel') }}
           </Button>
           <Button
-            variant="accent"
+            variant="primary"
             size="xs"
             :disabled="name.trim() === '' || views.isSaving.value"
             @click="save"

@@ -126,7 +126,7 @@ const accept = async () => {
         </Alert>
 
         <Button
-          variant="accent"
+          variant="primary"
           type="submit"
           class="w-full sm:w-auto sm:justify-self-start"
           :disabled="!agreed"

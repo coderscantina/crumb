@@ -63,7 +63,7 @@ const submit = async () => {
         {{ t('auth.reset.missingToken') }}
       </Alert>
       <Button
-        variant="accent"
+        variant="primary"
         as-child
       >
         <RouterLink :to="{ name: 'forgot-password' }">{{ t('auth.reset.requestNew') }}</RouterLink>
@@ -114,7 +114,7 @@ const submit = async () => {
       </Alert>
 
       <Button
-        variant="accent"
+        variant="primary"
         type="submit"
         class="w-full"
         :loading="loading"

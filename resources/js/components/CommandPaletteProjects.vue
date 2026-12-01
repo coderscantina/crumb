@@ -43,9 +43,7 @@ const projects = computed(() => {
     >
       <Icon name="lucide:panel-bottom" />
       <span class="max-w-[65%] shrink-0 truncate">{{ project.name }}</span>
-      <span
-        class="ml-auto min-w-0 shrink truncate pl-3 text-sm text-muted in-data-highlighted:text-accent-foreground"
-      >
+      <span class="ml-auto min-w-0 shrink truncate pl-3 text-sm text-muted">
         {{ [project.clientName, project.domains[0]].filter(Boolean).join(' · ') }}
       </span>
     </CommandItem>

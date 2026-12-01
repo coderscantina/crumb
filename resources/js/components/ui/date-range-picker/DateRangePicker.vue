@@ -210,7 +210,11 @@ function clearValue(): void {
             :key="preset.key"
             type="button"
             class="flex cursor-pointer items-center justify-between rounded-md px-3 py-1.5 text-start text-sm font-semibold transition-colors hover:bg-secondary"
-            :class="activePreset === preset.key ? 'bg-secondary text-accent' : 'text-primary'"
+            :class="
+              activePreset === preset.key
+                ? 'bg-secondary font-semibold text-primary'
+                : 'text-primary'
+            "
             @click="applyPreset(preset)"
           >
             <span>{{ t(`labels.dateRange.presets.${preset.key}`) }}</span>

@@ -25,7 +25,7 @@ const initial = computed(() => brand.value.name.trim().charAt(0).toUpperCase())
   </span>
   <span
     v-else-if="brand.whiteLabel || !appConfig.brand.logo"
-    class="grid shrink-0 place-items-center rounded-lg bg-accent text-sm font-semibold text-accent-foreground"
+    class="grid shrink-0 place-items-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground"
     aria-hidden="true"
   >
     {{ initial }}

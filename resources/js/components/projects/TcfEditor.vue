@@ -286,7 +286,7 @@ const serviceOptions = (service: App.Data.TcfServiceData) => {
         </section>
         <div v-if="canSetUp">
           <Button
-            variant="accent"
+            variant="primary"
             @click="tcf.enabled = true"
           >
             <Icon name="lucide:megaphone" />

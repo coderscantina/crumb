@@ -65,7 +65,7 @@ const ICONS: Record<OnboardingStep, string> = {
 
 <template>
   <section
-    class="border-accent-fade rounded-panel border border-transparent"
+    class="rounded-panel border border-panel-border"
     aria-labelledby="onboarding-title"
     data-onboarding
   >
@@ -100,7 +100,7 @@ const ICONS: Record<OnboardingStep, string> = {
             step.done
               ? 'bg-fill text-muted'
               : step.key === progress.current
-                ? 'bg-accent text-accent-foreground'
+                ? 'bg-primary text-primary-foreground'
                 : 'bg-fill text-muted'
           "
           aria-hidden="true"
@@ -144,7 +144,7 @@ const ICONS: Record<OnboardingStep, string> = {
             >
               <Button
                 v-if="scope.canCreateClient.value"
-                variant="accent"
+                variant="primary"
                 @click="scope.creating.value = 'client'"
               >
                 <Icon name="lucide:plus" />
@@ -163,7 +163,7 @@ const ICONS: Record<OnboardingStep, string> = {
               class="flex"
             >
               <Button
-                variant="accent"
+                variant="primary"
                 @click="scope.creating.value = 'project'"
               >
                 <Icon name="lucide:plus" />
@@ -207,7 +207,7 @@ const ICONS: Record<OnboardingStep, string> = {
               </div>
               <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <Button
-                  variant="accent"
+                  variant="primary"
                   :loading="checking"
                   @click="check"
                 >

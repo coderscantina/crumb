@@ -31,7 +31,7 @@ const selectedLabel = computed(
           <SelectItem
             v-for="{ value, label } in colors"
             :key="String(value)"
-            class="relative flex items-center rounded-sm p-2 text-sm outline-none focus:bg-accent focus:text-primary data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+            class="relative flex items-center rounded-sm p-2 text-sm outline-none focus:bg-secondary focus:text-primary data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
             :value="value"
             :title="label"
           >

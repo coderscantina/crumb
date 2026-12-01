@@ -28,7 +28,7 @@ const fallback = computed(() => firstAllowedRoute({ me: auth.me.value }))
     <p class="w-full font-mono text-xs break-all text-muted">{{ route.fullPath }}</p>
     <Button
       v-if="fallback"
-      variant="accent"
+      variant="primary"
       as-child
     >
       <RouterLink :to="fallback">{{ t('notFound.home') }}</RouterLink>

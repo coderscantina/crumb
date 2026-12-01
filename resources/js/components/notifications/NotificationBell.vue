@@ -65,7 +65,7 @@ const openNotification = async (notification: App.Data.NotificationData) => {
         <Icon :name="summary.unseen.value > 0 ? 'lucide:bell-dot' : 'lucide:bell'" />
         <span
           v-if="summary.unseen.value > 0"
-          class="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-2xs font-semibold text-accent-foreground tabular-nums"
+          class="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-2xs font-semibold text-primary-foreground tabular-nums"
         >
           {{ badge }}
         </span>

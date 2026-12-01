@@ -164,7 +164,7 @@ const submit = async () => {
         </Alert>
 
         <Button
-          variant="accent"
+          variant="primary"
           type="submit"
           class="w-full"
           :loading="loading"

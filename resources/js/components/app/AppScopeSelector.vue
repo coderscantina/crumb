@@ -98,7 +98,7 @@ const creatingClient = computed({
       >
         <template #leading>
           <span
-            class="grid size-6 shrink-0 place-items-center rounded-md bg-accent text-xs font-bold text-accent-foreground"
+            class="grid size-6 shrink-0 place-items-center rounded-md bg-primary text-xs font-bold text-primary-foreground"
             aria-hidden="true"
           >
             {{ initial(scope.team.value.name) }}
@@ -123,7 +123,7 @@ const creatingClient = computed({
               class="grid size-5 shrink-0 place-items-center rounded-md text-2xs font-bold"
               :class="
                 team.id === scope.team.value?.id
-                  ? 'bg-accent text-accent-foreground in-data-highlighted:bg-accent-foreground in-data-highlighted:text-accent'
+                  ? 'bg-primary text-primary-foreground'
                   : 'bg-fill-strong text-primary'
               "
               aria-hidden="true"
@@ -183,7 +183,7 @@ const creatingClient = computed({
           >
             <Icon
               name="lucide:layers"
-              class="text-muted in-data-highlighted:text-accent-foreground"
+              class="text-muted"
               aria-hidden="true"
             />
             <span class="min-w-0 flex-1 truncate">{{ t('scope.allClients') }}</span>
@@ -197,7 +197,7 @@ const creatingClient = computed({
           >
             <Icon
               name="lucide:building-2"
-              class="text-muted in-data-highlighted:text-accent-foreground"
+              class="text-muted"
               aria-hidden="true"
             />
             <span class="min-w-0 flex-1 truncate">{{ client.name }}</span>
@@ -208,7 +208,7 @@ const creatingClient = computed({
             />
             <span
               v-else
-              class="shrink-0 text-xs text-muted in-data-highlighted:text-accent-foreground"
+              class="shrink-0 text-xs text-muted"
             >
               {{ t('scope.projectCount', { count: client.projects.length }) }}
             </span>
@@ -233,7 +233,7 @@ const creatingClient = computed({
           >
             <Icon
               name="lucide:plus"
-              class="text-muted in-data-highlighted:text-accent-foreground"
+              class="text-muted"
               aria-hidden="true"
             />
             {{ t('clients.create') }}
@@ -276,13 +276,11 @@ const creatingClient = computed({
           >
             <Icon
               name="lucide:history"
-              class="text-muted in-data-highlighted:text-accent-foreground"
+              class="text-muted"
               aria-hidden="true"
             />
             <span class="min-w-0 flex-1 truncate">{{ project.name }}</span>
-            <span
-              class="max-w-[45%] shrink-0 truncate text-xs text-muted in-data-highlighted:text-accent-foreground"
-            >
+            <span class="max-w-[45%] shrink-0 truncate text-xs text-muted">
               {{ project.clientName }}
             </span>
           </CommandItem>
@@ -315,7 +313,7 @@ const creatingClient = computed({
             <span class="min-w-0 flex-1 truncate">{{ project.name }}</span>
             <span
               v-if="project.domains[0]"
-              class="max-w-[50%] shrink truncate text-xs text-muted in-data-highlighted:text-accent-foreground"
+              class="max-w-[50%] shrink truncate text-xs text-muted"
             >
               {{ project.domains[0] }}
             </span>
@@ -349,7 +347,7 @@ const creatingClient = computed({
           >
             <Icon
               name="lucide:plus"
-              class="text-muted in-data-highlighted:text-accent-foreground"
+              class="text-muted"
               aria-hidden="true"
             />
             {{ t('projects.create') }}

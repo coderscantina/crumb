@@ -228,7 +228,7 @@ onBeforeUnmount(() => WebAuthnAbortService.cancelCeremony())
       </Alert>
 
       <Button
-        variant="accent"
+        variant="primary"
         type="submit"
         class="w-full"
         :loading="loading"

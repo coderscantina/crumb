@@ -41,7 +41,7 @@ const waiting = computed(() =>
 <template>
   <section
     v-if="greeting || waiting.length > 0"
-    class="border-accent-fade rounded-panel border border-transparent"
+    class="rounded-panel border border-panel-border"
     aria-labelledby="client-welcome-title"
     data-client-welcome
   >

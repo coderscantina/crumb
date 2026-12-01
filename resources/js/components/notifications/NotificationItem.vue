@@ -128,7 +128,7 @@ const delivered = computed(() =>
 
     <span
       v-if="unseen"
-      class="mt-2 size-2 shrink-0 rounded-full bg-accent"
+      class="mt-2 size-2 shrink-0 rounded-full bg-primary"
       :aria-label="t('notifications.status.unseen')"
     />
 

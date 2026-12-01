@@ -62,9 +62,9 @@ describe('AppBrand', () => {
     expect(wrapper.find('svg').exists()).toBe(false)
   })
 
-  it('falls back to the initial on the accent when the agency has no logo', () => {
+  it('falls back to the initial in ink when the agency has no logo', () => {
     signInWith({ name: 'acme', whiteLabel: true })
 
-    expect(mountBrand().find('.bg-accent').text()).toBe('A')
+    expect(mountBrand().find('.bg-primary').text()).toBe('A')
   })
 })

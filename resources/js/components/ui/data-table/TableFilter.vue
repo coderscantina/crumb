@@ -547,7 +547,7 @@ watch(isDateStage, (active) => {
           :key="item.key"
           role="option"
           :aria-selected="index === highlighted"
-          class="flex cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm text-popover-foreground select-none aria-selected:bg-accent aria-selected:text-accent-foreground max-sm:min-h-10"
+          class="flex cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm text-popover-foreground select-none aria-selected:bg-secondary aria-selected:text-primary max-sm:min-h-10"
           @mousemove="highlighted = index"
           @click="pick(index)"
         >

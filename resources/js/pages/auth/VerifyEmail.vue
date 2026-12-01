@@ -60,7 +60,7 @@ const resend = async () => {
       <Icon
         name="lucide:mail"
         size="20"
-        class="shrink-0 text-accent"
+        class="shrink-0 text-primary"
       />
       <p class="min-w-0 truncate text-sm text-primary">
         {{ auth.user.value?.email ?? t('auth.verify.yourAddress') }}
@@ -69,7 +69,7 @@ const resend = async () => {
 
     <Button
       v-if="auth.isAuthenticated.value"
-      variant="accent"
+      variant="primary"
       class="w-full"
       :loading="loading"
       :disabled="cooldown > 0"

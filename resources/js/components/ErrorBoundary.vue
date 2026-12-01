@@ -54,7 +54,7 @@ const isDev = import.meta.env.DEV
       class="w-full overflow-x-auto rounded-md bg-fill p-3 text-left text-xs whitespace-pre-wrap text-muted"
       >{{ error.message }}</pre>
     <Button
-      variant="accent"
+      variant="primary"
       @click="retry"
     >
       {{ t('errorBoundary.retry') }}

@@ -3,7 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import type { PulseDotVariants } from '~/components/ui/pulse-dot'
 
 export const avatarVariants = cva(
-  'bg-accent overflow-clip flex items-center justify-center text-primary',
+  'bg-primary overflow-clip flex items-center justify-center text-primary-foreground',
   {
     variants: {
       size: {

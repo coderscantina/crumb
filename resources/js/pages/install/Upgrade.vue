@@ -75,7 +75,7 @@ const run = async () => {
         {{ errors.message.value }}
       </Alert>
       <Button
-        variant="accent"
+        variant="primary"
         class="w-full"
         :loading="running"
         @click="run"

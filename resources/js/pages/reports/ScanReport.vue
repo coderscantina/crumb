@@ -96,7 +96,7 @@ const item = (change: App.Data.ScanReportItemData) => {
     >
       <Button
         v-if="!refused"
-        variant="accent"
+        variant="primary"
         @click="report.refetch()"
       >
         {{ t('errorBoundary.retry') }}

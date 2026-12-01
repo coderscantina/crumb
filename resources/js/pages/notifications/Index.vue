@@ -83,7 +83,7 @@ const open = async (notification: App.Data.NotificationData) => {
           {{ t('notifications.tabs.unseen') }}
           <span
             v-if="summary.unseen.value > 0"
-            class="ml-1.5 rounded-full bg-accent px-1.5 text-2xs font-semibold text-accent-foreground tabular-nums"
+            class="ml-1.5 rounded-full bg-primary px-1.5 text-2xs font-semibold text-primary-foreground tabular-nums"
           >
             {{ summary.unseen.value }}
           </span>

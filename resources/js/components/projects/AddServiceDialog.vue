@@ -377,7 +377,7 @@ const customize = () => {
             class="flex min-h-12 items-center gap-3 rounded-control px-3 py-1.5 transition-colors duration-100"
             :class="[
               row.done ? 'cursor-default' : 'cursor-pointer',
-              index === active ? 'bg-accent text-accent-foreground' : '',
+              index === active ? 'bg-secondary text-primary' : '',
             ]"
             :aria-selected="index === active"
             :aria-disabled="row.done"
@@ -398,13 +398,13 @@ const customize = () => {
               >
               <span
                 class="truncate text-sm"
-                :class="index === active ? 'text-accent-foreground/80' : 'text-muted'"
+                :class="'text-muted'"
                 >{{ row.entry.vendor }}</span
               >
             </span>
             <span
               class="flex shrink-0 items-center gap-2 text-sm"
-              :class="index === active ? 'text-accent-foreground/80' : 'text-muted'"
+              :class="'text-muted'"
             >
               <span class="max-sm:hidden">{{ categoryName(row.entry.category) }}</span>
               <span
