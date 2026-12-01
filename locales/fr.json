@@ -1,7 +1,7 @@
 {
   "locale": "fr",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5).",
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5). The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were drafted the same day by Claude (claude-fable-5-2).",
   "banner": {
     "title": "Paramètres de confidentialité",
     "description": "Nous utilisons des cookies et des technologies similaires. Certains sont nécessaires au fonctionnement de ce site. Avec votre consentement, nous et des fournisseurs tiers les utilisons aussi pour des contenus intégrés, pour analyser l'utilisation du site et pour la publicité. Votre consentement est libre : vous pouvez refuser aussi facilement qu'accepter, et modifier ou retirer votre choix à tout moment. Plus d'informations dans notre {privacyPolicy}.",
@@ -262,6 +262,48 @@
     },
     "hcaptcha": {
       "description": "Protège les formulaires contre le spam et les abus automatisés."
+    },
+    "storyblok": {
+      "description": "Fournit les contenus et les images de ce site web."
+    },
+    "b10cks": {
+      "description": "Fournit les contenus et les images de ce site web."
+    },
+    "contentful": {
+      "description": "Fournit les contenus et les images de ce site web."
+    },
+    "sanity": {
+      "description": "Fournit les contenus et les images de ce site web."
+    },
+    "prismic": {
+      "description": "Fournit les contenus et les images de ce site web."
+    },
+    "datocms": {
+      "description": "Fournit les contenus et les images de ce site web."
+    },
+    "hygraph": {
+      "description": "Fournit les contenus et les images de ce site web."
+    },
+    "contentstack": {
+      "description": "Fournit les contenus et les images de ce site web."
+    },
+    "strapi-cloud": {
+      "description": "Fournit les contenus et les images de ce site web."
+    },
+    "kontent-ai": {
+      "description": "Fournit les contenus et les images de ce site web."
+    },
+    "builder-io": {
+      "description": "Fournit les contenus et les images de ce site web."
+    },
+    "nuxt-i18n": {
+      "description": "Retient la langue dans laquelle ce site web vous est présenté."
+    },
+    "php-session": {
+      "description": "Maintient votre session pendant que vous utilisez ce site web, par exemple une connexion ou un formulaire que vous remplissez."
+    },
+    "laravel-session": {
+      "description": "Maintient votre session pendant que vous utilisez ce site web, par exemple une connexion ou un formulaire que vous remplissez."
     }
   },
   "review": {
@@ -680,6 +722,62 @@
     "services.hcaptcha.description": {
       "state": "ai-draft",
       "revision": "740becbaf910"
+    },
+    "services.storyblok.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.b10cks.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.contentful.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.sanity.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.prismic.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.datocms.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.hygraph.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.contentstack.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.strapi-cloud.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.kontent-ai.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.builder-io.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.nuxt-i18n.description": {
+      "state": "ai-draft",
+      "revision": "1f7c08fab526"
+    },
+    "services.php-session.description": {
+      "state": "ai-draft",
+      "revision": "1b9fb0de17f8"
+    },
+    "services.laravel-session.description": {
+      "state": "ai-draft",
+      "revision": "1b9fb0de17f8"
     }
   }
 }

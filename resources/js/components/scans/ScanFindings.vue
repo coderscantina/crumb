@@ -13,7 +13,7 @@ import { useProjectAccess } from '~/composables/useProjectAccess'
 import { hasAbilityRequirement } from '~/lib/access-control'
 import { useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
 import { runtimeConfig } from '~/lib/runtime-config'
-import { catalogEntryFor } from '~/lib/service-catalog'
+import { catalogEntryFor, entryForProject } from '~/lib/service-catalog'
 import { useI18n } from '~/plugins/i18n'
 
 /**
@@ -46,7 +46,7 @@ const known = (finding: App.Data.FindingData): App.Data.CatalogEntryData | null 
   const taken = services.data.value.services.some(
     (service) => service.key === entry?.key || service.catalogKey === entry?.key
   )
-  return entry && !taken ? entry : null
+  return entry && !taken ? entryForProject(entry, props.project) : null
 }
 
 /** The catalogue key being added, so only its buttons show the spinner. */
@@ -57,6 +57,13 @@ const addKnown = (entry: App.Data.CatalogEntryData) => {
     (candidate) => candidate.key === entry.category
   )
   if (!category || adding.value) return
+  // One of the site's own cookies on a project without a privacy policy: the dialog asks for it.
+  if (entry.privacyPolicyUrl === '') {
+    draft.value = entry
+    draftCatalogKey.value = entry.key
+    dialogOpen.value = true
+    return
+  }
   adding.value = entry.key
   create.mutate(
     { ...entry, projectId: props.project.id, categoryId: category.id, catalogKey: entry.key },
@@ -99,6 +106,7 @@ const suggestError = computed(() =>
 
 const dialogOpen = ref(false)
 const draft = ref<App.Data.CatalogEntryData | null>(null)
+const draftCatalogKey = ref<string | null>(null)
 
 const keyOf = (text: string) =>
   `s-${text
@@ -108,6 +116,7 @@ const keyOf = (text: string) =>
 
 const add = (finding: App.Data.FindingData) => {
   const label = finding.vendor ?? finding.name
+  draftCatalogKey.value = null
   draft.value = {
     key: keyOf(label),
     name: label,
@@ -321,6 +330,7 @@ const add = (finding: App.Data.FindingData) => {
       :categories="services.data.value.categories"
       :service="null"
       :draft="draft"
+      :draft-catalog-key="draftCatalogKey"
     />
   </template>
 </template>

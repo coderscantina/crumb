@@ -12,6 +12,9 @@ use Illuminate\Container\Attributes\Singleton;
  * sources under `services.<key>`, so every shipped locale describes them.
  * `google` marks Google's own tags, which answer Consent Mode with
  * cookieless pings (advanced Consent Mode runs only those before consent).
+ * An entry for a site's own cookies (a session, a language choice) has an
+ * empty `vendor` and `privacyPolicyUrl`: the admin fills in the project's
+ * client and privacy policy when it adds one (entryForProject).
  *
  * @phpstan-type Entry array{
  *     key: string,

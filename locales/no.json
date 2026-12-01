@@ -1,7 +1,7 @@
 {
   "locale": "no",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written on 2026-11-29 by Claude (claude-opus-5-5) after the amendment to decision 0009. No person has checked it and no lawyer has reviewed it. The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5).",
+  "status": "AI draft of the DE and EN source texts, written on 2026-11-29 by Claude (claude-opus-5-5) after the amendment to decision 0009. No person has checked it and no lawyer has reviewed it. The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5). The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were drafted the same day by Claude (claude-fable-5-2).",
   "banner": {
     "title": "Personverninnstillinger",
     "description": "Vi bruker informasjonskapsler og lignende teknologier. Noen er nødvendige for at nettstedet skal fungere. Med ditt samtykke bruker vi og tredjepartsleverandører dem også til innebygd innhold, til å analysere hvordan nettstedet brukes og til annonsering. Samtykket ditt er frivillig: du kan avslå like enkelt som du godtar, og endre eller trekke tilbake valget ditt når som helst. Mer i vår {privacyPolicy}.",
@@ -262,6 +262,48 @@
     },
     "hcaptcha": {
       "description": "Beskytter skjemaer mot spam og automatisert misbruk."
+    },
+    "storyblok": {
+      "description": "Leverer innholdet og bildene på dette nettstedet."
+    },
+    "b10cks": {
+      "description": "Leverer innholdet og bildene på dette nettstedet."
+    },
+    "contentful": {
+      "description": "Leverer innholdet og bildene på dette nettstedet."
+    },
+    "sanity": {
+      "description": "Leverer innholdet og bildene på dette nettstedet."
+    },
+    "prismic": {
+      "description": "Leverer innholdet og bildene på dette nettstedet."
+    },
+    "datocms": {
+      "description": "Leverer innholdet og bildene på dette nettstedet."
+    },
+    "hygraph": {
+      "description": "Leverer innholdet og bildene på dette nettstedet."
+    },
+    "contentstack": {
+      "description": "Leverer innholdet og bildene på dette nettstedet."
+    },
+    "strapi-cloud": {
+      "description": "Leverer innholdet og bildene på dette nettstedet."
+    },
+    "kontent-ai": {
+      "description": "Leverer innholdet og bildene på dette nettstedet."
+    },
+    "builder-io": {
+      "description": "Leverer innholdet og bildene på dette nettstedet."
+    },
+    "nuxt-i18n": {
+      "description": "Husker hvilket språk dette nettstedet vises på for deg."
+    },
+    "php-session": {
+      "description": "Holder økten din i gang mens du bruker dette nettstedet, for eksempel en innlogging eller et skjema du fyller ut."
+    },
+    "laravel-session": {
+      "description": "Holder økten din i gang mens du bruker dette nettstedet, for eksempel en innlogging eller et skjema du fyller ut."
     }
   },
   "review": {
@@ -680,6 +722,62 @@
     "banner.cookieChoicesDescription": {
       "state": "ai-draft",
       "revision": "708dfb4ece0c"
+    },
+    "services.storyblok.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.b10cks.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.contentful.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.sanity.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.prismic.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.datocms.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.hygraph.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.contentstack.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.strapi-cloud.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.kontent-ai.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.builder-io.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.nuxt-i18n.description": {
+      "state": "ai-draft",
+      "revision": "1f7c08fab526"
+    },
+    "services.php-session.description": {
+      "state": "ai-draft",
+      "revision": "1b9fb0de17f8"
+    },
+    "services.laravel-session.description": {
+      "state": "ai-draft",
+      "revision": "1b9fb0de17f8"
     }
   }
 }

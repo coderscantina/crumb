@@ -1,7 +1,7 @@
 {
   "locale": "sl",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5).",
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5). The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were drafted the same day by Claude (claude-fable-5-2).",
   "banner": {
     "title": "Nastavitve zasebnosti",
     "description": "Uporabljamo piškotke in podobne tehnologije. Nekateri so nujni za delovanje tega spletnega mesta. Z vašo privolitvijo jih mi in zunanji ponudniki uporabljamo tudi za vdelano vsebino, analizo uporabe spletnega mesta in oglaševanje. Privolitev je prostovoljna: zavrnete lahko enako preprosto, kot sprejmete, in svojo izbiro kadar koli spremenite ali prekličete. Več informacij: {privacyPolicy}.",
@@ -262,6 +262,48 @@
     },
     "hcaptcha": {
       "description": "Ščiti obrazce pred neželeno pošto in avtomatizirano zlorabo."
+    },
+    "storyblok": {
+      "description": "Dostavlja vsebino in slike tega spletnega mesta."
+    },
+    "b10cks": {
+      "description": "Dostavlja vsebino in slike tega spletnega mesta."
+    },
+    "contentful": {
+      "description": "Dostavlja vsebino in slike tega spletnega mesta."
+    },
+    "sanity": {
+      "description": "Dostavlja vsebino in slike tega spletnega mesta."
+    },
+    "prismic": {
+      "description": "Dostavlja vsebino in slike tega spletnega mesta."
+    },
+    "datocms": {
+      "description": "Dostavlja vsebino in slike tega spletnega mesta."
+    },
+    "hygraph": {
+      "description": "Dostavlja vsebino in slike tega spletnega mesta."
+    },
+    "contentstack": {
+      "description": "Dostavlja vsebino in slike tega spletnega mesta."
+    },
+    "strapi-cloud": {
+      "description": "Dostavlja vsebino in slike tega spletnega mesta."
+    },
+    "kontent-ai": {
+      "description": "Dostavlja vsebino in slike tega spletnega mesta."
+    },
+    "builder-io": {
+      "description": "Dostavlja vsebino in slike tega spletnega mesta."
+    },
+    "nuxt-i18n": {
+      "description": "Zapomni si, v katerem jeziku se vam prikazuje to spletno mesto."
+    },
+    "php-session": {
+      "description": "Ohranja vašo sejo, dokler uporabljate to spletno mesto, na primer prijavo ali obrazec, ki ga izpolnjujete."
+    },
+    "laravel-session": {
+      "description": "Ohranja vašo sejo, dokler uporabljate to spletno mesto, na primer prijavo ali obrazec, ki ga izpolnjujete."
     }
   },
   "review": {
@@ -680,6 +722,62 @@
     "services.hcaptcha.description": {
       "state": "ai-draft",
       "revision": "740becbaf910"
+    },
+    "services.storyblok.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.b10cks.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.contentful.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.sanity.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.prismic.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.datocms.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.hygraph.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.contentstack.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.strapi-cloud.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.kontent-ai.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.builder-io.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.nuxt-i18n.description": {
+      "state": "ai-draft",
+      "revision": "1f7c08fab526"
+    },
+    "services.php-session.description": {
+      "state": "ai-draft",
+      "revision": "1b9fb0de17f8"
+    },
+    "services.laravel-session.description": {
+      "state": "ai-draft",
+      "revision": "1b9fb0de17f8"
     }
   }
 }

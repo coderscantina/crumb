@@ -1,7 +1,7 @@
 {
   "locale": "en",
   "reviewed": false,
-  "status": "Source text, drafted in milestone 08 on 2026-11-28. Not reviewed by a lawyer yet. Changes only with Mike's approval; a changed text marks its translations stale. The cookie information labels and 18 more service descriptions were added on 2026-11-28 and await Mike's approval. The labels cookieChoices and cookieChoicesDescription were added on 2026-11-29 and await Mike's approval.",
+  "status": "Source text, drafted in milestone 08 on 2026-11-28. Not reviewed by a lawyer yet. Changes only with Mike's approval; a changed text marks its translations stale. The cookie information labels and 18 more service descriptions were added on 2026-11-28 and await Mike's approval. The labels cookieChoices and cookieChoicesDescription were added on 2026-11-29 and await Mike's approval. The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were approved by Mike the same day.",
   "banner": {
     "title": "Privacy settings",
     "description": "We use cookies and similar technologies. Some are necessary for this website to work. With your consent, we and third-party providers also use them for embedded content, to analyse how the website is used and for advertising. Your consent is voluntary: you can reject as easily as accept, and change or withdraw your choice at any time. More in our {privacyPolicy}.",
@@ -262,6 +262,48 @@
     },
     "hcaptcha": {
       "description": "Protects forms against spam and automated abuse."
+    },
+    "storyblok": {
+      "description": "Delivers the content and images of this website."
+    },
+    "b10cks": {
+      "description": "Delivers the content and images of this website."
+    },
+    "contentful": {
+      "description": "Delivers the content and images of this website."
+    },
+    "sanity": {
+      "description": "Delivers the content and images of this website."
+    },
+    "prismic": {
+      "description": "Delivers the content and images of this website."
+    },
+    "datocms": {
+      "description": "Delivers the content and images of this website."
+    },
+    "hygraph": {
+      "description": "Delivers the content and images of this website."
+    },
+    "contentstack": {
+      "description": "Delivers the content and images of this website."
+    },
+    "strapi-cloud": {
+      "description": "Delivers the content and images of this website."
+    },
+    "kontent-ai": {
+      "description": "Delivers the content and images of this website."
+    },
+    "builder-io": {
+      "description": "Delivers the content and images of this website."
+    },
+    "nuxt-i18n": {
+      "description": "Remembers the language this website is shown to you in."
+    },
+    "php-session": {
+      "description": "Keeps your session while you use this website, such as a login or a form you are filling in."
+    },
+    "laravel-session": {
+      "description": "Keeps your session while you use this website, such as a login or a form you are filling in."
     }
   }
 }

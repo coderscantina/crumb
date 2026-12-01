@@ -1,7 +1,7 @@
 {
   "locale": "hu",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5).",
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5). The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were drafted the same day by Claude (claude-fable-5-2).",
   "banner": {
     "title": "Adatvédelmi beállítások",
     "description": "Sütiket és hasonló technológiákat használunk. Ezek egy része szükséges a weboldal működéséhez. Az Ön hozzájárulásával mi és harmadik fél szolgáltatók beágyazott tartalmakhoz, a weboldal használatának elemzéséhez és hirdetésekhez is használjuk őket. A hozzájárulás önkéntes: ugyanolyan könnyen elutasíthatja, mint elfogadhatja, és döntését bármikor módosíthatja vagy visszavonhatja. További információ: {privacyPolicy}.",
@@ -262,6 +262,48 @@
     },
     "hcaptcha": {
       "description": "Védi az űrlapokat a kéretlen üzenetek és az automatizált visszaélések ellen."
+    },
+    "storyblok": {
+      "description": "Kiszolgálja a weboldal tartalmait és képeit."
+    },
+    "b10cks": {
+      "description": "Kiszolgálja a weboldal tartalmait és képeit."
+    },
+    "contentful": {
+      "description": "Kiszolgálja a weboldal tartalmait és képeit."
+    },
+    "sanity": {
+      "description": "Kiszolgálja a weboldal tartalmait és képeit."
+    },
+    "prismic": {
+      "description": "Kiszolgálja a weboldal tartalmait és képeit."
+    },
+    "datocms": {
+      "description": "Kiszolgálja a weboldal tartalmait és képeit."
+    },
+    "hygraph": {
+      "description": "Kiszolgálja a weboldal tartalmait és képeit."
+    },
+    "contentstack": {
+      "description": "Kiszolgálja a weboldal tartalmait és képeit."
+    },
+    "strapi-cloud": {
+      "description": "Kiszolgálja a weboldal tartalmait és képeit."
+    },
+    "kontent-ai": {
+      "description": "Kiszolgálja a weboldal tartalmait és képeit."
+    },
+    "builder-io": {
+      "description": "Kiszolgálja a weboldal tartalmait és képeit."
+    },
+    "nuxt-i18n": {
+      "description": "Megjegyzi, hogy milyen nyelven jelenik meg Önnek ez a weboldal."
+    },
+    "php-session": {
+      "description": "Fenntartja a munkamenetét, amíg ezt a weboldalt használja, például egy bejelentkezést vagy egy éppen kitöltött űrlapot."
+    },
+    "laravel-session": {
+      "description": "Fenntartja a munkamenetét, amíg ezt a weboldalt használja, például egy bejelentkezést vagy egy éppen kitöltött űrlapot."
     }
   },
   "review": {
@@ -680,6 +722,62 @@
     "services.hcaptcha.description": {
       "state": "ai-draft",
       "revision": "740becbaf910"
+    },
+    "services.storyblok.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.b10cks.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.contentful.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.sanity.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.prismic.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.datocms.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.hygraph.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.contentstack.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.strapi-cloud.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.kontent-ai.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.builder-io.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.nuxt-i18n.description": {
+      "state": "ai-draft",
+      "revision": "1f7c08fab526"
+    },
+    "services.php-session.description": {
+      "state": "ai-draft",
+      "revision": "1b9fb0de17f8"
+    },
+    "services.laravel-session.description": {
+      "state": "ai-draft",
+      "revision": "1b9fb0de17f8"
     }
   }
 }

@@ -1,7 +1,7 @@
 {
   "locale": "tr",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written on 2026-11-29 by Claude (claude-opus-5-5) after the amendment to decision 0009. No person has checked it and no lawyer has reviewed it. The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5).",
+  "status": "AI draft of the DE and EN source texts, written on 2026-11-29 by Claude (claude-opus-5-5) after the amendment to decision 0009. No person has checked it and no lawyer has reviewed it. The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5). The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were drafted the same day by Claude (claude-fable-5-2).",
   "banner": {
     "title": "Gizlilik ayarları",
     "description": "Çerezler ve benzeri teknolojiler kullanıyoruz. Bazıları bu web sitesinin çalışması için gereklidir. Onayınızla biz ve üçüncü taraf sağlayıcılar bunları gömülü içerikler, web sitesinin nasıl kullanıldığının analizi ve reklam için de kullanırız. Onayınız isteğe bağlıdır: kabul etmek kadar kolay reddedebilir, seçiminizi istediğiniz zaman değiştirebilir veya geri çekebilirsiniz. Daha fazla bilgi: {privacyPolicy}.",
@@ -262,6 +262,48 @@
     },
     "hcaptcha": {
       "description": "Formları spam ve otomatik kötüye kullanıma karşı korur."
+    },
+    "storyblok": {
+      "description": "Bu web sitesinin içeriklerini ve görsellerini sunar."
+    },
+    "b10cks": {
+      "description": "Bu web sitesinin içeriklerini ve görsellerini sunar."
+    },
+    "contentful": {
+      "description": "Bu web sitesinin içeriklerini ve görsellerini sunar."
+    },
+    "sanity": {
+      "description": "Bu web sitesinin içeriklerini ve görsellerini sunar."
+    },
+    "prismic": {
+      "description": "Bu web sitesinin içeriklerini ve görsellerini sunar."
+    },
+    "datocms": {
+      "description": "Bu web sitesinin içeriklerini ve görsellerini sunar."
+    },
+    "hygraph": {
+      "description": "Bu web sitesinin içeriklerini ve görsellerini sunar."
+    },
+    "contentstack": {
+      "description": "Bu web sitesinin içeriklerini ve görsellerini sunar."
+    },
+    "strapi-cloud": {
+      "description": "Bu web sitesinin içeriklerini ve görsellerini sunar."
+    },
+    "kontent-ai": {
+      "description": "Bu web sitesinin içeriklerini ve görsellerini sunar."
+    },
+    "builder-io": {
+      "description": "Bu web sitesinin içeriklerini ve görsellerini sunar."
+    },
+    "nuxt-i18n": {
+      "description": "Bu web sitesinin size hangi dilde gösterildiğini hatırlar."
+    },
+    "php-session": {
+      "description": "Bu web sitesini kullandığınız sürece oturumunuzu sürdürür, örneğin bir girişi veya doldurduğunuz bir formu."
+    },
+    "laravel-session": {
+      "description": "Bu web sitesini kullandığınız sürece oturumunuzu sürdürür, örneğin bir girişi veya doldurduğunuz bir formu."
     }
   },
   "review": {
@@ -680,6 +722,62 @@
     "banner.cookieChoicesDescription": {
       "state": "ai-draft",
       "revision": "708dfb4ece0c"
+    },
+    "services.storyblok.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.b10cks.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.contentful.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.sanity.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.prismic.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.datocms.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.hygraph.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.contentstack.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.strapi-cloud.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.kontent-ai.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.builder-io.description": {
+      "state": "ai-draft",
+      "revision": "143cc29454b7"
+    },
+    "services.nuxt-i18n.description": {
+      "state": "ai-draft",
+      "revision": "1f7c08fab526"
+    },
+    "services.php-session.description": {
+      "state": "ai-draft",
+      "revision": "1b9fb0de17f8"
+    },
+    "services.laravel-session.description": {
+      "state": "ai-draft",
+      "revision": "1b9fb0de17f8"
     }
   }
 }

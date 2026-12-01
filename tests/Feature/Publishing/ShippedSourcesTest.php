@@ -87,8 +87,9 @@ final class ShippedSourcesTest extends TestCase
                 'key' => $entry['key'],
                 'catalog_key' => $entry['key'],
                 'name' => $entry['name'],
-                'vendor' => $entry['vendor'],
-                'privacy_policy_url' => $entry['privacyPolicyUrl'],
+                // An entry for the site's own cookies names neither; the admin fills in the project's.
+                'vendor' => $entry['vendor'] ?: $project->client->name,
+                'privacy_policy_url' => $entry['privacyPolicyUrl'] ?: 'https://example.com/privacy',
                 'hosts' => $entry['hosts'],
                 'cookies' => $entry['cookies'],
                 'storage' => $entry['storage'],

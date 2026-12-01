@@ -131,7 +131,13 @@
       "vendor": "Google Ireland Limited",
       "category": "marketing",
       "privacyPolicyUrl": "https://business.safety.google/privacy/",
-      "hosts": ["www.youtube.com", "www.youtube-nocookie.com"],
+      "hosts": [
+        "www.youtube.com",
+        "www.youtube-nocookie.com",
+        "img.youtube.com",
+        "*.ytimg.com",
+        "*.googlevideo.com"
+      ],
       "cookies": [],
       "storage": [],
       "consentMode": []
@@ -1213,6 +1219,160 @@
       "privacyPolicyUrl": "https://www.hcaptcha.com/privacy",
       "hosts": ["*.hcaptcha.com"],
       "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "storyblok",
+      "name": "Storyblok",
+      "vendor": "Storyblok GmbH",
+      "category": "necessary",
+      "privacyPolicyUrl": "https://www.storyblok.com/legal/privacy-policy",
+      "hosts": ["*.storyblok.com"],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "b10cks",
+      "name": "b10cks",
+      "vendor": "Coder's Cantina e.U.",
+      "category": "necessary",
+      "privacyPolicyUrl": "https://b10cks.com/en/legal/privacy-policy",
+      "hosts": ["*.b10cks.com"],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "contentful",
+      "name": "Contentful",
+      "vendor": "Contentful GmbH",
+      "category": "necessary",
+      "privacyPolicyUrl": "https://www.contentful.com/legal/privacy/",
+      "hosts": ["*.ctfassets.net", "*.contentful.com"],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "sanity",
+      "name": "Sanity",
+      "vendor": "Sanity AS",
+      "category": "necessary",
+      "privacyPolicyUrl": "https://www.sanity.io/legal/privacy",
+      "hosts": ["*.sanity.io"],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "prismic",
+      "name": "Prismic",
+      "vendor": "Prismic.io Inc.",
+      "category": "necessary",
+      "privacyPolicyUrl": "https://prismic.io/legal/privacy",
+      "hosts": ["*.prismic.io"],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "datocms",
+      "name": "DatoCMS",
+      "vendor": "Dato Srl",
+      "category": "necessary",
+      "privacyPolicyUrl": "https://www.datocms.com/legal/privacy-policy",
+      "hosts": ["*.datocms-assets.com", "*.datocms.com"],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "hygraph",
+      "name": "Hygraph",
+      "vendor": "Hygraph GmbH",
+      "category": "necessary",
+      "privacyPolicyUrl": "https://hygraph.com/privacy",
+      "hosts": ["*.graphassets.com", "*.hygraph.com"],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "contentstack",
+      "name": "Contentstack",
+      "vendor": "Contentstack Inc.",
+      "category": "necessary",
+      "privacyPolicyUrl": "https://www.contentstack.com/legal/privacy",
+      "hosts": ["*.contentstack.io", "*.contentstack.com"],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "strapi-cloud",
+      "name": "Strapi Cloud",
+      "vendor": "Strapi, Inc.",
+      "category": "necessary",
+      "privacyPolicyUrl": "https://strapi.io/privacy",
+      "hosts": ["*.strapiapp.com"],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "kontent-ai",
+      "name": "Kontent.ai",
+      "vendor": "Kontent s.r.o.",
+      "category": "necessary",
+      "privacyPolicyUrl": "https://kontent.ai/privacy/",
+      "hosts": ["*.kc-usercontent.com", "*.kontent.ai"],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "builder-io",
+      "name": "Builder.io",
+      "vendor": "Builder.io, Inc.",
+      "category": "necessary",
+      "privacyPolicyUrl": "https://www.builder.io/legal/privacy",
+      "hosts": ["*.builder.io"],
+      "cookies": [],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "nuxt-i18n",
+      "name": "Nuxt i18n",
+      "vendor": "",
+      "category": "necessary",
+      "privacyPolicyUrl": "",
+      "hosts": [],
+      "cookies": [{ "name": "i18n_redirected", "retentionDays": 365 }],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "php-session",
+      "name": "PHP session",
+      "vendor": "",
+      "category": "necessary",
+      "privacyPolicyUrl": "",
+      "hosts": [],
+      "cookies": [{ "name": "PHPSESSID", "retentionDays": null }],
+      "storage": [],
+      "consentMode": []
+    },
+    {
+      "key": "laravel-session",
+      "name": "Laravel session",
+      "vendor": "",
+      "category": "necessary",
+      "privacyPolicyUrl": "",
+      "hosts": [],
+      "cookies": [{ "name": "laravel_session", "retentionDays": 1 }],
       "storage": [],
       "consentMode": []
     }

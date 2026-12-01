@@ -13,6 +13,20 @@ export const POPULAR_SERVICES = [
   'hotjar',
 ] as const
 
+/**
+ * A catalogue entry as a project adds it. An entry for the site's own
+ * cookies (a session, a language choice) names no vendor and no privacy
+ * policy: those are the project's client and its privacy policy.
+ */
+export const entryForProject = (
+  entry: Entry,
+  project: Pick<App.Data.ProjectData, 'clientName' | 'privacyPolicyUrl'>
+): Entry => ({
+  ...entry,
+  vendor: entry.vendor || project.clientName,
+  privacyPolicyUrl: entry.privacyPolicyUrl || (project.privacyPolicyUrl ?? ''),
+})
+
 /** A cookie or storage name against a service's: exact, or a prefix ending in `*`. */
 export const matchesName = (pattern: string, name: string): boolean =>
   pattern.endsWith('*') ? name.startsWith(pattern.slice(0, -1)) : name === pattern

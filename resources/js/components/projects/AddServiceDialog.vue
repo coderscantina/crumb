@@ -13,7 +13,7 @@ import { Skeleton } from '~/components/ui/skeleton'
 import { Switch } from '~/components/ui/switch'
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
-import { retentionParts, searchCatalog } from '~/lib/service-catalog'
+import { entryForProject, retentionParts, searchCatalog } from '~/lib/service-catalog'
 import { useI18n } from '~/plugins/i18n'
 
 /**
@@ -42,6 +42,10 @@ const catalog = useReactiveQuery('services.catalog', undefined, { enabled: open 
 const templates = useReactiveQuery('managedScripts.templates', undefined, { enabled: open })
 const services = useReactiveQuery('projects.services', () => ({ projectId: props.project.id }))
 const scripts = useReactiveQuery('managedScripts.list', () => ({ projectId: props.project.id }))
+/** The catalogue as this project adds it: the site's own cookies name its client as their vendor. */
+const entries = computed(() =>
+  catalog.data.value?.map((entry) => entryForProject(entry, props.project))
+)
 
 const term = ref('')
 const filter = ref('all')
@@ -75,7 +79,7 @@ const filters = computed(() => {
 })
 
 const rows = computed(() =>
-  searchCatalog(catalog.data.value ?? [], term.value)
+  searchCatalog(entries.value ?? [], term.value)
     .filter((entry) => filter.value === 'all' || entry.category === filter.value)
     .filter((entry) => !props.managedOnly || templateOf(entry.key) !== undefined)
     .map((entry) => {
@@ -169,10 +173,10 @@ watch(open, (value) => {
 
 // A finding names its entry before the catalogue has loaded.
 watch(
-  () => [open.value, props.preselect, catalog.data.value, templates.data.value] as const,
-  ([isOpen, key, entries, loaded]) => {
-    if (!isOpen || !key || !entries || !loaded || picked.value) return
-    const entry = entries.find((candidate) => candidate.key === key)
+  () => [open.value, props.preselect, entries.value, templates.data.value] as const,
+  ([isOpen, key, list, loaded]) => {
+    if (!isOpen || !key || !list || !loaded || picked.value) return
+    const entry = list.find((candidate) => candidate.key === key)
     if (entry) pick(entry)
   },
   { immediate: true }
