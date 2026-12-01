@@ -3,6 +3,21 @@
 All notable changes to crumb are documented here.
 Commits follow the [Gitmoji](https://gitmoji.dev/) convention. Releases are versioned with CalVer.
 
+## [v2026.12.1-f60ba73] - 2026-12-01
+
+- 📝 record the 2027 direction as built
+- 📸 shoot the app pages again on the paper canvas
+- ✨ list youtube's cookieless mode as a functional service next to google maps
+- 🔧 raise the banner ui chunk budget to 5.5 kb for the rated design
+- 📸 regenerate banner, preset, embed and locale screenshots for the new look
+- 📝 show responsive iframe markup so a blocked embed fits a phone
+- ✨ restyle the banner to the rated 2027 look and let a placeholder always allow its provider
+- 📸 shoot the admin again on the paper canvas
+- ✨ open the publish review with three answers and show the banners side by side
+- ✨ lay the dashboard and a project's statistics out as one sheet
+- 🎨 keep the accent for what reaches visitors
+- 🎨 draw the admin on one paper canvas with hairlines, geist and a teal accent
+
 ## [v2026.12.1-aeff69c] - 2026-12-01
 
 - 📝 say how scan findings meet the catalogue and record the new entries
