@@ -1,0 +1,350 @@
+{
+  "google-analytics": {
+    "version": "1.0.0",
+    "hash": "8d1ea68aff9ae3fde4eae76e89bae1af1874ddc191016803d566978b1dccd0bb"
+  },
+  "google-ads": {
+    "version": "1.0.0",
+    "hash": "c2f3099626df2c90e15c66bf1cfca8bdcbd6908b4b0a08197d3ec0d64a0e0055"
+  },
+  "google-adsense": {
+    "version": "1.0.0",
+    "hash": "98cad7f0650788909709855501ff709da123f94338a32d7af03b97480d255ea3"
+  },
+  "google-ad-manager": {
+    "version": "1.0.0",
+    "hash": "40c9723733480d43aff03af476bac7623a3dab9b138ac1d3494a3c1391288c8d"
+  },
+  "meta-pixel": {
+    "version": "1.0.0",
+    "hash": "ccb391c5206c38561798e7a30c8ee7ab14d4a747b99b51fc47cfca33c9ec6adc"
+  },
+  "youtube": {
+    "version": "1.1.1",
+    "hash": "3a2b6a878d774d227266045b0dcd37a49cfb6946b1a5dc1dad4b92778ef9bf4a"
+  },
+  "youtube-nocookie": {
+    "version": "1.0.0",
+    "hash": "68607a6d0bf5fbe1c4a5b8ee0f891dbaf94b847d865d0326434c46d60eb38d0e"
+  },
+  "vimeo": {
+    "version": "1.0.0",
+    "hash": "4562b63f92d2720fd9fc008072de79db2feeea0ebe7ef3c15237543550f5180c"
+  },
+  "google-maps": {
+    "version": "1.0.0",
+    "hash": "d947fce18c69251db7eb9831b489a9f88c14fe811e46edcf0aeb486a34cf480c"
+  },
+  "matomo": {
+    "version": "1.0.0",
+    "hash": "a3d12ead2c544c51c89000a628af451f89e37ba355f8ffbda9e04fbaf0d8eb57"
+  },
+  "hotjar": {
+    "version": "1.0.0",
+    "hash": "bf22a942c0111fae841c976ea7a6c727b742e23878d3e9a71a67a5f5b6fa2d41"
+  },
+  "microsoft-clarity": {
+    "version": "1.0.0",
+    "hash": "2367f06103132bbdc5557aeac896fde2ca70792f12344b34adf4e2dc1e2d2c3d"
+  },
+  "linkedin-insight": {
+    "version": "1.0.0",
+    "hash": "520b0e6fd1158bc8d9362c7551063b935a881d26f803651e12ecdce740e89841"
+  },
+  "tiktok-pixel": {
+    "version": "1.0.0",
+    "hash": "9e5bce4003fac7f531996d9624da8c6f8c021cead37811010b2568d491dad002"
+  },
+  "pinterest-tag": {
+    "version": "1.0.0",
+    "hash": "3f88bc1ad7074f4656e2fdbcd2abe1562b05ee768e7309279bd2117309f072ac"
+  },
+  "microsoft-ads": {
+    "version": "1.0.0",
+    "hash": "e25cb5937258257bac5c71b9b9b7c15bf7361e6a274b540593f4d89914167c4c"
+  },
+  "hubspot": {
+    "version": "1.0.0",
+    "hash": "976ee2c33f2910e2dcb1d4888efc610e30ea2de5fd8f541ce71a045f8237dadc"
+  },
+  "intercom": {
+    "version": "1.0.0",
+    "hash": "d8c7e88fa9c1524206a0037ece47724324c518a5784a5defa8ea6f331a94b059"
+  },
+  "stripe": {
+    "version": "1.0.0",
+    "hash": "b8bdc25f2593a88fa643924e045788060135d9211ae3d9bf72af0b3a31cb29dd"
+  },
+  "google-tag-manager": {
+    "version": "1.0.0",
+    "hash": "2b0d89d8fa2f32c8567dd040d1d5991ea668ac0315459d4c6769fc3278a5fa5d"
+  },
+  "plausible": {
+    "version": "1.0.0",
+    "hash": "49c264a67187434cc16b8390c3335331795cce053444b61c8342507f39608549"
+  },
+  "fathom": {
+    "version": "1.0.0",
+    "hash": "0acfd2866331e2b58a25034a8896495c01bcaed622ecc6257f6642cb4d5d1f92"
+  },
+  "mouseflow": {
+    "version": "1.0.0",
+    "hash": "e8e7ac6a248ead3ec02a8eeaa28e1d6599f2fa9b27d7386a9afdc7da208351b5"
+  },
+  "adobe-analytics": {
+    "version": "1.0.0",
+    "hash": "97e38ff6b6fd92085297cbba0497ccc15cff60de63d496fd7fd71b2e0e9249b4"
+  },
+  "crisp": {
+    "version": "1.0.0",
+    "hash": "09f772253bdde300a4296a472e73b87970ab6f0f1de7aa40761b9c6406c5a84d"
+  },
+  "zendesk": {
+    "version": "1.1.0",
+    "hash": "325152e219f8b94e59c82720dcdb586224f59786bef172053008e6b345013ee0"
+  },
+  "tawk": {
+    "version": "1.0.0",
+    "hash": "683b6f905dbb35a51f43c58155161abbcf7412925064873f5d763f5f28f2704f"
+  },
+  "google-recaptcha": {
+    "version": "1.0.0",
+    "hash": "b6579091e69f65046260eb3d24180ac3ed2ca504ac028fe09c0d5d95d3c560d7"
+  },
+  "cloudflare-turnstile": {
+    "version": "1.0.0",
+    "hash": "a668f45b119fe5c9d9e900f3e9e69ab5829afbce3c9f1870f6aaeba62b7b0733"
+  },
+  "calendly": {
+    "version": "1.0.0",
+    "hash": "e880a2ca86e8a8a65d3d798bcf0f73d4fa0674ce97f5ee27843b1fa5c2eb053b"
+  },
+  "typeform": {
+    "version": "1.0.0",
+    "hash": "17742cf3dd2838580a88032bb9e74f2ebb1ab06c6b41425f71513491976b5e7c"
+  },
+  "snap-pixel": {
+    "version": "1.0.0",
+    "hash": "eed13da9ca5e23014b20040f2cbd89c5e4748b300d10852cc9c5949e8bcbc794"
+  },
+  "x-pixel": {
+    "version": "1.0.0",
+    "hash": "023837f89db927fa27c95e65a4b66afd686d1806f63867129794bf15762e1f9c"
+  },
+  "reddit-pixel": {
+    "version": "1.0.0",
+    "hash": "d7f7c40dc24a34bf5336c8772511e2c36529ff92a4293e5c6bc865c209f0bcc2"
+  },
+  "criteo": {
+    "version": "1.0.0",
+    "hash": "678f6d746351dd8ba114ec97e8d41bfadfa5120990070d4d9c0e1123f4505cf2"
+  },
+  "taboola": {
+    "version": "1.0.0",
+    "hash": "86ad41fb5e1f1e6e527c99a610a3e60dbc14583cd67e029106244e9acef29a57"
+  },
+  "outbrain": {
+    "version": "1.0.0",
+    "hash": "a0a7ffc43e61b2e66c691b5b552f2e076ac11097377162c8086f5547218256c4"
+  },
+  "google-fonts": {
+    "version": "1.0.0",
+    "hash": "003f5597a0b3f0619a210d02883b7950372d0806f74250f6873ac7d75b022331"
+  },
+  "google-floodlight": {
+    "version": "1.0.0",
+    "hash": "78cdd0aaa8a6f39b4fdece4531ab2203b80934eea5064362eb3f2ce4c7579bc0"
+  },
+  "amazon-ads": {
+    "version": "1.0.0",
+    "hash": "9ecd48536dca9039dd40915ba2a91dbc0b5ff757ff4ba6a30d495a2d2085dd5d"
+  },
+  "adform": {
+    "version": "1.0.0",
+    "hash": "6b59dada6e6c72ac80d866d7591176e64b91fa5207a8cb03cb3e7f4243135809"
+  },
+  "awin": {
+    "version": "1.0.0",
+    "hash": "914b3f9fd6fb72752b63a4545ef5111fd1eb561ebc8040542ac35ac4ee93610e"
+  },
+  "piwik-pro": {
+    "version": "1.0.0",
+    "hash": "4d6f96535d8293a1790826d679c2a1d56362466578bbfe51e061938759def16a"
+  },
+  "mixpanel": {
+    "version": "1.0.0",
+    "hash": "2125add5ed7e452aef027407f92fce29f81e8db5b5aefc6e479af67b10f30b26"
+  },
+  "amplitude": {
+    "version": "1.0.0",
+    "hash": "65a314c3a803d114b45f7fb4520d3d3abcd2f28b7db675bfdd7a14375e20a593"
+  },
+  "heap": {
+    "version": "1.0.0",
+    "hash": "e122a97963a08c8d5cccbc78e0e183e018df6163b5ddf8a049deddb7d4703bd8"
+  },
+  "segment": {
+    "version": "1.0.0",
+    "hash": "ed76490db9bacf52b4e792feae404b6859a618fc05bdd78d3040789ce2357f69"
+  },
+  "posthog": {
+    "version": "1.0.0",
+    "hash": "997c2613a41c4b2f16632550e48ebc07a1fd9e154d02a1da14a9ae95e16e02cb"
+  },
+  "crazy-egg": {
+    "version": "1.0.0",
+    "hash": "489a71416456ead7014b8525cd95649eb10d2ff1306e674e8b3c01c29d06789f"
+  },
+  "lucky-orange": {
+    "version": "1.0.0",
+    "hash": "6480e07cbe37b0eb7f455f8cd6e7d9a9204c62713b7574f3ffea652f40aafef8"
+  },
+  "fullstory": {
+    "version": "1.0.0",
+    "hash": "135a030d40afad58113c6cf8d985d09c42490b6edf341a67ec6cd171f068cc16"
+  },
+  "drift": {
+    "version": "1.0.0",
+    "hash": "a4a740f2fb18cf64836bbc315a6424b2338fdb12667607bd26f0116addcbf3a2"
+  },
+  "livechat": {
+    "version": "1.0.0",
+    "hash": "a8d6639edb030f296919bf75a21874110a30df69d440b0a6fd60953657c1e233"
+  },
+  "tidio": {
+    "version": "1.0.0",
+    "hash": "3734a58e66768bda4e942fd835c50df6dce01cf6ef8704f1de0073d84ae044dc"
+  },
+  "mailchimp": {
+    "version": "1.0.0",
+    "hash": "4c7d4ad19880221a27c43806a3d2c99cb85d50e46df2d53cd9c73766b1d7823d"
+  },
+  "brevo": {
+    "version": "1.0.0",
+    "hash": "299d8bf17e40eee19bafc88e9eb4fe322f814f9df0c90cbc983036895e441805"
+  },
+  "klaviyo": {
+    "version": "1.0.0",
+    "hash": "81d9d622efca5322cc5b5114436a168d2ab2440aaa8cffbd10f7e53d39259c74"
+  },
+  "activecampaign": {
+    "version": "1.0.0",
+    "hash": "0840b8919c130e8c0945a970fffe422ec75a2a00667a8bd75021a3fc2dc914b0"
+  },
+  "salesforce-pardot": {
+    "version": "1.0.0",
+    "hash": "adbfbd046699f31a89b025825497595766c51e5e4c31f668437639a29dbd7af2"
+  },
+  "trustpilot": {
+    "version": "1.0.0",
+    "hash": "8c7c8c04aef61d7fd9de10008174e8ae4fde83451418ed9c304037f6ec156163"
+  },
+  "spotify": {
+    "version": "1.0.0",
+    "hash": "04ae109c5bf56207a4a94ec48a4b0bc195841b91f14d71e89fd98b77f77a79b1"
+  },
+  "soundcloud": {
+    "version": "1.0.0",
+    "hash": "5fce1ec93d5fa37ad40a97a8b8c68a463cf651ff6390d0176fdce40cfc66f473"
+  },
+  "instagram-embed": {
+    "version": "1.0.0",
+    "hash": "17598f49ae80a146fa1d5475c7f37e2402ded76989308c64ee8187708ce54db5"
+  },
+  "facebook-embed": {
+    "version": "1.0.0",
+    "hash": "5fb8d530e04facc39483b698dd9d2ee8fae43b96896c50baae2ace482d259674"
+  },
+  "x-embed": {
+    "version": "1.0.0",
+    "hash": "a142e2a4739ff7ad7a546cb19d1ee5539edc229e07ba8d45b4b7e6d836f5bdf7"
+  },
+  "linkedin-embed": {
+    "version": "1.0.0",
+    "hash": "a5ce6c7c36a8338a29ce898bef4e16870258d705785e02a46ab495071dc23d49"
+  },
+  "tiktok-embed": {
+    "version": "1.0.0",
+    "hash": "4f493d5850b48c0fec83519f6f620006045cf0d94727da6c22e7ac4236773039"
+  },
+  "wistia": {
+    "version": "1.0.0",
+    "hash": "f34a196ecefd1559dff4e01f572560d0c694f2442220ba65dfff580ec003b8cf"
+  },
+  "openstreetmap": {
+    "version": "1.0.0",
+    "hash": "6b06ab9e21635d3c07701bf3ccf05e34beee42587bfbd356c3e4a59e85be6185"
+  },
+  "mapbox": {
+    "version": "1.0.0",
+    "hash": "a76146e15de7670578bd462da1a4a8f78c0bb624d26fa30de9a9c63947308588"
+  },
+  "paypal": {
+    "version": "1.0.0",
+    "hash": "34972e4d8bd48009bfa899afd1a7de80e2956ccd26e2523011a42139487e5e2f"
+  },
+  "klarna": {
+    "version": "1.0.0",
+    "hash": "5e4b31a324c24f01d95e045a48137dc6955e447dcfc9e8e5d9ce2fcd6b77b42b"
+  },
+  "hcaptcha": {
+    "version": "1.0.0",
+    "hash": "6503d2deadacff3b3703e5d25b1fee57cc30e8865cb5748cad3a7d65f51c7974"
+  },
+  "storyblok": {
+    "version": "1.0.0",
+    "hash": "ec0af5ccac4be91573728e6a8576871aebf88825460e25c64362b8c9fbed8c04"
+  },
+  "b10cks": {
+    "version": "1.0.0",
+    "hash": "87128c59d9607e109ca27c7635350bdd20e67bc8c34726815e27a8241ef02bfa"
+  },
+  "contentful": {
+    "version": "1.0.0",
+    "hash": "a8264cb209bfc4f15c4f1f8af694a03ed1aff48601469425f2eebbc78338142b"
+  },
+  "sanity": {
+    "version": "1.0.0",
+    "hash": "f7847cac6b1f1625ac49f4b89bb5a4bac1970342a8460995cdcdb7ca03cab719"
+  },
+  "prismic": {
+    "version": "1.0.0",
+    "hash": "cad3c4b360fb3dfddd1d63a69b60b2217c3826b8b808243ae8aa18f94aa1a158"
+  },
+  "datocms": {
+    "version": "1.0.0",
+    "hash": "369a13f6f57d046fdff037007edb16c79982e9aff840df448c4d22eb6adeed6d"
+  },
+  "hygraph": {
+    "version": "1.0.0",
+    "hash": "fa653351401ab88556944ab4e7e996eb3a7454ed496450139f0d30ee5d974e84"
+  },
+  "contentstack": {
+    "version": "1.0.0",
+    "hash": "47a1844c91f992556e42f42ee2d0cab750e3996a97a91043f1e131cfbce8a691"
+  },
+  "strapi-cloud": {
+    "version": "1.0.0",
+    "hash": "24ad897995defd1f2fbf7dd21f674e42926f9fb6396bf0bb36bfbed5b3360822"
+  },
+  "kontent-ai": {
+    "version": "1.0.0",
+    "hash": "1b7bec116418d8dd61211a4ee4f2c88ad6e1d26121005a26c698acee410c54df"
+  },
+  "builder-io": {
+    "version": "1.0.0",
+    "hash": "0d231062bde14dfd6db96b60d7ef9cebbe77845f5d93e61d44a6829c849d615c"
+  },
+  "nuxt-i18n": {
+    "version": "1.0.0",
+    "hash": "36ad3ba4681963b71a54f995bfdb35eaec3805b8e2e25716220c3c3ebeb9d0ca"
+  },
+  "php-session": {
+    "version": "1.0.0",
+    "hash": "fb61a6aaf28bd46c165710df80213917df477674505e32f495b258322d203edc"
+  },
+  "laravel-session": {
+    "version": "1.0.0",
+    "hash": "e66506e0d29972ef41ed4d9c9c01ef3794b3a83f95d21d65be5795278a9b0751"
+  }
+}

@@ -46,8 +46,22 @@ Where a vendor's loader only creates a script element for a fixed URL on a host 
 ## Adding a template
 
 1. Take the install code from the vendor's own documentation and record the page in `source`. Never copy another consent tool's list.
-2. Add the service to `resources/catalog/services.json` if it is missing, with first-party cookies checked against the Open Cookie Database, and its description to all 24 locale sources (`php artisan locales:check`).
+2. Add the service to `resources/catalog/services.json` if it is missing, at `"version": "1.0.0"`, with first-party cookies checked against the Open Cookie Database, and its description to all 24 locale sources (`php artisan locales:check`). Then run `php artisan catalog:lock`.
 3. Write the template file and run `php artisan test tests/Feature/ManagedScript`.
+
+## Catalogue versions
+
+Every entry in `resources/catalog/services.json` has a `version`, MAJOR.MINOR.PATCH, and `changes` names in one plain sentence what each version after 1.0.0 changed (`"1.1.0": "Adds *.zopim.com, where the legacy Zendesk Chat widget loads from."`). A project's service remembers the version it was copied from (`services.catalog_version`), so the admin can offer a newer one.
+
+| Part | When | Applied by crumb |
+| --- | --- | --- |
+| MAJOR | What a visitor agrees to changes: the category or the purpose | Never; a person applies it in the Services section, which moves the service to the entry's category |
+| MINOR | Adds hosts, cookies, storage keys or Consent Mode signals | Yes, for services set to update automatically |
+| PATCH | A correction that adds nothing: a retention, the privacy policy link, the name, the vendor | Yes, for services set to update automatically |
+
+An update takes the entry's name, vendor, privacy policy link and TCF vendor, and adds the entry's hosts, cookies, storage keys and Consent Mode signals to the service's own, so what an agency added by hand stays; a cookie in both takes the entry's retention. Nothing is removed. `php artisan catalog:update` runs hourly and applies minor and patch versions to services set to "Update automatically" (the default; "Update by hand" is the other choice in the service dialog). It changes the project's draft only: the update reaches visitors with the next publish, approved by the client like any edit, and the publish review says "Google Analytics 4 updated to version 1.2.0". The service's history shows the system as the one who made it.
+
+To change an entry: edit it, raise its version by the table above, add the line to `changes`, and run `php artisan catalog:lock`, which rewrites `resources/catalog/services.lock.json` (each entry's version and a hash of the rest). `tests/Feature/Service/CatalogVersionsTest.php` fails when an entry changed without a new version, when a version is not MAJOR.MINOR.PATCH or went down, and when the lock is stale; `catalog:lock` refuses the first two.
 
 ## Shipped templates
 

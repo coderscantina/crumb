@@ -3,6 +3,7 @@
   "services": [
     {
       "key": "google-analytics",
+      "version": "1.0.0",
       "name": "Google Analytics 4",
       "vendor": "Google Ireland Limited",
       "google": true,
@@ -28,6 +29,7 @@
     },
     {
       "key": "google-ads",
+      "version": "1.0.0",
       "name": "Google Ads conversion tracking",
       "vendor": "Google Ireland Limited",
       "google": true,
@@ -53,6 +55,7 @@
     },
     {
       "key": "google-adsense",
+      "version": "1.0.0",
       "name": "Google AdSense",
       "vendor": "Google Ireland Limited",
       "google": true,
@@ -80,6 +83,7 @@
     },
     {
       "key": "google-ad-manager",
+      "version": "1.0.0",
       "name": "Google Ad Manager",
       "vendor": "Google Ireland Limited",
       "google": true,
@@ -107,6 +111,7 @@
     },
     {
       "key": "meta-pixel",
+      "version": "1.0.0",
       "name": "Meta Pixel",
       "vendor": "Meta Platforms Ireland Limited",
       "category": "marketing",
@@ -127,6 +132,11 @@
     },
     {
       "key": "youtube",
+      "version": "1.1.1",
+      "changes": {
+        "1.1.0": "Adds the thumbnail and video hosts img.youtube.com, *.ytimg.com and *.googlevideo.com.",
+        "1.1.1": "Leaves www.youtube-nocookie.com to its own entry, YouTube (privacy-enhanced)."
+      },
       "name": "YouTube",
       "vendor": "Google Ireland Limited",
       "category": "marketing",
@@ -138,6 +148,7 @@
     },
     {
       "key": "youtube-nocookie",
+      "version": "1.0.0",
       "name": "YouTube (privacy-enhanced)",
       "vendor": "Google Ireland Limited",
       "category": "functional",
@@ -149,6 +160,7 @@
     },
     {
       "key": "vimeo",
+      "version": "1.0.0",
       "name": "Vimeo",
       "vendor": "Vimeo.com, Inc.",
       "category": "functional",
@@ -160,6 +172,7 @@
     },
     {
       "key": "google-maps",
+      "version": "1.0.0",
       "name": "Google Maps",
       "vendor": "Google Ireland Limited",
       "category": "functional",
@@ -171,6 +184,7 @@
     },
     {
       "key": "matomo",
+      "version": "1.0.0",
       "name": "Matomo",
       "vendor": "Run by the site operator",
       "category": "analytics",
@@ -195,6 +209,7 @@
     },
     {
       "key": "hotjar",
+      "version": "1.0.0",
       "name": "Hotjar",
       "vendor": "Hotjar Ltd.",
       "category": "analytics",
@@ -219,6 +234,7 @@
     },
     {
       "key": "microsoft-clarity",
+      "version": "1.0.0",
       "name": "Microsoft Clarity",
       "vendor": "Microsoft Ireland Operations Limited",
       "category": "analytics",
@@ -239,6 +255,7 @@
     },
     {
       "key": "linkedin-insight",
+      "version": "1.0.0",
       "name": "LinkedIn Insight Tag",
       "vendor": "LinkedIn Ireland Unlimited Company",
       "category": "marketing",
@@ -250,6 +267,7 @@
     },
     {
       "key": "tiktok-pixel",
+      "version": "1.0.0",
       "name": "TikTok Pixel",
       "vendor": "TikTok Technology Limited",
       "category": "marketing",
@@ -270,6 +288,7 @@
     },
     {
       "key": "pinterest-tag",
+      "version": "1.0.0",
       "name": "Pinterest Tag",
       "vendor": "Pinterest Europe Limited",
       "category": "marketing",
@@ -290,6 +309,7 @@
     },
     {
       "key": "microsoft-ads",
+      "version": "1.0.0",
       "name": "Microsoft Advertising (UET)",
       "vendor": "Microsoft Ireland Operations Limited",
       "category": "marketing",
@@ -310,6 +330,7 @@
     },
     {
       "key": "hubspot",
+      "version": "1.0.0",
       "name": "HubSpot",
       "vendor": "HubSpot Ireland Limited",
       "category": "marketing",
@@ -334,6 +355,7 @@
     },
     {
       "key": "intercom",
+      "version": "1.0.0",
       "name": "Intercom",
       "vendor": "Intercom R&D Unlimited Company",
       "category": "functional",
@@ -358,6 +380,7 @@
     },
     {
       "key": "stripe",
+      "version": "1.0.0",
       "name": "Stripe",
       "vendor": "Stripe Payments Europe, Limited",
       "category": "necessary",
@@ -378,6 +401,7 @@
     },
     {
       "key": "google-tag-manager",
+      "version": "1.0.0",
       "name": "Google Tag Manager",
       "vendor": "Google Ireland Limited",
       "google": true,
@@ -390,6 +414,7 @@
     },
     {
       "key": "plausible",
+      "version": "1.0.0",
       "name": "Plausible Analytics",
       "vendor": "Plausible Insights OÜ",
       "category": "analytics",
@@ -401,6 +426,7 @@
     },
     {
       "key": "fathom",
+      "version": "1.0.0",
       "name": "Fathom Analytics",
       "vendor": "Conva Ventures Inc.",
       "category": "analytics",
@@ -412,6 +438,7 @@
     },
     {
       "key": "mouseflow",
+      "version": "1.0.0",
       "name": "Mouseflow",
       "vendor": "Mouseflow ApS",
       "category": "analytics",
@@ -423,6 +450,7 @@
     },
     {
       "key": "adobe-analytics",
+      "version": "1.0.0",
       "name": "Adobe Analytics",
       "vendor": "Adobe Systems Software Ireland Limited",
       "category": "analytics",
@@ -455,6 +483,7 @@
     },
     {
       "key": "crisp",
+      "version": "1.0.0",
       "name": "Crisp",
       "vendor": "Crisp IM SAS",
       "category": "functional",
@@ -471,6 +500,10 @@
     },
     {
       "key": "zendesk",
+      "version": "1.1.0",
+      "changes": {
+        "1.1.0": "Adds *.zopim.com, where the legacy Zendesk Chat widget loads from."
+      },
       "name": "Zendesk",
       "vendor": "Zendesk, Inc.",
       "category": "functional",
@@ -487,6 +520,7 @@
     },
     {
       "key": "tawk",
+      "version": "1.0.0",
       "name": "Tawk.to",
       "vendor": "tawk.to inc.",
       "category": "functional",
@@ -507,6 +541,7 @@
     },
     {
       "key": "google-recaptcha",
+      "version": "1.0.0",
       "name": "Google reCAPTCHA",
       "vendor": "Google Ireland Limited",
       "category": "functional",
@@ -518,6 +553,7 @@
     },
     {
       "key": "cloudflare-turnstile",
+      "version": "1.0.0",
       "name": "Cloudflare Turnstile",
       "vendor": "Cloudflare, Inc.",
       "category": "functional",
@@ -529,6 +565,7 @@
     },
     {
       "key": "calendly",
+      "version": "1.0.0",
       "name": "Calendly",
       "vendor": "Calendly LLC",
       "category": "functional",
@@ -540,6 +577,7 @@
     },
     {
       "key": "typeform",
+      "version": "1.0.0",
       "name": "Typeform",
       "vendor": "TYPEFORM SL",
       "category": "functional",
@@ -551,6 +589,7 @@
     },
     {
       "key": "snap-pixel",
+      "version": "1.0.0",
       "name": "Snap Pixel",
       "vendor": "Snap Inc.",
       "category": "marketing",
@@ -575,6 +614,7 @@
     },
     {
       "key": "x-pixel",
+      "version": "1.0.0",
       "name": "X Pixel",
       "vendor": "X Corp.",
       "category": "marketing",
@@ -586,6 +626,7 @@
     },
     {
       "key": "reddit-pixel",
+      "version": "1.0.0",
       "name": "Reddit Pixel",
       "vendor": "Reddit, Inc.",
       "category": "marketing",
@@ -602,6 +643,7 @@
     },
     {
       "key": "criteo",
+      "version": "1.0.0",
       "name": "Criteo",
       "vendor": "Criteo SA",
       "category": "marketing",
@@ -613,6 +655,7 @@
     },
     {
       "key": "taboola",
+      "version": "1.0.0",
       "name": "Taboola",
       "vendor": "Taboola.com Ltd.",
       "category": "marketing",
@@ -629,6 +672,7 @@
     },
     {
       "key": "outbrain",
+      "version": "1.0.0",
       "name": "Outbrain",
       "vendor": "Outbrain Inc.",
       "category": "marketing",
@@ -645,6 +689,7 @@
     },
     {
       "key": "google-fonts",
+      "version": "1.0.0",
       "name": "Google Fonts",
       "vendor": "Google Ireland Limited",
       "category": "functional",
@@ -656,6 +701,7 @@
     },
     {
       "key": "google-floodlight",
+      "version": "1.0.0",
       "name": "Google Campaign Manager 360 (Floodlight)",
       "vendor": "Google Ireland Limited",
       "category": "marketing",
@@ -672,6 +718,7 @@
     },
     {
       "key": "amazon-ads",
+      "version": "1.0.0",
       "name": "Amazon Ads",
       "vendor": "Amazon Europe Core S.à r.l.",
       "category": "marketing",
@@ -688,6 +735,7 @@
     },
     {
       "key": "adform",
+      "version": "1.0.0",
       "name": "Adform",
       "vendor": "Adform A/S",
       "category": "marketing",
@@ -704,6 +752,7 @@
     },
     {
       "key": "awin",
+      "version": "1.0.0",
       "name": "Awin",
       "vendor": "AWIN AG",
       "category": "marketing",
@@ -724,6 +773,7 @@
     },
     {
       "key": "piwik-pro",
+      "version": "1.0.0",
       "name": "Piwik PRO",
       "vendor": "Piwik PRO GmbH",
       "category": "analytics",
@@ -764,6 +814,7 @@
     },
     {
       "key": "mixpanel",
+      "version": "1.0.0",
       "name": "Mixpanel",
       "vendor": "Mixpanel, Inc.",
       "category": "analytics",
@@ -780,6 +831,7 @@
     },
     {
       "key": "amplitude",
+      "version": "1.0.0",
       "name": "Amplitude",
       "vendor": "Amplitude, Inc.",
       "category": "analytics",
@@ -800,6 +852,7 @@
     },
     {
       "key": "heap",
+      "version": "1.0.0",
       "name": "Heap",
       "vendor": "Contentsquare SAS",
       "category": "analytics",
@@ -820,6 +873,7 @@
     },
     {
       "key": "segment",
+      "version": "1.0.0",
       "name": "Segment",
       "vendor": "Twilio Inc.",
       "category": "analytics",
@@ -840,6 +894,7 @@
     },
     {
       "key": "posthog",
+      "version": "1.0.0",
       "name": "PostHog",
       "vendor": "PostHog Inc.",
       "category": "analytics",
@@ -851,6 +906,7 @@
     },
     {
       "key": "crazy-egg",
+      "version": "1.0.0",
       "name": "Crazy Egg",
       "vendor": "Crazy Egg, Inc.",
       "category": "analytics",
@@ -895,6 +951,7 @@
     },
     {
       "key": "lucky-orange",
+      "version": "1.0.0",
       "name": "Lucky Orange",
       "vendor": "Lucky Orange LLC",
       "category": "analytics",
@@ -939,6 +996,7 @@
     },
     {
       "key": "fullstory",
+      "version": "1.0.0",
       "name": "FullStory",
       "vendor": "FullStory, Inc.",
       "category": "analytics",
@@ -950,6 +1008,7 @@
     },
     {
       "key": "drift",
+      "version": "1.0.0",
       "name": "Drift",
       "vendor": "Salesloft, Inc.",
       "category": "functional",
@@ -966,6 +1025,7 @@
     },
     {
       "key": "livechat",
+      "version": "1.0.0",
       "name": "LiveChat",
       "vendor": "Text S.A.",
       "category": "functional",
@@ -977,6 +1037,7 @@
     },
     {
       "key": "tidio",
+      "version": "1.0.0",
       "name": "Tidio",
       "vendor": "Tidio LLC",
       "category": "functional",
@@ -988,6 +1049,7 @@
     },
     {
       "key": "mailchimp",
+      "version": "1.0.0",
       "name": "Mailchimp",
       "vendor": "The Rocket Science Group LLC",
       "category": "marketing",
@@ -1012,6 +1074,7 @@
     },
     {
       "key": "brevo",
+      "version": "1.0.0",
       "name": "Brevo",
       "vendor": "Brevo SAS",
       "category": "marketing",
@@ -1023,6 +1086,7 @@
     },
     {
       "key": "klaviyo",
+      "version": "1.0.0",
       "name": "Klaviyo",
       "vendor": "Klaviyo, Inc.",
       "category": "marketing",
@@ -1039,6 +1103,7 @@
     },
     {
       "key": "activecampaign",
+      "version": "1.0.0",
       "name": "ActiveCampaign",
       "vendor": "ActiveCampaign, LLC",
       "category": "marketing",
@@ -1059,6 +1124,7 @@
     },
     {
       "key": "salesforce-pardot",
+      "version": "1.0.0",
       "name": "Salesforce Account Engagement (Pardot)",
       "vendor": "Salesforce, Inc.",
       "category": "marketing",
@@ -1075,6 +1141,7 @@
     },
     {
       "key": "trustpilot",
+      "version": "1.0.0",
       "name": "Trustpilot widgets",
       "vendor": "Trustpilot A/S",
       "category": "functional",
@@ -1086,6 +1153,7 @@
     },
     {
       "key": "spotify",
+      "version": "1.0.0",
       "name": "Spotify",
       "vendor": "Spotify AB",
       "category": "functional",
@@ -1097,6 +1165,7 @@
     },
     {
       "key": "soundcloud",
+      "version": "1.0.0",
       "name": "SoundCloud",
       "vendor": "SoundCloud Global Limited & Co. KG",
       "category": "functional",
@@ -1108,6 +1177,7 @@
     },
     {
       "key": "instagram-embed",
+      "version": "1.0.0",
       "name": "Instagram embeds",
       "vendor": "Meta Platforms Ireland Limited",
       "category": "marketing",
@@ -1119,6 +1189,7 @@
     },
     {
       "key": "facebook-embed",
+      "version": "1.0.0",
       "name": "Facebook social plugins",
       "vendor": "Meta Platforms Ireland Limited",
       "category": "marketing",
@@ -1130,6 +1201,7 @@
     },
     {
       "key": "x-embed",
+      "version": "1.0.0",
       "name": "X embeds",
       "vendor": "Twitter International Unlimited Company",
       "category": "marketing",
@@ -1141,6 +1213,7 @@
     },
     {
       "key": "linkedin-embed",
+      "version": "1.0.0",
       "name": "LinkedIn embeds",
       "vendor": "LinkedIn Ireland Unlimited Company",
       "category": "marketing",
@@ -1152,6 +1225,7 @@
     },
     {
       "key": "tiktok-embed",
+      "version": "1.0.0",
       "name": "TikTok embeds",
       "vendor": "TikTok Technology Limited",
       "category": "marketing",
@@ -1163,6 +1237,7 @@
     },
     {
       "key": "wistia",
+      "version": "1.0.0",
       "name": "Wistia",
       "vendor": "Wistia, Inc.",
       "category": "functional",
@@ -1174,6 +1249,7 @@
     },
     {
       "key": "openstreetmap",
+      "version": "1.0.0",
       "name": "OpenStreetMap",
       "vendor": "OpenStreetMap Foundation",
       "category": "functional",
@@ -1185,6 +1261,7 @@
     },
     {
       "key": "mapbox",
+      "version": "1.0.0",
       "name": "Mapbox",
       "vendor": "Mapbox, Inc.",
       "category": "functional",
@@ -1196,6 +1273,7 @@
     },
     {
       "key": "paypal",
+      "version": "1.0.0",
       "name": "PayPal",
       "vendor": "PayPal (Europe) S.à r.l. et Cie, S.C.A.",
       "category": "necessary",
@@ -1207,6 +1285,7 @@
     },
     {
       "key": "klarna",
+      "version": "1.0.0",
       "name": "Klarna",
       "vendor": "Klarna Bank AB (publ)",
       "category": "necessary",
@@ -1218,6 +1297,7 @@
     },
     {
       "key": "hcaptcha",
+      "version": "1.0.0",
       "name": "hCaptcha",
       "vendor": "Intuition Machines, Inc.",
       "category": "functional",
@@ -1229,6 +1309,7 @@
     },
     {
       "key": "storyblok",
+      "version": "1.0.0",
       "name": "Storyblok",
       "vendor": "Storyblok GmbH",
       "category": "necessary",
@@ -1240,6 +1321,7 @@
     },
     {
       "key": "b10cks",
+      "version": "1.0.0",
       "name": "b10cks",
       "vendor": "Coder's Cantina e.U.",
       "category": "necessary",
@@ -1251,6 +1333,7 @@
     },
     {
       "key": "contentful",
+      "version": "1.0.0",
       "name": "Contentful",
       "vendor": "Contentful GmbH",
       "category": "necessary",
@@ -1262,6 +1345,7 @@
     },
     {
       "key": "sanity",
+      "version": "1.0.0",
       "name": "Sanity",
       "vendor": "Sanity AS",
       "category": "necessary",
@@ -1273,6 +1357,7 @@
     },
     {
       "key": "prismic",
+      "version": "1.0.0",
       "name": "Prismic",
       "vendor": "Prismic.io Inc.",
       "category": "necessary",
@@ -1284,6 +1369,7 @@
     },
     {
       "key": "datocms",
+      "version": "1.0.0",
       "name": "DatoCMS",
       "vendor": "Dato Srl",
       "category": "necessary",
@@ -1295,6 +1381,7 @@
     },
     {
       "key": "hygraph",
+      "version": "1.0.0",
       "name": "Hygraph",
       "vendor": "Hygraph GmbH",
       "category": "necessary",
@@ -1306,6 +1393,7 @@
     },
     {
       "key": "contentstack",
+      "version": "1.0.0",
       "name": "Contentstack",
       "vendor": "Contentstack Inc.",
       "category": "necessary",
@@ -1317,6 +1405,7 @@
     },
     {
       "key": "strapi-cloud",
+      "version": "1.0.0",
       "name": "Strapi Cloud",
       "vendor": "Strapi, Inc.",
       "category": "necessary",
@@ -1328,6 +1417,7 @@
     },
     {
       "key": "kontent-ai",
+      "version": "1.0.0",
       "name": "Kontent.ai",
       "vendor": "Kontent s.r.o.",
       "category": "necessary",
@@ -1339,6 +1429,7 @@
     },
     {
       "key": "builder-io",
+      "version": "1.0.0",
       "name": "Builder.io",
       "vendor": "Builder.io, Inc.",
       "category": "necessary",
@@ -1350,6 +1441,7 @@
     },
     {
       "key": "nuxt-i18n",
+      "version": "1.0.0",
       "name": "Nuxt i18n",
       "vendor": "",
       "category": "necessary",
@@ -1361,6 +1453,7 @@
     },
     {
       "key": "php-session",
+      "version": "1.0.0",
       "name": "PHP session",
       "vendor": "",
       "category": "necessary",
@@ -1372,6 +1465,7 @@
     },
     {
       "key": "laravel-session",
+      "version": "1.0.0",
       "name": "Laravel session",
       "vendor": "",
       "category": "necessary",
