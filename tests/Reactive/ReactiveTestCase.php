@@ -77,6 +77,8 @@ abstract class ReactiveTestCase extends TestCase
                 'DB_PASSWORD' => getenv('REACTIVE_TEST_DB_PASSWORD') ?: '',
                 'REDIS_HOST' => getenv('REACTIVE_TEST_REDIS_HOST') ?: '127.0.0.1',
                 'REDIS_PORT' => getenv('REACTIVE_TEST_REDIS_PORT') ?: '6379',
+                // setUp flushes the registry; its own prefix keeps a running dev app's apart.
+                'REDIS_PREFIX' => 'crumb-test-reactive-',
                 'REACTIVE_REGISTRY' => 'redis',
                 'CACHE_STORE' => 'array',
             ];

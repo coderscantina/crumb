@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Redis for a parallel worktree, on a local Redis that other projects and
+# other worktrees use too. Database numbers run out at 16 and say nothing
+# about who owns one, so a worktree is set apart by its key prefix instead:
+# every key it writes, Horizon's included, starts with `crumb-wt-<tag>-`.
+#
+#   bin/worktree-redis env <tag>     the lines for the worktree's .env
+#   bin/worktree-redis clean <tag>   delete that worktree's keys
+#
+# All of crumb's local work stays in databases 6 and 7, the main checkout's.
+# Never `flushdb` either one: the main checkout and the other worktrees live
+# there.
+set -euo pipefail
+
+DB=6
+CACHE_DB=7
+
+usage() {
+  sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+  exit 1
+}
+
+[ $# -eq 2 ] || usage
+
+tag=$2
+if [[ ! $tag =~ ^[a-z0-9]+$ ]]; then
+  echo "bin/worktree-redis: the tag is lowercase letters and digits, got '$tag'" >&2
+  exit 1
+fi
+
+prefix="crumb-wt-$tag-"
+
+case $1 in
+  env)
+    # Horizon swaps the connection prefix for HORIZON_PREFIX, so without it
+    # every worktree would share the main checkout's queues. Cache keys get
+    # REDIS_PREFIX and then CACHE_PREFIX.
+    cat <<EOF
+REDIS_DB=$DB
+REDIS_CACHE_DB=$CACHE_DB
+REDIS_PREFIX=$prefix
+HORIZON_PREFIX=${prefix}horizon:
+CACHE_PREFIX=cache-
+SESSION_COOKIE=crumb-wt-$tag-session
+REVERB_SCALING_CHANNEL=crumb:wt-$tag:reverb
+EOF
+    ;;
+  clean)
+    for db in $DB $CACHE_DB; do
+      deleted=$(redis-cli -n "$db" --scan --pattern "$prefix*" | xargs -n 500 redis-cli -n "$db" unlink | awk '{ n += $1 } END { print n + 0 }')
+      echo "bin/worktree-redis: database $db, $deleted keys of $prefix deleted"
+    done
+    ;;
+  *)
+    usage
+    ;;
+esac

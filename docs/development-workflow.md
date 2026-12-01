@@ -44,6 +44,8 @@ Paths under `app/` follow kit's layout and are final once milestone 02 lands.
 
 One worktree and task branch per implementing subagent under `.claude/worktrees/`, one shared bun and composer cache outside the worktrees. Task branches merge into an integration branch per milestone. Worktrees are removed at closeout; no work exists only in a worktree. Mike merges the integration branch.
 
+The local Redis is shared with other projects and with every worktree. crumb keeps to databases 6 and 7 and sets a worktree apart by key prefix, never by database number: `bin/worktree-redis env <tag>` prints the worktree's `.env` lines (the prefix `crumb-wt-<tag>-` for every key, Horizon's included, its own session cookie and Reverb scaling channel), and `bin/worktree-redis clean <tag>` deletes its keys at closeout. Never run `flushdb` or `flushall` against it: the main checkout, the other worktrees and other projects keep keys there.
+
 ## Decisions
 
 Write a record in `docs/decisions/` when a choice affects several modules or a contract. Relaxing scope, targets, privacy rules or legal texts is Mike's decision; write the record as Proposed and add it to the open decisions.

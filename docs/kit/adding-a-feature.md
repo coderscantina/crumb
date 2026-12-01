@@ -250,4 +250,5 @@ only when something it reads moved.
 One gap: `tests/Reactive` needs MySQL and Redis, and skips itself when
 `REACTIVE_TEST_DB` is unset. `bin/gate` prints a yellow line when that happens,
 and CI runs the suite for real. Set the `REACTIVE_TEST_DB*` and
-`REACTIVE_TEST_REDIS*` variables to cover it locally too.
+`REACTIVE_TEST_REDIS*` variables to cover it locally too. The suite writes its
+Redis keys under `crumb-test-reactive-`, apart from a running dev app.
