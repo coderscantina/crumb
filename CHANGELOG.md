@@ -3,6 +3,11 @@
 All notable changes to crumb are documented here.
 Commits follow the [Gitmoji](https://gitmoji.dev/) convention. Releases are versioned with CalVer.
 
+## [v2026.12.1-aeff69c] - 2026-12-01
+
+- 📝 say how scan findings meet the catalogue and record the new entries
+- ✨ recognise cloud cms hosts, youtube thumbnails and a site's own cookies in scan findings
+
 ## [v2026.12.1-4e57e29] - 2026-12-01
 
 - 🔧 set crumb's local redis keys apart by prefix
