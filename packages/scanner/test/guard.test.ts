@@ -74,7 +74,7 @@ test("the guard connects to the address it checked, so a name that turns private
   let answers = ["93.184.215.14"];
   const rebinding = await startGuard({ lookup: async () => answers });
   try {
-    expect(await rebinding.check("shop.example")).toEqual({ address: "93.184.215.14" });
+    expect(await rebinding.check("shop.example")).toEqual({ addresses: ["93.184.215.14"] });
     answers = ["93.184.215.14", "10.0.3.7"];
     expect(await rebinding.check("shop.example")).toEqual({ refused: expect.stringContaining("10.0.3.7") });
     answers = ["169.254.169.254"];
@@ -82,6 +82,15 @@ test("the guard connects to the address it checked, so a name that turns private
     expect(await connect(rebinding, "GET http://shop.example/latest/meta-data/ HTTP/1.1\r\nhost: shop.example\r\n\r\n")).toStartWith("HTTP/1.1 403");
   } finally {
     await rebinding.close();
+  }
+});
+
+test("a dual-stack host is tried over IPv4 first, since the scanner's network may have no IPv6", async () => {
+  const dualStack = await startGuard({ lookup: async () => ["2600:9000:20c3:4a00:11:95cb:9440:93a1", "99.84.91.32"] });
+  try {
+    expect(await dualStack.check("shop.example")).toEqual({ addresses: ["99.84.91.32", "2600:9000:20c3:4a00:11:95cb:9440:93a1"] });
+  } finally {
+    await dualStack.close();
   }
 });
 
