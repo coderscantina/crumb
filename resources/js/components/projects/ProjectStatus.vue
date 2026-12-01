@@ -2,6 +2,7 @@
 import Icon from '~/components/Icon.vue'
 import ChangeList from '~/components/projects/ChangeList.vue'
 import DeclineDialog from '~/components/projects/DeclineDialog.vue'
+import PreviewPanel from '~/components/projects/PreviewPanel.vue'
 import { Button } from '~/components/ui/button'
 import { Skeleton } from '~/components/ui/skeleton'
 import { useFormat } from '~/composables/useFormat'
@@ -16,7 +17,9 @@ import { useI18n } from '~/plugins/i18n'
  * Where the banner stands and what waits: live, never published, changes
  * that are not live with what they do to visitors, or a publish with the
  * client. The client's people approve or decline here, below what they are
- * asked to approve.
+ * asked to approve: the request's own changes and its banner as it was sent,
+ * never the draft that may have moved on since. Approve names the request
+ * shown, so a newer request cannot be approved unseen.
  */
 const props = defineProps<{ project: App.Data.ProjectData }>()
 
@@ -34,6 +37,19 @@ const nextVersion = computed(() => (props.project.liveVersion ?? 0) + 1)
 /** A publish waits and this person is the one to decide it. */
 const deciding = computed(() => props.project.pending !== null && access.canApprove.value)
 const requester = computed(() => pending.value?.requestedBy ?? t('projects.publish.someone'))
+/** The preview of the waiting request, once the preview describes the same request as the project. */
+const requested = computed(() =>
+  preview.value && pending.value && preview.value.pendingId === pending.value.id
+    ? preview.value
+    : null
+)
+const requestedLocale = ref<string>()
+const requestedTexts = computed(() => {
+  const config = requested.value?.pendingConfig
+  const locales = requested.value?.pendingLocales
+  if (!config || !locales) return null
+  return locales[requestedLocale.value ?? config.locales.default] ?? null
+})
 
 const head = computed(() => {
   const live =
@@ -93,7 +109,7 @@ const head = computed(() => {
  * unpublished changes. The person who approves sees all of it.
  */
 const listed = computed(() =>
-  state.value === 'pending' ? (preview.value?.pendingChanges ?? []) : changes.value
+  state.value === 'pending' ? (requested.value?.pendingChanges ?? []) : changes.value
 )
 </script>
 
@@ -224,6 +240,21 @@ const listed = computed(() =>
     </template>
 
     <template v-if="deciding && pending">
+      <div
+        v-if="requested?.pendingConfig"
+        class="grid gap-3 border-t border-border pt-4"
+        data-requested-banner
+      >
+        <h3 class="text-sm font-medium text-muted select-none">
+          {{ t('projects.status.approve.preview') }}
+        </h3>
+        <PreviewPanel
+          v-model:locale="requestedLocale"
+          :config="requested.pendingConfig"
+          :texts="requestedTexts"
+          :locales="requested.pendingConfig.locales.available"
+        />
+      </div>
       <div class="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
         <Button
           variant="ghost"
@@ -234,7 +265,8 @@ const listed = computed(() =>
         <Button
           variant="accent"
           :loading="approve.isPending.value"
-          @click="approve.mutate({ id: pending.id })"
+          :disabled="!requested?.pendingId"
+          @click="requested?.pendingId && approve.mutate({ id: requested.pendingId })"
         >
           <Icon name="lucide:check" />
           {{ t('projects.publish.approve') }}

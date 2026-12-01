@@ -20,7 +20,9 @@ use Spatie\LaravelData\Data;
  * preview and the publish panel: the config and locale files, what blocks a
  * publish, whether it would ask visitors again, and what it changes against
  * the live version. A request waiting for the client is described the same
- * way, so the client's people see what they approve.
+ * way, and comes with its own frozen config and locale files and its id, so
+ * the client's people see and approve the request as it was made, also on a
+ * first publish or a promote, never the draft as it is being edited.
  *
  * @extends Query<ProjectArgs>
  */
@@ -50,10 +52,12 @@ final class PreviewProject extends Query
         $compiled = $this->compile->execute($project);
         $version = ($live->config_version ?? 0) + 1;
         $asksAgain = $compiled->scopeChangedFrom($live?->scope);
+        $pendingAsksAgain = $pending !== null && (new Compiled($pending->config, $pending->locales, $pending->scope, []))->scopeChangedFrom($live?->scope);
         $base = $pending ?? $live;
+        $localesBase = Project::publishUrl()."/l/{$project->key}.v{$version}/";
 
         return new PreviewData(
-            config: Compiled::stamp($compiled->config, $version, $asksAgain ? ($live->scope_version ?? 0) + 1 : (int) $live?->scope_version, Project::publishUrl()."/l/{$project->key}.v{$version}/"),
+            config: Compiled::stamp($compiled->config, $version, $asksAgain ? ($live->scope_version ?? 0) + 1 : (int) $live?->scope_version, $localesBase),
             locales: $compiled->locales,
             problems: $compiled->problems,
             asksAgain: $asksAgain,
@@ -65,7 +69,10 @@ final class PreviewProject extends Query
                 $live === null => [],
                 default => $this->describe->execute($live->config, $live->locales, $pending->config, $pending->locales),
             },
-            pendingAsksAgain: $pending !== null && (new Compiled($pending->config, $pending->locales, $pending->scope, []))->scopeChangedFrom($live?->scope),
+            pendingAsksAgain: $pendingAsksAgain,
+            pendingId: $pending?->id,
+            pendingConfig: $pending === null ? null : Compiled::stamp($pending->config, $version, $pendingAsksAgain ? ($live->scope_version ?? 0) + 1 : (int) $live?->scope_version, $localesBase),
+            pendingLocales: $pending?->locales,
         );
     }
 }

@@ -282,6 +282,15 @@ final class PublishTest extends TestCase
         Service::factory()->create(['project_id' => $project->id, 'key' => 'later']);
         $pending = Publication::query()->sole();
 
+        // The client's preview shows the request as it was made, also on a first publish, and names it.
+        $this->actingAs($this->clientPerson($project->client));
+        $preview = $this->postJson('/rq/subscribe', ['query' => 'projects.preview', 'args' => ['projectId' => $project->id]])->assertOk();
+        $this->assertSame($pending->id, $preview->json('result.pendingId'));
+        $this->assertSame([], $preview->json('result.pendingConfig.services'));
+        $this->assertSame(['later'], array_column($preview->json('result.config.services'), 'key'));
+        $this->assertSame(['de', 'en'], array_keys($preview->json('result.pendingLocales')));
+        $this->assertSame([], $preview->json('result.pendingChanges'));
+
         $this->actingAs($this->clientPerson($project->client));
         $this->mutate('projects.approve', ['id' => $pending->id])
             ->assertOk()

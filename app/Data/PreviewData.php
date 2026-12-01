@@ -42,5 +42,12 @@ final class PreviewData extends Data
         #[DataCollectionOf(PublishChangeData::class)]
         public ?array $pendingChanges = null,
         public bool $pendingAsksAgain = false,
+        /** The waiting request the pending fields describe: what an approval names. */
+        public ?string $pendingId = null,
+        /** The waiting request's config as it was compiled when it was made. */
+        #[LiteralTypeScriptType('import("../../../packages/runtime/src/contract").Config | null')]
+        public ?object $pendingConfig = null,
+        #[LiteralTypeScriptType('Record<string, import("../../../packages/runtime/src/contract").LocaleFile> | null')]
+        public ?object $pendingLocales = null,
     ) {}
 }
