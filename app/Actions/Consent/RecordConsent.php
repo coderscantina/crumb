@@ -17,14 +17,20 @@ use stdClass;
 /**
  * Turns one consent beacon into a consent record (consent model, consent
  * beacon). The body must be a `$defs/Beacon`, for a published config version
- * of an existing project, with choices only for that version's categories.
+ * of an existing project, with a choice for each of that version's
+ * non-necessary categories and for nothing else: a partial set would count as
+ * accepting everything asked in the statistics.
  * A test environment's records are marked `test` (0026).
  * The record keeps the visitor's network and browser family, never the
  * address or the user agent.
  *
  * The beacon path runs on every visitor choice of every client site, so it
- * stays lean: one cache write, two queries and one insert, written past
+ * stays lean: one cache write, three queries and one insert, written past
  * Eloquent so no model event or reactive invalidation rides along.
+ *
+ * The runtime sends a beacon again when it got no answer, so a beacon equal
+ * to one recorded for the same consent ID and version within the last day is
+ * answered as recorded and not stored twice (`REPEAT_WINDOW`).
  *
  * Two limits (decision 0016). Per visitor network and project, counted in
  * the cache for a minute before anything else touches the database, so
@@ -35,6 +41,9 @@ final readonly class RecordConsent
 {
     /** The largest body accepted. A beacon with a long TC string is about 1 KB. */
     public const int MAX_BYTES = 16_384;
+
+    /** Seconds within which an equal beacon counts as a repeat. The runtime tries again within seconds. */
+    public const int REPEAT_WINDOW = 86_400;
 
     public function execute(string $body, ?string $ip, ?string $userAgent): BeaconResult
     {
@@ -69,8 +78,16 @@ final readonly class RecordConsent
         // Only a version that ran a banner experiment has variants (decision 0024).
         $variant = $beacon->variant ?? null;
 
-        if (array_diff(array_keys($choices), $asked) !== [] || ($variant !== null && $publication->experiment_id === null)) {
+        $keys = array_keys($choices);
+        sort($keys);
+        sort($asked);
+
+        if ($keys !== $asked || ($variant !== null && $publication->experiment_id === null)) {
             return BeaconResult::Invalid;
+        }
+
+        if (self::isRepeat($publication->id, $beacon, $choices)) {
+            return BeaconResult::Recorded;
         }
 
         $recent = DB::table('consent_records')
@@ -102,6 +119,29 @@ final readonly class RecordConsent
         ]);
 
         return BeaconResult::Recorded;
+    }
+
+    /**
+     * Whether the same consent ID already sent this exact beacon for this
+     * version within the window. Read through the consent ID index, which
+     * holds a handful of rows per visitor.
+     *
+     * @param  object{consentId: string, version: int, tcString: string|null, acString?: string|null, mode: string, gpc: bool}  $beacon
+     * @param  array<string, mixed>  $choices
+     */
+    private static function isRepeat(string $projectId, object $beacon, array $choices): bool
+    {
+        return DB::table('consent_records')
+            ->where('consent_id', $beacon->consentId)
+            ->where('project_id', $projectId)
+            ->where('config_version', $beacon->version)
+            ->where('created_at', '>', now()->subSeconds(self::REPEAT_WINDOW))
+            ->get(['choices', 'mode', 'gpc', 'tc_string', 'ac_string'])
+            ->contains(fn (stdClass $record): bool => json_decode((string) $record->choices, true) == $choices
+                && $record->mode === $beacon->mode
+                && (bool) $record->gpc === $beacon->gpc
+                && $record->tc_string === $beacon->tcString
+                && $record->ac_string === ($beacon->acString ?? null));
     }
 
     /**

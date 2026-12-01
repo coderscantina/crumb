@@ -37,8 +37,9 @@ final class BeaconTest extends TestCase
 
         // The admin's session cookie rides along when a visitor is also signed
         // in; the endpoint must neither read nor refresh it.
-        $response = $this->sendBeacon($this->beaconFor($project, ['tcString' => null]), server: ['HTTP_COOKIE' => 'crumb_session=abc; XSRF-TOKEN=def'])
-            ->assertNoContent();
+        $response = $this->sendBeacon($this->beaconFor($project, ['consentId' => '3f2b8c1e-7a4d-4e9b-9c2a-5d6e7f8a9b0c']), server: ['HTTP_COOKIE' => 'crumb_session=abc; XSRF-TOKEN=def'])
+            ->assertNoContent()
+            ->assertHeader('Access-Control-Allow-Origin', '*');
 
         $this->assertSame([], $response->headers->getCookies());
         $this->assertFalse($response->headers->has('Set-Cookie'));
@@ -152,16 +153,38 @@ final class BeaconTest extends TestCase
     }
 
     #[Test]
-    public function choices_for_a_category_the_version_did_not_ask_about_are_refused(): void
+    public function choices_must_answer_exactly_the_categories_the_version_asked_about(): void
     {
         $project = $this->publishedProject();
 
-        $this->sendBeacon($this->beaconFor($project, ['choices' => ['analytics' => true, 'necessary' => true]]))->assertStatus(422);
+        $this->sendBeacon($this->beaconFor($project, ['choices' => ['analytics' => true, 'functional' => false, 'marketing' => false, 'necessary' => true]]))->assertStatus(422);
         $this->sendBeacon($this->beaconFor($project, ['choices' => ['statistics' => true]]))->assertStatus(422);
         $this->sendBeacon($this->beaconFor($project, ['choices' => []]))->assertStatus(422);
-        $this->sendBeacon(str_replace('"choices":[]', '"choices":{}', (string) json_encode($this->beaconFor($project, ['choices' => []]))))->assertNoContent();
+        // A partial set would count as accepting everything asked.
+        $this->sendBeacon($this->beaconFor($project, ['choices' => ['analytics' => true]]))->assertStatus(422);
+        $this->sendBeacon(str_replace('"choices":[]', '"choices":{}', (string) json_encode($this->beaconFor($project, ['choices' => []]))))->assertStatus(422);
+        $this->sendBeacon($this->beaconFor($project, ['choices' => ['marketing' => false, 'analytics' => true, 'functional' => true]]))->assertNoContent();
 
         $this->assertSame(1, ConsentRecord::query()->withoutTeamScope()->count());
+    }
+
+    #[Test]
+    public function a_beacon_sent_again_within_a_day_is_answered_as_recorded_and_stored_once(): void
+    {
+        $this->travelTo('2026-11-28 10:00:00');
+        $project = $this->publishedProject(versions: 2);
+        $beacon = $this->beaconFor($project);
+
+        $this->sendBeacon($beacon)->assertNoContent();
+        $this->sendBeacon($beacon)->assertNoContent();
+        $this->sendBeacon(['choices' => ['analytics' => false, 'functional' => false, 'marketing' => false]] + $beacon)->assertNoContent();
+        $this->sendBeacon(['version' => 2] + $beacon)->assertNoContent();
+        $this->sendBeacon(['gpc' => true] + $beacon)->assertNoContent();
+
+        $this->travel(1)->days();
+        $this->sendBeacon($beacon)->assertNoContent();
+
+        $this->assertSame(5, ConsentRecord::query()->withoutTeamScope()->count());
     }
 
     #[Test]
