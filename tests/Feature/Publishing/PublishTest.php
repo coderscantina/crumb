@@ -7,6 +7,7 @@ namespace Tests\Feature\Publishing;
 use App\Actions\Publishing\CompileProject;
 use App\Actions\Publishing\Publish;
 use App\Actions\Publishing\WritePublication;
+use App\Console\Commands\PublishPointersCommand;
 use App\Enums\ClientRights;
 use App\Enums\PublicationStatus;
 use App\Models\Category;
@@ -27,16 +28,19 @@ use App\Notifications\PublishedWithoutApprovalNotification;
 use App\Services\Auth\AuthorizationService;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Kit\Reactive\Testing\InteractsWithReactive;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
 use Tests\Concerns\PublishesProjects;
 use Tests\TestCase;
 
 #[CoversClass(CompileProject::class)]
 #[CoversClass(WritePublication::class)]
 #[CoversClass(Publish::class)]
+#[CoversClass(PublishPointersCommand::class)]
 #[CoversClass(PublishProject::class)]
 #[CoversClass(ApprovePublication::class)]
 #[CoversClass(RejectPublication::class)]
@@ -94,6 +98,37 @@ final class PublishTest extends TestCase
             $this->assertFalse($texts['reviewed'], 'the shipped drafts are unreviewed');
             $this->assertSame(['ga4'], array_keys($texts['services']));
         }
+    }
+
+    #[Test]
+    public function the_pointer_moves_only_once_the_publication_commits_and_the_command_moves_it_again(): void
+    {
+        $project = $this->projectFor(ClientRights::ReadOnly);
+        $this->mutate('projects.publish', ['id' => $project->id])->assertOk();
+        $key = $project->key;
+        $v1 = (string) $this->disk->get("p_{$key}.v1.js");
+
+        // A publish whose transaction rolls back leaves its versioned file as a gap and the pointer on version 1.
+        try {
+            DB::transaction(function () use ($project): never {
+                app(Publish::class)->request($project, $this->admin);
+                $this->assertSame((string) $this->disk->get("p_{$project->key}.v1.js"), $this->disk->get("p_{$project->key}.js"), 'not before the commit');
+
+                throw new RuntimeException('rolled back');
+            });
+        } catch (RuntimeException) {
+        }
+
+        $this->assertTrue($this->disk->exists("p_{$key}.v2.js"));
+        $this->assertSame($v1, $this->disk->get("p_{$key}.js"));
+        $this->assertSame([1], $project->publications()->pluck('config_version')->all());
+
+        $this->mutate('projects.publish', ['id' => $project->id])->assertOk()->assertJsonPath('result.configVersion', 3);
+        $this->assertSame($this->disk->get("p_{$key}.v3.js"), $this->disk->get("p_{$key}.js"));
+
+        $this->disk->put("p_{$key}.js", $v1);
+        $this->artisan('publish:pointers', ['project' => [$key]])->assertSuccessful();
+        $this->assertSame($this->disk->get("p_{$key}.v3.js"), $this->disk->get("p_{$key}.js"));
     }
 
     #[Test]
