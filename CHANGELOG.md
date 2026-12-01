@@ -3,6 +3,406 @@
 All notable changes to crumb are documented here.
 Commits follow the [Gitmoji](https://gitmoji.dev/) convention. Releases are versioned with CalVer.
 
+## [v2026.12.1-4e57e29] - 2026-12-01
+
+- 🔧 set crumb's local redis keys apart by prefix
+- 📝 record go-live, the first green deploy and the deploy role fixes
+- 🔒️ let the deploy role read the arns of crumb's three app roles
+- 🔒️ let the deploy role read the app stack's network parameters
+- 📝 record hosted crumb as live in the status
+- 📝 record batch 3 and the first-install order for the app stack
+- 🔧 create the hosted services without tasks until kit:setup has run
+- 🐛 let the load balancer's health check reach /up under any host
+- 🐛 give the alert topic's policy statements the unique ids sns requires
+- 📝 record batches 2 and 3 and the template size workaround
+- 🔒️ trust github's immutable oidc subject for the deploy role
+- 📝 record batch 1 of the aws apply and the shared valkey as built
+- 🔒️ put crumb's distribution behind the b10cks web acl
+- 📝 rewrite the status after the beta wave merged into main
+- 📝 record the approved markup hint
+- ✅ compare the applied experiment's texts without key order too
+- 📝 say that tags in the html need crumb's markup to be blocked before consent
+- 📝 say in the install guide that an unmarked embed can contact its host before consent
+- 📝 say that tags in the page html need crumb's markup to be blocked reliably
+- ✅ pin that unmarked tags in the page html can reach their host before consent
+- ✅ compare experiment themes without key order, which mysql's json columns drop
+- 📝 record the approved texts and main as pushed
+- 📝 record the iframe fix and the green checks on the beta integration branch
+- ✅ settle reference scans as the scanner protocol says
+- 🐛 load allowed iframes that the parser adds
+- 📝 record the environment follow-ups as merged in the status
+- 🎨 format the valkey user lines in the aws template
+- 📝 record the scanner merge and the iframe bug in the status
+- 📝 record the environment follow-ups in 0026, milestone 11 and design
+- 🐛 settle scans on network idle and again after accepting
+- ✨ copy the privacy policy and imprint links into a new test environment
+- ✨ store a test environment's consent under its own name
+- 🔥 stop scanning test environments behind basic auth
+- 📝 record the environment and valkey decisions in the status
+- 📝 record the green gate for milestone 11
+- 📝 report milestone 11 and propose the consent state name
+- ✨ switch environments in the project header and review a promote
+- 🔧 sign in to the shared valkey as crumb's own user
+- 📝 record the shared valkey decisions and the shopify bridge hold
+- 🔥 hold the shopify consent bridge back and ship the shopware and react install tabs
+- ✨ scan test environments behind basic auth
+- ✨ keep test environments' consent records out of exports and statistics
+- ✨ add test environments below projects and promote them to production
+- 📝 status for the shopify bridge and install tabs
+- 🐛 keep long install steps inside the card on a phone
+- 📝 put the aws account's facts into the hosted runbook and apply checklist
+- 🐛 launch the hosted tasks on fargate by launch type with public addresses
+- 📝 record the aws inventory findings and the shared valkey decision
+- 📝 correct the shopify bridge notes against shopify's current docs
+- 🔒️ tell a requester about a decision only while they can see the project
+- 📝 record the beta plan, the running branches and what waits for mike in the status
+- 🚧 wip: shopify consent bridge and more install tabs (agent stopped on a rate limit)
+- 📝 decide environments below projects and brief milestone 11
+- 📝 record the internal beta scope and adopt the statistics rollup and managed scripts
+- 📝 record the follow-ups and the sign-in lines as merged into main
+- 💬 say what crumb is on the sign-in pages
+- 📝 record the agency wave follow-ups in the status and the known gaps
+- ✨ keep earlier experiment results, trail start, stop and apply, name them in the review
+- 💄 put the snap logo on its yellow square so it reads on the white tile
+- 🔐 count passkeys in the people table and name the brand in authenticator apps
+- 🍱 cover legacy zendesk chat on zopim.com in the zendesk entry
+- ✨ copy links, languages, tcf and the newer policy fields between projects
+- 📝 record that main holds integration and waits for a push
+- 📝 record the agency wave in the status
+- 📸 retake the app screens with the scope steps, full width and passkeys
+- ✅ match the e2e scripts to the passkey button and the scope steps
+- 📝 describe banner experiments, uet consent and the variant on records as built
+- 📈 count banner experiment results from the records and give the experiment a project section
+- 🎨 format the navigation test fixture
+- ✅ give the shell test fixtures the brand and upgrade fields
+- ✨ send the phone code and client mails in the team brand
+- ✨ add passkeys to the security page and count one as a second factor
+- 💄 show the install brand on the sign-in pages
+- ✨ put branding in the settings area and the brand in the tab title
+- ✨ show service logos in the services list, the add dialog, managed scripts and findings
+- ✨ run banner experiments and microsoft uet consent from code inlined only where needed
+- ✨ split the top bar scope into team, client and project steps
+- ✨ copy settings into a project and start new ones from the team template
+- 🐛 drop the merged catalogue's duplicate services and complete every locale
+- 🐛 keep the breadcrumb components integration's sub-page trail uses
+- 🎨 format the merged service catalogue
+- ⏪ take out the runtime features integration already has
+- 📝 describe what this branch holds and how it stands to integration
+- 📸 retake the translation editor screenshots in the new shell
+- ✅ drive the catalogue tiles and the exact privacy policy field in e2e
+- 🐛 keep the floating settings button for visitors in variant b
+- ✨ test one honest banner variant against the main banner
+- 🐛 keep a project's cookie domain and link handoff out of copies
+- 📝 propose decision 0016 on shared consent across domains
+- ✨ set the consent lifetime, floating button and shared consent per project
+- ✨ ask again after the consent lifetime, reopen settings from a floating button and share consent across domains
+- 📝 add consent lifetime, floating button and shared consent to the config contract
+- 🐛 give a dark brand accent a lighter step in dark mode
+- 📝 record the brand rules and ask about logos and captcha categories
+- 📝 open the demo on localhost so passkeys work there
+- ✨ grow the service catalogue to 71 services
+- ✨ show the service logo on scan findings
+- ✨ manage passkeys on the security page and offer them on the sign-in page
+- 🔒️ sign in with a passkey and skip the totp step for it
+- ➕ add laravel/passkeys and @simplewebauthn/browser
+- ✨ let a team carry its agency's brand in the admin and mails
+- ✨ start projects from another project or the team template and copy settings between projects
+- 🔥 drop the unused breadcrumb components and document the scope switcher
+- 📱 show the project switcher in the phone's top bar
+- 📝 record the scope, width and logo rules in the design doc
+- ✨ show service logos and pick catalogue services from logo tiles
+- ✨ switch team, client and project from the top bar
+- 💄 let page content use the full width of the canvas
+- 📝 status after council round 2 fixes
+- ✨ let a project override the texts of crumb's own cookie
+- ✨ show unchecked ai drafts per language and set up tcf from what it needs
+- 📸 banner screenshots at 320 and 360 px in light, dark and forced colours
+- 💄 keep the choices in view on a phone and lead the tcf first layer with its notice
+- ✨ list crumb's own cookies in the cookie information
+- 📸 reshoot the client's overview and add the decline dialog
+- ✅ check the client's order and a decline with a reason in the project e2e
+- ✨ let a client say why they decline a publish
+- 🚸 show a client what changes before the approve and decline buttons
+- 🐛 ask again when the stored tc string is older than the penultimate vendor list
+- 📝 status for council round 2
+- ✅ read the export's network and browser by column name in the release e2e
+- 📝 trace every tcf requirement to its line in the validation harness
+- 📝 record the tcf certification evidence: every catalogue check, the requirements and iab's cmp validator
+- 🛂 keep each tcf project's runtime on a new vendor list until the cmp version is raised, and add tcf:republish
+- ✅ check every tcf controls catalogue check on a published banner, with iab's cmp validator behind a flag
+- 🐛 show opt-in everywhere in the policy summary of a tcf project
+- 📸 shoot the tcf admin screens at 360 and 1280 px in both modes
+- 📝 trace the admin's part of tcf readiness in docs/tcf.md
+- ✅ drive the tcf tab, the re-ask, consent mode, the catalogue's load mode and the group page end to end
+- 🐛 find _ga before __gads when the catalogue is searched by cookie
+- ♿️ keep focused tcf links and switches clear of the choices row
+- ✨ offer restrictions, ad tech providers, re-ask, consent mode, load mode, group page and suspensions in the admin
+- 📸 retake the tcf vendor screenshots with the features text above them
+- ✅ count the group intro among the tcf labels
+- 📝 bring the consent model and the tcf page up to the split runtime and the new scope rules
+- ✅ keep the tcf fixture locale files exactly what the compiler writes
+- ✨ show the gvl's standard text for features and name the group of sites on shared tcf consent
+- 🐛 never count the tc string as a scan finding
+- 📝 describe the scanner's tcf accept click and the inlined tcf core
+- 📝 document how any operator applies for google certification and keeps it
+- ✨ tell the tcf tab what iab's cmp list knows and list tcf projects for suspension
+- ✨ keep the catalogue's tcf vendor and load mode when adding a service
+- ✨ recognise google tags by a catalogue flag instead of the vendor name
+- 🐛 ask visitors again only when a service moves to tcf loading, not back
+- ✨ report the project's consent mode in crumb.state and let the tag manager template follow it
+- ✅ expect the group of sites in the review's links change
+- 📸 retake the tcf layers in all 27 locales with the new disclosures
+- 📸 screenshots of every tcf layer at 360 and 1280 px, light and dark
+- 📝 trace the runtime's tcf requirements to code and tests
+- 📝 document the tcf control plane and close its rows in the traceability table
+- ✨ add the operator switch that suspends tcf for a project or a team
+- 🌐 draft the thirteen tcf certification labels in the 25 other locales
+- ✨ make the tcf runtime ready for cmp validation
+- ✅ serve the tcf certification fixtures and click accept all in scans of tcf projects
+- 🌐 write the thirteen tcf certification labels in german and english
+- ✨ encode publisher restrictions in tc strings and google's additional consent string
+- ✨ offer google and the services' vendors as tcf vendor suggestions
+- ✨ compile publisher restrictions, the re-ask after accept, the tcf load mode and advanced consent mode
+- ✨ sync google's ad tech providers and compile the picked ones
+- ✨ record the additional consent string and carry it in the exports
+- ✨ compile each vendor's device storage disclosure and fill missing tcf labels from english
+- ✨ force opt-in and the tcf banner rules on tcf projects
+- ✨ refuse tcf publishes with a cmp id that is not on iab's cmp list
+- 💄 give the project page retry the default fill
+- 💄 keep the accent off team and settings actions
+- ✅ count the two new service descriptions in the locale tests
+- ✨ republish tcf projects as a system publication on a new vendor list
+- 📝 document google tags in basic and advanced consent mode and what each reads
+- ✨ add adsense and google publisher tag templates and link google's business data page
+- 💄 line up the date filters with the selects on the consent records list
+- 💄 take new project out of the accent and name it in a client's empty list
+- 💄 keep inbox rows inside a phone screen and check the canvas edge on every page
+- 💄 wrap page title actions instead of letting them spill past the canvas
+- ✨ support advanced consent mode in the tag manager template
+- 📝 name the new fixture cmp id in the known gaps
+- ✅ add fixtures and a traceability table for tcf certification readiness
+- ✅ use cmp id 4095, which no registered cmp has, as the test id
+- ✨ add the optional tcf certification fields to the contract
+- 📝 plan the tcf certification work in status
+- 📝 record the google cmp gap analysis and the tcf certification choices
+- ✅ drain the queue until the approval notification arrives in the onboarding e2e
+- 📝 record the goal of google cmp certification and iab tcf validation
+- 🏷️ type the settings button choice in the theme editor
+- 📸 screenshots of the editors, the dashboard and the tab bar after council round 1
+- 💄 name the title row action in empty states and fit the tab labels at 360 px
+- 💄 put the live banner preview beside the texts and in reach on a phone
+- ✨ show a client's person only what waits for them and compare rates from 100 choices
+- ✨ start a new project from another project of the same client
+- 📝 record the gaps of council round 1 so far
+- ✨ let callers subscribe with crumb.onchange and give norwegian bokmål and nynorsk the norwegian banner
+- 📝 document scan reports and the records list, with screenshots
+- 📸 screenshots of the council round 1 runtime changes at 360 and 1280 px, light and dark
+- ✅ open the settings from the embed's change cookie choices button in the managed end to end run
+- 📝 note the one-layer, switch and settings button rules in the design doc
+- ✨ share consent across subdomains and place the settings button from the admin
+- 🌐 add the allowed categories and change cookie choices labels in 24 locales
+- 🐛 fall back to the host's own consent cookie when the browser refuses the shared one
+- ✅ check the records list and scan reports end to end
+- ✨ share a scan's report by a signed link and send a weekly report by email
+- ✨ share consent across subdomains, reopen the settings, and ask inside the cookie information
+- 🗃️ add the shared cookie domain, the settings button and two cookie information labels to the config schema
+- 📸 add screenshots of the publish review, the approval view and the inbox
+- ✅ check approval notifications, the no-op publish and the client's overview end to end
+- 📝 say that adsense, ad manager and admob publishers in the eea need a google-certified cmp
+- ✨ add a tag manager template that sets consent mode from crumb's choices
+- ✨ add norwegian, turkish and ukrainian banner texts and tcf labels
+- ✨ browse a project's latest consent records next to the ID lookup
+- 💄 show before and after in the publish review, put the decision first for a client's person
+- ✨ notify approvals, publish unnoticed changes directly, keep text and link diffs
+- 💄 label the consent export button and write the records subtitle for its reader
+- 🐛 keep scan findings and their count in step, and retry failed findings
+- 📝 record the council round 1 decisions: subdomain consent, three more locales, no-op publishes, the tcf note
+- 🐛 show an empty combobox as empty, not as undefined
+- 📝 status after the ux overhaul
+- 📝 note that the message files merge as a plain union of keys
+- 📝 record the app polish: design rules, checks, evidence, gaps and status
+- 📸 retake the onboarding screenshots with the final client welcome
+- 📸 app screenshots at three widths in both modes
+- ✅ shoot every page outside the project workspace and fail on a table that cuts a column off
+- 💄 fix what looking at the screenshots found: a clipped people table, a boxed inbox, side-bar alerts, attention rows that name their reason
+- 📝 record the merged project workspace polish
+- 🎨 order the rollup command imports and link decision 0020 from the runtime readme
+- 🐛 count the current second when the rollup runs without lag
+- 📝 record the project workspace polish: evidence, screenshots, gaps and status
+- 💄 fix what the screenshot review found and document the workspace
+- ✅ drive the project workspace end to end
+- ⚡ selector and palette that stay fast with a thousand projects, instant list search, quiet toasts
+- ✅ follow the new add, publish and approval steps in the end to end scripts
+- 📸 refresh installer and hosted screenshots after the polish
+- 💄 sign-in pages and installer that read as crumb, one toast per action, one place per action
+- ✨ rework theme, texts, policy, TCF, scans and project settings
+- 💄 one page header pattern, settings descriptions in it, roles in plain words
+- 📸 onboarding screenshots at three widths in both modes
+- ✨ guided start for a new team and a welcome for a client's person
+- ✨ add services and managed scripts from one searchable catalogue
+- ✨ make the overview a project's home with a publish review
+- ✨ clients list with search and a client panel for people, invites and rights
+- ✨ projects list with search, segments, filters, sorting, saved views and bulk scan
+- ✨ answer every project's consent, a client's open invites and a team's first steps
+- 🐛 stop grouped inputs from taking focus on load and drawing two rings
+- ✨ describe what a publish changes for visitors in the preview
+- 📝 status for the second ux wave
+- 📝 record the merged dashboard in status
+- 📝 record the managed scripts and cookie information decision, evidence and gaps
+- ✅ check managed scripts and the cookie information end to end
+- ✨ add a scripts tab and the cookie information snippet to the project page
+- ✨ manage scripts per project and publish them with the config
+- ✨ ship script templates for 33 services, with their catalogue services and texts
+- ✨ render the cookie information where a page embeds it
+- ✨ add managed scripts to the page once their service is allowed
+- ✨ add managed scripts and cookie information labels to the published formats
+- 📝 document the statistics rollup, record decision 0019 and the dashboard evidence
+- ✅ check the dashboard end to end on the demo data, for the agency and for a client
+- ✨ replace the placeholder dashboard and the consent tab with statistics for the team, a client and a project
+- ✨ read statistics from the rollup and add the dashboard's queries: attention, activity, consent per project
+- ✨ add stat components and chart colour tokens: tile, sparkline, stacked bars, trend, distribution, meter, calendar
+- 📝 record the merged ux shell in status
+- ✅ pin crumb_mode in the test environment
+- 📝 record the shell evidence and screenshots, note the branch in status
+- 💄 keep highlighted rows clear of the selector's pinned actions, never lead back to a dead end
+- 📝 document the shell's places, the scope selector and how to add a project section
+- ✅ check the shell end to end and move the e2e scripts to the new URLs
+- ✨ make projects a place, add the scope selector and the settings area
+- ✨ let an owner rename the team
+- 🌱 add a demo seeder with projects in every state and generated consent records
+- ✨ count consent records into daily statistics with an incremental rollup
+- 📝 note the demo and the ux wave in status
+- 📝 note the merged banner look presets in status
+- 📝 settle the banner look and record the preset screenshots
+- ✨ offer ink, outline and accent as theme presets, with outline buttons and dark mode colours
+- 📝 record the banner look decision: ink default, three presets
+- 📝 close the release wave: status, open decisions and the locales check
+- 📝 guide shared hosts through the zip and the installer, and record the run
+- 👷 test the shared-host zip end to end and attach it to the release
+- ✨ ask an owner to update the database after new code is uploaded
+- ✨ install the shared-host zip from the browser
+- ✨ connect and revoke scanner workers from the admin
+- ✨ build the shared-host zip with bin/package-shared-host
+- 📦 keep the typescript transformer and its 111 mb of stubs out of --no-dev installs
+- 📝 name the per-network rate limit in the briefing and 0004
+- ✨ prune expired rows of the database cache and reuse a network's counter
+- ✅ check the consent mode mapping of each tcf purpose against google's table
+- 🚨 fail the runtime budget on every target of decision 0015
+- 🔒️ keep reject all and accept all equal whatever the custom css says
+- ✅ render the tcf layers in all 24 locales at 360 px
+- 🌐 draft the tcf labels in the 22 other eu locales and check them
+- 📝 document the consent record lifecycle and the network limit
+- ✨ limit consent beacons per visitor network and drop the hosted fair-use limits
+- ✨ keep consent records until retention after their project or team is deleted
+- 📝 say the hosted scanner reaches port 443 only
+- 📸 add screenshots of the draft dpa step at 360 and 1280 px
+- 📝 draft the hosted dpa for mike's edit as version 2026-11-draft
+- ✨ serve hosted crumb and its banners from consent.coderscantina.com
+- 💚 skip the deploy workflow green until aws is set up
+- 📝 record the decisions from the open-topics session
+- 📝 record the local part of milestone 10 and what waits for mike
+- 🐛 ship the admin translations and banner texts in the docker image
+- 🔒️ refuse invites to a role above the inviter's
+- 📝 record the repo side of milestone 09 and what waits for aws
+- 📝 report the local part of milestone 10
+- 📝 report milestone 09, repo side only
+- 📝 document hosted crumb: delivery, signup, deploys, runbook and alarms
+- 📝 fill in the demo recipe in agents.md
+- 📝 describe in the readme what crumb does today and what is missing
+- 📝 add install guides for shared php hosting and docker
+- ✅ pin the pointer's region shapes in the edge tests
+- 🐛 give the pointer only regions a consent beacon accepts
+- ⚡️ let returning visitors revalidate the pointer with a 304 on apache
+- ✨ invite-only hosted signup with a clickwrap dpa step and fair-use limits
+- 🔒️ drop vendor list links that are not http or https
+- 🔒️ keep a deleted project's history from other clients' people
+- 🔒️ let only an owner remove an owner
+- ✨ run hosted crumb on ecs and deploy it from main through an oidc role
+- ✨ serve banners from s3 through cloudfront with the visitor's region on the pointer
+- 🔒️ cut 6to4 addresses to their ipv4 /24 in consent records
+- 🔒️ refuse every css function custom css may use to load a resource
+- 🐛 clear the reactive name cache after the release end to end run
+- ⬆️ update vue-i18n, vite and 7 more js packages past 33 advisories
+- ⬆️ update laravel, symfony and commonmark past 17 security advisories
+- ✅ measure main-thread tasks on the fast 4g reference profile too
+- 🔒 keep the scanner's browser off private addresses with --public-only
+- ✨ publish banners to s3 through a crumb-s3 disk
+- ✅ add a release end to end run on one install in both modes
+- 🐛 read trusted proxies from config so they survive config:cache
+- 📝 mark milestone 06 complete and hand over to waves 5 and 6
+- 📝 mark milestone 07 complete, record its gaps and tcf decisions
+- 📝 report milestone 06
+- ✅ add a finding as a service in the scanner end to end check
+- 📝 mark milestone 05 complete, record its gaps and privacy questions
+- ✅ compare ai suggestions by value, since mysql reorders json keys
+- 📝 report milestone 07
+- 📝 report milestone 05
+- 🔧 keep the scanner package out of the app's lint and format, like the other bun packages
+- ✨ publish tcf projects with the stub, the tcf chunk and the gvl texts
+- ✨ sync the iab global vendor list and edit tcf settings per project
+- 📝 document scanning, its two drivers and the scanner checks
+- ✨ show scan findings with violations, ai suggestions and explanations
+- 🐛 read consent choices in key order on every database
+- ✅ expect consent records in the sidebar's first group
+- 📝 mark milestone 08 complete and record its gaps
+- 📸 retake the locale screenshots with equal button heights
+- 📝 document consent records, retention and the region database
+- ⚡ keep consent PDFs inside a shared host's memory and add the load workload
+- 📝 report milestone 08
+- ✅ expect all 24 shipped locales on a new project
+- 📸 shoot the banner in all 24 locales at 360 px and the translation editor
+- ✨ show consent lookup, stats, exports and retention in the admin
+- ✨ run scans from the app: jobs, signed results, cloudflare driver and matching
+- ✨ ship the pinned open cookie database as data with its generator
+- ✨ add the lazy tcf module with the __tcfapi stub, tc strings and the tcf banner layer
+- ✨ describe tcf in the contract: vendor texts in locale files, the policy version and test fixtures
+- 🌐 translate the remaining admin server texts into german
+- ✨ add the translation editor for checking ai drafts against the source
+- ✨ draft translations with ai and check them through the admin api
+- ✨ look up, count and export consent records per client and project
+- 🌐 ship 22 ai drafted translations with review state and source revisions
+- ✨ record consent beacons and answer the region lookup
+- ✨ add the scanner worker with signed results, an image and an action template
+- 📝 draft the de and en banner source texts for legal review
+- 🐛 keep reject all and accept all the same size with long labels
+- 📝 mark milestone 04 complete and record its gaps
+- 📝 report milestone 04
+- 📸 screenshot the admin at 360, 768 and 1280 px in light and dark
+- 🚸 warn instead of blocking when the runtime itself sizes the two buttons apart
+- 🐛 keep region and token order stable on MySQL
+- ✅ check a project published in the admin on the fixture shop, end to end
+- ✨ add the clients and projects admin with a live banner preview
+- 🐛 show a user's own write at once when realtime is off
+- ✨ add clients, projects, services, texts, theme, policy and publishing
+- ➕ validate published files against the schema in phpunit with opis/json-schema
+- 📝 mark milestones 02 and 03 complete and record their gaps
+- 🔧 add the runtime to the workspace lockfile and name its check
+- 📝 report milestone 02
+- 🐛 keep the null broadcaster until reverb has a key
+- 🍱 call the app crumb and use the crumb mark
+- 👷 run the gate on sqlite and mysql and smoke-test the shared host
+- ✨ isolate teams: memberships, a team scope and can() per team
+- 📝 report milestone 03
+- 📝 document the runtime, the region signal and the public api
+- 📸 screenshot every banner layout and the three default-look variants
+- ✅ check the runtime's size budget, accessibility and main-thread cost
+- ✨ add the banner runtime: loader, blocking, consent mode and banner ui
+- ✨ serve runtime chunks and a region signal from the fixture server
+- ✨ add link labels to the locale file schema
+- ✨ run without redis: shared-host mode on the database and cron
+- 🔧 make kit crumb's app: workspaces, docs/kit and the kit conventions
+- 🔥 strip social login, web push, phpspreadsheet and impersonation
+- 🎉 copy kit b144d0c without history
+- 📝 report milestone 01 and hand over to wave 2
+- 🔧 check out and verify the pinned sources, credit the open cookie database
+- ✅ add fixtures, fixture sites and a site check for every later milestone
+- ✨ define the consent and scanner wire formats as schema version 1
+- 📝 update the status for wave 1
+- 📝 plan the milestones as development waves
+- 📝 add the kickoff briefing, contracts, decisions and milestones
+- 🍱 add the crumb mark and the project readme
+- 📄 add the mit licence and community files
+
 ## [Unreleased]
 
 - 📝 Add the project kickoff docs
