@@ -43,9 +43,11 @@ describe('Table primitives', () => {
     expect(rows({ variant: 'boxed' }).get('table').classes()).not.toContain('table-stacked')
   })
 
-  it('draws its own edge and no bleed, so it lines up with the toolbar and the pager', () => {
-    // The border is the table's, not a card's: nothing wraps a table.
-    expect(rows().classes()).toEqual(
+  it('sits on the paper as a page table and in its own box as a boxed one, with no bleed', () => {
+    // A page table is the sheet's: one hairline closes it, no box around it.
+    expect(rows().classes()).toContain('border-b')
+    expect(rows().classes()).not.toContain('rounded-panel')
+    expect(rows({ variant: 'boxed' }).classes()).toEqual(
       expect.arrayContaining(['border', 'border-panel-border', 'rounded-panel'])
     )
     // No horizontal bleed: the box lines up with the toolbar and the pager.

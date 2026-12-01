@@ -25,7 +25,7 @@ const props = defineProps<{
     :data-label="label"
     :class="
       cn(
-        'h-table-row px-4 py-2 align-middle sm:[&+&]:border-l sm:[&+&]:border-border/60 [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5',
+        'h-table-row px-4 py-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5',
         props.class
       )
     "

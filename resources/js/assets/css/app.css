@@ -3,18 +3,29 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  --font-sans:
-    ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-    'Noto Color Emoji';
+/* Geist v1.9.2, the variable weight axis in one file, served from the app's
+   own public folder: no font CDN. Licence: public/fonts/geist/OFL.txt. */
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/geist/Geist-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
 
-  --radius: 8px;
+@theme {
+  /* Geist, self-hosted from public/fonts/geist (OFL); the banner keeps the
+     system stack. */
+  --font-sans:
+    'Geist', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    'Segoe UI Symbol', 'Noto Color Emoji';
+
+  --radius: 6px;
   /* The shell's own radii, above the small-control scale: a control (chip,
-     field, nav row, button), a panel (card, table, banner) and the canvas.
-     Each one nests inside the next with its padding to spare. */
-  --radius-control: 10px;
-  --radius-panel: 14px;
-  --radius-canvas: 18px;
+     field, nav row, button) nests inside a panel (card, table, banner) with
+     its padding to spare. */
+  --radius-control: 8px;
+  --radius-panel: 12px;
 
   --color-blue-50: oklch(97.76% 0.011 234.81);
   --color-blue-100: oklch(95.25% 0.023 237.64);
@@ -75,6 +86,9 @@
   --text-xs--line-height: 16px;
   --text-sm: 13px;
   --text-sm--line-height: 20px;
+  /* A list: table cells and the rows of a sheet. */
+  --text-list: 14px;
+  --text-list--line-height: 20px;
   --text-base: 15px;
   --text-base--line-height: 24px;
   --text-lg: 17px;
@@ -86,92 +100,82 @@
   --text-3xl: 30px;
   --text-3xl--line-height: 38px;
 
-  /* Elevation ladder. The frame sits furthest back and the canvas is one
-     rounded panel inset into it; everything on the canvas is drawn with a
-     hairline, not a new tone, and only what floats casts a shadow.
+  /* Page and dialog titles, Geist's display tracking. */
+  --tracking-title: -0.02em;
 
-       L0 sidebar   the frame: sidebar, top bar, tab bar,      bg-sidebar
-                    mobile drawer
-       L1 surface   the canvas: main                           bg-surface
-       L2 card      a boxed block on the canvas: Card, Table,  bg-card border-border
-                    Dialog, Sheet
-       L3 popover   floating: menu, select, tooltip, palette   bg-popover border-popover-border shadow-soft-lg
-       scrim        under a dialog                             bg-overlay
+  /* One paper canvas. The frame, the canvas, a card and a popover are the
+     same sheet of paper; parts are told apart by hairlines at 8% ink, and
+     only what floats casts a shadow. Every grey is ink mixed into paper
+     (`--ink-*` below), so both modes keep one set of proportions.
 
-     Light climbs toward white: a gray-100 frame, a gray-50 canvas and white
-     blocks on it, so a card is the lightest thing on the page. Dark is a
-     gray-925 canvas on a gray-950 frame, and the card shares the canvas tone
-     and is told apart by its hairline. */
-  --sidebar: var(--color-gray-100);
-  --surface: var(--color-gray-50);
-  --card: var(--color-white);
-  --popover: var(--color-white);
-  /* A panel on the canvas: a card, a table, a list box. The card tone plus a
-     hairline, in both modes. */
+       sidebar   the frame: sidebar, top bar, tab bar, drawer    bg-sidebar
+       surface   main                                            bg-surface
+       card      a boxed block: Card, Table, Dialog, Sheet       bg-card border-border
+       popover   floating: menu, select, tooltip, palette        bg-popover border-popover-border shadow-soft-lg
+       scrim     under a dialog                                  bg-overlay */
+  --sidebar: var(--paper);
+  --surface: var(--paper);
+  --card: var(--paper);
+  --popover: var(--paper);
+  /* A panel on the canvas: a card, a table, a list box. Paper and a hairline. */
   --panel: var(--card);
   --panel-border: var(--border);
   --overlay: oklch(20.63% 0.008 277.83 / 0.45);
 
-  /* Fills are not rungs. They sit on a rung and tint it. Controls are filled,
-     not outlined: a button, a field, a chip and a segmented track are all
-     `fill`, on the frame and on the canvas alike.
-       fill          a control at rest, a field, a passive fill: table header,
-                     segmented track, the active nav row
+  /* Fills are not rungs. They sit on the paper and tint it. Controls are
+     filled, not outlined: a button, a field, a chip and a segmented track.
+       fill          a control at rest, a field, a passive fill: segmented
+                     track, a hover on the page
        fill-strong   one step above it: hover, kbd, a badge on a chip, a meter track
-       secondary     the hover of a flat item inside a menu
+       secondary     a highlighted item in a menu, a list or the palette
        input         a field's fill; `input-border` is the edge a checkbox,
                      radio or switch needs, which a field does without
-       elevated      the raised segment on a track, the switch thumb
-     On the frame a fill would match the frame's own tone, so the top bar
-     swaps `fill` and `secondary` for `sidebar-accent`. */
-  --fill: var(--color-gray-100);
-  --fill-strong: var(--color-gray-150);
-  --secondary: var(--color-gray-100);
-  --secondary-foreground: var(--color-gray-800);
+       elevated      the raised segment on a track, the switch thumb */
+  --fill: var(--ink-4);
+  --fill-strong: var(--ink-8);
+  --secondary: var(--ink-6);
+  --secondary-foreground: var(--ink);
   --input: var(--fill);
-  --input-border: var(--color-gray-200);
-  --elevated: var(--color-white);
+  --input-border: var(--ink-14);
+  --elevated: var(--paper);
 
-  /* Text, three steps: primary is a heading or a value, foreground is
-     body, muted is a label or a hint. Every step clears 4.5:1 on every rung. */
-  --primary: var(--color-gray-900);
-  --primary-foreground: var(--color-gray-50);
-  --foreground: var(--color-gray-700);
-  --card-foreground: var(--color-gray-700);
-  --popover-foreground: var(--color-gray-700);
+  /* Ink in three tones: primary is a heading or a value (100%), foreground
+     is body (64%), muted is a label or a hint (56%; 44% fell to 3.1:1).
+     Every tone clears 4.5:1 on paper in both modes. */
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --foreground: var(--ink-64);
+  --card-foreground: var(--ink-64);
+  --popover-foreground: var(--ink-64);
   /* --muted is a TEXT color (app-wide convention); --fill is the fill */
-  --muted: var(--color-gray-600);
+  --muted: var(--ink-56);
 
-  /* Hairlines, weakest to strongest: `popover-border`, `border`,
-     `input-border`, `border-strong`. `border` is the divider, `input-border`
-     the edge that makes a field a field, `border-strong` the one that has to
-     carry on its own (the switch track, the rule under a table header).
-     `popover-border` is the lightest because in light mode the shadow does
-     the floating, and a hard edge on top of it is what made menus look
-     heavy. */
-  --border: var(--color-gray-100);
-  --border-strong: var(--color-gray-200);
-  --popover-border: var(--color-gray-100);
+  /* Hairlines, weakest to strongest: `border` (8%, the divider),
+     `popover-border`, `input-border` and `border-strong` (14%, the edge that
+     has to carry on its own: the switch track, the rule under a table header). */
+  --border: var(--ink-8);
+  --border-strong: var(--ink-14);
+  --popover-border: var(--ink-10);
 
-  /* The accent is the one saturated colour. Its foreground is whichever of
-     white and near-black clears 4.5:1 on it; blue-700 is the lightest blue
-     that carries white. The 500 is kept for dark mode, where the text flips. */
-  --accent: var(--color-blue-700);
-  --accent-hover: var(--color-blue-800);
-  --accent-foreground: var(--color-white);
-  --ring: var(--color-blue-700);
+  /* The accent is the one saturated colour, and it marks only what reaches
+     visitors: publish, approve, live. Teal by default; a preset or a team's
+     brand moves it. Its foreground is whichever of white and near-black
+     clears 4.5:1 on it. */
+  --accent: #0f6b5c;
+  --accent-hover: #0b5548;
+  --accent-foreground: #ffffff;
+  --ring: #0f6b5c;
 
-  --sidebar-foreground: var(--color-gray-700);
-  --sidebar-muted: var(--color-gray-600);
-  --sidebar-accent: var(--color-gray-150);
-  --sidebar-accent-foreground: var(--color-gray-900);
+  --sidebar-foreground: var(--ink-64);
+  --sidebar-muted: var(--ink-56);
+  --sidebar-accent: var(--ink-4);
+  --sidebar-accent-foreground: var(--ink);
   /* The current page in a navigation list (the sidebar, the account nav): the
-     frame's strongest text on a tint, near-black in light and near-white in
-     dark. Hover only tints the row (`sidebar-accent`, `fill`), so the two
-     never compete. */
-  --nav-active: var(--color-gray-175);
+     strongest ink on a tint. Hover only tints the row (`sidebar-accent`,
+     `fill`), so the two never compete. */
+  --nav-active: var(--ink-6);
   --nav-active-foreground: var(--sidebar-accent-foreground);
-  --sidebar-border: var(--color-gray-150);
+  --sidebar-border: var(--ink-8);
   --sidebar-ring: var(--ring);
 
   --destructive: var(--color-red-600);
@@ -195,20 +199,19 @@
   --ai-background: var(--color-purple-600);
 
   /* Chart series in fixed order: assign them in sequence, never by rank.
-     Checked for colour-blind separation on the card rung in both modes
-     (docs/kit/design-tokens.md, charts). */
-  --series-1: #257de0;
-  --series-2: #f47230;
-  --series-3: #00b894;
-  --series-4: #f2a600;
-  --series-other: var(--color-gray-250);
-  --series-grid: var(--color-gray-100);
+     Accepted all is ink, a choice per category 40% ink, rejected all a muted
+     warm tone; each keeps 3:1 against paper in both modes. */
+  --series-1: var(--ink);
+  --series-2: #a26a3c;
+  --series-3: var(--ink-40);
+  --series-4: var(--ink-64);
+  --series-other: var(--ink-14);
+  --series-grid: var(--ink-6);
 
-  /* Shell geometry. The top bar is a row of the frame above the canvas; the
-     canvas is inset from the frame's right and bottom edges by `canvas-inset`. */
+  /* Shell geometry. The top bar sits above main with a hairline under it,
+     the sidebar beside both with a hairline down its edge. */
   --shell-header-height: 3.5rem;
   --shell-rail-width: 3.5rem;
-  --shell-canvas-inset: 10px;
   --shell-gutter: 1.5rem;
   /* The canvas's horizontal padding, separate so a phone can give the
      content its two missing columns back without also squashing it
@@ -223,13 +226,14 @@
   --shell-row-height: 2.25rem;
   --shell-row-gap: 0.125rem;
   /* Table rows: the header row and a body row. */
-  --table-head-height: 2.625rem;
-  --table-row-height: 3rem;
+  --table-head-height: 2.25rem;
+  --table-row-height: 2.25rem;
   /* The phone's bottom tab bar. Safe-area inset is added where it is used. */
   --shell-tabbar-height: 3.75rem;
 
-  /* The drop under a raised segment; dark needs far more ink to show. */
-  --raise: rgba(3, 7, 18, 0.08);
+  /* The drop under a raised segment. Nothing on the paper casts a shadow, so
+     the segment's own hairline does the work. */
+  --raise: transparent;
 
   /* Focus. Fields (input, select, textarea, date, tags) take a flush 1px
      `ring-ring` on their own edge; every other control takes this 2px outline,
@@ -242,15 +246,14 @@
    It moves geometry only: type, colour and radius do not change with it. */
 [data-density='compact'] {
   --shell-header-height: 3rem;
-  --shell-canvas-inset: 8px;
   --shell-gutter: 1rem;
   --shell-gutter-x: 1.5rem;
   --shell-title-height: 3.25rem;
   --shell-control-height: 2.125rem;
   --shell-row-height: 1.875rem;
   --shell-row-gap: 0;
-  --table-head-height: 2.375rem;
-  --table-row-height: 2.625rem;
+  --table-head-height: 2rem;
+  --table-row-height: 2rem;
 }
 
 /* A phone is roughly 24 columns of text wide at this type size; a 24px gutter
@@ -263,58 +266,40 @@
   }
 }
 
+/* Ink and paper, and the tones mixed from them. Paper is white and ink the
+   brand's near-black; dark mode swaps them for a near-black paper and a
+   near-white ink, so every token above keeps its proportion. */
+:root {
+  --ink: #0b0b0d;
+  --paper: #ffffff;
+  --ink-64: color-mix(in oklab, var(--ink) 64%, var(--paper));
+  --ink-56: color-mix(in oklab, var(--ink) 56%, var(--paper));
+  --ink-40: color-mix(in oklab, var(--ink) 40%, var(--paper));
+  --ink-14: color-mix(in oklab, var(--ink) 14%, var(--paper));
+  --ink-10: color-mix(in oklab, var(--ink) 10%, var(--paper));
+  --ink-8: color-mix(in oklab, var(--ink) 8%, var(--paper));
+  --ink-6: color-mix(in oklab, var(--ink) 6%, var(--paper));
+  --ink-4: color-mix(in oklab, var(--ink) 4%, var(--paper));
+}
+
 .dark {
-  /* Same ladder, read upward: 950 frame, 925 canvas and card, 875 popover.
-     The fill is the step between frame and canvas, so a control reads as
-     sunk into the canvas and lifted off the frame. */
-  --sidebar: var(--color-gray-950);
-  --surface: var(--color-gray-925);
-  --card: var(--color-gray-925);
-  --popover: var(--color-gray-875);
+  --ink: #ececee;
+  --paper: #121214;
+  /* 40% ink is 2.6:1 on the dark paper; 46% keeps a chart series at 3:1. */
+  --ink-40: color-mix(in oklab, var(--ink) 46%, var(--paper));
+
+  /* Dark has no shadow to lean on: a popover is one tint above the paper,
+     and its highlight one more. */
+  --popover: var(--ink-6);
+  --secondary: color-mix(in oklab, var(--ink) 12%, var(--paper));
   --overlay: oklch(0% 0 0 / 0.6);
-  --raise: rgba(0, 0, 0, 0.35);
 
-  /* `secondary` stays at 800 so a hover still shows on the popover rung. The
-     raised segment takes the canvas tone back, so it sits above its track. */
-  --fill: var(--color-gray-900);
-  --fill-strong: var(--color-gray-850);
-  --secondary: var(--color-gray-800);
-  --secondary-foreground: var(--color-gray-100);
-  --input-border: var(--color-gray-750);
-  --elevated: var(--color-gray-925);
-
-  --primary: var(--color-gray-50);
-  --primary-foreground: var(--color-gray-950);
-  --foreground: var(--color-gray-300);
-  --card-foreground: var(--color-gray-300);
-  --popover-foreground: var(--color-gray-300);
-  --muted: var(--color-gray-400);
-
-  /* Dark has no shadow to lean on, so the popover's border is stronger than
-     the divider rather than lighter. Same job as in light mode, opposite
-     direction. */
-  --border: var(--color-gray-875);
-  --border-strong: var(--color-gray-750);
-  --popover-border: var(--color-gray-800);
-
-  /* White on any 500 is about 3:1 in the dark; near-black clears 6:1 on all
-     six accents, so the label flips rather than the fill going dull. Hover
-     goes lighter, because contrast against the surface is what a hover has
-     to keep. The ring is the 400: the 500 on gray-900 is a 3:1 ring. */
-  --accent: var(--color-blue-500);
-  --accent-hover: var(--color-blue-400);
-  --accent-foreground: var(--color-gray-950);
-  --ring: var(--color-blue-400);
-
-  /* The frame carries the same two text steps as the page. gray-500 on the
-     frame was 4.2:1, which a 10px section label cannot afford. */
-  --sidebar-foreground: var(--color-gray-300);
-  --sidebar-muted: var(--color-gray-400);
-  --sidebar-accent: var(--color-gray-900);
-  --sidebar-accent-foreground: var(--color-gray-50);
-  --nav-active: var(--color-gray-850);
-  --sidebar-border: var(--color-gray-900);
-  --sidebar-ring: var(--ring);
+  /* Near-black on the light teal clears 9:1. Hover goes lighter, because
+     contrast against the paper is what a hover has to keep. */
+  --accent: #63c7b2;
+  --accent-hover: #84d6c4;
+  --accent-foreground: #0b0b0d;
+  --ring: #63c7b2;
 
   --destructive: var(--color-red-500);
   --destructive-foreground: var(--color-red-200);
@@ -336,25 +321,31 @@
   --ai-foreground: var(--color-purple-200);
   --ai-background: var(--color-purple-800);
 
-  --series-1: #338ced;
-  --series-2: #e76624;
-  --series-3: #00a888;
-  --series-4: #d28e05;
-  --series-other: var(--color-gray-600);
-  --series-grid: var(--color-gray-875);
+  --series-2: #c8956a;
 }
 
 /* The accent is a user preference, applied as `data-accent` on <html> by
    resources/js/composables/useAccentColor.ts and by the inline script in
-   app.blade.php that runs before first paint. Blue is the default and needs no
+   app.blade.php that runs before first paint. Teal is the default and needs no
    block. Each accent moves three tokens and nothing else: the accent itself,
-   its hover step and the focus ring. Everything that is "the app's colour",
-   buttons, links, selection, the sidebar's ring, already reads one of those.
+   its hover step and the focus ring.
 
    The light shade is the lightest step of each hue that carries white text
    at 4.5:1 (violet and rose at 600, the rest at 700); dark keeps the 500 and
    flips the label to near-black, which every hue clears. Amber is the one hue
    white never sits on, so it flips in light mode too. */
+
+html[data-accent='blue'] {
+  --accent: var(--color-blue-700);
+  --accent-hover: var(--color-blue-800);
+  --ring: var(--color-blue-700);
+}
+
+html[data-accent='blue'].dark {
+  --accent: var(--color-blue-500);
+  --accent-hover: var(--color-blue-400);
+  --ring: var(--color-blue-400);
+}
 
 html[data-accent='violet'] {
   --accent: var(--color-violet-600);
@@ -786,21 +777,6 @@ html[data-accent='cyan'].dark {
       black
     );
   }
-}
-
-/* The lead banner's edge: the accent fading into the hairline, one hue only.
-   Set on an element with a transparent 1px border; the fill comes from the
-   card rung, so the gradient shows only in the border box. */
-@utility border-accent-fade {
-  background:
-    linear-gradient(var(--color-card), var(--color-card)) padding-box,
-    linear-gradient(
-        100deg,
-        var(--color-accent),
-        color-mix(in oklch, var(--color-accent) 35%, var(--color-border)) 45%,
-        var(--color-border) 80%
-      )
-      border-box;
 }
 
 /* Scrollbar width. `scrollbar-none` hides it; `scrollbar-thin` keeps it but

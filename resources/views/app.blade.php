@@ -7,8 +7,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f3f6">
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0b0d">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121214">
     {{-- Home-screen install. Chromium and Safari read the manifest; iOS still
          wants its own tags for the title, the icon and a status bar that lets
          the shell paint under it (see `pt-safe` in app.css). --}}
@@ -24,6 +24,7 @@
     <title>{{ $config['brand']['name'] }}</title>
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="/fonts/geist/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
     {{-- @json swallows its trailing newline, so the statement ends with an explicit semicolon. --}}
     <script>window.__APP_CONFIG__ = @json($config);</script>
     {{-- Applies the stored colour mode and accent before first paint. Runs here,
@@ -39,7 +40,7 @@
                 document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
 
                 var accent = localStorage.getItem('kit:accent');
-                if (accent && accent !== 'blue' && /^[a-z]+$/.test(accent)) {
+                if (accent && accent !== 'teal' && /^[a-z]+$/.test(accent)) {
                     document.documentElement.setAttribute('data-accent', accent);
                 }
             } catch (e) {}

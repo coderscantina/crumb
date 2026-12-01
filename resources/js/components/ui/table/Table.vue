@@ -4,20 +4,12 @@ import type { HTMLAttributes } from 'vue'
 import { cn } from '~/lib/utils'
 
 /**
- * A list in its own box. The table draws one border and one radius around
- * itself; it is never put inside a `Card`, because a card around a bordered
- * table is a box inside a box. The border is what separates the list from the
- * page, and it is what the header's fill sits against.
- *
- * The box sits on the page's content edge, flush with the toolbar above it and
- * the pager below it. It used to bleed into the gutter by a cell's padding so
- * that the first column's text lined up with the page heading; once the table
- * drew a border, that bleed put its edge outside everything around it. A
- * column of text starting 12px in is the cheaper defect.
- *
- * `page` is a table that owns its width: its rows stack into records on a
- * phone. `boxed` is a table inside something else — a panel, a field editor —
- * where that is not wanted.
+ * A list at 14px. `page` is a table that owns its width: it sits straight on
+ * the paper, its header a quiet row over a stronger rule and its rows divided
+ * by hairlines, with one hairline closing it; on a phone its rows stack into
+ * records. `boxed` is a table inside something else, a panel or a field
+ * editor, drawn in its own hairline box and never stacked. Neither is put
+ * inside a `Card`: that is a box inside a box.
  */
 const props = withDefaults(
   defineProps<{
@@ -35,13 +27,20 @@ const props = withDefaults(
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-panel border border-panel-border bg-panel">
+  <div
+    class="overflow-hidden"
+    :class="
+      variant === 'page'
+        ? 'border-b border-border'
+        : 'rounded-panel border border-panel-border bg-panel'
+    "
+  >
     <div class="scroll-fade-x relative w-full">
       <table
         role="table"
         :aria-label="label"
         :class="
-          cn('w-full caption-bottom text-sm', variant === 'page' && 'table-stacked', props.class)
+          cn('w-full caption-bottom text-list', variant === 'page' && 'table-stacked', props.class)
         "
       >
         <slot />

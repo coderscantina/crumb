@@ -85,7 +85,7 @@ const onLogoChanged = async (result: App.Data.BrandingData) => {
 }
 
 const accentPicker = computed(() =>
-  /^#[0-9a-f]{6}$/i.test(form.value.accent ?? '') ? form.value.accent : '#1d4ed8'
+  /^#[0-9a-f]{6}$/i.test(form.value.accent ?? '') ? form.value.accent : '#0f6b5c'
 )
 </script>
 

@@ -1126,6 +1126,7 @@
     "triggerActive": "Saved view: {name}"
   },
   "accent": {
+    "teal": "Teal",
     "blue": "Blue",
     "violet": "Violet",
     "emerald": "Emerald",

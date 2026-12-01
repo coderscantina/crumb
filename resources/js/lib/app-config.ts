@@ -98,7 +98,7 @@ export interface AppConfig {
   defaultColorMode: ColorMode
   /**
    * The accent a first visit gets, before the user picks one. Anything but
-   * `blue` also means updating the inline script in
+   * `teal` also means updating the inline script in
    * `resources/views/app.blade.php`, or the first paint flashes the default.
    */
   defaultAccent: AccentColor
@@ -141,6 +141,6 @@ export const appConfig = defineAppConfig({
   },
   density: 'comfortable',
   defaultColorMode: 'system',
-  defaultAccent: 'blue',
+  defaultAccent: 'teal',
   titleTemplate: (title, brandName) => `${title} · ${brandName}`,
 })

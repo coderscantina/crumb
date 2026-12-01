@@ -32,38 +32,36 @@ and the middle, which only carries text, stays coarse.
 The rule the ramp exists to serve: a rung and the fill or hairline that sits on
 it are one grid step apart, so nothing in the shell jumps.
 
-## The ladder
+## The paper
 
-Depth is a ladder with one rung per level of nesting. The frame sits furthest
-back and the canvas is one rounded panel inset into it, 10px from the frame's
-right and bottom edges, under the top bar. In light mode each rung is lighter
-than the one it sits on, so a card is the lightest thing on the page; only
-what floats casts a shadow.
+Since the 2027 direction (docs/design.md, 2026-12-01) the shell is one sheet
+of paper. The sidebar, the top bar, main, a card and a light-mode popover are
+all `paper`; parts are told apart by hairlines at 8% ink, and only what floats
+casts a shadow. Every grey the shell uses is ink mixed into paper in oklab
+(`--ink-4` to `--ink-64`), so the two modes keep one set of proportions:
 
-| Rung | Role                                                              | Class                                             | Light    | Dark     |
-| ---- | ----------------------------------------------------------------- | ------------------------------------------------- | -------- | -------- |
-| L0   | the frame: sidebar, top bar, tab bar, drawer, the auth brand half | `bg-sidebar`                                      | gray-100 | gray-950 |
-| L1   | the canvas: main                                                  | `bg-surface`                                      | gray-50  | gray-925 |
-| L2   | a boxed block on the canvas: Card, Table, Dialog, Sheet           | `bg-card border-border`                           | white    | gray-925 |
-| L3   | floating: menu, select, tooltip, palette, toast                   | `bg-popover border-popover-border shadow-soft-lg` | white    | gray-875 |
-|      | the scrim under a dialog                                          | `bg-overlay`                                      |          |          |
+| Token     | Light     | Dark      |
+| --------- | --------- | --------- |
+| `--ink`   | `#0b0b0d` | `#ececee` |
+| `--paper` | `#ffffff` | `#121214` |
 
-Light climbs toward white: a gray-100 frame, a gray-50 canvas, white cards
-with a hairline. Dark keeps the card at the canvas tone and leans on the
-hairline alone.
+| Rung | Role                                                   | Class                                             | Light | Dark   |
+| ---- | ------------------------------------------------------ | ------------------------------------------------- | ----- | ------ |
+| L0   | the sidebar, top bar, tab bar, drawer, auth brand half | `bg-sidebar`                                      | paper | paper  |
+| L1   | main                                                   | `bg-surface`                                      | paper | paper  |
+| L2   | a boxed block: Card, a boxed Table, Dialog, Sheet      | `bg-card border-border`                           | paper | paper  |
+| L3   | floating: menu, select, tooltip, palette, toast        | `bg-popover border-popover-border shadow-soft-lg` | paper | 6% ink |
+|      | the scrim under a dialog                               | `bg-overlay`                                      |       |        |
 
-The rule when building a screen: pick the rung by nesting, not by taste. A
-table on the page is `bg-card`. A menu that opens from it is `bg-popover`. A
-dialog is `bg-card` over the scrim, and the select inside it is `bg-popover`,
-so the select still reads as floating above the dialog.
+The sidebar has a hairline down its edge and the top bar one under it. The
+phone's tab bar is solid paper with a hairline, no blur. Pick the rung by
+nesting, not by taste: a menu that opens from a dialog is still `bg-popover`,
+so in dark mode it reads as floating above the dialog.
 
-### The top bar is the frame
-
-The top bar is a row of the frame above the canvas, with no edge and no blur
-of its own: the canvas's rounded top edge is what separates them. The phone's
-tab bar keeps a hairline, because there the canvas runs to the screen edge.
-The tab bar's active pill is `bg-sidebar-accent`, the same tone the sidebar's
-active row uses.
+A page of statistics (the dashboard, a project's statistics) goes one step
+further and holds no cards at all: it calls `provideStatSheet()`
+(`resources/js/composables/useStatSheet.ts`) and every `StatPanel` below it
+becomes a section with a hairline above and a 13px muted heading.
 
 ## Shell geometry
 
@@ -71,29 +69,35 @@ The shell's sizes are tokens too, mapped to Tailwind utilities, so a
 component never hard-codes one. `density: 'compact'` moves the geometry and
 nothing else.
 
-| Token                    | Utility             | Comfortable | Used for                                     |
-| ------------------------ | ------------------- | ----------- | -------------------------------------------- |
-| `--radius-control`       | `rounded-control`   | 10px        | buttons, fields, nav rows, the jump field    |
-| `--radius-panel`         | `rounded-panel`     | 14px        | cards, tables, the banner, list boxes        |
-| `--radius-canvas`        | `rounded-canvas`    | 18px        | the canvas                                   |
-| `--shell-canvas-inset`   | `*-shell-inset`     | 10px        | the gap between canvas and frame edge        |
-| `--shell-control-height` | `h-shell-control`   | 38px        | the jump field                               |
-| `--shell-row-height`     | `h-shell-row`       | 36px        | a sidebar row                                |
-| `--shell-title-height`   | `min-h-shell-title` | 64px        | the page title row                           |
-| `--shell-gutter-x`       | `px-shell-gutter-x` | 32px        | the canvas's horizontal padding (16px phone) |
-| `--table-head-height`    | `h-table-head`      | 42px        | a table's header row                         |
-| `--table-row-height`     | `h-table-row`       | 48px        | a table's body row (a minimum, not a cap)    |
+| Token                    | Utility             | Comfortable | Used for                                    |
+| ------------------------ | ------------------- | ----------- | ------------------------------------------- |
+| `--radius-control`       | `rounded-control`   | 8px         | buttons, fields, nav rows, the jump field   |
+| `--radius-panel`         | `rounded-panel`     | 12px        | cards, boxed tables, the banner, list boxes |
+| `--shell-control-height` | `h-shell-control`   | 38px        | the jump field                              |
+| `--shell-row-height`     | `h-shell-row`       | 36px        | a sidebar row                               |
+| `--shell-title-height`   | `min-h-shell-title` | 64px        | the page title row                          |
+| `--shell-gutter-x`       | `px-shell-gutter-x` | 32px        | main's horizontal padding (16px phone)      |
+| `--table-head-height`    | `h-table-head`      | 36px        | a table's header row                        |
+| `--table-row-height`     | `h-table-row`       | 36px        | a table's body row (a minimum, not a cap)   |
 
-`--radius` stays 8px for small controls (`rounded-lg`), so a badge, a `kbd`
-and a small button keep their scale.
+`--radius` is 6px for small controls (`rounded-lg`), so a badge, a `kbd`
+and a small button keep their scale inside an 8px control.
+
+Type adds two tokens to Tailwind's scale: `text-list` (14px on 20px) for table
+cells and the rows of a sheet, and `tracking-title` (-0.02em) for page and
+dialog titles, which are 20px and 17px. The admin's font is Geist, self-hosted
+from `public/fonts/geist/` with its OFL licence beside it; the banner keeps
+the system stack.
 
 ## Navigation
 
 The current page in a navigation list, the sidebar and the account nav alike,
-is `bg-nav-active text-nav-active-foreground`: a gray-175 tint with gray-900 text
-in light mode, a gray-850 tint with white text in dark. Hover only tints the
-row (`sidebar-accent` in the frame, `fill` on the canvas) and leaves the text
-alone, so the active row is the only one with the strongest text.
+is `bg-nav-active text-nav-active-foreground`: full ink on a 6% ink tint.
+Hover only tints the row (`sidebar-accent` in the sidebar, `fill` in main)
+and leaves the text alone, so the active row is the only one with the
+strongest text. A highlighted item in a menu, a list box, the command palette
+or the scope selector is `bg-secondary text-primary`, a neutral tint: the
+accent is kept for what reaches visitors.
 
 Cards and tables are `bg-panel border-panel-border`: the card tone and the
 `border` hairline, in both modes.
@@ -102,24 +106,19 @@ Cards and tables are `bg-panel border-panel-border`: the card tone and the
 
 Controls are filled, not outlined. A button, a field, a select, the jump
 field and a segmented track are all `fill`. A fill is not a rung; it sits on
-one and tints it. In light mode `fill` matches the frame's tone, so the top
-bar swaps `fill` and `secondary` for `sidebar-accent` and its ghost buttons
-still show a hover.
+the paper and tints it.
 
-| Token         | Use                                                           | Light    | Dark     |
-| ------------- | ------------------------------------------------------------- | -------- | -------- |
-| `fill`        | a control at rest, a field, a table header, a segmented track | gray-100 | gray-900 |
-| `fill-strong` | one step up: hover, `kbd`, a badge on a chip                  | gray-150 | gray-850 |
-| `secondary`   | the hover of a flat item inside a menu                        | gray-100 | gray-800 |
-| `input`       | a field's fill, the same as `fill`                            | gray-100 | gray-900 |
-| `elevated`    | the raised segment on a track, the switch thumb               | white    | gray-925 |
+| Token         | Use                                                     | Light  | Dark    |
+| ------------- | ------------------------------------------------------- | ------ | ------- |
+| `fill`        | a control at rest, a field, a segmented track           | 4% ink | 4% ink  |
+| `fill-strong` | one step up: hover, `kbd`, a badge on a chip            | 8% ink | 8% ink  |
+| `secondary`   | a highlighted item in a menu, a list box or the palette | 6% ink | 12% ink |
+| `input`       | a field's fill, the same as `fill`                      | 4% ink | 4% ink  |
+| `elevated`    | the raised segment on a track, the switch thumb         | paper  | paper   |
 
-In dark mode `fill` is the step between frame and canvas, so a control reads
-as sunk into the canvas and lifted off the frame. `elevated` is the canvas
-tone again: the active segment sits above its track with `shadow-soft-sm`,
-which carries its own hairline, so it reads as raised without a lighter grey.
-`secondary` stays at 800 because a hover inside a menu has to show on the
-popover rung.
+`secondary` is 12% in dark mode because it has to show on the popover, which
+is already 6%. The active segment sits above its track with `shadow-soft-sm`,
+whose own hairline does the work now that `--raise` is transparent.
 
 The one outlined control is `Button variant="outline"`: an inset hairline and
 no fill, for a control that adds something (a filter, a segment) rather than
@@ -130,13 +129,13 @@ showing state.
 Four weights, weakest first. A component picks the weight by what the line has
 to do.
 
-| Token            | Use                                                   | Light    | Dark     |
-| ---------------- | ----------------------------------------------------- | -------- | -------- |
-| `popover-border` | the edge of something floating                        | gray-100 | gray-800 |
-| `border`         | a panel's edge, a row and column divider, the default | gray-100 | gray-875 |
-| `input-border`   | the edge a checkbox, radio or switch needs            | gray-200 | gray-750 |
-| `border-strong`  | a line that carries alone: switch track               | gray-200 | gray-750 |
-| `sidebar-border` | the drawer and tab bar against the canvas             | gray-150 | gray-900 |
+| Token            | Use                                                    | Ink |
+| ---------------- | ------------------------------------------------------ | --- |
+| `border`         | a panel's edge, a row divider, the default             | 8%  |
+| `popover-border` | the edge of something floating                         | 10% |
+| `input-border`   | the edge a checkbox, radio or switch needs             | 14% |
+| `border-strong`  | a line that carries alone: the rule under a table head | 14% |
+| `sidebar-border` | the drawer and tab bar against main                    | 8%  |
 
 A field has no edge: its fill is the edge, and the focus ring is the state.
 Every field (input, textarea, select, combobox, tags, date, the OTP slot, an
@@ -145,25 +144,18 @@ no offset. Buttons, checkboxes, switches and tabs keep the app's 2px offset
 outline, because they have no fill edge to draw a ring on.
 `input-border` is for the small controls that have no fill to speak of.
 
-A table draws one hairline around itself, one between rows and one between
-columns, and its header row is filled rather than ruled. Below `sm` a page
-table stacks into records and drops the column lines.
+A page table sits on the paper: a quiet 13px header row over a
+`border-strong` rule, rows divided by `border`, one hairline closing it, and
+no column lines. A boxed table (inside a panel or a field editor) draws its
+own hairline box. Below `sm` a page table stacks into records.
 
 ## Shadows
 
-Nothing on the canvas casts a shadow. `shadow-soft-sm` is the raised
-segment's: a 2px drop plus an inset hairline, so the selected segment of a
-track reads as lifted in both modes. `shadow-soft-lg` is what makes a menu
-float: four layers reaching 24px. `shadow-soft` is kept for a block raised on
-purpose.
-
-## The banner edge
-
-`border-accent-fade` is the lead banner's edge: the accent fading into the
-hairline at 100°, one hue only. Put it on an element with
-`border border-transparent`; the fill is the card rung, so the gradient shows
-in the border box alone. The dashboard's first step uses it. One banner per
-page, at most: it is the page's lead, and two leads is none.
+Nothing on the paper casts a shadow. `shadow-soft-sm` is the raised
+segment's: an inset hairline (its drop is `--raise`, transparent), so the
+selected segment of a track reads as lifted in both modes. `shadow-soft-lg`
+is what makes a menu float: four layers reaching 24px. `shadow-soft` is kept
+for a block raised on purpose.
 
 ## The scrim
 
@@ -192,73 +184,55 @@ what an attachment mid-upload and a title a model is writing both use. Under
 
 ## Text
 
-Three steps, and every step clears 4.5:1 on every rung and fill it can land on.
+Ink in three tones, and every tone clears 4.5:1 on paper and the fills it
+can land on, in both modes. 44% ink was tried for `muted` and fell to 3.1:1.
 
-| Token        | Use                          | Light    | Dark     |
-| ------------ | ---------------------------- | -------- | -------- |
-| `primary`    | a heading, a value, a name   | gray-900 | gray-50  |
-| `foreground` | body                         | gray-700 | gray-300 |
-| `muted`      | a label, a hint, a timestamp | gray-600 | gray-400 |
+| Token        | Use                          | Ink  |
+| ------------ | ---------------------------- | ---- |
+| `primary`    | a heading, a value, a name   | 100% |
+| `foreground` | body                         | 64%  |
+| `muted`      | a label, a hint, a timestamp | 56%  |
 
 `muted` is a text colour. The fill it pairs with is `fill`.
 `primary` is also the fill of the filled button, with `primary-foreground` as
-its label. The filled button is deliberately the loudest thing on a light page:
-it is the primary action, and the accent button is there for the case where the
-app's colour should carry it instead.
+its label. It is the loudest thing that does not reach visitors: a primary
+action, an avatar, the team's initial, an unread count.
 
-The frame carries the same two steps: `sidebar-foreground` is `foreground` and
-`sidebar-muted` is `muted`. Dark `sidebar-muted` used to be gray-500, which is
-4.2:1 on the frame, and a 10px section label cannot afford that.
-
-The tightest pairs, checked with WCAG on the oklch values:
-
-| Pair                                          | Ratio |
-| --------------------------------------------- | ----- |
-| light `muted` on `fill`                       | 5.71  |
-| light `muted` on `fill-strong`                | 5.43  |
-| light `sidebar-muted` on `sidebar-accent`     | 5.15  |
-| dark `muted` on `fill`                        | 5.55  |
-| dark `muted` on `fill-strong`                 | 4.82  |
-| dark `muted` on `popover`                     | 5.20  |
-| dark `sidebar-muted` on `sidebar`             | 6.10  |
-| dark `sidebar-muted` on `sidebar-accent`      | 5.55  |
-| light `nav-active-foreground` on `nav-active` | 14.46 |
-| dark `nav-active-foreground` on `nav-active`  | 15.50 |
+The sidebar carries the same two steps: `sidebar-foreground` is `foreground`
+and `sidebar-muted` is `muted`.
 
 ## Accent
 
-The accent is the one saturated colour: the primary action, the focus ring,
-selection, the checked state. It moves three tokens, `accent`,
-`accent-hover` and `ring`, and everything that is "the app's colour" reads
-one of those.
+The accent is the one saturated colour, and it marks only what reaches
+visitors: publish, approve, live. Teal `#0f6b5c` by default, `#63c7b2` in dark
+mode with a near-black label. A user's preset (`data-accent`) or a team's
+brand accent (`useBrand`) moves it; both keep working. It moves three tokens,
+`accent`, `accent-hover` and `ring`.
 
 Its label is `accent-foreground`, which is whichever of white and near-black
-clears 4.5:1 on the fill. In light mode the fill is the lightest step of the
-hue that carries white (violet and rose at 600, blue, emerald and cyan at
-700), so the label is white. In dark mode the fill stays at 500 and the label
-flips to gray-950: white on any 500 is about 3:1, and dulling the fill to fix
-that is worse than flipping the label. Amber is the one hue white never sits
-on, so its label is dark in both modes.
+clears 4.5:1 on the fill. In light mode a preset's fill is the lightest step
+of the hue that carries white (violet and rose at 600, blue, emerald and cyan
+at 700), so the label is white. In dark mode the fill stays at 500 and the
+label flips to near-black. Amber is the one hue white never sits on, so its
+label is dark in both modes.
 
 Hover goes darker in light mode and lighter in dark mode, because contrast
-against the surface is what a hover has to keep. The dark ring is the 400,
-because the 500 on gray-900 is a 3:1 ring and a ring that faint is the reason
-focus is hard to see.
+against the paper is what a hover has to keep.
 
 ## Charts
 
-Charts take their colours from the series tokens, in fixed order: assign `series-1` to the first series, `series-2` to the second, and never pick one by rank or value. A chart of one thing uses `series-1` alone. What is left over ("Other", a comparison line) is `series-other`, and grid lines are `series-grid`.
+Charts take their colours from the series tokens, in fixed order: assign `series-1` to the first series, `series-2` to the second, and never pick one by rank or value. Accepted all is `series-1`, rejected all `series-2`, a choice per category `series-3`, everywhere. What is left over ("Other") is `series-other`, and grid lines are `series-grid`.
 
-| Token          | Light    | Dark     |
-| -------------- | -------- | -------- |
-| `series-1`     | #257de0  | #338ced  |
-| `series-2`     | #f47230  | #e76624  |
-| `series-3`     | #00b894  | #00a888  |
-| `series-4`     | #f2a600  | #d28e05  |
-| `series-other` | gray-250 | gray-600 |
-| `series-grid`  | gray-100 | gray-875 |
+| Token          | Light     | Dark      |
+| -------------- | --------- | --------- |
+| `series-1`     | ink       | ink       |
+| `series-2`     | `#a26a3c` | `#c8956a` |
+| `series-3`     | 40% ink   | 46% ink   |
+| `series-4`     | 64% ink   | 64% ink   |
+| `series-other` | 14% ink   | 14% ink   |
+| `series-grid`  | 6% ink    | 6% ink    |
 
-The four pass the colour-blind separation check on the card rung in both modes (worst neighbouring pair ΔE 11.8 light, 11.1 dark under protanopia, target 8), and the first three pass it for every pair. In light mode `series-2` to `series-4` are below 3:1 against white, so a chart always names its series in words: the legend carries the name and the value, and the same numbers are in a table for screen readers. Text never takes a series colour.
+Each of the first three keeps 3:1 against paper (`series-3` is 46% in dark mode because 40% falls to 2.6:1). A chart still names its series in words: the legend carries the name and the value, and the same numbers are in a table for screen readers. Text never takes a series colour. Sparklines are a plain 1.5px `series-1` line with no fill, and a change against the period before is never green or red (`ChangeIndicator`): ink, or muted when it is within a twentieth of the old value.
 
 The stat components are in `resources/js/components/stats/`: `StatPanel`, `StatTile`, `ChangeIndicator`, `Sparkline`, `StackedBarChart`, `TrendChart` (both on `ChartFrame`), `DistributionList`, `MeterList` and `CalendarHeatmap`.
 
@@ -270,18 +244,17 @@ Everything above lives in three blocks of `app.css`:
 - `.dark { ... }` is dark mode.
 - `html[data-accent='...']` is one block per accent, light and dark.
 
-To retheme, change the palette rows at the top of `@theme` (the `--color-gray-*`
-and `--color-blue-*` ramps) and leave the ladder alone: the rungs name palette
-steps, so a new gray ramp moves every surface at once. To add an accent, add
-its two blocks, add the name to `accentColors` in
+The paper and ink are two variables at the top of the `:root` and `.dark`
+blocks that follow `@theme`; every surface, fill, hairline and text tone is a
+mix of them, so changing either retunes the whole shell. The gray ramp stays
+for the few places that still name it (`.inverse`). To add an accent, add its
+two blocks, add the name to `accentColors` in
 `resources/js/composables/useAccentColor.ts`, and give it a swatch there. The
 inline script in `resources/views/app.blade.php` reads the same storage key
 before first paint, so nothing else changes.
 
 Two things are worth rechecking after any change: the `theme-color` meta tags
-in `app.blade.php` and the manifest colours in `vite.config.ts` are the hex of
-the frame rung in each mode (`#f3f3f6` light, `#0b0b0d` dark), because the
-top bar and the status bar above it are the frame, and the
-contrast pairs in the tables above. A quick check is the WCAG ratio of
-`foreground` and `muted` on each rung and fill, and of `accent-foreground` on
-`accent` for all six accents.
+in `app.blade.php` and the manifest colours in `vite.config.ts` are the paper
+in each mode (`#ffffff` light, `#121214` dark), and the contrast of
+`foreground` and `muted` on paper and each fill, and of `accent-foreground` on
+`accent` for every accent.

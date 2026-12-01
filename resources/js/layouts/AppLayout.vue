@@ -80,10 +80,10 @@ useShortcut({
 </script>
 
 <template>
-  <!-- The frame: sidebar on the left, top bar above, and the canvas as one
-       rounded panel inset into it. From `lg` up the frame is fixed and the
-       canvas scrolls inside itself, so its corners never leave the screen;
-       below `lg` the window scrolls and the canvas runs to the edges. -->
+  <!-- One sheet of paper: the sidebar on the left with a hairline down its
+       edge, the top bar above main with a hairline under it. From `lg` up the
+       shell is fixed and main scrolls inside itself; below `lg` the window
+       scrolls. -->
   <div class="flex min-h-svh bg-sidebar lg:h-svh lg:overflow-hidden">
     <SkipLink />
     <AppSidebar class="sticky top-0 h-svh" />
@@ -100,7 +100,7 @@ useShortcut({
       <main
         id="main-content"
         tabindex="-1"
-        class="min-w-0 flex-1 overflow-x-clip rounded-t-canvas bg-surface pb-[calc(var(--shell-tabbar-height)+env(safe-area-inset-bottom))] focus:outline-none lg:mr-shell-inset lg:mb-shell-inset lg:overflow-y-auto lg:rounded-canvas lg:pb-0"
+        class="min-w-0 flex-1 overflow-x-clip bg-surface pb-[calc(var(--shell-tabbar-height)+env(safe-area-inset-bottom))] focus:outline-none lg:overflow-y-auto lg:pb-0"
       >
         <AppPageTitle />
         <div

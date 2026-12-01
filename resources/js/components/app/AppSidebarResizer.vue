@@ -55,7 +55,7 @@ const onKeydown = (event: KeyboardEvent) => {
     :aria-valuenow="sidebar.width.value"
     :aria-valuemin="sidebar.bounds.min"
     :aria-valuemax="sidebar.bounds.max"
-    class="absolute inset-y-0 -right-1 z-10 w-2 cursor-col-resize touch-none after:absolute after:inset-y-0 after:left-1/2 after:w-px after:-translate-x-1/2 after:bg-accent after:opacity-0 after:transition-opacity after:duration-200 hover:after:opacity-100 focus-visible:after:opacity-100"
+    class="absolute inset-y-0 -right-1 z-10 w-2 cursor-col-resize touch-none after:absolute after:inset-y-0 after:left-1/2 after:w-px after:-translate-x-1/2 after:bg-border-strong after:opacity-0 after:transition-opacity after:duration-200 hover:after:opacity-100 focus-visible:after:opacity-100"
     :class="dragging && 'after:opacity-100'"
     @pointerdown="start"
     @dblclick="sidebar.resetWidth()"

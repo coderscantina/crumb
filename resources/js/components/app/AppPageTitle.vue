@@ -20,7 +20,9 @@ const { title, description } = useCurrentPageMeta()
          so a long one never pushes the actions onto a second row. Actions that
          do not fit beside the title take rows of their own. -->
     <div class="flex min-h-shell-title flex-wrap items-center gap-x-3 gap-y-2 py-3">
-      <h1 class="min-w-0 shrink-0 truncate text-lg font-semibold text-primary max-sm:shrink">
+      <h1
+        class="min-w-0 shrink-0 truncate text-xl font-semibold tracking-title text-primary max-sm:shrink"
+      >
         {{ title }}
       </h1>
       <template v-if="description">

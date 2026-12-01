@@ -6,12 +6,10 @@ file, so a derived app rebrands without forking a component.
 
 ## The layout
 
-The frame holds the sidebar on the left and the top bar above the page. The
-page is the canvas: one rounded panel inset into the frame, 10px from its
-right and bottom edges, with no border between it and the sidebar. From `lg`
-up the frame stays put and the canvas scrolls inside itself, so its corners
-never leave the screen; below `lg` the window scrolls and the canvas runs to
-the edges under a sticky top bar.
+The shell is one sheet of paper: the sidebar on the left with a hairline down
+its edge, the top bar above the page with a hairline under it, and the page
+itself in main. From `lg` up the sidebar and top bar stay put and main scrolls
+inside itself; below `lg` the window scrolls under a sticky top bar.
 
 - **Sidebar.** The brand with the collapse button, the jump field that opens
   the command palette, then the navigation of the place the user is in (see
@@ -60,7 +58,7 @@ steps, Team / Client / Project, each a searchable list
 (`components/app/AppScopeStep.vue`): type to filter, arrows to move, Enter to
 go, Escape to close. A step with nothing chosen reads as a muted prompt.
 
-- **Team** shows the team's initial on the accent and opens only when the
+- **Team** shows the team's initial in ink and opens only when the
   person has more than one team.
 - **Client** lists the team's clients, "All clients" once one is chosen, and
   "Add client" where the person may. A client's person sees their client as a
@@ -204,7 +202,7 @@ binding, so nothing is left pointing at a dialog that will not open.
 ### Density
 
 `density` sets `data-density` on `<html>`, which moves the geometry tokens in
-`assets/css/app.css`: top bar height, canvas inset and padding, the title row,
+`assets/css/app.css`: top bar height, main's padding, the title row,
 nav and table row heights. Type, colour and radius do not change with it.
 `compact` trims roughly 20%.
 
@@ -249,7 +247,7 @@ has mounted does not blank the new title.
 
 ```vue
 <PageActions>
-  <Button variant="accent" @click="create">New post</Button>
+  <Button variant="primary" @click="create">New post</Button>
 </PageActions>
 ```
 

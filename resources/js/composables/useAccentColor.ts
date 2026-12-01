@@ -4,7 +4,7 @@ import { ref, watchEffect } from 'vue'
 import { appConfig } from '~/lib/app-config'
 import { isClient } from '~/lib/env'
 
-export const accentColors = ['blue', 'violet', 'emerald', 'amber', 'rose', 'cyan'] as const
+export const accentColors = ['teal', 'blue', 'violet', 'emerald', 'amber', 'rose', 'cyan'] as const
 
 export type AccentColor = (typeof accentColors)[number]
 
@@ -20,6 +20,7 @@ export const ACCENT_STORAGE_KEY = 'kit:accent'
  * only ships a colour it can find as a literal string in the source.
  */
 export const accentSwatch: Record<AccentColor, string> = {
+  teal: 'bg-[#0f6b5c] dark:bg-[#63c7b2]',
   blue: 'bg-blue-500',
   violet: 'bg-violet-500',
   emerald: 'bg-emerald-500',
@@ -50,9 +51,9 @@ const useAccentColorBase = () => {
 
   if (isClient) {
     watchEffect(() => {
-      // `blue` is the stylesheet's own default and has no block; leaving the
+      // `teal` is the stylesheet's own default and has no block; leaving the
       // attribute off keeps the default the cheapest path.
-      if (accent.value === 'blue') document.documentElement.removeAttribute('data-accent')
+      if (accent.value === 'teal') document.documentElement.removeAttribute('data-accent')
       else document.documentElement.setAttribute('data-accent', accent.value)
     })
   }

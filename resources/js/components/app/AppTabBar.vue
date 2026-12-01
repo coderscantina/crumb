@@ -33,7 +33,7 @@ const tabs = computed(() => items.value.slice(0, appConfig.mobile.tabBarItems))
   <nav
     v-if="auth.ready.value"
     :aria-label="t('shell.mobileNavigation')"
-    class="fixed inset-x-0 bottom-0 z-30 border-t border-sidebar-border bg-sidebar/85 pb-safe backdrop-blur-md lg:hidden"
+    class="fixed inset-x-0 bottom-0 z-30 border-t border-sidebar-border bg-sidebar pb-safe lg:hidden"
   >
     <ul class="grid h-shell-tabbar auto-cols-fr grid-flow-col">
       <li

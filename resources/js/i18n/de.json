@@ -1126,6 +1126,7 @@
     "triggerActive": "Gespeicherte Ansicht: {name}"
   },
   "accent": {
+    "teal": "Petrol",
     "blue": "Blau",
     "violet": "Violett",
     "emerald": "Smaragd",

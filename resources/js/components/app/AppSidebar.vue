@@ -22,11 +22,10 @@ const dragging = ref(false)
 </script>
 
 <template>
-  <!-- No edge against the canvas: the canvas is its own panel, so the frame
-       needs no line to say where it stops. -->
+  <!-- A hairline down its edge: the sidebar and main are the same paper. -->
   <aside
     id="app-sidebar"
-    class="relative hidden shrink-0 flex-col bg-sidebar text-sidebar-foreground select-none lg:flex"
+    class="relative hidden shrink-0 flex-col border-r border-border bg-sidebar text-sidebar-foreground select-none lg:flex"
     :class="!dragging && 'transition-[width] duration-200 ease-butter'"
     :style="{ width: `${sidebar.currentWidth.value}px` }"
   >

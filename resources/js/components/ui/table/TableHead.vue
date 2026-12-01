@@ -19,7 +19,7 @@ const props = defineProps<{
     role="columnheader"
     :class="
       cn(
-        'h-table-head px-4 text-left align-middle text-sm font-medium whitespace-nowrap text-muted sm:[&+&]:border-l sm:[&+&]:border-border/60 [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5',
+        'h-table-head px-4 text-left align-middle text-sm font-normal whitespace-nowrap text-muted [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5',
         props.class
       )
     "

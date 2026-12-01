@@ -17,7 +17,9 @@ const props = defineProps<{
 <template>
   <thead
     role="rowgroup"
-    :class="cn('bg-fill [&_tr]:border-b-0 [&_tr:hover]:bg-transparent', props.class)"
+    :class="
+      cn('border-b border-border-strong [&_tr]:border-b-0 [&_tr:hover]:bg-transparent', props.class)
+    "
   >
     <slot />
   </thead>

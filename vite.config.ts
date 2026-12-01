@@ -51,8 +51,8 @@ export default defineConfig(({ mode }) => ({
         display_override: ['standalone', 'minimal-ui'],
         orientation: 'any',
         lang: 'en',
-        theme_color: '#f3f3f6',
-        background_color: '#f3f3f6',
+        theme_color: '#ffffff',
+        background_color: '#ffffff',
         categories: ['productivity', 'business'],
         icons: [
           { src: '/icons/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },

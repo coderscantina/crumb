@@ -11,7 +11,7 @@ import { appConfig } from '~/lib/app-config'
 import { useI18n } from '~/plugins/i18n'
 
 /**
- * The top bar: a row of the frame above the canvas, with no edge of its own.
+ * The top bar: a row above main with a hairline under it.
  * It carries the scope selector (team, client, project), the way back up from
  * a page below another page, the bell and the account menu. The palette
  * trigger lives in the sidebar; a phone has no sidebar, so it gets an icon here.
@@ -25,9 +25,9 @@ const features = appConfig.features
 <template>
   <!-- `pt-safe` keeps it under a notch when the app runs from the home screen. -->
   <header
-    class="@container sticky top-0 z-20 shrink-0 bg-sidebar pt-safe [--fill:var(--sidebar-accent)] [--secondary:var(--sidebar-accent)] lg:static lg:pr-shell-inset lg:pl-0"
+    class="@container sticky top-0 z-20 shrink-0 border-b border-border bg-sidebar pt-safe [--fill:var(--sidebar-accent)] [--secondary:var(--sidebar-accent)] lg:static"
   >
-    <div class="flex h-shell-header min-w-0 items-center gap-2 px-3 lg:px-0">
+    <div class="flex h-shell-header min-w-0 items-center gap-2 px-3 lg:pr-3 lg:pl-4">
       <!-- The phone has no sidebar to hold the brand, so the header does. The
            menu itself lives in the tab bar, within reach of a thumb. -->
       <AppBrand
