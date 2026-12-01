@@ -24,6 +24,13 @@ None. Outside Git: the integration worktree's `.demo/seed-project.ts` now writes
 - Demo at https://consent.crumb.test and https://site.crumb.test (Mike's nginx, `/opt/homebrew/etc/nginx/sites-enabled/40-crumb.conf`; MySQL `crumb_demo`; brew `php@8.5`; `CRUMB_TCF_CMP_ID=4095` with IAB's live vendor list), served from this worktree. `php artisan schedule:work` plays cron, PID in `.demo/pids`. `.demo/seed-project.ts` recreates the "Demo site" project after a fresh seed.
 - The demo's MySQL database was rebuilt with `migrate:fresh --seed` and `.demo/seed-project.ts` after the agency wave merged (Mike's go, 2026-11-29).
 
+## Merged on 2026-12-01 (from `t3/cookie-consent-ux-direction`)
+
+- The 2027 design direction, rated by Mike and built ([design](design.md#settled-rules)). Admin: paper canvas with 8% hairlines, Geist, teal accent only for what reaches visitors (highlights are a neutral tint), the dashboard and statistics as one sheet, the publish review with three answers and live and proposed banner side by side (from `projects.preview`), the client approval with both banners. Banner: "Choose what to allow" row, new tokens, round switches, "Always on", services row, placeholder with "Always allow <provider>" (accepts its category and records a choice; not in TCF projects), optional texts `placeholderAllow`, `alwaysOn`, `serviceCount` in 27 locales (EN and DE approved by Mike), responsive iframe markup. UI chunk budget 5.5 KB (Mike, [0015](decisions/0015-performance-targets.md)); the chunk is 5,359 B.
+- YouTube's cookieless mode is its own catalogue entry, `youtube-nocookie` ("YouTube (privacy-enhanced)", `www.youtube-nocookie.com`), in functional like Google Maps (Mike); `youtube` keeps marketing and lost that host. Its EN and DE description waits for Mike's approval, 25 AI drafts.
+
+Checked: `bin/gate` (without `tests/Reactive`), the runtime budget, `locales:check`, and `bun tests/e2e/{project,screens,publish,consent}.ts`; before the merge each half ran its own suites green (dashboard, shell, onboarding, locales and `--tcf`, tcf-validate, runtime and fixtures checks).
+
 ## Merged on 2026-12-01 (from `t3/improve-service-recognition`)
 
 - 11 cloud content management systems and 3 entries for a site's own cookies (`i18n_redirected`, `PHPSESSID`, `laravel_session`) in the service catalogue as necessary services (86 entries now), YouTube's thumbnail and video hosts in its entry, their descriptions in all 27 locales (DE and EN approved by Mike, 25 AI drafts), and a paragraph in [scanning](scanning.md#findings). A project that already has YouTube keeps its copied hosts, so its thumbnail hosts stay unknown there until added by hand; the new entries have no logos.
@@ -56,6 +63,7 @@ Live since 2026-12-01 at https://consent.coderscantina.com (milestone 09 applied
 
 ## Waiting on Mike
 
+- The EN and DE description of `youtube-nocookie` ("Plays embedded videos in YouTube's privacy-enhanced mode, which sets no cookies before you play a video. Playing it sends data such as your IP address to Google.").
 - Completing the signup from the invite mail and accepting the draft DPA for Coder's Cantina's team, then a test project for the step 19 check (publish, the banner file with `self.crumbRegion`, a recorded choice with Mike's own network).
 - Confirming the `crumb-alerts` SNS subscription mail (the newest one).
 - The b10cks move to the shared Valkey in a quiet hour, and later the removal of `roadie-production` (after 2026-12-02 23:00 UTC) and of the old `b10cks` cache, each with its own yes.
