@@ -60,6 +60,7 @@ final class ProjectData extends Data
         public string $css,
         #[LiteralTypeScriptType("'bottom-left' | 'bottom-right' | null")]
         public ?string $settingsButton,
+        public bool $languageSwitcher,
         #[LiteralTypeScriptType('Record<string, Record<string, string>>')]
         public array $texts,
         public int $version,
@@ -112,6 +113,7 @@ final class ProjectData extends Data
             tokens: ThemeTokensData::from($project->theme['tokens'] ?? []),
             css: $project->theme['css'],
             settingsButton: $project->theme['settingsButton'] ?? null,
+            languageSwitcher: $project->theme['languageSwitcher'] ?? false,
             texts: $project->texts,
             version: $project->currentVersion(),
             liveVersion: $live?->config_version,

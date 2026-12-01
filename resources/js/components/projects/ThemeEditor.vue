@@ -8,6 +8,7 @@ import PreviewSheet from '~/components/projects/PreviewSheet.vue'
 import ThemeColorField from '~/components/projects/ThemeColorField.vue'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
+import { Switch } from '~/components/ui/switch'
 import { Textarea } from '~/components/ui/textarea'
 import { useProjectAccess } from '~/composables/useProjectAccess'
 import { useUnsavedChanges } from '~/composables/useUnsavedChanges'
@@ -222,7 +223,7 @@ const sameTheme = (a: unknown, b: unknown) =>
   sameJson(isTokens(a) ? set(a) : a, isTokens(b) ? set(b) : b)
 
 const form = useReactiveForm(() => props.project, {
-  fields: ['layout', 'position', 'tokens', 'css', 'settingsButton'],
+  fields: ['layout', 'position', 'tokens', 'css', 'settingsButton', 'languageSwitcher'],
   equals: sameTheme,
 })
 const theme = form.fields
@@ -262,6 +263,7 @@ const previewConfig = computed(() => {
       position: theme.position,
       tokens: set(previewing.value ? withPreset(theme.tokens, previewing.value) : theme.tokens),
       css: theme.css,
+      ...(theme.languageSwitcher && { languageSwitcher: true }),
     },
   } as typeof config
 })
@@ -637,6 +639,28 @@ const PICK =
             (value: unknown) => (theme.settingsButton = isCorner(value) ? value : null)
           "
         />
+      </section>
+
+      <section
+        class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1 rounded-panel border border-panel-border bg-panel p-4.5"
+        data-language-switcher
+      >
+        <Label for="theme-language-switcher">{{ t('projects.theme.languageSwitcher') }}</Label>
+        <Switch
+          id="theme-language-switcher"
+          v-model="theme.languageSwitcher"
+          class="row-span-2"
+          :disabled="!access.canEdit.value"
+        />
+        <p class="text-sm text-muted">
+          {{
+            t(
+              project.locales.length > 1
+                ? 'projects.theme.languageSwitcherHint'
+                : 'projects.theme.languageSwitcherOne'
+            )
+          }}
+        </p>
       </section>
 
       <ul

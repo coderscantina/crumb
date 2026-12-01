@@ -78,7 +78,7 @@ final class PublishChangesTest extends TestCase
             'policy_regions' => ['EEA' => 'opt-in', 'UK' => 'opt-in', 'CH' => 'opt-in'],
             'reask_after_reject_days' => 90,
             'cookie_domain' => 'example.com',
-            'theme' => ['layout' => 'bar', 'position' => 'bottom', 'tokens' => ['buttons' => 'outline'], 'css' => '', 'settingsButton' => 'bottom-right'],
+            'theme' => ['layout' => 'bar', 'position' => 'bottom', 'tokens' => ['buttons' => 'outline'], 'css' => '', 'settingsButton' => 'bottom-right', 'languageSwitcher' => true],
             'texts' => ['en' => ['banner.title' => 'Cookies, briefly', 'services.maps.description' => 'Shows where we are.']],
         ]);
 
@@ -93,7 +93,7 @@ final class PublishChangesTest extends TestCase
         $this->assertEqualsCanonicalizing([
             'service-moved:ga4', 'service-changed:maps', 'service-removed:chat', 'service-added:fathom', 'script-added:fathom',
             'category-added:social', 'category-preselected:analytics', 'texts:en', 'locale-added:fr', 'links:',
-            'layout:', 'look:', 'settings-button:', 'shared-consent:', 'policy-default:', 'policy-regions:', 'policy-reask:',
+            'layout:', 'look:', 'settings-button:', 'language-switcher:', 'shared-consent:', 'policy-default:', 'policy-regions:', 'policy-reask:',
         ], array_keys($changes));
 
         $this->assertSame(['analytics', 'marketing', true], [$changes['service-moved:ga4']['from'], $changes['service-moved:ga4']['to'], $changes['service-moved:ga4']['asksAgain']]);
@@ -114,6 +114,7 @@ final class PublishChangesTest extends TestCase
         $this->assertSame(3, $changes['policy-regions:']['count']);
         $this->assertSame(['182', '90'], [$changes['policy-reask:']['from'], $changes['policy-reask:']['to']]);
         $this->assertSame([null, 'bottom-right'], [$changes['settings-button:']['from'], $changes['settings-button:']['to']]);
+        $this->assertSame('on', $changes['language-switcher:']['to']);
         $this->assertSame([null, 'example.com', false], [$changes['shared-consent:']['from'], $changes['shared-consent:']['to'], $changes['shared-consent:']['asksAgain']]);
     }
 

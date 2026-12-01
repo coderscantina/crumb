@@ -15,6 +15,7 @@
     "placeholderAllow": "Always allow {service}",
     "alwaysOn": "Always on",
     "serviceCount": "one:{count} service|other:{count} services",
+    "language": "Language",
     "privacyPolicy": "privacy policy"
   },
   "links": {

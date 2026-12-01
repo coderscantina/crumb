@@ -37,6 +37,8 @@ enum PublishChangeType: string
     case Look = 'look';
     /** The settings button's corner: `to`, or null when it is removed. */
     case SettingsButton = 'settings-button';
+    /** The language switcher: `to` is `on`, or null when it is removed. */
+    case LanguageSwitcher = 'language-switcher';
     /** The domain whose subdomains share one consent: `to`, or null when sharing stops (0021). */
     case SharedConsent = 'shared-consent';
     case PolicyDefault = 'policy-default';

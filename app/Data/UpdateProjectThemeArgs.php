@@ -32,10 +32,11 @@ final class UpdateProjectThemeArgs extends Data
         // Null: no settings button.
         #[In(['bottom-left', 'bottom-right']), LiteralTypeScriptType("'bottom-left' | 'bottom-right' | null")]
         public ?string $settingsButton = null,
+        public bool $languageSwitcher = false,
     ) {}
 
     /**
-     * @return array{layout: string, position: string, tokens: array<string, string|array<string, string>>, css: string, settingsButton?: string}
+     * @return array{layout: string, position: string, tokens: array<string, string|array<string, string>>, css: string, settingsButton?: string, languageSwitcher?: true}
      */
     public function theme(): array
     {
@@ -45,6 +46,7 @@ final class UpdateProjectThemeArgs extends Data
             'tokens' => $this->tokens?->set() ?? [],
             'css' => trim($this->css ?? ''),
             ...($this->settingsButton !== null ? ['settingsButton' => $this->settingsButton] : []),
+            ...($this->languageSwitcher ? ['languageSwitcher' => true] : []),
         ];
     }
 }

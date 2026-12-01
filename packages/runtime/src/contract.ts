@@ -60,6 +60,10 @@ export type Theme = {
    * A small button in this corner of the page that reopens the settings layer once the visitor chose, except on pages with the cookie information. Optional, added in schema 1: without it there is no button.
    */
   settingsButton?: "bottom-left" | "bottom-right";
+  /**
+   * A select in the head of the first and the settings layer that redraws the banner in another of locales.available, for this page view. Shown only with more than one language. Optional, added in schema 1: without it there is no switcher.
+   */
+  languageSwitcher?: boolean;
 };
 export type Color = string;
 export type Length = string;
@@ -412,6 +416,10 @@ export interface LocaleFile {
      * Second button of a click-to-load placeholder: accepts the service's category, as saving it on in the settings layer does. {service} is replaced by the service name. Without it the placeholder offers only placeholderLoad. Optional, added in schema 1.
      */
     placeholderAllow?: string;
+    /**
+     * Accessible name of the language switcher. Without it the runtime says "Language". Optional, added in schema 1.
+     */
+    language?: string;
     /**
      * Settings layer: shown beside the necessary category in place of a switch. Without it the runtime shows "Always on". Optional, added in schema 1.
      */

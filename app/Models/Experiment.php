@@ -66,17 +66,18 @@ class Experiment extends Model
     }
 
     /**
-     * Variant b's full theme (`$defs/Theme`) with the project's custom CSS and
-     * settings button, so variant b's visitors can reopen their settings too.
+     * Variant b's full theme (`$defs/Theme`) with the project's custom CSS,
+     * settings button and language switcher, so variant b's visitors can reopen
+     * their settings and change the language too.
      *
-     * @return array{layout: string, position: string, tokens: array<string, string>, css: string, settingsButton?: string}
+     * @return array{layout: string, position: string, tokens: array<string, string>, css: string, settingsButton?: string, languageSwitcher?: true}
      */
     public function themeFor(Project $project): array
     {
         return [
             ...$this->theme,
             'css' => $project->theme['css'],
-            ...array_filter(['settingsButton' => $project->theme['settingsButton'] ?? null]),
+            ...array_filter(['settingsButton' => $project->theme['settingsButton'] ?? null, 'languageSwitcher' => $project->theme['languageSwitcher'] ?? null]),
         ];
     }
 

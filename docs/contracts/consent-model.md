@@ -72,6 +72,8 @@ Texts are not inlined. Each locale is its own static file at `<locales.base><loc
 
 `theme.settingsButton` puts a small button that reopens the settings layer in the `bottom-left` or `bottom-right` corner of every page once the visitor chose, except on pages with the [cookie information](#site-markup). Added in schema 1 as an optional field; without it there is no button.
 
+`theme.languageSwitcher: true` puts a globe beside the title of the first and the settings layer when `locales.available` holds more than one language. It opens the system's list of the languages, each in its own name (`Intl.DisplayNames`); picking one fetches `<locales.base><locale>.json` and draws the open layers again in it, for this page view only: nothing stores the pick, and the beacon carries no language. `banner.language` names it for assistive technology. Both added in schema 1 as optional fields; without the flag there is no switcher. A banner experiment's variant b keeps the main banner's switcher.
+
 ### Shared consent
 
 `cookieDomain` names the registrable domain whose subdomains share one consent ([0021](../decisions/0021-subdomain-consent.md)), for example `example.com` for `www.`, `shop.` and `blog.example.com`. The runtime writes its `crumb` cookie with `Domain=<cookieDomain>` and does not use its localStorage mirror, which belongs to one origin. Where a browser refuses that cookie, on a page outside that domain or for a public suffix, it keeps a cookie for the page's host, as without the field. The control plane only publishes a domain every project domain is under. Added in schema 1 as an optional field; without it consent belongs to each host.

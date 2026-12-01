@@ -492,6 +492,26 @@ describe("settings button", () => {
   });
 });
 
+describe("language switcher", () => {
+  test("is a globe that draws the banner again in the picked language and keeps focus on the switcher", async () => {
+    const { page } = await visit("http://shop.localhost/", { edit: (config) => ({ ...config, theme: { ...config.theme, languageSwitcher: true } }) });
+    const switcher = banner(page).getByRole("combobox", { name: "Language" });
+    expect(await switcher.locator("option").allTextContents()).toEqual(["Deutsch", "English"]);
+    expect(await banner(page).locator(".language svg").isVisible()).toBe(true);
+
+    await switcher.selectOption("de");
+    await banner(page).getByRole("button", { name: "Alle ablehnen" }).waitFor();
+    expect(await banner(page).getByRole("combobox", { name: "Sprache" }).evaluate((select) => select === (select.getRootNode() as ShadowRoot).activeElement)).toBe(true);
+    expect(await banner(page).getByRole("button", { name: "Reject all" }).count()).toBe(0);
+  });
+
+  test("is not shown without the theme option", async () => {
+    const { page } = await visit("http://shop.localhost/");
+    await banner(page).getByRole("button", { name: "Reject all" }).waitFor();
+    expect(await banner(page).getByRole("combobox").count()).toBe(0);
+  });
+});
+
 describe("experiments", () => {
   const experiment: Experiment = {
     id: "01jdx7q3m4n5p6r7s8t9v0w1x4",

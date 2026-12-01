@@ -27,6 +27,7 @@ Owns the visual rules for the banner and the admin.
 - One layer shows at a time: the settings layer hides the first layer while it is open. On a page with the cookie information the first layer does not show at all; the embed asks above the declaration with the same choices in the same order, Reject all and Accept all equal (council round 1, 2026-11-29).
 - Switches differ in shape, not only in colour: off is an outlined track with a small hollow round thumb, on a filled track with a large round one. Necessary carries no switch: it says "Always on" in words (2026-12-01, replaces the drawn-on switch). The off track keeps 3:1 against the background in every preset, light and dark (WCAG 1.4.11).
 - The optional settings button is a 44 px square with the crumb mark (the admin's app icon, 2026-12-01) in the primary colour on the background, in a bottom corner, below the banner's layers. It shows only after a choice and never on a page with the cookie information.
+- The optional language switcher is a 32 px globe beside the layer's title, with the native language select laid over it invisibly, so the picker is the visitor's system list and each language reads in its own name. It shows only with more than one language and keeps focus after the banner redraws in the picked language (Mike asked for just an icon, 2026-12-01).
 - The default look gets a design pass with the `design-variants` skill before milestone 03 closes. It avoids the generic defaults: cream backgrounds, pill buttons, monospace labels.
 
 ## Settled rules

@@ -329,6 +329,10 @@ final readonly class DescribeChanges
             $changes[] = new PublishChangeData(Type::SettingsButton, from: $before['settingsButton'] ?? null, to: $after['settingsButton'] ?? null);
         }
 
+        if (($before['languageSwitcher'] ?? false) !== ($after['languageSwitcher'] ?? false)) {
+            $changes[] = new PublishChangeData(Type::LanguageSwitcher, to: ($after['languageSwitcher'] ?? false) ? 'on' : null);
+        }
+
         return $changes;
     }
 

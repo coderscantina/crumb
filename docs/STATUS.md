@@ -15,9 +15,14 @@ Updated 2026-12-01. Read by agents at the start of a thread; rewrite it before h
 
 - The agency wave follow-ups (2026-11-29, merged from `t3/agency-wave-follow-ups`): copy groups for languages, TCF and links plus `reaskAfterAcceptDays` and `consentMode` in policy; `*.zopim.com` in the `zendesk` entry; passkeys in the people table's badge and the brand as the authenticator issuer; a readable Snap logo; earlier experiment results, a start, stop and apply trail and experiment lines in the publish review; the sign-in pages' headline and three lines in Mike's wording. Green on it: `bin/gate`, `bun tests/e2e/project.ts` and `screens.ts`.
 
+## Branch `t3/branding-themes-scan-fix` (2026-12-01, not merged)
+
+- The public-only scanner tries a dual-stack site over IPv4 first (hosted scans of www.drivenbyprofessionals.net failed: the scanner task has no IPv6 egress and the guard took the first AAAA answer), the crumb mark in the header without a brand logo and on the settings button, nine more banner presets of crumb's own with quick type and shape choices, and the optional language switcher (`theme.languageSwitcher`, a globe beside the layer title; banner text `language` in 27 locales, EN and DE waiting for Mike, 25 AI drafts). The UI chunk budget is 6 KB for now (Mike, [0015](decisions/0015-performance-targets.md)); the chunk is 5,974 B.
+- Checked: `bin/gate --changed`, `bun run check` in packages/runtime, scanner and fixtures. Waits for Mike's go to merge into `main`, push and run `bin/release`; the push deploys hosted crumb, scanner included.
+
 ## Uncommitted work
 
-None. Outside Git: the integration worktree's `.demo/seed-project.ts` now writes the new project key into `.demo/site/*.html` after a rebuild (checked on a copy of the pages, not run against the demo).
+None. Outside Git: `vendor/` in this worktree.
 
 ## Running
 
