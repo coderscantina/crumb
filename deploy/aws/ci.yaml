@@ -124,6 +124,12 @@ Resources:
                   - cloudformation:DescribeStackEvents
                   - cloudformation:UpdateStack
                 Resource: !Sub 'arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${AppStack}/*'
+              # CloudFormation checks the app stack's VPC, subnet and security group parameters with the
+              # caller's permissions on every update. Read only, and these calls take no resource scoping.
+              - Sid: ValidateStackParameters
+                Effect: Allow
+                Action: [ec2:DescribeSecurityGroups, ec2:DescribeSubnets, ec2:DescribeVpcs]
+                Resource: '*'
               - Sid: UpdateScannerSchedule
                 Effect: Allow
                 Action: [scheduler:GetSchedule, scheduler:UpdateSchedule]
