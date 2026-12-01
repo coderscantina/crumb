@@ -103,20 +103,32 @@ test('the scanner task has no task role and runs public-only', () => {
   ])
 })
 
-// The cluster has no capacity providers, and its VPC has public subnets only, without NAT or VPC endpoints.
-test('services and the scanner use the Fargate launch type with a public address', () => {
+// The app runs on nb-clients01's EC2 instances like the client sites, in bridge mode with a dynamic host port. The
+// scanner stays on Fargate with a public address and its own security group, apart from the instances' network.
+test('services run on the EC2 instances in bridge mode, the scanner on Fargate', () => {
   const services = Object.values(app.Resources).filter(({ Type }) => Type === 'AWS::ECS::Service')
   expect(services).toHaveLength(3)
+  for (const { Properties } of services) {
+    expect(Properties.LaunchType).toBe('EC2')
+    expect(Properties.NetworkConfiguration).toBeUndefined()
+  }
+  for (const name of ['WebTask', 'HorizonTask', 'SchedulerTask', 'SetupTask']) {
+    expect(app.Resources[name]?.Properties).toMatchObject({
+      RequiresCompatibilities: ['EC2'],
+      NetworkMode: 'bridge',
+    })
+  }
+  expect(container('WebTask').PortMappings).toEqual([{ ContainerPort: 8000, HostPort: 0 }])
+  for (const name of ['WebTargetGroup', 'ConsentTargetGroup']) {
+    expect(app.Resources[name]?.Properties.TargetType).toBe('instance')
+  }
   const schedule = app.Resources.ScannerSchedule?.Properties.Target as {
     EcsParameters: Properties
   }
-  for (const launch of [...services.map((service) => service.Properties), schedule.EcsParameters]) {
-    expect(launch.LaunchType).toBe('FARGATE')
-    expect(launch.CapacityProviderStrategy).toBeUndefined()
-    expect(launch.NetworkConfiguration).toMatchObject({
-      AwsvpcConfiguration: { AssignPublicIp: 'AssignPublicIp' },
-    })
-  }
+  expect(schedule.EcsParameters.LaunchType).toBe('FARGATE')
+  expect(schedule.EcsParameters.NetworkConfiguration).toMatchObject({
+    AwsvpcConfiguration: { AssignPublicIp: 'AssignPublicIp' },
+  })
   expect(app.Parameters.AssignPublicIp?.Default).toBe('ENABLED')
 })
 

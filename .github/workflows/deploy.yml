@@ -106,10 +106,9 @@ jobs:
             | jq --arg image "$IMAGE" '.containerDefinitions[0].image = $image
               | {family, taskRoleArn, executionRoleArn, networkMode, containerDefinitions, requiresCompatibilities, cpu, memory, runtimePlatform}')
           revision=$(aws ecs register-task-definition --cli-input-json "$definition" --query taskDefinition.taskDefinitionArn --output text)
-          network=$(aws ecs describe-services --cluster "$CLUSTER" --services crumb-scheduler --query 'services[0].networkConfiguration')
+          # crumb-setup runs on the cluster's EC2 instances in bridge mode, like the services.
           task=$(aws ecs run-task --cluster "$CLUSTER" --task-definition "$revision" \
-            --launch-type FARGATE \
-            --network-configuration "$network" --started-by "github-${GITHUB_RUN_ID}" \
+            --launch-type EC2 --started-by "github-${GITHUB_RUN_ID}" \
             --query 'tasks[0].taskArn' --output text)
           echo "Migrating in $task"
           aws ecs wait tasks-stopped --cluster "$CLUSTER" --tasks "$task"

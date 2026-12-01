@@ -22,15 +22,15 @@ How the free hosted instance runs at `consent.coderscantina.com` on the codersca
 
 Reverb is not run: the admin polls every 30 seconds, as in shared-host mode. Presence is off.
 
-The three services, the one-off tasks and the scanner schedule run with the Fargate launch type (`LaunchType: FARGATE`, `--launch-type FARGATE`). `nb-clients01` has no capacity providers, so a capacity provider strategy would fail, and crumb does not change the shared cluster to add one.
+The three services and the one-off tasks run on `nb-clients01`'s EC2 instances like the client sites (`LaunchType: EC2`, `--launch-type EC2`), in bridge mode with a dynamic host port behind the load balancer (Mike, 2026-12-01). On the reserved instances they cost nothing extra and start without a Fargate slot to wait for. Their sizes are reservations: web 512 CPU units and 512 MB (1 GB hard limit), Horizon, the scheduler and setup 128 units and 256 MB (512 MB hard limit). The scanner schedule stays on Fargate (`LaunchType: FARGATE`): its browser loads sites a team names, so it keeps its own network and security group away from the instances.
 
 ## Network
 
 crumb runs in the account's default VPC. It has public subnets only, no NAT gateway and no VPC endpoints.
 
-- Every task gets a public address (`AssignPublicIp`, default `ENABLED`). Without it a task cannot reach ECR, SSM, CloudWatch Logs, SES or the internet.
-- `Subnets` takes only the subnets in availability zones the shared load balancer is enabled in: eu-west-1a and eu-west-1c. A web task in another zone would get no traffic from it.
-- A public address opens nothing by itself. The app tasks accept port 8000 from the load balancer's security group only, and the scanner accepts nothing.
+- The app's containers use the instances' network and security groups. `int_access` lets the VPC, the load balancer included, reach the instances' dynamic ports, and is already allowed on Aurora and the shared Valkey; the instances' public addresses reach ECR, SSM, CloudWatch Logs, SES and the internet.
+- Bridge mode gives a container no metadata isolation: it can read the instance's role through the instance metadata service, as every client site on the cluster can.
+- The scanner's task gets a public address (`AssignPublicIp`, default `ENABLED`) in `Subnets`, only the subnets in availability zones the shared load balancer is enabled in: eu-west-1a and eu-west-1c. It accepts nothing.
 - The scanner's task sends to public IPv4 on port 443 only, so private addresses, the VPC's included, are closed to it.
 
 ## Valkey
@@ -39,7 +39,7 @@ Cache, sessions, queues and the reactive registry live on a new ElastiCache Valk
 
 - Cluster mode off. Horizon does not run on Redis Cluster, and cluster mode before Valkey 9.0 has database 0 only.
 - TLS and crumb's own Valkey user, the template's defaults: `RedisScheme=tls`, `RedisAuth=true` and `RedisUsername=crumb`, with the user's password in SSM as `/crumb/REDIS_PASSWORD`. The user can only reach crumb's two databases. An empty `RedisUsername` sends the password as a plain AUTH token.
-- Its endpoint is `RedisHost` and its security group `RedisSecurityGroup`.
+- Its endpoint is `RedisHost`. Its security group lets `int_access`, the instances' group, in.
 - `RedisDb` and `RedisCacheDb` default to 6 and 7, crumb's numbers on the shared Valkey (b10cks has 0 and 1, roadie 2 and 3). crumb's keys also carry the prefix `crumb-database-`.
 
 ## WAF
@@ -116,12 +116,11 @@ Commands on hosted run as a one-off task of `crumb-setup` with a command overrid
 
 ```sh
 aws ecs run-task --cluster nb-clients01 --task-definition crumb-setup \
-  --launch-type FARGATE \
-  --network-configuration "$(aws ecs describe-services --cluster nb-clients01 --services crumb-scheduler --query 'services[0].networkConfiguration')" \
+  --launch-type EC2 \
   --overrides '{"containerOverrides":[{"name":"app","command":["php","/app/artisan","hosted:invite","someone@agency.example"]}]}'
 ```
 
-The network configuration comes from the scheduler service, so the task gets the same subnets, security group and public address. The output is in the log group `/ecs/crumb`, stream prefix `setup`.
+The task runs on one of the cluster's instances like the services. The output is in the log group `/ecs/crumb`, stream prefix `setup`.
 
 | Task | Command |
 | --- | --- |

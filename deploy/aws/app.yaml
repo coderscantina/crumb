@@ -33,22 +33,20 @@ Parameters:
   Subnets:
     Type: List<AWS::EC2::Subnet::Id>
     Description: >-
-      Subnets for the tasks, only from availability zones the shared load balancer is enabled in: a web task in
-      another zone gets no traffic. The VPC has public subnets only, without NAT or VPC endpoints.
+      Subnets for the scanner's Fargate task, only from availability zones the shared load balancer is enabled in.
+      The VPC has public subnets only, without NAT or VPC endpoints.
   AssignPublicIp:
     Type: String
     Default: ENABLED
     AllowedValues: [DISABLED, ENABLED]
     Description: >-
-      ENABLED gives each task a public address, which it needs to reach ECR, SSM, SES and the internet without
-      NAT. DISABLED only for subnets with a NAT route.
+      ENABLED gives the scanner's task a public address, which it needs to reach ECR, SSM and the sites it scans
+      without NAT. DISABLED only for subnets with a NAT route.
   ListenerArn:
     Type: String
     Description: >-
       The HTTPS listener of the shared load balancer in front of nb-clients01. Its certificate must cover AppDomain:
       CloudFront connects with AppDomain as SNI and checks it.
-  LoadBalancerSecurityGroup:
-    Type: AWS::EC2::SecurityGroup::Id
   ConsentRulePriority:
     Type: Number
     Description: A free priority on the listener for the consent endpoint's rule. Lower than WebRulePriority.
@@ -58,8 +56,6 @@ Parameters:
   DatabaseHost:
     Type: String
     Description: The writer endpoint of Aurora cluster nb.
-  DatabaseSecurityGroup:
-    Type: AWS::EC2::SecurityGroup::Id
   DatabaseName:
     Type: String
     Default: crumb
@@ -71,8 +67,6 @@ Parameters:
     Description: >-
       The primary endpoint of the shared ElastiCache Valkey (cluster mode off, TLS and AUTH). Horizon does not
       run on cluster mode, and cluster mode has only database 0.
-  RedisSecurityGroup:
-    Type: AWS::EC2::SecurityGroup::Id
   RedisScheme:
     Type: String
     Default: tls
@@ -228,42 +222,9 @@ Resources:
                   - { 'Fn::ImportValue': !Sub '${EdgeStack}-bucket-arn' }
                   - !GetAtt FilesBucket.Arn
 
-  AppSecurityGroup:
-    Type: AWS::EC2::SecurityGroup
-    Properties:
-      GroupDescription: crumb web, horizon, scheduler and setup tasks
-      VpcId: !Ref VpcId
-      SecurityGroupIngress:
-        - Description: the shared load balancer
-          IpProtocol: tcp
-          FromPort: 8000
-          ToPort: 8000
-          SourceSecurityGroupId: !Ref LoadBalancerSecurityGroup
-      SecurityGroupEgress:
-        - Description: Aurora, Valkey, S3, SSM, ECR, mail
-          IpProtocol: '-1'
-          CidrIp: 0.0.0.0/0
-
-  DatabaseIngress:
-    Type: AWS::EC2::SecurityGroupIngress
-    Properties:
-      GroupId: !Ref DatabaseSecurityGroup
-      Description: crumb tasks
-      IpProtocol: tcp
-      FromPort: 3306
-      ToPort: 3306
-      SourceSecurityGroupId: !Ref AppSecurityGroup
-
-  RedisIngress:
-    Type: AWS::EC2::SecurityGroupIngress
-    Properties:
-      GroupId: !Ref RedisSecurityGroup
-      Description: crumb tasks
-      IpProtocol: tcp
-      FromPort: 6379
-      ToPort: 6379
-      SourceSecurityGroupId: !Ref AppSecurityGroup
-
+  # Web, horizon, scheduler and setup run on the cluster's EC2 instances in bridge mode, so they use the
+  # instances' network and security groups: int_access already lets the VPC reach them and them reach Aurora and
+  # Valkey. The scanner stays on Fargate with a security group of its own, away from the instances' network.
   # The scanner's browser loads sites a team names, so its task may reach public addresses on 443 and nothing
   # else: no RFC 1918, no 100.64.0.0/10, no link-local, no loopback, no multicast, no IPv6. Security groups do not
   # filter the VPC's DNS resolver or the ECS metadata endpoints; the worker's guard (--public-only) refuses those
@@ -331,10 +292,11 @@ Resources:
     Type: AWS::ElasticLoadBalancingV2::TargetGroup
     Properties:
       VpcId: !Ref VpcId
-      TargetType: ip
+      TargetType: instance
       Protocol: HTTP
       Port: 8000
       HealthCheckPath: /up
+      HealthCheckPort: traffic-port
       HealthCheckIntervalSeconds: 15
       HealthyThresholdCount: 2
       Matcher:
@@ -348,10 +310,11 @@ Resources:
     Type: AWS::ElasticLoadBalancingV2::TargetGroup
     Properties:
       VpcId: !Ref VpcId
-      TargetType: ip
+      TargetType: instance
       Protocol: HTTP
       Port: 8000
       HealthCheckPath: /up
+      HealthCheckPort: traffic-port
       HealthCheckIntervalSeconds: 15
       HealthyThresholdCount: 2
       Matcher:
@@ -396,10 +359,8 @@ Resources:
     Type: AWS::ECS::TaskDefinition
     Properties:
       Family: crumb-web
-      RequiresCompatibilities: [FARGATE]
-      NetworkMode: awsvpc
-      Cpu: '512'
-      Memory: '1024'
+      RequiresCompatibilities: [EC2]
+      NetworkMode: bridge
       RuntimePlatform:
         CpuArchitecture: X86_64
         OperatingSystemFamily: LINUX
@@ -411,6 +372,9 @@ Resources:
             - '${Repository}:${ImageTag}'
             - Repository: { 'Fn::ImportValue': !Sub '${CiStack}-app-repository-uri' }
           Essential: true
+          Cpu: 512
+          MemoryReservation: 512
+          Memory: 1024
           Command:
             [
               php,
@@ -423,6 +387,7 @@ Resources:
             ]
           PortMappings:
             - ContainerPort: 8000
+              HostPort: 0
           StopTimeout: 30
           LogConfiguration:
             LogDriver: awslogs
@@ -511,10 +476,8 @@ Resources:
     Type: AWS::ECS::TaskDefinition
     Properties:
       Family: crumb-horizon
-      RequiresCompatibilities: [FARGATE]
-      NetworkMode: awsvpc
-      Cpu: '256'
-      Memory: '512'
+      RequiresCompatibilities: [EC2]
+      NetworkMode: bridge
       RuntimePlatform:
         CpuArchitecture: X86_64
         OperatingSystemFamily: LINUX
@@ -526,6 +489,9 @@ Resources:
             - '${Repository}:${ImageTag}'
             - Repository: { 'Fn::ImportValue': !Sub '${CiStack}-app-repository-uri' }
           Essential: true
+          Cpu: 128
+          MemoryReservation: 256
+          Memory: 512
           Command: [php, /app/artisan, horizon]
           # Horizon finishes the job in flight on SIGTERM.
           StopTimeout: 120
@@ -616,10 +582,8 @@ Resources:
     Type: AWS::ECS::TaskDefinition
     Properties:
       Family: crumb-scheduler
-      RequiresCompatibilities: [FARGATE]
-      NetworkMode: awsvpc
-      Cpu: '256'
-      Memory: '512'
+      RequiresCompatibilities: [EC2]
+      NetworkMode: bridge
       RuntimePlatform:
         CpuArchitecture: X86_64
         OperatingSystemFamily: LINUX
@@ -631,6 +595,9 @@ Resources:
             - '${Repository}:${ImageTag}'
             - Repository: { 'Fn::ImportValue': !Sub '${CiStack}-app-repository-uri' }
           Essential: true
+          Cpu: 128
+          MemoryReservation: 256
+          Memory: 512
           Command: [php, /app/artisan, schedule:work]
           StopTimeout: 30
           LogConfiguration:
@@ -722,10 +689,8 @@ Resources:
     Type: AWS::ECS::TaskDefinition
     Properties:
       Family: crumb-setup
-      RequiresCompatibilities: [FARGATE]
-      NetworkMode: awsvpc
-      Cpu: '256'
-      Memory: '512'
+      RequiresCompatibilities: [EC2]
+      NetworkMode: bridge
       RuntimePlatform:
         CpuArchitecture: X86_64
         OperatingSystemFamily: LINUX
@@ -737,6 +702,9 @@ Resources:
             - '${Repository}:${ImageTag}'
             - Repository: { 'Fn::ImportValue': !Sub '${CiStack}-app-repository-uri' }
           Essential: true
+          Cpu: 128
+          MemoryReservation: 256
+          Memory: 512
           Command: [php, /app/artisan, kit:setup, --force]
           LogConfiguration:
             LogDriver: awslogs
@@ -866,7 +834,7 @@ Resources:
       Cluster: !Ref ClusterName
       TaskDefinition: !Ref WebTask
       DesiredCount: !If [ServicesStarted, !Ref WebCount, 0]
-      LaunchType: FARGATE
+      LaunchType: EC2
       HealthCheckGracePeriodSeconds: 60
       DeploymentConfiguration:
         MinimumHealthyPercent: 100
@@ -874,11 +842,6 @@ Resources:
         DeploymentCircuitBreaker:
           Enable: true
           Rollback: true
-      NetworkConfiguration:
-        AwsvpcConfiguration:
-          Subnets: !Ref Subnets
-          SecurityGroups: [!Ref AppSecurityGroup]
-          AssignPublicIp: !Ref AssignPublicIp
       LoadBalancers:
         - ContainerName: app
           ContainerPort: 8000
@@ -894,18 +857,13 @@ Resources:
       Cluster: !Ref ClusterName
       TaskDefinition: !Ref HorizonTask
       DesiredCount: !If [ServicesStarted, 1, 0]
-      LaunchType: FARGATE
+      LaunchType: EC2
       DeploymentConfiguration:
         MinimumHealthyPercent: 100
         MaximumPercent: 200
         DeploymentCircuitBreaker:
           Enable: true
           Rollback: true
-      NetworkConfiguration:
-        AwsvpcConfiguration:
-          Subnets: !Ref Subnets
-          SecurityGroups: [!Ref AppSecurityGroup]
-          AssignPublicIp: !Ref AssignPublicIp
 
   # Exactly one scheduler, also during a deploy: the old task stops before the new one starts.
   SchedulerService:
@@ -915,18 +873,13 @@ Resources:
       Cluster: !Ref ClusterName
       TaskDefinition: !Ref SchedulerTask
       DesiredCount: !If [ServicesStarted, 1, 0]
-      LaunchType: FARGATE
+      LaunchType: EC2
       DeploymentConfiguration:
         MinimumHealthyPercent: 0
         MaximumPercent: 100
         DeploymentCircuitBreaker:
           Enable: true
           Rollback: true
-      NetworkConfiguration:
-        AwsvpcConfiguration:
-          Subnets: !Ref Subnets
-          SecurityGroups: [!Ref AppSecurityGroup]
-          AssignPublicIp: !Ref AssignPublicIp
 
   ScanSchedules:
     Type: AWS::Scheduler::ScheduleGroup
@@ -1295,5 +1248,3 @@ Outputs:
   SetupTaskFamily:
     Description: Run it with a command override for hosted:invite and the other runbook commands
     Value: crumb-setup
-  AppSecurityGroup:
-    Value: !Ref AppSecurityGroup
