@@ -3,6 +3,17 @@
 All notable changes to crumb are documented here.
 Commits follow the [Gitmoji](https://gitmoji.dev/) convention. Releases are versioned with CalVer.
 
+## [v2026.12.2-9c95a89] - 2026-12-02
+
+- ✨ let visitors switch the banner's language from a globe beside its title
+- 🔧 raise the banner ui chunk budget to 6 kb for the language switcher
+- ✨ offer nine more banner looks and quick type and shape choices in the theme editor
+- 💄 show the crumb mark in the header and the settings button unless the brand has a logo
+- 🐛 load dual-stack sites over ipv4 first in the public-only scanner
+- 📝 say that hosted crumb runs on the cluster's ec2 instances
+- 🐛 register the setup task without the empty cpu and memory of an ec2 definition
+- 🔧 run hosted crumb on the cluster's ec2 instances instead of fargate
+
 ## [v2026.12.1-f60ba73] - 2026-12-01
 
 - 📝 record the 2027 direction as built
