@@ -130,6 +130,15 @@ Resources:
                 Effect: Allow
                 Action: [ec2:DescribeSecurityGroups, ec2:DescribeSubnets, ec2:DescribeVpcs]
                 Resource: '*'
+              # The new task definitions and the schedule name these roles by ARN, which CloudFormation
+              # reads with the caller's permissions.
+              - Sid: ReadAppRoles
+                Effect: Allow
+                Action: iam:GetRole
+                Resource:
+                  - !Sub 'arn:aws:iam::${AWS::AccountId}:role/crumb-ecs-execution'
+                  - !Sub 'arn:aws:iam::${AWS::AccountId}:role/crumb-app-task'
+                  - !Sub 'arn:aws:iam::${AWS::AccountId}:role/crumb-scanner-scheduler'
               - Sid: UpdateScannerSchedule
                 Effect: Allow
                 Action: [scheduler:GetSchedule, scheduler:UpdateSchedule]
