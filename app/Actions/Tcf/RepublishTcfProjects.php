@@ -11,6 +11,7 @@ use App\Enums\SystemPublication;
 use App\Models\Project;
 use App\Models\Publication;
 use App\Models\TcfSetting;
+use App\Models\TcfVendorList;
 use App\Support\CurrentTeam;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -38,6 +39,11 @@ use Throwable;
  * history says so (SystemPublication::CmpVersion). An upgrade of crumb
  * therefore never reaches visitors with the next list by itself. On purpose
  * (`tcf:republish`, for an urgent fix) the installed runtime always ships.
+ *
+ * Without purpose only projects whose live version uses an older list than
+ * the stored one are republished, so `tcf:sync` can run it on every pass:
+ * a project that failed once is tried again on the next run, even when the
+ * list did not change in between.
  */
 final readonly class RepublishTcfProjects
 {
@@ -61,12 +67,16 @@ final readonly class RepublishTcfProjects
 
         // A project that ever had TCF has a settings row, even if it is off now.
         $settings = TcfSetting::query()->withoutTeamScope()->orderBy('id')->get(['team_id', 'project_id']);
+        $current = $onPurpose ? null : TcfVendorList::latest()?->version;
 
         foreach ($settings as $setting) {
-            $this->team->run($setting->team_id, function () use ($setting, $onPurpose, $dryRun, &$result): void {
+            $this->team->run($setting->team_id, function () use ($setting, $onPurpose, $dryRun, $current, &$result): void {
                 $project = Project::query()->with(['livePublication', 'pendingPublication'])->find($setting->project_id);
                 $live = $project?->livePublication;
                 if ($project === null || $live === null || ! isset($live->config->tcf)) {
+                    return;
+                }
+                if ($current !== null && (int) ($live->config->tcf->gvlVersion ?? 0) >= $current) {
                     return;
                 }
 
@@ -186,7 +196,8 @@ final readonly class RepublishTcfProjects
         $locales = Compiled::object($publication->locales);
         /** @var stdClass $file */
         foreach ((array) $locales as $locale => $file) {
-            $file->tcf = Compiled::object($tcf->locales[$locale]);
+            // During a banner experiment variant b's files are `b/<locale>`, with the same TCF texts.
+            $file->tcf = Compiled::object($tcf->locales[str_starts_with((string) $locale, 'b/') ? substr((string) $locale, 2) : $locale]);
         }
 
         return new Compiled($config, $locales, $scope, []);

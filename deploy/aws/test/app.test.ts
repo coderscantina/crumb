@@ -95,6 +95,8 @@ test('the scanner task has no task role and runs public-only', () => {
   const scanner = container('ScannerTask')
   expect(scanner.Command).toEqual(['--once'])
   expect(scanner.Environment).toContainEqual({ Name: 'CRUMB_SCANNER_PUBLIC_ONLY', Value: '1' })
+  // Fargate has no user namespaces for Chromium's sandbox; the worker keeps its credentials from the browser instead.
+  expect(scanner.Environment).toContainEqual({ Name: 'CRUMB_SCANNER_SANDBOX', Value: 'off' })
   const schedule = app.Resources.ScannerSchedule?.Properties.Target as {
     EcsParameters: { NetworkConfiguration: { AwsvpcConfiguration: { SecurityGroups: string[] } } }
   }
@@ -146,6 +148,16 @@ test('web, horizon, scheduler and setup share one environment and differ in thei
     // The load balancer and the CloudFront edges in front of it.
     TRUSTED_PROXIES: '${VpcCidr},${CloudFrontRanges}',
   })
+})
+
+// Decision 0025: the internal beta runs without TCF, which needs a real IAB CMP ID. Turning it on is a decision, not an edit.
+test('TCF stays off on hosted: no task names CRUMB_TCF_CMP_ID', () => {
+  const tasks = ['WebTask', 'HorizonTask', 'SchedulerTask', 'SetupTask', 'ScannerTask'].map(container)
+  const names = tasks.flatMap((task) => [
+    ...(task.Environment ?? []).map(({ Name }) => Name),
+    ...((task.Secrets ?? []) as Array<{ Name?: string }>).map(({ Name }) => Name),
+  ])
+  expect(names).not.toContain('CRUMB_TCF_CMP_ID')
 })
 
 test('secrets are SSM references, never values', () => {
