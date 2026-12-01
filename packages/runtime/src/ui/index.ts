@@ -59,9 +59,18 @@ const createUi: UiFactory = (host) => {
   const checked = (container: Element) => (): void =>
     host.accept(Array.from(container.querySelectorAll<HTMLInputElement>("input:checked"), (input) => input.name), true);
 
-  const keep = (): void => {
+  /** The categories the visitor's current choice allows, or in opt-out before a choice the preselected ones. */
+  const kept = (): string[] => {
     const selected = host.choices();
-    host.accept(optional.filter(({ key }) => selected[key]).map(({ key }) => key));
+    return optional.filter(({ key }) => selected[key]).map(({ key }) => key);
+  };
+  const keep = (): void => host.accept(kept());
+
+  /** "2 services · " in the locale's plural form, from `one:{count} service|other:{count} services`. Empty without the text. */
+  const plural = new Intl.PluralRules(texts.locale);
+  const counted = (count: number): string => {
+    const form = texts.banner.serviceCount?.match(`(^|\\|)(${plural.select(count)}|other):([^|]*)`);
+    return form ? `${form[3]?.replace("{count}", `${count}`)} · ` : "";
   };
 
   const categories = (prefix: string): HTMLElement => {
@@ -71,12 +80,16 @@ const createUi: UiFactory = (host) => {
       const text = texts.categories[key];
       const services = config.services.filter((service) => service.category === key);
       const input = h("input", { type: "checkbox", role: "switch", name: key, "aria-describedby": `${prefix}${key}` });
-      input.checked = key === "necessary" || selected[key] === true;
-      input.disabled = key === "necessary";
+      input.checked = selected[key] === true;
       const details = h(
         "details",
         {},
-        h("summary", {}, services.map((service) => texts.services[service.key]?.name ?? service.key).join(", ")),
+        h(
+          "summary",
+          {},
+          counted(services.length),
+          h("span", {}, services.map((service) => texts.services[service.key]?.name ?? service.key).join(", ")),
+        ),
         h(
           "ul",
           { class: "services" },
@@ -97,7 +110,8 @@ const createUi: UiFactory = (host) => {
         h(
           "li",
           { class: "category" },
-          h("label", {}, text?.name ?? key, input),
+          // Necessary carries no switch: it says that it is always on.
+          h("label", {}, text?.name ?? key, key === "necessary" ? h("span", { class: "always" }, texts.banner.alwaysOn ?? "Always on") : input),
           h("p", { id: `${prefix}${key}` }, text?.description ?? ""),
           ...(services.length ? [details] : []),
         ),
@@ -122,12 +136,12 @@ const createUi: UiFactory = (host) => {
     if (list) actions.append(button(optOut ? texts.banner.save : texts.banner.acceptAll, "button", optOut ? checked(list) : all));
     else actions.append(optOut ? button(texts.banner.close, "button", keep) : button(texts.banner.acceptAll, "button", all));
     if (list && !optOut) actions.append(button(texts.banner.save, "quiet", checked(list)));
-    if (!list) actions.append(button(texts.banner.settings, "link", () => showSettings()));
-    // On TCF projects the TCF notice is the introduction and the banner text with its links follows it.
+    // On TCF projects the TCF notice is the introduction and the banner text with its links follows it. The third
+    // choice is a row between the text and the pair, so it never reads as a third button beside them.
     const content = [
       h("h2", { class: "title", id: "crumb-title" }, texts.banner.title),
       ...(host.tcf ? [host.tcf.first(texts, () => showSettings()), description(texts)] : [description(texts)]),
-      ...(list ? [list] : []),
+      list ?? button(texts.banner.settings, "choose", () => showSettings()),
     ];
     // A dialog scrolls its content in .body above the choices, which stay in view as its footer (guard.css).
     panel.append(...(modal ? [h("div", { class: "body" }, ...content)] : content), actions);
@@ -155,7 +169,7 @@ const createUi: UiFactory = (host) => {
         h(
           "div",
           { class: "head" },
-          h("h2", { class: "title", id: "crumb-settings-title" }, texts.banner.title),
+          h("h2", { class: "title", id: "crumb-settings-title" }, texts.banner.settings),
           button("×", "close", () => dialog.close()),
         ),
         list,
@@ -175,16 +189,31 @@ const createUi: UiFactory = (host) => {
     open(dialog);
   };
 
+  /**
+   * The provider's initial as its mark, one sentence, then the buttons at the bottom, so a thumbnail could fill the
+   * space above. "Always allow" accepts the service's category on top of the current choice, as saving it on in the
+   * settings layer does. TCF projects leave it out: there only a click in a TCF layer may change the TC string.
+   */
   const placeholder = (frame: HTMLIFrameElement): void => {
-    const name = texts.services[frame.dataset.crumb ?? ""]?.name ?? frame.dataset.crumb ?? "";
+    const key = frame.dataset.crumb ?? "";
+    const name = texts.services[key]?.name ?? key;
+    const category = config.services.find((service) => service.key === key)?.category;
+    const allow = !host.tcf && category && texts.banner.placeholderAllow;
     frame.srcdoc =
       `<!doctype html><html lang="${texts.locale}" style="${escape(declarations.join(";"))}"` +
       Object.entries(attributes).map(([name, value]) => ` ${name}="${value}"`).join("") +
       `><meta charset="utf-8"><style>${darkRule(":root")}${__PLACEHOLDER_CSS__}</style>` +
-      `<p>${escape(texts.banner.placeholder.replace("{service}", name))}</p><button type="button">${escape(texts.banner.placeholderLoad)}</button>`;
+      `<b><i>${escape(name.charAt(0))}</i>${escape(name)}</b><p>${escape(texts.banner.placeholder.replace("{service}", name))}</p>` +
+      `<div><button type="button">${escape(texts.banner.placeholderLoad)}</button>` +
+      (allow ? `<button type="button">${escape(allow.replace("{service}", name))}</button>` : "") +
+      "</div>";
     frame.addEventListener(
       "load",
-      () => frame.contentDocument?.querySelector("button")?.addEventListener("click", () => host.load(frame)),
+      () => {
+        const [load, always] = frame.contentDocument?.querySelectorAll("button") ?? [];
+        load?.addEventListener("click", () => host.load(frame));
+        if (category) always?.addEventListener("click", () => host.accept([...kept(), category]));
+      },
       { once: true },
     );
   };

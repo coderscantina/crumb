@@ -12,7 +12,9 @@
  * instead of the address, the browser family, and no cookie from the
  * endpoint. The admin then finds the first visitor's consent ID, shows the
  * project's statistics once the rollup has counted them, and downloads the
- * client's records as CSV and PDF, which must match the stored rows. With --screenshots, the new admin pages are
+ * client's records as CSV and PDF, which must match the stored rows. A third
+ * visitor clicks Always allow on a YouTube placeholder, which must become a
+ * record like any other choice. With --screenshots, the new admin pages are
  * shot at 360 and 1280 px in light and dark into evidence/m05/.
  */
 import { Database } from 'bun:sqlite'
@@ -115,6 +117,14 @@ try {
   await dialog.getByRole('button', { name: 'Change details' }).click()
   await dialog.getByLabel('Key').fill('ga4')
   await dialog.getByLabel('Hosts').fill('tags.localhost')
+  await dialog.getByRole('button', { name: 'Add service' }).click()
+  await dialog.waitFor({ state: 'detached' })
+  // YouTube for the placeholder on the shop's unmarked embed, matched by the fixture video host.
+  await admin.getByRole('button', { name: 'Add service' }).first().click()
+  await dialog.getByRole('combobox', { name: /Search by name/ }).fill('YouTube')
+  await dialog.getByRole('option', { name: /^YouTube/ }).click()
+  await dialog.getByRole('button', { name: 'Change details' }).click()
+  await dialog.getByLabel('Hosts').fill('video.localhost')
   await dialog.getByRole('button', { name: 'Add service' }).click()
   await dialog.waitFor({ state: 'detached' })
 
@@ -298,6 +308,25 @@ try {
     'the PDF opens and lists every stored record'
   )
 
+  // Always allow on a placeholder is a choice like the settings layer's: it becomes a record.
+  const allowed = await allowFromPlaceholder(browser)
+  const after = new Database(env.DB_DATABASE, { readonly: true })
+  const newest = after
+    .query<Pick<StoredRecord, 'consent_id' | 'choices'>, []>(
+      'select consent_id, choices from consent_records order by id desc limit 1'
+    )
+    .get()
+  after.close()
+  const allowedChoices = JSON.parse(newest?.choices ?? '{}')
+  check(
+    allowed.beaconStatus === 204 &&
+      newest?.consent_id === allowed.consentId &&
+      allowedChoices.marketing === true &&
+      allowedChoices.analytics === false &&
+      allowed.loaded,
+    `Always allow YouTube on a placeholder becomes a record with marketing on and loads the video (${newest?.choices})`
+  )
+
   if (shots) await screenshots(browser, projectUrl, accepted.consentId)
 } finally {
   await browser?.close()
@@ -341,6 +370,34 @@ async function choose(browser: Browser, button: 'Accept all' | 'Reject all') {
       .filter((cookie) => cookie.domain === '127.0.0.1')
       .map((cookie) => cookie.name),
     region,
+  }
+}
+
+/** A fresh visitor on the shop's unmarked embed who clicks Always allow on its placeholder. */
+async function allowFromPlaceholder(browser: Browser) {
+  const visitor = await browser.newContext()
+  const page = await visitor.newPage()
+  const beacon = page.waitForResponse(
+    (response) => response.url() === `${app}/api/consent` && response.request().method() === 'POST'
+  )
+  await page.goto(`${shop}unmarked-iframe`)
+  await page
+    .frameLocator('iframe[data-crumb]')
+    .getByRole('button', { name: 'Always allow YouTube' })
+    .click()
+  const response = await beacon
+  const loaded = await page
+    .waitForFunction(() => document.querySelector('iframe')?.src.includes('/embed/fixture'))
+    .then(
+      () => true,
+      () => false
+    )
+  const state = (await visitor.cookies()).find((cookie) => cookie.name === 'crumb')?.value ?? ''
+  await visitor.close()
+  return {
+    consentId: decodeURIComponent(state).split('.')[0] ?? '',
+    beaconStatus: response.status(),
+    loaded,
   }
 }
 

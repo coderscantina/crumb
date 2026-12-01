@@ -73,6 +73,7 @@ const reactLayout = computed(
     <iframe
       data-crumb="youtube"
       data-src="https://www.youtube-nocookie.com/embed/VIDEO"
+      style={{ width: '100%', aspectRatio: '16 / 9', border: 0 }}
       suppressHydrationWarning
     />
   </body>
@@ -84,7 +85,7 @@ const platformCode = computed<Partial<Record<Platform, string>>>(() => ({
   react: reactLayout.value,
 }))
 
-const marked = `<script type="text/plain" data-crumb="google-analytics" src="https://www.googletagmanager.com/gtag/js?id=G-XXXX">${END}\n<iframe data-crumb="youtube" data-src="https://www.youtube-nocookie.com/embed/VIDEO"></iframe>`
+const marked = `<script type="text/plain" data-crumb="google-analytics" src="https://www.googletagmanager.com/gtag/js?id=G-XXXX">${END}\n<iframe data-crumb="youtube" data-src="https://www.youtube-nocookie.com/embed/VIDEO" style="width:100%;aspect-ratio:16/9;border:0"></iframe>`
 </script>
 
 <template>

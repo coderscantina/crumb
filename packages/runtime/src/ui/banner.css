@@ -11,11 +11,12 @@
   padding: calc(var(--crumb-spacing) * 1.25);
   max-height: calc(100vh - var(--crumb-spacing) * 2);
   overflow: auto;
-  font: 15px/1.5 var(--crumb-font);
+  font: 14px/1.5 var(--crumb-font);
   color: var(--crumb-text);
   background: var(--crumb-background);
   border: 1px solid var(--crumb-border);
-  border-radius: calc(var(--crumb-radius) * 1.5);
+  /* 14px with the default radius; buttons and rows inside take the radius itself. */
+  border-radius: calc(var(--crumb-radius) * 7 / 3);
   box-shadow: var(--crumb-shadow);
 }
 
@@ -114,16 +115,18 @@ dialog::backdrop {
 }
 
 .title {
-  margin: 0 0 6px;
-  font-size: 17px;
-  font-weight: 650;
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
   line-height: 1.3;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.011em;
+  text-wrap: balance;
 }
 
 .text {
   margin: 0;
   color: var(--crumb-muted);
+  text-wrap: pretty;
 }
 
 a {
@@ -153,12 +156,42 @@ button {
   background: color-mix(in srgb, var(--crumb-text) 8%, transparent);
 }
 
-.link {
-  color: var(--crumb-secondary);
+/* The third choice of the first layer: a full-width row with a chevron between hairlines, not a third button. */
+.choose {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 14px;
+  padding: 10px 2px;
+  color: var(--crumb-text);
   background: none;
-  border: 0;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  border: solid var(--crumb-border);
+  border-width: 1px 0;
+  border-radius: 0;
+}
+
+.choose:hover {
+  background: color-mix(in srgb, var(--crumb-text) 4%, transparent);
+}
+
+/* In a dialog the row ends the scrolling body, and the choices' own hairline is the one below it. */
+dialog .choose {
+  border-bottom: 0;
+  margin-bottom: -12px;
+}
+
+.choose::after,
+summary::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 4px 0 8px;
+  border: solid;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: -45deg;
+  opacity: 0.6;
 }
 
 .close {
@@ -195,6 +228,7 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: var(--crumb-spacing);
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -202,20 +236,23 @@ button {
 .category p {
   margin: 2px 0 0;
   color: var(--crumb-muted);
-  font-size: 14px;
+}
+
+.always {
+  color: var(--crumb-muted);
 }
 
 /* Off is an outlined track with a small thumb, on a filled track with a large one, so the two differ in shape as well
-   as colour. The always-on Necessary switch is drawn on, not faded, so it never reads as off. Track and primary keep
-   3:1 against the background (WCAG 1.4.11) wherever the editor's text contrast holds. */
+   as colour. Necessary has no switch but says "Always on". Track and primary keep 3:1 against the background
+   (WCAG 1.4.11) wherever the editor's text contrast holds. */
 [role="switch"] {
   appearance: none;
   flex: none;
   position: relative;
-  width: 44px;
-  height: 26px;
+  width: 40px;
+  height: 24px;
   margin: 0;
-  border-radius: calc(var(--crumb-radius) * 0.75);
+  border-radius: 12px;
   background: transparent;
   box-shadow: inset 0 0 0 2px var(--crumb-track);
   cursor: pointer;
@@ -226,9 +263,9 @@ button {
   position: absolute;
   top: 7px;
   left: 7px;
-  width: 12px;
-  height: 12px;
-  border-radius: calc(var(--crumb-radius) * 0.35);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
   background: var(--crumb-track);
 }
 
@@ -239,15 +276,10 @@ button {
 
 [role="switch"]:checked::after {
   top: 3px;
-  left: 21px;
-  width: 20px;
-  height: 20px;
-  border-radius: calc(var(--crumb-radius) * 0.5);
+  left: 19px;
+  width: 18px;
+  height: 18px;
   background: var(--crumb-on-primary);
-}
-
-[role="switch"]:disabled {
-  cursor: default;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -257,25 +289,49 @@ button {
 }
 
 details {
-  margin-top: 6px;
-  font-size: 14px;
+  margin-top: 8px;
 }
 
+/* "2 services · Name, Name" with a chevron that turns down when open, in place of the native triangle. The gap spaces
+   the parts, since a flex item drops its trailing space. */
 summary {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 2px 0;
+  font-weight: 500;
+  list-style: none;
   cursor: pointer;
-  color: var(--crumb-secondary);
-  padding: 4px 0;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary span {
+  font-weight: 400;
+  color: var(--crumb-muted);
+}
+
+[open] > summary::after {
+  rotate: 45deg;
 }
 
 .services {
-  margin: 4px 0 0;
-  padding: 0 0 0 12px;
+  margin: 8px 0 0;
+  padding: 0;
   list-style: none;
-  border-left: 2px solid var(--crumb-border);
+}
+
+/* An opened service sits on a light tint instead of a left border. */
+.services li {
+  padding: 8px 10px;
+  border-radius: var(--crumb-radius);
+  background: color-mix(in srgb, var(--crumb-text) 4%, var(--crumb-background));
 }
 
 .services li + li {
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
 .services p {

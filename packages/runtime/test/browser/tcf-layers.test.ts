@@ -92,7 +92,7 @@ describe("first layer", () => {
     const { page } = await visit(browser, ADS);
     await until(page, "cmpuishown");
     const layer = banner(page);
-    expect(await layer.locator(".body > *").evaluateAll((items) => items.map((item) => item.className))).toEqual(["title", "tcf", "text"]);
+    expect(await layer.locator(".body > *").evaluateAll((items) => items.map((item) => item.className))).toEqual(["title", "tcf", "text", "choose"]);
     expect(await first(page).locator("> *").evaluateAll((items) => items.slice(0, 2).map((item) => item.className))).toEqual(["text", "links"]);
     expect(await first(page).locator(".links button").allTextContents()).toEqual(["Partners (3)", "Object to legitimate interests", "Ad partners outside the IAB framework (3)"]);
     const purposes = first(page).locator(".list").first();
@@ -117,7 +117,7 @@ describe("first layer", () => {
   test("CC pol 10, C4: the first layer offers to consent and to customise the choices", async () => {
     const { page } = await visit(browser, ADS);
     await until(page, "cmpuishown");
-    expect(await banner(page).locator(".actions > *").allTextContents()).toEqual(["Reject all", "Accept all", "Settings"]);
+    expect(await banner(page).locator(".choose, .actions > *").allTextContents()).toEqual(["Choose what to allow", "Reject all", "Accept all"]);
   });
 
   test("CC pol 11, C5: the two main choices have the same text treatment and a contrast of 5:1, also where the theme's colours have less", async () => {
@@ -137,7 +137,7 @@ describe("first layer", () => {
       // Only a theme that falls short is changed.
       expect((await banner(page).getAttribute("data-contrast")) !== null).toBe(Object.keys(tokens).length > 0);
       // The settings layer's pair is held to the same.
-      await banner(page).getByRole("button", { name: "Settings" }).click();
+      await banner(page).getByRole("button", { name: "Choose what to allow" }).click();
       expect(await contrast(settingsLayer(page).locator(".actions > .button").first())).toBeGreaterThanOrEqual(5);
       await cleanup();
     }
@@ -352,7 +352,7 @@ describe("partner search", () => {
     const [onTrack, onThumb] = await look("v21");
     const [offTrack, offThumb] = await look("v8");
     expect(onTrack).not.toBe(offTrack);
-    expect([offThumb, onThumb]).toEqual(["12px", "20px"]);
+    expect([offThumb, onThumb]).toEqual(["10px", "18px"]);
   });
 });
 
@@ -470,7 +470,7 @@ describe("accessibility", () => {
       await page.keyboard.press("Tab");
       order.push(await focused());
     }
-    expect(order).toEqual(["Partners (3)", "Object to legitimate interests", "Ad partners outside the IAB framework (3)", "business.safety.google", "privacy policy", "Reject all", "Accept all", "Settings"]);
+    expect(order).toEqual(["Partners (3)", "Object to legitimate interests", "Ad partners outside the IAB framework (3)", "business.safety.google", "privacy policy", "Choose what to allow", "Reject all", "Accept all"]);
 
     await openSettings(page);
     const sizes = await section(page).locator("input, button, summary").evaluateAll((targets) => targets.map((target) => Math.min(target.getBoundingClientRect().width, target.getBoundingClientRect().height)));

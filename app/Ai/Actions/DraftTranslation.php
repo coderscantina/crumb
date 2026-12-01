@@ -56,6 +56,7 @@ final class DraftTranslation extends AiAction
             '- "Accept all" and "Reject all" are equally neutral and about as long. No persuasion, no exclamation marks.',
             '- Keep every placeholder in curly braces, such as {privacyPolicy} or {service}, exactly as written and as often as in the source.',
             '- Keep product and company names (Google Analytics, YouTube, Facebook) as they are.',
+            '- banner.serviceCount holds plural forms as <category>:<text>, joined by |. Write one form for each CLDR plural category the target language uses for whole numbers (zero, one, two, few, many, other), each with {count}, and always other.',
             '- Use the terms the GDPR and the ePrivacy Directive use in the official text of the target language, for example for consent and cookies.',
             'Answer with one JSON object that maps each path of the request to its translation, and nothing else.',
         ]);

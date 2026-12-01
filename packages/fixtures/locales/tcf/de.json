@@ -7,11 +7,14 @@
     "description": "Fixture-Text, kein geprüfter Rechtstext. Mehr in der {privacyPolicy}.",
     "acceptAll": "Alle akzeptieren",
     "rejectAll": "Alle ablehnen",
-    "settings": "Einstellungen",
+    "settings": "Auswählen, was Sie erlauben",
     "save": "Auswahl speichern",
     "close": "Schließen",
-    "placeholder": "{service} lädt Inhalte eines Drittanbieters.",
+    "placeholder": "Wenn Sie diesen Inhalt laden, kann {service} Cookies setzen und Daten wie Ihre IP-Adresse erhalten.",
     "placeholderLoad": "Inhalt laden",
+    "placeholderAllow": "{service} immer erlauben",
+    "alwaysOn": "Immer aktiv",
+    "serviceCount": "one:{count} Dienst|other:{count} Dienste",
     "privacyPolicy": "Datenschutzerklärung"
   },
   "links": {

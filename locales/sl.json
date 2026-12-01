@@ -1,17 +1,20 @@
 {
   "locale": "sl",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5). The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were drafted the same day by Claude (claude-fable-5-2).",
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5). The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were drafted the same day by Claude (claude-fable-5-2). The texts settings and placeholder were redrafted and placeholderAllow, alwaysOn and serviceCount drafted on 2026-12-01 by Claude (claude-opus-5-5).",
   "banner": {
     "title": "Nastavitve zasebnosti",
     "description": "Uporabljamo piškotke in podobne tehnologije. Nekateri so nujni za delovanje tega spletnega mesta. Z vašo privolitvijo jih mi in zunanji ponudniki uporabljamo tudi za vdelano vsebino, analizo uporabe spletnega mesta in oglaševanje. Privolitev je prostovoljna: zavrnete lahko enako preprosto, kot sprejmete, in svojo izbiro kadar koli spremenite ali prekličete. Več informacij: {privacyPolicy}.",
     "acceptAll": "Sprejmi vse",
     "rejectAll": "Zavrni vse",
-    "settings": "Nastavitve",
+    "settings": "Izberite, kaj dovolite",
     "save": "Shrani izbiro",
     "close": "Zapri",
-    "placeholder": "Ta vsebina storitve {service} je blokirana. Če jo naložite, se povežete s ponudnikom, ki lahko nastavi piškotke in prejme podatke, kot je vaš naslov IP.",
+    "placeholder": "Če naložite to vsebino, lahko {service} nastavi piškotke in prejme podatke, kot je vaš naslov IP.",
     "placeholderLoad": "Naloži vsebino",
+    "placeholderAllow": "Vedno dovoli {service}",
+    "alwaysOn": "Vedno vklopljeno",
+    "serviceCount": "one:{count} storitev|two:{count} storitvi|few:{count} storitve|other:{count} storitev",
     "privacyPolicy": "politika zasebnosti",
     "imprint": "pravno obvestilo",
     "cookieName": "Ime",
@@ -325,7 +328,7 @@
     },
     "banner.settings": {
       "state": "ai-draft",
-      "revision": "53c7255f3b3e"
+      "revision": "9137274cf083"
     },
     "banner.save": {
       "state": "ai-draft",
@@ -337,11 +340,23 @@
     },
     "banner.placeholder": {
       "state": "ai-draft",
-      "revision": "324c200b8908"
+      "revision": "b7ec32d3a637"
     },
     "banner.placeholderLoad": {
       "state": "ai-draft",
       "revision": "6a24b51261f2"
+    },
+    "banner.placeholderAllow": {
+      "state": "ai-draft",
+      "revision": "e33c7f61c994"
+    },
+    "banner.alwaysOn": {
+      "state": "ai-draft",
+      "revision": "8f8e2dcdb268"
+    },
+    "banner.serviceCount": {
+      "state": "ai-draft",
+      "revision": "46ab5ab7a544"
     },
     "banner.privacyPolicy": {
       "state": "ai-draft",

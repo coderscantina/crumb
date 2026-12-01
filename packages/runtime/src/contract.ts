@@ -409,6 +409,18 @@ export interface LocaleFile {
      */
     placeholderLoad: string;
     /**
+     * Second button of a click-to-load placeholder: accepts the service's category, as saving it on in the settings layer does. {service} is replaced by the service name. Without it the placeholder offers only placeholderLoad. Optional, added in schema 1.
+     */
+    placeholderAllow?: string;
+    /**
+     * Settings layer: shown beside the necessary category in place of a switch. Without it the runtime shows "Always on". Optional, added in schema 1.
+     */
+    alwaysOn?: string;
+    /**
+     * Settings layer: how many services a category has, ahead of their names. One form per plural category the locale needs (Intl.PluralRules), each `<category>:<text>` with {count}, joined by |, for example `one:{count} service|other:{count} services`. `other` is the fallback for a category without a form. Without it the row shows the names only. Optional, added in schema 1.
+     */
+    serviceCount?: string;
+    /**
      * Text of the {privacyPolicy} link and of each service's privacy policy link. Without it the link shows the URL's host.
      */
     privacyPolicy?: string;

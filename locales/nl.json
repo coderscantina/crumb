@@ -1,17 +1,20 @@
 {
   "locale": "nl",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5). The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were drafted the same day by Claude (claude-fable-5-2).",
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5). The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were drafted the same day by Claude (claude-fable-5-2). The texts settings and placeholder were redrafted and placeholderAllow, alwaysOn and serviceCount drafted on 2026-12-01 by Claude (claude-opus-5-5).",
   "banner": {
     "title": "Privacy-instellingen",
     "description": "Wij gebruiken cookies en vergelijkbare technieken. Sommige zijn nodig om deze website te laten werken. Met uw toestemming gebruiken wij en externe aanbieders ze ook voor ingesloten inhoud, om het gebruik van de website te analyseren en voor advertenties. Uw toestemming is vrijwillig: u kunt net zo makkelijk weigeren als accepteren, en uw keuze op elk moment wijzigen of intrekken. Meer in onze {privacyPolicy}.",
     "acceptAll": "Alles accepteren",
     "rejectAll": "Alles weigeren",
-    "settings": "Instellingen",
+    "settings": "Kiezen wat u toestaat",
     "save": "Keuze opslaan",
     "close": "Sluiten",
-    "placeholder": "Deze inhoud van {service} is geblokkeerd. Als u deze laadt, maakt u verbinding met de aanbieder, die cookies kan plaatsen en gegevens zoals uw IP-adres kan ontvangen.",
+    "placeholder": "Als u deze inhoud laadt, kan {service} cookies plaatsen en gegevens zoals uw IP-adres ontvangen.",
     "placeholderLoad": "Inhoud laden",
+    "placeholderAllow": "{service} altijd toestaan",
+    "alwaysOn": "Altijd aan",
+    "serviceCount": "one:{count} dienst|other:{count} diensten",
     "privacyPolicy": "privacyverklaring",
     "imprint": "juridische informatie",
     "cookieName": "Naam",
@@ -325,7 +328,7 @@
     },
     "banner.settings": {
       "state": "ai-draft",
-      "revision": "53c7255f3b3e"
+      "revision": "9137274cf083"
     },
     "banner.save": {
       "state": "ai-draft",
@@ -337,11 +340,23 @@
     },
     "banner.placeholder": {
       "state": "ai-draft",
-      "revision": "324c200b8908"
+      "revision": "b7ec32d3a637"
     },
     "banner.placeholderLoad": {
       "state": "ai-draft",
       "revision": "6a24b51261f2"
+    },
+    "banner.placeholderAllow": {
+      "state": "ai-draft",
+      "revision": "e33c7f61c994"
+    },
+    "banner.alwaysOn": {
+      "state": "ai-draft",
+      "revision": "8f8e2dcdb268"
+    },
+    "banner.serviceCount": {
+      "state": "ai-draft",
+      "revision": "46ab5ab7a544"
     },
     "banner.privacyPolicy": {
       "state": "ai-draft",

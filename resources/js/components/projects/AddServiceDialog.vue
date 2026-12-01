@@ -238,7 +238,7 @@ const submit = async () => {
 
 const markup = computed(() =>
   picked.value
-    ? `<script type="text/plain" data-crumb="${picked.value.key}" src="…">${END}\n<iframe data-crumb="${picked.value.key}" data-src="…"></iframe>`
+    ? `<script type="text/plain" data-crumb="${picked.value.key}" src="…">${END}\n<iframe data-crumb="${picked.value.key}" data-src="…" style="width:100%;aspect-ratio:16/9;border:0"></iframe>`
     : ''
 )
 

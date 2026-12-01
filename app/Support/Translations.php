@@ -128,15 +128,17 @@ final readonly class Translations
     }
 
     /**
-     * The `{name}` placeholders in a text, sorted, so two texts compare by the
-     * placeholders they carry.
+     * The `{name}` placeholders a text uses, each once and sorted, so two
+     * texts compare by the placeholders they carry. A text with plural forms
+     * (`banner.serviceCount`) repeats `{count}` once per form, and locales
+     * need different numbers of forms.
      *
      * @return array<int, string>
      */
     public static function placeholders(string $text): array
     {
         preg_match_all('/\{[A-Za-z]+\}/', $text, $matches);
-        $found = $matches[0];
+        $found = array_values(array_unique($matches[0]));
         sort($found);
 
         return $found;
