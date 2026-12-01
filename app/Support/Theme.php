@@ -23,6 +23,12 @@ final class Theme
 
     public const array COLORS = ['background', 'text', 'primary', 'secondary', 'border'];
 
+    /** Where the settings button sits, or `link` for a site that links to the settings itself. */
+    public const array TRIGGERS = ['bottom-left', 'bottom-right', 'edge-left', 'edge-right', 'link'];
+
+    /** The largest settings button margins in px: from the side, from the bottom. */
+    public const array MAX_MARGIN = [200, 600];
+
     public const array TOKENS = ['background', 'text', 'primary', 'secondary', 'border', 'font', 'radius', 'spacing', 'shadow', 'buttons', 'dark'];
 
     public const float MIN_CONTRAST = 4.5;
@@ -74,10 +80,28 @@ final class Theme
     }
 
     /**
+     * The settings button as the published config carries it: where it sits
+     * and its margins, or nothing when the site links to the settings itself
+     * or has no way back to them.
+     *
+     * @param  array{settingsButton?: string, settingsButtonMargin?: array{int, int}}  $theme
+     * @return array{settingsButton?: string, settingsButtonMargin?: array{int, int}}
+     */
+    public static function trigger(array $theme): array
+    {
+        $button = $theme['settingsButton'] ?? null;
+        if ($button === null || $button === 'link') {
+            return [];
+        }
+
+        return ['settingsButton' => $button, ...array_intersect_key($theme, ['settingsButtonMargin' => true])];
+    }
+
+    /**
      * What breaks the guardrails, by field, as translation keys with their
      * replacements. Empty when the theme may be saved.
      *
-     * @param  array{layout: string, position: string, tokens: array<string, string|array<string, string>>, css: string, settingsButton?: string}  $theme
+     * @param  array{layout: string, position: string, tokens: array<string, string|array<string, string>>, css: string, settingsButton?: string, settingsButtonMargin?: array{int, int}}  $theme
      * @return array<string, string>
      */
     public static function violations(array $theme): array

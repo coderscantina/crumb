@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-01. Read by agents at the start of a thread; rewrite it before handing back.
+Updated 2026-12-02. Read by agents at the start of a thread; rewrite it before handing back.
 
 ## Branches
 
@@ -53,6 +53,7 @@ Checked: CI (PHPUnit on SQLite, MySQL and MySQL with Redis, shared-host smoke, i
 
 ## Unmerged branches
 
+- `t3/configurable-privacy-trigger`: the privacy trigger in the theme editor. A switch, a privacy button or a privacy link, four positions (floating left or right, recessed left or right, flush against the edge like a tab) and margins from the side and the bottom (0 to 200 and 0 to 600 px). The published config gains `edge-left`/`edge-right` for `theme.settingsButton` and an optional `theme.settingsButtonMargin: [side, bottom]`, both in schema 1; a link publishes nothing and the editor and install guide show `<a href="#" onclick="crumb.open();return false">`. TCF projects keep the button bottom left and the editor says so. UI chunk 5,456 of 5,632 B (+97 B). Screenshots in `evidence/ux/privacy-trigger/`. Checked: `bin/gate` (without `tests/Reactive`), `bun run check` in packages/runtime and fixtures, `bun tests/e2e/{project,publish}.ts`. Waiting for Mike's merge.
 - `t3/isolate-redis-key-prefixes`: crumb's local Redis keys set apart by prefix. `.env.example` names every prefix (databases 6 and 7, `crumb-database-`, `crumb_horizon:`, `crumb-cache-`, `crumb-session`, `crumb:reverb`), `bin/worktree-redis` gives a worktree `crumb-wt-<tag>-` and deletes its keys by that prefix, and the reactive suite writes under `crumb-test-reactive-`. Checked: the reactive suite on MySQL and Redis, pint, PHPStan, a worktree run with a cache key, a plain key, a queued job and Horizon, then the cleanup. Waiting for Mike's merge.
 - `t3/finish-shopify-install-guide` (`c410c71`): the Shopify consent bridge, parked. During a re-ask in an opt-out region it sends the preselected categories to Shopify before the visitor answers; it needs `crumb.state()` to tell a re-ask from a saved choice. Its commits are in `main`'s history but reverted by `f967774`. It replaces `t3/shopify-consent-install-guide` (WIP `e8c9542`, worktree `~/.t3/worktrees/crumb/t3-4cedd6e9-03a452e999c3bc83`, which holds uncommitted files that aren't ours).
 - Shared Valkey code on `valkey-shared` in barkeep (`84b3663`), roadie (`41f17405`, worktree `.claude/worktrees/valkey-shared`) and b10cks (`90f731f1`, worktree `cms-valkey-shared`). Not merged; they ship with the Valkey runbook.

@@ -1394,7 +1394,7 @@
       "tcfCmpUnlisted": "The installation's CMP ID is not on IAB's CMP list: check CRUMB_TCF_CMP_ID.",
       "tcfCmpDeleted": "IAB has deleted the installation's CMP ID from its CMP list: TCF cannot be published with it.",
       "tcfLayout": "TCF needs the modal layout, which covers the page until the visitor chooses: change it in the theme.",
-      "tcfSettingsButton": "TCF needs a way back to the settings on every page: turn on the settings button in the theme, or confirm in the TCF tab that every page links to them.",
+      "tcfSettingsButton": "TCF needs a way back to the settings on every page: turn on the privacy button in the theme, or confirm in the TCF tab that every page links to them.",
       "tcfContrast": "TCF needs a contrast of at least 5:1 for the main buttons: pick a stronger primary colour in the theme.",
       "tcfCss": "TCF projects cannot use custom CSS, which could hide what visitors must see: empty it in the theme.",
       "tcfGroupLink": "TCF with consent shared across subdomains needs the page about the group of sites: add its link in the settings.",
@@ -1640,9 +1640,37 @@
       "default": "Default",
       "css": "Custom CSS",
       "cssHint": "Applies inside the banner only. It may not load files or animate.",
-      "settingsButton": "Settings button",
-      "settingsButtonHint": "Lets visitors change their choice later, from a small button in this corner. Pages with the cookie information do without it.",
-      "settingsButtonOff": "Off",
+      "trigger": {
+        "title": "Privacy trigger",
+        "hint": "How visitors get back to their cookie choice from any page.",
+        "form": "Form",
+        "forms": {
+          "button": "Privacy button",
+          "buttonHint": "A small cookie button on every page once the visitor chose. Pages with the cookie information do without it.",
+          "link": "Privacy link",
+          "linkHint": "No button. Your site links to the cookie settings itself, for example in the footer."
+        },
+        "place": "Position",
+        "places": {
+          "bottom-left": "Left, floating",
+          "bottom-right": "Right, floating",
+          "edge-left": "Left, recessed",
+          "edge-right": "Right, recessed"
+        },
+        "placeHints": {
+          "float": "Floats above the page, at the distances below from the bottom corner.",
+          "edge": "Sits flush against the edge of the window like a tab, at the distance below from the bottom."
+        },
+        "margins": {
+          "side": "From the side",
+          "bottom": "From the bottom"
+        },
+        "linkHint": "Put this link on every page, for example in the footer. It opens the cookie settings.",
+        "offHint": "Without a trigger, visitors change their choice only on the page with the cookie information. A link like this one on every page opens the cookie settings:",
+        "linkLabel": "Link to the cookie settings",
+        "linkText": "Cookie settings",
+        "tcf": "This project uses TCF, so its banner still shows the button bottom left: TCF needs a way back to the settings on every page."
+      },
       "save": "Save theme",
       "firstLayer": "Banner",
       "settingsLayer": "Settings",
@@ -1821,8 +1849,8 @@
       "notSelected": "{vendor} (not selected)",
       "tooManyVendors": "{count} vendors are selected. Visitors can hardly weigh more than {limit}: keep the ones the publisher works with.",
       "resurface": "Pages link to the cookie settings themselves",
-      "resurfaceHint": "TCF needs a way back to the cookie settings on every page, and the floating settings button is off. Turn this on only when every page has its own link to the settings, for example in the footer or in the cookie information.",
-      "resurfaceTheme": "Turn the settings button on instead",
+      "resurfaceHint": "TCF needs a way back to the cookie settings on every page, and the privacy button is off. Turn this on only when every page has its own link to the settings, for example in the footer or in the cookie information.",
+      "resurfaceTheme": "Turn the privacy button on instead",
       "status": {
         "title": "Status",
         "gvlAge": "IAB updated it {when}.",
@@ -1998,8 +2026,11 @@
       "layout": "The layout changes from {from} to {to}",
       "position": "The position changes from {from} to {to}",
       "look": "Colours, buttons or shape look different",
-      "settings-button": "Settings button: {to}",
-      "settings-button-off": "The settings button is removed",
+      "settings-button": "Privacy button: {to}",
+      "settings-button-off": "The privacy button is removed",
+      "settings-button-margin": "The privacy button sits {side} px from the side and {bottom} px from the bottom",
+      "settings-button-margin-edge": "The privacy button sits {bottom} px from the bottom",
+      "settings-button-margin-off": "The privacy button goes back to its default distance from the corner",
       "shared-consent": "Consent is shared across the subdomains of {to}",
       "shared-consent-off": "Consent is no longer shared across subdomains",
       "policy-default": "The default mode changes from {from} to {to}",
@@ -2108,6 +2139,7 @@
       "platform": "Platform",
       "show": "Show",
       "markupHint": "A tag crumb loads as a managed script needs nothing here. Any other script or iframe in the page's HTML that waits for consent needs this markup, with the key of its service. Without it, the browser can contact its host before the visitor agrees. An iframe sized with width 100% and an aspect ratio fits a phone; a fixed width cuts it off.",
+      "settingsLinkHint": "Opens the cookie settings from any page, for example in the footer. A project without the privacy button needs it on every page.",
       "platforms": {
         "html": {
           "name": "HTML",

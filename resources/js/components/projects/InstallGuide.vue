@@ -5,6 +5,7 @@ import CodeSnippet from '~/components/projects/CodeSnippet.vue'
 import StatPanel from '~/components/stats/StatPanel.vue'
 import { Button } from '~/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
+import { settingsLink } from '~/lib/settings-link'
 import { useI18n } from '~/plugins/i18n'
 
 /**
@@ -52,6 +53,7 @@ const bodyId = useId()
 
 const tag = computed(() => `<script src="${props.project.pointerUrl}">${END}`)
 const embed = '<div data-crumb-cookies></div>'
+const settingsLinkCode = computed(() => settingsLink(t('projects.theme.trigger.linkText')))
 
 const shopwareTemplate = computed(
   () => `{% sw_extends '@Storefront/storefront/layout/meta.html.twig' %}
@@ -172,6 +174,20 @@ const marked = `<script type="text/plain" data-crumb="google-analytics" src="htt
         <CodeSnippet
           :code="embed"
           :label="t('projects.cookieEmbed.title')"
+        />
+      </div>
+
+      <div
+        class="grid gap-3 border-t border-border pt-5"
+        data-install-settings-link
+      >
+        <div class="grid gap-1">
+          <h3 class="font-medium text-primary">{{ t('projects.theme.trigger.linkLabel') }}</h3>
+          <p class="text-sm text-pretty text-muted">{{ t('projects.install.settingsLinkHint') }}</p>
+        </div>
+        <CodeSnippet
+          :code="settingsLinkCode"
+          :label="t('projects.theme.trigger.linkLabel')"
         />
       </div>
 

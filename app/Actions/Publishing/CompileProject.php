@@ -88,8 +88,8 @@ final readonly class CompileProject
                 'position' => $project->theme['position'],
                 'tokens' => (object) collect(Theme::tokens($project->theme))->sortKeys()->all(),
                 'css' => $project->theme['css'],
-                // Optional in the schema: without it there is no settings button.
-                ...(isset($project->theme['settingsButton']) ? ['settingsButton' => $project->theme['settingsButton']] : []),
+                // Optional in the schema: without them there is no settings button.
+                ...Theme::trigger($project->theme),
             ],
             'tcf' => $tcf?->config,
         ];
@@ -197,7 +197,7 @@ final readonly class CompileProject
     {
         return array_keys(array_filter([
             'projects.problems.tcfLayout' => $project->theme['layout'] !== 'modal',
-            'projects.problems.tcfSettingsButton' => ! isset($project->theme['settingsButton']) && ! ($project->tcfSetting->resurface_link ?? false),
+            'projects.problems.tcfSettingsButton' => Theme::trigger($project->theme) === [] && ! ($project->tcfSetting->resurface_link ?? false),
             'projects.problems.tcfContrast' => Theme::buttonContrast($project->theme) < Theme::TCF_BUTTON_CONTRAST,
             'projects.problems.tcfCss' => trim($project->theme['css']) !== '',
             'projects.problems.tcfGroupLink' => ! $project->isTest() && $project->cookie_domain !== null && $project->group_url === null,

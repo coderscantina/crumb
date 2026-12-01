@@ -58,8 +58,11 @@ final class ProjectData extends Data
         public string $position,
         public ThemeTokensData $tokens,
         public string $css,
-        #[LiteralTypeScriptType("'bottom-left' | 'bottom-right' | null")]
+        #[LiteralTypeScriptType("'bottom-left' | 'bottom-right' | 'edge-left' | 'edge-right' | 'link' | null")]
         public ?string $settingsButton,
+        /** @var array{int, int}|null */
+        #[LiteralTypeScriptType('[number, number] | null')]
+        public ?array $settingsButtonMargin,
         #[LiteralTypeScriptType('Record<string, Record<string, string>>')]
         public array $texts,
         public int $version,
@@ -112,6 +115,7 @@ final class ProjectData extends Data
             tokens: ThemeTokensData::from($project->theme['tokens'] ?? []),
             css: $project->theme['css'],
             settingsButton: $project->theme['settingsButton'] ?? null,
+            settingsButtonMargin: $project->theme['settingsButtonMargin'] ?? null,
             texts: $project->texts,
             version: $project->currentVersion(),
             liveVersion: $live?->config_version,

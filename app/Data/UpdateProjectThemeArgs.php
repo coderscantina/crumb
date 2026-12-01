@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Data;
 
+use App\Support\Theme;
 use Spatie\LaravelData\Attributes\Validation\In;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -29,22 +30,44 @@ final class UpdateProjectThemeArgs extends Data
         public ?ThemeTokensData $tokens = null,
         #[Max(10000)]
         public ?string $css = null,
-        // Null: no settings button.
-        #[In(['bottom-left', 'bottom-right']), LiteralTypeScriptType("'bottom-left' | 'bottom-right' | null")]
+        // The privacy trigger: a settings button where it sits, `link` when the
+        // site links to the settings itself, null for none (Theme::trigger()).
+        #[In(Theme::TRIGGERS), LiteralTypeScriptType("'bottom-left' | 'bottom-right' | 'edge-left' | 'edge-right' | 'link' | null")]
         public ?string $settingsButton = null,
+        // The button's distance in px from the side and the bottom; null for the default.
+        /** @var array{int, int}|null */
+        #[LiteralTypeScriptType('[number, number] | null')]
+        public ?array $settingsButtonMargin = null,
     ) {}
 
     /**
-     * @return array{layout: string, position: string, tokens: array<string, string|array<string, string>>, css: string, settingsButton?: string}
+     * @return array<string, array<int, string>>
+     */
+    public static function rules(): array
+    {
+        return [
+            'settingsButtonMargin' => ['nullable', 'list', 'size:2'],
+            'settingsButtonMargin.0' => ['integer', 'between:0,'.Theme::MAX_MARGIN[0]],
+            'settingsButtonMargin.1' => ['integer', 'between:0,'.Theme::MAX_MARGIN[1]],
+        ];
+    }
+
+    /**
+     * The theme as stored. Margins only with a button to place.
+     *
+     * @return array{layout: string, position: string, tokens: array<string, string|array<string, string>>, css: string, settingsButton?: string, settingsButtonMargin?: array{int, int}}
      */
     public function theme(): array
     {
+        $button = $this->settingsButton !== null && $this->settingsButton !== 'link';
+
         return [
             'layout' => $this->layout,
             'position' => $this->position,
             'tokens' => $this->tokens?->set() ?? [],
             'css' => trim($this->css ?? ''),
             ...($this->settingsButton !== null ? ['settingsButton' => $this->settingsButton] : []),
+            ...($button && $this->settingsButtonMargin !== null ? ['settingsButtonMargin' => array_map(intval(...), $this->settingsButtonMargin)] : []),
         ];
     }
 }
