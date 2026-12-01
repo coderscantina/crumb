@@ -22,8 +22,9 @@ Point the domain's document root at the `public/` folder inside `crumb/`. On all
 
 Open `https://crumb.example.com`. As long as the folder has no `.env`, every address answers with the installer.
 
-1. **Check.** It reads the PHP version, the extensions, whether every file arrived, whether PHP can write to the folders it needs (the `crumb` folder itself for `.env`, `storage/`, `bootstrap/cache/`, `database/` and `public/crumb/`, where published banners land), and whether the document root is right. Fix what it marks and reload.
+1. **Check.** It reads the PHP version, the extensions, whether every file arrived, whether PHP can write to the folders it needs (the `crumb` folder itself for `.env`, `storage/`, `bootstrap/cache/`, `database/` and `public/crumb/`, where published banners land), and whether the document root is right. Fix what it marks and reload. Once every check passes it writes a setup code to `storage/app/setup/setup-code.txt` in the `crumb` folder.
 2. **Settings.**
+   - The setup code. Whoever installs becomes the owner and root, and the domain is public from the moment of the upload, so the installer asks for proof that you have the host's files: open `storage/app/setup/setup-code.txt` with your FTP program or the host's file manager and copy the code. The folder is outside the document root, so nobody can read it over the web. Do the install soon after the upload all the same; the file is deleted once the install is done.
    - The URL crumb runs at. Banners are served from `<URL>/crumb/` and send consent to `<URL>/api/consent`; [publishing](publishing.md) lists the settings that change that.
    - The database. The installer connects once before it continues, and refuses a database that holds a crumb install already. SQLite always lives in `database/database.sqlite`.
    - Mail: an SMTP server, the host's sendmail, or none (mail is written to `storage/logs/laravel.log`, for trying crumb out). Invites and password resets go out by mail, so a live install needs one of the first two.

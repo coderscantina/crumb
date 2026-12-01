@@ -25,11 +25,19 @@ use Throwable;
  * lock, and no input names a path: SQLite always lives in
  * database/database.sqlite.
  *
+ * Whoever installs becomes root, and the domain is public from the upload
+ * on. So the settings step asks for a setup code the installer writes to
+ * storage/app/setup/setup-code.txt, outside the document root: only someone
+ * with the host's files (FTP, the file manager) can read it. It is deleted
+ * once the install is done.
+ *
  * Syntax stays at PHP 8.1, so an older host still sees which PHP to pick.
  */
 final class Installer
 {
     private const COOKIE = 'crumb_install';
+
+    private const SETUP_CODE = '/storage/app/setup/setup-code.txt';
 
     private const MIN_PHP = '8.5.0';
 
@@ -66,7 +74,38 @@ final class Installer
             return;
         }
 
+        if ($passed) {
+            $this->setupCode();
+        }
+
         $this->render($step, $passed ? 200 : 503, ['checks' => $checks, 'values' => $this->defaults()]);
+    }
+
+    /**
+     * The code that proves access to the host's files, written on first use.
+     * Null when it cannot be written, which the check step reports through
+     * the writable storage/ check.
+     */
+    private function setupCode(): ?string
+    {
+        $path = $this->base.self::SETUP_CODE;
+
+        if (! is_file($path)) {
+            if (! is_dir(dirname($path)) && ! @mkdir(dirname($path), 0700, true)) {
+                return null;
+            }
+
+            $handle = @fopen($path, 'x');
+            if ($handle !== false) {
+                fwrite($handle, implode('-', str_split(bin2hex(random_bytes(12)), 6))."\n");
+                fclose($handle);
+                @chmod($path, 0600);
+            }
+        }
+
+        $code = @file_get_contents($path);
+
+        return is_string($code) && trim($code) !== '' ? trim($code) : null;
     }
 
     /** Whether any sign of an install exists. Checked again under the lock. */
@@ -101,6 +140,11 @@ final class Installer
                 $this->render('installed', 409);
 
                 return;
+            }
+
+            $code = $this->setupCode();
+            if ($code === null || ! hash_equals($code, strtolower(str_replace(' ', '', $values['setup_code'])))) {
+                $this->errors['setup_code'] = 'This is not the setup code. Open storage/app/setup/setup-code.txt in the crumb folder with your FTP program or the host\'s file manager and copy the code from there.';
             }
 
             $env = $this->validate($values);
@@ -164,6 +208,7 @@ final class Installer
             return;
         }
 
+        $this->forgetSetupCode();
         $this->render('done', 200, ['url' => $env['APP_URL'], 'base' => $this->base]);
     }
 
@@ -218,6 +263,12 @@ final class Installer
         }
 
         return $this->errors === [] ? $env : null;
+    }
+
+    /** Deletes the setup code once the install is done; it proves nothing any more. */
+    private function forgetSetupCode(): void
+    {
+        @unlink($this->base.self::SETUP_CODE);
     }
 
     /**
@@ -379,6 +430,7 @@ final class Installer
         $host = preg_replace('/[^A-Za-z0-9.:\[\]-]/', '', (string) ($_SERVER['HTTP_HOST'] ?? 'localhost'));
 
         return [
+            'setup_code' => '',
             'app_url' => ($https ? 'https://' : 'http://').$host,
             'db_connection' => 'mysql',
             'db_host' => 'localhost',
