@@ -24,6 +24,12 @@ None. Outside Git: the integration worktree's `.demo/seed-project.ts` now writes
 - Demo at https://consent.crumb.test and https://site.crumb.test (Mike's nginx, `/opt/homebrew/etc/nginx/sites-enabled/40-crumb.conf`; MySQL `crumb_demo`; brew `php@8.5`; `CRUMB_TCF_CMP_ID=4095` with IAB's live vendor list), served from this worktree. `php artisan schedule:work` plays cron, PID in `.demo/pids`. `.demo/seed-project.ts` recreates the "Demo site" project after a fresh seed.
 - The demo's MySQL database was rebuilt with `migrate:fresh --seed` and `.demo/seed-project.ts` after the agency wave merged (Mike's go, 2026-11-29).
 
+## Merged on 2026-12-01 (from `t3/improve-service-recognition`)
+
+- 11 cloud content management systems and 3 entries for a site's own cookies (`i18n_redirected`, `PHPSESSID`, `laravel_session`) in the service catalogue as necessary services (86 entries now), YouTube's thumbnail and video hosts in its entry, their descriptions in all 27 locales (DE and EN approved by Mike, 25 AI drafts), and a paragraph in [scanning](scanning.md#findings). A project that already has YouTube keeps its copied hosts, so its thumbnail hosts stay unknown there until added by hand; the new entries have no logos.
+
+Checked: `bin/gate` (without `tests/Reactive`) and `bun tests/e2e/project.ts`. Adding "Nuxt i18n" from an `i18n_redirected` finding was not driven in a browser.
+
 ## Merged on 2026-11-30 (on `main`, pushed, CI green at `0c0f0cd`)
 
 - Decisions [0025](decisions/0025-internal-beta.md) (internal beta) and [0026](decisions/0026-environments.md) (environments), 0019 and 0020 adopted, the milestone 11 brief.
