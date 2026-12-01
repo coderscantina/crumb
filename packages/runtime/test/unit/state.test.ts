@@ -7,20 +7,26 @@ const fixture: Config = await readFixture("Config", "configs/opt-in-eu.json");
 const day = 86400;
 const at = 1_800_000_000;
 const id = "3f2b8c1e-7a4d-4e9b-9c2a-5d6e7f8a9b0c";
-const rejected: Stored = { id, scope: fixture.scopeVersion, version: fixture.version, at, accepted: [] };
+const rejected: Stored = { id, scope: fixture.scopeVersion, version: fixture.version, at, accepted: [], gpc: false };
 const accepted: Stored = { ...rejected, accepted: ["functional", "analytics", "marketing"] };
 
 describe("stored state", () => {
   test("round-trips through the cookie format", () => {
-    expect(parse(serialize(accepted))).toEqual(accepted);
-    expect(parse(serialize(rejected))).toEqual(rejected);
-    expect(serialize(accepted)).toBe(`${id}.2.3.${at}.functional+analytics+marketing`);
+    expect(parse(serialize(accepted, fixture.project), fixture.project)).toEqual(accepted);
+    expect(parse(serialize(rejected, fixture.project), fixture.project)).toEqual(rejected);
+    expect(parse(serialize({ ...rejected, gpc: true }, fixture.project), fixture.project)).toEqual({ ...rejected, gpc: true });
+    expect(serialize(accepted, fixture.project)).toBe(`${id}.2.3.${at}.functional+analytics+marketing.${fixture.project}.0`);
   });
 
   test("ignores values it did not write", () => {
-    expect(parse(undefined)).toBeNull();
-    expect(parse("yes")).toBeNull();
-    expect(parse(`${id}.2.3`)).toBeNull();
+    expect(parse(undefined, fixture.project)).toBeNull();
+    expect(parse("yes", fixture.project)).toBeNull();
+    expect(parse(`${id}.2.3`, fixture.project)).toBeNull();
+  });
+
+  test("ignores another project's choice and a choice from before the project key was stored", () => {
+    expect(parse(serialize(accepted, "otherproject"), fixture.project)).toBeNull();
+    expect(parse(`${id}.2.3.${at}.functional+analytics+marketing`, fixture.project)).toBeNull();
   });
 });
 

@@ -115,7 +115,48 @@ describe("opt-out", () => {
     expect(await banner(page).count()).toBe(0);
     expect(server.beacons).toHaveLength(1);
     const expected = await readFixture("Beacon", "beacons/opt-out-us-ca-gpc.json");
-    expect(server.beacons[0]).toEqual({ valid: true, body: { ...expected, consentId: expect.any(String) } });
+    expect(server.beacons[0]).toEqual({ valid: true, status: 204, body: { ...expected, consentId: expect.any(String) } });
+  });
+
+  describe("a returning visitor with GPC (0006)", () => {
+    const now = () => Math.floor(Date.now() / 1000);
+    const returning = async (gpcWhenChosen: boolean, options: Parameters<typeof serve>[0]) => {
+      const server = await serve(options);
+      servers.push(server);
+      const page = await open(browser, server.url("http://blog.localhost/robots.txt"), { gpc: true });
+      pages.push(page);
+      const value = `3f2b8c1e-7a4d-4e9b-9c2a-5d6e7f8a9b0c.1.2.${now()}.functional+analytics+marketing.fxblog.${+gpcWhenChosen}`;
+      await page.context().addCookies([{ name: "crumb", value, url: server.url("http://blog.localhost/") }]);
+      const requested: string[] = [];
+      page.on("request", (request) => requested.push(new URL(request.url()).hostname));
+      await page.goto(server.url("http://blog.localhost/post"), { waitUntil: "load" });
+      await settle(page);
+      return { server, page, requested };
+    };
+
+    test("in an opt-out region, a choice made without GPC becomes a reject before anything runs", async () => {
+      const { server, page, requested } = await returning(false, { region: "US-CA" });
+      expect(await state(page)).toMatchObject({ mode: "opt-out", choices: { functional: false, analytics: false, marketing: false } });
+      expect(requested).not.toContain("video.localhost");
+      expect(await cookieNames(page)).not.toContain("_ga");
+      expect(server.beacons.map(({ body }) => body)).toEqual([expect.objectContaining({ gpc: true, mode: "opt-out", choices: { functional: false, analytics: false, marketing: false } })]);
+    });
+
+    test("the region lookup decides for a held choice: opt-out rejects, opt-in keeps it", async () => {
+      const optOut = await returning(false, { lookupRegion: "US-CA" });
+      expect(await state(optOut.page)).toMatchObject({ mode: "opt-out", choices: { analytics: false } });
+      expect(optOut.requested).not.toContain("video.localhost");
+
+      const optIn = await returning(false, { lookupRegion: "AT" });
+      expect(await state(optIn.page)).toMatchObject({ mode: "opt-in", choices: { analytics: true } });
+      expect(optIn.server.beacons).toEqual([]);
+    });
+
+    test("a choice made with GPC on holds in an opt-out region", async () => {
+      const { server, page } = await returning(true, { region: "US-CA" });
+      expect(await state(page)).toMatchObject({ mode: "opt-out", choices: { functional: true, analytics: true, marketing: true } });
+      expect(server.beacons).toEqual([]);
+    });
   });
 
   test("without a CDN signal, the region lookup decides", async () => {
@@ -313,6 +354,23 @@ describe("blocking", () => {
     expect(await page.locator("iframe").last().getAttribute("data-crumb")).toBe("youtube");
   });
 
+  test("a revoke stops a loaded iframe of the revoked service and shows its placeholder, without a reload", async () => {
+    const { page } = await visit("http://blog.localhost/post");
+    await page.evaluate(() => (window as unknown as { crumb: { acceptAll(): void } }).crumb.acceptAll());
+    await page.waitForFunction(() => document.querySelector("iframe")?.getAttribute("src"));
+    await page.evaluate(() => {
+      (window as unknown as { kept: boolean }).kept = true;
+      (window as unknown as { crumb: { accept(categories: string[]): void } }).crumb.accept(["functional", "analytics"]);
+    });
+    await settle(page);
+
+    expect(await page.evaluate(() => (window as unknown as { kept?: boolean }).kept)).toBe(true);
+    const frame = page.locator("iframe");
+    expect(await frame.getAttribute("src")).toBeNull();
+    expect(await frame.getAttribute("data-src")).toMatch(/^http:\/\/video\.localhost:\d+\/embed\/fixture$/);
+    await expect(page.frameLocator("iframe").getByRole("button", { name: "Load content" }).isVisible()).resolves.toBe(true);
+  });
+
   test("a revoke deletes the service's cookies and reloads the page", async () => {
     const { page } = await visit("http://shop.localhost/product");
     await banner(page).getByRole("button", { name: "Accept all" }).click();
@@ -325,6 +383,58 @@ describe("blocking", () => {
     await settle(page);
     expect(await cookieNames(page)).not.toContain("_ga");
     expect(await cookieNames(page)).not.toContain("_ga_FIXTURE");
+  });
+});
+
+describe("project-bound state", () => {
+  test("another project's choice on the origin, or one stored without a project, is no choice here", async () => {
+    for (const value of [
+      `3f2b8c1e-7a4d-4e9b-9c2a-5d6e7f8a9b0c.3.3.${Math.floor(Date.now() / 1000)}.functional+analytics+marketing.fxother.0`,
+      `3f2b8c1e-7a4d-4e9b-9c2a-5d6e7f8a9b0c.3.3.${Math.floor(Date.now() / 1000)}.functional+analytics+marketing`,
+    ]) {
+      const server = await serve();
+      servers.push(server);
+      const context = await browser.newContext();
+      await context.addCookies([{ name: "crumb", value, url: server.url("http://shop.localhost/") }]);
+      const page = await context.newPage();
+      pages.push(page);
+      await page.goto(server.url("http://shop.localhost/"), { waitUntil: "load" });
+      await settle(page);
+      expect(await state(page)).toMatchObject({ consentId: null, choices: { functional: false, analytics: false, marketing: false } });
+      await expect(banner(page).getByRole("button", { name: "Accept all" }).isVisible()).resolves.toBe(true);
+      expect(await cookieNames(page)).not.toContain("_ga");
+    }
+  });
+
+  test("another open tab takes over a new choice", async () => {
+    const { page } = await visit("http://shop.localhost/");
+    const other = await page.context().newPage();
+    await other.goto(page.url(), { waitUntil: "load" });
+    await settle(other);
+    await banner(other).getByRole("button", { name: "Accept all" }).click();
+
+    await page.waitForFunction(() => (window as unknown as { crumb: { state(): ConsentState } }).crumb.state().choices.analytics);
+    await firstPartyCookie(page, "_fbp");
+    expect(await banner(page).isVisible()).toBe(false);
+    expect((await state(page)).consentId).toBe((await state(other)).consentId);
+  });
+});
+
+describe("beacon delivery", () => {
+  test("a beacon the endpoint did not record is sent again, and the console says so when it never is", async () => {
+    const { server, page } = await visit("http://shop.localhost/", { failBeacons: 1 });
+    await banner(page).getByRole("button", { name: "Reject all" }).click();
+    for (let tries = 0; tries < 50 && server.beacons.length < 2; tries++) await page.waitForTimeout(100);
+    expect(server.beacons.map(({ status }) => status)).toEqual([503, 204]);
+    expect(server.beacons[1]?.body).toEqual(server.beacons[0]?.body);
+
+    const failing = await visit("http://shop.localhost/", { failBeacons: 3 });
+    const warnings: string[] = [];
+    failing.page.on("console", (message) => message.type() === "warning" && warnings.push(message.text()));
+    await banner(failing.page).getByRole("button", { name: "Reject all" }).click();
+    for (let tries = 0; tries < 100 && !warnings.length; tries++) await failing.page.waitForTimeout(100);
+    expect(failing.server.beacons.map(({ status }) => status)).toEqual([503, 503, 503]);
+    expect(warnings).toEqual(["crumb: choice not recorded"]);
   });
 });
 
@@ -380,7 +490,7 @@ describe("shared consent across subdomains (0021)", () => {
     const page = await context.newPage();
     pages.push(page);
     // A month old: an accepted choice is asked again after a year.
-    const old = `3f2b8c1e-7a4d-4e9b-9c2a-5d6e7f8a9b0c.1.1.${Math.floor(Date.now() / 1000) - 30 * 86400}.functional+analytics+marketing`;
+    const old = `3f2b8c1e-7a4d-4e9b-9c2a-5d6e7f8a9b0c.1.1.${Math.floor(Date.now() / 1000) - 30 * 86400}.functional+analytics+marketing.fxshared.0`;
     await context.addCookies([{ name: "crumb", value: old, url: server.url("http://www.shared.localhost/") }]);
     await page.goto(server.url("http://www.shared.localhost/"), { waitUntil: "load" });
     expect((await state(page)).choices).toEqual({ functional: true, analytics: true, marketing: true });
@@ -513,7 +623,7 @@ describe("experiments", () => {
   });
 
   test("a visitor who chose before the experiment keeps the main banner", async () => {
-    const { server, page, texts, variantTexts } = await visitVariant(`${id}.2.2.${Math.floor(Date.now() / 1000)}.functional+analytics+marketing`);
+    const { server, page, texts, variantTexts } = await visitVariant(`${id}.2.2.${Math.floor(Date.now() / 1000)}.functional+analytics+marketing.fxshop.0`);
     await settle(page);
     expect(await banner(page).count()).toBe(0);
     await page.evaluate(() => (window as unknown as { crumb: { open(): void } }).crumb.open());

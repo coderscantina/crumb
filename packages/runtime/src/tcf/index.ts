@@ -9,14 +9,12 @@
  * objected to, `a<id>` consent to one of Google's ad tech providers.
  */
 import type { ConsentModeSignal, LocaleFile } from "../contract.ts";
-import { keepDays } from "../state.ts";
+import { keepDays, stateName } from "../state.ts";
 import type { CrumbGlobals, Tcf, TcfCore, TcfFactory, TcfStrings, TcfUi } from "../types.ts";
 import { consentedAc, encodeAc } from "./ac.ts";
 import type { EventStatus, PingReturn, TcData, TcfCall } from "./api.ts";
 import { day, decode, encode, type TcModel } from "./tcstring.ts";
 
-/** Where the strings are kept: `<TC string>`, or `<TC string>~<AC string>` on projects with ad tech providers. */
-const KEY = "crumb-tcf";
 const GOOGLE = 755;
 /** The TCF asks CMPs to remind visitors of their choices at least every 13 months. */
 const MAX_DAYS = 396;
@@ -41,6 +39,11 @@ const createTcf: TcfFactory = (host) => {
   const policyVersion = tcf.policyVersion ?? 5;
   const atps: number[] = tcf.atps ?? [];
   const domain = config.cookieDomain;
+  /**
+   * Where the strings are kept: `<TC string>`, or `<TC string>~<AC string>` on projects with ad tech providers. Beside
+   * the choice's own name, so a test environment's strings never meet production's on one origin (0026).
+   */
+  const KEY = `${stateName(config)}-tcf`;
   const days = Math.min(keepDays(config.policy), MAX_DAYS);
   const listeners = new Map<number, TcfCall[2]>();
   let listenerIds = 0;

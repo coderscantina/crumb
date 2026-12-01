@@ -14,7 +14,7 @@ const globals = self as typeof self & CrumbGlobals;
 const config = globals.crumbConfig;
 const experiment = config?.experiment;
 if (config && experiment && !globals.crumb) {
-  const stored = read(config.cookieDomain, config.state);
+  const stored = read(config);
   const id = stored?.id ?? uuid();
   const variant = assign(experiment, stored, id);
   if (variant === "b") {

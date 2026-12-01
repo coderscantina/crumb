@@ -11,7 +11,7 @@ import { createBlocker } from "./blocking.ts";
 import { consentMode } from "./consent-mode.ts";
 import { erase } from "./erase.ts";
 import { modeFor, pickLocale, readRegion } from "./policy.ts";
-import { asks, keepDays, read, uuid, write } from "./state.ts";
+import { asks, keepDays, read, type Stored, uuid, write } from "./state.ts";
 import type { ConsentState, CrumbApi, CrumbGlobals, Ui } from "./types.ts";
 
 const globals = self as typeof self & CrumbGlobals;
@@ -37,10 +37,13 @@ function start(config: Config): void {
 
   let region = readRegion(globals.crumbRegion);
   let mode = pick();
-  let stored = read(config.cookieDomain, config.state);
+  let stored = read(config);
   // A TCF choice whose TC string is lost, foreign or out of date is no choice.
   let asking = asks(stored, config, now()) || (!!tcf && !tcf.valid);
-  let accepted = (!asking && stored?.accepted) || [];
+  // With GPC, an opt-out region turns a choice made without GPC into a reject (0006), so such a choice grants nothing
+  // until the mode is known.
+  let held = !asking && gpc && !stored?.gpc && !!stored?.accepted[0];
+  let accepted = (!asking && !held && stored?.accepted) || [];
 
   /** Whether the visitor's categories allow a service. */
   function consents(service: Service): boolean {
@@ -117,31 +120,65 @@ function start(config: Config): void {
   }
 
   function accept(categories: string[], saved = false): void {
-    const before = accepted;
-    accepted = optional.filter(({ key }) => categories.includes(key)).map(({ key }) => key);
-    stored = { id: stored?.id ?? experiment?.id ?? uuid(), scope: config.scopeVersion, version: config.version, at: now(), accepted };
-    asking = false;
-    write(stored, days, config.cookieDomain, config.state);
+    const chosen = optional.filter(({ key }) => categories.includes(key)).map(({ key }) => key);
+    const next = { id: stored?.id ?? experiment?.id ?? uuid(), scope: config.scopeVersion, version: config.version, at: now(), accepted: chosen, gpc };
+    write(next, days, config);
     // The TCF core reads the visitor's TCF switches before their layer closes.
-    const strings = tcf && tcf.choose(accepted, saved);
-    ui?.close();
-    const beacon = { project: config.project, version: config.version, consentId: stored.id, choices: choices(), mode, region, gpc, variant: experiment?.variant(mode, gpc) };
-    const send = (tcf: { tcString: string | null; acString?: string }): unknown => navigator.sendBeacon(config.endpoint, JSON.stringify({ ...beacon, ...tcf }));
+    const strings = tcf && tcf.choose(chosen, saved);
+    adopt(next);
+    const beacon = { project: config.project, version: config.version, consentId: next.id, choices: choices(), mode, region, gpc, variant: experiment?.variant(mode, gpc) };
+    const send = (tcf: { tcString: string | null; acString?: string }): void => deliver(JSON.stringify({ ...beacon, ...tcf }));
     if (strings) strings.then(send, console.error);
     else send({ tcString: null });
+  }
+
+  /**
+   * Sends a beacon and waits for the answer. Without a 2xx it tries again twice in this page view, after 2 and 4
+   * seconds; the endpoint drops a repeat of a beacon it already recorded. A beacon that was not recorded in the end is
+   * logged to the console. `keepalive` lets it finish after the page goes away.
+   */
+  function deliver(body: string, tries = 0): void {
+    fetch(config.endpoint, { method: "POST", body, keepalive: true })
+      .then((response) => response.ok || Promise.reject())
+      .catch(() => (tries < 2 ? setTimeout(deliver, 2000 << tries, body, tries + 1) : console.warn("crumb: choice not recorded")));
+  }
+
+  /**
+   * Makes a choice the page's: deletes what revoked categories stored and reloads when a script of theirs already ran,
+   * since it keeps running until the page goes away, else tells the page and lets the blocker stop their iframes.
+   */
+  function adopt(next: Stored): void {
+    const before = accepted;
+    stored = next;
+    accepted = next.accepted;
+    asking = held = false;
+    ui?.close();
     const revoked = config.services.filter(({ category }) => before.includes(category) && !accepted.includes(category));
     revoked.forEach(erase);
-    // Scripts that already ran keep running until the page goes away.
     if (revoked.some((service) => !runs(service) && blocker.ran.has(service.key))) return location.reload();
     changed();
     parsed.then(() => embeds() || button());
   }
 
-  /** Picks the mode once the region is known, then rejects for GPC or shows the banner. */
+  /** Takes over a newer choice another tab of the site stored. A TCF project reloads, since its strings changed too. */
+  function sync(): void {
+    const newer = read(config);
+    if (newer && newer.at > (stored?.at ?? 0) && !asks(newer, config, now())) tcf ? location.reload() : adopt(newer);
+  }
+  // Another tab of the origin writes the localStorage mirror; a tab of another subdomain is noticed on coming back.
+  addEventListener("storage", sync);
+  addEventListener("focus", sync);
+
+  /** Picks the mode once the region is known, then applies GPC or shows the banner. */
   function decide(): void {
     mode = pick();
+    // The reject also deletes what an earlier choice's categories stored.
+    if (mode === "opt-out" && gpc && (asking || held)) {
+      accepted = stored?.accepted ?? [];
+      return accept([]);
+    }
+    if (held && stored) return adopt(stored);
     if (!asking) return;
-    if (mode === "opt-out" && gpc) return accept([]);
     accepted = mode === "opt-out" ? optional.filter((category) => category.preselected).map(({ key }) => key) : [];
     if (accepted.length) changed();
     // A page with the cookie information asks inside it, above the declaration, instead of covering it. TCF projects
@@ -161,8 +198,9 @@ function start(config: Config): void {
     onChange: (listener) => addEventListener("crumb:change", () => listener(state())),
   } satisfies CrumbApi;
 
-  // Without a CDN signal, projects with region overrides ask the control plane's lookup before deciding.
-  if (asking && !region && !tcf && Object.keys(config.policy.regions).length) {
+  // Without a CDN signal, projects with region overrides ask the control plane's lookup before deciding, also for a
+  // held choice. Without an answer the mode is opt-in, where the held choice counts.
+  if ((asking || held) && !region && !tcf && Object.keys(config.policy.regions).length) {
     fetch(`${config.endpoint}/region`, { signal: AbortSignal.timeout(1500) })
       .then((response) => response.json() as Promise<{ region?: unknown }>)
       .then((body) => (region = readRegion(body.region)))
