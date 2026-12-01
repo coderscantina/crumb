@@ -12,7 +12,7 @@ import { serve } from "../test/browser/harness.ts";
 import { readConfigs } from "../../fixtures/src/index.ts";
 import { build, projectFile } from "./build.ts";
 
-const SIZE_TARGETS = { loader: 4 * 1024, ui: 5 * 1024, tcfCore: 4 * 1024, tcfUi: 6 * 1024, cookies: 5 * 1024, experiment: 1024, uet: 512 };
+const SIZE_TARGETS = { loader: 4 * 1024, ui: 5.5 * 1024, tcfCore: 4 * 1024, tcfUi: 6 * 1024, cookies: 5 * 1024, experiment: 1024, uet: 512 };
 const LONG_TASK_MS = 50;
 // Chrome DevTools' "Fast 4G" preset: 9 Mbit/s down, 1.5 Mbit/s up, 60 ms latency, with its own 0.9 and 2.75 factors.
 const FAST_4G = { offline: false, latency: 60 * 2.75, downloadThroughput: ((9 * 1000 * 1000) / 8) * 0.9, uploadThroughput: ((1.5 * 1000 * 1000) / 8) * 0.9 };

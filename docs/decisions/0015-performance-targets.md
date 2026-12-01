@@ -25,3 +25,5 @@ Tightened by Mike on adoption: loader under 4 KB gzipped (was 6 KB), banner UI c
 ## Affected contracts
 
 None directly.
+
+Amended by Mike on 2026-12-01: the banner UI chunk budget is 5.5 KB gzipped (5,632 B), up from 5 KB, for the rated 2027 banner design (the "Choose what to allow" row, the services row with plural counts, "Always on" and the placeholder's "Always allow"), which brought the chunk to 5,359 B.
