@@ -45,7 +45,7 @@ Checked: CI (PHPUnit on SQLite, MySQL and MySQL with Redis, shared-host smoke, i
 
 ## Hosted
 
-Live since 2026-12-01 at https://consent.coderscantina.com (milestone 09 applied, all four batches, [evidence](../evidence/m09-hosted-deploy.md)): `crumb-ci`, `crumb-edge` (behind the b10cks web ACL), `crumb-app` on `nb-clients01` (Fargate), database `crumb` on Aurora `nb`, databases 6 and 7 on the shared `platform-valkey`, the CNAME at Namecheap. The first invite went to Mike. Every push to `main` deploys through the Deploy workflow. barkeep's inventory has the entry.
+Live since 2026-12-01 at https://consent.coderscantina.com (milestone 09 applied, all four batches, [evidence](../evidence/m09-hosted-deploy.md)): `crumb-ci`, `crumb-edge` (behind the b10cks web ACL), `crumb-app` on `nb-clients01` (Fargate), database `crumb` on Aurora `nb`, databases 6 and 7 on the shared `platform-valkey`, the CNAME at Namecheap. The first invite went to Mike. Every push to `main` deploys through the Deploy workflow; the first full run went green on 2026-12-01 (`79f9834`). barkeep's inventory has the entry.
 
 ## Waiting on Mike
 
@@ -58,4 +58,4 @@ Live since 2026-12-01 at https://consent.coderscantina.com (milestone 09 applied
 
 1. Step 19 once Mike has signed up, then a project promote on hosted and the Safari (real iPhone) and Firefox spot check.
 2. Coder's Cantina's own sites for one week, then clients one at a time.
-3. Follow-ups: `TcfSuspensionTest` is flaky and now also stops Deploy runs; host matching misses tags whose `src` is set a task after insertion; the flaky `tests/e2e/project.ts` scripts check; `bin/gate --changed` fails pint on `public/index.php`; `lang/*/projects.php` `projects.tcf.off` still names `CRUMB_TCF_CMP_ID`; flaky `InvalidationTest`; notification links don't switch teams; a replaced publish request doesn't tell its requester; `app.yaml` is over CloudFormation's inline template size; the milestone index's known gaps.
+3. Follow-ups: a rerun of a Deploy run fails at the image push (immutable `sha-` tags), so the workflow could skip a tag that exists; `TcfSuspensionTest` is flaky and now also stops Deploy runs; host matching misses tags whose `src` is set a task after insertion; the flaky `tests/e2e/project.ts` scripts check; `bin/gate --changed` fails pint on `public/index.php`; `lang/*/projects.php` `projects.tcf.off` still names `CRUMB_TCF_CMP_ID`; flaky `InvalidationTest`; notification links don't switch teams; a replaced publish request doesn't tell its requester; `app.yaml` is over CloudFormation's inline template size; the milestone index's known gaps.
