@@ -104,7 +104,7 @@ jobs:
           set -euo pipefail
           definition=$(aws ecs describe-task-definition --task-definition crumb-setup --query taskDefinition \
             | jq --arg image "$IMAGE" '.containerDefinitions[0].image = $image
-              | {family, taskRoleArn, executionRoleArn, networkMode, containerDefinitions, requiresCompatibilities, cpu, memory, runtimePlatform}')
+              | {family, taskRoleArn, executionRoleArn, networkMode, containerDefinitions, requiresCompatibilities, cpu, memory, runtimePlatform} | with_entries(select(.value != null))')
           revision=$(aws ecs register-task-definition --cli-input-json "$definition" --query taskDefinition.taskDefinitionArn --output text)
           # crumb-setup runs on the cluster's EC2 instances in bridge mode, like the services.
           task=$(aws ecs run-task --cluster "$CLUSTER" --task-definition "$revision" \
