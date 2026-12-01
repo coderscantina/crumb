@@ -152,7 +152,9 @@ test('web, horizon, scheduler and setup share one environment and differ in thei
 
 // Decision 0025: the internal beta runs without TCF, which needs a real IAB CMP ID. Turning it on is a decision, not an edit.
 test('TCF stays off on hosted: no task names CRUMB_TCF_CMP_ID', () => {
-  const tasks = ['WebTask', 'HorizonTask', 'SchedulerTask', 'SetupTask', 'ScannerTask'].map(container)
+  const tasks = ['WebTask', 'HorizonTask', 'SchedulerTask', 'SetupTask', 'ScannerTask'].map(
+    container
+  )
   const names = tasks.flatMap((task) => [
     ...(task.Environment ?? []).map(({ Name }) => Name),
     ...((task.Secrets ?? []) as Array<{ Name?: string }>).map(({ Name }) => Name),
