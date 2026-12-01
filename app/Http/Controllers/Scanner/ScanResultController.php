@@ -12,13 +12,16 @@ use App\Models\ScannerInstallation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Validation\ValidationException;
 
 /**
  * POST /api/scanner/results: takes a worker's result. The body must carry
  * `X-Crumb-Signature`, the HMAC-SHA256 of the exact bytes with the
  * installation's secret in hex, and answer a scan this installation claimed
  * and has not answered yet. A tampered body, a replay or a result for
- * someone else's claim is refused before anything is stored.
+ * someone else's claim is refused before anything is stored. A result that
+ * fails validation fails its scan, with the reason, so the scan is not
+ * handed out again and the worker goes on with the next job.
  */
 final class ScanResultController
 {
@@ -45,7 +48,19 @@ final class ScanResultController
             return response()->json(['message' => 'That job already has a result.'], 409);
         }
 
-        $ingest->execute($scan, $validate->execute($scan, $request->json()->all()));
+        try {
+            $result = $validate->execute($scan, $request->json()->all());
+        } catch (ValidationException $refused) {
+            $scan->fill([
+                'status' => ScanStatus::Failed,
+                'finished_at' => now(),
+                'errors' => [...$scan->errors, ['url' => null, 'pass' => null, 'message' => 'The scanner\'s result was refused: '.$refused->getMessage()]],
+            ])->save();
+
+            throw $refused;
+        }
+
+        $ingest->execute($scan, $result);
 
         return response()->noContent();
     }

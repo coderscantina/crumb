@@ -10,6 +10,8 @@ use App\Models\ScanSettings;
 use App\Services\Security\OutboundUrlGuard;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
+use Psr\Http\Message\StreamInterface;
+use RuntimeException;
 use SimpleXMLElement;
 
 /**
@@ -99,6 +101,24 @@ final readonly class ResolvePages
         }
     }
 
+    /** At most MAX_BYTES of a body, read in chunks; the rest is never downloaded. */
+    private static function read(StreamInterface $body): ?string
+    {
+        $read = '';
+
+        try {
+            while (! $body->eof() && strlen($read) < self::MAX_BYTES) {
+                $read .= $body->read(min(65_536, self::MAX_BYTES - strlen($read)));
+            }
+        } catch (RuntimeException) {
+            return null;
+        } finally {
+            $body->close();
+        }
+
+        return $read;
+    }
+
     private static function parse(?string $body): ?SimpleXMLElement
     {
         if ($body === null || ! str_contains($body, '<')) {
@@ -143,6 +163,8 @@ final readonly class ResolvePages
                 $response = Http::withOptions([
                     'allow_redirects' => false,
                     'curl' => [CURLOPT_RESOLVE => $this->guard->curlResolveFor($url, $addresses)],
+                    // Read as it arrives, so a huge or endless sitemap stops at MAX_BYTES instead of filling memory.
+                    'stream' => true,
                 ])
                     ->connectTimeout(5)
                     ->timeout(15)
@@ -163,7 +185,7 @@ final readonly class ResolvePages
                 continue;
             }
 
-            return $response->successful() ? substr($response->body(), 0, self::MAX_BYTES) : null;
+            return $response->successful() ? self::read($response->toPsrResponse()->getBody()) : null;
         }
 
         return null;

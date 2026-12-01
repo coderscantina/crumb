@@ -30,9 +30,10 @@ final readonly class IngestScanResult
 {
     /**
      * crumb's own state, which is never a finding (scanner protocol): the choice under `crumb`, or `crumb-<project key>`
-     * on a test environment, and on TCF projects the TC string under `crumb-tcf`.
+     * on a test environment, and on TCF projects the TC string under `crumb-tcf`, `crumb-<project key>-tcf` on a test
+     * environment.
      */
-    public const string OWN_STATE = '/^crumb(-tcf|-[a-z0-9]{6,32})?$/';
+    public const string OWN_STATE = '/^crumb(-[a-z0-9]{6,32})?(-tcf)?$/';
 
     public function __construct(
         private OpenCookieDatabase $ocd,

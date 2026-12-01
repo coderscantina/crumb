@@ -12,16 +12,27 @@
  * The page has settled once `settleMs` have passed since the load event or the accept, and no request has been in
  * flight for 500 ms. A page that never gets there, such as one that long polls, is waited for 10 s and no longer.
  *
+ * The accept-all pass checks that it accepted for the right project: the page must run crumb for `project` (when
+ * given), and after the reload crumb must report the stored choice with every category accepted. Otherwise the pass
+ * fails, so a page that never kept the choice is not reported as scanned after consent.
+ *
  * Records every cookie in the context (never a value), the page origin's storage keys and every other host that
- * received a request, with the initiating script where Chromium reports one. Throws when the page cannot be scanned,
- * also when it asks for a login: a test environment behind one is not scanned (0026).
+ * received a request, with the initiating script where Chromium reports one, each list cut to the protocol's 1,000
+ * entries and entries over its lengths left out. Throws when the page cannot be scanned, also when it asks for a
+ * login (a test environment behind one is not scanned, 0026) or takes longer than `timeoutMs` (120 s) in all.
  *
  * @param {import("playwright").Browser} browser
- * @param {{ url: string, pass: "no-consent" | "accept-all", settleMs: number }} input
+ * @param {{ url: string, pass: "no-consent" | "accept-all", settleMs: number, project?: string, timeoutMs?: number }} input
  * @returns {Promise<import("../../runtime/src/contract.ts").PageScan>}
  */
-export async function scanPage(browser, { url, pass, settleMs }) {
+export async function scanPage(browser, { url, pass, settleMs, project, timeoutMs = 120_000 }) {
   const context = await browser.newContext();
+  // Closing the context ends every call still waiting on the page, so a page that hangs cannot hold the job.
+  let timedOut = false;
+  const deadline = setTimeout(() => {
+    timedOut = true;
+    context.close().catch(() => {});
+  }, timeoutMs);
   try {
     const page = await context.newPage();
     const pageHost = new URL(url).hostname;
@@ -82,12 +93,17 @@ export async function scanPage(browser, { url, pass, settleMs }) {
     await load();
     if (pass === "accept-all") {
       const running = await page.evaluate(() => {
-        const crumb = /** @type {{ crumbConfig?: { endpoint?: string, tcf?: unknown }, crumb?: { acceptAll?: unknown } }} */ (
+        const crumb = /** @type {{ crumbConfig?: { endpoint?: string, tcf?: unknown, project?: string }, crumb?: { acceptAll?: unknown } }} */ (
           /** @type {unknown} */ (window)
         );
-        return typeof crumb.crumb?.acceptAll === "function" ? { endpoint: crumb.crumbConfig?.endpoint ?? "", tcf: !!crumb.crumbConfig?.tcf } : null;
+        return typeof crumb.crumb?.acceptAll === "function"
+          ? { endpoint: crumb.crumbConfig?.endpoint ?? "", tcf: !!crumb.crumbConfig?.tcf, project: crumb.crumbConfig?.project ?? "" }
+          : null;
       });
       if (!running) throw new Error("crumb is not running on this page, so there is nothing to accept");
+      if (project && running.project !== project) {
+        throw new Error(`the page runs crumb for another project (${running.project || "unknown"}), so accepting there says nothing about this one`);
+      }
       const { endpoint, tcf } = running;
       if (endpoint) await context.route((target) => `${target.origin}${target.pathname}` === endpoint, (route) => route.abort());
       if (tcf) {
@@ -102,10 +118,17 @@ export async function scanPage(browser, { url, pass, settleMs }) {
       // What accepting unblocks has to finish first: the reload would abort it, and its cookies with it.
       await settle();
       await load();
+      const kept = await page.evaluate(() => {
+        const state = /** @type {{ crumb?: { state?: () => { consentId: string | null, choices: Record<string, boolean> } } }} */ (
+          /** @type {unknown} */ (window)
+        ).crumb?.state?.();
+        return !!state?.consentId && Object.values(state.choices).every(Boolean);
+      });
+      if (!kept) throw new Error("after accepting and reloading, crumb did not report the choice as stored, so the page was not scanned after consent");
     }
 
     const settledAt = Date.now() / 1000;
-    const cookies = (await context.cookies()).map((cookie) => ({
+    const cookies = (await context.cookies()).filter((cookie) => cookie.name.length <= 255 && cookie.domain.length <= 255 && cookie.path.length <= 1024).map((cookie) => ({
       name: cookie.name,
       domain: cookie.domain,
       path: cookie.path,
@@ -118,7 +141,7 @@ export async function scanPage(browser, { url, pass, settleMs }) {
       /** @type {const} */ (["local", "session"]).flatMap((type) => {
         try {
           const store = type === "local" ? localStorage : sessionStorage;
-          return Array.from({ length: store.length }, (_, i) => ({ type, key: store.key(i) ?? "" })).filter((item) => item.key !== "");
+          return Array.from({ length: store.length }, (_, i) => ({ type, key: store.key(i) ?? "" })).filter((item) => item.key !== "" && item.key.length <= 255);
         } catch {
           return [];
         }
@@ -130,11 +153,16 @@ export async function scanPage(browser, { url, pass, settleMs }) {
     for (const requestUrl of requested) {
       const host = new URL(requestUrl).hostname;
       const initiator = initiators.get(requestUrl) ?? null;
-      requests.set(`${host} ${initiator}`, { host, initiator });
+      if (/^[a-z0-9.-]{1,255}$/.test(host)) requests.set(`${host} ${initiator}`, { host, initiator: initiator && initiator.length <= 2048 ? initiator : null });
     }
 
-    return { url, pass, cookies, storage, requests: [...requests.values()] };
+    const most = 1000;
+    return { url, pass, cookies: cookies.slice(0, most), storage: storage.slice(0, most), requests: [...requests.values()].slice(0, most) };
+  } catch (error) {
+    if (timedOut) throw new Error(`the page took longer than ${timeoutMs / 1000} s to scan`);
+    throw error;
   } finally {
-    await context.close();
+    clearTimeout(deadline);
+    await context.close().catch(() => {});
   }
 }
