@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\ExperimentStatus;
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\BelongsToTeam;
+use App\Support\Theme;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -69,14 +70,14 @@ class Experiment extends Model
      * Variant b's full theme (`$defs/Theme`) with the project's custom CSS and
      * settings button, so variant b's visitors can reopen their settings too.
      *
-     * @return array{layout: string, position: string, tokens: array<string, string>, css: string, settingsButton?: string}
+     * @return array{layout: string, position: string, tokens: array<string, string>, css: string, settingsButton?: string, settingsButtonMargin?: array{int, int}}
      */
     public function themeFor(Project $project): array
     {
         return [
             ...$this->theme,
             'css' => $project->theme['css'],
-            ...array_filter(['settingsButton' => $project->theme['settingsButton'] ?? null]),
+            ...Theme::trigger($project->theme),
         ];
     }
 

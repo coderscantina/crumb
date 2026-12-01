@@ -1391,7 +1391,7 @@
       "tcfCmpUnlisted": "Die CMP-ID der Installation steht nicht auf der CMP-Liste von IAB: prüfe CRUMB_TCF_CMP_ID.",
       "tcfCmpDeleted": "IAB hat die CMP-ID der Installation von seiner CMP-Liste gelöscht: TCF lässt sich damit nicht veröffentlichen.",
       "tcfLayout": "TCF braucht das Modal-Layout, das die Seite bis zur Entscheidung abdeckt: Ändere es in der Gestaltung.",
-      "tcfSettingsButton": "TCF braucht auf jeder Seite einen Weg zurück zu den Einstellungen: Schalte in der Gestaltung den Einstellungs-Button ein oder bestätige im TCF-Tab, dass jede Seite darauf verlinkt.",
+      "tcfSettingsButton": "TCF braucht auf jeder Seite einen Weg zurück zu den Einstellungen: Schalte in der Gestaltung den Datenschutz-Button ein oder bestätige im TCF-Tab, dass jede Seite darauf verlinkt.",
       "tcfContrast": "TCF braucht für die Hauptbuttons einen Kontrast von mindestens 5:1: Wähle in der Gestaltung eine kräftigere Hauptfarbe.",
       "tcfCss": "TCF-Projekte können kein eigenes CSS verwenden, weil es verbergen könnte, was Besucher sehen müssen: Leere es in der Gestaltung.",
       "tcfGroupLink": "TCF mit einer Einwilligung für alle Subdomains braucht die Seite über die Seitengruppe: Trage ihren Link in den Einstellungen ein.",
@@ -1626,9 +1626,37 @@
       "default": "Standard",
       "css": "Eigenes CSS",
       "cssHint": "Gilt nur im Banner. Es darf nichts laden und nichts animieren.",
-      "settingsButton": "Einstellungs-Button",
-      "settingsButtonHint": "Besucher ändern ihre Wahl später über einen kleinen Button in dieser Ecke. Seiten mit den Cookie-Informationen kommen ohne ihn aus.",
-      "settingsButtonOff": "Aus",
+      "trigger": {
+        "title": "Privacy-Trigger",
+        "hint": "Wie Besucher von jeder Seite aus zu ihrer Cookie-Wahl zurückfinden.",
+        "form": "Form",
+        "forms": {
+          "button": "Datenschutz-Button",
+          "buttonHint": "Ein kleiner Cookie-Button auf jeder Seite, sobald Besucher gewählt haben. Seiten mit den Cookie-Informationen kommen ohne ihn aus.",
+          "link": "Datenschutz-Link",
+          "linkHint": "Kein Button. Deine Website verlinkt die Cookie-Einstellungen selbst, etwa im Footer."
+        },
+        "place": "Position",
+        "places": {
+          "bottom-left": "Links, schwebend",
+          "bottom-right": "Rechts, schwebend",
+          "edge-left": "Links, am Rand",
+          "edge-right": "Rechts, am Rand"
+        },
+        "placeHints": {
+          "float": "Schwebt über der Seite, mit den Abständen unten zur Ecke.",
+          "edge": "Liegt wie ein Reiter bündig am Fensterrand, mit dem Abstand unten zum unteren Rand."
+        },
+        "margins": {
+          "side": "Abstand zur Seite",
+          "bottom": "Abstand nach unten"
+        },
+        "linkHint": "Setze diesen Link auf jede Seite, etwa in den Footer. Er öffnet die Cookie-Einstellungen.",
+        "offHint": "Ohne Trigger ändern Besucher ihre Wahl nur auf der Seite mit den Cookie-Informationen. Ein Link wie dieser auf jeder Seite öffnet die Cookie-Einstellungen:",
+        "linkLabel": "Link zu den Cookie-Einstellungen",
+        "linkText": "Cookie-Einstellungen",
+        "tcf": "Dieses Projekt nutzt TCF, deshalb zeigt sein Banner den Button trotzdem unten links: TCF braucht auf jeder Seite einen Weg zurück zu den Einstellungen."
+      },
       "save": "Gestaltung speichern",
       "firstLayer": "Banner",
       "settingsLayer": "Einstellungen",
@@ -1807,8 +1835,8 @@
       "notSelected": "{vendor} (nicht gewählt)",
       "tooManyVendors": "{count} Anbieter sind gewählt. Mehr als {limit} können Besucher kaum abwägen: Behalte die, mit denen der Publisher arbeitet.",
       "resurface": "Die Seiten verlinken die Cookie-Einstellungen selbst",
-      "resurfaceHint": "TCF braucht auf jeder Seite einen Weg zurück zu den Cookie-Einstellungen, und der schwebende Einstellungs-Button ist aus. Schalte das nur ein, wenn jede Seite einen eigenen Link zu den Einstellungen hat, etwa im Footer oder in den Cookie-Informationen.",
-      "resurfaceTheme": "Lieber den Einstellungs-Button einschalten",
+      "resurfaceHint": "TCF braucht auf jeder Seite einen Weg zurück zu den Cookie-Einstellungen, und der Datenschutz-Button ist aus. Schalte das nur ein, wenn jede Seite einen eigenen Link zu den Einstellungen hat, etwa im Footer oder in den Cookie-Informationen.",
+      "resurfaceTheme": "Lieber den Datenschutz-Button einschalten",
       "status": {
         "title": "Status",
         "gvlAge": "IAB hat sie {when} aktualisiert.",
@@ -1983,8 +2011,11 @@
       "layout": "Das Layout wechselt von {from} zu {to}",
       "position": "Die Position wechselt von {from} zu {to}",
       "look": "Farben, Schaltflächen oder Form sehen anders aus",
-      "settings-button": "Einstellungs-Button: {to}",
-      "settings-button-off": "Der Einstellungs-Button entfällt",
+      "settings-button": "Datenschutz-Button: {to}",
+      "settings-button-off": "Der Datenschutz-Button entfällt",
+      "settings-button-margin": "Der Datenschutz-Button sitzt {side} px von der Seite und {bottom} px vom unteren Rand entfernt",
+      "settings-button-margin-edge": "Der Datenschutz-Button sitzt {bottom} px vom unteren Rand entfernt",
+      "settings-button-margin-off": "Der Datenschutz-Button bekommt wieder seinen Standardabstand zur Ecke",
       "shared-consent": "Die Einwilligung gilt für alle Subdomains von {to}",
       "shared-consent-off": "Die Einwilligung gilt nicht mehr für alle Subdomains",
       "policy-default": "Der Standardmodus wechselt von {from} zu {to}",
@@ -2093,6 +2124,7 @@
       "platform": "Plattform",
       "show": "Anzeigen",
       "markupHint": "Ein Tag, das crumb als verwaltetes Skript lädt, braucht hier nichts. Jedes andere Skript oder Iframe im HTML der Seite, das auf die Einwilligung warten soll, braucht diese Markierung mit dem Schlüssel seines Dienstes. Ohne sie kann der Browser dessen Server schon vor der Einwilligung kontaktieren. Ein Iframe mit 100 % Breite und einem Seitenverhältnis passt auf ein Handy; eine feste Breite schneidet es ab.",
+      "settingsLinkHint": "Öffnet die Cookie-Einstellungen von jeder Seite aus, etwa im Footer. Ein Projekt ohne Datenschutz-Button braucht ihn auf jeder Seite.",
       "platforms": {
         "html": {
           "name": "HTML",

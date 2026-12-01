@@ -334,7 +334,7 @@ const serviceOptions = (service: App.Data.TcfServiceData) => {
           </p>
 
           <label
-            v-if="project.settingsButton === null"
+            v-if="project.settingsButton === null || project.settingsButton === 'link'"
             class="flex cursor-pointer items-start justify-between gap-4 rounded-control px-3 py-3 shadow-[inset_0_0_0_1px_var(--color-border)]"
             data-tcf-resurface
           >

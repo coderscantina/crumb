@@ -136,6 +136,22 @@ final class PublishChangesTest extends TestCase
     }
 
     #[Test]
+    public function the_review_says_where_the_settings_button_moves_and_how_far_from_the_corner(): void
+    {
+        $project = $this->projectFor(ClientRights::ReadOnly);
+        $project->update(['theme' => [...$project->theme, 'settingsButton' => 'bottom-left']]);
+        $this->mutate('projects.publish', ['id' => $project->id])->assertOk();
+
+        $project->update(['theme' => [...$project->theme, 'settingsButton' => 'edge-right', 'settingsButtonMargin' => [0, 80]]]);
+        $described = fn (): array => array_map(fn (array $change): array => [$change['type'], $change['key'], $change['to'], $change['asksAgain']], $this->preview($project)['changes']);
+        $this->assertSame([['settings-button', null, 'edge-right', false], ['settings-button-margin', 'edge-right', '0,80', false]], $described());
+
+        $this->mutate('projects.publish', ['id' => $project->id])->assertOk();
+        $project->update(['theme' => [...$project->theme, 'settingsButton' => 'link']]);
+        $this->assertSame([['settings-button', null, null, false]], $described(), 'a link publishes no button, so its margins go without a line');
+    }
+
+    #[Test]
     public function a_request_waiting_for_the_client_is_described_against_the_live_version(): void
     {
         $project = $this->projectFor(ClientRights::Approve);

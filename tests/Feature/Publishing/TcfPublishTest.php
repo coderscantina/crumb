@@ -253,7 +253,8 @@ final class TcfPublishTest extends TestCase
     #[Test]
     public function the_banner_rules_of_tcf_are_publish_problems_the_review_shows(): void
     {
-        $this->project->update(['theme' => ['layout' => 'box', 'position' => 'bottom-right', 'tokens' => ['primary' => '#2f7d6b'], 'css' => '.title { color: red; }']]);
+        // A privacy link alone is the publisher's choice, not the confirmation that every page has one.
+        $this->project->update(['theme' => ['layout' => 'box', 'position' => 'bottom-right', 'tokens' => ['primary' => '#2f7d6b'], 'css' => '.title { color: red; }', 'settingsButton' => 'link']]);
 
         $problems = $this->postJson('/rq/subscribe', ['query' => 'projects.preview', 'args' => ['projectId' => $this->project->id]])->assertOk()->json('result.problems');
         $this->assertSame(['projects.problems.tcfLayout', 'projects.problems.tcfSettingsButton', 'projects.problems.tcfContrast', 'projects.problems.tcfCss'], $problems);

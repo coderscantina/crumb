@@ -70,7 +70,7 @@ Texts are not inlined. Each locale is its own static file at `<locales.base><loc
 
 `theme.tokens` overrides the default look; every token is optional. `buttons` draws Reject all and Accept all `filled` in the primary colour (the default) or as an `outline` in it on the background, always both alike. `dark` holds colours for visitors in dark mode, applied over the light ones and the dark defaults. Without `dark`, a project that sets any colour gets exactly that palette in light and dark mode; with it, the banner follows the visitor's scheme. Both fields were added in schema 1 as optional fields, so the major stays 1. The theme editor's presets are token values: Ink sets nothing, Outline `{"buttons": "outline"}`, Accent `{"primary": "#0f6b5c", "dark": {"primary": "#63c7b2"}}`.
 
-`theme.settingsButton` puts a small button that reopens the settings layer in the `bottom-left` or `bottom-right` corner of every page once the visitor chose, except on pages with the [cookie information](#site-markup). Added in schema 1 as an optional field; without it there is no button.
+`theme.settingsButton` puts a small button that reopens the settings layer on every page once the visitor chose, except on pages with the [cookie information](#site-markup). `bottom-left` and `bottom-right` float near that corner; `edge-left` and `edge-right` sit flush against that edge of the window like a tab, with only the outer corners rounded. `theme.settingsButtonMargin` is `[side, bottom]` in px (0 to 600; the admin allows 200 from the side), which an edge button reads only for the bottom. Without margins both are three quarters of the `spacing` token, 12 px by default. Both fields are optional in schema 1, and the edge values came later in schema 1, so an older config renders as it did; without `settingsButton` there is no button. A site without the button links to the settings itself ([site markup](#site-markup)). The admin stores `link` in the project's theme for that choice and publishes nothing for it.
 
 ### Shared consent
 
@@ -141,6 +141,9 @@ How a site marks what crumb controls. The runtime owns the behaviour, this page 
 
 <!-- in the privacy policy: the project's cookie information -->
 <div data-crumb-cookies></div>
+
+<!-- anywhere, for example in the footer: a link that opens the settings layer -->
+<a href="#" onclick="crumb.open();return false">Cookie settings</a>
 ```
 
 `data-crumb` names a service key. A service key the config doesn't list never runs. A script or iframe in the page's HTML must use this markup to be blocked reliably: without it, the browser can contact the host before consent. Matching tags without markup against the services' `hosts` is a safety net for things added later, and it does not catch every way of adding them ([what it misses](../../packages/runtime/README.md#what-host-matching-misses)). A tag the project has as a [managed script](#managed-scripts) needs no markup at all: crumb adds it itself.

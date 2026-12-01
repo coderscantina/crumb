@@ -329,6 +329,11 @@ final readonly class DescribeChanges
             $changes[] = new PublishChangeData(Type::SettingsButton, from: $before['settingsButton'] ?? null, to: $after['settingsButton'] ?? null);
         }
 
+        $margin = $after['settingsButtonMargin'] ?? null;
+        if (isset($after['settingsButton']) && ($before['settingsButtonMargin'] ?? null) !== $margin) {
+            $changes[] = new PublishChangeData(Type::SettingsButtonMargin, key: $after['settingsButton'], to: is_array($margin) ? implode(',', $margin) : null);
+        }
+
         return $changes;
     }
 

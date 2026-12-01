@@ -5,6 +5,7 @@ import Icon from '~/components/Icon.vue'
 import EditorBar from '~/components/projects/EditorBar.vue'
 import PreviewPanel from '~/components/projects/PreviewPanel.vue'
 import PreviewSheet from '~/components/projects/PreviewSheet.vue'
+import PrivacyTriggerField from '~/components/projects/PrivacyTriggerField.vue'
 import ThemeColorField from '~/components/projects/ThemeColorField.vue'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
@@ -16,8 +17,8 @@ import { sameJson } from '~/lib/same-json'
 import { useI18n } from '~/plugins/i18n'
 
 /**
- * A look preset, layout, position, tokens, custom CSS and the settings
- * button, with the real banner beside them. The server enforces contrast and what custom CSS may
+ * A look preset, layout, position, tokens, custom CSS and the privacy
+ * trigger, with the real banner beside them. The server enforces contrast and what custom CSS may
  * do; the preview checks that custom CSS keeps Reject all and Accept all
  * equal, and saving waits until it does. A theme change never asks visitors
  * again.
@@ -97,7 +98,7 @@ const sameTheme = (a: unknown, b: unknown) =>
   sameJson(isTokens(a) ? set(a) : a, isTokens(b) ? set(b) : b)
 
 const form = useReactiveForm(() => props.project, {
-  fields: ['layout', 'position', 'tokens', 'css', 'settingsButton'],
+  fields: ['layout', 'position', 'tokens', 'css', 'settingsButton', 'settingsButtonMargin'],
   equals: sameTheme,
 })
 const theme = form.fields
@@ -172,18 +173,6 @@ const setDark = (name: keyof Colors, value: string | number | null) => {
     dark: { ...EMPTY_COLORS, ...theme.tokens.dark, [name]: clean(value) },
   }
 }
-
-/** Where the button that reopens the settings sits after a choice, or none. */
-const SETTINGS_BUTTON = ['bottom-left', 'bottom-right'] as const
-const isCorner = (value: unknown): value is (typeof SETTINGS_BUTTON)[number] =>
-  SETTINGS_BUTTON.some((corner) => corner === value)
-const settingsButtonOptions = computed(() => [
-  { value: 'off', label: t('projects.theme.settingsButtonOff') },
-  ...SETTINGS_BUTTON.map((corner) => ({
-    value: corner,
-    label: t(`projects.theme.positions.${corner}`),
-  })),
-])
 
 const pickPreset = (preset: Preset) => {
   theme.tokens = withPreset(theme.tokens, preset)
@@ -476,24 +465,19 @@ const PICK =
         </div>
       </details>
 
-      <section
-        class="grid gap-2 rounded-panel border border-panel-border bg-panel p-4.5"
-        data-settings-button
-      >
-        <SelectField
-          id="theme-settings-button"
-          :model-value="theme.settingsButton ?? 'off'"
-          name="settingsButton"
-          :label="t('projects.theme.settingsButton')"
-          :description="t('projects.theme.settingsButtonHint')"
-          :error="fieldError('settingsButton')"
-          :disabled="!access.canEdit.value"
-          :options="settingsButtonOptions"
-          @update:model-value="
-            (value: unknown) => (theme.settingsButton = isCorner(value) ? value : null)
-          "
-        />
-      </section>
+      <PrivacyTriggerField
+        v-model:trigger="theme.settingsButton"
+        v-model:margin="theme.settingsButtonMargin"
+        :disabled="!access.canEdit.value"
+        :tcf="Boolean(preview.data.value?.config.tcf)"
+        :spacing="theme.tokens.spacing"
+        :error="fieldError('settingsButton')"
+        :margin-error="
+          fieldError('settingsButtonMargin.0') ??
+          fieldError('settingsButtonMargin.1') ??
+          fieldError('settingsButtonMargin')
+        "
+      />
 
       <ul
         v-if="guardrails.length > 0"

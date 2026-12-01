@@ -57,9 +57,16 @@ export type Theme = {
    */
   css: string;
   /**
-   * A small button in this corner of the page that reopens the settings layer once the visitor chose, except on pages with the cookie information. Optional, added in schema 1: without it there is no button.
+   * A small button that reopens the settings layer once the visitor chose, except on pages with the cookie information. bottom-left and bottom-right float near that corner; edge-left and edge-right sit flush against that edge of the window like a tab. Optional, added in schema 1: without it there is no button. The edge values were added later in schema 1.
    */
-  settingsButton?: "bottom-left" | "bottom-right";
+  settingsButton?: "bottom-left" | "bottom-right" | "edge-left" | "edge-right";
+  /**
+   * The settings button's distance in px from the side and from the bottom of the window. An edge button ignores the first. Optional, added in schema 1: without it both are three quarters of the spacing token.
+   *
+   * @minItems 2
+   * @maxItems 2
+   */
+  settingsButtonMargin?: [number, number];
 };
 export type Color = string;
 export type Length = string;

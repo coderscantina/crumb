@@ -220,10 +220,12 @@ const createUi: UiFactory = (host) => {
 
   /** The settings button: a root of its own beside the banner's, so closing the banner keeps it. */
   const showButton = (): void => {
-    const corner = config.theme.settingsButton;
+    const { settingsButton: corner, settingsButtonMargin: margin } = config.theme;
     if (reopen || !corner) return;
     const label = texts.banner.consentChange ?? "Change cookie choices";
     const control = h("button", { type: "button", class: "reopen", "data-position": corner, "aria-label": label, title: label });
+    // Distance from the side and the bottom (banner.css). An edge button ignores the first.
+    if (margin) control.style.cssText = `--crumb-x:${margin[0]}px;--crumb-y:${margin[1]}px`;
     // Through the loader, which on TCF projects fetches the TCF layers first.
     control.onclick = () => (self as CrumbGlobals).crumb?.open();
     // A cookie with a bite out of it.

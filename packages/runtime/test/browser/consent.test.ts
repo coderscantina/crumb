@@ -474,6 +474,21 @@ describe("settings button", () => {
     await button(page).waitFor();
   });
 
+  test("sits flush against an edge, or at its margins from the side and the bottom", async () => {
+    const place = async (theme: Pick<Config["theme"], "settingsButton" | "settingsButtonMargin">) => {
+      const { page } = await visit("http://www.shared.localhost/", { edit: (config) => ({ ...config, theme: { ...config.theme, ...theme } }) });
+      await banner(page).getByRole("button", { name: "Reject all" }).click();
+      const box = await button(page).boundingBox();
+      const view = page.viewportSize();
+      if (!box || !view) throw new Error("no settings button");
+      return { left: box.x, right: view.width - box.x - box.width, bottom: view.height - box.y - box.height };
+    };
+
+    expect(await place({ settingsButton: "edge-left" })).toMatchObject({ left: 0, bottom: 12 });
+    expect(await place({ settingsButton: "edge-right", settingsButtonMargin: [40, 200] })).toMatchObject({ right: 0, bottom: 200 });
+    expect(await place({ settingsButton: "bottom-right", settingsButtonMargin: [40, 24] })).toMatchObject({ right: 40, bottom: 24 });
+  });
+
   test("is not shown on a page with the cookie information, nor without the theme option", async () => {
     const { server, page } = await visit("http://managed.localhost/", {
       edit: (config) => (config.project === "fxmanaged" ? { ...config, theme: { ...config.theme, settingsButton: "bottom-right" } } : config),

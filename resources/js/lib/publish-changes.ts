@@ -24,6 +24,7 @@ const PLACES = {
   position: ['theme', 'lucide:move'],
   look: ['theme', 'lucide:palette'],
   'settings-button': ['theme', 'lucide:cookie'],
+  'settings-button-margin': ['theme', 'lucide:cookie'],
   'shared-consent': ['settings', 'lucide:link-2'],
   'policy-default': ['policy', 'lucide:scale'],
   'policy-regions': ['policy', 'lucide:globe'],
@@ -54,6 +55,9 @@ export function describeChange(change: Change, t: Translate) {
   const named = FIXED_CATEGORIES.has(change.key ?? '')
     ? category(t, change.key)
     : (change.name ?? change.key ?? '')
+
+  // The settings button's margins come as "side,bottom".
+  const margin = change.type === 'settings-button-margin' ? (change.to ?? '').split(',') : []
 
   const values: Record<App.Enums.PublishChangeType, Record<string, unknown>> = {
     'service-added': { name: change.name, to: category(t, change.to) },
@@ -87,7 +91,8 @@ export function describeChange(change: Change, t: Translate) {
       to: t(`projects.theme.positions.${change.to}`),
     },
     look: {},
-    'settings-button': { to: change.to && t(`projects.theme.positions.${change.to}`) },
+    'settings-button': { to: change.to && t(`projects.theme.trigger.places.${change.to}`) },
+    'settings-button-margin': { side: margin[0], bottom: margin[1] },
     'shared-consent': { to: change.to },
     'policy-default': {
       from: t(`projects.policy.modes.${change.from}`),
@@ -107,14 +112,19 @@ export function describeChange(change: Change, t: Translate) {
   }
 
   // The preselected switch reads differently on and off, and so do the
-  // settings button and shared consent when they are removed.
+  // settings button, its margins and shared consent when they are removed.
+  // An edge button has no margin from the side.
   const key =
     change.type === 'category-preselected'
       ? `projects.changes.category-preselected-${change.to}`
-      : (change.type === 'settings-button' || change.type === 'shared-consent') &&
+      : (change.type === 'settings-button' ||
+            change.type === 'settings-button-margin' ||
+            change.type === 'shared-consent') &&
           change.to === null
         ? `projects.changes.${change.type}-off`
-        : `projects.changes.${change.type}`
+        : change.type === 'settings-button-margin' && change.key?.startsWith('edge')
+          ? 'projects.changes.settings-button-margin-edge'
+          : `projects.changes.${change.type}`
 
   return { text: t(key, values[change.type]), icon, section }
 }

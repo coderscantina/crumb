@@ -210,18 +210,30 @@ final class ProjectEditingTest extends TestCase
     }
 
     #[Test]
-    public function the_settings_button_sits_in_a_bottom_corner_or_nowhere(): void
+    public function the_settings_button_sits_in_a_bottom_corner_or_against_an_edge_or_gives_way_to_a_link(): void
     {
         $project = $this->projectFor(ClientRights::ReadOnly);
-        $theme = fn (?string $corner): array => ['id' => $project->id, 'version' => $project->fresh()?->version, 'layout' => 'box', 'position' => 'bottom-right', 'settingsButton' => $corner];
+        $theme = fn (?string $trigger, ?array $margin = null): array => ['id' => $project->id, 'version' => $project->fresh()?->version, 'layout' => 'box', 'position' => 'bottom-right', 'settingsButton' => $trigger, 'settingsButtonMargin' => $margin];
+        $stored = ['layout' => 'box', 'position' => 'bottom-right', 'tokens' => [], 'css' => ''];
 
         $this->mutate('projects.updateTheme', $theme('top-left'))->assertJsonValidationErrors('settingsButton');
+        $this->mutate('projects.updateTheme', $theme('bottom-left', [201, 0]))->assertJsonValidationErrors('settingsButtonMargin.0');
+        $this->mutate('projects.updateTheme', $theme('bottom-left', [0, 601]))->assertJsonValidationErrors('settingsButtonMargin.1');
+        $this->mutate('projects.updateTheme', $theme('bottom-left', [-1, 12]))->assertJsonValidationErrors('settingsButtonMargin.0');
+        $this->mutate('projects.updateTheme', $theme('bottom-left', [12]))->assertJsonValidationErrors('settingsButtonMargin');
+
         $this->mutate('projects.updateTheme', $theme('bottom-left'))->assertOk()->assertJsonPath('result.settingsButton', 'bottom-left');
         // assertEquals: MySQL's JSON type keeps no key order.
-        $this->assertEquals(['layout' => 'box', 'position' => 'bottom-right', 'tokens' => [], 'css' => '', 'settingsButton' => 'bottom-left'], $project->fresh()?->theme);
+        $this->assertEquals([...$stored, 'settingsButton' => 'bottom-left'], $project->fresh()?->theme);
 
+        $this->mutate('projects.updateTheme', $theme('edge-right', [200, 600]))->assertOk()->assertJsonPath('result.settingsButtonMargin', [200, 600]);
+        $this->assertEquals([...$stored, 'settingsButton' => 'edge-right', 'settingsButtonMargin' => [200, 600]], $project->fresh()?->theme);
+
+        // A link or no trigger at all has no button to place.
+        $this->mutate('projects.updateTheme', $theme('link', [24, 24]))->assertOk()->assertJsonPath('result.settingsButtonMargin', null);
+        $this->assertEquals([...$stored, 'settingsButton' => 'link'], $project->fresh()?->theme);
         $this->mutate('projects.updateTheme', $theme(null))->assertOk()->assertJsonPath('result.settingsButton', null);
-        $this->assertEquals(['layout' => 'box', 'position' => 'bottom-right', 'tokens' => [], 'css' => ''], $project->fresh()?->theme);
+        $this->assertEquals($stored, $project->fresh()?->theme);
     }
 
     #[Test]
