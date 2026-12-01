@@ -27,3 +27,5 @@ Tightened by Mike on adoption: loader under 4 KB gzipped (was 6 KB), banner UI c
 None directly.
 
 Amended by Mike on 2026-12-01: the banner UI chunk budget is 5.5 KB gzipped (5,632 B), up from 5 KB, for the rated 2027 banner design (the "Choose what to allow" row, the services row with plural counts, "Always on" and the placeholder's "Always allow"), which brought the chunk to 5,359 B.
+
+Amended by Mike on 2026-12-01, later the same day: the banner UI chunk budget is 6 KB gzipped (6,144 B), "for now", for the crumb mark on the settings button (+195 B) and the optional language switcher (+420 B). The chunk is 5,974 B.
