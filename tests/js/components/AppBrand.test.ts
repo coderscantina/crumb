@@ -62,9 +62,11 @@ describe('AppBrand', () => {
     expect(wrapper.find('svg').exists()).toBe(false)
   })
 
-  it('falls back to the initial in ink when the agency has no logo', () => {
+  it("keeps crumb's mark beside the agency's name when it has no logo", () => {
     signInWith({ name: 'acme', whiteLabel: true })
+    const wrapper = mountBrand()
 
-    expect(mountBrand().find('.bg-primary').text()).toBe('A')
+    expect(wrapper.text()).toBe('acme')
+    expect(wrapper.find('svg').exists()).toBe(true)
   })
 })

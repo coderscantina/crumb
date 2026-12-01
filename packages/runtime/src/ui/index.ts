@@ -226,10 +226,9 @@ const createUi: UiFactory = (host) => {
     const control = h("button", { type: "button", class: "reopen", "data-position": corner, "aria-label": label, title: label });
     // Through the loader, which on TCF projects fetches the TCF layers first.
     control.onclick = () => (self as CrumbGlobals).crumb?.open();
-    // A cookie with a bite out of it.
+    // The crumb mark, as the admin shows it (resources/js/components/app/CrumbMark.vue, scaled to 32 and rounded to whole units).
     control.innerHTML =
-      '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
-      '<path d="M19.8 7.5A9 9 0 1 1 16.5 4.2a3 3 0 0 0 3.3 3.3ZM8 10h0m4 5h0m4-1h0m-5-5h0"/></svg>';
+      '<svg viewBox="0 0 32 32" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M19 13c0 0 1 0 1 0 0 0 1-1 1-1v-3c0-1-1-1-1-1-1-1-2 0-2 1v3c0 0 0 1 1 1zM11 8c0 0-1 0-1 1v2c0 0 0 1 0 1 0 1 1 1 1 1 1 0 2 0 2-1v-3c0 0 0-1-1-1 0 0 0 0-1 0zM30 11c-1-3-3-6-7-8-2-1-4-1-6-2-4 0-8 2-11 4l-1 1c-1 1-2 3-2 5-2 2-1 6 0 8 1 2 1 2 2 3 1 1 2 2 3 2 1 1 2 1 2 1 1-1 1-1 1-2 0 0-1 0-1 0-1-1-1-1-2-1-1-1-2-2-3-4-1-2-1-6 0-8 2-3 4-5 7-6 3-1 6-1 9 0 1 1 3 2 4 3 1 1 2 3 3 5 1 2 1 4 0 6-1 2-3 4-5 4 0-2 0-4-2-5 0-1-1-2-2-2-1 0-2 0-3 1-1 0-2 1-2 1-1 2 0 4 1 6 2 1 3 2 5 2-1 1-1 2-2 3-1 0-1 0-1 0 0 1 0 1 0 2 1 0 1 0 2 0 0 0 0-1 1-1 1-1 2-3 2-4 2 0 4-1 5-2 3-3 5-8 3-12zM21 23c-2 0-4-1-5-3 0-1 0-2 1-2 0-1 1-1 1-1 1 0 1 1 2 1 1 2 1 3 1 5z"/></svg>';
     reopen = h("div", { "data-crumb-button": "", ...attributes });
     reopen.attachShadow({ mode: "open" }).append(h("style", {}, style), control);
     document.body.append(reopen);
