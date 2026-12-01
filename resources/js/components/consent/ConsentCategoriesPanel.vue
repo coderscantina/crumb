@@ -49,7 +49,6 @@ const items = computed<MeterItem[]>(() =>
           : {
               value: Math.round((share - before) * 1000),
               label: format.points(share - before),
-              good: 'up' as const,
               slight: Math.abs(share - before) <= before * 0.05,
               title: t(`stats.before.${props.stats.days}`),
             },

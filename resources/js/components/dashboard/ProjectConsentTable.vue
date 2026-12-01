@@ -20,7 +20,8 @@ import { useI18n } from '~/plugins/i18n'
 /**
  * The projects with the most choices in the period: how many, the course
  * over the period, the change against the period before, and what visitors
- * did. A row opens that project's statistics.
+ * did. A row opens that project's statistics. A section of the dashboard's
+ * sheet: a hairline, a quiet heading, and the table on the page's edges.
  */
 const props = defineProps<{ clientId?: string }>()
 
@@ -60,9 +61,9 @@ const columns = computed(() => (props.clientId ? 6 : 7))
 </script>
 
 <template>
-  <section class="grid gap-3">
-    <header class="flex items-center justify-between gap-3 select-none">
-      <h2 class="text-base font-semibold text-primary">{{ t('dashboard.projects.title') }}</h2>
+  <section class="grid border-t border-border">
+    <header class="flex min-h-13 items-center justify-between gap-3 py-1.5 select-none">
+      <h2 class="text-sm font-medium text-muted">{{ t('dashboard.projects.title') }}</h2>
       <RouterLink
         :to="{ name: 'projects' }"
         class="rounded-sm text-sm text-muted underline decoration-border-strong underline-offset-2 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -70,7 +71,10 @@ const columns = computed(() => (props.clientId ? 6 : 7))
         {{ t('dashboard.projects.all') }}
       </RouterLink>
     </header>
-    <Table :label="t('dashboard.projects.label')">
+    <Table
+      :label="t('dashboard.projects.label')"
+      class="sm:[&_:is(th,td):first-child]:pl-0 sm:[&_:is(th,td):last-child]:pr-0 max-sm:[&_tbody_tr]:px-0!"
+    >
       <TableHeader>
         <TableRow>
           <TableHead>{{ t('dashboard.projects.project') }}</TableHead>
@@ -118,7 +122,6 @@ const columns = computed(() => (props.clientId ? 6 : 7))
           <TableCell class="max-lg:hidden!">
             <Sparkline
               :values="project.trend"
-              color="var(--series-1)"
               from-zero
             />
           </TableCell>

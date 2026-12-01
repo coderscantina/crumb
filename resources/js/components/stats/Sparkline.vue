@@ -1,15 +1,14 @@
 <script setup lang="ts">
 /**
  * A small line under a figure: one value per step, oldest first, with gaps
- * where a step has none. Decoration for the figure above it, so it is hidden
- * from screen readers; pointing at it reports the step through `hover`, and
- * the tile says that step's value in words. `fromZero` keeps zero at the
- * bottom, for counts; otherwise the line spans its own range.
+ * where a step has none, drawn as a plain 1.5px ink line with no fill.
+ * Decoration for the figure above it, so it is hidden from screen readers;
+ * pointing at it reports the step through `hover`, and the tile says that
+ * step's value in words. `fromZero` keeps zero at the bottom, for counts;
+ * otherwise the line spans its own range.
  */
 const props = defineProps<{
   values: Array<number | null>
-  /** A CSS colour, normally a `--series-*` token. */
-  color: string
   fromZero?: boolean
 }>()
 const emit = defineEmits<{ hover: [index: number | null] }>()
@@ -17,7 +16,6 @@ const emit = defineEmits<{ hover: [index: number | null] }>()
 const W = 120
 const H = 32
 const PAD = 2
-const id = useId()
 const active = ref<number | null>(null)
 
 interface Point {
@@ -56,19 +54,7 @@ const geometry = computed(() => {
   const path = (entry: Point[]) =>
     `M${entry.map((point) => `${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join('L')}`
 
-  return {
-    step,
-    line: runs.map(path).join(''),
-    area: runs
-      .flatMap((entry) => {
-        const first = entry[0]
-        const last = entry.at(-1)
-        return first && last && entry.length > 1
-          ? [`${path(entry)}L${last.x.toFixed(1)} ${H}L${first.x.toFixed(1)} ${H}Z`]
-          : []
-      })
-      .join(''),
-  }
+  return { step, line: runs.map(path).join('') }
 })
 
 function point(event: PointerEvent) {
@@ -96,32 +82,10 @@ function leave() {
     @pointermove="point"
     @pointerleave="leave"
   >
-    <defs>
-      <linearGradient
-        :id="`${id}-fill`"
-        x1="0"
-        x2="0"
-        y1="0"
-        y2="1"
-      >
-        <stop
-          offset="0"
-          :style="{ stopColor: color, stopOpacity: 0.2 }"
-        />
-        <stop
-          offset="1"
-          :style="{ stopColor: color, stopOpacity: 0 }"
-        />
-      </linearGradient>
-    </defs>
-    <path
-      :d="geometry.area"
-      :fill="`url(#${id}-fill)`"
-    />
     <path
       :d="geometry.line"
       fill="none"
-      :stroke="color"
+      stroke="var(--series-1)"
       stroke-width="1.5"
       stroke-linecap="round"
       stroke-linejoin="round"

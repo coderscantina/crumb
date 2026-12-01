@@ -3,10 +3,9 @@ import Icon from '~/components/Icon.vue'
 
 /**
  * The one way a change against the period before is shown: an arrow and the
- * signed amount. The colour follows what the change means, not its direction:
- * green when it is good, red when it is bad (`good` says which way that is),
- * and muted when it is neither or too small to matter. No change shows
- * nothing.
+ * signed amount, in ink. Consent rates are what visitors chose, not the
+ * health of a site, so no change is green or red; one too small to matter is
+ * muted. No change shows nothing.
  */
 const props = withDefaults(
   defineProps<{
@@ -14,21 +13,16 @@ const props = withDefaults(
     value: number
     /** The amount without its sign, formatted: "12%", "2.1 pts". */
     label: string
-    /** Which direction is good news. */
-    good?: 'up' | 'down' | 'neither'
     /** A change too small to colour. */
     slight?: boolean
     /** What it is compared with, as a tooltip and for screen readers. */
     title?: string
   }>(),
-  { good: 'neither', slight: false, title: undefined }
+  { slight: false, title: undefined }
 )
 
 const rising = computed(() => props.value > 0)
-const tone = computed(() => {
-  if (props.good === 'neither' || props.slight) return 'text-muted'
-  return rising.value === (props.good === 'up') ? 'text-success' : 'text-destructive'
-})
+const tone = computed(() => (props.slight ? 'text-muted' : 'text-foreground'))
 </script>
 
 <template>

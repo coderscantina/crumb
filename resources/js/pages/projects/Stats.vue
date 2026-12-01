@@ -11,19 +11,22 @@ import StatsFreshness from '~/components/consent/StatsFreshness.vue'
 import StatsPeriodPicker from '~/components/consent/StatsPeriodPicker.vue'
 import StatPanel from '~/components/stats/StatPanel.vue'
 import { useConsentStats } from '~/composables/useConsentStats'
+import { provideStatSheet } from '~/composables/useStatSheet'
 import { projectRoute } from '~/lib/project-routes'
 import { useI18n } from '~/plugins/i18n'
 
 /**
  * A project's consent statistics: the dashboard's figures for this one
  * banner, the results of its latest banner experiment, a year of choices as
- * a calendar, and the records as a file.
+ * a calendar, and the records as a file. Laid out as one sheet, like the
+ * dashboard: no cards, every block a hairline and a quiet heading.
  * Mounted as the project's consent section (lib/project-sections.ts).
  */
 const props = defineProps<{ project: App.Data.ProjectData }>()
 const projectId = computed(() => props.project.id)
 
 const { t } = useI18n()
+provideStatSheet()
 const scope = computed(() => ({ projectId: projectId.value, clientId: null }))
 const { stats } = useConsentStats(scope)
 
@@ -37,7 +40,7 @@ const details = computed(() => ({
 </script>
 
 <template>
-  <div class="grid gap-3">
+  <div class="grid gap-8">
     <PageActions>
       <StatsFreshness :stats="stats" />
       <StatsPeriodPicker />
@@ -47,16 +50,20 @@ const details = computed(() => ({
       :stats="stats"
       :details="details"
     />
-    <div class="grid gap-3 lg:grid-cols-3">
+    <!-- Under the strip's hairline, so the first row draws none of its own. -->
+    <div class="grid gap-8 lg:grid-cols-3 lg:gap-x-10">
       <ConsentChartPanel
         :stats="stats"
-        class="lg:col-span-2"
+        class="border-t-0 lg:col-span-2"
       />
-      <ConsentBreakdownPanel :stats="stats" />
+      <ConsentBreakdownPanel
+        :stats="stats"
+        class="lg:border-t-0"
+      />
     </div>
     <ExperimentResults :project-id="projectId" />
     <ConsentCalendarPanel :scope="scope" />
-    <div class="grid gap-3 lg:grid-cols-3">
+    <div class="grid gap-8 lg:grid-cols-3 lg:gap-x-10">
       <ConsentCategoriesPanel
         :stats="stats"
         :to="projectRoute(projectId, 'services')"

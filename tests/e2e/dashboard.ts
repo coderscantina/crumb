@@ -178,12 +178,19 @@ try {
     'the latest publishes and scans are listed'
   )
 
-  await page
-    .getByRole('region', { name: 'Needs attention' })
-    .getByRole('link', { name: '2 scan violations' })
+  const needs = page.getByRole('region', { name: 'Needs attention' })
+  check(
+    (await needs.locator('[data-issue] a.bg-accent').allTextContents())
+      .map((label) => label.split(':')[0]?.trim())
+      .every((label) => label === 'Review and publish'),
+    'only "Review and publish" among the actions is in the accent'
+  )
+  await needs
+    .locator('li', { hasText: '2 scan violations' })
+    .getByRole('link', { name: 'Open the scan' })
     .click()
   await page.waitForURL(/\/projects\/[0-9a-z]{26}\/scans/i)
-  check(true, 'a reason links to the place it is dealt with (the scans of the project)')
+  check(true, 'a reason’s action leads to the place it is dealt with (the scans of the project)')
 
   await page.goto(`${app}/`)
   await settled(page)

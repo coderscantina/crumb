@@ -25,7 +25,7 @@ const props = defineProps<{
 const { t } = useI18n()
 const format = useStatsFormat()
 
-/** A change within a twentieth of the old value is not worth a colour. */
+/** A change within a twentieth of the old value is muted. */
 const slight = (now: number, before: number) => Math.abs(now - before) <= Math.abs(before) * 0.05
 
 const tiles = computed(() => {
@@ -46,13 +46,7 @@ const tiles = computed(() => {
   const title = t(`stats.before.${stats.days}`)
 
   /** A share as a tile: the figure, its course, and its change in percentage points. */
-  const share = (
-    key: Tile,
-    rate: (totals: ConsentTotals) => number | null,
-    good: 'up' | 'down' | 'neither',
-    color: string,
-    detail: string
-  ) => {
+  const share = (key: Tile, rate: (totals: ConsentTotals) => number | null, detail: string) => {
     const current = rate(now)
     const previous = rate(before)
     return {
@@ -67,14 +61,12 @@ const tiles = computed(() => {
               // Rounded like the label, so a change that reads as zero shows nothing.
               value: Math.round((current - previous) * 1000),
               label: format.points(current - previous),
-              good,
               slight: slight(current, previous),
               title,
             },
       series: steps.map((step) => rate(step.current)),
       format: format.percent,
       fromZero: false,
-      color,
     }
   }
 
@@ -97,29 +89,14 @@ const tiles = computed(() => {
       series: steps.map((step) => step.current.records),
       format: format.count,
       fromZero: true,
-      color: 'var(--series-1)',
     },
-    share(
-      'optIn',
-      optInRate,
-      'up',
-      'var(--series-1)',
-      t('stats.tiles.acceptedAll', { count: format.count(now.accepted) })
-    ),
+    share('optIn', optInRate, t('stats.tiles.acceptedAll', { count: format.count(now.accepted) })),
     share(
       'reject',
       rejectRate,
-      'down',
-      'var(--series-2)',
       t('stats.tiles.rejectedAll', { count: format.count(now.rejected) })
     ),
-    share(
-      'gpc',
-      gpcShare,
-      'neither',
-      'var(--series-3)',
-      t('stats.tiles.gpcCount', { count: format.count(now.gpc) })
-    ),
+    share('gpc', gpcShare, t('stats.tiles.gpcCount', { count: format.count(now.gpc) })),
   ].map((tile) => ({
     ...tile,
     detail: props.details?.[tile.key]?.text ?? tile.detail,
@@ -130,7 +107,10 @@ const tiles = computed(() => {
 </script>
 
 <template>
-  <dl class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+  <dl
+    class="grid border-y border-border sm:grid-cols-2 lg:grid-cols-4"
+    data-figures
+  >
     <StatTile
       v-for="tile in tiles"
       v-bind="tile"

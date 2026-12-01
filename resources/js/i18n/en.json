@@ -191,6 +191,18 @@
         "violations": "The last scan found {count} cookie or request before visitors agreed | The last scan found {count} cookies or requests before visitors agreed",
         "install": "The banner is missing on {count} of your domains | The banner is missing on {count} of your domains",
         "approval": "A change waits for approval since {time}"
+      },
+      "actions": {
+        "violations": "Open the scan",
+        "install": "Check the tag",
+        "scan-failed": "Open the scan",
+        "approval": "Open the request",
+        "approvalOwn": "Review the request",
+        "unpublished": "Review and publish",
+        "draft": "Finish setting up",
+        "scan-missing": "Open scans",
+        "scan-stale": "Open scans",
+        "texts": "Check the texts"
       }
     },
     "activity": {

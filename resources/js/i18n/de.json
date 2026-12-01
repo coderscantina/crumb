@@ -191,6 +191,18 @@
         "violations": "Der letzte Scan fand {count} Cookie oder Anfrage vor der Zustimmung | Der letzte Scan fand {count} Cookies oder Anfragen vor der Zustimmung",
         "install": "Das Banner fehlt auf {count} deiner Domains | Das Banner fehlt auf {count} deiner Domains",
         "approval": "Eine Änderung wartet seit {time} auf Freigabe"
+      },
+      "actions": {
+        "violations": "Scan öffnen",
+        "install": "Einbindung prüfen",
+        "scan-failed": "Scan öffnen",
+        "approval": "Anfrage öffnen",
+        "approvalOwn": "Anfrage prüfen",
+        "unpublished": "Prüfen und veröffentlichen",
+        "draft": "Einrichtung abschließen",
+        "scan-missing": "Scans öffnen",
+        "scan-stale": "Scans öffnen",
+        "texts": "Texte prüfen"
       }
     },
     "activity": {

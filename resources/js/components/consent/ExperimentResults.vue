@@ -3,6 +3,7 @@ import ExperimentTrail from '~/components/projects/ExperimentTrail.vue'
 import { Badge } from '~/components/ui/badge'
 import { SelectField } from '~/components/ui/form'
 import { useFormat } from '~/composables/useFormat'
+import { useStatSheet } from '~/composables/useStatSheet'
 import { useReactiveQuery } from '~/lib/reactive'
 import { useI18n } from '~/plugins/i18n'
 
@@ -16,6 +17,7 @@ import { useI18n } from '~/plugins/i18n'
 const props = defineProps<{ projectId: string }>()
 
 const { t, te } = useI18n()
+const sheet = useStatSheet()
 const { number, date } = useFormat()
 
 /** Null follows the latest experiment, so a new one shows once it starts. */
@@ -124,7 +126,12 @@ const answered = computed(
 <template>
   <section
     v-if="experiment"
-    class="grid content-start gap-4 rounded-panel border border-panel-border bg-panel p-4 sm:p-5"
+    class="grid content-start gap-4"
+    :class="
+      sheet
+        ? 'border-t border-border pt-3'
+        : 'rounded-panel border border-panel-border bg-panel p-4 sm:p-5'
+    "
   >
     <header class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
       <h3 class="text-sm font-medium text-primary select-none">

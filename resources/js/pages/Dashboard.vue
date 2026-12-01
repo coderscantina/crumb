@@ -15,6 +15,7 @@ import { useAuth } from '~/composables/useAuth'
 import { useConsentStats, useStatsFormat } from '~/composables/useConsentStats'
 import { useOnboarding } from '~/composables/useOnboarding'
 import { usePageMeta } from '~/composables/usePageMeta'
+import { provideStatSheet } from '~/composables/useStatSheet'
 import { hasAbilityRequirement } from '~/lib/access-control'
 import { OUTLIER_MIN_CHOICES, pickOutlier } from '~/lib/consent-outlier'
 import { optInRate, rejectRate } from '~/lib/consent-stats'
@@ -28,6 +29,11 @@ import { useI18n } from '~/plugins/i18n'
  * right applies to every figure, and every figure links to where it is acted
  * on: a project's statistics, its scans, its publish panel, the records.
  *
+ * One sheet with no cards: what needs attention leads, then the four figures
+ * as one strip, the choices over time, the categories, regions and activity
+ * side by side, and the projects. Every section is a hairline and a quiet
+ * heading on the paper.
+ *
  * A team without a recorded choice gets the guided start instead of a page
  * of zeros, and a client's person their welcome and the publishes that wait
  * for them.
@@ -37,6 +43,7 @@ const auth = useAuth()
 const format = useStatsFormat()
 
 usePageMeta(() => ({ title: t('nav.dashboard') }))
+provideStatSheet()
 
 /** A client's person sees their client; the agency sees every client. */
 const clientId = computed(() => auth.me.value?.client?.id)
@@ -96,7 +103,7 @@ const details = computed(() => {
 <template>
   <div
     v-if="!onboarding.pending.value"
-    class="grid gap-3"
+    class="grid gap-8"
   >
     <PageActions v-if="showStats">
       <StatsFreshness :stats="stats" />
@@ -117,19 +124,22 @@ const details = computed(() => {
       @dismiss="onboarding.welcome()"
     />
 
+    <!-- The first section sits under the title row's hairline, and the chart
+         under the strip's, so neither draws its own. -->
     <template v-if="showStats">
+      <AttentionPanel
+        :client-id="clientId"
+        class="border-t-0"
+      />
       <ConsentTiles
         :stats="stats"
         :details="details"
       />
-      <div class="grid gap-3 lg:grid-cols-3">
-        <ConsentChartPanel
-          :stats="stats"
-          class="lg:col-span-2"
-        />
-        <AttentionPanel :client-id="clientId" />
-      </div>
-      <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+      <ConsentChartPanel
+        :stats="stats"
+        class="border-t-0"
+      />
+      <div class="grid gap-8 md:grid-cols-2 md:gap-x-10 lg:grid-cols-3">
         <ConsentCategoriesPanel :stats="stats" />
         <ConsentBreakdownPanel :stats="stats" />
         <ActivityPanel
@@ -137,16 +147,13 @@ const details = computed(() => {
           class="md:max-lg:col-span-2"
         />
       </div>
-      <ProjectConsentTable
-        :client-id="clientId"
-        class="mt-3"
-      />
+      <ProjectConsentTable :client-id="clientId" />
     </template>
 
     <!-- Before the first project there is nothing to attend to and nothing that happened. -->
     <div
       v-else-if="!onboarding.guiding.value || (onboarding.status.value?.projects ?? 0) > 0"
-      class="grid gap-3 lg:grid-cols-2"
+      class="grid gap-8 lg:grid-cols-2 lg:gap-x-10"
     >
       <AttentionPanel :client-id="clientId" />
       <ActivityPanel :client-id="clientId" />
