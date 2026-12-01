@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-11-30. Read by agents at the start of a thread; rewrite it before handing back.
+Updated 2026-12-01. Read by agents at the start of a thread; rewrite it before handing back.
 
 ## Branches
 
@@ -43,15 +43,19 @@ Checked: CI (PHPUnit on SQLite, MySQL and MySQL with Redis, shared-host smoke, i
 - `t3/finish-shopify-install-guide` (`c410c71`): the Shopify consent bridge, parked. During a re-ask in an opt-out region it sends the preselected categories to Shopify before the visitor answers; it needs `crumb.state()` to tell a re-ask from a saved choice. Its commits are in `main`'s history but reverted by `f967774`. It replaces `t3/shopify-consent-install-guide` (WIP `e8c9542`, worktree `~/.t3/worktrees/crumb/t3-4cedd6e9-03a452e999c3bc83`, which holds uncommitted files that aren't ours).
 - Shared Valkey code on `valkey-shared` in barkeep (`84b3663`), roadie (`41f17405`, worktree `.claude/worktrees/valkey-shared`) and b10cks (`90f731f1`, worktree `cms-valkey-shared`). Not merged; they ship with the Valkey runbook.
 
+## Hosted
+
+Live since 2026-12-01 at https://consent.coderscantina.com (milestone 09 applied, all four batches, [evidence](../evidence/m09-hosted-deploy.md)): `crumb-ci`, `crumb-edge` (behind the b10cks web ACL), `crumb-app` on `nb-clients01` (Fargate), database `crumb` on Aurora `nb`, databases 6 and 7 on the shared `platform-valkey`, the CNAME at Namecheap. The first invite went to Mike. Every push to `main` deploys through the Deploy workflow. barkeep's inventory has the entry.
+
 ## Waiting on Mike
 
-- A yes to start the shared Valkey runbook (barkeep `infra/valkey/README.md`): roadie has to move before 7 December. Every AWS step after that needs its own yes, and so does each of the crumb apply's four batches: certificates and DNS, IAM and CI, the stacks, go-live ([0025](decisions/0025-internal-beta.md)).
-- Barkeep's WAF note says the shared load balancer has a WAF, but AWS shows none attached. Check whether it was removed on purpose.
+- Completing the signup from the invite mail and accepting the draft DPA for Coder's Cantina's team, then a test project for the step 19 check (publish, the banner file with `self.crumbRegion`, a recorded choice with Mike's own network).
+- Confirming the `crumb-alerts` SNS subscription mail (the newest one).
+- The b10cks move to the shared Valkey in a quiet hour, and later the removal of `roadie-production` (after 2026-12-02 23:00 UTC) and of the old `b10cks` cache, each with its own yes.
 - Before the first outside agency (not for the beta): the 19 `[MIKE: ...]` blanks in the DPA, the team closing and record deletion tools, per-service choices, and the other items 0025 moved past the beta.
 
 ## Next
 
-1. The shared Valkey, in the order of barkeep's `infra/valkey/README.md`, with Mike's yes on every AWS step: create `platform-valkey`, rehearse the access rules on it, move roadie before its 7 December cutover (as a hotfix), then the crumb AWS apply in four batches on it.
-2. Step 19's smoke test on hosted with one environment promote, and the Safari (real iPhone) and Firefox spot check.
-3. Coder's Cantina's own sites for one week, then clients one at a time. b10cks moves to the shared Valkey in a quiet hour after crumb is live; the old `b10cks` cluster goes 7 days later with its own yes.
-4. Follow-ups: host matching misses tags whose `src` is set a task after insertion (runtime README); the flaky `tests/e2e/project.ts` scripts check; `bin/gate --changed` fails pint on `public/index.php`; `lang/*/projects.php` `projects.tcf.off` still names `CRUMB_TCF_CMP_ID`; flaky `InvalidationTest` and `TcfSuspensionTest` runs; notification links don't switch teams; a replaced publish request doesn't tell its requester; the milestone index's known gaps.
+1. Step 19 once Mike has signed up, then a project promote on hosted and the Safari (real iPhone) and Firefox spot check.
+2. Coder's Cantina's own sites for one week, then clients one at a time.
+3. Follow-ups: `TcfSuspensionTest` is flaky and now also stops Deploy runs; host matching misses tags whose `src` is set a task after insertion; the flaky `tests/e2e/project.ts` scripts check; `bin/gate --changed` fails pint on `public/index.php`; `lang/*/projects.php` `projects.tcf.off` still names `CRUMB_TCF_CMP_ID`; flaky `InvalidationTest`; notification links don't switch teams; a replaced publish request doesn't tell its requester; `app.yaml` is over CloudFormation's inline template size; the milestone index's known gaps.
