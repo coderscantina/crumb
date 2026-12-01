@@ -78,6 +78,11 @@ declare namespace App {
       storage: App.Data.ServiceStorageData[],
       consentMode: string[],
     };
+    export type CatalogUpdateData = {
+      version: string,
+      major: boolean,
+      changes: Record<string, string>,
+    };
     export type CategoryData = {
       id: string,
       key: string,
@@ -820,6 +825,9 @@ declare namespace App {
       id: string,
       key: string,
       catalogKey: string | null,
+      catalogVersion: string | null,
+      catalogUpdates: App.Enums.CatalogUpdates,
+      catalogUpdate: App.Data.CatalogUpdateData | null,
       categoryId: string,
       name: string,
       vendor: string,
@@ -1040,6 +1048,7 @@ declare namespace App {
       storage: App.Data.ServiceStorageData[],
       consentMode: string[],
       load?: App.Enums.ServiceLoad,
+      catalogUpdates?: App.Enums.CatalogUpdates,
     };
     export type UpdateTcfSettingArgs = {
       projectId: string,
@@ -1115,6 +1124,7 @@ declare namespace App {
   namespace Enums {
     export type AttentionType = 'violations' | 'install' | 'scan-failed' | 'approval' | 'unpublished' | 'draft' | 'scan-missing' | 'scan-stale' | 'texts';
     export type BeaconResult = 204 | 404 | 422 | 429;
+    export type CatalogUpdates = 'auto' | 'manual';
     export type ClientRights = 'read-only' | 'approve' | 'edit';
     export type ConsentMode = 'opt-in' | 'opt-out';
     export type ConsentOutcome = 'accepted' | 'rejected' | 'partial';
@@ -1126,7 +1136,7 @@ declare namespace App {
     export type NotificationStatus = 'unseen' | 'seen' | 'archived';
     export type ProjectCopyGroup = 'theme' | 'services' | 'scripts' | 'policy' | 'texts' | 'locales' | 'links' | 'tcf';
     export type PublicationStatus = 'pending' | 'published' | 'rejected' | 'superseded';
-    export type PublishChangeType = 'service-added' | 'service-removed' | 'service-moved' | 'service-changed' | 'category-added' | 'category-removed' | 'category-preselected' | 'script-added' | 'script-removed' | 'script-changed' | 'texts' | 'locale-added' | 'locale-removed' | 'default-locale' | 'links' | 'layout' | 'position' | 'look' | 'settings-button' | 'shared-consent' | 'policy-default' | 'policy-regions' | 'policy-reask' | 'policy-reask-accept' | 'consent-mode' | 'tcf-on' | 'tcf-off' | 'tcf-vendors' | 'tcf-atps' | 'tcf-restrictions' | 'experiment-started' | 'experiment-stopped';
+    export type PublishChangeType = 'service-added' | 'service-removed' | 'service-moved' | 'service-changed' | 'service-updated' | 'category-added' | 'category-removed' | 'category-preselected' | 'script-added' | 'script-removed' | 'script-changed' | 'texts' | 'locale-added' | 'locale-removed' | 'default-locale' | 'links' | 'layout' | 'position' | 'look' | 'settings-button' | 'shared-consent' | 'policy-default' | 'policy-regions' | 'policy-reask' | 'policy-reask-accept' | 'consent-mode' | 'tcf-on' | 'tcf-off' | 'tcf-vendors' | 'tcf-atps' | 'tcf-restrictions' | 'experiment-started' | 'experiment-stopped';
     export type ScanDriver = 'playwright-worker' | 'cloudflare';
     export type ScanReportScope = 'none' | 'project' | 'client';
     export type ScanStatus = 'queued' | 'running' | 'done' | 'failed';
@@ -1495,6 +1505,10 @@ declare namespace Kit {
     'scans.updateSettings': {
       args: App.Data.UpdateScanSettingsArgs
       result: App.Data.ScanOverviewData
+    }
+    'services.applyUpdate': {
+      args: App.Data.IdArgs
+      result: App.Data.ServiceData
     }
     'services.catalog': {
       args: Record<string, never>

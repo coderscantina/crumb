@@ -29,6 +29,10 @@ Schedule::command('cache:prune-database')->hourly()
 // copy has expired, and never while TCF is off (docs/tcf.md).
 Schedule::command('tcf:sync')->hourly();
 
+// Newer minor and patch catalogue versions into the drafts of services that
+// update automatically; they go live with the next publish (ServiceCatalog).
+Schedule::command('catalog:update')->hourly()->withoutOverlapping(30);
+
 // Weekly cookie scans (milestone 06). Hourly, so a project is scanned within
 // an hour of its week running out.
 Schedule::command('scans:schedule')->hourly();

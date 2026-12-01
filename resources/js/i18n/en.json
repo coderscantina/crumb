@@ -725,6 +725,9 @@
       },
       "delete": {
         "error": "That did not work: {error}"
+      },
+      "applyUpdate": {
+        "error": "That did not work: {error}"
       }
     },
     "consentSettings": {
@@ -1545,7 +1548,18 @@
         "tcfHint": "Runs once the visitor has chosen, also after a reject, and reads from the TC string what it may do. An ad tag such as AdSense then serves limited ads without consent: no ad cookies, no profile, no personalisation. Visitors are asked again after a change.",
         "tcfShort": "Loads after any choice, governed by TCF"
       },
-      "customHint": "Fill in by hand"
+      "customHint": "Fill in by hand",
+      "version": "Version {version}",
+      "updates": {
+        "available": "Version {version} available",
+        "major": "This version changes what visitors agree to, so it never applies by itself.",
+        "draft": "The update goes into the draft and reaches visitors with the next publish.",
+        "apply": "Apply update",
+        "title": "Catalogue updates",
+        "auto": "Update automatically",
+        "manual": "Update by hand",
+        "hint": "Automatic updates add hosts, cookies and corrections to the draft, which goes live with the next publish. Major versions change what visitors agree to and always wait for a person."
+      }
     },
     "texts": {
       "banner": "Banner",
@@ -1968,6 +1982,7 @@
       "service-removed": "{name} is removed",
       "service-moved": "{name} moves from {from} to {to}",
       "service-changed": "{name} has new cookies, hosts or details",
+      "service-updated": "{name} updated to version {version}",
       "category-added": "{name} is a new category",
       "category-removed": "The category {name} is removed",
       "category-preselected-on": "{name} is switched on before a choice where opt-out applies",

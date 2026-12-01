@@ -54,6 +54,7 @@ final class UpdateService extends Mutation
             'storage' => array_map(fn (ServiceStorageData $storage): array => $storage->toArray(), $args->storage),
             'consent_mode' => array_values($args->consentMode),
             ...($args->load instanceof Optional ? [] : ['load' => $args->load]),
+            ...($args->catalogUpdates instanceof Optional ? [] : ['catalog_updates' => $args->catalogUpdates]),
         ])->save();
 
         return ServiceData::fromModel($service);

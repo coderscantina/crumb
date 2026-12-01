@@ -26,7 +26,8 @@ import { useI18n } from '~/plugins/i18n'
  * are added through AddServiceDialog. The key is what `data-crumb` names in
  * the site markup, so it is set once. `draft` prefills a new service, as a
  * scan finding does. On a TCF project an ad service with a TCF vendor can
- * run governed by TCF instead of waiting for its category (0023).
+ * run governed by TCF instead of waiting for its category (0023). One from
+ * the catalogue picks whether crumb applies newer catalogue versions.
  */
 const props = defineProps<{
   projectId: string
@@ -67,6 +68,7 @@ const form = reactive({
   storage: [] as App.Data.ServiceStorageData[],
   consentMode: [] as string[],
   load: 'category' as App.Enums.ServiceLoad,
+  catalogUpdates: 'auto' as App.Enums.CatalogUpdates,
   version: 1,
 })
 
@@ -107,6 +109,7 @@ const fill = (service: App.Data.ServiceData | App.Data.CatalogEntryData | null) 
   form.storage = (service?.storage ?? []).map((item) => ({ ...item }))
   form.consentMode = [...(service?.consentMode ?? [])]
   form.load = row?.load ?? 'category'
+  form.catalogUpdates = row?.catalogUpdates ?? 'auto'
   form.version = row?.version ?? 1
 }
 
@@ -164,6 +167,7 @@ const save = () => {
       id: props.service.id,
       version: form.version,
       ...(offersLoad.value ? { load: form.load } : {}),
+      ...(props.service.catalogKey ? { catalogUpdates: form.catalogUpdates } : {}),
     })
   else
     create.mutate({
@@ -443,6 +447,21 @@ const save = () => {
             {{ fieldError('load') }}
           </p>
         </fieldset>
+
+        <SelectField
+          v-if="service?.catalogKey"
+          id="service-catalog-updates"
+          v-model="form.catalogUpdates"
+          name="catalogUpdates"
+          :label="t('projects.services.updates.title')"
+          :description="t('projects.services.updates.hint')"
+          :options="[
+            { value: 'auto', label: t('projects.services.updates.auto') },
+            { value: 'manual', label: t('projects.services.updates.manual') },
+          ]"
+          :error="fieldError('catalogUpdates')"
+          data-catalog-updates
+        />
 
         <div class="flex justify-end gap-2">
           <Button

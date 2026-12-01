@@ -725,6 +725,9 @@
       },
       "delete": {
         "error": "Das hat nicht geklappt: {error}"
+      },
+      "applyUpdate": {
+        "error": "Das hat nicht geklappt: {error}"
       }
     },
     "consentSettings": {
@@ -1545,7 +1548,18 @@
         "tcfHint": "Läuft, sobald der Besucher gewählt hat, auch nach einer Ablehnung, und liest am TC-String ab, was er darf. Ein Werbe-Tag wie AdSense liefert ohne Einwilligung dann eingeschränkte Anzeigen aus: keine Werbe-Cookies, kein Profil, keine Personalisierung. Nach einer Änderung werden Besucher erneut gefragt.",
         "tcfShort": "Lädt nach jeder Auswahl, gesteuert über TCF"
       },
-      "customHint": "Von Hand ausfüllen"
+      "customHint": "Von Hand ausfüllen",
+      "version": "Version {version}",
+      "updates": {
+        "available": "Version {version} verfügbar",
+        "major": "Diese Version ändert, worin Besucher einwilligen. Sie wird daher nie von selbst übernommen.",
+        "draft": "Das Update landet im Entwurf und erreicht die Besucher mit der nächsten Veröffentlichung.",
+        "apply": "Update übernehmen",
+        "title": "Katalog-Updates",
+        "auto": "Automatisch aktualisieren",
+        "manual": "Von Hand aktualisieren",
+        "hint": "Automatische Updates ergänzen Hosts, Cookies und Korrekturen im Entwurf, der mit der nächsten Veröffentlichung live geht. Hauptversionen ändern, worin Besucher einwilligen, und warten immer auf eine Person."
+      }
     },
     "texts": {
       "banner": "Banner",
@@ -1968,6 +1982,7 @@
       "service-removed": "{name} wird entfernt",
       "service-moved": "{name} wechselt von {from} zu {to}",
       "service-changed": "{name} hat neue Cookies, Hosts oder Angaben",
+      "service-updated": "{name} wird auf Version {version} aktualisiert",
       "category-added": "{name} ist eine neue Kategorie",
       "category-removed": "Die Kategorie {name} wird entfernt",
       "category-preselected-on": "{name} ist vor einer Auswahl eingeschaltet, wo Opt-out gilt",

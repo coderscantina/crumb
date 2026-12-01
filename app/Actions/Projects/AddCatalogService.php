@@ -45,6 +45,7 @@ final readonly class AddCatalogService
             'category_id' => $category->id,
             'key' => $entry['key'],
             'catalog_key' => $entry['key'],
+            'catalog_version' => $entry['version'],
             'name' => $entry['name'],
             'vendor' => $entry['vendor'],
             // The English shipped text, as the catalogue offers it; published files use each locale's own.

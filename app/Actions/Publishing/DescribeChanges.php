@@ -20,16 +20,21 @@ use stdClass;
  * Names are taken from the default language's locale file, because that is
  * what visitors read. A TCF project's vendor texts are not compared one by
  * one; the vendor selection stands for them. The changes marked `asksAgain`
- * are the ones Compiled::scopeChangedFrom() counts.
+ * are the ones Compiled::scopeChangedFrom() counts. A service whose
+ * catalogue version went up (`$beforeCatalog`, `$afterCatalog`: service key
+ * => version, as a publication keeps them) and that changed is described as
+ * updated to that version.
  *
  * @phpstan-type Document array<string, mixed>
  */
 final readonly class DescribeChanges
 {
     /**
+     * @param  array<string, string>  $beforeCatalog
+     * @param  array<string, string>  $afterCatalog
      * @return array<int, PublishChangeData>
      */
-    public function execute(stdClass $beforeConfig, stdClass $beforeLocales, stdClass $afterConfig, stdClass $afterLocales): array
+    public function execute(stdClass $beforeConfig, stdClass $beforeLocales, stdClass $afterConfig, stdClass $afterLocales, array $beforeCatalog = [], array $afterCatalog = []): array
     {
         $before = self::plain($beforeConfig);
         $after = self::plain($afterConfig);
@@ -39,7 +44,7 @@ final readonly class DescribeChanges
         $newTexts = $now[$after['locales']['default']] ?? [];
 
         return [
-            ...$this->services($before, $after, $oldTexts, $newTexts),
+            ...$this->services($before, $after, $oldTexts, $newTexts, $beforeCatalog, $afterCatalog),
             ...$this->scripts($before, $after, $oldTexts, $newTexts),
             ...$this->categories($before, $after, $oldTexts, $newTexts),
             ...$this->locales($before, $after, $was, $now),
@@ -98,9 +103,11 @@ final readonly class DescribeChanges
      * @param  Document  $after
      * @param  Document  $oldTexts
      * @param  Document  $newTexts
+     * @param  array<string, string>  $beforeCatalog
+     * @param  array<string, string>  $afterCatalog
      * @return array<int, PublishChangeData>
      */
-    private function services(array $before, array $after, array $oldTexts, array $newTexts): array
+    private function services(array $before, array $after, array $oldTexts, array $newTexts, array $beforeCatalog, array $afterCatalog): array
     {
         $was = array_column($before['services'], null, 'key');
         $now = array_column($after['services'], null, 'key');
@@ -115,8 +122,9 @@ final readonly class DescribeChanges
             } elseif ($old['category'] !== $service['category']) {
                 $changes[] = new PublishChangeData(Type::ServiceMoved, (string) $key, $name, from: $old['category'], to: $service['category'], asksAgain: true);
             } elseif (self::canonical($old) !== self::canonical($service) || self::canonical($this->about($oldTexts, (string) $key)) !== self::canonical($this->about($newTexts, (string) $key))) {
+                $updated = isset($beforeCatalog[$key], $afterCatalog[$key]) && version_compare($afterCatalog[$key], $beforeCatalog[$key], '>');
                 // A move to `load: tcf` changes the consent scope, a move back does not (consent model, terms).
-                $changes[] = new PublishChangeData(Type::ServiceChanged, (string) $key, $name, asksAgain: ($old['load'] ?? 'category') !== 'tcf' && ($service['load'] ?? 'category') === 'tcf');
+                $changes[] = new PublishChangeData($updated ? Type::ServiceUpdated : Type::ServiceChanged, (string) $key, $name, to: $updated ? $afterCatalog[$key] : null, asksAgain: ($old['load'] ?? 'category') !== 'tcf' && ($service['load'] ?? 'category') === 'tcf');
             }
         }
 

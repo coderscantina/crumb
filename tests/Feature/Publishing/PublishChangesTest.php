@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Publishing;
 
+use App\Actions\Projects\UpdateCatalogService;
 use App\Actions\Publishing\DescribeChanges;
 use App\Enums\ClientRights;
 use App\Models\Category;
@@ -17,6 +18,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Kit\Reactive\Testing\InteractsWithReactive;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\FakesServiceCatalog;
 use Tests\Concerns\PublishesProjects;
 use Tests\TestCase;
 
@@ -24,6 +26,7 @@ use Tests\TestCase;
 #[CoversClass(PreviewProject::class)]
 final class PublishChangesTest extends TestCase
 {
+    use FakesServiceCatalog;
     use InteractsWithReactive;
     use PublishesProjects;
     use RefreshDatabase;
@@ -115,6 +118,22 @@ final class PublishChangesTest extends TestCase
         $this->assertSame(['182', '90'], [$changes['policy-reask:']['from'], $changes['policy-reask:']['to']]);
         $this->assertSame([null, 'bottom-right'], [$changes['settings-button:']['from'], $changes['settings-button:']['to']]);
         $this->assertSame([null, 'example.com', false], [$changes['shared-consent:']['from'], $changes['shared-consent:']['to'], $changes['shared-consent:']['asksAgain']]);
+    }
+
+    #[Test]
+    public function a_catalogue_update_reads_as_the_version_the_service_was_updated_to(): void
+    {
+        $this->fakeCatalog([$this->trackerEntry('1.1.0')]);
+        $project = $this->projectFor(ClientRights::ReadOnly);
+        $service = Service::factory()->create(['project_id' => $project->id, 'key' => 'tracker', 'name' => 'Tracker', 'catalog_key' => 'tracker', 'catalog_version' => '1.0.0']);
+        $this->mutate('projects.publish', ['id' => $project->id])->assertOk();
+
+        app(UpdateCatalogService::class)->execute($service);
+
+        $this->assertSame(
+            [['service-updated', 'tracker', 'Tracker', '1.1.0', false]],
+            array_map(fn (array $change): array => [$change['type'], $change['key'], $change['name'], $change['to'], $change['asksAgain']], $this->preview($project)['changes']),
+        );
     }
 
     #[Test]

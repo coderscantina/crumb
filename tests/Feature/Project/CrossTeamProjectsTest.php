@@ -95,6 +95,7 @@ final class CrossTeamProjectsTest extends TestCase
             'services.create' => ['projectId' => $project->id, 'categoryId' => $category->id, 'key' => 'taken', 'catalogKey' => null, 'name' => 'x', 'vendor' => 'x', 'description' => 'x', 'privacyPolicyUrl' => 'https://x.example', 'hosts' => [], 'cookies' => [], 'storage' => [], 'consentMode' => []],
             'services.update' => ['id' => $service->id, 'version' => 1, 'categoryId' => $category->id, 'name' => 'x', 'vendor' => 'x', 'description' => 'x', 'privacyPolicyUrl' => 'https://x.example', 'hosts' => [], 'cookies' => [], 'storage' => [], 'consentMode' => []],
             'services.delete' => ['id' => $service->id],
+            'services.applyUpdate' => ['id' => $service->id],
             'managedScripts.create' => ['projectId' => $project->id, 'template' => 'google-analytics', 'parameters' => ['measurementId' => 'G-TAKEN12345']],
             'managedScripts.update' => ['id' => $script->id, 'version' => 1, 'parameters' => ['measurementId' => 'G-TAKEN12345']],
             'managedScripts.delete' => ['id' => $script->id],

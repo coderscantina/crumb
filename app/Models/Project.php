@@ -215,6 +215,18 @@ class Project extends Model
     }
 
     /**
+     * Service key => catalogue version of its services from the catalogue,
+     * as a publication keeps them for the publish review.
+     *
+     * @return array<string, string>
+     */
+    public function catalogVersions(): array
+    {
+        /** @var array<string, string> */
+        return $this->services->whereNotNull('catalog_version')->pluck('catalog_version', 'key')->sortKeys()->all();
+    }
+
+    /**
      * @return HasMany<ManagedScript, $this>
      */
     public function managedScripts(): HasMany

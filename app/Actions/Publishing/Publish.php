@@ -56,6 +56,7 @@ final readonly class Publish
             'config' => $compiled->config,
             'locales' => $compiled->locales,
             'scope' => $compiled->scope,
+            'catalog' => $project->catalogVersions(),
             'requested_by' => $by->id,
         ]);
         $publication->team_id = $project->team_id;
@@ -63,7 +64,7 @@ final readonly class Publish
         $waits = ! $project->isTest() && $project->client->rights === ClientRights::Approve && $by->clientIdIn($project->team_id) === null;
         $live = $project->livePublication()->first();
         $version = ($live->config_version ?? 0) + 1;
-        $unnoticed = $live !== null && $this->describe->execute($live->config, $live->locales, $compiled->config, $compiled->locales) === [];
+        $unnoticed = $live !== null && $this->describe->execute($live->config, $live->locales, $compiled->config, $compiled->locales, $live->catalog ?? [], $publication->catalog ?? []) === [];
 
         if ($waits && ! $unnoticed) {
             $publication->save();

@@ -126,6 +126,7 @@ final readonly class RepublishTcfProjects
             'config' => $compiled->config,
             'locales' => $compiled->locales,
             'scope' => $compiled->scope,
+            'catalog' => $live->catalog,
         ]);
         $publication->team_id = $project->team_id;
         $system = match (true) {

@@ -7,6 +7,7 @@ import ManagedScriptDialog from '~/components/projects/ManagedScriptDialog.vue'
 import SectionError from '~/components/projects/SectionError.vue'
 import ServiceDialog from '~/components/projects/ServiceDialog.vue'
 import ServiceLogo from '~/components/projects/ServiceLogo.vue'
+import { Alert } from '~/components/ui/alert'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { EmptyState } from '~/components/ui/empty-state'
@@ -22,7 +23,9 @@ import { useI18n } from '~/plugins/i18n'
  * for every service how its tag gets onto the site: crumb loads it as a
  * managed script, or the site keeps it in its own code, marked with the
  * service's key. Adding a service or a category asks visitors again on the
- * next publish; the publish review says so.
+ * next publish; the publish review says so. A service from the catalogue
+ * shows the entry's version it holds and, once the catalogue has a newer
+ * one, what changed and a button to apply it to the draft.
  */
 const props = defineProps<{ project: App.Data.ProjectData }>()
 
@@ -74,6 +77,12 @@ const scriptOpen = ref(false)
 
 const removeService = useReactiveMutation('services.delete')
 const removeCategory = useReactiveMutation('categories.delete')
+const applyUpdate = useReactiveMutation('services.applyUpdate')
+const applying = ref<string | null>(null)
+const apply = (row: App.Data.ServiceData) => {
+  applying.value = row.id
+  applyUpdate.mutate({ id: row.id })
+}
 
 const add = (catalogKey: string | null = null) => {
   preselect.value = catalogKey
@@ -247,6 +256,13 @@ const categoryName = (row: App.Data.CategoryData) => row.name ?? t(`projects.cat
                   {{ row.service.vendor }} ·
                   {{ t('projects.services.cookieCount', { count: row.service.cookies.length }) }},
                   {{ t('projects.services.hostCount', { count: row.service.hosts.length }) }}
+                  <span
+                    v-if="row.service.catalogVersion"
+                    class="tabular-nums"
+                    data-catalog-version
+                  >
+                    · {{ t('projects.services.version', { version: row.service.catalogVersion }) }}
+                  </span>
                 </p>
                 <p
                   v-if="usesTcf && row.service.load === 'tcf' && row.service.tcfVendor !== null"
@@ -312,6 +328,50 @@ const categoryName = (row: App.Data.CategoryData) => row.name ?? t(`projects.cat
                     {{ t('projects.services.letCrumbLoad') }}
                   </button>
                 </p>
+                <Alert
+                  v-if="row.service.catalogUpdate"
+                  color="info"
+                  icon="lucide:circle-arrow-up"
+                  class="mt-1 text-primary"
+                  data-catalog-update
+                >
+                  <div class="grid gap-1 text-sm">
+                    <p class="font-medium">
+                      {{
+                        t('projects.services.updates.available', {
+                          version: row.service.catalogUpdate.version,
+                        })
+                      }}
+                    </p>
+                    <ul
+                      v-if="Object.keys(row.service.catalogUpdate.changes).length > 0"
+                      class="grid gap-0.5"
+                    >
+                      <li
+                        v-for="(text, version) in row.service.catalogUpdate.changes"
+                        :key="version"
+                      >
+                        <span class="text-muted tabular-nums">{{ version }}</span> {{ text }}
+                      </li>
+                    </ul>
+                    <p class="text-muted">
+                      {{
+                        row.service.catalogUpdate.major
+                          ? t('projects.services.updates.major')
+                          : t('projects.services.updates.draft')
+                      }}
+                    </p>
+                    <Button
+                      v-if="access.canEdit.value"
+                      size="sm"
+                      class="mt-1 justify-self-start"
+                      :loading="applyUpdate.isPending.value && applying === row.service.id"
+                      @click="apply(row.service)"
+                    >
+                      {{ t('projects.services.updates.apply') }}
+                    </Button>
+                  </div>
+                </Alert>
               </div>
             </div>
             <div

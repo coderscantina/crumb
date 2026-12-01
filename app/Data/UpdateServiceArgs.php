@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Data;
 
 use App\Data\Concerns\ServiceRules;
+use App\Enums\CatalogUpdates;
 use App\Enums\ServiceLoad;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -45,5 +46,7 @@ final class UpdateServiceArgs extends Data
         public array $consentMode,
         /** When it runs; `tcf` takes effect only with a TCF vendor (0023). Left out: kept. */
         public ServiceLoad|Optional $load = new Optional,
+        /** Whether crumb applies newer minor and patch catalogue versions. Left out: kept. */
+        public CatalogUpdates|Optional $catalogUpdates = new Optional,
     ) {}
 }

@@ -57,6 +57,7 @@ final class CreateService extends Mutation
             'category_id' => $args->categoryId,
             'key' => $args->key,
             'catalog_key' => $entry !== null ? $args->catalogKey : null,
+            'catalog_version' => $entry['version'] ?? null,
             'name' => $args->name,
             'vendor' => $args->vendor,
             'description' => $args->description,

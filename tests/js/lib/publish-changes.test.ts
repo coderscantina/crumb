@@ -31,6 +31,20 @@ describe('publish changes', () => {
     expect(line.section).toBe('services')
   })
 
+  it('says which catalogue version a service was updated to', () => {
+    const line = describeChange(
+      change('service-updated', {
+        key: 'google-analytics',
+        name: 'Google Analytics 4',
+        to: '1.2.0',
+      }),
+      t
+    )
+
+    expect(line.text).toBe('Google Analytics 4 updated to version 1.2.0')
+    expect(line.section).toBe('services')
+  })
+
   it('counts texts and regions in the singular and the plural', () => {
     expect(describeChange(change('texts', { key: 'de', count: 1 }), t).text).toBe(
       'German: 1 text reads differently'

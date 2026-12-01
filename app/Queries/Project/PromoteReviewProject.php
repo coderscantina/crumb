@@ -67,13 +67,13 @@ final class PromoteReviewProject extends Query
 
         return new PromoteReviewData(
             productionId: $production->id,
-            changes: $live ? $this->describe->execute($live->config, $live->locales, $compiled->config, $compiled->locales) : [],
+            changes: $live ? $this->describe->execute($live->config, $live->locales, $compiled->config, $compiled->locales, $live->catalog ?? [], $environment->catalogVersions()) : [],
             asksAgain: $live !== null && $compiled->scopeChangedFrom($live->scope),
             problems: $compiled->problems,
             unchanged: $live !== null && $this->describe->same($live->config, $live->locales, $compiled->config, $compiled->locales),
             since: $since->toIso8601String(),
             productionChanges: $before !== null && $live !== null && $after->isNotEmpty()
-                ? $this->describe->execute($before->config, $before->locales, $live->config, $live->locales)
+                ? $this->describe->execute($before->config, $before->locales, $live->config, $live->locales, $before->catalog ?? [], $live->catalog ?? [])
                 : [],
             productionPublishes: PublicationData::collect($after->all()),
         );

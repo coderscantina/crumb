@@ -92,6 +92,7 @@ final readonly class SuspendTcf
                 'config' => $compiled->config,
                 'locales' => $compiled->locales,
                 'scope' => $compiled->scope,
+                'catalog' => $live->catalog,
                 'requested_by' => $by?->id,
             ]);
             $publication->team_id = $project->team_id;

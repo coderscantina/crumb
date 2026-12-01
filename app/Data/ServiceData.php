@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Data;
 
+use App\Enums\CatalogUpdates;
 use App\Enums\ServiceLoad;
 use App\Models\Service;
+use App\Support\ServiceCatalog;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -24,6 +26,11 @@ final class ServiceData extends Data
         public string $id,
         public string $key,
         public ?string $catalogKey,
+        /** The catalogue entry's version it holds; null for a service by hand. */
+        public ?string $catalogVersion,
+        public CatalogUpdates $catalogUpdates,
+        /** A newer version of its catalogue entry, when there is one. */
+        public ?CatalogUpdateData $catalogUpdate,
         public string $categoryId,
         public string $name,
         public string $vendor,
@@ -47,6 +54,9 @@ final class ServiceData extends Data
             id: $service->id,
             key: $service->key,
             catalogKey: $service->catalog_key,
+            catalogVersion: $service->catalog_version,
+            catalogUpdates: $service->catalog_updates,
+            catalogUpdate: self::update($service),
             categoryId: $service->category_id,
             name: $service->name,
             vendor: $service->vendor,
@@ -59,6 +69,17 @@ final class ServiceData extends Data
             load: $service->load,
             tcfVendor: $service->tcf_vendor,
             version: $service->currentVersion(),
+        );
+    }
+
+    private static function update(Service $service): ?CatalogUpdateData
+    {
+        $entry = $service->catalog_key !== null ? app(ServiceCatalog::class)->newer($service->catalog_key, $service->catalog_version) : null;
+
+        return $entry === null ? null : new CatalogUpdateData(
+            version: $entry['version'],
+            major: ServiceCatalog::major($service->catalog_version, $entry['version']),
+            changes: ServiceCatalog::changesSince($entry, $service->catalog_version),
         );
     }
 }

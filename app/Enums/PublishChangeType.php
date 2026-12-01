@@ -16,6 +16,8 @@ enum PublishChangeType: string
     case ServiceMoved = 'service-moved';
     /** Its cookies, hosts, signals, vendor or privacy policy link. */
     case ServiceChanged = 'service-changed';
+    /** Changed by an update to a newer version of its catalogue entry: `to` is the version. */
+    case ServiceUpdated = 'service-updated';
     case CategoryAdded = 'category-added';
     case CategoryRemoved = 'category-removed';
     /** Whether it is preselected where opt-out applies. */
