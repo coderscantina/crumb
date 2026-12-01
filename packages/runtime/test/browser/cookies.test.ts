@@ -127,7 +127,7 @@ test("asks above the declaration instead of covering it, with the first layer's 
   await page.waitForTimeout(500);
   expect(await banner(page).count()).toBe(0);
   const ask = embed(page).locator(".ask");
-  expect(await ask.getByRole("button").allTextContents()).toEqual(["Reject all", "Accept all", "Settings"]);
+  expect(await ask.getByRole("button").allTextContents()).toEqual(["Reject all", "Accept all", "Choose what to allow"]);
   const [reject, accept] = await Promise.all(["Reject all", "Accept all"].map((name) => ask.getByRole("button", { name, exact: true }).boundingBox()));
   expect([reject?.width, reject?.height]).toEqual([accept?.width, accept?.height]);
   // The ask comes before the first category of the declaration.
@@ -150,7 +150,7 @@ test("in opt-out the embed offers Close, which keeps what runs", async () => {
     },
   });
   const ask = embed(page).locator(".ask");
-  expect(await ask.getByRole("button").allTextContents()).toEqual(["Reject all", "Close", "Settings"]);
+  expect(await ask.getByRole("button").allTextContents()).toEqual(["Reject all", "Close", "Choose what to allow"]);
   await ask.getByRole("button", { name: "Close" }).click();
   expect((await state(page)).choices).toEqual({ functional: true, analytics: true, marketing: false });
 });

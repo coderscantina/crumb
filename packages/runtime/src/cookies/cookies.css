@@ -11,11 +11,11 @@
 
 .cookies {
   padding: calc(var(--crumb-spacing) * 1.25);
-  font: 15px/1.5 var(--crumb-font);
+  font: 14px/1.5 var(--crumb-font);
   color: var(--crumb-text);
   background: var(--crumb-background);
   border: 1px solid var(--crumb-border);
-  border-radius: calc(var(--crumb-radius) * 1.5);
+  border-radius: calc(var(--crumb-radius) * 7 / 3);
   overflow-wrap: anywhere;
 }
 
@@ -30,7 +30,7 @@ dd {
 h3 {
   margin-top: calc(var(--crumb-spacing) * 1.5);
   padding-top: calc(var(--crumb-spacing) * 1.25);
-  font-size: 17px;
+  font-size: 16px;
   border-top: 1px solid var(--crumb-border);
 }
 

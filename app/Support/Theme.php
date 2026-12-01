@@ -167,10 +167,9 @@ final class Theme
         $background = $colors['background'] ?? $defaultBackground;
         $text = $colors['text'] ?? $defaultText;
         $pairs = [
-            // Body text is drawn in a muted mix of text and background,
-            // which is the weaker of the two; the Settings link in the
-            // secondary colour.
-            'text' => [self::mix($text, $background, 0.8), $background],
+            // Body text is drawn in a muted mix of text and background
+            // (66% text), which is the weaker of the two.
+            'text' => [self::mix($text, $background, 0.66), $background],
             'secondary' => [$colors['secondary'] ?? self::mix($text, $background, 0.82), $background],
             // Both main buttons: background-coloured labels on primary, or,
             // outlined, primary labels and borders on the background.

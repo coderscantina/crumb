@@ -7,11 +7,14 @@
     "description": "Fixture text, not reviewed legal copy. More in our {privacyPolicy}.",
     "acceptAll": "Accept all",
     "rejectAll": "Reject all",
-    "settings": "Settings",
+    "settings": "Choose what to allow",
     "save": "Save choices",
     "close": "Close",
-    "placeholder": "{service} loads content from a third party.",
+    "placeholder": "Loading this content lets {service} set cookies and receive data such as your IP address.",
     "placeholderLoad": "Load content",
+    "placeholderAllow": "Always allow {service}",
+    "alwaysOn": "Always on",
+    "serviceCount": "one:{count} service|other:{count} services",
     "privacyPolicy": "privacy policy"
   },
   "links": {

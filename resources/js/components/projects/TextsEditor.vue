@@ -59,6 +59,9 @@ const BANNER = [
   'close',
   'placeholder',
   'placeholderLoad',
+  'placeholderAllow',
+  'alwaysOn',
+  'serviceCount',
   'privacyPolicy',
   'imprint',
 ] as const

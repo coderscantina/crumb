@@ -64,7 +64,7 @@ describe("opt-in", () => {
 
   test("the settings layer saves one category", async () => {
     const { server, page } = await visit("http://shop.localhost/");
-    await banner(page).getByRole("button", { name: "Settings" }).click();
+    await banner(page).getByRole("button", { name: "Choose what to allow" }).click();
     const settings = page.getByRole("dialog");
     await settings.getByRole("switch", { name: "Analytics" }).check();
     await settings.getByRole("button", { name: "Save choices" }).click();
@@ -274,6 +274,30 @@ describe("blocking", () => {
     expect(await videoCookies()).toContain("YSC");
     expect(await cookieNames(page)).not.toContain("crumb");
     expect(server.beacons).toHaveLength(0);
+  });
+
+  test("Always allow on a placeholder accepts the service's category as the settings layer saves it", async () => {
+    const { server, page } = await visit("http://blog.localhost/post");
+    await banner(page).waitFor();
+    await page.frameLocator("iframe").getByRole("button", { name: "Always allow YouTube" }).click();
+    await page.waitForFunction(() => document.querySelector("iframe")?.getAttribute("src"));
+    await settle(page);
+
+    expect(await page.locator("iframe").getAttribute("src")).toMatch(/^http:\/\/video\.localhost:\d+\/embed\/fixture$/);
+    expect(await banner(page).count()).toBe(0);
+    expect(server.beacons).toHaveLength(1);
+    expect(server.beacons[0]?.valid).toBe(true);
+    expect(server.beacons[0]?.body).toMatchObject({ choices: { functional: false, analytics: false, marketing: true }, tcString: null });
+    expect((await state(page)).choices).toEqual({ functional: false, analytics: false, marketing: true });
+    const dataLayer = await page.evaluate(() => ((window as unknown as { dataLayer?: IArguments[] }).dataLayer ?? []).map((entry) => Array.from(entry)));
+    expect(dataLayer.filter(([command, type]) => command === "consent" && type === "update")).toHaveLength(1);
+  });
+
+  test("a TCF project's placeholder offers no Always allow, which would rewrite the TC string outside a TCF layer", async () => {
+    const { page } = await visit("http://blog-tcf.localhost/post");
+    const placeholder = page.frameLocator("iframe[data-crumb]");
+    await placeholder.getByRole("button", { name: "Load content" }).waitFor();
+    expect(await placeholder.getByRole("button").allTextContents()).toEqual(["Load content"]);
   });
 
   test("a returning visitor's allowed iframes load, those the parser adds and those added later", async () => {
@@ -519,7 +543,7 @@ describe("experiments", () => {
     await page.evaluate(() => (window as unknown as { crumb: { open(): void } }).crumb.open());
     await settle(page);
     const settings = page.getByRole("dialog");
-    await expect(settings.locator(".title").textContent()).resolves.toBe(texts.banner.title);
+    await expect(settings.locator(".title").textContent()).resolves.toBe(texts.banner.settings);
     await settings.getByRole("button", { name: "Save choices" }).click();
     await settle(page);
     expect(server.beacons).toHaveLength(1);

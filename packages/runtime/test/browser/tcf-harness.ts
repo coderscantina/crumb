@@ -118,4 +118,4 @@ export function decoded(tcString: string) {
 }
 
 /** The settings layer, by its accessible name on the fixture sites. */
-export const settingsLayer = (page: Page) => page.getByRole("dialog", { name: "Privacy settings" });
+export const settingsLayer = (page: Page) => page.getByRole("dialog", { name: "Choose what to allow" });

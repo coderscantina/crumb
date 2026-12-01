@@ -1,17 +1,20 @@
 {
   "locale": "et",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5). The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were drafted the same day by Claude (claude-fable-5-2).",
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5). The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were drafted the same day by Claude (claude-fable-5-2). The texts settings and placeholder were redrafted and placeholderAllow, alwaysOn and serviceCount drafted on 2026-12-01 by Claude (claude-opus-5-5).",
   "banner": {
     "title": "Privaatsusseaded",
     "description": "Kasutame küpsiseid ja sarnaseid tehnoloogiaid. Mõned neist on vajalikud selle veebisaidi toimimiseks. Teie nõusolekul kasutame neid koos kolmandatest osapooltest teenusepakkujatega ka manustatud sisu jaoks, veebisaidi kasutuse analüüsimiseks ja reklaamiks. Nõusolek on vabatahtlik: saate keelduda sama lihtsalt kui nõustuda ning oma valikut igal ajal muuta või tagasi võtta. Lisateave: {privacyPolicy}.",
     "acceptAll": "Nõustu kõigiga",
     "rejectAll": "Keeldu kõigist",
-    "settings": "Seaded",
+    "settings": "Valige, mida lubada",
     "save": "Salvesta valik",
     "close": "Sulge",
-    "placeholder": "See sisu teenusest {service} on blokeeritud. Kui selle laadite, loote ühenduse teenusepakkujaga, kes võib seada küpsiseid ja saada andmeid, näiteks teie IP-aadressi.",
+    "placeholder": "Kui laadite selle sisu, saab {service} seada küpsiseid ja saada andmeid, näiteks teie IP-aadressi.",
     "placeholderLoad": "Laadi sisu",
+    "placeholderAllow": "Luba alati {service}",
+    "alwaysOn": "Alati sees",
+    "serviceCount": "one:{count} teenus|other:{count} teenust",
     "privacyPolicy": "privaatsuspoliitika",
     "imprint": "õiguslik teave",
     "cookieName": "Nimi",
@@ -325,7 +328,7 @@
     },
     "banner.settings": {
       "state": "ai-draft",
-      "revision": "53c7255f3b3e"
+      "revision": "9137274cf083"
     },
     "banner.save": {
       "state": "ai-draft",
@@ -337,11 +340,23 @@
     },
     "banner.placeholder": {
       "state": "ai-draft",
-      "revision": "324c200b8908"
+      "revision": "b7ec32d3a637"
     },
     "banner.placeholderLoad": {
       "state": "ai-draft",
       "revision": "6a24b51261f2"
+    },
+    "banner.placeholderAllow": {
+      "state": "ai-draft",
+      "revision": "e33c7f61c994"
+    },
+    "banner.alwaysOn": {
+      "state": "ai-draft",
+      "revision": "8f8e2dcdb268"
+    },
+    "banner.serviceCount": {
+      "state": "ai-draft",
+      "revision": "46ab5ab7a544"
     },
     "banner.privacyPolicy": {
       "state": "ai-draft",

@@ -390,7 +390,7 @@ describe("signal integrity", () => {
     await until(page, "cmpuishown");
     expect(await display()).toBe("visible");
     // The settings layer closes over the first layer, which still asks.
-    await banner(page).getByRole("button", { name: "Settings" }).click();
+    await banner(page).getByRole("button", { name: "Choose what to allow" }).click();
     await settingsLayer(page).getByRole("button", { name: "Close" }).click();
     await banner(page).getByRole("button", { name: "Accept all" }).waitFor();
     expect(await display()).toBe("visible");

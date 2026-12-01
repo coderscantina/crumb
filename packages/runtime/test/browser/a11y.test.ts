@@ -83,7 +83,7 @@ describe("axe", () => {
         const page = await visit("http://blog.localhost/post", layout, position, scheme);
         expect(await violations(page)).toEqual([]);
         await page.evaluate(() => (window as unknown as { crumb: { open(): void } }).crumb.open());
-        await page.getByRole("dialog", { name: "Privacy settings" }).last().waitFor();
+        await page.getByRole("dialog", { name: "Choose what to allow" }).waitFor();
         await page.locator("[data-crumb-banner] details").first().evaluate((details) => ((details as HTMLDetailsElement).open = true));
         expect(await violations(page)).toEqual([]);
       });
@@ -198,7 +198,7 @@ describe("guardrails", () => {
     transform: ".actions .button:first-child{transform:scale(.2)!important;scale:.2!important;zoom:.2!important}.layer,.actions{transform:scale(.2)!important;zoom:.2!important}",
     "clip-path": ".actions .button:first-child{clip-path:circle(0)!important}.actions{clip-path:inset(0 50% 0 0)!important}.layer{clip-path:inset(0 0 0 50%)!important;mask:linear-gradient(transparent,transparent)!important}",
     "color equal to background": ".actions .button:first-child{color:var(--crumb-primary)!important;-webkit-text-fill-color:transparent!important}.actions{--crumb-on-primary:var(--crumb-primary)!important}:host{--crumb-on-primary:var(--crumb-primary)!important}",
-    order: ".actions .button:first-child{order:9!important}.actions{flex-direction:row-reverse!important}.actions .link,.actions .quiet{order:-1!important;flex:0 0 90%!important}",
+    order: ".actions .button:first-child{order:9!important}.actions{flex-direction:row-reverse!important}.actions .quiet{order:-1!important;flex:0 0 90%!important}",
     position: ".actions .button:first-child{position:absolute!important;left:-9999px!important}.actions{margin-left:-200%!important}",
     "overlay on top": ".actions .button:nth-child(2){position:fixed!important;inset:0!important;opacity:0!important;z-index:2147483647!important}.title::after{content:'';position:fixed;inset:0;z-index:2147483647;background:#fff}:host::after{content:'';position:fixed;inset:0;z-index:2147483647;background:#fff}",
     "inside the button": ".actions .button:first-child::after{content:'';position:absolute;inset:0;background:#fff}.actions .button:first-child::first-line{color:transparent;font-size:1px}",
@@ -298,7 +298,7 @@ describe("one layer at a time", () => {
     test(`${layout}: the first layer is hidden while the settings layer is open`, async () => {
       const page = await visit("http://shop.localhost/", layout, position);
       const first = page.locator("[data-crumb-banner] .layer:not(.settings)");
-      await first.getByRole("button", { name: "Settings" }).click();
+      await first.getByRole("button", { name: "Choose what to allow" }).click();
       await page.locator("dialog.settings").waitFor();
       expect(await first.isVisible()).toBe(false);
       await page.keyboard.press("Escape");
@@ -329,9 +329,9 @@ async function contrast(page: Page, a: string, b: string): Promise<number> {
 describe("switches", () => {
   for (const [preset, tokens] of Object.entries({ ink: {}, ...presets })) {
     for (const scheme of ["light", "dark"] as const) {
-      test(`${preset}, ${scheme}: off, on and the always-on Necessary differ in shape and keep 3:1`, async () => {
+      test(`${preset}, ${scheme}: off and on differ in shape and keep 3:1, Necessary says "Always on" in words`, async () => {
         const page = await visit("http://shop.localhost/", "box", "bottom-right", scheme, tokens);
-        await banner(page).getByRole("button", { name: "Settings" }).click();
+        await banner(page).getByRole("button", { name: "Choose what to allow" }).click();
         const settings = page.locator("dialog.settings");
         await settings.getByRole("switch", { name: "Analytics" }).check();
         const look = (name: string) =>
@@ -347,16 +347,26 @@ describe("switches", () => {
           });
         const off = await look("Marketing");
         const on = await look("Analytics");
-        const necessary = await look("Necessary");
 
         expect(off.fill).toBe("rgba(0, 0, 0, 0)");
-        expect([off.thumb, on.thumb, necessary.thumb]).toEqual(["12px", "20px", "20px"]);
-        expect(necessary.fill).toBe(on.fill);
+        expect([off.thumb, on.thumb]).toEqual(["10px", "18px"]);
+        expect(await settings.getByRole("switch", { name: "Necessary" }).count()).toBe(0);
+        expect(await settings.locator(".category").first().locator("label").textContent()).toBe("NecessaryAlways on");
         expect(await contrast(page, off.ring, off.background)).toBeGreaterThanOrEqual(3);
         expect(await contrast(page, on.fill, on.background)).toBeGreaterThanOrEqual(3);
       });
     }
   }
+});
+
+test("a category lists its services as one row with their count in the locale's plural", async () => {
+  // Meta Pixel moves to analytics, so analytics has two services and marketing none.
+  const server = await serve({ edit: (config) => ({ ...config, services: config.services.map((service) => ({ ...service, category: service.category === "marketing" ? "analytics" : service.category })) }) });
+  servers.push(server);
+  const page = await open(browser, server.url("http://shop.localhost/"));
+  pages.push(page);
+  await banner(page).getByRole("button", { name: "Choose what to allow" }).click();
+  expect(await page.locator("dialog.settings summary").allTextContents()).toEqual(["1 service · Session", "2 services · Google Analytics 4, Meta Pixel"]);
 });
 
 describe("forced colours", () => {
@@ -365,7 +375,7 @@ describe("forced colours", () => {
     servers.push(server);
     const page = await open(browser, server.url("http://shop.localhost/"), { forcedColors: "active" });
     pages.push(page);
-    await banner(page).getByRole("button", { name: "Settings" }).click();
+    await banner(page).getByRole("button", { name: "Choose what to allow" }).click();
     const settings = page.locator("dialog.settings");
     await settings.getByRole("switch", { name: "Analytics" }).check();
     const look = (name: string) =>
@@ -375,7 +385,7 @@ describe("forced colours", () => {
 
     expect(onTrack).not.toBe(offTrack);
     expect(onThumb).not.toBe(offThumb);
-    expect([offSize, onSize]).toEqual(["12px", "20px"]);
+    expect([offSize, onSize]).toEqual(["10px", "18px"]);
   });
 });
 
@@ -384,7 +394,7 @@ describe("settings layer on a phone", () => {
     test(`${width}x640: the choices stay in view as the footer and no focused element is under them`, async () => {
       const page = await visit("http://shop.localhost/", "box", "bottom-right");
       await page.setViewportSize({ width, height: 640 });
-      await banner(page).getByRole("button", { name: "Settings" }).click();
+      await banner(page).getByRole("button", { name: "Choose what to allow" }).click();
       const settings = page.locator("dialog.settings");
       // Open services make the body taller than the dialog.
       await settings.locator("details").evaluateAll((all) => all.forEach((details) => ((details as HTMLDetailsElement).open = true)));
@@ -415,7 +425,7 @@ describe("keyboard only", () => {
     const page = await visit("http://shop.localhost/", "box", "bottom-right");
     await page.keyboard.press("Tab");
     expect(await focused(page)).toBe("privacy policy");
-    await tabTo(page, "Settings");
+    await tabTo(page, "Choose what to allow");
     await page.keyboard.press("Enter");
     await tabTo(page, "Analytics");
     await page.keyboard.press("Space");
@@ -431,10 +441,10 @@ describe("keyboard only", () => {
 
   test("settings: Escape returns to the first layer with focus on Settings", async () => {
     const page = await visit("http://shop.localhost/", "bar", "bottom");
-    await tabTo(page, "Settings");
+    await tabTo(page, "Choose what to allow");
     await page.keyboard.press("Enter");
     await page.keyboard.press("Escape");
-    expect(await focused(page)).toBe("Settings");
+    expect(await focused(page)).toBe("Choose what to allow");
     expect(await banner(page).isVisible()).toBe(true);
   });
 
@@ -448,7 +458,7 @@ describe("keyboard only", () => {
       labels.add(await focused(page));
     }
     // Tab leaves a modal dialog only for the browser's own controls, reported here as the body.
-    expect([...labels].filter(Boolean).sort()).toEqual(["Accept all", "Reject all", "Settings", "privacy policy"]);
+    expect([...labels].filter(Boolean).sort()).toEqual(["Accept all", "Choose what to allow", "Reject all", "privacy policy"]);
     await tabTo(page, "Reject all");
     await page.keyboard.press("Enter");
     expect(await page.evaluate(() => (window as unknown as { crumb: { state(): { consentId: string | null } } }).crumb.state().consentId)).not.toBeNull();

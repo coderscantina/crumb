@@ -111,7 +111,7 @@ const councilShots: Shot[] = [
     url: "http://shop.localhost/",
     theme: { layout: "box" as const, position: "bottom-right" as const, tokens },
     act: async (page: Page) => {
-      await page.locator("[data-crumb-banner] .layer .link").click();
+      await page.locator("[data-crumb-banner] .layer .choose").click();
       await page.locator("dialog.settings").getByRole("switch", { name: "Analytics" }).check();
     },
   })),
@@ -144,7 +144,7 @@ const phoneShots: Shot[] = [
     url: "http://shop.localhost/",
     theme: { layout: "box", position: "bottom-right" },
     act: async (page) => {
-      await page.locator("[data-crumb-banner] .layer .link").click();
+      await page.locator("[data-crumb-banner] .layer .choose").click();
       const dialog = page.locator("dialog.settings");
       await dialog.locator("details").evaluateAll((all) => all.forEach((details) => ((details as HTMLDetailsElement).open = true)));
       await dialog.getByRole("switch", { name: "Analytics" }).check();
@@ -156,7 +156,7 @@ const phoneShots: Shot[] = [
     url: "http://shop.localhost/",
     theme: { layout: "box", position: "bottom-right" },
     act: async (page) => {
-      await page.locator("[data-crumb-banner] .layer .link").click();
+      await page.locator("[data-crumb-banner] .layer .choose").click();
       await page.locator("dialog.settings").getByRole("switch", { name: "Analytics" }).check();
     },
   },

@@ -1,17 +1,20 @@
 {
   "locale": "hu",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5). The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were drafted the same day by Claude (claude-fable-5-2).",
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5). The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were drafted the same day by Claude (claude-fable-5-2). The texts settings and placeholder were redrafted and placeholderAllow, alwaysOn and serviceCount drafted on 2026-12-01 by Claude (claude-opus-5-5).",
   "banner": {
     "title": "Adatvédelmi beállítások",
     "description": "Sütiket és hasonló technológiákat használunk. Ezek egy része szükséges a weboldal működéséhez. Az Ön hozzájárulásával mi és harmadik fél szolgáltatók beágyazott tartalmakhoz, a weboldal használatának elemzéséhez és hirdetésekhez is használjuk őket. A hozzájárulás önkéntes: ugyanolyan könnyen elutasíthatja, mint elfogadhatja, és döntését bármikor módosíthatja vagy visszavonhatja. További információ: {privacyPolicy}.",
     "acceptAll": "Mindet elfogadom",
     "rejectAll": "Mindet elutasítom",
-    "settings": "Beállítások",
+    "settings": "Válassza ki, mit engedélyez",
     "save": "Választás mentése",
     "close": "Bezárás",
-    "placeholder": "Ez a(z) {service} tartalom le van tiltva. Ha betölti, kapcsolódik a szolgáltatóhoz, amely sütiket helyezhet el, és adatokat kaphat, például az Ön IP-címét.",
+    "placeholder": "Ha betölti ezt a tartalmat, a(z) {service} sütiket helyezhet el, és adatokat kaphat, például az Ön IP-címét.",
     "placeholderLoad": "Tartalom betöltése",
+    "placeholderAllow": "A(z) {service} mindig legyen engedélyezve",
+    "alwaysOn": "Mindig bekapcsolva",
+    "serviceCount": "one:{count} szolgáltatás|other:{count} szolgáltatás",
     "privacyPolicy": "adatvédelmi tájékoztató",
     "imprint": "impresszum",
     "cookieName": "Név",
@@ -325,7 +328,7 @@
     },
     "banner.settings": {
       "state": "ai-draft",
-      "revision": "53c7255f3b3e"
+      "revision": "9137274cf083"
     },
     "banner.save": {
       "state": "ai-draft",
@@ -337,11 +340,23 @@
     },
     "banner.placeholder": {
       "state": "ai-draft",
-      "revision": "324c200b8908"
+      "revision": "b7ec32d3a637"
     },
     "banner.placeholderLoad": {
       "state": "ai-draft",
       "revision": "6a24b51261f2"
+    },
+    "banner.placeholderAllow": {
+      "state": "ai-draft",
+      "revision": "e33c7f61c994"
+    },
+    "banner.alwaysOn": {
+      "state": "ai-draft",
+      "revision": "8f8e2dcdb268"
+    },
+    "banner.serviceCount": {
+      "state": "ai-draft",
+      "revision": "46ab5ab7a544"
     },
     "banner.privacyPolicy": {
       "state": "ai-draft",

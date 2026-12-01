@@ -587,7 +587,7 @@ async function visitor(
 
 const banner = (page: Page) => page.locator('[data-crumb-banner] .layer').first()
 const firstLayer = (page: Page) => banner(page).locator('.tcf')
-const settingsDialog = (page: Page) => page.getByRole('dialog', { name: 'Privacy settings' })
+const settingsDialog = (page: Page) => page.getByRole('dialog', { name: 'Choose what to allow' })
 const section = (page: Page) => settingsDialog(page).locator('.tcf')
 const group = (page: Page, heading: string) =>
   section(page).locator(`h3:text-is("${heading}") + ul`)
@@ -1002,10 +1002,10 @@ async function firstVisit(browser: Browser, install: Install, texts: LocaleFile)
     paragraphs.includes(tcf.labels.resurface ?? '-'),
     'the first layer says the choice can be withdrawn at any time, and how: the cookie button on every page'
   )
-  const actions = await banner(page).locator('.actions > *').allTextContents()
+  const actions = await banner(page).locator('.choose, .actions > *').allTextContents()
   check(
     'CC pol 10 (C4)',
-    same(actions, ['Reject all', 'Accept all', 'Settings']),
+    same(actions, ['Choose what to allow', 'Reject all', 'Accept all']),
     `the first layer has calls to consent and to customise: ${actions.join(', ')}`
   )
   for (const scheme of ['light', 'dark'] as const) {

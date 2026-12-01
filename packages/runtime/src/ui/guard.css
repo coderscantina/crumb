@@ -154,7 +154,7 @@ dialog > .actions {
   }
 
   [data-layout="bar"] .actions {
-    grid-row: 1 / 3;
+    grid-row: 1 / 4;
     grid-column: 2;
     margin: 0;
     flex-wrap: nowrap;
