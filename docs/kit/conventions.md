@@ -76,7 +76,7 @@ Composables are imported explicitly. Only `vue` and `vue-router` APIs are auto-i
 
 ## Migrations
 
-Nothing here has shipped to a database anyone has to protect, so the schema is kept as few files as it can be: the framework's three, plus `create_app_tables` for everything the app adds. Change a column by editing that file and re-running `php artisan migrate:fresh --seed`, not by stacking an `ALTER` on top. A generated feature gets its own `create_<table>_table`, which is the right shape once the feature is real. The rule holds until crumb ships its first release.
+Hosted crumb has run the first migrations since 2026-12-01, so they are frozen: the framework's three and `create_app_tables`. Every schema change is a new migration, `php artisan make:migration add_<what>`, with a nullable column or a default. It only adds, because a deploy runs it while the release before still serves, and a rollback keeps it. Dropping or renaming a column takes two releases: one that stops using it, one that removes it. A generated feature gets its own `create_<table>_table`. Never edit a migration that is on `main`.
 
 ## Team tenancy
 

@@ -324,10 +324,6 @@ return new class extends Migration
             $table->foreignUlid('category_id')->constrained('categories')->restrictOnDelete();
             $table->string('key', 32);
             $table->string('catalog_key', 32)->nullable();
-            // The catalogue entry's version it was copied from or last updated to,
-            // and whether crumb applies newer minor and patch versions (CatalogUpdates).
-            $table->string('catalog_version', 16)->nullable();
-            $table->string('catalog_updates', 8)->default('auto');
             $table->string('name', 128);
             $table->string('vendor', 128);
             $table->text('description');
@@ -383,9 +379,6 @@ return new class extends Migration
             $table->timestamp('decided_at')->nullable();
             // What the client's person wrote when they declined.
             $table->string('decline_reason', 1000)->nullable();
-            // Service key => catalogue version of its services from the catalogue,
-            // so the publish review can say a service was updated to a version.
-            $table->json('catalog')->nullable();
             $table->timestamp('published_at')->nullable();
             $table->timestamps();
             // The banner experiment this publish ran, if any. No foreign key:

@@ -130,7 +130,7 @@ The task runs on one of the cluster's instances like the services. The output is
 | Queue backlog and health | `kit:doctor` |
 | New scanner credentials | `scanner:install ecs --json`, then put the token and secret into `/crumb/CRUMB_SCANNER_TOKEN` and `/crumb/CRUMB_SCANNER_SECRET`, delete the task's log stream (it holds both), and revoke the old installation with `scanner:revoke` |
 | Refresh CloudFront's ranges | `curl -s https://ip-ranges.amazonaws.com/ip-ranges.json \| jq -r '[.prefixes[] \| select(.service == "CLOUDFRONT_ORIGIN_FACING") \| .ip_prefix] \| join(",")'`, then update `crumb-app` with that as `CloudFrontRanges` and every other parameter kept. Not an artisan command; it needs Mike's yes like any stack update. AWS announces changes on the SNS topic `AmazonIpSpaceChanged` |
-| Roll back a deploy | Re-run the deploy workflow of the last good commit (Actions, "Re-run all jobs"), or update `crumb-app` with that commit's `ImageTag`. Migrations are not rolled back; while crumb keeps one migration file, a schema change needs a forward fix |
+| Roll back a deploy | Re-run the deploy workflow of the last good commit (Actions, "Re-run all jobs"), or update `crumb-app` with that commit's `ImageTag`. Migrations are not rolled back and only add ([conventions](kit/conventions.md#migrations)), so the earlier release runs on the newer schema |
 
 ## Alarms
 

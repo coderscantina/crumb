@@ -36,7 +36,7 @@ Paths under `app/` follow kit's layout and are final once milestone 02 lands.
 ## Shared changes
 
 - The published config schema and `contract.ts`: Compliance integrates. A change needs a schema version decision.
-- Migrations: Platform integrates. Kit's rule applies: one `create_app_tables` until something ships.
+- Migrations: Platform integrates. every schema change is a new migration that only adds ([conventions](kit/conventions.md#migrations)).
 - Design tokens (`resources/js/assets/css/app.css` and the runtime's token map): Runtime for the banner, Platform for the admin.
 - Locale sources: Compliance. DE and EN legal texts change only with Mike's approval.
 
