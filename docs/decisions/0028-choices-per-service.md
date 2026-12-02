@@ -34,6 +34,8 @@ Content Security Policy:
 
 - The loader reads the nonce of its own tag and puts it on the scripts and styles it adds. A blocked script of the site keeps its own nonce and never gets crumb's.
 
+Amended at Mike's request on 2026-12-03: choices per service are a project setting, "Choices per service" in the theme editor, on by default (`theme.serviceSwitches`, published only when off). When off, visitors choose by category only: no switch per service, and no "Always allow" on placeholders, since accepting a whole category from a button that names one service would take more than it says. Services allowed on their own before stay allowed, and the consent scope does not change.
+
 ## Rejected alternatives
 
 - Choices keyed by service only, with categories worked out from them: every stored cookie, record, statistic and Tag Manager setup reads categories today, and a new schema major would republish every project.
@@ -51,4 +53,4 @@ Content Security Policy:
 
 ## Affected contracts
 
-`$defs/Beacon.services` and `LocaleFile.banner.gpc`, both optional in schema 1. `crumb.accept(categories, services)` and `crumb.state().services`.
+`$defs/Beacon.services` and `LocaleFile.banner.gpc`, both optional in schema 1. `$defs/Theme.serviceSwitches`, optional in schema 1 (2026-12-03). `crumb.accept(categories, services)` and `crumb.state().services`.

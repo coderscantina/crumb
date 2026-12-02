@@ -352,6 +352,10 @@ final readonly class DescribeChanges
             $changes[] = new PublishChangeData(Type::LanguageSwitcher, to: ($after['languageSwitcher'] ?? false) ? 'on' : null);
         }
 
+        if (($before['serviceSwitches'] ?? true) !== ($after['serviceSwitches'] ?? true)) {
+            $changes[] = new PublishChangeData(Type::ServiceSwitches, to: ($after['serviceSwitches'] ?? true) ? 'on' : null);
+        }
+
         return $changes;
     }
 

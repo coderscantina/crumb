@@ -113,6 +113,29 @@ describe("opt-in", () => {
     expect(await cookieNames(page)).not.toContain("_ga");
   });
 
+  test("without service switches the visitor chooses by category, and a service allowed before stays allowed", async () => {
+    const { page } = await visit("http://shop.localhost/", {
+      edit: (config) => ({ ...oneCategory(config), theme: { ...config.theme, serviceSwitches: false } }),
+    });
+    await page.evaluate(() => (window as unknown as { crumb: CrumbApi }).crumb.accept([], ["ga4"]));
+    await page.evaluate(() => (window as unknown as { crumb: CrumbApi }).crumb.open());
+    const settings = page.getByRole("dialog");
+    await settings.getByText("Google Analytics 4, Meta Pixel").click();
+    await settings.getByText("Meta Pixel ·").waitFor();
+    expect(await settings.getByRole("switch", { name: /^(Google Analytics 4|Meta Pixel)/ }).count()).toBe(0);
+    const category = settings.getByRole("switch", { name: /^Analytics/ });
+    expect(await category.evaluate((input: HTMLInputElement) => input.indeterminate)).toBe(true);
+
+    await settings.getByRole("button", { name: "Save choices" }).click();
+    expect((await state(page)).services).toMatchObject({ ga4: true, "meta-pixel": false });
+
+    await settle(page);
+    await page.evaluate(() => (window as unknown as { crumb: CrumbApi }).crumb.open());
+    await category.check();
+    await settings.getByRole("button", { name: "Save choices" }).click();
+    expect((await state(page)).choices).toMatchObject({ analytics: true });
+  });
+
   test("a category whose services are all allowed one by one counts as accepted", async () => {
     const { server, page } = await visit("http://shop.localhost/", { edit: oneCategory });
     await page.evaluate(() => (window as unknown as { crumb: CrumbApi }).crumb.accept([], ["ga4", "meta-pixel", "unknown"]));
@@ -418,6 +441,13 @@ describe("blocking", () => {
     await page.waitForFunction(() => document.querySelector("iframe")?.getAttribute("src"));
     expect(server.beacons[0]).toMatchObject({ valid: true, body: { choices: { marketing: false }, services: ["youtube"] } });
     expect((await state(page)).services).toEqual({ session: true, ga4: false, youtube: true });
+  });
+
+  test("a placeholder offers no Always allow without service switches", async () => {
+    const { page } = await visit("http://blog.localhost/post", { edit: (config) => ({ ...config, theme: { ...config.theme, serviceSwitches: false } }) });
+    const placeholder = page.frameLocator("iframe[data-crumb]");
+    await placeholder.getByRole("button", { name: "Load content" }).waitFor();
+    expect(await placeholder.getByRole("button").allTextContents()).toEqual(["Load content"]);
   });
 
   test("a TCF project's placeholder offers no Always allow, which would rewrite the TC string outside a TCF layer", async () => {

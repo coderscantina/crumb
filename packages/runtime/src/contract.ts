@@ -75,6 +75,10 @@ export type Theme = {
    * A select in the head of the first and the settings layer that redraws the banner in another of locales.available, for this page view. Shown only with more than one language. Optional, added in schema 1: without it there is no switcher.
    */
   languageSwitcher?: boolean;
+  /**
+   * Whether visitors choose per service as well as per category: a switch per service in the settings layer and "Always allow" on click-to-load placeholders (0028). Has no effect on TCF projects, which have neither. Optional, added in schema 1: without it they do.
+   */
+  serviceSwitches?: boolean;
 };
 export type Color = string;
 export type Length = string;

@@ -42,6 +42,8 @@ final class UpdateProjectThemeArgs extends Data
         #[In(Theme::ICONS), LiteralTypeScriptType("'crumb' | 'cookie' | null")]
         public ?string $settingsButtonIcon = null,
         public bool $languageSwitcher = false,
+        // A switch per service in the settings layer (0028).
+        public bool $serviceSwitches = true,
     ) {}
 
     /**
@@ -59,7 +61,7 @@ final class UpdateProjectThemeArgs extends Data
     /**
      * The theme as stored. Margins and icon only with a button to place.
      *
-     * @return array{layout: string, position: string, tokens: array<string, string|array<string, string>>, css: string, settingsButton?: string, settingsButtonMargin?: array{int, int}, settingsButtonIcon?: string, languageSwitcher?: true}
+     * @return array{layout: string, position: string, tokens: array<string, string|array<string, string>>, css: string, settingsButton?: string, settingsButtonMargin?: array{int, int}, settingsButtonIcon?: string, languageSwitcher?: true, serviceSwitches?: false}
      */
     public function theme(): array
     {
@@ -74,6 +76,7 @@ final class UpdateProjectThemeArgs extends Data
             ...($button && $this->settingsButtonMargin !== null ? ['settingsButtonMargin' => array_map(intval(...), $this->settingsButtonMargin)] : []),
             ...($button && $this->settingsButtonIcon !== null ? ['settingsButtonIcon' => $this->settingsButtonIcon] : []),
             ...($this->languageSwitcher ? ['languageSwitcher' => true] : []),
+            ...($this->serviceSwitches ? [] : ['serviceSwitches' => false]),
         ];
     }
 }

@@ -237,6 +237,7 @@ const form = useReactiveForm(() => props.project, {
     'settingsButtonMargin',
     'settingsButtonIcon',
     'languageSwitcher',
+    'serviceSwitches',
   ],
   equals: sameTheme,
 })
@@ -295,6 +296,7 @@ const previewConfig = computed(() => {
       tokens: set(previewing.value ? withPreset(theme.tokens, previewing.value) : theme.tokens),
       css: theme.css,
       ...(theme.languageSwitcher && { languageSwitcher: true }),
+      ...(!theme.serviceSwitches && { serviceSwitches: false }),
       ...(buttonPlace.value && {
         settingsButton: buttonPlace.value,
         settingsButtonIcon: settingsIcon(theme.settingsButtonIcon, Boolean(config.tcf)),
@@ -688,6 +690,29 @@ const PICK =
               project.locales.length > 1
                 ? 'projects.theme.languageSwitcherHint'
                 : 'projects.theme.languageSwitcherOne'
+            )
+          }}
+        </p>
+      </section>
+
+      <section
+        class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1 rounded-panel border border-panel-border bg-panel p-4.5"
+        data-service-switches
+      >
+        <Label for="theme-service-switches">{{ t('projects.theme.serviceSwitches') }}</Label>
+        <Switch
+          id="theme-service-switches"
+          :model-value="theme.serviceSwitches"
+          class="row-span-2"
+          :disabled="!access.canEdit.value"
+          @update:model-value="(value) => ((theme.serviceSwitches = value), (layer = 'settings'))"
+        />
+        <p class="text-sm text-muted">
+          {{
+            t(
+              preview.data.value?.config.tcf
+                ? 'projects.theme.serviceSwitchesTcf'
+                : 'projects.theme.serviceSwitchesHint'
             )
           }}
         </p>

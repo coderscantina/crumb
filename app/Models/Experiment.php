@@ -68,10 +68,11 @@ class Experiment extends Model
 
     /**
      * Variant b's full theme (`$defs/Theme`) with the project's custom CSS,
-     * settings button and language switcher, so variant b's visitors can reopen
-     * their settings and change the language too.
+     * settings button, language switcher and service switches, so variant b's
+     * visitors can reopen their settings, change the language and choose the
+     * same way too.
      *
-     * @return array{layout: string, position: string, tokens: array<string, string>, css: string, settingsButton?: string, settingsButtonMargin?: array{int, int}, settingsButtonIcon?: string, languageSwitcher?: true}
+     * @return array{layout: string, position: string, tokens: array<string, string>, css: string, settingsButton?: string, settingsButtonMargin?: array{int, int}, settingsButtonIcon?: string, languageSwitcher?: true, serviceSwitches?: false}
      */
     public function themeFor(Project $project): array
     {
@@ -80,6 +81,7 @@ class Experiment extends Model
             'css' => $project->theme['css'],
             ...Theme::trigger($project->theme),
             ...(($project->theme['languageSwitcher'] ?? false) ? ['languageSwitcher' => true] : []),
+            ...(($project->theme['serviceSwitches'] ?? true) ? [] : ['serviceSwitches' => false]),
         ];
     }
 

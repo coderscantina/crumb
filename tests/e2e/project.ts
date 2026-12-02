@@ -269,6 +269,18 @@ try {
       (await back.count()) === 0,
     'the preview shows the way back where it is put, as a button with the picked icon that opens the settings or as a link'
   )
+  // Choices per service: off leaves the settings layer its categories only.
+  const perService = page.getByRole('switch', { name: 'Choices per service' })
+  const serviceSwitches = preview.locator('.settings .services [role="switch"]:not([hidden])')
+  await perService.click()
+  await preview.locator('.settings[open]').waitFor()
+  const without = await eventually(async () => (await serviceSwitches.count()) === 0)
+  await perService.click()
+  check(
+    without && (await eventually(async () => (await serviceSwitches.count()) === 3)),
+    'turning off choices per service takes the switches of the three services out of the settings layer'
+  )
+  await page.getByRole('tab', { name: 'Banner' }).click()
   await page.locator('[data-layout="bar"]').click()
   await preview.locator('[data-crumb-banner] [data-layout="bar"]').waitFor()
   await page.keyboard.press('ControlOrMeta+s')

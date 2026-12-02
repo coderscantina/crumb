@@ -91,6 +91,7 @@ final readonly class CompileProject
                 // Optional in the schema: without them there is no settings button.
                 ...Theme::publishedTrigger($project->theme, $tcf !== null),
                 ...(($project->theme['languageSwitcher'] ?? false) ? ['languageSwitcher' => true] : []),
+                ...(($project->theme['serviceSwitches'] ?? true) ? [] : ['serviceSwitches' => false]),
             ],
             'tcf' => $tcf?->config,
         ];

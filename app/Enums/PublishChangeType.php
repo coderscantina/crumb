@@ -45,6 +45,8 @@ enum PublishChangeType: string
     case SettingsButtonIcon = 'settings-button-icon';
     /** The language switcher: `to` is `on`, or null when it is removed. */
     case LanguageSwitcher = 'language-switcher';
+    /** A switch per service in the settings layer: `to` is `on`, or null when visitors choose by category only. */
+    case ServiceSwitches = 'service-switches';
     /** The domain whose subdomains share one consent: `to`, or null when sharing stops (0021). */
     case SharedConsent = 'shared-consent';
     case PolicyDefault = 'policy-default';

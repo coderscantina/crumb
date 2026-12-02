@@ -27,6 +27,8 @@ const createUi: UiFactory = (host) => {
     css,
   } = config.theme;
   const optional = config.categories.filter((category) => category.key !== "necessary");
+  // Whether the visitor chooses per service as well as per category. A TCF visitor chooses per vendor and purpose.
+  const perService = !host.tcf && config.theme.serviceSwitches !== false;
   // Dark colours keep the dark defaults on; without them, any colour fixes the palette.
   const fixed = !dark && (["background", "text", "primary", "secondary", "border"] as const).some((name) => tokens[name]);
   const declarations = tokenStyle(tokens);
@@ -81,8 +83,9 @@ const createUi: UiFactory = (host) => {
 
   /**
    * The categories with their switches, and under each its services with a switch of their own. A category's switch
-   * sets its services, and stands in the middle while only some of them are on. On TCF projects the services carry no
-   * switch, since the visitor chooses per vendor there.
+   * sets its services, and stands in the middle while only some of them are on. With `theme.serviceSwitches` off the
+   * services' switches are there but hidden, so a service allowed on its own before still shows and saving keeps it.
+   * On TCF projects the services carry no switch, since the visitor chooses per vendor there.
    */
   const categories = (prefix: string): HTMLElement => {
     const accepted = host.accepted();
@@ -118,10 +121,11 @@ const createUi: UiFactory = (host) => {
             const about = texts.services[service.key];
             const own = switches[index];
             const name = h("span", {}, h("strong", {}, about?.name ?? service.key), ` · ${about?.vendor ?? ""}`);
+            if (own) own.hidden = !perService;
             return h(
               "li",
               {},
-              own ? h("label", {}, name, own) : name,
+              ...(own ? (perService ? [h("label", {}, name, own)] : [name, own]) : [name]),
               h("p", {}, about?.description ?? ""),
               ...(about ? [h("a", { href: about.privacyPolicyUrl }, texts.banner.privacyPolicy ?? new URL(about.privacyPolicyUrl).host)] : []),
             );
@@ -253,13 +257,14 @@ const createUi: UiFactory = (host) => {
   /**
    * The provider's initial as its mark, one sentence, then the buttons at the bottom, so a thumbnail could fill the
    * space above. "Always allow" accepts the service on top of the current choice, as saving it on in the settings
-   * layer does. TCF projects leave it out: there only a click in a TCF layer may change the TC string. A frame marked for
-   * a service the project does not have gets no buttons, since nothing could load it.
+   * layer does. Projects without choices per service leave it out, TCF projects among them: there only a click in a TCF
+   * layer may change the TC string. A frame marked for a service the project does not have gets no buttons, since
+   * nothing could load it.
    */
   const placeholder = (frame: HTMLIFrameElement): void => {
     const key = frame.dataset.crumb ?? "";
     const name = texts.services[key]?.name ?? key;
-    const allow = !host.tcf && texts.banner.placeholderAllow;
+    const allow = perService && texts.banner.placeholderAllow;
     frame.srcdoc =
       `<!doctype html><html lang="${texts.locale}"` +
       Object.entries(attributes).map(([name, value]) => ` ${name}="${value}"`).join("") +

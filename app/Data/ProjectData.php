@@ -66,6 +66,7 @@ final class ProjectData extends Data
         #[LiteralTypeScriptType("'crumb' | 'cookie' | null")]
         public ?string $settingsButtonIcon,
         public bool $languageSwitcher,
+        public bool $serviceSwitches,
         #[LiteralTypeScriptType('Record<string, Record<string, string>>')]
         public array $texts,
         public int $version,
@@ -121,6 +122,7 @@ final class ProjectData extends Data
             settingsButtonMargin: $project->theme['settingsButtonMargin'] ?? null,
             settingsButtonIcon: $project->theme['settingsButtonIcon'] ?? null,
             languageSwitcher: $project->theme['languageSwitcher'] ?? false,
+            serviceSwitches: $project->theme['serviceSwitches'] ?? true,
             texts: $project->texts,
             version: $project->currentVersion(),
             liveVersion: $live?->config_version,
