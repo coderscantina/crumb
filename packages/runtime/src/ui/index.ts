@@ -253,7 +253,8 @@ const createUi: UiFactory = (host) => {
   /**
    * The provider's initial as its mark, one sentence, then the buttons at the bottom, so a thumbnail could fill the
    * space above. "Always allow" accepts the service on top of the current choice, as saving it on in the settings
-   * layer does. TCF projects leave it out: there only a click in a TCF layer may change the TC string.
+   * layer does. TCF projects leave it out: there only a click in a TCF layer may change the TC string. A frame marked for
+   * a service the project does not have gets no buttons, since nothing could load it.
    */
   const placeholder = (frame: HTMLIFrameElement): void => {
     const key = frame.dataset.crumb ?? "";
@@ -264,9 +265,11 @@ const createUi: UiFactory = (host) => {
       Object.entries(attributes).map(([name, value]) => ` ${name}="${value}"`).join("") +
       `><meta charset="utf-8"><style nonce="${escape(nonce)}">${__PLACEHOLDER_CSS__}:root{${important(declarations)}}${darkRule(":root")}</style>` +
       `<b><i>${escape(name.charAt(0))}</i>${escape(name)}</b><p>${escape(texts.banner.placeholder.replace("{service}", name))}</p>` +
-      `<div><button type="button">${escape(texts.banner.placeholderLoad)}</button>` +
-      (allow ? `<button type="button">${escape(allow.replace("{service}", name))}</button>` : "") +
-      "</div>";
+      (config.services.some((service) => service.key === key)
+        ? `<div><button type="button">${escape(texts.banner.placeholderLoad)}</button>` +
+          (allow ? `<button type="button">${escape(allow.replace("{service}", name))}</button>` : "") +
+          "</div>"
+        : "");
     frame.addEventListener(
       "load",
       () => {

@@ -43,7 +43,7 @@ Content Security Policy:
 
 ## Consequences
 
-- The banner UI chunk is 6,386 B gzipped, 242 B over the 6 KB budget of [0015](0015-performance-targets.md). Mike raised the budget to 8 KB for now. The loader grew from 3,874 to 4,089 B, and to 4,344 B with the adversarial review fixes merged the same day, over its 4 KB budget ([0015](0015-performance-targets.md)).
+- The banner UI chunk is 6,386 B gzipped, 242 B over the 6 KB budget of [0015](0015-performance-targets.md). Mike raised the budget to 8 KB for now. The loader grew from 3,874 to 4,089 B, and to 4,344 B with the adversarial review fixes merged the same day, and Mike raised its budget to 5 KB for now ([0015](0015-performance-targets.md)).
 - A site's imprint and privacy policy can be read without the banner over them. In an opt-out region the notice is missing there too while preselected categories run, so the attribute belongs on single pages, not on a whole site.
 - The Tag Manager template maps signals to categories, so a service accepted on its own stays denied there.
 - The new banner text `gpc` is approved by Mike in DE and EN; 25 translations are AI drafts. Without the text there is no notice.

@@ -67,3 +67,40 @@ describe("known limitation: tags in the HTML without crumb markup", () => {
     expect(reached).toBe(true);
   });
 });
+
+describe("markup that names a service the project does not have", () => {
+  const add = (page: Page, src: string) =>
+    page.evaluate((src) => {
+      const frame = document.createElement("iframe");
+      frame.dataset.crumb = "renamed";
+      frame.dataset.src = src;
+      document.body.append(frame);
+    }, src);
+
+  test("takes the service of its host and waits for that service's consent", async () => {
+    const page = await open(browser, server.url("http://shop.localhost/"));
+    const warnings: string[] = [];
+    page.on("console", (message) => message.type() === "warning" && warnings.push(message.text()));
+    server.requests.length = 0;
+    await add(page, server.url("http://video.localhost/embed/fixture"));
+    await page.frameLocator("iframe").getByRole("button", { name: "Load content" }).waitFor();
+    expect(await page.locator("iframe").getAttribute("data-crumb")).toBe("youtube");
+    expect(server.requests).not.toContain("video.localhost/embed/fixture");
+    expect(warnings).toEqual(['crumb: no service "renamed"']);
+
+    await page.evaluate(() => (window as unknown as { crumb: { accept(categories: string[]): void } }).crumb.accept(["marketing"]));
+    await page.waitForFunction(() => document.querySelector("iframe")?.src.includes("/embed/fixture"));
+    await page.context().close();
+  });
+
+  test("stays blocked without a button when its host belongs to no service", async () => {
+    const page = await open(browser, server.url("http://shop.localhost/"));
+    await add(page, server.url("http://unlisted.localhost/embed"));
+    await page.frameLocator("iframe").getByText("renamed").first().waitFor();
+    await page.evaluate(() => (window as unknown as { crumb: { acceptAll(): void } }).crumb.acceptAll());
+    await page.waitForTimeout(300);
+    expect(await page.locator("iframe").getAttribute("src")).toBeNull();
+    expect(await page.frameLocator("iframe").getByRole("button").count()).toBe(0);
+    await page.context().close();
+  });
+});

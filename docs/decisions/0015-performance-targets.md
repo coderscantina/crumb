@@ -32,4 +32,4 @@ Amended by Mike on 2026-12-01, later the same day: the banner UI chunk budget is
 
 Amended by Mike on 2026-12-02: the banner UI chunk budget is 8 KB gzipped (8,192 B), "for now", up from 6 KB, for a switch per service and the Global Privacy Control notice ([0028](0028-choices-per-service.md)). The chunk is 6,386 B, up from 6,141 B.
 
-Proposed on 2026-12-02, waiting for Mike: the loader budget at 4.5 KB gzipped (4,608 B), up from 4 KB. The adversarial review fixes (the project key and GPC flag in the stored choice, beacons with retries, tabs that follow a choice, iframes stopped on revoke) and choices per service with the page watcher ([0028](0028-choices-per-service.md)) bring it to 4,344 B. Each alone nearly fills the 4,096 B.
+Amended by Mike on 2026-12-02: the loader budget is 5 KB gzipped (5,120 B), "for now", up from 4 KB, for the adversarial review fixes (the project key and GPC flag in the stored choice, beacons with retries, tabs that follow a choice, iframes stopped on revoke), choices per service with the page watcher ([0028](0028-choices-per-service.md)), and markup that names an unknown service. The loader is 4,437 B.

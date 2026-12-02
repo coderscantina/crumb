@@ -26,6 +26,7 @@ export function createBlocker(
   const services = new Map(config.services.map((service) => [service.key, service]));
   const once = new Set<string>();
   const ran = new Set<string>();
+  const unknown = new Set<string>();
   const seen = new WeakSet<Element>();
   let queue = Promise.resolve();
   let managed = config.scripts ?? [];
@@ -42,10 +43,24 @@ export function createBlocker(
     )?.key;
   };
 
+  /**
+   * The service an element belongs to: the one its markup names, else the one whose host it loads from. A key the
+   * project does not list is renamed to the host's service, so a wrong name does not block a tag for good. Not to a
+   * necessary one: the markup asks for blocking, and those always run.
+   */
+  const keyOf = (element: HTMLElement, url: string | null | undefined): string | undefined => {
+    const named = element.dataset.crumb;
+    const key = named && services.has(named) ? named : url ? byHost(url) : undefined;
+    if (!named || named === key) return named ?? key;
+    if (!unknown.has(named)) console.warn(`crumb: no service "${named}"`);
+    unknown.add(named);
+    return key && services.get(key)!.category !== "necessary" ? (element.dataset.crumb = key) : named;
+  };
+
   const guard = (element: Element): void => {
     if (element instanceof HTMLScriptElement) {
+      const key = keyOf(element, element.src);
       if (element.type === "text/plain") return;
-      const key = element.dataset.crumb ?? (element.src ? byHost(element.src) : undefined);
       if (!key) return;
       if (permitted(key)) ran.add(key);
       else {
@@ -54,7 +69,7 @@ export function createBlocker(
       }
     } else if (element instanceof HTMLIFrameElement) {
       const src = element.getAttribute("src");
-      const key = element.dataset.crumb ?? (src ? byHost(src) : undefined);
+      const key = keyOf(element, src ?? element.dataset.src);
       if (!key) return;
       element.dataset.crumb = key;
       if (src && !permitted(key, true)) {
