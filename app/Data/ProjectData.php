@@ -63,8 +63,8 @@ final class ProjectData extends Data
         /** @var array{int, int}|null */
         #[LiteralTypeScriptType('[number, number] | null')]
         public ?array $settingsButtonMargin,
-        #[LiteralTypeScriptType("'crumb' | 'cookie'")]
-        public string $settingsButtonIcon,
+        #[LiteralTypeScriptType("'crumb' | 'cookie' | null")]
+        public ?string $settingsButtonIcon,
         public bool $languageSwitcher,
         #[LiteralTypeScriptType('Record<string, Record<string, string>>')]
         public array $texts,
@@ -119,7 +119,7 @@ final class ProjectData extends Data
             css: $project->theme['css'],
             settingsButton: $project->theme['settingsButton'] ?? null,
             settingsButtonMargin: $project->theme['settingsButtonMargin'] ?? null,
-            settingsButtonIcon: $project->theme['settingsButtonIcon'] ?? 'crumb',
+            settingsButtonIcon: $project->theme['settingsButtonIcon'] ?? null,
             languageSwitcher: $project->theme['languageSwitcher'] ?? false,
             texts: $project->texts,
             version: $project->currentVersion(),

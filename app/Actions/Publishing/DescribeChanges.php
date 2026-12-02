@@ -343,7 +343,8 @@ final readonly class DescribeChanges
         }
 
         $icon = $after['settingsButtonIcon'] ?? 'crumb';
-        if (isset($before['settingsButton'], $after['settingsButton']) && ($before['settingsButtonIcon'] ?? 'crumb') !== $icon) {
+        // A TCF project publishes an icon without a button too: the runtime shows one anyway.
+        if (isset($before['settingsButton']) === isset($after['settingsButton']) && ($before['settingsButtonIcon'] ?? 'crumb') !== $icon) {
             $changes[] = new PublishChangeData(Type::SettingsButtonIcon, to: $icon);
         }
 

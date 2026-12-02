@@ -16,6 +16,7 @@ import { useUnsavedChanges } from '~/composables/useUnsavedChanges'
 import type { PreviewLayer } from '~/lib/preview-frame'
 import { useReactiveForm, useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
 import { sameJson } from '~/lib/same-json'
+import { settingsIcon } from '~/lib/settings-icon'
 import { useI18n } from '~/plugins/i18n'
 
 /**
@@ -296,7 +297,7 @@ const previewConfig = computed(() => {
       ...(theme.languageSwitcher && { languageSwitcher: true }),
       ...(buttonPlace.value && {
         settingsButton: buttonPlace.value,
-        settingsButtonIcon: theme.settingsButtonIcon,
+        settingsButtonIcon: settingsIcon(theme.settingsButtonIcon, Boolean(config.tcf)),
       }),
       ...(buttonPlace.value &&
         theme.settingsButtonMargin && { settingsButtonMargin: theme.settingsButtonMargin }),

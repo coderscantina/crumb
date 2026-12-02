@@ -278,6 +278,23 @@ final class TcfPublishTest extends TestCase
     }
 
     #[Test]
+    public function the_settings_button_shows_a_cookie_unless_the_project_picked_the_crumb_mark(): void
+    {
+        $published = function (array $trigger): array {
+            $this->project->update(['theme' => ['layout' => 'modal', 'position' => 'center', 'tokens' => [], 'css' => '', ...$trigger]]);
+
+            return $this->postJson('/rq/subscribe', ['query' => 'projects.preview', 'args' => ['projectId' => $this->project->id]])->assertOk()->json('result');
+        };
+
+        $this->assertSame('cookie', $published(['settingsButton' => 'edge-left'])['config']['theme']['settingsButtonIcon'] ?? null);
+        $this->assertSame('cookie', $published([])['config']['theme']['settingsButtonIcon'] ?? null, 'the runtime shows a button without one in the theme');
+
+        $this->assertArrayNotHasKey('settingsButtonIcon', $published(['settingsButton' => 'bottom-left', 'settingsButtonIcon' => 'crumb'])['config']['theme']);
+        $this->publish();
+        $this->assertSame([['settings-button-icon', 'cookie']], array_map(fn (array $change): array => [$change['type'], $change['to']], $published(['settingsButton' => 'bottom-left'])['changes']));
+    }
+
+    #[Test]
     public function the_main_buttons_need_five_to_one_in_both_modes(): void
     {
         // #3d7f6f on white is 4.7:1, enough for the 4.5:1 of every theme, not for TCF.

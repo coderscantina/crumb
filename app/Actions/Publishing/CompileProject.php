@@ -89,7 +89,7 @@ final readonly class CompileProject
                 'tokens' => (object) collect(Theme::tokens($project->theme))->sortKeys()->all(),
                 'css' => $project->theme['css'],
                 // Optional in the schema: without them there is no settings button.
-                ...Theme::trigger($project->theme),
+                ...Theme::publishedTrigger($project->theme, $tcf !== null),
                 ...(($project->theme['languageSwitcher'] ?? false) ? ['languageSwitcher' => true] : []),
             ],
             'tcf' => $tcf?->config,
@@ -131,6 +131,8 @@ final readonly class CompileProject
         $experiment = $project->runningExperiment;
         if ($experiment !== null) {
             $theme = $experiment->themeFor($project);
+            unset($theme['settingsButtonIcon']);
+            $theme = [...$theme, ...Theme::publishedTrigger($project->theme, $tcf !== null)];
             $config['experiment'] = [
                 'id' => $experiment->id,
                 'since' => 1,

@@ -12,6 +12,7 @@ import {
 import { Label } from '~/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '~/components/ui/radio-group'
 import { Switch } from '~/components/ui/switch'
+import { settingsIcon } from '~/lib/settings-icon'
 import { settingsLink } from '~/lib/settings-link'
 import { useI18n } from '~/plugins/i18n'
 
@@ -25,7 +26,8 @@ type Margin = NonNullable<App.Data.ProjectData['settingsButtonMargin']>
  * icon, where it sits and its margins, a link the site adds itself, or nothing. `spacing`
  * is the theme's spacing token, whose three quarters are the default
  * margins. On a TCF project the runtime shows the button bottom left when
- * the theme has none (docs/tcf.md, C14), and this says so.
+ * the theme has none (docs/tcf.md, C14), and this says so. Without a pick the
+ * button shows a cookie with TCF and the crumb mark without.
  */
 const props = defineProps<{
   disabled: boolean
@@ -52,12 +54,12 @@ watch(trigger, (value) => {
 })
 
 // Without a button nothing of it is stored, so its margins and icon go with it and come back with it.
-let kept: { margin: Margin | null; icon: ButtonIcon } = { margin: null, icon: 'crumb' }
+let kept: { margin: Margin | null; icon: ButtonIcon } = { margin: null, icon: null }
 const pick = (next: Trigger) => {
   if (place.value && !isPlace(next)) {
     kept = { margin: margin.value, icon: icon.value }
     margin.value = null
-    icon.value = 'crumb'
+    icon.value = null
   } else if (!place.value && isPlace(next)) {
     margin.value = kept.margin
     icon.value = kept.icon
@@ -74,6 +76,9 @@ const form = computed({
   set: (value: string) => pick(value === 'link' ? 'link' : last.value),
 })
 const place = computed(() => (isPlace(trigger.value) ? trigger.value : null))
+
+const fallbackIcon = computed(() => settingsIcon(null, props.tcf))
+const shownIcon = computed(() => settingsIcon(icon.value, props.tcf))
 
 /** Three quarters of the spacing token in px, as the runtime places the button without margins. */
 const fallback = computed(() => {
@@ -186,10 +191,10 @@ const PAGE =
             :key="choice"
             type="button"
             :class="PICK"
-            :aria-pressed="icon === choice"
+            :aria-pressed="shownIcon === choice"
             :disabled="disabled"
             :data-trigger-icon="choice"
-            @click="icon = choice"
+            @click="icon = choice === fallbackIcon ? null : choice"
           >
             <span
               class="grid size-8 shrink-0 place-items-center"

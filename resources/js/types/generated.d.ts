@@ -577,7 +577,7 @@ declare namespace App {
       css: string,
       settingsButton: 'bottom-left' | 'bottom-right' | 'edge-left' | 'edge-right' | 'link' | null,
       settingsButtonMargin: [number, number] | null,
-      settingsButtonIcon: 'crumb' | 'cookie',
+      settingsButtonIcon: 'crumb' | 'cookie' | null,
       languageSwitcher: boolean,
       texts: Record<string, Record<string, string>>,
       version: number,
@@ -1034,7 +1034,7 @@ declare namespace App {
       css: string | null,
       settingsButton: 'bottom-left' | 'bottom-right' | 'edge-left' | 'edge-right' | 'link' | null,
       settingsButtonMargin: [number, number] | null,
-      settingsButtonIcon: 'crumb' | 'cookie',
+      settingsButtonIcon: 'crumb' | 'cookie' | null,
       languageSwitcher: boolean,
     };
     export type UpdateScanSettingsArgs = {

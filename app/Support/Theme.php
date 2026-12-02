@@ -101,6 +101,23 @@ final class Theme
     }
 
     /**
+     * The trigger as published. Without a pick a TCF project's button shows a
+     * cookie, also when the theme has none and the runtime puts it bottom left
+     * (docs/tcf.md, C14). The crumb mark is the schema's default, so it is left out.
+     *
+     * @param  array{settingsButton?: string, settingsButtonMargin?: array{int, int}, settingsButtonIcon?: string}  $theme
+     * @return array{settingsButton?: string, settingsButtonMargin?: array{int, int}, settingsButtonIcon?: string}
+     */
+    public static function publishedTrigger(array $theme, bool $tcf): array
+    {
+        $trigger = self::trigger($theme);
+        $icon = $trigger['settingsButtonIcon'] ?? ($tcf ? 'cookie' : 'crumb');
+        unset($trigger['settingsButtonIcon']);
+
+        return [...$trigger, ...($icon !== 'crumb' ? ['settingsButtonIcon' => $icon] : [])];
+    }
+
+    /**
      * What breaks the guardrails, by field, as translation keys with their
      * replacements. Empty when the theme may be saved.
      *

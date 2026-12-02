@@ -38,8 +38,9 @@ final class UpdateProjectThemeArgs extends Data
         /** @var array{int, int}|null */
         #[LiteralTypeScriptType('[number, number] | null')]
         public ?array $settingsButtonMargin = null,
-        #[In(Theme::ICONS), LiteralTypeScriptType("'crumb' | 'cookie'")]
-        public string $settingsButtonIcon = 'crumb',
+        // What the button shows; null for the default, a cookie with TCF and the crumb mark without.
+        #[In(Theme::ICONS), LiteralTypeScriptType("'crumb' | 'cookie' | null")]
+        public ?string $settingsButtonIcon = null,
         public bool $languageSwitcher = false,
     ) {}
 
@@ -71,7 +72,7 @@ final class UpdateProjectThemeArgs extends Data
             'css' => trim($this->css ?? ''),
             ...($this->settingsButton !== null ? ['settingsButton' => $this->settingsButton] : []),
             ...($button && $this->settingsButtonMargin !== null ? ['settingsButtonMargin' => array_map(intval(...), $this->settingsButtonMargin)] : []),
-            ...($button && $this->settingsButtonIcon !== 'crumb' ? ['settingsButtonIcon' => $this->settingsButtonIcon] : []),
+            ...($button && $this->settingsButtonIcon !== null ? ['settingsButtonIcon' => $this->settingsButtonIcon] : []),
             ...($this->languageSwitcher ? ['languageSwitcher' => true] : []),
         ];
     }
