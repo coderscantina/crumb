@@ -107,6 +107,13 @@ const rows = computed(() => {
           {{ t('projects.history.updated', { name, version }) }}
         </span>
         <p
+          v-if="publication.askAgainReason"
+          class="mt-1 border-l-2 border-border pl-2.5 text-sm text-pretty break-words whitespace-pre-line text-primary"
+          data-ask-again-reason
+        >
+          {{ t('projects.history.askAgainReason', { reason: publication.askAgainReason }) }}
+        </p>
+        <p
           v-if="publication.declineReason"
           class="mt-1 border-l-2 border-border pl-2.5 text-sm text-pretty break-words whitespace-pre-line text-primary"
           data-decline-reason

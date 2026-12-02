@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Mutations\Project;
 
 use App\Actions\Publishing\Publish;
-use App\Data\IdArgs;
 use App\Data\PublicationData;
+use App\Data\PublishProjectArgs;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -17,11 +17,12 @@ use Spatie\LaravelData\Data;
 
 /**
  * Publishes a project as it is now: a new config version, and a new scope
- * version only if a category or service was added or a service moved. For a
+ * version only if a category or service was added or a service moved, or if
+ * the caller gives a reason to ask every visitor again. For a
  * client that approves before publish, the result is `pending` until one of
  * the client's people approves it.
  *
- * @extends Mutation<IdArgs>
+ * @extends Mutation<PublishProjectArgs>
  */
 #[ReactiveMutation('projects.publish', result: PublicationData::class)]
 final class PublishProject extends Mutation
@@ -30,7 +31,7 @@ final class PublishProject extends Mutation
 
     public static function args(): string
     {
-        return IdArgs::class;
+        return PublishProjectArgs::class;
     }
 
     public function authorize(Authenticatable $user, Data $args): void
@@ -44,6 +45,6 @@ final class PublishProject extends Mutation
         $user = Auth::user();
         assert($user instanceof User);
 
-        return PublicationData::fromModel($this->publish->request($project, $user)->load(['requester', 'decider']));
+        return PublicationData::fromModel($this->publish->request($project, $user, $args->askAgainReason)->load(['requester', 'decider']));
     }
 }

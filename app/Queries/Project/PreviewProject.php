@@ -68,7 +68,7 @@ final class PreviewProject extends Query
                 $live === null => [],
                 default => $this->describe->execute($live->config, $live->locales, $pending->config, $pending->locales, $live->catalog ?? [], $pending->catalog ?? []),
             },
-            pendingAsksAgain: $pending !== null && (new Compiled($pending->config, $pending->locales, $pending->scope, []))->scopeChangedFrom($live?->scope),
+            pendingAsksAgain: $pending !== null && ($pending->ask_again_reason !== null || (new Compiled($pending->config, $pending->locales, $pending->scope, []))->scopeChangedFrom($live?->scope)),
             live: $live === null ? null : PreviewBannerData::of($live->config, $live->locales),
             // A request is stored as compiled; stamped like the preview, so it draws the same way.
             pending: $pending === null ? null : PreviewBannerData::of(Compiled::stamp($pending->config, $version, (int) $live?->scope_version, $localesBase), $pending->locales),

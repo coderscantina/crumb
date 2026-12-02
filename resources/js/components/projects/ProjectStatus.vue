@@ -24,7 +24,7 @@ const props = defineProps<{ project: App.Data.ProjectData }>()
 
 const { t } = useI18n()
 const { dateTime } = useFormat()
-const { review } = usePublishDialog()
+const { review, reviewAskAgain } = usePublishDialog()
 const { access, preview, state, problems, changes, hasChanges, isLoading, isError, refetch } =
   useProjectPublish(() => props.project)
 
@@ -137,6 +137,14 @@ const listed = computed(() =>
           state === 'pending' ? t('projects.status.pending.again') : t('projects.publish.review')
         }}
       </Button>
+      <Button
+        v-else-if="access.canPublish.value && state === 'live' && preview"
+        variant="default"
+        data-ask-visitors-again
+        @click="reviewAskAgain"
+      >
+        {{ t('projects.review.askAgain.action') }}
+      </Button>
     </div>
 
     <div
@@ -192,7 +200,18 @@ const listed = computed(() =>
           "
           class="text-sm text-muted"
         >
-          {{ t('projects.review.asksAgain') }}
+          {{
+            state === 'pending' && pending?.askAgainReason
+              ? t('projects.review.askAgain.requested')
+              : t('projects.review.asksAgain')
+          }}
+        </p>
+        <p
+          v-if="state === 'pending' && pending?.askAgainReason"
+          class="border-l-2 border-border pl-2.5 text-sm text-pretty break-words whitespace-pre-line text-primary"
+          data-ask-again-reason
+        >
+          {{ pending.askAgainReason }}
         </p>
       </div>
 

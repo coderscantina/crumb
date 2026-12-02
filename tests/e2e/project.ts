@@ -715,6 +715,41 @@ try {
   await quiet.getByRole('button', { name: 'Publish version 3' }).click()
   await quiet.locator('[data-publish-result]').getByText('Version 3 is live').waitFor()
   check(true, 'a publish no visitor would notice goes live without the client’s approval')
+  await quiet.getByRole('button', { name: 'Done' }).click()
+
+  // Nothing to publish, but every visitor should be asked again.
+  await asker.locator('[data-ask-visitors-again]').click()
+  const asking = asker.getByRole('dialog')
+  await asking.locator('[data-review-asks="yes"]').waitFor()
+  await asking.getByRole('button', { name: 'Ask the client to approve' }).click()
+  check(
+    await shown(asking.getByText('Say why visitors are asked again.')),
+    'asking every visitor again needs a reason'
+  )
+  await asking.getByLabel('Reason').fill('The banner named the wrong company.')
+  for (const width of shots ? [360, 1280] : []) {
+    await asker.setViewportSize({ width, height: 900 })
+    await asker.waitForTimeout(300)
+    await asker.screenshot({
+      path: join(root, `evidence/ux/service-choices/ask-again-${width}.png`),
+    })
+  }
+  await asking.getByRole('button', { name: 'Ask the client to approve' }).click()
+  await asking.locator('[data-publish-result]').waitFor()
+  await approving.goto(magazine)
+  await approving
+    .locator('[data-publish-state="pending"] [data-ask-again-reason]')
+    .getByText('The banner named the wrong company.')
+    .waitFor()
+  await approving.getByRole('button', { name: 'Approve and publish' }).click()
+  await approving.locator('[data-publish-state="live"]').getByText('Version 4').waitFor()
+  await asker.goto(magazine)
+  check(
+    await shown(
+      asker.getByText('Asked again: The banner named the wrong company.', { exact: true })
+    ),
+    'the client approves it with the reason in view, and the history keeps it'
+  )
   await asker.close()
 
   await drainQueue()
@@ -763,6 +798,8 @@ try {
   )
   await german.close()
 
+  // The script clicks faster than a person: start the phone with a fresh request limit.
+  await run(['php', 'artisan', 'cache:clear'])
   const phone = await signedIn(browser, 'owner', 'light', 360)
   const small = await phone.newPage()
   const overflow: string[] = []

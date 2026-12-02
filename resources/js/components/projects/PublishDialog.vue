@@ -4,10 +4,14 @@ import BannerBeforeAfter from '~/components/projects/BannerBeforeAfter.vue'
 import ChangeList from '~/components/projects/ChangeList.vue'
 import CodeSnippet from '~/components/projects/CodeSnippet.vue'
 import { Button } from '~/components/ui/button'
+import { Checkbox } from '~/components/ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '~/components/ui/dialog'
+import { Label } from '~/components/ui/label'
 import { Skeleton } from '~/components/ui/skeleton'
+import { Textarea } from '~/components/ui/textarea'
 import { useFormat } from '~/composables/useFormat'
 import { useProjectPublish } from '~/composables/useProjectPublish'
+import { usePublishDialog } from '~/composables/usePublishDialog'
 import { shippedDrafts } from '~/lib/locale-drafts'
 import { projectRoute } from '~/lib/project-routes'
 import { problemSection } from '~/lib/publish-problems'
@@ -17,7 +21,8 @@ import { useI18n } from '~/plugins/i18n'
 /**
  * The review before a publish, and what happened after it. It opens with
  * three answers: what blocks the publish, what it replaces, and whether
- * visitors are asked again. Then the live and the proposed banner side by
+ * visitors are asked again, which the person can also decide themselves by
+ * giving a reason. Then the live and the proposed banner side by
  * side, then what changes for visitors as sentences. A blocked publish
  * button says how many issues are left instead of fading. Languages that
  * ship texts or TCF labels an AI drafted and nobody checked are named as a
@@ -35,8 +40,8 @@ const {
   preview,
   problems,
   changes,
-  needsApproval,
-  skipsApproval,
+  needsApproval: noticed,
+  skipsApproval: unnoticed,
   nothingToConsent,
   isLoading,
 } = useProjectPublish(() => props.project)
@@ -49,8 +54,19 @@ const publish = useReactiveMutation('projects.publish', {
 })
 const scan = useReactiveMutation('scans.request')
 
+const { askAgain } = usePublishDialog()
+const reason = ref('')
+/** Set by a confirm without a reason; writing one settles it. */
+const tried = ref(false)
+const reasonMissing = computed(() => tried.value && reason.value.trim() === '')
+
 watch(open, (value) => {
-  if (value) result.value = null
+  if (!value) return
+  result.value = null
+  // A new request replaces the waiting one, so what that one said about asking again carries over.
+  reason.value = props.project.pending?.askAgainReason ?? ''
+  if (reason.value) askAgain.value = true
+  tried.value = false
 })
 
 // Held while the dialog is open: the publish itself makes the project live.
@@ -62,6 +78,14 @@ watch(
   },
   { immediate: true }
 )
+/** The person can ask everyone again where the publish would not do it by itself. */
+const canAskAgain = computed(
+  () => !first.value && preview.value !== undefined && !preview.value.asksAgain
+)
+const askingAgain = computed(() => canAskAgain.value && askAgain.value)
+/** Asking every visitor again is never unnoticed, so the client approves it. */
+const needsApproval = computed(() => noticed.value || (unnoticed.value && askingAgain.value))
+const skipsApproval = computed(() => unnoticed.value && !askingAgain.value)
 const version = computed(() => preview.value?.nextVersion ?? 1)
 const blocked = computed(() => problems.value.length > 0)
 
@@ -168,7 +192,13 @@ const snippet = computed(() => `<script src="${props.project.pointerUrl}"><` + `
 
 const confirm = () => {
   if (blocked.value || isLoading.value || publish.isPending.value || result.value) return
-  publish.mutate({ id: props.project.id })
+  const askAgainReason = askingAgain.value ? reason.value.trim() : null
+  if (askAgainReason === '') {
+    tried.value = true
+    document.getElementById('ask-again-reason')?.focus()
+    return
+  }
+  publish.mutate({ id: props.project.id, askAgainReason })
 }
 
 const scanNow = () => {
@@ -267,16 +297,58 @@ const scanNow = () => {
             >
               <dt class="text-muted">{{ t('projects.review.decision.asks') }}</dt>
               <dd
-                class="text-pretty text-primary"
-                :data-review-asks="first ? 'first' : preview?.asksAgain ? 'yes' : 'no'"
+                class="grid gap-3 text-pretty text-primary"
+                :data-review-asks="
+                  first ? 'first' : preview?.asksAgain || askingAgain ? 'yes' : 'no'
+                "
               >
-                {{
-                  first
-                    ? t('projects.review.decision.asksFirst')
-                    : preview?.asksAgain
-                      ? t('projects.review.decision.asksYes')
-                      : t('projects.review.decision.asksNo')
-                }}
+                <p>
+                  {{
+                    first
+                      ? t('projects.review.decision.asksFirst')
+                      : preview?.asksAgain
+                        ? t('projects.review.decision.asksYes')
+                        : askingAgain
+                          ? t('projects.review.askAgain.on')
+                          : t('projects.review.decision.asksNo')
+                  }}
+                </p>
+                <template v-if="canAskAgain">
+                  <label class="flex items-center gap-2.5">
+                    <Checkbox
+                      v-model="askAgain"
+                      data-ask-again
+                    />
+                    {{ t('projects.review.askAgain.label') }}
+                  </label>
+                  <div
+                    v-if="askAgain"
+                    class="grid gap-1.5"
+                  >
+                    <Label for="ask-again-reason">{{ t('projects.review.askAgain.reason') }}</Label>
+                    <Textarea
+                      id="ask-again-reason"
+                      v-model="reason"
+                      rows="2"
+                      maxlength="1000"
+                      aria-describedby="ask-again-hint"
+                      :aria-invalid="reasonMissing"
+                    />
+                    <p
+                      v-if="reasonMissing"
+                      class="text-sm text-destructive"
+                      role="alert"
+                    >
+                      {{ t('projects.review.askAgain.missing') }}
+                    </p>
+                    <p
+                      id="ask-again-hint"
+                      class="text-sm text-muted"
+                    >
+                      {{ t('projects.review.askAgain.hint') }}
+                    </p>
+                  </div>
+                </template>
               </dd>
             </div>
           </dl>

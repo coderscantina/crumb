@@ -27,6 +27,8 @@ use Illuminate\Validation\ValidationException;
  *
  * A request that changes nothing a visitor would notice skips the wait and
  * the client's people are told afterwards (0003, amendment of 2026-11-29).
+ * Asking every visitor again by hand takes a reason and always waits: the
+ * client's visitors notice it (0028).
  * The client's people are asked by notification, and the person who asked
  * hears back once they decide, if they can still see the project then. A
  * test environment never waits (0026): its way to visitors is a promote,
@@ -40,7 +42,7 @@ final readonly class Publish
         private DescribeChanges $describe,
     ) {}
 
-    public function request(Project $project, User $by): Publication
+    public function request(Project $project, User $by, ?string $askAgainReason = null): Publication
     {
         $compiled = $this->compile->execute($project);
 
@@ -58,13 +60,14 @@ final readonly class Publish
             'scope' => $compiled->scope,
             'catalog' => $project->catalogVersions(),
             'requested_by' => $by->id,
+            'ask_again_reason' => $askAgainReason,
         ]);
         $publication->team_id = $project->team_id;
 
         $waits = ! $project->isTest() && $project->client->rights === ClientRights::Approve && $by->clientIdIn($project->team_id) === null;
         $live = $project->livePublication()->first();
         $version = ($live->config_version ?? 0) + 1;
-        $unnoticed = $live !== null && $this->describe->execute($live->config, $live->locales, $compiled->config, $compiled->locales, $live->catalog ?? [], $publication->catalog ?? []) === [];
+        $unnoticed = $live !== null && $askAgainReason === null && $this->describe->execute($live->config, $live->locales, $compiled->config, $compiled->locales, $live->catalog ?? [], $publication->catalog ?? []) === [];
 
         if ($waits && ! $unnoticed) {
             $publication->save();

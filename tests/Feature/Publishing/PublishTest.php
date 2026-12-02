@@ -385,6 +385,39 @@ final class PublishTest extends TestCase
     }
 
     #[Test]
+    public function a_reason_asks_every_visitor_again_and_waits_for_the_client(): void
+    {
+        $project = $this->projectFor(ClientRights::Approve);
+        $approver = $this->clientPerson($project->client);
+        $approve = function (string $id) use ($approver): void {
+            $this->actingAs($approver);
+            $this->mutate('projects.approve', ['id' => $id])->assertOk();
+            $this->actingAs($this->admin);
+        };
+        $this->actingAs($this->admin);
+        $approve($this->mutate('projects.publish', ['id' => $project->id])->json('result.id'));
+
+        // Nothing else changed, which alone would go live without the client.
+        $this->mutate('projects.publish', ['id' => $project->id, 'askAgainReason' => str_repeat('a', 1001)])->assertUnprocessable();
+        $reason = 'The banner named the wrong company.';
+        $id = $this->mutate('projects.publish', ['id' => $project->id, 'askAgainReason' => $reason])
+            ->assertJsonPath('result.status', 'pending')
+            ->assertJsonPath('result.askAgainReason', $reason)
+            ->json('result.id');
+        $this->postJson('/rq/subscribe', ['query' => 'projects.preview', 'args' => ['projectId' => $project->id]])
+            ->assertJsonPath('result.asksAgain', false)
+            ->assertJsonPath('result.pendingAsksAgain', true);
+
+        $approve($id);
+        $live = $project->livePublication()->firstOrFail();
+        $this->assertSame([2, 2], [$live->config_version, $live->scope_version]);
+        $this->assertStringContainsString('"scopeVersion":2', $this->configIn((string) $this->disk->get("p_{$project->key}.js")));
+
+        // Without a reason the next publish keeps the visitors' choices.
+        $this->mutate('projects.publish', ['id' => $project->id])->assertJsonPath('result.scopeVersion', 2);
+    }
+
+    #[Test]
     public function a_publish_no_visitor_would_notice_goes_live_without_approval_and_tells_the_client_afterwards(): void
     {
         Notification::fake();

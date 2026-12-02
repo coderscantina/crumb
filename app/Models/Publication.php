@@ -35,12 +35,13 @@ use stdClass;
  * @property string|null $decided_by
  * @property Carbon|null $decided_at
  * @property string|null $decline_reason
+ * @property string|null $ask_again_reason why every visitor is asked again, when the requester said so (0028)
  * @property array<string, string>|null $catalog service key => catalogue version, for the services from the catalogue
  * @property Carbon|null $published_at
  * @property string|null $experiment_id the banner experiment it ran
  * @property Carbon|null $created_at
  */
-#[Fillable(['project_id', 'status', 'config', 'locales', 'scope', 'catalog', 'requested_by'])]
+#[Fillable(['project_id', 'status', 'config', 'locales', 'scope', 'catalog', 'requested_by', 'ask_again_reason'])]
 class Publication extends Model
 {
     use BelongsToTeam;

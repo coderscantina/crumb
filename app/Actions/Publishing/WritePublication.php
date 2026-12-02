@@ -31,7 +31,8 @@ use stdClass;
  *   p_<key>.js                   the pointer sites embed, short-lived
  *
  * The version is always raised; the scope version only when visitors must be
- * asked again. A version number whose project file already exists is never
+ * asked again: something they were not asked about is new, or the person who
+ * published said so with a reason (0028). A version number whose project file already exists is never
  * written twice, since browsers and CDNs keep it forever: a publish that
  * wrote files and then failed to commit leaves a gap, not a changed file.
  * The pointer goes last, so it never names a file that is not there yet.
@@ -59,7 +60,8 @@ final readonly class WritePublication
             $version++;
         }
 
-        $scopeVersion = $compiled->scopeChangedFrom($live?->scope) ? ($live->scope_version ?? 0) + 1 : (int) $live?->scope_version;
+        $asksAgain = $publication->ask_again_reason !== null || $compiled->scopeChangedFrom($live?->scope);
+        $scopeVersion = $asksAgain ? ($live->scope_version ?? 0) + 1 : (int) $live?->scope_version;
         $base = Project::publishUrl()."/l/{$project->key}.v{$version}/";
         $config = Compiled::stamp($compiled->config, $version, $scopeVersion, $base);
 
