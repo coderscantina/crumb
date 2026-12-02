@@ -1643,7 +1643,7 @@
       "css": "Eigenes CSS",
       "cssHint": "Gilt nur im Banner. Es darf nichts laden und nichts animieren.",
       "trigger": {
-        "title": "Privacy-Trigger",
+        "title": "Zugang zu den Einstellungen",
         "hint": "Wie Besucher von jeder Seite aus zu ihrer Cookie-Wahl zurückfinden.",
         "form": "Form",
         "forms": {
@@ -1668,7 +1668,7 @@
           "bottom": "Abstand nach unten"
         },
         "linkHint": "Setze diesen Link auf jede Seite, etwa in den Footer. Er öffnet die Cookie-Einstellungen.",
-        "offHint": "Ohne Trigger ändern Besucher ihre Wahl nur auf der Seite mit den Cookie-Informationen. Ein Link wie dieser auf jeder Seite öffnet die Cookie-Einstellungen:",
+        "offHint": "Ohne Button ändern Besucher ihre Wahl nur auf der Seite mit den Cookie-Informationen. Ein Link wie dieser auf jeder Seite öffnet die Cookie-Einstellungen:",
         "linkLabel": "Link zu den Cookie-Einstellungen",
         "linkText": "Cookie-Einstellungen",
         "tcf": "Dieses Projekt nutzt TCF, deshalb zeigt sein Banner den Button trotzdem unten links: TCF braucht auf jeder Seite einen Weg zurück zu den Einstellungen."

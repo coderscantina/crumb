@@ -1643,7 +1643,7 @@
       "css": "Custom CSS",
       "cssHint": "Applies inside the banner only. It may not load files or animate.",
       "trigger": {
-        "title": "Privacy trigger",
+        "title": "Way back to the settings",
         "hint": "How visitors get back to their cookie choice from any page.",
         "form": "Form",
         "forms": {
@@ -1668,7 +1668,7 @@
           "bottom": "From the bottom"
         },
         "linkHint": "Put this link on every page, for example in the footer. It opens the cookie settings.",
-        "offHint": "Without a trigger, visitors change their choice only on the page with the cookie information. A link like this one on every page opens the cookie settings:",
+        "offHint": "Without a button, visitors change their choice only on the page with the cookie information. A link like this one on every page opens the cookie settings:",
         "linkLabel": "Link to the cookie settings",
         "linkText": "Cookie settings",
         "tcf": "This project uses TCF, so its banner still shows the button bottom left: TCF needs a way back to the settings on every page."
