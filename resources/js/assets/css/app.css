@@ -103,17 +103,18 @@
   /* Page and dialog titles, Geist's display tracking. */
   --tracking-title: -0.02em;
 
-  /* One paper canvas. The frame, the canvas, a card and a popover are the
-     same sheet of paper; parts are told apart by hairlines at 8% ink, and
-     only what floats casts a shadow. Every grey is ink mixed into paper
-     (`--ink-*` below), so both modes keep one set of proportions.
+  /* Three layers (2026-12-02, replaces the one paper canvas): the frame a
+     step off the canvas, the canvas, and in dark mode a panel a step above
+     it (`.dark` below). Parts on one layer are told apart by hairlines at 8%
+     ink, and only what floats casts a shadow. Every other grey is ink mixed
+     into paper (`--ink-*` below), so both modes keep one set of proportions.
 
        sidebar   the frame: sidebar, top bar, tab bar, drawer    bg-sidebar
        surface   main                                            bg-surface
        card      a boxed block: Card, Table, Dialog, Sheet       bg-card border-border
        popover   floating: menu, select, tooltip, palette        bg-popover border-popover-border shadow-soft-lg
        scrim     under a dialog                                  bg-overlay */
-  --sidebar: var(--paper);
+  --sidebar: #f3f3f5;
   --surface: var(--paper);
   --card: var(--paper);
   --popover: var(--paper);
@@ -122,7 +123,8 @@
   --panel-border: var(--border);
   --overlay: oklch(20.63% 0.008 277.83 / 0.45);
 
-  /* Fills are not rungs. They sit on the paper and tint it. Controls are
+  /* Fills are not rungs. They are ink at a low alpha, so they tint whatever
+     they sit on: the canvas, a raised panel, a status tint. Controls are
      filled, not outlined: a button, a field, a chip and a segmented track.
        fill          a control at rest, a field, a passive fill: segmented
                      track, a hover on the page
@@ -131,29 +133,30 @@
        input         a field's fill; `input-border` is the edge a checkbox,
                      radio or switch needs, which a field does without
        elevated      the raised segment on a track, the switch thumb */
-  --fill: var(--ink-4);
-  --fill-strong: var(--ink-8);
-  --secondary: var(--ink-6);
+  --fill: var(--ink-a5);
+  --fill-strong: var(--ink-a9);
+  --secondary: var(--ink-a6);
   --secondary-foreground: var(--ink);
   --input: var(--fill);
   --input-border: var(--ink-14);
   --elevated: var(--paper);
 
   /* Ink in three tones: primary is a heading or a value (100%), foreground
-     is body (64%), muted is a label or a hint (56%; 44% fell to 3.1:1).
+     is body (70%), muted is a label or a hint (56%; 44% fell to 3.1:1).
      Every tone clears 4.5:1 on paper in both modes. */
   --primary: var(--ink);
   --primary-foreground: var(--paper);
-  --foreground: var(--ink-64);
-  --card-foreground: var(--ink-64);
-  --popover-foreground: var(--ink-64);
+  --foreground: var(--ink-70);
+  --card-foreground: var(--ink-70);
+  --popover-foreground: var(--ink-70);
   /* --muted is a TEXT color (app-wide convention); --fill is the fill */
   --muted: var(--ink-56);
 
-  /* Hairlines, weakest to strongest: `border` (8%, the divider),
+  /* Hairlines, weakest to strongest: `border` (8%, 9% in dark, the divider;
+     ink at an alpha, so it reads the same on the canvas and on a panel),
      `popover-border`, `input-border` and `border-strong` (14%, the edge that
      has to carry on its own: the switch track, the rule under a table header). */
-  --border: var(--ink-8);
+  --border: var(--ink-a8);
   --border-strong: var(--ink-14);
   --popover-border: var(--ink-10);
 
@@ -166,33 +169,36 @@
   --accent-foreground: #ffffff;
   --ring: #0f6b5c;
 
-  --sidebar-foreground: var(--ink-64);
+  --sidebar-foreground: var(--ink-70);
   --sidebar-muted: var(--ink-56);
-  --sidebar-accent: var(--ink-4);
+  --sidebar-accent: color-mix(in oklab, var(--ink) 5%, var(--sidebar));
   --sidebar-accent-foreground: var(--ink);
-  /* The current page in a navigation list (the sidebar, the account nav): the
-     strongest ink on a tint. Hover only tints the row (`sidebar-accent`,
-     `fill`), so the two never compete. */
-  --nav-active: var(--ink-6);
+  /* The current page in the sidebar: the strongest ink on a row lifted to
+     the canvas colour. Hover only tints the row (`sidebar-accent`), so the
+     two never compete. */
+  --nav-active: var(--paper);
   --nav-active-foreground: var(--sidebar-accent-foreground);
   --sidebar-border: var(--ink-8);
   --sidebar-ring: var(--ring);
 
-  --destructive: var(--color-red-600);
-  --destructive-foreground: var(--color-red-800);
-  --destructive-background: var(--color-red-200);
+  /* A status tone is three tokens: the tone itself for icons, text and
+     hairlines (4.5:1 on paper), -foreground for text on its tint, and
+     -background for a chip. Tints are the tone at 8%, its hairline at 30%. */
+  --destructive: oklch(54% 0.2 25);
+  --destructive-foreground: oklch(44% 0.16 25);
+  --destructive-background: oklch(95.5% 0.025 20);
 
-  --success: var(--color-green-600);
-  --success-foreground: var(--color-green-50);
-  --success-background: var(--color-green-600);
+  --success: oklch(52% 0.12 155);
+  --success-foreground: oklch(42% 0.1 155);
+  --success-background: oklch(95.5% 0.03 155);
 
-  --info: var(--color-blue-600);
-  --info-foreground: var(--color-blue-50);
-  --info-background: var(--color-blue-600);
+  --info: oklch(53% 0.15 250);
+  --info-foreground: oklch(43% 0.12 250);
+  --info-background: oklch(95.5% 0.02 245);
 
-  --warning: var(--color-yellow-600);
-  --warning-foreground: var(--color-yellow-50);
-  --warning-background: var(--color-yellow-600);
+  --warning: oklch(56% 0.13 62);
+  --warning-foreground: oklch(44% 0.1 60);
+  --warning-background: oklch(96% 0.035 85);
 
   --ai: var(--color-purple-600);
   --ai-foreground: var(--color-purple-50);
@@ -268,10 +274,13 @@
 
 /* Ink and paper, and the tones mixed from them. Paper is white and ink the
    brand's near-black; dark mode swaps them for a near-black paper and a
-   near-white ink, so every token above keeps its proportion. */
+   near-white ink, so every token above keeps its proportion. `--ink-aN` is
+   ink at N% alpha, for fills and hairlines that sit on more than the canvas.
+*/
 :root {
   --ink: #0b0b0d;
   --paper: #ffffff;
+  --ink-70: color-mix(in oklab, var(--ink) 70%, var(--paper));
   --ink-64: color-mix(in oklab, var(--ink) 64%, var(--paper));
   --ink-56: color-mix(in oklab, var(--ink) 56%, var(--paper));
   --ink-40: color-mix(in oklab, var(--ink) 40%, var(--paper));
@@ -280,18 +289,27 @@
   --ink-8: color-mix(in oklab, var(--ink) 8%, var(--paper));
   --ink-6: color-mix(in oklab, var(--ink) 6%, var(--paper));
   --ink-4: color-mix(in oklab, var(--ink) 4%, var(--paper));
+  --ink-a9: color-mix(in oklab, var(--ink) 9%, transparent);
+  --ink-a8: color-mix(in oklab, var(--ink) 8%, transparent);
+  --ink-a6: color-mix(in oklab, var(--ink) 6%, transparent);
+  --ink-a5: color-mix(in oklab, var(--ink) 5%, transparent);
 }
 
 .dark {
-  --ink: #ececee;
-  --paper: #121214;
+  --ink: #ededf0;
+  --paper: #161618;
   /* 40% ink is 2.6:1 on the dark paper; 46% keeps a chart series at 3:1. */
   --ink-40: color-mix(in oklab, var(--ink) 46%, var(--paper));
 
-  /* Dark has no shadow to lean on: a popover is one tint above the paper,
-     and its highlight one more. */
-  --popover: var(--ink-6);
-  --secondary: color-mix(in oklab, var(--ink) 12%, var(--paper));
+  /* Dark has no shadow to lean on, so depth is lightness: the frame below
+     the canvas, a panel one step above it, a popover one more. */
+  --sidebar: #0b0b0c;
+  --sidebar-border: color-mix(in oklab, var(--ink) 7%, #0b0b0c);
+  --nav-active: #1c1c1f;
+  --card: #1b1b1e;
+  --popover: #222225;
+  --border: color-mix(in oklab, var(--ink) 9%, transparent);
+  --secondary: color-mix(in oklab, var(--ink) 12%, transparent);
   --overlay: oklch(0% 0 0 / 0.6);
 
   /* Near-black on the light teal clears 9:1. Hover goes lighter, because
@@ -301,21 +319,21 @@
   --accent-foreground: #0b0b0d;
   --ring: #63c7b2;
 
-  --destructive: var(--color-red-500);
-  --destructive-foreground: var(--color-red-200);
-  --destructive-background: var(--color-red-800);
+  --destructive: oklch(71% 0.15 22);
+  --destructive-foreground: oklch(85% 0.07 22);
+  --destructive-background: oklch(29% 0.06 20);
 
-  --success: var(--color-green-600);
-  --success-foreground: var(--color-green-200);
-  --success-background: var(--color-green-800);
+  --success: oklch(75% 0.13 155);
+  --success-foreground: oklch(87% 0.07 155);
+  --success-background: oklch(30% 0.06 155);
 
-  --info: var(--color-blue-600);
-  --info-foreground: var(--color-blue-200);
-  --info-background: var(--color-blue-800);
+  --info: oklch(75% 0.11 245);
+  --info-foreground: oklch(87% 0.06 245);
+  --info-background: oklch(30% 0.06 250);
 
-  --warning: var(--color-yellow-600);
-  --warning-foreground: var(--color-yellow-200);
-  --warning-background: var(--color-yellow-800);
+  --warning: oklch(81% 0.12 80);
+  --warning-foreground: oklch(89% 0.07 84);
+  --warning-background: oklch(30% 0.05 75);
 
   --ai: var(--color-purple-500);
   --ai-foreground: var(--color-purple-200);

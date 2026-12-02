@@ -25,6 +25,13 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
+/** On a violation the add button is the fix: outlined in the panel's tone, so it reads as part of it. */
+const fixClass = computed(() =>
+  props.finding.violation
+    ? 'bg-destructive/10 text-primary ring-1 ring-destructive/45 ring-inset hover:bg-destructive/18'
+    : undefined
+)
+
 const where = computed(() => {
   const finding = props.finding
   if (finding.type === 'cookie') return t('scans.finding.cookie', { domain: finding.scope ?? '' })
@@ -129,6 +136,7 @@ const loadedBy = computed(() =>
       size="sm"
       :loading="adding === known.key"
       :disabled="adding !== null && adding !== undefined && adding !== known.key"
+      :class="fixClass"
       data-add-known
       @click="emit('addKnown', known)"
     >
@@ -138,6 +146,7 @@ const loadedBy = computed(() =>
     <Button
       v-else-if="canAdd && !finding.serviceKey"
       variant="outline"
+      :class="fixClass"
       size="sm"
       @click="emit('add', finding)"
     >
