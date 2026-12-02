@@ -13,6 +13,7 @@ import { Switch } from '~/components/ui/switch'
 import { Textarea } from '~/components/ui/textarea'
 import { useProjectAccess } from '~/composables/useProjectAccess'
 import { useUnsavedChanges } from '~/composables/useUnsavedChanges'
+import type { PreviewLayer } from '~/lib/preview-frame'
 import { useReactiveForm, useReactiveMutation, useReactiveQuery } from '~/lib/reactive'
 import { sameJson } from '~/lib/same-json'
 import { useI18n } from '~/plugins/i18n'
@@ -21,8 +22,10 @@ import { useI18n } from '~/plugins/i18n'
  * A look preset, layout, position, tokens, custom CSS and the privacy
  * trigger, with the real banner beside them. The server enforces contrast and what custom CSS may
  * do; the preview checks that custom CSS keeps Reject all and Accept all
- * equal, and saving waits until it does. A theme change never asks visitors
- * again.
+ * equal, and saving waits until it does. The preview turns to what is being
+ * edited: the page after the choice for the way back to the settings, the
+ * banner for its look, layout and position. A theme change never asks
+ * visitors again.
  */
 const props = defineProps<{ project: App.Data.ProjectData }>()
 
@@ -241,7 +244,14 @@ const positions = computed<readonly string[]>(() =>
   isLayout(theme.layout) ? POSITIONS[theme.layout] : []
 )
 
+const layer = ref<PreviewLayer>('banner')
+/** Leaves the page after the choice for the banner; the settings layer stays. */
+const showBanner = () => {
+  if (layer.value === 'after') layer.value = 'banner'
+}
+
 const pickLayout = (layout: Layout) => {
+  showBanner()
   theme.layout = layout
   if (!positions.value.includes(theme.position)) theme.position = POSITIONS[layout][0]
 }
@@ -262,6 +272,16 @@ const activePreset = computed(() =>
 // The preset under the pointer or focus, shown in the preview before it is picked.
 const previewing = ref<Preset | null>(null)
 
+/** Where the button sits. A TCF project has one whatever the theme says (docs/tcf.md, C14). */
+const buttonPlace = computed(() => {
+  const trigger = theme.settingsButton
+  if (trigger !== null && trigger !== 'link') return trigger
+  return preview.data.value?.config.tcf ? 'bottom-left' : null
+})
+const wayBack = computed(() =>
+  buttonPlace.value ? 'button' : theme.settingsButton === 'link' ? 'link' : 'none'
+)
+
 const previewConfig = computed(() => {
   const config = preview.data.value?.config
   if (!config) return null
@@ -273,6 +293,9 @@ const previewConfig = computed(() => {
       tokens: set(previewing.value ? withPreset(theme.tokens, previewing.value) : theme.tokens),
       css: theme.css,
       ...(theme.languageSwitcher && { languageSwitcher: true }),
+      ...(buttonPlace.value && { settingsButton: buttonPlace.value }),
+      ...(buttonPlace.value &&
+        theme.settingsButtonMargin && { settingsButtonMargin: theme.settingsButtonMargin }),
     },
   } as typeof config
 })
@@ -309,7 +332,13 @@ const setDark = (name: keyof Colors, value: string | number | null) => {
   }
 }
 
+const pickPosition = (position: string) => {
+  showBanner()
+  theme.position = position
+}
+
 const pickPreset = (preset: Preset) => {
+  showBanner()
   theme.tokens = withPreset(theme.tokens, preset)
 }
 
@@ -455,7 +484,7 @@ const PICK =
               :title="t(`projects.theme.positions.${position}`)"
               :disabled="!access.canEdit.value"
               :data-position="position"
-              @click="theme.position = position"
+              @click="pickPosition(position)"
             >
               <span
                 class="relative block h-8 w-11 overflow-hidden rounded-[3px] bg-border-strong/50"
@@ -620,8 +649,8 @@ const PICK =
       </details>
 
       <PrivacyTriggerField
-        v-model:trigger="theme.settingsButton"
-        v-model:margin="theme.settingsButtonMargin"
+        :trigger="theme.settingsButton"
+        :margin="theme.settingsButtonMargin"
         :disabled="!access.canEdit.value"
         :tcf="Boolean(preview.data.value?.config.tcf)"
         :spacing="theme.tokens.spacing"
@@ -631,6 +660,8 @@ const PICK =
           fieldError('settingsButtonMargin.1') ??
           fieldError('settingsButtonMargin')
         "
+        @update:trigger="(value) => ((theme.settingsButton = value), (layer = 'after'))"
+        @update:margin="(value) => ((theme.settingsButtonMargin = value), (layer = 'after'))"
       />
 
       <section
@@ -689,11 +720,13 @@ const PICK =
       >
         <PreviewSheet
           v-model:locale="locale"
+          v-model:layer="layer"
           class="xl:hidden"
           :config="previewConfig"
           :texts="previewTexts"
           :error="preview.isError.value"
           :locales="project.locales"
+          :way-back="wayBack"
           @guardrails="(problems) => (guardrails = problems)"
           @retry="preview.refetch()"
         />
@@ -702,11 +735,13 @@ const PICK =
 
     <PreviewPanel
       v-model:locale="locale"
+      v-model:layer="layer"
       class="xl:sticky xl:top-shell-gutter"
       :config="previewConfig"
       :texts="previewTexts"
       :error="preview.isError.value"
       :locales="project.locales"
+      :way-back="wayBack"
       @guardrails="(problems) => (guardrails = problems)"
       @retry="preview.refetch()"
     />

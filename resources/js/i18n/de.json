@@ -1703,6 +1703,12 @@
       "save": "Gestaltung speichern",
       "firstLayer": "Banner",
       "settingsLayer": "Einstellungen",
+      "wayBack": "Zugang",
+      "wayBackNotes": {
+        "button": "Nach der Wahl, auf jeder Seite ohne die Cookie-Informationen. Ein Klick auf den Button öffnet die Einstellungen.",
+        "link": "Diesen Link setzt deine Website selbst. Der Platz im Footer ist ein Beispiel.",
+        "none": "Nach der Wahl führt nichts auf der Seite zurück zu den Einstellungen."
+      },
       "desktop": "Desktop",
       "phone": "Telefon",
       "previewTitle": "Vorschau des Banners",
@@ -1752,8 +1758,7 @@
       "reset": "Zurücksetzen",
       "preview": "Vorschau",
       "previewDrawing": "Das Banner wird geladen",
-      "previewFailed": "Das Banner wurde nicht geladen.",
-      "previewStale": "Die letzte Änderung wurde nicht geladen. Das ist das Banner davor."
+      "previewFailed": "Das Banner wurde nicht geladen."
     },
     "policy": {
       "default": "Wie das Banner fragt",

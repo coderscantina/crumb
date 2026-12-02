@@ -1703,6 +1703,12 @@
       "save": "Save theme",
       "firstLayer": "Banner",
       "settingsLayer": "Settings",
+      "wayBack": "Way back",
+      "wayBackNotes": {
+        "button": "After the choice, on every page without the cookie information. Click the button to open the settings.",
+        "link": "Your site adds this link itself. The place in the footer is an example.",
+        "none": "After the choice, nothing on the page leads back to the settings."
+      },
       "desktop": "Desktop",
       "phone": "Phone",
       "previewTitle": "Banner preview",
@@ -1752,8 +1758,7 @@
       "reset": "Reset",
       "preview": "Preview",
       "previewDrawing": "Loading the banner",
-      "previewFailed": "The banner did not load.",
-      "previewStale": "The last change did not load. This is the banner before it."
+      "previewFailed": "The banner did not load."
     },
     "policy": {
       "default": "How the banner asks",

@@ -238,7 +238,33 @@ try {
       (await bar.getByText('Unsaved changes').count()) === 1,
     'picking a look redraws the banner preview and the save bar says so'
   )
+  // Typing in a field redraws the banner in place: at once, and without taking the focus, even by a modal.
+  await page.locator('[data-layout="modal"]').click()
+  const frame = await page.locator('iframe').elementHandle()
+  await page.locator('#token-primary').pressSequentially('#0f6b5c')
+  check(
+    (await page.locator('#token-primary').inputValue()) === '#0f6b5c' &&
+      (await accept.evaluate((button) => getComputedStyle(button).color)) === 'rgb(15, 107, 92)' &&
+      (await frame?.evaluate((element) => element.isConnected)) === true,
+    'a colour shows in the preview as it is typed, and the field keeps the focus'
+  )
+  await page.locator('#token-primary').fill('')
+  // Editing the way back shows the page after the choice, with the real button; the layout goes back to the banner.
+  await page.locator('[data-trigger-enabled]').click()
+  const back = preview.locator('[data-crumb-button] .reopen')
+  await page.locator('[data-trigger-place="edge-right"]').click()
+  const placed = await back.getAttribute('data-position')
+  await back.click()
+  const opened = await preview.locator('[data-crumb-banner] .settings[open]').count()
+  await page.locator('[data-trigger-form="link"]').click()
+  const linked = await preview.getByRole('link', { name: 'Cookie settings' }).count()
+  await page.locator('[data-trigger-enabled]').click()
+  check(
+    placed === 'edge-right' && opened === 1 && linked === 1 && (await back.count()) === 0,
+    'the preview shows the way back where it is put, as a button that opens the settings or as a link'
+  )
   await page.locator('[data-layout="bar"]').click()
+  await preview.locator('[data-crumb-banner] [data-layout="bar"]').waitFor()
   await page.keyboard.press('ControlOrMeta+s')
   await page.getByText('Theme saved').waitFor()
   await page.locator('[data-publish]').waitFor()

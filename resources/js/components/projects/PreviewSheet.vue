@@ -3,6 +3,7 @@ import Icon from '~/components/Icon.vue'
 import PreviewPanel from '~/components/projects/PreviewPanel.vue'
 import { Button } from '~/components/ui/button'
 import { Sheet, SheetContent, SheetTitle } from '~/components/ui/sheet'
+import type { PreviewLayer } from '~/lib/preview-frame'
 import { useI18n } from '~/plugins/i18n'
 
 import type { Config, LocaleFile } from '../../../../packages/runtime/src/contract'
@@ -19,8 +20,10 @@ defineProps<{
   texts: LocaleFile | null
   error?: boolean
   locales?: string[]
+  wayBack?: 'button' | 'link' | 'none'
 }>()
 const locale = defineModel<string>('locale')
+const layer = defineModel<PreviewLayer>('layer', { default: 'banner' })
 const emit = defineEmits<{ guardrails: [problems: string[]]; retry: [] }>()
 
 const { t } = useI18n()
@@ -56,10 +59,12 @@ const focusSheet = (event: Event) => {
       </SheetTitle>
       <PreviewPanel
         v-model:locale="locale"
+        v-model:layer="layer"
         :config="config"
         :texts="texts"
         :error="error"
         :locales="locales"
+        :way-back="wayBack"
         @guardrails="(problems) => emit('guardrails', problems)"
         @retry="emit('retry')"
       />

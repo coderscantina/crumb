@@ -6,6 +6,7 @@ import { SelectField } from '~/components/ui/form'
 import { Spinner } from '~/components/ui/spinner'
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { useColorMode } from '~/composables/useColorMode'
+import type { PreviewLayer } from '~/lib/preview-frame'
 import { useI18n } from '~/plugins/i18n'
 
 import type { Config, LocaleFile } from '../../../../packages/runtime/src/contract'
@@ -13,6 +14,8 @@ import type { Config, LocaleFile } from '../../../../packages/runtime/src/contra
 /**
  * The banner preview with its controls: which layer, the visitor's colour
  * mode and screen, and the language when `locales` offers more than one.
+ * With `wayBack` it also shows the page after the choice, with the button or
+ * the site's link back to the settings.
  * Used beside the theme and the texts, and in their phone preview sheet.
  * `config` and `texts` are null while the preview loads; `error` says the
  * preview query failed, and `retry` asks it again.
@@ -23,14 +26,16 @@ const props = defineProps<{
   error?: boolean
   /** The languages to pick from. Left out, the panel shows the language of `texts`. */
   locales?: string[]
+  /** How visitors get back to the settings. Left out, the panel does not show it. */
+  wayBack?: 'button' | 'link' | 'none'
 }>()
 const locale = defineModel<string>('locale')
+const layer = defineModel<PreviewLayer>('layer', { default: 'banner' })
 const emit = defineEmits<{ guardrails: [problems: string[]]; retry: [] }>()
 
 const { t } = useI18n()
 const { isDark } = useColorMode()
 
-const layer = ref<'banner' | 'settings'>('banner')
 const width = ref<'full' | 'phone'>('full')
 const scheme = ref<'light' | 'dark'>(isDark.value ? 'dark' : 'light')
 const id = useId()
@@ -43,6 +48,11 @@ const id = useId()
         <TabsList :aria-label="t('projects.theme.previewLayer')">
           <TabsTrigger value="banner">{{ t('projects.theme.firstLayer') }}</TabsTrigger>
           <TabsTrigger value="settings">{{ t('projects.theme.settingsLayer') }}</TabsTrigger>
+          <TabsTrigger
+            v-if="wayBack"
+            value="after"
+            >{{ t('projects.theme.wayBack') }}</TabsTrigger
+          >
         </TabsList>
       </Tabs>
       <div class="flex flex-wrap items-center gap-2">
@@ -109,6 +119,7 @@ const id = useId()
       :layer="layer"
       :width="width"
       :scheme="scheme"
+      :link="wayBack === 'link' ? t('projects.theme.trigger.linkText') : null"
       @guardrails="(problems) => emit('guardrails', problems)"
     />
     <div
@@ -136,5 +147,12 @@ const id = useId()
         {{ t('projects.theme.previewDrawing') }}
       </p>
     </div>
+    <p
+      v-if="layer === 'after' && wayBack"
+      class="text-sm text-pretty text-muted"
+      data-way-back-note
+    >
+      {{ t(`projects.theme.wayBackNotes.${wayBack}`) }}
+    </p>
   </div>
 </template>
