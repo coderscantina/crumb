@@ -28,10 +28,14 @@
 export async function scanPage(browser, { url, pass, settleMs, project, timeoutMs = 120_000 }) {
   const context = await browser.newContext();
   // Closing the context ends every call still waiting on the page, so a page that hangs cannot hold the job.
+  // A second close() returns before the first is done, so both ends wait for the same one.
+  /** @type {Promise<void> | undefined} */
+  let closing;
+  const close = () => (closing ??= context.close().catch(() => {}));
   let timedOut = false;
   const deadline = setTimeout(() => {
     timedOut = true;
-    context.close().catch(() => {});
+    void close();
   }, timeoutMs);
   try {
     const page = await context.newPage();
@@ -163,6 +167,6 @@ export async function scanPage(browser, { url, pass, settleMs, project, timeoutM
     throw error;
   } finally {
     clearTimeout(deadline);
-    await context.close().catch(() => {});
+    await close();
   }
 }

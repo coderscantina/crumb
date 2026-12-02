@@ -165,8 +165,10 @@ test("a page that takes longer than the deadline fails and frees its context", a
   const slow = slowSite(`fetch("/never");`);
   try {
     const started = performance.now();
-    await expect(scanPage(browser, { url: slow.url, pass: "no-consent", settleMs: 60_000, timeoutMs: 1500 })).rejects.toThrow("the page took longer than 1.5 s to scan");
+    // Timed before the assertion: Bun's `rejects` takes seconds of its own in a long run.
+    const failure = await scanPage(browser, { url: slow.url, pass: "no-consent", settleMs: 60_000, timeoutMs: 1500 }).catch((error: Error) => error.message);
     expect(performance.now() - started).toBeLessThan(5000);
+    expect(failure).toBe("the page took longer than 1.5 s to scan");
     expect(browser.contexts()).toEqual([]);
   } finally {
     await slow.stop();
