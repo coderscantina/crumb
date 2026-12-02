@@ -11,7 +11,7 @@ The gap analysis for [0022](0022-google-cmp-certification.md) ([evidence](../../
 - No certification application for now. crumb is fully ready, so that any operator of an install can register with IAB and apply to Google with ease. Nothing is tied to Coder's Cantina's entity; the docs describe the path for any operator.
 - TCF projects are opt-in in every region; they never use opt-out behaviour.
 - On TCF projects the public API cannot grant consent: `acceptAll()` and `accept()` open the banner, `rejectAll()` still works. The scanner clicks the real button.
-- A new Global Vendor List republishes TCF projects automatically as a system publication without client approval; visitors are asked again only when the policy version changes.
+- A new Global Vendor List republishes TCF projects automatically as a system publication without client approval; visitors are asked again only when the policy version changes. Catalogue patches publish the same way since [0027](0027-catalogue-patches-publish-themselves.md).
 - Reject all stays on the first layer at equal weight, and still objects to every legitimate interest.
 - An accepted choice is asked again after 12 months by default, settable from 6 to 13 months; TCF projects are capped at 13 months. Rejects stay at 6 months.
 - No vendors are preselected. The editor offers Google (755) and the vendors linked to the project's services, warns on large lists and never offers "all vendors". No Google ad tech providers (ATPs) by default.

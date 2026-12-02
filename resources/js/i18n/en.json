@@ -1449,7 +1449,9 @@
         "superseded": "Replaced"
       },
       "error": "The history could not be loaded.",
-      "request": "Request"
+      "request": "Request",
+      "byCrumb": "Published by crumb",
+      "updated": "{name} updated to version {version}"
     },
     "categories": {
       "necessary": "Necessary",

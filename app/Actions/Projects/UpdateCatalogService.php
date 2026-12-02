@@ -15,9 +15,10 @@ use App\Support\ServiceCatalog;
  * vendor or link, so the service keeps its own. Hosts, cookies, storage keys
  * and Consent Mode signals become what the service has plus what the entry
  * lists, so additions made by hand stay; a cookie in both takes the entry's
- * retention. A major version also moves the service to the entry's
- * category, when the project has it. Only the draft changes: the update
- * goes live with the next publish, approved like any edit.
+ * retention. A patch adds nothing: what was removed by hand stays removed.
+ * A major version also moves the service to the entry's category, when the
+ * project has it. Only the draft changes here; PublishCatalogPatches
+ * publishes patches, everything else goes live with the next publish.
  */
 final readonly class UpdateCatalogService
 {
@@ -40,9 +41,12 @@ final readonly class UpdateCatalogService
             $service->category_id = $category ?? $service->category_id;
         }
 
+        $adds = ! ServiceCatalog::patch($service->catalog_version, $entry['version']);
         $cookies = collect($service->cookies)->keyBy('name');
         foreach ($entry['cookies'] as $cookie) {
-            $cookies->put($cookie['name'], $cookie);
+            if ($adds || $cookies->has($cookie['name'])) {
+                $cookies->put($cookie['name'], $cookie);
+            }
         }
 
         $service->fill([
@@ -50,13 +54,13 @@ final readonly class UpdateCatalogService
             'name' => $entry['name'],
             'vendor' => $entry['vendor'] !== '' ? $entry['vendor'] : $service->vendor,
             'privacy_policy_url' => $entry['privacyPolicyUrl'] !== '' ? $entry['privacyPolicyUrl'] : $service->privacy_policy_url,
-            'hosts' => array_values(array_unique([...$service->hosts, ...$entry['hosts']])),
+            'hosts' => array_values(array_unique([...$service->hosts, ...($adds ? $entry['hosts'] : [])])),
             'cookies' => $cookies->values()->all(),
-            'storage' => collect([...$service->storage, ...$entry['storage']])
+            'storage' => collect([...$service->storage, ...($adds ? $entry['storage'] : [])])
                 ->unique(fn (array $item): string => "{$item['type']}:{$item['key']}")
                 ->values()
                 ->all(),
-            'consent_mode' => array_values(array_unique([...$service->consent_mode, ...$entry['consentMode']])),
+            'consent_mode' => array_values(array_unique([...$service->consent_mode, ...($adds ? $entry['consentMode'] : [])])),
         ]);
         $service->tcf_vendor = $entry['tcfVendor'] ?? $service->tcf_vendor;
         $service->save();

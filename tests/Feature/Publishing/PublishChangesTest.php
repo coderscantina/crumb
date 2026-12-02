@@ -149,6 +149,7 @@ final class PublishChangesTest extends TestCase
         $this->assertSame([['experiment-started', 30, false]], array_map(fn (array $change): array => [$change['type'], $change['count'], $change['asksAgain']], $started));
 
         $this->mutate('projects.publish', ['id' => $project->id])->assertOk();
+        $this->assertTrue($this->preview($project)['unchanged'], 'the version an experiment started in is a stamp, not a change');
         $this->mutate('experiments.stop', ['id' => $experiment->id])->assertOk();
 
         $this->assertSame(['experiment-stopped'], array_column($this->preview($project)['changes'], 'type'));

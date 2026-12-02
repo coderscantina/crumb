@@ -649,6 +649,7 @@ declare namespace App {
       scopeVersion: number | null,
       requestedBy: string | null,
       system: App.Enums.SystemPublication | null,
+      updates: Record<string, string>,
       decidedBy: string | null,
       decidedAt: string | null,
       declineReason: string | null,
@@ -1143,7 +1144,7 @@ declare namespace App {
     export type ScanReportScope = 'none' | 'project' | 'client';
     export type ScanStatus = 'queued' | 'running' | 'done' | 'failed';
     export type ServiceLoad = 'category' | 'tcf';
-    export type SystemPublication = 'vendor-list' | 'cmp-version' | 'tcf-republished' | 'tcf-suspended';
+    export type SystemPublication = 'vendor-list' | 'cmp-version' | 'tcf-republished' | 'tcf-suspended' | 'catalog-patch';
     export type TranslationState = 'ai-draft' | 'checked';
   }
   namespace Services {

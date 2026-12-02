@@ -89,7 +89,7 @@ final readonly class DescribeChanges
     {
         $unstamped = function (stdClass $config): array {
             $plain = self::plain($config);
-            unset($plain['version'], $plain['scopeVersion'], $plain['locales']['base']);
+            unset($plain['version'], $plain['scopeVersion'], $plain['locales']['base'], $plain['experiment']['since']);
 
             return $plain;
         };

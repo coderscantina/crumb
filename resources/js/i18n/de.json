@@ -1449,7 +1449,9 @@
         "superseded": "Ersetzt"
       },
       "error": "Der Verlauf konnte nicht geladen werden.",
-      "request": "Anfrage"
+      "request": "Anfrage",
+      "byCrumb": "Von crumb veröffentlicht",
+      "updated": "{name} auf Version {version} aktualisiert"
     },
     "categories": {
       "necessary": "Notwendig",

@@ -6,7 +6,7 @@ namespace App\Enums;
 
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-/** Why crumb published a project by itself, without anyone asking (0023). */
+/** Why crumb published a project by itself, without anyone asking (0023, 0027). */
 #[TypeScript]
 enum SystemPublication: string
 {
@@ -31,4 +31,10 @@ enum SystemPublication: string
 
     /** An operator suspended TCF for the project or its team. */
     case TcfSuspended = 'tcf-suspended';
+
+    /**
+     * Patch versions of catalogue entries in a project with nothing else
+     * waiting, with the runtime of the publication before it.
+     */
+    case CatalogPatch = 'catalog-patch';
 }

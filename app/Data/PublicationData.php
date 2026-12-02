@@ -13,11 +13,15 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One publish in a project's history, without the compiled files. Load
  * `requester` and `decider` before mapping. `system` is set when crumb
- * published by itself, without a requester.
+ * published by itself, without a requester; `updates` names what a catalogue
+ * patch updated, service name => version.
  */
 #[TypeScript]
 final class PublicationData extends Data
 {
+    /**
+     * @param  array<string, string>  $updates
+     */
     public function __construct(
         public string $id,
         public PublicationStatus $status,
@@ -25,6 +29,7 @@ final class PublicationData extends Data
         public ?int $scopeVersion,
         public ?string $requestedBy,
         public ?SystemPublication $system,
+        public array $updates,
         public ?string $decidedBy,
         public ?string $decidedAt,
         public ?string $declineReason,
@@ -41,6 +46,7 @@ final class PublicationData extends Data
             scopeVersion: $publication->scope_version,
             requestedBy: $publication->requester?->name,
             system: $publication->system,
+            updates: $publication->system === SystemPublication::CatalogPatch ? $publication->catalogUpdates() : [],
             decidedBy: $publication->decider?->name,
             decidedAt: $publication->decided_at?->toIso8601String(),
             declineReason: $publication->decline_reason,

@@ -84,7 +84,10 @@ const rows = computed(() => {
           </span>
         </span>
         <span class="text-sm text-muted">
-          {{ publication.requestedBy ?? t('projects.publish.someone') }}
+          {{
+            publication.requestedBy ??
+            (publication.system ? t('projects.history.byCrumb') : t('projects.publish.someone'))
+          }}
           <template v-if="publication.decidedBy"
             >· {{ t('projects.history.decidedBy', { name: publication.decidedBy }) }}</template
           >
@@ -94,6 +97,14 @@ const rows = computed(() => {
               relative(publication.publishedAt ?? publication.createdAt)
             }}</span>
           </SimpleTooltip>
+        </span>
+        <span
+          v-for="(version, name) in publication.updates"
+          :key="name"
+          class="text-sm text-pretty text-primary"
+          data-catalog-update
+        >
+          {{ t('projects.history.updated', { name, version }) }}
         </span>
         <p
           v-if="publication.declineReason"

@@ -65,6 +65,34 @@ class Publication extends Model
     }
 
     /**
+     * The catalogue services this publish brought to a newer version than
+     * the published version before it, name => version.
+     *
+     * @return array<string, string>
+     */
+    public function catalogUpdates(): array
+    {
+        $before = self::query()
+            ->where('project_id', $this->project_id)
+            ->where('status', PublicationStatus::Published)
+            ->where('config_version', '<', $this->config_version)
+            ->orderByDesc('config_version')
+            ->first(['id', 'catalog'])
+            ->catalog ?? [];
+        $services = $this->locales->{$this->config->locales->default}->services;
+        $updates = [];
+
+        foreach ($this->catalog ?? [] as $key => $version) {
+            // A service from before versions were kept counts as 1.0.0 (ServiceCatalog).
+            if (version_compare($version, $before[$key] ?? '1.0.0', '>')) {
+                $updates[$services->{$key}->name] = $version;
+            }
+        }
+
+        return $updates;
+    }
+
+    /**
      * @return BelongsTo<Project, $this>
      */
     public function project(): BelongsTo

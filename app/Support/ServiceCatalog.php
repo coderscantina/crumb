@@ -25,7 +25,8 @@ use Illuminate\Container\Attributes\Singleton;
  *   Never applied without a person.
  * - MINOR: adds hosts, cookies, storage keys or Consent Mode signals.
  * - PATCH: corrections that add nothing, such as a retention, the privacy
- *   policy link, the name or the vendor.
+ *   policy link, the name or the vendor. Published by crumb itself when the
+ *   project has nothing else waiting (decision 0027).
  *
  * services.lock.json holds each entry's version and a hash of the rest, so a
  * test fails when an entry changes without a new version.
@@ -98,6 +99,12 @@ final class ServiceCatalog
     public static function major(?string $from, string $to): bool
     {
         return (int) explode('.', $from ?? '1.0.0')[0] < (int) explode('.', $to)[0];
+    }
+
+    /** Whether going from `$from` to `$to` is a patch: major and minor stay. */
+    public static function patch(?string $from, string $to): bool
+    {
+        return array_slice(explode('.', $from ?? '1.0.0'), 0, 2) === array_slice(explode('.', $to), 0, 2);
     }
 
     /**
