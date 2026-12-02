@@ -19,7 +19,7 @@ Updated 2026-12-02. Read by agents at the start of a thread; rewrite it before h
 
 - The public-only scanner tries a dual-stack site over IPv4 first (hosted scans of www.drivenbyprofessionals.net failed: the scanner task has no IPv6 egress and the guard took the first AAAA answer), the crumb mark in the header without a brand logo and on the settings button, nine more banner presets of crumb's own with quick type and shape choices, and the optional language switcher (`theme.languageSwitcher`, a globe beside the layer title; banner text `language` in 27 locales, EN and DE waiting for Mike, 25 AI drafts). The UI chunk budget is 6 KB for now (Mike, [0015](decisions/0015-performance-targets.md)); the chunk is 5,974 B.
 - Checked before the merge: `bin/gate --changed`, `bun run check` in packages/runtime, scanner and fixtures. Deploy and Tests green on `ec99ba7`; the scheduled scanner runs `crumb-scanner:10` with that image. Not checked yet: a hosted scan of the drivenbyprofessionals project after the deploy.
-- The Release workflow failed at its last step, "Create the GitHub deployment", for the four tags up to this one (`required_contexts` was sent as a string). Their images are in GHCR and their GitHub releases are drafts with the shared-host zip. The step is fixed for the next tag.
+- The Release workflow failed at its last step, "Create the GitHub deployment", for the four tags up to this one (`required_contexts` was sent as a string). Their images are in GHCR and their GitHub releases are drafts with the shared-host zip. Fixed with `v2026.12.2-6c0905a`, the first green run.
 
 ## Uncommitted work
 
@@ -27,11 +27,10 @@ None. Outside Git: `vendor/` in this worktree.
 
 ## Running
 
-- Demo of the branch `t3/dps-trigger-design-polish` (merged) on http://localhost:8790 (PHP built-in server, SQLite `.demo/db.sqlite` with the demo data, PID in `.demo/pids`).
 - Demo at https://consent.crumb.test and https://site.crumb.test (Mike's nginx, `/opt/homebrew/etc/nginx/sites-enabled/40-crumb.conf`; MySQL `crumb_demo`; brew `php@8.5`; `CRUMB_TCF_CMP_ID=4095` with IAB's live vendor list), served from this worktree. `php artisan schedule:work` plays cron, PID in `.demo/pids`. `.demo/seed-project.ts` recreates the "Demo site" project after a fresh seed.
 - The demo's MySQL database was rebuilt with `migrate:fresh --seed` and `.demo/seed-project.ts` after the agency wave merged (Mike's go, 2026-11-29).
 
-## Merged on 2026-12-02 (from `t3/dps-trigger-design-polish`, released the same day, tag in `CHANGELOG.md`)
+## Merged on 2026-12-02 (from `t3/dps-trigger-design-polish`, released as `v2026.12.2-6c0905a`)
 
 - Versioned catalogue services: every entry in `resources/catalog/services.json` has a semver `version` (MAJOR changes what a visitor agrees to, MINOR adds hosts, cookies, storage or Consent Mode signals, PATCH corrects) and `changes` lines, locked by `services.lock.json` (`CatalogVersionsTest`, `php artisan catalog:lock`). A project service keeps `catalog_version` and `catalog_updates` (`auto` or `manual`); the services section offers "Version x available" with "Apply update", an update merges lists so hand additions stay, the hourly `catalog:update` puts minor updates into drafts and publishes patches by itself when the project has nothing else waiting ([0027](decisions/0027-catalogue-patches-publish-themselves.md), in the history as "Published by crumb"), and the publish review says "updated to version x". Rules in [managed scripts](managed-scripts.md#catalogue-versions). Also checked: `bun tests/e2e/project.ts`.
 - `create_app_tables` is frozen; the three catalogue columns are the first additive migration, `add_catalog_versions` ([conventions](kit/conventions.md#migrations)).
@@ -82,7 +81,7 @@ Since 2026-12-01 (`3b69b79`) `crumb-web`, `crumb-horizon`, `crumb-scheduler` and
 ## Waiting on Mike
 
 - The EN and DE banner text `language` ("Language", "Sprache"), the name of the language switcher.
-- Publishing the draft GitHub releases, which the Release workflow leaves to a person.
+- Whether to publish or delete the four older draft GitHub releases (`v2026.12.1-4e57e29` to `v2026.12.2-9c95a89`). `v2026.12.2-6c0905a` is published.
 - The EN and DE description of `youtube-nocookie` ("Plays embedded videos in YouTube's privacy-enhanced mode, which sets no cookies before you play a video. Playing it sends data such as your IP address to Google.").
 - Completing the signup from the invite mail and accepting the draft DPA for Coder's Cantina's team, then a test project for the step 19 check (publish, the banner file with `self.crumbRegion`, a recorded choice with Mike's own network).
 - Confirming the `crumb-alerts` SNS subscription mail (the newest one).
@@ -93,4 +92,4 @@ Since 2026-12-01 (`3b69b79`) `crumb-web`, `crumb-horizon`, `crumb-scheduler` and
 
 1. Step 19 once Mike has signed up, then a project promote on hosted and the Safari (real iPhone) and Firefox spot check.
 2. Coder's Cantina's own sites for one week, then clients one at a time.
-3. Follow-ups: a rerun of a Deploy run fails at the image push (immutable `sha-` tags), so the workflow could skip a tag that exists; `TcfSuspensionTest` is flaky and now also stops Deploy runs; host matching misses tags whose `src` is set a task after insertion; `bin/gate --changed` fails pint on `public/index.php`; `lang/*/projects.php` `projects.tcf.off` still names `CRUMB_TCF_CMP_ID`; flaky `InvalidationTest`; notification links don't switch teams; a replaced publish request doesn't tell its requester; `app.yaml` is over CloudFormation's inline template size; the milestone index's known gaps.
+3. Follow-ups: a rerun of a Deploy run fails at the image push (immutable `sha-` tags), so the workflow could skip a tag that exists; `TcfSuspensionTest` is flaky and now also stops Deploy runs; host matching misses tags whose `src` is set a task after insertion; `bin/gate --changed` fails pint on `public/index.php`; `lang/*/projects.php` `projects.tcf.off` still names `CRUMB_TCF_CMP_ID`; flaky `InvalidationTest`; a reactive key of digits only (about 1 in 2,000) becomes an integer array key and a saved mutation answers 500 (`packages/reactive/src/Invalidation/Invalidator.php`, seen in CI on 2026-12-02); notification links don't switch teams; a replaced publish request doesn't tell its requester; `app.yaml` is over CloudFormation's inline template size; the milestone index's known gaps.
