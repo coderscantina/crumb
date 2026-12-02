@@ -1,6 +1,6 @@
 {{-- Consent records as a PDF. One paragraph per record rather than a table
      row: dompdf lays out a table cell by cell and needs about 0.6 MB per
-     14-column row, a paragraph about 0.05 MB, which keeps a full export
+     15-column row, a paragraph about 0.05 MB, which keeps a full export
      inside a shared host's memory limit. --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -25,6 +25,7 @@
         <span class="quiet">{{ $row[4] }}@if ($row[5] !== ''), {{ $row[5] }}@endif, {{ $columns['gpc'] }} {{ $row[6] }}
         &middot; {{ $columns['accepted'] }}: {{ $row[7] !== '' ? $row[7] : '–' }}
         &middot; {{ $columns['rejected'] }}: {{ $row[8] !== '' ? $row[8] : '–' }}
+        @if ($row[14] !== '')&middot; {{ $columns['services'] }}: {{ $row[14] }}@endif
         @if ($row[9] !== '')&middot; {{ $columns['tcString'] }}: {{ $row[9] }}@endif
         @if ($row[10] !== '')&middot; {{ $columns['acString'] }}: {{ $row[10] }}@endif
         &middot; {{ $row[11] !== '' ? $row[11] : '–' }} &middot; {{ $row[12] }}

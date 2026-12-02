@@ -34,7 +34,7 @@ final class LocaleSources
      */
     public const array BANNER_KEYS = [
         'title', 'description', 'acceptAll', 'rejectAll', 'settings', 'save', 'close',
-        'placeholder', 'placeholderLoad', 'placeholderAllow', 'alwaysOn', 'serviceCount', 'language', 'privacyPolicy', 'imprint',
+        'placeholder', 'placeholderLoad', 'placeholderAllow', 'alwaysOn', 'serviceCount', 'language', 'gpc', 'privacyPolicy', 'imprint',
         'cookieName', 'cookieType', 'cookieRetention', 'cookieSession', 'cookiePersistent', 'cookieProvider',
         'consentId', 'consentDate', 'consentNone', 'consentAllowed', 'consentChange',
         'cookieChoices', 'cookieChoicesDescription',

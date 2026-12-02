@@ -5,8 +5,10 @@ import type { TcfApi } from "./tcf/api.ts";
 export interface ConsentState {
   /** Null until the visitor made a choice. */
   consentId: string | null;
-  /** One entry per non-necessary category: true when it may run now. */
+  /** One entry per non-necessary category: true when all of it may run now. False also when only some of its services may. */
   choices: Choices;
+  /** One entry per service: true when the visitor's choice allows it, with its category or on its own. */
+  services: Record<string, boolean>;
   mode: Mode;
   region: Region | null;
   gpc: boolean;
@@ -19,10 +21,10 @@ export interface CrumbApi {
   acceptAll(): void;
   rejectAll(): void;
   /**
-   * Accepts exactly these categories and rejects the others. `necessary` always runs. On a TCF project this and
-   * `acceptAll` open the banner instead, since only a click in it grants consent there.
+   * Accepts exactly these categories, and services on their own, and rejects the others. `necessary` always runs. On a
+   * TCF project this and `acceptAll` open the banner instead, since only a click in it grants consent there.
    */
-  accept(categories: string[]): void;
+  accept(categories: string[], services?: string[]): void;
   /** Opens the settings layer. */
   open(): void;
   state(): ConsentState;
@@ -35,8 +37,9 @@ export interface UiHost {
   config: Config;
   texts: LocaleFile;
   mode(): Mode;
-  choices(): Choices;
-  /** `saved` when the visitor saved the settings layer's switches rather than accepting or rejecting all. */
+  /** What the current choice allows, or in opt-out before a choice the preselected categories: category keys, and `@<key>` per service allowed on its own. */
+  accepted(): string[];
+  /** Takes the same keys. `saved` when the visitor saved the settings layer's switches rather than accepting or rejecting all. */
   accept(categories: string[], saved?: boolean): void;
   /** The TCF core on TCF projects. */
   tcf?: Tcf;
@@ -52,6 +55,8 @@ export interface Ui {
   placeholder(frame: HTMLIFrameElement): void;
   /** Shows the settings button in the theme's corner, once. */
   button(): void;
+  /** Tells the visitor that their browser's GPC signal was honoured. */
+  notice(): void;
 }
 
 export type UiFactory = (host: UiHost) => Ui;
@@ -126,7 +131,7 @@ export interface CookiesHost {
   texts: LocaleFile;
   /** Whether the visitor still has to choose: the embed then asks itself, in place of the first layer. */
   asking(): boolean;
-  /** The visitor's stored choice: the consent ID, when it was made in Unix seconds, and the accepted categories. Null before a choice. */
+  /** The visitor's stored choice: the consent ID, when it was made in Unix seconds, and what it accepted: category keys, and `@<key>` per service accepted on its own. Null before a choice. */
   chosen(): { id: string; at: number; accepted: string[] } | null;
 }
 

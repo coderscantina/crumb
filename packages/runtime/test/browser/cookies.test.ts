@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test
 import AxeBuilder from "@axe-core/playwright";
 import { type Browser, type BrowserContextOptions, chromium, type Page } from "playwright";
 import type { Config } from "../../src/contract.ts";
-import type { ConsentState } from "../../src/types.ts";
+import type { ConsentState, CrumbApi } from "../../src/types.ts";
 import type { FixtureServer } from "../../../fixtures/src/index.ts";
 import { banner, serve } from "./harness.ts";
 
@@ -179,6 +179,28 @@ test("Change cookie choices opens the settings layer, and the allowed categories
   await settings.getByRole("button", { name: "Save choices" }).click();
   expect((await state(page)).choices).toEqual({ functional: false, analytics: true, marketing: false });
   expect(await embed(page).locator("dd").last().textContent()).toBe("Necessary, Analytics");
+});
+
+test("names the services allowed on their own beside their category", async () => {
+  const page = await visit("/privacy", {
+    edit: (config) => ({ ...config, services: config.services.map((service) => (service.key === "meta-pixel" ? { ...service, category: "analytics" } : service)) }),
+  });
+  await page.evaluate(() => (window as unknown as { crumb: CrumbApi }).crumb.accept(["functional"], ["ga4"]));
+  expect(await embed(page).locator("dd").last().textContent()).toBe("Necessary, Functional, Analytics (Google Analytics 4)");
+});
+
+test("renders on a client-side route change and takes over asking there", async () => {
+  const page = await visit("/");
+  await page.evaluate(() => document.body.insertAdjacentHTML("beforeend", "<main><h2>Cookies</h2><div data-crumb-cookies></div></main>"));
+  await embed(page).locator(".ask").waitFor();
+  await banner(page).waitFor({ state: "detached" });
+
+  await page.evaluate(() => document.querySelector("main")?.remove());
+  await banner(page).waitFor();
+
+  await page.evaluate(() => document.body.insertAdjacentHTML("beforeend", "<main><h2>Cookies</h2><div data-crumb-cookies></div></main>"));
+  await embed(page).getByRole("button", { name: "Accept all" }).click();
+  expect((await state(page)).choices).toEqual({ functional: true, analytics: true, marketing: true });
 });
 
 async function axe(page: Page): Promise<string[]> {

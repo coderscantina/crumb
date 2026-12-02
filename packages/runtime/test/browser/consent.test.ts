@@ -1,8 +1,8 @@
 /** Modes, geo, GPC, re-ask, beacons and the public API, in Chromium against the fixture sites. */
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
-import { type Browser, chromium, type Page } from "playwright";
+import { type Browser, chromium, type Locator, type Page } from "playwright";
 import type { Beacon, Config, Experiment, LocaleFile } from "../../src/contract.ts";
-import type { ConsentState } from "../../src/types.ts";
+import type { ConsentState, CrumbApi } from "../../src/types.ts";
 import { type FixtureServer, readFixture } from "../../../fixtures/src/index.ts";
 import { banner, open, serve } from "./harness.ts";
 
@@ -34,6 +34,12 @@ const state = (page: Page) => page.evaluate(() => (window as unknown as { crumb:
 const cookieNames = async (page: Page) => (await page.context().cookies()).map((cookie) => cookie.name);
 const settle = (page: Page) => page.waitForTimeout(800);
 const firstPartyCookie = (page: Page, name: string) => page.waitForFunction((name) => document.cookie.split("; ").some((cookie) => cookie.startsWith(`${name}=`)), name);
+
+/** Google Analytics 4 and the Meta Pixel in one category. */
+const oneCategory = (config: Config): Config => ({
+  ...config,
+  services: config.services.map((service) => (service.key === "meta-pixel" ? { ...service, category: "analytics" } : service)),
+});
 
 describe("opt-in", () => {
   test("Accept all runs the blocked tags and sends a valid beacon", async () => {
@@ -75,6 +81,64 @@ describe("opt-in", () => {
     expect(server.beacons[0]?.body).toMatchObject({ choices: { functional: false, analytics: true, marketing: false } });
   });
 
+  test("the settings layer allows one service of a category, and the choice holds after a reload", async () => {
+    const { server, page } = await visit("http://shop.localhost/", { edit: oneCategory });
+    await banner(page).getByRole("button", { name: "Choose what to allow" }).click();
+    const settings = page.getByRole("dialog");
+    const [category, ga4, pixel] = [/^Analytics/, /^Google Analytics 4/, /^Meta Pixel/].map((name) => settings.getByRole("switch", { name })) as [Locator, Locator, Locator];
+    await settings.getByText("Google Analytics 4, Meta Pixel").click();
+
+    // The category's switch sets its services, and stands in the middle while only some are on.
+    await category.check();
+    expect([await ga4.isChecked(), await pixel.isChecked()]).toEqual([true, true]);
+    await pixel.uncheck();
+    expect([await category.isChecked(), await category.evaluate((input: HTMLInputElement) => input.indeterminate)]).toEqual([false, true]);
+    await settings.getByRole("button", { name: "Save choices" }).click();
+    await firstPartyCookie(page, "_ga");
+    expect(server.beacons).toEqual([{ valid: true, body: expect.objectContaining({ choices: { functional: false, analytics: false, marketing: false }, services: ["ga4"] }) }]);
+
+    await page.reload({ waitUntil: "load" });
+    await settle(page);
+    expect(await banner(page).count()).toBe(0);
+    expect(await state(page)).toMatchObject({ choices: { analytics: false }, services: { session: true, ga4: true, "meta-pixel": false } });
+    expect(await cookieNames(page)).not.toContain("_fbp");
+    expect(await page.evaluate(() => (window as unknown as { dataLayer: IArguments[] }).dataLayer[0]?.[2].analytics_storage)).toBe("granted");
+
+    // Switching it off again revokes that service alone.
+    await page.evaluate(() => (window as unknown as { crumb: { open(): void } }).crumb.open());
+    await settings.getByText("Google Analytics 4, Meta Pixel").click();
+    expect(await ga4.isChecked()).toBe(true);
+    await ga4.uncheck();
+    await Promise.all([page.waitForEvent("load"), settings.getByRole("button", { name: "Save choices" }).click()]);
+    expect(await cookieNames(page)).not.toContain("_ga");
+  });
+
+  test("a category whose services are all allowed one by one counts as accepted", async () => {
+    const { server, page } = await visit("http://shop.localhost/", { edit: oneCategory });
+    await page.evaluate(() => (window as unknown as { crumb: CrumbApi }).crumb.accept([], ["ga4", "meta-pixel", "unknown"]));
+    expect(server.beacons[0]?.valid).toBe(true);
+    expect(server.beacons[0]?.body).toMatchObject({ choices: { functional: false, analytics: true, marketing: false } });
+    expect(server.beacons[0]?.body).not.toHaveProperty("services");
+  });
+
+  test("a page marked data-crumb-quiet shows no first layer, until a client-side route change leaves it", async () => {
+    const { page } = await visit("http://shop.localhost/");
+    await banner(page).waitFor();
+    await page.evaluate(() => document.body.insertAdjacentHTML("beforeend", "<main data-crumb-quiet>Imprint</main>"));
+    await banner(page).waitFor({ state: "detached" });
+    // The visitor can still open the settings, and other changes to the page leave them open.
+    await page.evaluate(() => (window as unknown as { crumb: CrumbApi }).crumb.open());
+    await page.getByRole("dialog").waitFor();
+    await page.evaluate(() => document.body.append("more"));
+    await settle(page);
+    expect(await page.getByRole("dialog").count()).toBe(1);
+    expect(await cookieNames(page)).toEqual(["sid"]);
+
+    await page.evaluate(() => document.querySelector("main")?.remove());
+    await banner(page).getByRole("button", { name: "Reject all" }).waitFor();
+    expect(await page.getByRole("dialog").count()).toBe(0);
+  });
+
   test("sets Consent Mode defaults before the Google tag and updates them after a choice", async () => {
     const { page } = await visit("http://shop.localhost/");
     const consent = () =>
@@ -112,10 +176,21 @@ describe("opt-out", () => {
     await settle(page);
 
     expect(await cookieNames(page)).not.toContain("_ga");
-    expect(await banner(page).count()).toBe(0);
+    expect(await page.getByRole("button", { name: "Reject all" }).count()).toBe(0);
     expect(server.beacons).toHaveLength(1);
     const expected = await readFixture("Beacon", "beacons/opt-out-us-ca-gpc.json");
     expect(server.beacons[0]).toEqual({ valid: true, body: { ...expected, consentId: expect.any(String) } });
+  });
+
+  test("a notice says once that GPC was honoured", async () => {
+    const { page } = await visit("http://blog.localhost/", { region: "US-CA", gpc: true });
+    const notice = page.getByRole("status");
+    await notice.getByText("Global Privacy Control").waitFor();
+    await notice.getByRole("button", { name: "Close" }).click();
+    expect(await notice.count()).toBe(0);
+    await page.reload({ waitUntil: "load" });
+    await settle(page);
+    expect(await notice.count()).toBe(0);
   });
 
   test("without a CDN signal, the region lookup decides", async () => {
@@ -276,7 +351,7 @@ describe("blocking", () => {
     expect(server.beacons).toHaveLength(0);
   });
 
-  test("Always allow on a placeholder accepts the service's category as the settings layer saves it", async () => {
+  test("Always allow on a placeholder accepts the service, and with it a category that holds no other", async () => {
     const { server, page } = await visit("http://blog.localhost/post");
     await banner(page).waitFor();
     await page.frameLocator("iframe").getByRole("button", { name: "Always allow YouTube" }).click();
@@ -291,6 +366,16 @@ describe("blocking", () => {
     expect((await state(page)).choices).toEqual({ functional: false, analytics: false, marketing: true });
     const dataLayer = await page.evaluate(() => ((window as unknown as { dataLayer?: IArguments[] }).dataLayer ?? []).map((entry) => Array.from(entry)));
     expect(dataLayer.filter(([command, type]) => command === "consent" && type === "update")).toHaveLength(1);
+  });
+
+  test("Always allow on a placeholder leaves the rest of its category off", async () => {
+    const { server, page } = await visit("http://blog.localhost/post", {
+      edit: (config) => ({ ...config, services: config.services.map((service) => (service.key === "ga4" ? { ...service, category: "marketing" } : service)) }),
+    });
+    await page.frameLocator("iframe").getByRole("button", { name: "Always allow YouTube" }).click();
+    await page.waitForFunction(() => document.querySelector("iframe")?.getAttribute("src"));
+    expect(server.beacons[0]).toMatchObject({ valid: true, body: { choices: { marketing: false }, services: ["youtube"] } });
+    expect((await state(page)).services).toEqual({ session: true, ga4: false, youtube: true });
   });
 
   test("a TCF project's placeholder offers no Always allow, which would rewrite the TC string outside a TCF layer", async () => {

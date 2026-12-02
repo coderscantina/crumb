@@ -111,10 +111,12 @@ const regionOptions = computed(() => [
 
 const category = (key: string) =>
   te(`projects.categories.${key}`) ? t(`projects.categories.${key}`) : key
-const names = (keys: string[]) => (keys.length ? keys.map(category).join(', ') : '–')
+/** Categories by name, then the services accepted on their own by key, as the record stores them. */
+const names = (keys: string[], services: string[] = []) =>
+  [...keys.map(category), ...services].join(', ') || '–'
 /** One side of a choice; "All" when the other side is empty, the categories otherwise. */
-const side = (keys: string[], other: string[]) =>
-  keys.length > 0 && other.length === 0 ? t('consent.records.all') : names(keys)
+const side = (keys: string[], other: string[], services: string[] = []) =>
+  keys.length > 0 && other.length === 0 ? t('consent.records.all') : names(keys, services)
 
 const download = (format: ExportFormat) => {
   if (projectId.value === null) return Promise.reject(new Error(t('consent.records.noProject')))
@@ -290,8 +292,8 @@ const first = computed(() => (page.value - 1) * (list.data.value?.perPage ?? 25)
             >
               <span
                 class="block truncate"
-                :title="names(record.accepted)"
-                >{{ side(record.accepted, record.rejected) }}</span
+                :title="names(record.accepted, record.services)"
+                >{{ side(record.accepted, record.rejected, record.services) }}</span
               >
             </TableCell>
             <TableCell
@@ -301,7 +303,7 @@ const first = computed(() => (page.value - 1) * (list.data.value?.perPage ?? 25)
               <span
                 class="block truncate"
                 :title="names(record.rejected)"
-                >{{ side(record.rejected, record.accepted) }}</span
+                >{{ side(record.rejected, [...record.accepted, ...record.services]) }}</span
               >
             </TableCell>
             <TableCell

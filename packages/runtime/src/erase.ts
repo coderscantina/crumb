@@ -8,7 +8,7 @@ export function erase(service: Service): void {
   const labels = location.hostname.split(".");
   const domains = ["", ...labels.slice(0, -1).map((_, i) => `; domain=${labels.slice(i).join(".")}`)];
   for (const cookie of document.cookie.split("; ")) {
-    const name = cookie.split("=")[0] ?? "";
+    const name = cookie.split("=")[0]!;
     if (!service.cookies.some((pattern) => matches(pattern.name, name))) continue;
     for (const domain of domains) document.cookie = `${name}=; max-age=0; path=/${domain}`;
   }

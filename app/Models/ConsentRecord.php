@@ -30,6 +30,7 @@ use LogicException;
  * @property string $consent_id
  * @property int $config_version
  * @property array<string, bool> $choices category => accepted, by key
+ * @property list<string>|null $services keys of the services accepted on their own, their category being false in the choices (0028)
  * @property ConsentMode $mode
  * @property string|null $region
  * @property bool $gpc
@@ -69,6 +70,7 @@ class ConsentRecord extends Model
     {
         return [
             'config_version' => 'integer',
+            'services' => 'array',
             'mode' => ConsentMode::class,
             'gpc' => 'boolean',
             'test' => 'boolean',
@@ -102,7 +104,7 @@ class ConsentRecord extends Model
      * each left out when null: the one place the records list and the exports
      * read their filters from. The outcome is read off the stored JSON text;
      * category keys are slugs, so `:false` and `: false` (MySQL's spelling)
-     * only ever match a value.
+     * only ever match a value. Services accepted on their own make it partial.
      *
      * @param  Builder<self>  $query
      */
@@ -116,8 +118,8 @@ class ConsentRecord extends Model
             ->when($from, fn (Builder $query, CarbonInterface $from) => $query->where('created_at', '>=', $from->copy()->startOfDay()))
             ->when($to, fn (Builder $query, CarbonInterface $to) => $query->where('created_at', '<', $to->copy()->addDay()->startOfDay()))
             ->when($outcome === ConsentOutcome::Accepted, fn (Builder $query) => $query->whereNot($refused))
-            ->when($outcome === ConsentOutcome::Rejected, fn (Builder $query) => $query->where($refused)->whereNot($granted))
-            ->when($outcome === ConsentOutcome::Partial, fn (Builder $query) => $query->where($refused)->where($granted))
+            ->when($outcome === ConsentOutcome::Rejected, fn (Builder $query) => $query->where($refused)->whereNot($granted)->whereNull('services'))
+            ->when($outcome === ConsentOutcome::Partial, fn (Builder $query) => $query->where($refused)->where(fn (Builder $query) => $query->where($granted)->orWhereNotNull('services')))
             ->when($region === 'none', fn (Builder $query) => $query->whereNull('region'))
             ->when($region !== null && $region !== 'none', fn (Builder $query) => $query->where('region', $region));
     }

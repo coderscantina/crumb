@@ -1441,6 +1441,7 @@
       "title": "History",
       "empty": "Nothing published yet.",
       "askedAgain": "asked again",
+      "askAgainReason": "Asked again: {reason}",
       "decidedBy": "decided by {name}",
       "status": {
         "pending": "Waiting",
@@ -1585,6 +1586,7 @@
         "alwaysOn": "Always on, beside Necessary",
         "serviceCount": "Number of services (one:…|other:…)",
         "language": "Language switcher label",
+        "gpc": "Privacy signal (GPC) honoured",
         "privacyPolicy": "Privacy policy link",
         "imprint": "Imprint link",
         "cookieName": "Name column",
@@ -2155,6 +2157,15 @@
         "description": "It goes live once one of their people approves it. They find the request on the project's overview."
       },
       "noServices": "No service asks for consent yet, so the banner would ask visitors about nothing. Add the services the site uses first, or publish and scan the site to find them.",
+      "askAgain": {
+        "action": "Ask visitors again",
+        "label": "Ask every visitor again",
+        "on": "Yes. Every visitor who already chose sees the banner again.",
+        "requested": "Every visitor who already chose is asked again, for this reason:",
+        "reason": "Reason",
+        "hint": "It stays in the project's history, and a client who approves reads it. Ask again only when the earlier choices no longer count, for example after a wrong text.",
+        "missing": "Say why visitors are asked again."
+      },
       "addServices": "Add services",
       "noApproval": "Goes live without {client}'s approval, because nothing changes for visitors. Their people are told in their inbox.",
       "decision": {
@@ -2181,12 +2192,15 @@
       "platform": "Platform",
       "show": "Show",
       "markupHint": "A tag crumb loads as a managed script needs nothing here. Any other script or iframe in the page's HTML that waits for consent needs this markup, with the key of its service. Without it, the browser can contact its host before the visitor agrees. An iframe sized with width 100% and an aspect ratio fits a phone; a fixed width cuts it off.",
+      "quietTitle": "Pages without the banner",
+      "quietHint": "On a page with this attribute the banner does not open by itself, for example on the imprint. What needs consent stays blocked, and the settings link still works. Leave it off the pages visitors land on, or nobody is asked there.",
       "settingsLinkHint": "Opens the cookie settings from any page, for example in the footer. A project without the privacy button needs it on every page.",
       "platforms": {
         "html": {
           "name": "HTML",
           "step1": "Paste the tag right after the opening <head> tag of every page, usually in the site's layout or header template.",
-          "step2": "Keep it above every other script, and without async or defer, so it runs before the tags it controls."
+          "step2": "Keep it above every other script, and without async or defer, so it runs before the tags it controls.",
+          "step3": "With a nonce-based Content Security Policy, give the tag the site's nonce. crumb passes it on to the scripts and styles it adds."
         },
         "wordpress": {
           "name": "WordPress",
@@ -2499,7 +2513,7 @@
       "outcomes": {
         "accepted": "Accepted all",
         "rejected": "Rejected all",
-        "partial": "Chose per category"
+        "partial": "Chose in part"
       },
       "region": "Region",
       "allRegions": "Every region",

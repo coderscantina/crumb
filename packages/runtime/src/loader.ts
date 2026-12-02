@@ -18,7 +18,10 @@ const globals = self as typeof self & CrumbGlobals;
 if (globals.crumbConfig?.schema === 1 && !globals.crumb) start(globals.crumbConfig);
 
 function start(config: Config): void {
-  const base = (document.currentScript as HTMLScriptElement | null)?.src || location.href;
+  const own = document.currentScript as HTMLScriptElement | null;
+  const base = own?.src || location.href;
+  // The site's CSP nonce on the crumb tag, passed on to the scripts crumb adds itself.
+  const nonce = own?.nonce ?? "";
   const optional = config.categories.filter((category) => category.key !== "necessary");
   const gpc = (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
   const now = (): number => Math.floor(Date.now() / 1000);
@@ -42,20 +45,21 @@ function start(config: Config): void {
   let asking = asks(stored, config, now()) || (!!tcf && !tcf.valid);
   let accepted = (!asking && stored?.accepted) || [];
 
-  /** Whether the visitor's categories allow a service. */
+  /** Whether the visitor's choice allows a service: with its category or on its own. */
   function consents(service: Service): boolean {
-    return service.category === "necessary" || accepted.includes(service.category);
+    return service.category === "necessary" || accepted.includes(service.category) || accepted.includes(`@${service.key}`);
   }
   /**
-   * Whether a service runs: with its category, or after any choice when it leaves its signals to TCF (`load: "tcf"`),
+   * Whether a service runs: when the choice allows it, or after any choice when it leaves its signals to TCF (`load: "tcf"`),
    * or from the start when it is a Consent Mode tag in advanced mode, which then runs with its signals denied.
    */
   const runs = (service: Service): boolean =>
-    consents(service) || (service.load === "tcf" && !asking) || (config.consentMode === "advanced" && service.consentMode.length > 0);
+    consents(service) || (service.load === "tcf" && !asking) || (config.consentMode === "advanced" && !!service.consentMode[0]);
   const choices = (): Choices => Object.fromEntries(optional.map(({ key }) => [key, accepted.includes(key)]));
   const state = (): ConsentState => ({
     consentId: stored?.id ?? null,
     choices: choices(),
+    services: Object.fromEntries(config.services.map((service) => [service.key, consents(service)])),
     mode,
     region,
     gpc,
@@ -68,86 +72,115 @@ function start(config: Config): void {
   };
 
   consentMode("default", config, consents);
-  const blocker = createBlocker(config, runs, (frame) => withUi((ui) => ui.placeholder(frame)));
+  const blocker = createBlocker(config, runs, (frame) => withUi((ui) => ui.placeholder(frame)), nonce);
 
+  const scripts: Record<string, Promise<unknown>> = {};
+  /** Loads one of the runtime's chunks, once per page view. */
   const script = (file: string): Promise<unknown> =>
-    new Promise((loaded, failed) => {
+    (scripts[file] ??= new Promise((loaded, failed) => {
       const element = document.createElement("script");
       element.src = new URL(file, base).href;
+      element.nonce = nonce;
       element.onload = loaded;
       element.onerror = failed;
       document.head.append(element);
-    });
+    }));
 
   const parsed = new Promise((ready) =>
-    document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", ready) : ready(null),
+    document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", ready) : ready(0),
   );
-  // The cookie information for a privacy policy page: its chunk and the texts load only when the page has the element.
-  const embeds = (): Element | null => document.querySelector("[data-crumb-cookies]");
-  parsed.then(() => {
-    if (embeds()) {
+  let frame = 0;
+  // Set once the mode is known and the visitor owes a choice.
+  let due = false;
+  // Whether the page wants no first layer, undefined until that is first looked at.
+  let quiet: boolean | undefined;
+  /**
+   * Brings crumb in line with the page: when it has been parsed, after a choice, and after DOM changes, since a
+   * client-side route change brings no new page. It loads the cookie information where the page embeds it, shows the
+   * settings button elsewhere once the visitor chose, and keeps the first layer off a page with `data-crumb-quiet` or
+   * with the cookie information, which asks itself. TCF projects keep the first layer there, whose TCF disclosure the
+   * embed does not carry.
+   */
+  function page(): void {
+    frame = 0;
+    const embed = document.querySelector("[data-crumb-cookies]");
+    if (embed && !embed.shadowRoot) {
       Promise.all([texts(), script(__COOKIES_FILE__)]).then(
         ([texts]) => globals.__crumbCookies?.({ config, texts, asking: () => asking, chosen: () => stored }),
         console.error,
       );
-    } else button();
+    }
+    if (!embed && config.theme.settingsButton && !asking) withUi((ui) => ui.button());
+    if (!due || !asking) return;
+    const before = quiet;
+    quiet = !!document.querySelector(`[data-crumb-quiet]${tcf ? "" : ",[data-crumb-cookies]"}`);
+    if (quiet !== before) show(quiet ? null : false);
+  }
+  parsed.then(() => {
+    page();
+    new MutationObserver(() => (frame ||= requestAnimationFrame(page))).observe(document, { childList: true, subtree: true });
   });
 
-  /** The settings button, once the visitor chose, on pages without the cookie information. Only projects that want it load the UI chunk for it. */
-  function button(): void {
-    if (config.theme.settingsButton && !asking) withUi((ui) => ui.button());
-  }
-
   let ui: Ui | undefined;
-  let waiting: ((ui: Ui) => void)[] | undefined;
+  let loadedUi: Promise<Ui | undefined> | undefined;
   function withUi(use: (ui: Ui) => void): void {
-    if (ui) return use(ui);
-    if (waiting) return void waiting.push(use);
-    waiting = [use];
-    Promise.all([texts(), script(__UI_FILE__), parsed]).then(([texts]) => {
-      ui = globals.__crumbUi?.({ config, texts, mode: () => mode, choices, accept, load: blocker.load, tcf: tcf || undefined });
-      if (ui) for (const use of waiting ?? []) use(ui);
-    }, console.error);
+    loadedUi ??= Promise.all([texts(), script(__UI_FILE__), parsed]).then(
+      ([texts]) => (ui = globals.__crumbUi?.({ config, texts, mode: () => mode, accepted: () => accepted, accept, load: blocker.load, tcf: tcf || undefined })),
+    );
+    loadedUi.then((ui) => ui && use(ui)).catch(console.error);
   }
   // The TCF layers load with the first layer that shows, beside the UI chunk: a placeholder or the settings button needs neither.
-  let layers: Promise<unknown> | undefined;
-  function show(settings: boolean): void {
-    const loaded = (layers ??= tcf ? script(__TCF_FILE__) : parsed);
-    withUi((ui) => loaded.then(() => ui.show(settings), console.error));
+  const layers = (): Promise<unknown> => (tcf ? script(__TCF_FILE__) : parsed);
+  /** Shows the first layer, or the settings layer with `settings`. Null closes both. */
+  function show(settings: boolean | null): void {
+    const loaded = layers();
+    withUi((ui) => loaded.then(() => (settings === null ? ui.close() : ui.show(settings)), console.error));
   }
 
-  function accept(categories: string[], saved = false): void {
-    const before = accepted;
-    accepted = optional.filter(({ key }) => categories.includes(key)).map(({ key }) => key);
+  /**
+   * Stores and applies a choice: the keys of the accepted categories, and `@<key>` for each service accepted on its
+   * own. A category whose services are all accepted counts as accepted, and its services are not listed beside it.
+   */
+  function accept(keys: string[], saved = false): void {
+    const before = config.services.filter(consents);
+    accepted = optional.flatMap(({ key }) => {
+      const services = config.services.filter(({ category }) => category === key).map(({ key }) => `@${key}`);
+      const alone = services.filter((service) => keys.includes(service));
+      return keys.includes(key) || (alone[0] && alone.length === services.length) ? key : alone;
+    });
     stored = { id: stored?.id ?? experiment?.id ?? uuid(), scope: config.scopeVersion, version: config.version, at: now(), accepted };
     asking = false;
     write(stored, days, config.cookieDomain, config.state);
     // The TCF core reads the visitor's TCF switches before their layer closes.
     const strings = tcf && tcf.choose(accepted, saved);
     ui?.close();
-    const beacon = { project: config.project, version: config.version, consentId: stored.id, choices: choices(), mode, region, gpc, variant: experiment?.variant(mode, gpc) };
+    const services = accepted.flatMap((key) => (key[0] === "@" ? key.slice(1) : []));
+    const beacon = { project: config.project, version: config.version, consentId: stored.id, choices: choices(), services: services[0] && services, mode, region, gpc, variant: experiment?.variant(mode, gpc) };
     const send = (tcf: { tcString: string | null; acString?: string }): unknown => navigator.sendBeacon(config.endpoint, JSON.stringify({ ...beacon, ...tcf }));
     if (strings) strings.then(send, console.error);
     else send({ tcString: null });
-    const revoked = config.services.filter(({ category }) => before.includes(category) && !accepted.includes(category));
+    const revoked = before.filter((service) => !consents(service));
     revoked.forEach(erase);
     // Scripts that already ran keep running until the page goes away.
     if (revoked.some((service) => !runs(service) && blocker.ran.has(service.key))) return location.reload();
     changed();
-    parsed.then(() => embeds() || button());
+    parsed.then(page);
   }
 
   /** Picks the mode once the region is known, then rejects for GPC or shows the banner. */
   function decide(): void {
     mode = pick();
     if (!asking) return;
-    if (mode === "opt-out" && gpc) return accept([]);
-    accepted = mode === "opt-out" ? optional.filter((category) => category.preselected).map(({ key }) => key) : [];
-    if (accepted.length) changed();
-    // A page with the cookie information asks inside it, above the declaration, instead of covering it. TCF projects
-    // keep the first layer, whose TCF disclosure the embed does not carry.
-    if (tcf) show(false);
-    else withUi((ui) => embeds() || ui.show(false));
+    if (mode === "opt-out" && gpc) {
+      accept([]);
+      return withUi((ui) => ui.notice());
+    }
+    accepted = optional.filter(({ preselected }) => mode === "opt-out" && preselected).map(({ key }) => key);
+    if (accepted[0]) changed();
+    due = true;
+    // The chunks load while the page is still being parsed; only then is it known whether it wants the first layer.
+    layers();
+    withUi(page);
   }
 
   globals.crumb = {
@@ -155,7 +188,7 @@ function start(config: Config): void {
     // owed, the settings layer afterwards.
     acceptAll: () => (tcf ? show(!asking) : accept(optional.map(({ key }) => key))),
     rejectAll: () => accept([]),
-    accept: (categories) => (tcf ? show(!asking) : accept(categories)),
+    accept: (categories, services = []) => (tcf ? show(!asking) : accept([...categories, ...services.map((key) => `@${key}`)])),
     open: () => show(true),
     state,
     onChange: (listener) => addEventListener("crumb:change", () => listener(state())),
@@ -166,8 +199,7 @@ function start(config: Config): void {
     fetch(`${config.endpoint}/region`, { signal: AbortSignal.timeout(1500) })
       .then((response) => response.json() as Promise<{ region?: unknown }>)
       .then((body) => (region = readRegion(body.region)))
-      .catch(() => null)
-      .then(decide);
+      .then(decide, decide);
   } else decide();
 }
 

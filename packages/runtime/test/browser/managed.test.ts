@@ -94,3 +94,36 @@ test("a returning visitor gets the scripts on load, and revoking reloads the pag
   expect(await vendorHosts(page)).toEqual([]);
   expect(await cookieNames(page)).toEqual(["crumb", "sid"]);
 });
+
+test("under a nonce-based policy the tag's nonce covers the banner, the managed scripts and blocked scripts that carry their own", async () => {
+  const server = await serve();
+  servers.push(server);
+  const page = await (await browser.newContext()).newPage();
+  pages.push(page);
+  const blocked: string[] = [];
+  await page.exposeFunction("report", (violation: string) => blocked.push(violation));
+  await page.addInitScript(() =>
+    addEventListener("securitypolicyviolation", (event) => (window as unknown as { report(violation: string): void }).report((event as SecurityPolicyViolationEvent).violatedDirective)),
+  );
+  await page.route("**/*", async (route) => {
+    // Everything is fulfilled, not only the page: Chromium keeps a fulfilled page from the loopback hosts.
+    const response = await route.fetch();
+    if (route.request().resourceType() !== "document") return route.fulfill({ response });
+    const own = '<script type="text/plain" data-crumb="ga4" nonce="abc">window.own = true</script><script type="text/plain" data-crumb="ga4">window.injected = true</script>';
+    const body = (await response.text()).replaceAll("<script", '<script nonce="abc"').replace("</body>", `${own}</body>`);
+    const policy = "script-src 'nonce-abc' http://pixel.localhost:* http://tags.localhost:*; style-src 'nonce-abc'";
+    return route.fulfill({ response, body, headers: { ...response.headers(), "content-security-policy": policy } });
+  });
+  await page.goto(server.url("http://managed.localhost/"), { waitUntil: "load" });
+  await banner(page).waitFor();
+  expect(await banner(page).evaluate((layer) => getComputedStyle(layer).position)).toBe("fixed");
+  expect(blocked).toEqual([]);
+
+  await banner(page).getByRole("button", { name: "Accept all" }).click();
+  await hasCookie(page, "_fbp");
+  await hasCookie(page, "_ga");
+  // A blocked script someone injected without the nonce stays out: crumb lends its own only to what it adds itself.
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => [(window as unknown as { own?: boolean }).own, (window as unknown as { injected?: boolean }).injected])).toEqual([true, undefined]);
+  expect(blocked).toHaveLength(1);
+});

@@ -11,7 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One consent record as the admin shows it. `accepted` and `rejected` split
- * the choices into category keys; `ip` is the stored network, never an
+ * the choices into category keys, `services` are the ones accepted on their
+ * own in a rejected category (0028); `ip` is the stored network, never an
  * address. `test` marks a test environment's record (0026). Load
  * `project.client` before mapping.
  */
@@ -21,6 +22,7 @@ final class ConsentRecordData extends Data
     /**
      * @param  list<string>  $accepted
      * @param  list<string>  $rejected
+     * @param  list<string>  $services
      */
     public function __construct(
         public string $id,
@@ -32,6 +34,7 @@ final class ConsentRecordData extends Data
         public int $configVersion,
         public array $accepted,
         public array $rejected,
+        public array $services,
         public ConsentMode $mode,
         public ?string $region,
         public bool $gpc,
@@ -56,6 +59,7 @@ final class ConsentRecordData extends Data
             configVersion: $record->config_version,
             accepted: array_keys(array_filter($record->choices)),
             rejected: array_keys(array_filter($record->choices, fn (bool $accepted): bool => ! $accepted)),
+            services: $record->services ?? [],
             mode: $record->mode,
             region: $record->region,
             gpc: $record->gpc,

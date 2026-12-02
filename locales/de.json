@@ -1,7 +1,7 @@
 {
   "locale": "de",
   "reviewed": false,
-  "status": "Quelltext, entworfen in Meilenstein 08 am 2026-11-28. Noch nicht anwaltlich geprüft. Ändert sich nur mit Mikes Freigabe; ein geänderter Text markiert seine Übersetzungen als veraltet. The cookie information labels and 18 more service descriptions were added on 2026-11-28 and await Mike's approval. The labels cookieChoices and cookieChoicesDescription were added on 2026-11-29 and await Mike's approval. The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were approved by Mike the same day. The texts settings and placeholder were changed and placeholderAllow, alwaysOn and serviceCount added on 2026-12-01 for the banner design of the same day. The texts settings and placeholder changed, and placeholderAllow, alwaysOn and serviceCount added, for that banner design were approved by Mike the same day. The description of youtube-nocookie, added to the catalogue on 2026-12-01 as a functional service, awaits Mike's approval. Der Text language, der Name des optionalen Sprachwählers, kam am 2026-12-01 dazu und wartet auf Mikes Freigabe.",
+  "status": "Quelltext, entworfen in Meilenstein 08 am 2026-11-28. Noch nicht anwaltlich geprüft. Ändert sich nur mit Mikes Freigabe; ein geänderter Text markiert seine Übersetzungen als veraltet. The cookie information labels and 18 more service descriptions were added on 2026-11-28 and await Mike's approval. The labels cookieChoices and cookieChoicesDescription were added on 2026-11-29 and await Mike's approval. The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were approved by Mike the same day. The texts settings and placeholder were changed and placeholderAllow, alwaysOn and serviceCount added on 2026-12-01 for the banner design of the same day. The texts settings and placeholder changed, and placeholderAllow, alwaysOn and serviceCount added, for that banner design were approved by Mike the same day. The description of youtube-nocookie, added to the catalogue on 2026-12-01 as a functional service, awaits Mike's approval. Der Text language, der Name des optionalen Sprachwählers, kam am 2026-12-01 dazu und wartet auf Mikes Freigabe. Der Text gpc, der Hinweis auf ein befolgtes Global-Privacy-Control-Signal, kam am 2026-12-02 dazu und wurde am selben Tag von Mike freigegeben.",
   "banner": {
     "title": "Datenschutz-Einstellungen",
     "description": "Wir verwenden Cookies und ähnliche Technologien. Einige sind für den Betrieb dieser Website notwendig. Mit Ihrer Einwilligung nutzen wir und Drittanbieter sie auch für eingebettete Inhalte, zur Analyse der Nutzung und für Werbung. Ihre Einwilligung ist freiwillig: Sie können ebenso einfach ablehnen wie zustimmen und Ihre Wahl jederzeit ändern oder widerrufen. Mehr in unserer {privacyPolicy}.",
@@ -16,6 +16,7 @@
     "alwaysOn": "Immer aktiv",
     "serviceCount": "one:{count} Dienst|other:{count} Dienste",
     "language": "Sprache",
+    "gpc": "Ihr Browser hat ein Global-Privacy-Control-Signal gesendet. Alles, was nicht notwendig ist, ist ausgeschaltet.",
     "privacyPolicy": "Datenschutzerklärung",
     "imprint": "Impressum",
     "cookieName": "Name",

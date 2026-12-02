@@ -46,7 +46,7 @@ final class ExportTest extends TestCase
             (string) $record->config_version, $record->mode->value, $record->region ?? '', $record->gpc ? 'yes' : 'no',
             implode(' ', array_keys(array_filter($record->choices))),
             implode(' ', array_keys(array_filter($record->choices, fn (bool $accepted): bool => ! $accepted))),
-            $record->tc_string ?? '', $record->ac_string ?? '', $record->ip ?? '', $record->browser, $record->variant ?? '',
+            $record->tc_string ?? '', $record->ac_string ?? '', $record->ip ?? '', $record->browser, $record->variant ?? '', implode(' ', $record->services ?? []),
         ];
     }
 
@@ -71,7 +71,7 @@ final class ExportTest extends TestCase
 
         $rows = $this->csv("/api/consent-records/export?format=csv&projectId={$shop->id}");
 
-        $this->assertSame(['Recorded at (UTC)', 'Consent ID', 'Project', 'Config version', 'Mode', 'Region', 'GPC', 'Accepted', 'Rejected', 'TC string', 'AC string', 'Network', 'Browser', 'Experiment variant'], $rows[0]);
+        $this->assertSame(['Recorded at (UTC)', 'Consent ID', 'Project', 'Config version', 'Mode', 'Region', 'GPC', 'Accepted', 'Rejected', 'TC string', 'AC string', 'Network', 'Browser', 'Experiment variant', 'Accepted services in rejected categories'], $rows[0]);
         $this->assertSame([$this->stored($records[0]), $this->stored($records[2])], array_slice($rows, 1));
     }
 
@@ -97,6 +97,9 @@ final class ExportTest extends TestCase
         $this->assertSame([$this->stored($records[2])], array_slice($this->csv("{$url}&outcome=accepted"), 1));
         $this->assertSame([$this->stored($records[1])], array_slice($this->csv("{$url}&outcome=rejected"), 1));
         $this->assertSame([$this->stored($records[0])], array_slice($this->csv("{$url}&outcome=partial"), 1));
+        $inPart = ConsentRecord::factory()->choosing(['analytics' => false, 'functional' => false])->create(['project_id' => $shop->id, 'created_at' => '2026-11-04 10:00:00', 'region' => 'AT', 'services' => ['youtube', 'maps']]);
+        $this->assertSame([$this->stored($records[1])], array_slice($this->csv("{$url}&outcome=rejected"), 1));
+        $this->assertSame([$this->stored($records[0]), $this->stored($inPart)], array_slice($this->csv("{$url}&outcome=partial"), 1));
         $this->assertSame([$this->stored($records[1])], array_slice($this->csv("{$url}&region=US-CA"), 1));
         $this->assertSame([$this->stored($records[2])], array_slice($this->csv("{$url}&region=none"), 1));
         $this->getJson("{$url}&region=de")->assertUnprocessable();

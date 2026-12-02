@@ -1,7 +1,7 @@
 {
   "locale": "lt",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5). The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were drafted the same day by Claude (claude-fable-5-2). The texts settings and placeholder were redrafted and placeholderAllow, alwaysOn and serviceCount drafted on 2026-12-01 by Claude (claude-opus-5-5). The description of youtube-nocookie, added to the catalogue on 2026-12-01, was drafted the same day by Claude (claude-opus-5-5). The text language was drafted on 2026-12-01 by Claude (claude-opus-5-5).",
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5). The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were drafted the same day by Claude (claude-fable-5-2). The texts settings and placeholder were redrafted and placeholderAllow, alwaysOn and serviceCount drafted on 2026-12-01 by Claude (claude-opus-5-5). The description of youtube-nocookie, added to the catalogue on 2026-12-01, was drafted the same day by Claude (claude-opus-5-5). The text language was drafted on 2026-12-01 by Claude (claude-opus-5-5). The text gpc was drafted on 2026-12-02 by Claude (claude-opus-5-5).",
   "banner": {
     "title": "Privatumo nustatymai",
     "description": "Naudojame slapukus ir panašias technologijas. Kai kurie jų būtini šios svetainės veikimui. Jums sutikus, mes ir trečiųjų šalių paslaugų teikėjai juos taip pat naudojame įterptam turiniui, svetainės naudojimo analizei ir reklamai. Jūsų sutikimas yra savanoriškas: galite atsisakyti taip pat lengvai, kaip sutikti, ir bet kada pakeisti ar atšaukti savo pasirinkimą. Daugiau informacijos: {privacyPolicy}.",
@@ -16,6 +16,7 @@
     "alwaysOn": "Visada įjungta",
     "serviceCount": "one:{count} paslauga|few:{count} paslaugos|other:{count} paslaugų",
     "language": "Kalba",
+    "gpc": "Jūsų naršyklė atsiuntė „Global Privacy Control“ signalą. Viskas, kas nėra būtina, yra išjungta.",
     "privacyPolicy": "privatumo politika",
     "imprint": "teisinė informacija",
     "cookieName": "Pavadinimas",
@@ -365,6 +366,10 @@
     "banner.language": {
       "state": "ai-draft",
       "revision": "4fd20a4d8b75"
+    },
+    "banner.gpc": {
+      "state": "ai-draft",
+      "revision": "9066c99c9716"
     },
     "banner.privacyPolicy": {
       "state": "ai-draft",

@@ -14,7 +14,7 @@
  * project's statistics once the rollup has counted them, and downloads the
  * client's records as CSV and PDF, which must match the stored rows. A third
  * visitor clicks Always allow on a YouTube placeholder, which must become a
- * record like any other choice. With --screenshots, the new admin pages are
+ * record of that one service. With --screenshots, the new admin pages are
  * shot at 360 and 1280 px in light and dark into evidence/m05/.
  */
 import { Database } from 'bun:sqlite'
@@ -60,6 +60,7 @@ type StoredRecord = {
   consent_id: string
   config_version: number
   choices: string
+  services: string | null
   mode: string
   region: string | null
   gpc: number
@@ -127,6 +128,14 @@ try {
   await dialog.getByLabel('Hosts').fill('video.localhost')
   await dialog.getByRole('button', { name: 'Add service' }).click()
   await dialog.waitFor({ state: 'detached' })
+  // A second marketing service, so allowing YouTube is not allowing all of marketing.
+  await admin.getByRole('button', { name: 'Add service' }).first().click()
+  await dialog.getByRole('combobox', { name: /Search by name/ }).fill('X embeds')
+  await dialog.getByRole('option', { name: /^X embeds/ }).click()
+  await dialog.getByRole('button', { name: 'Add service' }).click()
+  await dialog.getByText('X embeds is added').waitFor()
+  await admin.keyboard.press('Escape')
+  await dialog.waitFor({ state: 'detached' })
 
   await admin.goto(`${projectUrl}/settings`)
   await admin.getByLabel('Privacy policy').fill(`${crumbHost}/privacy`)
@@ -157,7 +166,7 @@ try {
   const db = new Database(env.DB_DATABASE, { readonly: true })
   const stored = db
     .query<StoredRecord, []>(
-      'select consent_id, config_version, choices, mode, region, gpc, tc_string, ac_string, ip, browser, variant, created_at from consent_records order by id'
+      'select consent_id, config_version, choices, services, mode, region, gpc, tc_string, ac_string, ip, browser, variant, created_at from consent_records order by id'
     )
     .all()
   const columns = db
@@ -312,8 +321,8 @@ try {
   const allowed = await allowFromPlaceholder(browser)
   const after = new Database(env.DB_DATABASE, { readonly: true })
   const newest = after
-    .query<Pick<StoredRecord, 'consent_id' | 'choices'>, []>(
-      'select consent_id, choices from consent_records order by id desc limit 1'
+    .query<Pick<StoredRecord, 'consent_id' | 'choices' | 'services'>, []>(
+      'select consent_id, choices, services from consent_records order by id desc limit 1'
     )
     .get()
   after.close()
@@ -321,10 +330,11 @@ try {
   check(
     allowed.beaconStatus === 204 &&
       newest?.consent_id === allowed.consentId &&
-      allowedChoices.marketing === true &&
+      allowedChoices.marketing === false &&
+      newest.services === '["youtube"]' &&
       allowedChoices.analytics === false &&
       allowed.loaded,
-    `Always allow YouTube on a placeholder becomes a record with marketing on and loads the video (${newest?.choices})`
+    `Always allow YouTube on a placeholder becomes a record of that service alone and loads the video (${newest?.choices}, ${newest?.services})`
   )
 
   if (shots) await screenshots(browser, projectUrl, accepted.consentId)

@@ -1,7 +1,7 @@
 import type { Mode, Policy, Region } from "./contract.ts";
 
 /** EU members plus Iceland, Liechtenstein and Norway. */
-const EEA: string[] = "ATBEBGHRCYCZDKEEFIFRDEGRHUIEITLVLTLUMTNLPLPTROSKSIESSEISLINO".match(/../g) ?? [];
+const EEA: string[] = "ATBEBGHRCYCZDKEEFIFRDEGRHUIEITLVLTLUMTNLPLPTROSKSIESSEISLINO".match(/../g)!;
 const REGION = /^([A-Z]{2}|EEA|US-[A-Z]{2})$/;
 
 /** Reads a region signal, or null when it is missing or not a region key. */

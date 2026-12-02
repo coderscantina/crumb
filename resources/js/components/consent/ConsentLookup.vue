@@ -50,7 +50,9 @@ const submit = () => {
 
 const category = (key: string) =>
   te(`projects.categories.${key}`) ? t(`projects.categories.${key}`) : key
-const list = (keys: string[]) => (keys.length ? keys.map(category).join(', ') : '–')
+/** Categories by name, then the services accepted on their own by key, as the record stores them. */
+const list = (keys: string[], services: string[] = []) =>
+  [...keys.map(category), ...services].join(', ') || '–'
 </script>
 
 <template>
@@ -117,7 +119,9 @@ const list = (keys: string[]) => (keys.length ? keys.map(category).join(', ') : 
               · {{ t('consent.lookup.version', { version: record.configVersion }) }}
             </span>
           </TableCell>
-          <TableCell :label="t('consent.fields.accepted')">{{ list(record.accepted) }}</TableCell>
+          <TableCell :label="t('consent.fields.accepted')">{{
+            list(record.accepted, record.services)
+          }}</TableCell>
           <TableCell
             :label="t('consent.fields.rejected')"
             class="text-muted"

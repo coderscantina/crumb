@@ -45,6 +45,7 @@ return [
             'network' => 'Netzwerk',
             'browser' => 'Browser',
             'variant' => 'Experiment-Variante',
+            'services' => 'Angenommene Dienste in abgelehnten Kategorien',
         ],
         'yes' => 'ja',
         'no' => 'nein',

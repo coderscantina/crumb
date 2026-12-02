@@ -8,6 +8,9 @@ import type { CookiesFactory, CrumbGlobals } from "../types.ts";
 import { keepDays, NAME } from "../state.ts";
 import { description, h, important, tokenStyle } from "../ui/theme.ts";
 
+// The site's CSP nonce, which the loader put on this chunk.
+const nonce = (document.currentScript as HTMLScriptElement | null)?.nonce ?? "";
+
 const createCookies: CookiesFactory = ({ config, texts, asking, chosen }) => {
   const { dark, buttons, ...tokens } = config.theme.tokens;
   const labels = texts.banner;
@@ -94,7 +97,13 @@ const createCookies: CookiesFactory = ({ config, texts, asking, chosen }) => {
       ];
     }
     const at = new Date(choice.at * 1000);
-    const allowed = config.categories.filter(({ key }) => key === "necessary" || choice.accepted.includes(key));
+    // A category with only some of its services allowed names them: "Functional (YouTube)".
+    const allowed = config.categories.flatMap(({ key }) => {
+      const name = texts.categories[key]?.name ?? key;
+      if (key === "necessary" || choice.accepted.includes(key)) return name;
+      const some = config.services.filter((service) => service.category === key && choice.accepted.includes(`@${service.key}`));
+      return some[0] ? `${name} (${some.map((service) => texts.services[service.key]?.name ?? service.key).join(", ")})` : [];
+    });
     return [
       h(
         "dl",
@@ -104,7 +113,7 @@ const createCookies: CookiesFactory = ({ config, texts, asking, chosen }) => {
         h("dt", {}, labels.consentDate ?? "Chosen on"),
         h("dd", {}, h("time", { datetime: at.toISOString() }, at.toLocaleString(texts.locale, { dateStyle: "long", timeStyle: "short" }))),
         h("dt", {}, labels.consentAllowed ?? "Allowed categories"),
-        h("dd", {}, allowed.map(({ key }) => texts.categories[key]?.name ?? key).join(", ")),
+        h("dd", {}, allowed.join(", ")),
       ),
       action(labels.consentChange ?? "Change cookie choices", "button", () => crumb?.open()),
     ];
@@ -153,7 +162,7 @@ const createCookies: CookiesFactory = ({ config, texts, asking, chosen }) => {
       }
       root.append(section);
     }
-    target.attachShadow({ mode: "open" }).append(h("style", {}, style), root);
+    target.attachShadow({ mode: "open" }).append(h("style", { nonce }, style), root);
   };
 
   document.querySelectorAll("[data-crumb-cookies]").forEach(render);

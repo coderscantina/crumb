@@ -21,6 +21,7 @@ export function createBlocker(
   config: Config,
   allows: (service: Service) => boolean,
   blockedFrame: (frame: HTMLIFrameElement) => void,
+  nonce: string,
 ): Blocker {
   const services = new Map(config.services.map((service) => [service.key, service]));
   const once = new Set<string>();
@@ -91,11 +92,14 @@ export function createBlocker(
           const script = document.createElement("script");
           for (const { name, value } of blocked.attributes) if (name !== "type") script.setAttribute(name, value);
           script.text = blocked.text;
+          // Its own CSP nonce, which browsers hide from the attributes. Never crumb's: markup someone else injected
+          // into the page must not pass the site's policy this way.
+          script.nonce = blocked.nonce;
           if (script.src && !blocked.async) {
             script.async = false;
             script.onload = script.onerror = () => done();
           } else done();
-          ran.add(blocked.dataset.crumb ?? "");
+          ran.add(blocked.dataset.crumb!);
           blocked.replaceWith(script);
         }),
     );
@@ -106,9 +110,10 @@ export function createBlocker(
     managed = managed.filter(({ service, src, inline, attributes }) => {
       if (!permitted(service)) return true;
       const script = document.createElement("script");
-      for (const name in attributes) script.setAttribute(name, attributes[name] ?? "");
+      for (const name in attributes) script.setAttribute(name, attributes[name]!);
+      script.nonce = nonce;
+      script.text = inline ?? "";
       if (src) script.src = src;
-      else script.text = inline ?? "";
       script.dataset.crumb = service;
       document.head.append(script);
       return false;
@@ -139,7 +144,7 @@ export function createBlocker(
   return {
     release,
     load(frame) {
-      once.add(frame.dataset.crumb ?? "");
+      once.add(frame.dataset.crumb!);
       release();
     },
     ran,
@@ -149,11 +154,10 @@ export function createBlocker(
 /** Wraps DOM insertion methods so every argument is checked before the browser sees it. */
 function wrap<T extends object>(proto: T, names: (keyof T & string)[], check: (node: unknown) => void): void {
   for (const name of names) {
-    const original = proto[name];
-    if (typeof original !== "function") continue;
+    const original = proto[name] as (...nodes: unknown[]) => unknown;
     proto[name] = function (this: unknown, ...nodes: unknown[]): unknown {
       nodes.forEach(check);
-      return Reflect.apply(original, this, nodes);
+      return original.apply(this, nodes);
     } as T[typeof name];
   }
 }

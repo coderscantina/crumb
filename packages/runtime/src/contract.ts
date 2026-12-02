@@ -369,6 +369,13 @@ export interface Beacon {
   version: number;
   consentId: ConsentId;
   choices: Choices;
+  /**
+   * Services accepted on their own: their category's choice is false, since not all of it was accepted. Absent when there are none. Optional, added in schema 1 (0028).
+   *
+   * @minItems 1
+   * @maxItems 200
+   */
+  services?: [Key, ...Key[]];
   mode: Mode;
   /**
    * The region the mode was picked for. Null without a region signal.
@@ -389,7 +396,7 @@ export interface Beacon {
   variant?: Variant;
 }
 /**
- * One entry per non-necessary category of the config: true when accepted.
+ * One entry per non-necessary category of the config: true when all of it was accepted. The services accepted on their own are in the beacon's services.
  */
 export interface Choices {
   [k: string]: boolean;
@@ -424,13 +431,17 @@ export interface LocaleFile {
      */
     placeholderLoad: string;
     /**
-     * Second button of a click-to-load placeholder: accepts the service's category, as saving it on in the settings layer does. {service} is replaced by the service name. Without it the placeholder offers only placeholderLoad. Optional, added in schema 1.
+     * Second button of a click-to-load placeholder: accepts the service, as saving it on in the settings layer does. {service} is replaced by the service name. Without it the placeholder offers only placeholderLoad. Optional, added in schema 1.
      */
     placeholderAllow?: string;
     /**
      * Accessible name of the language switcher. Without it the runtime says "Language". Optional, added in schema 1.
      */
     language?: string;
+    /**
+     * Notice in an opt-out region that the browser's Global Privacy Control signal was honoured, shown once with the close button. Without it there is no notice. Optional, added in schema 1 (0028).
+     */
+    gpc?: string;
     /**
      * Settings layer: shown beside the necessary category in place of a switch. Without it the runtime shows "Always on". Optional, added in schema 1.
      */

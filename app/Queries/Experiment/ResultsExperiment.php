@@ -96,8 +96,8 @@ final class ResultsExperiment extends Query
             ->where('project_id', $experiment->project_id)
             ->whereIn('config_version', $versions)
             ->whereNotNull('variant')
-            ->groupBy('variant', 'choices')
-            ->selectRaw('variant, choices, count(*) as records')
+            ->groupBy('variant', 'choices', DB::raw('services is not null'))
+            ->selectRaw('variant, choices, services is not null as in_part, count(*) as records')
             ->get();
 
         $counts = ['a' => $this->empty(), 'b' => $this->empty()];
@@ -105,7 +105,7 @@ final class ResultsExperiment extends Query
             $records = (int) $group->records;
             /** @var array<string, bool> $choices */
             $choices = json_decode((string) $group->choices, true, 2, JSON_THROW_ON_ERROR);
-            $outcome = RollUpConsentRecords::outcome($choices);
+            $outcome = RollUpConsentRecords::outcome($choices, (bool) $group->in_part);
             $count = &$counts[$group->variant === 'b' ? 'b' : 'a'];
             $count['answers'] += $records;
             $count['acceptedAll'] += $outcome['accepted'] ? $records : 0;

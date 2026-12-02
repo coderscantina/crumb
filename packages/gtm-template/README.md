@@ -20,7 +20,7 @@ Each signal follows one crumb category, picked in the tag's fields. The defaults
 | `functionality_storage`, `personalization_storage` | Functional |
 | `security_storage` | Necessary (always granted) |
 
-The template maps categories, the runtime maps services. On a project whose marketing category holds no Google Ads service, the runtime keeps `ad_storage` denied after an accept, while the template grants it. Move the field to "None" for a signal no service of the project uses.
+The template maps categories, the runtime maps services. On a project whose marketing category holds no Google Ads service, the runtime keeps `ad_storage` denied after an accept, while the template grants it. The other way round, a visitor can accept one service of a category ([0028](../../docs/decisions/0028-choices-per-service.md)): the category is not accepted as a whole, so the template keeps its signals denied. Move the field to "None" for a signal no service of the project uses.
 
 On TCF projects (the page has `__tcfapi`), the template sets the ad signals' denied default and leaves their updates to crumb's TCF module, which grants them from the visitor's TCF choices for Google.
 

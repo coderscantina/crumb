@@ -126,6 +126,7 @@ declare namespace App {
       configVersion: number,
       accepted: string[],
       rejected: string[],
+      services: string[],
       mode: App.Enums.ConsentMode,
       region: string | null,
       gpc: boolean,
@@ -655,6 +656,7 @@ declare namespace App {
       decidedBy: string | null,
       decidedAt: string | null,
       declineReason: string | null,
+      askAgainReason: string | null,
       publishedAt: string | null,
       createdAt: string,
     };
@@ -673,6 +675,10 @@ declare namespace App {
       from: string | null,
       to: string | null,
       name: string | null,
+    };
+    export type PublishProjectArgs = {
+      id: string,
+      askAgainReason: string | null,
     };
     export type RecordArgs = {
       type: string,
@@ -1430,7 +1436,7 @@ declare namespace Kit {
       result: Array<App.Data.PublicationData>
     }
     'projects.publish': {
-      args: App.Data.IdArgs
+      args: App.Data.PublishProjectArgs
       result: App.Data.PublicationData
     }
     'projects.reject': {

@@ -92,16 +92,17 @@ final readonly class RollUpConsentRecords
     /**
      * What a visitor did with the banner, read off the choices: accepted
      * everything asked (also when nothing was asked), rejected everything,
-     * or neither, which is a choice per category.
+     * or neither, which is a choice per category or per service.
      *
      * @param  array<string, bool>  $choices
+     * @param  bool  $services  whether services were accepted on their own (0028)
      * @return array{accepted: bool, rejected: bool}
      */
-    public static function outcome(array $choices): array
+    public static function outcome(array $choices, bool $services): array
     {
         $refused = in_array(false, $choices, true);
 
-        return ['accepted' => ! $refused, 'rejected' => $refused && ! in_array(true, $choices, true)];
+        return ['accepted' => ! $refused, 'rejected' => $refused && ! $services && ! in_array(true, $choices, true)];
     }
 
     /** One window, at most the rest of a UTC day. Null once nothing is left before `$until`. */
@@ -141,8 +142,8 @@ final readonly class RollUpConsentRecords
             ->where('consent_records.created_at', '>=', $start)
             ->where('consent_records.created_at', '<', $end)
             ->where('consent_records.test', false)
-            ->groupBy('projects.team_id', 'projects.id', 'consent_records.mode', 'consent_records.region', 'consent_records.browser', 'consent_records.gpc', 'consent_records.choices')
-            ->selectRaw('projects.team_id, projects.id as project_id, consent_records.mode, consent_records.region, consent_records.browser, consent_records.gpc, consent_records.choices, count(*) as records')
+            ->groupBy('projects.team_id', 'projects.id', 'consent_records.mode', 'consent_records.region', 'consent_records.browser', 'consent_records.gpc', 'consent_records.choices', DB::raw('consent_records.services is not null'))
+            ->selectRaw('projects.team_id, projects.id as project_id, consent_records.mode, consent_records.region, consent_records.browser, consent_records.gpc, consent_records.choices, consent_records.services is not null as in_part, count(*) as records')
             ->cursor();
 
         /** @var array<string, string> $teams project => team */
@@ -156,7 +157,7 @@ final readonly class RollUpConsentRecords
             $gpc = (bool) $group->gpc ? $records : 0;
             /** @var array<string, bool> $choices */
             $choices = json_decode((string) $group->choices, true, 2, JSON_THROW_ON_ERROR);
-            $outcome = self::outcome($choices);
+            $outcome = self::outcome($choices, (bool) $group->in_part);
             $whole = [$records, $outcome['accepted'] ? $records : 0, $outcome['rejected'] ? $records : 0, $gpc];
 
             $project = (string) $group->project_id;

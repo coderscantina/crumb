@@ -165,6 +165,24 @@ final class BeaconTest extends TestCase
     }
 
     #[Test]
+    public function services_accepted_on_their_own_are_stored_only_where_their_category_was_not_accepted(): void
+    {
+        $project = $this->publishedProject();
+        Publication::query()->withoutTeamScope()->where('project_id', $project->id)->update(['scope' => [
+            'categories' => ['analytics', 'functional', 'marketing', 'necessary'],
+            'services' => ['ga4' => 'analytics', 'maps' => 'functional', 'session' => 'necessary', 'youtube' => 'functional'],
+        ]]);
+
+        $this->sendBeacon($this->beaconFor($project, ['services' => ['youtube']]))->assertNoContent();
+        $this->sendBeacon($this->beaconFor($project))->assertNoContent();
+        foreach ([['ga4'], ['session'], ['vimeo'], ['youtube', 'ga4']] as $services) {
+            $this->sendBeacon($this->beaconFor($project, ['services' => $services]))->assertStatus(422);
+        }
+
+        $this->assertSame([['youtube'], null], ConsentRecord::query()->withoutTeamScope()->orderBy('id')->get()->pluck('services')->all());
+    }
+
+    #[Test]
     public function the_variant_is_stored_only_for_a_version_that_ran_an_experiment(): void
     {
         $project = $this->publishedProject(versions: 2);

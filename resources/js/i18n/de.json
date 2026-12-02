@@ -1441,6 +1441,7 @@
       "title": "Verlauf",
       "empty": "Noch nichts veröffentlicht.",
       "askedAgain": "erneut gefragt",
+      "askAgainReason": "Erneut gefragt: {reason}",
       "decidedBy": "entschieden von {name}",
       "status": {
         "pending": "Wartet",
@@ -1585,6 +1586,7 @@
         "alwaysOn": "Immer aktiv, neben Notwendig",
         "serviceCount": "Anzahl der Dienste (one:…|other:…)",
         "language": "Name des Sprachwählers",
+        "gpc": "Datenschutzsignal (GPC) befolgt",
         "privacyPolicy": "Link Datenschutzerklärung",
         "imprint": "Link Impressum",
         "cookieName": "Spalte Name",
@@ -2155,6 +2157,15 @@
         "description": "Live geht es, sobald jemand dort freigibt. Die Anfrage steht in der Übersicht des Projekts."
       },
       "noServices": "Noch kein Dienst fragt nach Einwilligung, das Banner würde Besucher also nach nichts fragen. Füge zuerst die Dienste der Website hinzu, oder veröffentliche und scanne die Website, um sie zu finden.",
+      "askAgain": {
+        "action": "Besucher erneut fragen",
+        "label": "Alle Besucher erneut fragen",
+        "on": "Ja. Wer schon gewählt hat, sieht das Banner erneut.",
+        "requested": "Alle Besucher, die schon gewählt haben, werden erneut gefragt, aus diesem Grund:",
+        "reason": "Begründung",
+        "hint": "Sie bleibt im Verlauf des Projekts, und ein Kunde mit Freigabe liest sie. Frag nur erneut, wenn die früheren Entscheidungen nicht mehr gelten, etwa nach einem falschen Text.",
+        "missing": "Gib an, warum Besucher erneut gefragt werden."
+      },
       "addServices": "Dienste hinzufügen",
       "noApproval": "Geht ohne Freigabe von {client} live, weil sich für Besucher nichts ändert. Ihre Leute erfahren es in ihrem Posteingang.",
       "decision": {
@@ -2181,12 +2192,15 @@
       "platform": "Plattform",
       "show": "Anzeigen",
       "markupHint": "Ein Tag, das crumb als verwaltetes Skript lädt, braucht hier nichts. Jedes andere Skript oder Iframe im HTML der Seite, das auf die Einwilligung warten soll, braucht diese Markierung mit dem Schlüssel seines Dienstes. Ohne sie kann der Browser dessen Server schon vor der Einwilligung kontaktieren. Ein Iframe mit 100 % Breite und einem Seitenverhältnis passt auf ein Handy; eine feste Breite schneidet es ab.",
+      "quietTitle": "Seiten ohne Banner",
+      "quietHint": "Auf einer Seite mit diesem Attribut öffnet sich das Banner nicht von selbst, zum Beispiel im Impressum. Was eine Einwilligung braucht, bleibt blockiert, und der Link zu den Einstellungen funktioniert weiter. Setz es nicht auf Einstiegsseiten, sonst wird dort niemand gefragt.",
       "settingsLinkHint": "Öffnet die Cookie-Einstellungen von jeder Seite aus, etwa im Footer. Ein Projekt ohne Datenschutz-Button braucht ihn auf jeder Seite.",
       "platforms": {
         "html": {
           "name": "HTML",
           "step1": "Füge das Tag direkt nach dem öffnenden <head> jeder Seite ein, meist im Layout oder Header-Template der Website.",
-          "step2": "Es steht über jedem anderen Skript und ohne async oder defer, damit es vor den Tags läuft, die es steuert."
+          "step2": "Es steht über jedem anderen Skript und ohne async oder defer, damit es vor den Tags läuft, die es steuert.",
+          "step3": "Bei einer Content Security Policy mit Nonce bekommt das Tag den Nonce der Website. crumb gibt ihn an die Skripte und Styles weiter, die es hinzufügt."
         },
         "wordpress": {
           "name": "WordPress",
@@ -2499,7 +2513,7 @@
       "outcomes": {
         "accepted": "Alles akzeptiert",
         "rejected": "Alles abgelehnt",
-        "partial": "Pro Kategorie gewählt"
+        "partial": "Teilweise angenommen"
       },
       "region": "Region",
       "allRegions": "Jede Region",

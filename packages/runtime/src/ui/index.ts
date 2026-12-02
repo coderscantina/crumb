@@ -6,6 +6,9 @@ import type { LocaleFile } from "../contract.ts";
 import type { CrumbGlobals, Ui, UiFactory } from "../types.ts";
 import { description, h, important, tokenStyle } from "./theme.ts";
 
+// The loader put the site's CSP nonce on this chunk; the banner's styles need it under a nonce-based style-src.
+const nonce = (document.currentScript as HTMLScriptElement | null)?.nonce ?? "";
+
 /** Opens a modal dialog with focus on the dialog itself, so no link or choice starts out focused. */
 function open(dialog: HTMLDialogElement): void {
   dialog.tabIndex = -1;
@@ -40,7 +43,7 @@ const createUi: UiFactory = (host) => {
 
   /** Before the first layer shows. On TCF projects the TCF layers' own guardrail comes before everything else. */
   const mount = (): void => {
-    if (!shadow.firstChild) shadow.append(h("style", {}, (host.tcf?.css() ?? "") + style));
+    if (!shadow.firstChild) shadow.append(h("style", { nonce }, (host.tcf?.css() ?? "") + style));
     if (!root.isConnected) document.body.prepend(root);
   };
 
@@ -62,12 +65,7 @@ const createUi: UiFactory = (host) => {
   const checked = (container: Element) => (): void =>
     host.accept(Array.from(container.querySelectorAll<HTMLInputElement>("input:checked"), (input) => input.name), true);
 
-  /** The categories the visitor's current choice allows, or in opt-out before a choice the preselected ones. */
-  const kept = (): string[] => {
-    const selected = host.choices();
-    return optional.filter(({ key }) => selected[key]).map(({ key }) => key);
-  };
-  const keep = (): void => host.accept(kept());
+  const keep = (): void => host.accept(host.accepted());
 
   /** "2 services · " in the locale's plural form, from `one:{count} service|other:{count} services`. Empty without the text. */
   const counted = (count: number): string => {
@@ -75,14 +73,35 @@ const createUi: UiFactory = (host) => {
     return form ? `${form[3]?.replace("{count}", `${count}`)} · ` : "";
   };
 
+  const toggle = (name: string, checked: boolean, describedby = ""): HTMLInputElement => {
+    const input = h("input", { type: "checkbox", role: "switch", name, ...(describedby && { "aria-describedby": describedby }) });
+    input.checked = checked;
+    return input;
+  };
+
+  /**
+   * The categories with their switches, and under each its services with a switch of their own. A category's switch
+   * sets its services, and stands in the middle while only some of them are on. On TCF projects the services carry no
+   * switch, since the visitor chooses per vendor there.
+   */
   const categories = (prefix: string): HTMLElement => {
-    const selected = host.choices();
+    const accepted = host.accepted();
     const list = h("ul", { class: "categories" });
     for (const { key } of config.categories) {
       const text = texts.categories[key];
       const services = config.services.filter((service) => service.category === key);
-      const input = h("input", { type: "checkbox", role: "switch", name: key, "aria-describedby": `${prefix}${key}` });
-      input.checked = selected[key] === true;
+      const input = toggle(key, accepted.includes(key), `${prefix}${key}`);
+      const switches = key === "necessary" || host.tcf ? [] : services.map((service) => toggle(`@${service.key}`, input.checked || accepted.includes(`@${service.key}`)));
+      const sync = (): void => {
+        const on = switches.filter((one) => one.checked).length;
+        input.checked = on === switches.length;
+        input.indeterminate = !!on && !input.checked;
+      };
+      if (switches[0]) {
+        sync();
+        for (const one of switches) one.onchange = sync;
+        input.onchange = () => switches.forEach((one) => (one.checked = input.checked));
+      }
       const details = h(
         "details",
         {},
@@ -95,13 +114,14 @@ const createUi: UiFactory = (host) => {
         h(
           "ul",
           { class: "services" },
-          ...services.map((service) => {
+          ...services.map((service, index) => {
             const about = texts.services[service.key];
+            const own = switches[index];
+            const name = h("span", {}, h("strong", {}, about?.name ?? service.key), ` · ${about?.vendor ?? ""}`);
             return h(
               "li",
               {},
-              h("strong", {}, about?.name ?? service.key),
-              ` · ${about?.vendor ?? ""}`,
+              own ? h("label", {}, name, own) : name,
               h("p", {}, about?.description ?? ""),
               ...(about ? [h("a", { href: about.privacyPolicyUrl }, texts.banner.privacyPolicy ?? new URL(about.privacyPolicyUrl).host)] : []),
             );
@@ -166,6 +186,8 @@ const createUi: UiFactory = (host) => {
 
   const showFirst = (): void => {
     if (first) return;
+    // The settings layer may be open on a page without a first layer, when a client-side route change leaves that page.
+    if (root.isConnected) close();
     const modal = layout === "modal" || layout === "inline";
     const panel = h(modal ? "dialog" : "section", {
       class: "layer",
@@ -230,18 +252,17 @@ const createUi: UiFactory = (host) => {
 
   /**
    * The provider's initial as its mark, one sentence, then the buttons at the bottom, so a thumbnail could fill the
-   * space above. "Always allow" accepts the service's category on top of the current choice, as saving it on in the
-   * settings layer does. TCF projects leave it out: there only a click in a TCF layer may change the TC string.
+   * space above. "Always allow" accepts the service on top of the current choice, as saving it on in the settings
+   * layer does. TCF projects leave it out: there only a click in a TCF layer may change the TC string.
    */
   const placeholder = (frame: HTMLIFrameElement): void => {
     const key = frame.dataset.crumb ?? "";
     const name = texts.services[key]?.name ?? key;
-    const category = config.services.find((service) => service.key === key)?.category;
-    const allow = !host.tcf && category && texts.banner.placeholderAllow;
+    const allow = !host.tcf && texts.banner.placeholderAllow;
     frame.srcdoc =
-      `<!doctype html><html lang="${texts.locale}" style="${escape(declarations.join(";"))}"` +
+      `<!doctype html><html lang="${texts.locale}"` +
       Object.entries(attributes).map(([name, value]) => ` ${name}="${value}"`).join("") +
-      `><meta charset="utf-8"><style>${darkRule(":root")}${__PLACEHOLDER_CSS__}</style>` +
+      `><meta charset="utf-8"><style nonce="${escape(nonce)}">${__PLACEHOLDER_CSS__}:root{${important(declarations)}}${darkRule(":root")}</style>` +
       `<b><i>${escape(name.charAt(0))}</i>${escape(name)}</b><p>${escape(texts.banner.placeholder.replace("{service}", name))}</p>` +
       `<div><button type="button">${escape(texts.banner.placeholderLoad)}</button>` +
       (allow ? `<button type="button">${escape(allow.replace("{service}", name))}</button>` : "") +
@@ -251,7 +272,7 @@ const createUi: UiFactory = (host) => {
       () => {
         const [load, always] = frame.contentDocument?.querySelectorAll("button") ?? [];
         load?.addEventListener("click", () => host.load(frame));
-        if (category) always?.addEventListener("click", () => host.accept([...kept(), category]));
+        always?.addEventListener("click", () => host.accept([...host.accepted(), `@${key}`]));
       },
       { once: true },
     );
@@ -275,8 +296,22 @@ const createUi: UiFactory = (host) => {
         : 'M19 13h1l1-1v-3c0-1-1-1-1-1-1-1-2 0-2 1v3c0 0 0 1 1 1zM11 8c0 0-1 0-1 1v3c0 1 1 1 1 1 1 0 2 0 2-1v-3c0 0 0-1-1-1h-1zM30 11c-1-3-3-6-7-8-2-1-4-1-6-2-4 0-8 2-11 4l-1 1c-1 1-2 3-2 5-2 2-1 6 0 8 1 2 1 2 2 3 1 1 2 2 3 2 1 1 2 1 2 1 1-1 1-1 1-2h-1c-1-1-1-1-2-1-1-1-2-2-3-4-1-2-1-6 0-8 2-3 4-5 7-6 3-1 6-1 9 0 1 1 3 2 4 3 1 1 2 3 3 5 1 2 1 4 0 6-1 2-3 4-5 4 0-2 0-4-2-5 0-1-1-2-2-2-1 0-2 0-3 1-1 0-2 1-2 1-1 2 0 4 1 6 2 1 3 2 5 2-1 1-1 2-2 3h-1c0 1 0 1 0 2 1 0 1 0 2 0 0 0 0-1 1-1 1-1 2-3 2-4 2 0 4-1 5-2 3-3 5-8 3-12zM21 23c-2 0-4-1-5-3 0-1 0-2 1-2 0-1 1-1 1-1 1 0 1 1 2 1 1 2 1 3 1 5z') +
       '"/></svg>';
     reopen = h("div", { "data-crumb-button": "", ...attributes });
-    reopen.attachShadow({ mode: "open" }).append(h("style", {}, style), control);
+    reopen.attachShadow({ mode: "open" }).append(h("style", { nonce }, style), control);
     document.body.append(reopen);
+  };
+
+  /** Once, on the page view that turned the signal into a reject. Without the text, as from an older publish, there is none. */
+  const notice = (): void => {
+    if (!texts.banner.gpc) return;
+    mount();
+    shadow.append(
+      h(
+        "section",
+        { class: "layer", role: "status", "data-layout": "box", "data-position": "bottom-right", lang: texts.locale },
+        h("p", { class: "text" }, texts.banner.gpc),
+        h("div", { class: "actions" }, button(texts.banner.close, "quiet", close)),
+      ),
+    );
   };
 
   return {
@@ -284,6 +319,7 @@ const createUi: UiFactory = (host) => {
     close,
     placeholder,
     button: showButton,
+    notice,
   } satisfies Ui;
 };
 

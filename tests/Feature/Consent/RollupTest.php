@@ -67,6 +67,19 @@ final class RollupTest extends TestCase
     }
 
     #[Test]
+    public function a_service_accepted_on_its_own_is_neither_everything_nor_nothing(): void
+    {
+        $this->record(['functional' => false]);
+        $this->record(['functional' => false], ['services' => ['youtube']]);
+
+        $this->artisan('consent:rollup --lag=0')->assertSuccessful();
+
+        $stats = $this->stats('2026-11-28');
+        $this->assertSame([2, 0, 1, 0], $stats['total ']);
+        $this->assertSame([2, 0, 2, 0], $stats['category functional'], 'a category counts as accepted when all of it was');
+    }
+
+    #[Test]
     public function lag_zero_counts_a_record_written_in_the_current_second(): void
     {
         $this->travelTo('2026-11-28 12:00:00.400');

@@ -300,6 +300,11 @@ summary::after {
   background: var(--crumb-track);
 }
 
+/* Some of the category's services are on. */
+[role="switch"]:indeterminate::after {
+  left: 15px;
+}
+
 [role="switch"]:checked {
   background: var(--crumb-primary);
   box-shadow: none;
@@ -367,6 +372,10 @@ summary span {
 
 .services p {
   margin: 0;
+}
+
+.category .services label {
+  font: inherit;
 }
 
 /* The settings button, below the banner's layers. data-position puts it left or right like a box, or against an

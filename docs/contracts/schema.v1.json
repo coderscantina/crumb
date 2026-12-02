@@ -813,6 +813,16 @@
         "choices": {
           "$ref": "#/$defs/Choices"
         },
+        "services": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/Key"
+          },
+          "description": "Services accepted on their own: their category's choice is false, since not all of it was accepted. Absent when there are none. Optional, added in schema 1 (0028)."
+        },
         "mode": {
           "$ref": "#/$defs/Mode"
         },
@@ -882,7 +892,7 @@
       "additionalProperties": {
         "type": "boolean"
       },
-      "description": "One entry per non-necessary category of the config: true when accepted."
+      "description": "One entry per non-necessary category of the config: true when all of it was accepted. The services accepted on their own are in the beacon's services."
     },
     "LocaleFile": {
       "title": "LocaleFile",
@@ -965,12 +975,17 @@
             "placeholderAllow": {
               "type": "string",
               "minLength": 1,
-              "description": "Second button of a click-to-load placeholder: accepts the service's category, as saving it on in the settings layer does. {service} is replaced by the service name. Without it the placeholder offers only placeholderLoad. Optional, added in schema 1."
+              "description": "Second button of a click-to-load placeholder: accepts the service, as saving it on in the settings layer does. {service} is replaced by the service name. Without it the placeholder offers only placeholderLoad. Optional, added in schema 1."
             },
             "language": {
               "type": "string",
               "minLength": 1,
               "description": "Accessible name of the language switcher. Without it the runtime says \"Language\". Optional, added in schema 1."
+            },
+            "gpc": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Notice in an opt-out region that the browser's Global Privacy Control signal was honoured, shown once with the close button. Without it there is no notice. Optional, added in schema 1 (0028)."
             },
             "alwaysOn": {
               "type": "string",

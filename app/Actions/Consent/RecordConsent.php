@@ -17,7 +17,8 @@ use stdClass;
 /**
  * Turns one consent beacon into a consent record (consent model, consent
  * beacon). The body must be a `$defs/Beacon`, for a published config version
- * of an existing project, with choices only for that version's categories.
+ * of an existing project, with choices only for that version's categories,
+ * and services accepted on their own only where their category was not (0028).
  * A test environment's records are marked `test` (0026).
  * The record keeps the visitor's network and browser family, never the
  * address or the user agent.
@@ -62,14 +63,16 @@ final readonly class RecordConsent
             return BeaconResult::Unknown;
         }
 
-        /** @var array{categories?: list<string>} $scope */
+        /** @var array{categories?: list<string>, services?: array<string, string>} $scope */
         $scope = json_decode($publication->scope, true);
         $asked = array_diff($scope['categories'] ?? [], [Category::NECESSARY]);
         $choices = (array) $beacon->choices;
+        $services = $beacon->services ?? [];
+        $inPart = array_filter($services, fn (string $service): bool => ($choices[$scope['services'][$service] ?? ''] ?? null) === false);
         // Only a version that ran a banner experiment has variants (decision 0024).
         $variant = $beacon->variant ?? null;
 
-        if (array_diff(array_keys($choices), $asked) !== [] || ($variant !== null && $publication->experiment_id === null)) {
+        if (array_diff(array_keys($choices), $asked) !== [] || $inPart !== $services || ($variant !== null && $publication->experiment_id === null)) {
             return BeaconResult::Invalid;
         }
 
@@ -89,6 +92,7 @@ final readonly class RecordConsent
             'consent_id' => $beacon->consentId,
             'config_version' => $beacon->version,
             'choices' => json_encode((object) $choices, JSON_THROW_ON_ERROR),
+            'services' => $services === [] ? null : json_encode($services, JSON_THROW_ON_ERROR),
             'mode' => $beacon->mode,
             'region' => $beacon->region,
             'gpc' => $beacon->gpc,
@@ -123,7 +127,7 @@ final readonly class RecordConsent
      * schema validator would cost more per beacon than the rest of the
      * request. BeaconShapeTest keeps the two in step.
      *
-     * @phpstan-assert-if-true object{project: string, version: int, consentId: string, choices: stdClass, mode: string, region: string|null, gpc: bool, tcString: string|null, acString?: string|null, variant?: string} $beacon
+     * @phpstan-assert-if-true object{project: string, version: int, consentId: string, choices: stdClass, services?: list<string>, mode: string, region: string|null, gpc: bool, tcString: string|null, acString?: string|null, variant?: string} $beacon
      */
     public static function isBeacon(stdClass $beacon): bool
     {
@@ -132,9 +136,14 @@ final readonly class RecordConsent
 
         $acString = $fields['acString'] ?? null;
         $variant = $fields['variant'] ?? null;
-        unset($fields['acString'], $fields['variant']);
+        $services = $fields['services'] ?? null;
+        unset($fields['acString'], $fields['variant'], $fields['services']);
 
         if (array_key_exists('variant', get_object_vars($beacon)) && ! in_array($variant, ['a', 'b'], true)) {
+            return false;
+        }
+
+        if (array_key_exists('services', get_object_vars($beacon)) && ! self::areServices($services)) {
             return false;
         }
 
@@ -160,5 +169,15 @@ final readonly class RecordConsent
             && is_bool($beacon->gpc)
             && ($beacon->tcString === null || (is_string($beacon->tcString) && preg_match('/^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$/', $beacon->tcString) === 1))
             && ($acString === null || (is_string($acString) && is_string($beacon->tcString) && preg_match('/^2~([1-9][0-9]*(\.[1-9][0-9]*)*)?~dv\.([1-9][0-9]*(\.[1-9][0-9]*)*)?$/', $acString) === 1));
+    }
+
+    /** A list of 1 to 200 service keys, none of them twice. */
+    private static function areServices(mixed $services): bool
+    {
+        return is_array($services)
+            && $services !== []
+            && count($services) <= 200
+            && array_filter($services, fn (mixed $key): bool => ! is_string($key) || preg_match('/^[a-z][a-z0-9-]{0,31}$/D', $key) !== 1) === []
+            && count(array_unique($services)) === count($services);
     }
 }

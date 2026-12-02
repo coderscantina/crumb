@@ -23,7 +23,7 @@ const END = '<' + '/script>'
 const PLATFORMS = ['html', 'wordpress', 'shopify', 'shopware', 'react', 'webflow', 'gtm'] as const
 type Platform = (typeof PLATFORMS)[number]
 const STEPS: Record<Platform, number> = {
-  html: 2,
+  html: 3,
   wordpress: 3,
   shopify: 3,
   shopware: 3,
@@ -188,6 +188,17 @@ const marked = `<script type="text/plain" data-crumb="google-analytics" src="htt
         <CodeSnippet
           :code="settingsLinkCode"
           :label="t('projects.theme.trigger.linkLabel')"
+        />
+      </div>
+
+      <div class="grid gap-3 border-t border-border pt-5">
+        <div class="grid gap-1">
+          <h3 class="font-medium text-primary">{{ t('projects.install.quietTitle') }}</h3>
+          <p class="text-sm text-pretty text-muted">{{ t('projects.install.quietHint') }}</p>
+        </div>
+        <CodeSnippet
+          code="<body data-crumb-quiet>"
+          :label="t('projects.install.quietTitle')"
         />
       </div>
 

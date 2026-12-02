@@ -60,6 +60,14 @@ final class BeaconShapeTest extends TestCase
             'an experiment variant' => ['variant' => 'b'],
             'an unknown variant' => ['variant' => 'c'],
             'a variant that is null' => ['variant' => null],
+            'services accepted on their own' => ['services' => ['youtube', 'maps-2']],
+            'services as an object' => ['services' => ['youtube' => true]],
+            'services that are null' => ['services' => null],
+            'a service twice' => ['services' => ['youtube', 'youtube']],
+            'a service key with capitals' => ['services' => ['YouTube']],
+            'a service key with a line break' => ['services' => ["youtube\n"]],
+            'a service that is not a key' => ['services' => [1]],
+            'more than 200 services' => ['services' => array_map(fn (int $n): string => "s{$n}", range(1, 201))],
         ];
         foreach ($variants as $name => $overrides) {
             $cases[$name] = [(string) json_encode([...(array) json_decode(self::VALID, true), ...$overrides])];
