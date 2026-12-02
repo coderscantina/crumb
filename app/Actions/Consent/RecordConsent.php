@@ -126,8 +126,9 @@ final readonly class RecordConsent
     }
 
     /**
-     * Whether the same consent ID already sent this exact beacon for this
-     * version within the window. Read through the consent ID index, which
+     * Whether this beacon equals the latest record of its consent ID for this
+     * version, made within the window. Only the latest counts: a visitor who
+     * goes back to an earlier choice made a new one. Read through the consent ID index, which
      * holds a handful of rows per visitor.
      *
      * @param  object{consentId: string, version: int, tcString: string|null, acString?: string|null, mode: string, gpc: bool}  $beacon
@@ -141,6 +142,8 @@ final readonly class RecordConsent
             ->where('project_id', $projectId)
             ->where('config_version', $beacon->version)
             ->where('created_at', '>', now()->subSeconds(self::REPEAT_WINDOW))
+            ->orderByDesc('id')
+            ->limit(1)
             ->get(['choices', 'services', 'mode', 'gpc', 'tc_string', 'ac_string'])
             ->contains(fn (stdClass $record): bool => json_decode((string) $record->choices, true) == $choices
                 && json_decode($record->services ?? '[]', true) === $services

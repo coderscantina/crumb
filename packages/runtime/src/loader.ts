@@ -157,20 +157,21 @@ function start(config: Config): void {
     adopt(next);
     const services = chosen.flatMap((key) => (key[0] === "@" ? key.slice(1) : []));
     const beacon = { project: config.project, version: config.version, consentId: next.id, choices: choices(), services: services[0] && services, mode, region, gpc, variant: experiment?.variant(mode, gpc) };
-    const send = (tcf: { tcString: string | null; acString?: string }): void => deliver(JSON.stringify({ ...beacon, ...tcf }));
+    const send = (tcf: { tcString: string | null; acString?: string }): void => deliver(next, JSON.stringify({ ...beacon, ...tcf }));
     if (strings) strings.then(send, console.error);
     else send({ tcString: null });
   }
 
   /**
    * Sends a beacon and waits for the answer. Without a 2xx it tries again twice in this page view, after 2 and 4
-   * seconds; the endpoint drops a repeat of a beacon it already recorded. A beacon that was not recorded in the end is
+   * seconds, unless the visitor chose again by then: the endpoint drops a repeat of the latest record only. A beacon that was not recorded in the end is
    * logged to the console. `keepalive` lets it finish after the page goes away.
    */
-  function deliver(body: string, tries = 0): void {
+  function deliver(choice: Stored, body: string, tries = 0): void {
+    if (tries && stored !== choice) return;
     fetch(config.endpoint, { method: "POST", body, keepalive: true })
       .then((response) => response.ok || Promise.reject())
-      .catch(() => (tries < 2 ? setTimeout(deliver, 2000 << tries, body, tries + 1) : console.warn("crumb: choice not recorded")));
+      .catch(() => (tries < 2 ? setTimeout(deliver, 2000 << tries, choice, body, tries + 1) : console.warn("crumb: choice not recorded")));
   }
 
   /**

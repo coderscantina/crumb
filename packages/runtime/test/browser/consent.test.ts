@@ -116,6 +116,7 @@ describe("opt-in", () => {
   test("a category whose services are all allowed one by one counts as accepted", async () => {
     const { server, page } = await visit("http://shop.localhost/", { edit: oneCategory });
     await page.evaluate(() => (window as unknown as { crumb: CrumbApi }).crumb.accept([], ["ga4", "meta-pixel", "unknown"]));
+    for (let tries = 0; tries < 50 && !server.beacons.length; tries++) await page.waitForTimeout(100);
     expect(server.beacons[0]?.valid).toBe(true);
     expect(server.beacons[0]?.body).toMatchObject({ choices: { functional: false, analytics: true, marketing: false } });
     expect(server.beacons[0]?.body).not.toHaveProperty("services");
@@ -544,6 +545,18 @@ describe("beacon delivery", () => {
     for (let tries = 0; tries < 100 && !warnings.length; tries++) await failing.page.waitForTimeout(100);
     expect(failing.server.beacons.map(({ status }) => status)).toEqual([503, 503, 503]);
     expect(warnings).toEqual(["crumb: choice not recorded"]);
+  });
+
+  test("a beacon is not sent again once the visitor chose something else", async () => {
+    const { server, page } = await visit("http://shop.localhost/", { failBeacons: 1 });
+    await banner(page).getByRole("button", { name: "Reject all" }).click();
+    for (let tries = 0; tries < 50 && !server.beacons.length; tries++) await page.waitForTimeout(100);
+    await page.evaluate(() => (window as unknown as { crumb: { accept(categories: string[]): void } }).crumb.accept(["functional"]));
+    await page.waitForTimeout(2500);
+    expect(server.beacons.map(({ status, body }) => [status, (body as { choices: Record<string, boolean> }).choices.functional])).toEqual([
+      [503, false],
+      [204, true],
+    ]);
   });
 });
 

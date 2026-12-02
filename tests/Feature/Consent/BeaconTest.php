@@ -209,6 +209,20 @@ final class BeaconTest extends TestCase
     }
 
     #[Test]
+    public function going_back_to_an_earlier_choice_within_a_day_is_recorded(): void
+    {
+        $project = $this->publishedProject();
+        $accepted = $this->beaconFor($project);
+        $rejected = ['choices' => ['analytics' => false, 'functional' => false, 'marketing' => false]] + $accepted;
+
+        foreach ([$rejected, $accepted, $rejected] as $beacon) {
+            $this->sendBeacon($beacon)->assertNoContent();
+        }
+
+        $this->assertSame(3, ConsentRecord::query()->withoutTeamScope()->count());
+    }
+
+    #[Test]
     public function the_variant_is_stored_only_for_a_version_that_ran_an_experiment(): void
     {
         $project = $this->publishedProject(versions: 2);
