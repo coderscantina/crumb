@@ -23,7 +23,17 @@ Updated 2026-12-02. Read by agents at the start of a thread; rewrite it before h
 
 ## Uncommitted work
 
-None. Outside Git: `vendor/` in this worktree.
+On `t3/usercentrics-research` (worktree `~/.t3/worktrees/crumb/t3-fafab47a-b7d576deff34a033`, on top of `f99b98d`), finished and checked, waiting for Mike's go to commit and merge: the six items from the Usercentrics comparison ([0028](decisions/0028-choices-per-service.md)).
+
+- A switch per service in the settings layer, "Always allow" for one service, `services` in the beacon, the record, the lookup and the exports.
+- "Ask every visitor again" with a reason in the publish review; the client approves it.
+- `data-crumb-quiet`, cookie information after a client-side route change, the CSP nonce, and the GPC notice (banner text `gpc` in 27 locales).
+- Migration `add_service_choices_and_ask_again_reason`, two nullable columns.
+- Loader 4,089 of 4,096 B (was 3,874), UI chunk 6,386 B (was 6,141) with the check raised to 6,656 B.
+
+Checked: `bin/gate` (without `tests/Reactive`), the consent, publishing and experiment tests on MySQL, `bun run check` in packages/runtime, fixtures and scanner, and `bun tests/e2e/{consent,project,publish,managed,dashboard,tcf-validate,locales}.ts` and `locales.ts --tcf`. Screenshots in `evidence/ux/service-choices/`.
+
+`t3/adversarial-review-fixes` is unmerged too and rewrites the same runtime files (`state.ts`, `loader.ts`, `blocking.ts`, `cookies/index.ts`) and `RecordConsent.php`. Whichever merges second needs its conflicts solved by hand, and both together put the loader over 4 KB.
 
 ## Running
 
@@ -86,7 +96,7 @@ Since 2026-12-01 (`3b69b79`) `crumb-web`, `crumb-horizon`, `crumb-scheduler` and
 - Completing the signup from the invite mail and accepting the draft DPA for Coder's Cantina's team, then a test project for the step 19 check (publish, the banner file with `self.crumbRegion`, a recorded choice with Mike's own network).
 - Confirming the `crumb-alerts` SNS subscription mail (the newest one).
 - The b10cks move to the shared Valkey in a quiet hour, and later the removal of `roadie-production` (after 2026-12-02 23:00 UTC) and of the old `b10cks` cache, each with its own yes.
-- Before the first outside agency (not for the beta): the 19 `[MIKE: ...]` blanks in the DPA, the team closing and record deletion tools, per-service choices, and the other items 0025 moved past the beta.
+- Before the first outside agency (not for the beta): the 19 `[MIKE: ...]` blanks in the DPA, the team closing and record deletion tools, and the other items 0025 moved past the beta.
 
 ## Next
 

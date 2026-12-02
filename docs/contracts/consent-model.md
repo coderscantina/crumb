@@ -14,15 +14,19 @@ The formats are defined in [schema.v1.json](schema.v1.json) as `$defs/Config`, `
 - **Service**: one vendor integration on a site, such as Google Analytics or YouTube. It belongs to exactly one category, lists its cookies and storage keys, its vendor, purposes, retention and privacy policy URL, and optionally its Consent Mode v2 signals and TCF vendor ID.
 - **Policy**: the project's consent mode per region. A default mode plus region overrides.
 - **Config version**: a monotonically increasing integer per project, raised on every publish.
-- **Consent scope**: the set of categories and services a visitor was asked about. A publish that adds a service, adds a category, or moves a service to another category changes the scope. So does moving a service to `load: "tcf"`, which runs it after a reject too, and adding TCF vendors or ad tech providers or changing the TCF policy version or the publisher restrictions. Moving a service back to category gating runs it less, so it does not change the scope, also when the operator suspends TCF on a project with such a service. A text or theme change does not, and neither does `consentMode` or a re-ask wait.
+- **Consent scope**: the set of categories and services a visitor was asked about. A publish that adds a service, adds a category, or moves a service to another category changes the scope. So does moving a service to `load: "tcf"`, which runs it after a reject too, and adding TCF vendors or ad tech providers or changing the TCF policy version or the publisher restrictions. Moving a service back to category gating runs it less, so it does not change the scope, also when the operator suspends TCF on a project with such a service. A text or theme change does not, and neither does `consentMode` or a re-ask wait. The person who publishes can also ask every visitor again by hand, with a reason ([0028](../decisions/0028-choices-per-service.md)); the scope version rises and the scope stays.
 - **Consent state**: what the visitor chose, stored by the runtime in a first-party cookie `crumb` (and mirrored to localStorage) after the choice. A test environment stores it under its own name, see [test environments](#test-environments).
+
+## Choices per service
+
+A visitor can accept single services of a category ([0028](../decisions/0028-choices-per-service.md)). A category's choice is true only when all of it was accepted. Services accepted on their own are kept beside it: in the consent state as `@<service key>` entries in the accepted list (`functional+@youtube`), in the beacon as `services`. A service is allowed when its category or its own entry is. Accepting every service of a category one by one is accepting the category, and its services are not listed. TCF projects have no switch per service.
 
 ## Modes
 
 | Mode | Before choice | Banner | GPC |
 | --- | --- | --- | --- |
 | `opt-in` | Only `necessary` runs | Accept all, reject all and settings on the first layer, equal weight | Ignored, nothing runs anyway |
-| `opt-out` | Categories the policy preselects run | Notice with settings and reject | A GPC signal rejects all non-necessary categories |
+| `opt-out` | Categories the policy preselects run | Notice with settings and reject | A GPC signal rejects all non-necessary categories, and a notice says so once (banner text `gpc`; no text, no notice) |
 
 `notice-only` is out of scope. A region without an override uses the default mode. When the runtime has no region signal, it uses `opt-in`.
 
@@ -40,7 +44,7 @@ A region's mode is its own override, then its country's, then its group's (`EEA`
 
 The runtime asks again when:
 
-- the stored state's config version has a different consent scope from the current config (the published config lists the scope version separately from the config version), or
+- the stored state's config version has a different scope version from the current config (the published config lists the scope version separately from the config version), or
 - the visitor rejected and the policy's re-ask wait has passed. Default 6 months, set per project, so a change in law is a config change, or
 - the visitor accepted every category and `policy.reaskAfterAcceptDays` have passed since the choice: 183 to 396 days (6 to 13 months), 365 when absent ([0023](../decisions/0023-tcf-certification-choices.md)). The 396 days are also the TCF cap: the TCF spec asks CMPs to remind visitors of their choices at least every 13 months. Added in schema 1 as an optional field. The runtime (W1) implements it; the project editor (W5) sets it and the control plane (W2) publishes it.
 
@@ -144,15 +148,22 @@ How a site marks what crumb controls. The runtime owns the behaviour, this page 
 <!-- in the privacy policy: the project's cookie information -->
 <div data-crumb-cookies></div>
 
+<!-- a page the banner should not open on by itself, for example the imprint -->
+<body data-crumb-quiet>
+
 <!-- anywhere, for example in the footer: a link that opens the settings layer -->
 <a href="#" onclick="crumb.open();return false">Cookie settings</a>
 ```
 
 `data-crumb` names a service key. A service key the config doesn't list never runs. A script or iframe in the page's HTML must use this markup to be blocked reliably: without it, the browser can contact the host before consent. Matching tags without markup against the services' `hosts` is a safety net for things added later, and it does not catch every way of adding them ([what it misses](../../packages/runtime/README.md#what-host-matching-misses)). A tag the project has as a [managed script](#managed-scripts) needs no markup at all: crumb adds it itself.
 
-`data-crumb-cookies` marks an empty element, usually in the privacy policy page. The runtime fills it with the project's categories and their descriptions, every service with its vendor, description and privacy policy link, and a table of the service's cookies and storage keys with their type and retention, in the visitor's language. Above them it shows the visitor's consent ID, the date of the current choice and the categories it allows, with a button that opens the settings layer. Before a choice it asks there instead, with the banner text and the first layer's choices in the same order, and the first layer stays hidden on that page so it does not cover the declaration (on TCF projects the first layer shows as on any page). It renders in a shadow root with the project's theme tokens and button style, its headings are levels 3 and 4, so it belongs under a level 2 heading, and it takes its place in the page's flow once it has loaded: give the element a `min-height` where content follows it. The element is looked for once, when the page has been parsed; its code and the texts load only on pages that have it.
+`data-crumb-cookies` marks an empty element, usually in the privacy policy page. The runtime fills it with the project's categories and their descriptions, every service with its vendor, description and privacy policy link, and a table of the service's cookies and storage keys with their type and retention, in the visitor's language. Above them it shows the visitor's consent ID, the date of the current choice and the categories it allows, with a button that opens the settings layer. Before a choice it asks there instead, with the banner text and the first layer's choices in the same order, and the first layer stays hidden on that page so it does not cover the declaration (on TCF projects the first layer shows as on any page). It renders in a shadow root with the project's theme tokens and button style, its headings are levels 3 and 4, so it belongs under a level 2 heading, and it takes its place in the page's flow once it has loaded: give the element a `min-height` where content follows it. The element is looked for when the page has been parsed and after the page changes, so one a client-side route adds later is filled too; its code and the texts load only on pages that have it.
 
-The runtime exposes `window.crumb`: `acceptAll()`, `rejectAll()`, `accept(categories)`, `open()` for the settings layer, `state()`, and `onChange(listener)`, which calls the listener with the new state after every change (for callers that cannot listen to window events, such as the Tag Manager template). It fires `crumb:change` on `window` after every change. The scanner's accept-all pass calls `acceptAll()`; on TCF projects, where the API cannot grant, it clicks the first layer's real Accept all. [packages/runtime](../../packages/runtime/README.md) documents the API, the published files and the stored state.
+`data-crumb-quiet` on any element of the page, `<body>` and the crumb tag included, keeps the banner's first layer from opening there. Nothing else changes: what needs consent stays blocked, placeholders work, and `crumb.open()` opens the settings layer. When a client-side route leaves the page, the first layer opens if a choice is still owed. In an opt-out region preselected categories run on such a page without the notice, so it belongs on single pages such as the imprint.
+
+On a site with a nonce-based Content Security Policy, the crumb tag carries the site's nonce like any script. The runtime puts it on the scripts and styles it adds: its own chunks, managed scripts and the styles in its shadow roots. A blocked script (`type="text/plain"`) needs its own `nonce` in the markup and never gets crumb's. The policy must still allow the hosts the runtime fetches from: the publish URL and the beacon endpoint in `connect-src`.
+
+The runtime exposes `window.crumb`: `acceptAll()`, `rejectAll()`, `accept(categories, services)`, `open()` for the settings layer, `state()`, and `onChange(listener)`, which calls the listener with the new state after every change (for callers that cannot listen to window events, such as the Tag Manager template). It fires `crumb:change` on `window` after every change. The scanner's accept-all pass calls `acceptAll()`; on TCF projects, where the API cannot grant, it clicks the first layer's real Accept all. [packages/runtime](../../packages/runtime/README.md) documents the API, the published files and the stored state.
 
 ## TCF
 
@@ -190,7 +201,7 @@ The `description` of every purpose, special purpose, feature, special feature an
 
 ## Consent beacon
 
-Sent with `navigator.sendBeacon` after each choice to the config's `endpoint`, as a JSON string, so the request is `text/plain` and needs no CORS preflight. No cookies, no auth. `choices` has one entry per non-necessary category. `region` is null without a region signal.
+Sent with `navigator.sendBeacon` after each choice to the config's `endpoint`, as a JSON string, so the request is `text/plain` and needs no CORS preflight. No cookies, no auth. `choices` has one entry per non-necessary category, true when all of it was accepted. `region` is null without a region signal.
 
 ```json
 { "project": "abc123", "version": 42, "consentId": "<random v4 uuid>", "choices": { "analytics": true, "marketing": false }, "mode": "opt-in", "region": "AT", "gpc": false, "tcString": null }
@@ -198,10 +209,12 @@ Sent with `navigator.sendBeacon` after each choice to the config's `endpoint`, a
 
 On TCF projects with ad tech providers the beacon also carries `acString`, the Additional Consent v2 string. The schema only accepts one beside a TC string, in the form `2~<IDs>~dv.<IDs>`. Added in schema 1 as an optional field: absent or null without ad tech providers. The runtime (W4) sends it, the endpoint (W4) records it.
 
+`services` lists the services accepted on their own (`["youtube"]`), each in a category whose choice is false. The endpoint refuses any other. Added in schema 1 as an optional field: absent when there are none.
+
 During a banner experiment the beacon carries `variant`, `a` or `b`, on the first choice of a visitor who had no stored choice: the variant whose banner they answered. Later changes, returning visitors and the GPC reject in an opt-out region, which shows no banner, carry none. The endpoint refuses a `variant` for a config version that ran no experiment. Added in schema 1 as an optional field.
 
 The server records a beacon only for a published config version of the project, with choices for that version's categories, and answers `204`; the runtime ignores the answer. It adds the timestamp, the truncated IP and the browser family. The consent ID is generated in the browser and stored in the consent state, so a visitor can quote it in a data request.
 
 ## Consent records
 
-Append-only rows: consent ID, project, config version, choices, mode, region, GPC flag, TC string and AC string when present, timestamp, IP truncated to /24 or /48, browser family, and the experiment variant on a first answer during a banner experiment. The variant is exported and purged with the record. Retention defaults to 3 years after the record, set per team from 1 to 120 months. Records outlive their project and team and are deleted only when the team's retention runs out ([0016](../decisions/0016-consent-record-lifecycle.md)). Exports per client as CSV and PDF; records of a deleted team are exported by the operator only, as CSV. The endpoint accepts 60 beacons a minute per visitor network (/24 or /48) and project, and 1,200 per project; both are configurable.
+Append-only rows: consent ID, project, config version, choices, the services accepted on their own, mode, region, GPC flag, TC string and AC string when present, timestamp, IP truncated to /24 or /48, browser family, and the experiment variant on a first answer during a banner experiment. The variant is exported and purged with the record. Retention defaults to 3 years after the record, set per team from 1 to 120 months. Records outlive their project and team and are deleted only when the team's retention runs out ([0016](../decisions/0016-consent-record-lifecycle.md)). Exports per client as CSV and PDF; records of a deleted team are exported by the operator only, as CSV. The endpoint accepts 60 beacons a minute per visitor network (/24 or /48) and project, and 1,200 per project; both are configurable.

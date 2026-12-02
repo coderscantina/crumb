@@ -104,7 +104,7 @@ locales/                           legal text sources per locale
 | Target | Number | How it is measured | Status |
 | --- | --- | --- | --- |
 | Runtime loader | under 4 KB gzipped, config excluded | Size budget check in CI on every runtime change | Agreed, tightened from 6 KB ([0015](decisions/0015-performance-targets.md)) |
-| Banner UI chunk | under 6 KB gzipped (raised from 5 KB to 5.5 KB by Mike on 2026-12-01 for the 2027 banner design, then to 6 KB the same day for the crumb mark on the settings button and the language switcher), only loaded without stored consent | Same check | Agreed |
+| Banner UI chunk | under 8 KB gzipped (raised from 5 KB to 5.5 KB by Mike on 2026-12-01 for the 2027 banner design, then to 6 KB the same day for the crumb mark on the settings button and the language switcher; to 8 KB "for now" on 2026-12-02 for choices per service, [0028](decisions/0028-choices-per-service.md)), only loaded without stored consent | Same check | Agreed |
 | Returning visitor | one request, about 2 KB | Playwright network log against the fixture site | Agreed |
 | Layout shift | CLS 0 from the banner | Playwright with the Layout Instability API | Agreed |
 | Main thread | no task over 50 ms from the runtime | Playwright long task observer, mid-range mobile throttling | Agreed |
