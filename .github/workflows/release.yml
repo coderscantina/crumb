@@ -173,7 +173,7 @@ jobs:
             -f environment=production \
             -f description="${{ steps.version.outputs.tag }}" \
             -F auto_merge=false \
-            -F required_contexts='[]' --jq '.id')
+            -F 'required_contexts[]' --jq '.id')
           echo "id=${id}" >> "$GITHUB_OUTPUT"
 
       - name: Notify the production receiver
