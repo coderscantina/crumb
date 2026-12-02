@@ -21,19 +21,14 @@ Updated 2026-12-02. Read by agents at the start of a thread; rewrite it before h
 - Checked before the merge: `bin/gate --changed`, `bun run check` in packages/runtime, scanner and fixtures. Deploy and Tests green on `ec99ba7`; the scheduled scanner runs `crumb-scanner:10` with that image. Not checked yet: a hosted scan of the drivenbyprofessionals project after the deploy.
 - The Release workflow failed at its last step, "Create the GitHub deployment", for the four tags up to this one (`required_contexts` was sent as a string). Their images are in GHCR and their GitHub releases are drafts with the shared-host zip. Fixed with `v2026.12.2-6c0905a`, the first green run.
 
-## Uncommitted work
+## Merged on 2026-12-02 (from `t3/usercentrics-research` and `t3/adversarial-review-fixes`, not pushed)
 
-On `t3/usercentrics-research` (worktree `~/.t3/worktrees/crumb/t3-fafab47a-b7d576deff34a033`, on top of `f99b98d`), finished and checked, waiting for Mike's go to commit and merge: the six items from the Usercentrics comparison ([0028](decisions/0028-choices-per-service.md)).
+- The six items from the Usercentrics comparison ([0028](decisions/0028-choices-per-service.md), adopted): a switch per service in the settings layer, "Always allow" for one service, `services` in the beacon, the record, the lookup and the exports; "Ask every visitor again" with a reason in the publish review, which the client approves; `data-crumb-quiet`, cookie information after a client-side route change, the CSP nonce and the GPC notice (banner text `gpc` in 27 locales, EN and DE approved by Mike, 25 AI drafts). Migration `add_service_choices_and_ask_again_reason`, two nullable columns. Screenshots in `evidence/ux/service-choices/`.
+- The adversarial review fixes: the stored choice carries the project key and the GPC flag (older choices are asked again once), returning GPC visitors in opt-out regions are rejected before anything runs, a revoke stops loaded iframes, other tabs follow a choice, beacons go out with fetch keepalive and two retries, and the endpoint refuses partial choices and drops repeats within 24 hours; the publish pointer moves after commit (`publish:pointers` repairs it); the scanner runs Chromium sandboxed (off on Fargate), keeps its credentials from the browser and bounds pages, results and claims; scan reports show coverage per pass; the client approves the frozen request it sees; `tcf:sync` retries stale projects and keeps experiment variants' TCF texts; the installer asks for a setup code from the host's files.
+- Settled while merging: a change of one service is not a repeat. A scan past its deadline waits until its browser context is closed.
+- The UI chunk budget is 8 KB for now (Mike); the chunk is 6,386 B. The loader is 4,344 B and its check stands at a proposed 4.5 KB ([0015](decisions/0015-performance-targets.md)).
 
-- A switch per service in the settings layer, "Always allow" for one service, `services` in the beacon, the record, the lookup and the exports.
-- "Ask every visitor again" with a reason in the publish review; the client approves it.
-- `data-crumb-quiet`, cookie information after a client-side route change, the CSP nonce, and the GPC notice (banner text `gpc` in 27 locales).
-- Migration `add_service_choices_and_ask_again_reason`, two nullable columns.
-- Loader 4,089 of 4,096 B (was 3,874), UI chunk 6,386 B (was 6,141) with the check raised to 6,656 B.
-
-Checked: `bin/gate` (without `tests/Reactive`), the consent, publishing and experiment tests on MySQL, `bun run check` in packages/runtime, fixtures and scanner, and `bun tests/e2e/{consent,project,publish,managed,dashboard,tcf-validate,locales}.ts` and `locales.ts --tcf`. Screenshots in `evidence/ux/service-choices/`.
-
-`t3/adversarial-review-fixes` is unmerged too and rewrites the same runtime files (`state.ts`, `loader.ts`, `blocking.ts`, `cookies/index.ts`) and `RecordConsent.php`. Whichever merges second needs its conflicts solved by hand, and both together put the loader over 4 KB.
+Checked on the merged code: `bin/gate` (without `tests/Reactive`), `bun run check` in packages/runtime, fixtures and scanner, `deploy/aws/check`, and `bun tests/e2e/{consent,project,publish,managed,tcf-validate,scan,installer,dashboard,locales}.ts` and `locales.ts --tcf`. `tests/Feature` on a local MySQL 26.10: 664 passed, 2 failed in `ReactiveEndpointsTest` (`SAVEPOINT trans2 does not exist`), a file neither branch changed; CI runs MySQL 8.4. Not verified: the sandbox setting on real Fargate and in a real GitHub Action run, Firefox and Safari.
 
 ## Running
 
@@ -80,7 +75,7 @@ Checked: CI (PHPUnit on SQLite, MySQL and MySQL with Redis, shared-host smoke, i
 
 ## Unmerged branches
 
-- `t3/adversarial-review-fixes` (9 commits on `4a37435`, worktree `t3-cf08ccf0`): fixes for the adversarial review. The stored choice carries the project key and the GPC flag (older choices are asked again once), returning GPC visitors in opt-out regions are rejected before anything runs, a revoke stops loaded iframes, other tabs follow a choice, beacons go out with fetch keepalive and two retries and the endpoint refuses partial choices and drops repeats within 24 hours; the publish pointer moves after commit (`publish:pointers` repairs it); the scanner runs Chromium sandboxed (off on Fargate), keeps its credentials from the browser, bounds pages, results and claims; scan reports show coverage per pass; the client approves the frozen request it sees; `tcf:sync` retries stale projects and keeps experiment variants' TCF texts; the installer asks for a setup code from the host's files. Green: `bin/gate` (without `tests/Reactive`), runtime unit and browser tests, scanner tests, fixtures check, `deploy/aws/check`, e2e `project`, `scan`, `consent`, `publish`, `installer`. Open: the loader is about 4,130 of 4,096 B gzipped (decision needed), Fargate and the GitHub Action sandbox setting are unverified on the real hosts, Firefox and Safari not run. Waiting for Mike.
+- `t3/managed-script-nonce` (`b6379f8`): superseded, the nonce is in `main` with 0028. Can be deleted.
 - `t3/isolate-redis-key-prefixes`: crumb's local Redis keys set apart by prefix. `.env.example` names every prefix (databases 6 and 7, `crumb-database-`, `crumb_horizon:`, `crumb-cache-`, `crumb-session`, `crumb:reverb`), `bin/worktree-redis` gives a worktree `crumb-wt-<tag>-` and deletes its keys by that prefix, and the reactive suite writes under `crumb-test-reactive-`. Checked: the reactive suite on MySQL and Redis, pint, PHPStan, a worktree run with a cache key, a plain key, a queued job and Horizon, then the cleanup. Waiting for Mike's merge.
 - `t3/finish-shopify-install-guide` (`c410c71`): the Shopify consent bridge, parked. During a re-ask in an opt-out region it sends the preselected categories to Shopify before the visitor answers; it needs `crumb.state()` to tell a re-ask from a saved choice. Its commits are in `main`'s history but reverted by `f967774`. It replaces `t3/shopify-consent-install-guide` (WIP `e8c9542`, worktree `~/.t3/worktrees/crumb/t3-4cedd6e9-03a452e999c3bc83`, which holds uncommitted files that aren't ours).
 - Shared Valkey code on `valkey-shared` in barkeep (`84b3663`), roadie (`41f17405`, worktree `.claude/worktrees/valkey-shared`) and b10cks (`90f731f1`, worktree `cms-valkey-shared`). Not merged; they ship with the Valkey runbook.
@@ -91,6 +86,9 @@ Since 2026-12-01 (`3b69b79`) `crumb-web`, `crumb-horizon`, `crumb-scheduler` and
 
 ## Waiting on Mike
 
+- Choices that go back within 24 hours are not recorded: after accept, reject, accept, the last beacon equals the first record, so the endpoint drops it and the records end on "reject" (the same for a withdrawal). Comparing with the latest record only fixes it, but then the runtime must stop retrying a choice the visitor has replaced, and such a choice may go unrecorded. Recommended before the push.
+- The loader budget: 4.5 KB instead of 4 KB ([0015](decisions/0015-performance-targets.md)).
+- The push of `main`, which deploys hosted crumb.
 - The EN and DE banner text `language` ("Language", "Sprache"), the name of the language switcher.
 - Whether to publish or delete the four older draft GitHub releases (`v2026.12.1-4e57e29` to `v2026.12.2-9c95a89`). `v2026.12.2-6c0905a` is published.
 - The EN and DE description of `youtube-nocookie` ("Plays embedded videos in YouTube's privacy-enhanced mode, which sets no cookies before you play a video. Playing it sends data such as your IP address to Google.").
