@@ -190,6 +190,7 @@ try {
 
   await page.goto(`${draft}/scripts`)
   await page.locator('[data-script="google-analytics"]').getByText('G-1234ABCD56').waitFor()
+  await page.getByText('Loads once a visitor accepts Marketing').first().waitFor()
   check(
     (await page.locator('[data-script]').count()) === 2 &&
       (await page.getByText('Loads once a visitor accepts Marketing').count()) === 1,
