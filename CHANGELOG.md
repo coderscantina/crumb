@@ -3,6 +3,29 @@
 All notable changes to crumb are documented here.
 Commits follow the [Gitmoji](https://gitmoji.dev/) convention. Releases are versioned with CalVer.
 
+## [v2026.12.2-6c0905a] - 2026-12-02
+
+- ✅ compare json columns without key order in the catalogue tests
+- ✨ show a cookie on the privacy button of tcf projects by default
+- 📝 record the merge of the catalogue versions, privacy trigger and palette
+- 👷 send an empty list of required checks with the release deployment
+- 📝 note the button icon in the status
+- 📸 shoot the theme section with the icon choice
+- ✨ let the privacy button show a cookie and the privacy link be just a link
+- 📝 record the preview and the merge of main
+- 📸 shoot the project sections with the new looks and the way back
+- ✨ redraw the banner preview in place and show the way back to the settings
+- 📝 record the catalogue, trigger and palette branch as ready to merge
+- ✅ wait for the scripts' category before counting it
+- 💬 call the privacy trigger section the way back to the settings
+- ✨ publish catalogue patches by themselves when nothing else waits
+- 🗃️ add the catalogue columns in a migration of their own
+- 📸 shoot the admin again on the layered palette
+- 💄 give the admin a layered neutral palette with readable status tones
+- ✨ make the privacy trigger a button that floats or sits at the edge, or a link
+- ✨ offer newer catalogue versions on a project's services
+- 🏷️ version every catalogue service and lock the versions
+
 ## [v2026.12.2-9c95a89] - 2026-12-02
 
 - ✨ let visitors switch the banner's language from a globe beside its title
