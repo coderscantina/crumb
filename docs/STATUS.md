@@ -17,16 +17,16 @@ Updated 2026-12-02. Read by agents at the start of a thread; rewrite it before h
 
 ## Released on 2026-12-02 (`v2026.12.2-9c95a89`, from `t3/branding-themes-scan-fix`)
 
-- The public-only scanner tries a dual-stack site over IPv4 first (hosted scans of www.drivenbyprofessionals.net failed: the scanner task has no IPv6 egress and the guard took the first AAAA answer), the crumb mark in the header without a brand logo and on the settings button, nine more banner presets of crumb's own with quick type and shape choices, and the optional language switcher (`theme.languageSwitcher`, a globe beside the layer title; banner text `language` in 27 locales, EN and DE waiting for Mike, 25 AI drafts). The UI chunk budget is 6 KB for now (Mike, [0015](decisions/0015-performance-targets.md)); the chunk is 5,974 B.
+- The public-only scanner tries a dual-stack site over IPv4 first (hosted scans of www.drivenbyprofessionals.net failed: the scanner task has no IPv6 egress and the guard took the first AAAA answer), the crumb mark in the header without a brand logo and on the settings button, nine more banner presets of crumb's own with quick type and shape choices, and the optional language switcher (`theme.languageSwitcher`, a globe beside the layer title; banner text `language` in 27 locales, EN and DE approved by Mike, 25 AI drafts). The UI chunk budget is 6 KB for now (Mike, [0015](decisions/0015-performance-targets.md)); the chunk is 5,974 B.
 - Checked before the merge: `bin/gate --changed`, `bun run check` in packages/runtime, scanner and fixtures. Deploy and Tests green on `ec99ba7`; the scheduled scanner runs `crumb-scanner:10` with that image. Not checked yet: a hosted scan of the drivenbyprofessionals project after the deploy.
 - The Release workflow failed at its last step, "Create the GitHub deployment", for the four tags up to this one (`required_contexts` was sent as a string). Their images are in GHCR and their GitHub releases are drafts with the shared-host zip. Fixed with `v2026.12.2-6c0905a`, the first green run.
 
-## Merged on 2026-12-02 (from `t3/usercentrics-research` and `t3/adversarial-review-fixes`, not pushed)
+## Merged on 2026-12-02 (from `t3/usercentrics-research` and `t3/adversarial-review-fixes`)
 
 - The six items from the Usercentrics comparison ([0028](decisions/0028-choices-per-service.md), adopted): a switch per service in the settings layer, "Always allow" for one service, `services` in the beacon, the record, the lookup and the exports; "Ask every visitor again" with a reason in the publish review, which the client approves; `data-crumb-quiet`, cookie information after a client-side route change, the CSP nonce and the GPC notice (banner text `gpc` in 27 locales, EN and DE approved by Mike, 25 AI drafts). Migration `add_service_choices_and_ask_again_reason`, two nullable columns. Screenshots in `evidence/ux/service-choices/`.
 - The adversarial review fixes: the stored choice carries the project key and the GPC flag (older choices are asked again once), returning GPC visitors in opt-out regions are rejected before anything runs, a revoke stops loaded iframes, other tabs follow a choice, beacons go out with fetch keepalive and two retries, and the endpoint refuses partial choices and drops repeats within 24 hours; the publish pointer moves after commit (`publish:pointers` repairs it); the scanner runs Chromium sandboxed (off on Fargate), keeps its credentials from the browser and bounds pages, results and claims; scan reports show coverage per pass; the client approves the frozen request it sees; `tcf:sync` retries stale projects and keeps experiment variants' TCF texts; the installer asks for a setup code from the host's files.
-- Settled while merging: a change of one service is not a repeat. A scan past its deadline waits until its browser context is closed.
-- The UI chunk budget is 8 KB for now (Mike); the chunk is 6,386 B. The loader is 4,344 B and its check stands at a proposed 4.5 KB ([0015](decisions/0015-performance-targets.md)).
+- Settled with Mike on 2026-12-02: a beacon is a repeat only when it equals the visitor's latest record, services included, and the runtime stops resending a choice the visitor replaced. Markup that names a service the project doesn't have falls back to the service of its host and warns in the console (found on www.drivenbyprofessionals.net, whose video never loaded; its markup is fixed and live, `deb14ec` in that repo). A scan past its deadline waits until its browser context is closed.
+- The UI chunk budget is 8 KB for now (Mike); the chunk is 6,408 B. The loader budget is 5 KB for now (Mike, [0015](decisions/0015-performance-targets.md)); the loader is 4,437 B.
 
 Checked on the merged code: `bin/gate` (without `tests/Reactive`), `bun run check` in packages/runtime, fixtures and scanner, `deploy/aws/check`, and `bun tests/e2e/{consent,project,publish,managed,tcf-validate,scan,installer,dashboard,locales}.ts` and `locales.ts --tcf`. `tests/Feature` on a local MySQL 26.10: 664 passed, 2 failed in `ReactiveEndpointsTest` (`SAVEPOINT trans2 does not exist`), a file neither branch changed; CI runs MySQL 8.4. Not verified: the sandbox setting on real Fargate and in a real GitHub Action run, Firefox and Safari.
 
@@ -49,7 +49,7 @@ Checked: `bin/gate` (without `tests/Reactive`), `bun run check` in packages/runt
 ## Merged on 2026-12-01 (from `t3/cookie-consent-ux-direction`)
 
 - The 2027 design direction, rated by Mike and built ([design](design.md#settled-rules)). Admin: paper canvas with 8% hairlines, Geist, teal accent only for what reaches visitors (highlights are a neutral tint), the dashboard and statistics as one sheet, the publish review with three answers and live and proposed banner side by side (from `projects.preview`), the client approval with both banners. Banner: "Choose what to allow" row, new tokens, round switches, "Always on", services row, placeholder with "Always allow <provider>" (accepts its category and records a choice; not in TCF projects), optional texts `placeholderAllow`, `alwaysOn`, `serviceCount` in 27 locales (EN and DE approved by Mike), responsive iframe markup. UI chunk budget 5.5 KB (Mike, [0015](decisions/0015-performance-targets.md)); the chunk is 5,359 B.
-- YouTube's cookieless mode is its own catalogue entry, `youtube-nocookie` ("YouTube (privacy-enhanced)", `www.youtube-nocookie.com`), in functional like Google Maps (Mike); `youtube` keeps marketing and lost that host. Its EN and DE description waits for Mike's approval, 25 AI drafts.
+- YouTube's cookieless mode is its own catalogue entry, `youtube-nocookie` ("YouTube (privacy-enhanced)", `www.youtube-nocookie.com`), in functional like Google Maps (Mike); `youtube` keeps marketing and lost that host. Its EN and DE description was changed and approved by Mike on 2026-12-02, 25 AI drafts.
 
 Checked: `bin/gate` (without `tests/Reactive`), the runtime budget, `locales:check`, and `bun tests/e2e/{project,screens,publish,consent}.ts`; before the merge each half ran its own suites green (dashboard, shell, onboarding, locales and `--tcf`, tcf-validate, runtime and fixtures checks).
 
@@ -75,8 +75,6 @@ Checked: CI (PHPUnit on SQLite, MySQL and MySQL with Redis, shared-host smoke, i
 
 ## Unmerged branches
 
-- `t3/managed-script-nonce` (`b6379f8`): superseded, the nonce is in `main` with 0028. Can be deleted.
-- `t3/isolate-redis-key-prefixes`: crumb's local Redis keys set apart by prefix. `.env.example` names every prefix (databases 6 and 7, `crumb-database-`, `crumb_horizon:`, `crumb-cache-`, `crumb-session`, `crumb:reverb`), `bin/worktree-redis` gives a worktree `crumb-wt-<tag>-` and deletes its keys by that prefix, and the reactive suite writes under `crumb-test-reactive-`. Checked: the reactive suite on MySQL and Redis, pint, PHPStan, a worktree run with a cache key, a plain key, a queued job and Horizon, then the cleanup. Waiting for Mike's merge.
 - `t3/finish-shopify-install-guide` (`c410c71`): the Shopify consent bridge, parked. During a re-ask in an opt-out region it sends the preselected categories to Shopify before the visitor answers; it needs `crumb.state()` to tell a re-ask from a saved choice. Its commits are in `main`'s history but reverted by `f967774`. It replaces `t3/shopify-consent-install-guide` (WIP `e8c9542`, worktree `~/.t3/worktrees/crumb/t3-4cedd6e9-03a452e999c3bc83`, which holds uncommitted files that aren't ours).
 - Shared Valkey code on `valkey-shared` in barkeep (`84b3663`), roadie (`41f17405`, worktree `.claude/worktrees/valkey-shared`) and b10cks (`90f731f1`, worktree `cms-valkey-shared`). Not merged; they ship with the Valkey runbook.
 
@@ -86,12 +84,7 @@ Since 2026-12-01 (`3b69b79`) `crumb-web`, `crumb-horizon`, `crumb-scheduler` and
 
 ## Waiting on Mike
 
-- Choices that go back within 24 hours are not recorded: after accept, reject, accept, the last beacon equals the first record, so the endpoint drops it and the records end on "reject" (the same for a withdrawal). Comparing with the latest record only fixes it, but then the runtime must stop retrying a choice the visitor has replaced, and such a choice may go unrecorded. Recommended before the push.
-- The loader budget: 4.5 KB instead of 4 KB ([0015](decisions/0015-performance-targets.md)).
-- The push of `main`, which deploys hosted crumb.
-- The EN and DE banner text `language` ("Language", "Sprache"), the name of the language switcher.
-- Whether to publish or delete the four older draft GitHub releases (`v2026.12.1-4e57e29` to `v2026.12.2-9c95a89`). `v2026.12.2-6c0905a` is published.
-- The EN and DE description of `youtube-nocookie` ("Plays embedded videos in YouTube's privacy-enhanced mode, which sets no cookies before you play a video. Playing it sends data such as your IP address to Google.").
+- Publishing the drivenbyprofessionals.net project in the admin once the deploy is live: its current file's runtime puts no nonce on inline managed scripts, so the site's CSP blocks one after "Accept all", likely Tag Manager. Check the site afterwards.
 - Completing the signup from the invite mail and accepting the draft DPA for Coder's Cantina's team, then a test project for the step 19 check (publish, the banner file with `self.crumbRegion`, a recorded choice with Mike's own network).
 - Confirming the `crumb-alerts` SNS subscription mail (the newest one).
 - The b10cks move to the shared Valkey in a quiet hour, and later the removal of `roadie-production` (after 2026-12-02 23:00 UTC) and of the old `b10cks` cache, each with its own yes.
