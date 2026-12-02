@@ -168,6 +168,9 @@ final class PublishChangesTest extends TestCase
         $this->assertSame([['settings-button', null, 'edge-right', false], ['settings-button-margin', 'edge-right', '0,80', false]], $described());
 
         $this->mutate('projects.publish', ['id' => $project->id])->assertOk();
+        $project->update(['theme' => [...$project->theme, 'settingsButtonIcon' => 'cookie']]);
+        $this->assertSame([['settings-button-icon', null, 'cookie', false]], $described());
+
         $project->update(['theme' => [...$project->theme, 'settingsButton' => 'link']]);
         $this->assertSame([['settings-button', null, null, false]], $described(), 'a link publishes no button, so its margins go without a line');
     }

@@ -229,6 +229,10 @@ final class ProjectEditingTest extends TestCase
         $this->mutate('projects.updateTheme', $theme('edge-right', [200, 600]))->assertOk()->assertJsonPath('result.settingsButtonMargin', [200, 600]);
         $this->assertEquals([...$stored, 'settingsButton' => 'edge-right', 'settingsButtonMargin' => [200, 600]], $project->fresh()?->theme);
 
+        $this->mutate('projects.updateTheme', [...$theme('edge-right'), 'settingsButtonIcon' => 'star'])->assertJsonValidationErrors('settingsButtonIcon');
+        $this->mutate('projects.updateTheme', [...$theme('edge-right'), 'settingsButtonIcon' => 'cookie'])->assertOk()->assertJsonPath('result.settingsButtonIcon', 'cookie');
+        $this->assertEquals([...$stored, 'settingsButton' => 'edge-right', 'settingsButtonIcon' => 'cookie'], $project->fresh()?->theme);
+
         // A link or no trigger at all has no button to place.
         $this->mutate('projects.updateTheme', $theme('link', [24, 24]))->assertOk()->assertJsonPath('result.settingsButtonMargin', null);
         $this->assertEquals([...$stored, 'settingsButton' => 'link'], $project->fresh()?->theme);

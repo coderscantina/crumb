@@ -26,6 +26,9 @@ final class Theme
     /** Where the settings button sits, or `link` for a site that links to the settings itself. */
     public const array TRIGGERS = ['bottom-left', 'bottom-right', 'edge-left', 'edge-right', 'link'];
 
+    /** What the settings button shows. The crumb mark is the runtime's default, so it is not stored. */
+    public const array ICONS = ['crumb', 'cookie'];
+
     /** The largest settings button margins in px: from the side, from the bottom. */
     public const array MAX_MARGIN = [200, 600];
 
@@ -84,8 +87,8 @@ final class Theme
      * and its margins, or nothing when the site links to the settings itself
      * or has no way back to them.
      *
-     * @param  array{settingsButton?: string, settingsButtonMargin?: array{int, int}}  $theme
-     * @return array{settingsButton?: string, settingsButtonMargin?: array{int, int}}
+     * @param  array{settingsButton?: string, settingsButtonMargin?: array{int, int}, settingsButtonIcon?: string}  $theme
+     * @return array{settingsButton?: string, settingsButtonMargin?: array{int, int}, settingsButtonIcon?: string}
      */
     public static function trigger(array $theme): array
     {
@@ -94,14 +97,14 @@ final class Theme
             return [];
         }
 
-        return ['settingsButton' => $button, ...array_intersect_key($theme, ['settingsButtonMargin' => true])];
+        return ['settingsButton' => $button, ...array_intersect_key($theme, ['settingsButtonMargin' => true, 'settingsButtonIcon' => true])];
     }
 
     /**
      * What breaks the guardrails, by field, as translation keys with their
      * replacements. Empty when the theme may be saved.
      *
-     * @param  array{layout: string, position: string, tokens: array<string, string|array<string, string>>, css: string, settingsButton?: string, settingsButtonMargin?: array{int, int}, languageSwitcher?: true}  $theme
+     * @param  array{layout: string, position: string, tokens: array<string, string|array<string, string>>, css: string, settingsButton?: string, settingsButtonMargin?: array{int, int}, settingsButtonIcon?: string, languageSwitcher?: true}  $theme
      * @return array<string, string>
      */
     public static function violations(array $theme): array

@@ -342,6 +342,11 @@ final readonly class DescribeChanges
             $changes[] = new PublishChangeData(Type::SettingsButtonMargin, key: $after['settingsButton'], to: is_array($margin) ? implode(',', $margin) : null);
         }
 
+        $icon = $after['settingsButtonIcon'] ?? 'crumb';
+        if (isset($before['settingsButton'], $after['settingsButton']) && ($before['settingsButtonIcon'] ?? 'crumb') !== $icon) {
+            $changes[] = new PublishChangeData(Type::SettingsButtonIcon, to: $icon);
+        }
+
         if (($before['languageSwitcher'] ?? false) !== ($after['languageSwitcher'] ?? false)) {
             $changes[] = new PublishChangeData(Type::LanguageSwitcher, to: ($after['languageSwitcher'] ?? false) ? 'on' : null);
         }

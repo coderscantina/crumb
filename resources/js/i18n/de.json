@@ -1672,9 +1672,14 @@
         "form": "Form",
         "forms": {
           "button": "Datenschutz-Button",
-          "buttonHint": "Ein kleiner Cookie-Button auf jeder Seite, sobald Besucher gewählt haben. Seiten mit den Cookie-Informationen kommen ohne ihn aus.",
+          "buttonHint": "Ein kleiner Button auf jeder Seite, sobald Besucher gewählt haben. Seiten mit den Cookie-Informationen kommen ohne ihn aus.",
           "link": "Datenschutz-Link",
           "linkHint": "Kein Button. Deine Website verlinkt die Cookie-Einstellungen selbst, etwa im Footer."
+        },
+        "icon": "Symbol",
+        "icons": {
+          "crumb": "crumb-Logo",
+          "cookie": "Cookie"
         },
         "place": "Position",
         "places": {
@@ -1706,7 +1711,7 @@
       "wayBack": "Zugang",
       "wayBackNotes": {
         "button": "Nach der Wahl, auf jeder Seite ohne die Cookie-Informationen. Ein Klick auf den Button öffnet die Einstellungen.",
-        "link": "Diesen Link setzt deine Website selbst. Der Platz im Footer ist ein Beispiel.",
+        "link": "Diesen Link setzt deine Website selbst. Wo er steht, entscheidet die Website. Ein Klick darauf öffnet die Einstellungen.",
         "none": "Nach der Wahl führt nichts auf der Seite zurück zu den Einstellungen."
       },
       "desktop": "Desktop",
@@ -2065,6 +2070,7 @@
       "settings-button-margin": "Der Datenschutz-Button sitzt {side} px von der Seite und {bottom} px vom unteren Rand entfernt",
       "settings-button-margin-edge": "Der Datenschutz-Button sitzt {bottom} px vom unteren Rand entfernt",
       "settings-button-margin-off": "Der Datenschutz-Button bekommt wieder seinen Standardabstand zur Ecke",
+      "settings-button-icon": "Der Datenschutz-Button zeigt: {to}",
       "language-switcher": "Das Banner bietet einen Sprachwähler",
       "language-switcher-off": "Der Sprachwähler entfällt",
       "shared-consent": "Die Einwilligung gilt für alle Subdomains von {to}",

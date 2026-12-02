@@ -129,7 +129,7 @@ final class PublishTest extends TestCase
             'imprint_url' => 'https://example.com/imprint',
             'cookie_domain' => 'example.com',
             'policy_regions' => ['EEA' => 'opt-in', 'US-CA' => 'opt-out'],
-            'theme' => ['layout' => 'bar', 'position' => 'bottom', 'tokens' => ['primary' => '#0f6b5c', 'radius' => '4px'], 'css' => '.title { letter-spacing: 0; }', 'settingsButton' => 'edge-left', 'settingsButtonMargin' => [0, 96], 'languageSwitcher' => true],
+            'theme' => ['layout' => 'bar', 'position' => 'bottom', 'tokens' => ['primary' => '#0f6b5c', 'radius' => '4px'], 'css' => '.title { letter-spacing: 0; }', 'settingsButton' => 'edge-left', 'settingsButtonMargin' => [0, 96], 'settingsButtonIcon' => 'cookie', 'languageSwitcher' => true],
             'texts' => ['de' => ['banner.title' => 'Datenschutz']],
         ]);
         Service::factory()->create(['project_id' => $project->id, 'key' => 'ga4', 'consent_mode' => ['analytics_storage'], 'storage' => [['type' => 'local', 'key' => '_ga*']]]);
@@ -157,7 +157,7 @@ final class PublishTest extends TestCase
         $this->assertSame(4, $configs, 'two versioned files and two pointers');
         $config = $this->configIn((string) $this->disk->get("p_{$project->key}.v1.js"));
         $this->assertStringContainsString('"cookieDomain":"example.com"', $config);
-        $this->assertStringContainsString('"settingsButton":"edge-left","settingsButtonMargin":[0,96]', $config);
+        $this->assertStringContainsString('"settingsButton":"edge-left","settingsButtonMargin":[0,96],"settingsButtonIcon":"cookie"', $config);
         $this->assertStringContainsString('"languageSwitcher":true', $config);
         $this->assertStringNotContainsString('cookieDomain', $this->configIn((string) $this->disk->get("p_{$empty->key}.v1.js")), 'both fields are optional');
         $this->assertStringNotContainsString('settingsButton', $this->configIn((string) $this->disk->get("p_{$empty->key}.v1.js")));

@@ -38,6 +38,8 @@ final class UpdateProjectThemeArgs extends Data
         /** @var array{int, int}|null */
         #[LiteralTypeScriptType('[number, number] | null')]
         public ?array $settingsButtonMargin = null,
+        #[In(Theme::ICONS), LiteralTypeScriptType("'crumb' | 'cookie'")]
+        public string $settingsButtonIcon = 'crumb',
         public bool $languageSwitcher = false,
     ) {}
 
@@ -54,9 +56,9 @@ final class UpdateProjectThemeArgs extends Data
     }
 
     /**
-     * The theme as stored. Margins only with a button to place.
+     * The theme as stored. Margins and icon only with a button to place.
      *
-     * @return array{layout: string, position: string, tokens: array<string, string|array<string, string>>, css: string, settingsButton?: string, settingsButtonMargin?: array{int, int}, languageSwitcher?: true}
+     * @return array{layout: string, position: string, tokens: array<string, string|array<string, string>>, css: string, settingsButton?: string, settingsButtonMargin?: array{int, int}, settingsButtonIcon?: string, languageSwitcher?: true}
      */
     public function theme(): array
     {
@@ -69,6 +71,7 @@ final class UpdateProjectThemeArgs extends Data
             'css' => trim($this->css ?? ''),
             ...($this->settingsButton !== null ? ['settingsButton' => $this->settingsButton] : []),
             ...($button && $this->settingsButtonMargin !== null ? ['settingsButtonMargin' => array_map(intval(...), $this->settingsButtonMargin)] : []),
+            ...($button && $this->settingsButtonIcon !== 'crumb' ? ['settingsButtonIcon' => $this->settingsButtonIcon] : []),
             ...($this->languageSwitcher ? ['languageSwitcher' => true] : []),
         ];
     }

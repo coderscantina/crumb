@@ -10,7 +10,7 @@ export interface PreviewBanner {
 
 /** What the document below offers the admin once the banner's UI chunk has loaded. */
 export interface PreviewFrame extends Window {
-  /** Draws the banner again in place, without reloading anything. `link` shows a link to the settings in the page's footer. */
+  /** Draws the banner again in place, without reloading anything. `link` shows a link to the settings in the page's text. */
   crumbPreview?: (banner: PreviewBanner, layer: PreviewLayer, link: string | null) => void
 }
 
@@ -32,7 +32,7 @@ export const previewDocument = (banner: PreviewBanner, compact: boolean): string
   return `<!doctype html><html lang="${banner.texts.locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>:root{color-scheme:light dark}body{margin:0;font:15px/1.6 system-ui,sans-serif;background:light-dark(#f4f4f6,#121215);color:light-dark(#3a3a40,#b9b9c0)}
 main{max-width:720px;margin:0 auto;padding:40px 24px;display:grid;gap:16px}${compact ? 'html{zoom:.5}' : ''}i{display:block;height:12px;border-radius:6px;background:light-dark(#dcdce2,#2a2a30)}main i:nth-child(1){height:28px;width:60%}main i:nth-child(3n){width:85%}
-footer{position:fixed;inset:auto 0 0;display:flex;align-items:center;justify-content:center;gap:24px;padding:14px 24px;background:light-dark(#e6e6eb,#1d1d22)}footer[hidden]{display:none}footer i{width:72px}footer a{color:inherit;white-space:nowrap}</style>
+p{max-width:720px;margin:0 auto;padding:0 24px}p a{color:inherit}</style>
 <script>(function(){var p=${data},factory,host,ui,starting=true,shown,scrolls={};
 try{document.cookie='crumb=; max-age=0; path=/';localStorage.removeItem('crumb')}catch(e){}
 navigator.sendBeacon=function(){return true};
@@ -62,7 +62,7 @@ if(layer==='after')ui.button();else{ui.show(false);if(layer==='settings')ui.show
 var still=document.createElement('style');still.textContent='.layer{animation:none!important}';document.querySelector('[data-crumb-banner]').shadowRoot.append(still)}
 page.style.display='';
 layers().forEach(function(element,index){element.scrollTop=scrolled[index]||0});
-var footer=document.querySelector('footer');footer.hidden=!(layer==='after'&&link);footer.querySelector('a').textContent=link||''}
+var way=document.querySelector('p');way.hidden=!(layer==='after'&&link);way.firstChild.textContent=link||''}
 })()${END}
-<script src="${loader}" onerror="crumbFailed()">${END}</head><body><main aria-hidden="true">${'<i></i>'.repeat(10)}</main><footer hidden><i></i><a href="#" onclick="crumb.open();return false"></a><i></i></footer></body></html>`
+<script src="${loader}" onerror="crumbFailed()">${END}</head><body><main aria-hidden="true">${'<i></i>'.repeat(10)}</main><p hidden><a href="#" onclick="crumb.open();return false"></a></p></body></html>`
 }

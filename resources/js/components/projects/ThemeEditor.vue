@@ -234,6 +234,7 @@ const form = useReactiveForm(() => props.project, {
     'css',
     'settingsButton',
     'settingsButtonMargin',
+    'settingsButtonIcon',
     'languageSwitcher',
   ],
   equals: sameTheme,
@@ -293,7 +294,10 @@ const previewConfig = computed(() => {
       tokens: set(previewing.value ? withPreset(theme.tokens, previewing.value) : theme.tokens),
       css: theme.css,
       ...(theme.languageSwitcher && { languageSwitcher: true }),
-      ...(buttonPlace.value && { settingsButton: buttonPlace.value }),
+      ...(buttonPlace.value && {
+        settingsButton: buttonPlace.value,
+        settingsButtonIcon: theme.settingsButtonIcon,
+      }),
       ...(buttonPlace.value &&
         theme.settingsButtonMargin && { settingsButtonMargin: theme.settingsButtonMargin }),
     },
@@ -651,6 +655,7 @@ const PICK =
       <PrivacyTriggerField
         :trigger="theme.settingsButton"
         :margin="theme.settingsButtonMargin"
+        :icon="theme.settingsButtonIcon"
         :disabled="!access.canEdit.value"
         :tcf="Boolean(preview.data.value?.config.tcf)"
         :spacing="theme.tokens.spacing"
@@ -661,6 +666,7 @@ const PICK =
           fieldError('settingsButtonMargin')
         "
         @update:trigger="(value) => ((theme.settingsButton = value), (layer = 'after'))"
+        @update:icon="(value) => ((theme.settingsButtonIcon = value), (layer = 'after'))"
         @update:margin="(value) => ((theme.settingsButtonMargin = value), (layer = 'after'))"
       />
 

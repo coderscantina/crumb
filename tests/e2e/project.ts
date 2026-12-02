@@ -254,14 +254,20 @@ try {
   const back = preview.locator('[data-crumb-button] .reopen')
   await page.locator('[data-trigger-place="edge-right"]').click()
   const placed = await back.getAttribute('data-position')
+  await page.locator('[data-trigger-icon="cookie"]').click()
+  const cookie = await back.locator('path[stroke]').count()
   await back.click()
   const opened = await preview.locator('[data-crumb-banner] .settings[open]').count()
   await page.locator('[data-trigger-form="link"]').click()
   const linked = await preview.getByRole('link', { name: 'Cookie settings' }).count()
   await page.locator('[data-trigger-enabled]').click()
   check(
-    placed === 'edge-right' && opened === 1 && linked === 1 && (await back.count()) === 0,
-    'the preview shows the way back where it is put, as a button that opens the settings or as a link'
+    placed === 'edge-right' &&
+      cookie === 1 &&
+      opened === 1 &&
+      linked === 1 &&
+      (await back.count()) === 0,
+    'the preview shows the way back where it is put, as a button with the picked icon that opens the settings or as a link'
   )
   await page.locator('[data-layout="bar"]').click()
   await preview.locator('[data-crumb-banner] [data-layout="bar"]').waitFor()

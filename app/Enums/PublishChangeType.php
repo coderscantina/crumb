@@ -41,6 +41,8 @@ enum PublishChangeType: string
     case SettingsButton = 'settings-button';
     /** The settings button's margins: `to` as "side,bottom" or null for the default, `key` where it sits. */
     case SettingsButtonMargin = 'settings-button-margin';
+    /** What the settings button shows: `to` is `crumb` or `cookie`. */
+    case SettingsButtonIcon = 'settings-button-icon';
     /** The language switcher: `to` is `on`, or null when it is removed. */
     case LanguageSwitcher = 'language-switcher';
     /** The domain whose subdomains share one consent: `to`, or null when sharing stops (0021). */

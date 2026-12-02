@@ -68,6 +68,10 @@ export type Theme = {
    */
   settingsButtonMargin?: [number, number];
   /**
+   * What the settings button shows: the crumb mark or a cookie. Optional, added in schema 1: without it the crumb mark.
+   */
+  settingsButtonIcon?: "crumb" | "cookie";
+  /**
    * A select in the head of the first and the settings layer that redraws the banner in another of locales.available, for this page view. Shown only with more than one language. Optional, added in schema 1: without it there is no switcher.
    */
   languageSwitcher?: boolean;

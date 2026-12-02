@@ -1672,9 +1672,14 @@
         "form": "Form",
         "forms": {
           "button": "Privacy button",
-          "buttonHint": "A small cookie button on every page once the visitor chose. Pages with the cookie information do without it.",
+          "buttonHint": "A small button on every page once the visitor chose. Pages with the cookie information do without it.",
           "link": "Privacy link",
           "linkHint": "No button. Your site links to the cookie settings itself, for example in the footer."
+        },
+        "icon": "Icon",
+        "icons": {
+          "crumb": "crumb logo",
+          "cookie": "Cookie"
         },
         "place": "Position",
         "places": {
@@ -1706,7 +1711,7 @@
       "wayBack": "Way back",
       "wayBackNotes": {
         "button": "After the choice, on every page without the cookie information. Click the button to open the settings.",
-        "link": "Your site adds this link itself. The place in the footer is an example.",
+        "link": "Your site adds this link itself. Where it sits is up to the site. Click it to open the settings.",
         "none": "After the choice, nothing on the page leads back to the settings."
       },
       "desktop": "Desktop",
@@ -2065,6 +2070,7 @@
       "settings-button-margin": "The privacy button sits {side} px from the side and {bottom} px from the bottom",
       "settings-button-margin-edge": "The privacy button sits {bottom} px from the bottom",
       "settings-button-margin-off": "The privacy button goes back to its default distance from the corner",
+      "settings-button-icon": "The privacy button shows: {to}",
       "language-switcher": "The banner offers a language switcher",
       "language-switcher-off": "The language switcher is removed",
       "shared-consent": "Consent is shared across the subdomains of {to}",

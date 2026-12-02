@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import CrumbMark from '~/components/app/CrumbMark.vue'
+import Icon from '~/components/Icon.vue'
 import CodeSnippet from '~/components/projects/CodeSnippet.vue'
 import { Alert } from '~/components/ui/alert'
 import {
@@ -15,11 +17,12 @@ import { useI18n } from '~/plugins/i18n'
 
 type Trigger = App.Data.ProjectData['settingsButton']
 type Place = Exclude<NonNullable<Trigger>, 'link'>
+type ButtonIcon = App.Data.ProjectData['settingsButtonIcon']
 type Margin = NonNullable<App.Data.ProjectData['settingsButtonMargin']>
 
 /**
- * How visitors get back to the cookie settings: a settings button where it
- * sits and its margins, a link the site adds itself, or nothing. `spacing`
+ * How visitors get back to the cookie settings: a settings button with its
+ * icon, where it sits and its margins, a link the site adds itself, or nothing. `spacing`
  * is the theme's spacing token, whose three quarters are the default
  * margins. On a TCF project the runtime shows the button bottom left when
  * the theme has none (docs/tcf.md, C14), and this says so.
@@ -34,6 +37,7 @@ const props = defineProps<{
 
 const trigger = defineModel<Trigger>('trigger', { required: true })
 const margin = defineModel<Margin | null>('margin', { required: true })
+const icon = defineModel<ButtonIcon>('icon', { required: true })
 
 const { t } = useI18n()
 
@@ -47,13 +51,27 @@ watch(trigger, (value) => {
   if (isPlace(value)) last.value = value
 })
 
+// Without a button nothing of it is stored, so its margins and icon go with it and come back with it.
+let kept: { margin: Margin | null; icon: ButtonIcon } = { margin: null, icon: 'crumb' }
+const pick = (next: Trigger) => {
+  if (place.value && !isPlace(next)) {
+    kept = { margin: margin.value, icon: icon.value }
+    margin.value = null
+    icon.value = 'crumb'
+  } else if (!place.value && isPlace(next)) {
+    margin.value = kept.margin
+    icon.value = kept.icon
+  }
+  trigger.value = next
+}
+
 const enabled = computed({
   get: () => trigger.value !== null,
-  set: (on: boolean) => (trigger.value = on ? last.value : null),
+  set: (on: boolean) => pick(on ? last.value : null),
 })
 const form = computed({
   get: () => (trigger.value === 'link' ? 'link' : 'button'),
-  set: (value: string) => (trigger.value = value === 'link' ? 'link' : last.value),
+  set: (value: string) => pick(value === 'link' ? 'link' : last.value),
 })
 const place = computed(() => (isPlace(trigger.value) ? trigger.value : null))
 
@@ -146,17 +164,54 @@ const PAGE =
             />
             <span
               v-else
-              class="absolute inset-x-0 bottom-0 flex h-2.5 items-center gap-1 bg-border-strong px-1"
-            >
-              <span class="h-px w-2 bg-current/40" />
-              <span class="h-px w-3 bg-current" />
-            </span>
+              class="absolute bottom-2 left-2 h-px w-4 bg-current"
+            />
           </span>
         </label>
       </RadioGroup>
     </fieldset>
 
     <template v-if="place">
+      <fieldset class="grid gap-2">
+        <legend class="sr-only">{{ t('projects.theme.trigger.icon') }}</legend>
+        <p
+          class="text-sm font-medium text-muted select-none"
+          aria-hidden="true"
+        >
+          {{ t('projects.theme.trigger.icon') }}
+        </p>
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            v-for="choice in ['crumb', 'cookie'] as const"
+            :key="choice"
+            type="button"
+            :class="PICK"
+            :aria-pressed="icon === choice"
+            :disabled="disabled"
+            :data-trigger-icon="choice"
+            @click="icon = choice"
+          >
+            <span
+              class="grid size-8 shrink-0 place-items-center"
+              aria-hidden="true"
+            >
+              <CrumbMark
+                v-if="choice === 'crumb'"
+                class="size-5.5"
+              />
+              <Icon
+                v-else
+                name="lucide:cookie"
+                class="size-5.5"
+              />
+            </span>
+            <span class="text-sm font-medium">{{
+              t(`projects.theme.trigger.icons.${choice}`)
+            }}</span>
+          </button>
+        </div>
+      </fieldset>
+
       <fieldset class="grid gap-2">
         <legend class="sr-only">{{ t('projects.theme.trigger.place') }}</legend>
         <p

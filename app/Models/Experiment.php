@@ -71,7 +71,7 @@ class Experiment extends Model
      * settings button and language switcher, so variant b's visitors can reopen
      * their settings and change the language too.
      *
-     * @return array{layout: string, position: string, tokens: array<string, string>, css: string, settingsButton?: string, settingsButtonMargin?: array{int, int}, languageSwitcher?: true}
+     * @return array{layout: string, position: string, tokens: array<string, string>, css: string, settingsButton?: string, settingsButtonMargin?: array{int, int}, settingsButtonIcon?: string, languageSwitcher?: true}
      */
     public function themeFor(Project $project): array
     {

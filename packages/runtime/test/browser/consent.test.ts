@@ -489,6 +489,17 @@ describe("settings button", () => {
     expect(await place({ settingsButton: "bottom-right", settingsButtonMargin: [40, 24] })).toMatchObject({ right: 40, bottom: 24 });
   });
 
+  test("shows the crumb mark, or a cookie when the theme asks for it", async () => {
+    const path = async (icon?: "cookie") => {
+      const { page } = await visit("http://www.shared.localhost/", {
+        edit: (config) => ({ ...config, theme: { ...config.theme, settingsButton: "bottom-left", ...(icon && { settingsButtonIcon: icon }) } }),
+      });
+      await banner(page).getByRole("button", { name: "Reject all" }).click();
+      return button(page).locator("path").getAttribute("stroke");
+    };
+    expect([await path(), await path("cookie")]).toEqual([null, "currentColor"]);
+  });
+
   test("is not shown on a page with the cookie information, nor without the theme option", async () => {
     const { server, page } = await visit("http://managed.localhost/", {
       edit: (config) => (config.project === "fxmanaged" ? { ...config, theme: { ...config.theme, settingsButton: "bottom-right" } } : config),

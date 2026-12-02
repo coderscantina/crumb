@@ -26,6 +26,7 @@ const PLACES = {
   look: ['theme', 'lucide:palette'],
   'settings-button': ['theme', 'lucide:cookie'],
   'settings-button-margin': ['theme', 'lucide:cookie'],
+  'settings-button-icon': ['theme', 'lucide:cookie'],
   'language-switcher': ['theme', 'lucide:languages'],
   'shared-consent': ['settings', 'lucide:link-2'],
   'policy-default': ['policy', 'lucide:scale'],
@@ -96,6 +97,7 @@ export function describeChange(change: Change, t: Translate) {
     look: {},
     'settings-button': { to: change.to && t(`projects.theme.trigger.places.${change.to}`) },
     'settings-button-margin': { side: margin[0], bottom: margin[1] },
+    'settings-button-icon': { to: t(`projects.theme.trigger.icons.${change.to}`) },
     'language-switcher': {},
     'shared-consent': { to: change.to },
     'policy-default': {
