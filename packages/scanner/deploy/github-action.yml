@@ -24,9 +24,8 @@ jobs:
   scan:
     runs-on: ubuntu-24.04
     timeout-minutes: 55
-    # The Playwright image of the version the worker pins, so Chromium and its
-    # system libraries are already installed.
-    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    # On the runner itself, as its unprivileged user, so Chromium can start
+    # with its sandbox (a job container runs as root, where it cannot).
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,6 +43,11 @@ jobs:
           cp -r packages/scanner "$RUNNER_TEMP/scanner"
           cd "$RUNNER_TEMP/scanner"
           bun install --production
+          bunx playwright install --with-deps chromium-headless-shell
+      # Ubuntu 24.04 keeps unprivileged user namespaces from programs without
+      # an AppArmor profile, and Chromium's sandbox needs them.
+      - name: Allow Chromium's sandbox
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Scan
         working-directory: ${{ runner.temp }}/scanner
         run: bun src/cli.ts --once

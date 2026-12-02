@@ -43,14 +43,37 @@ final class ScanReportTest extends TestCase
     private function scanned(): array
     {
         $project = $this->projectFor(ClientRights::Edit);
-        $before = $this->scanOf($project, ScanStatus::Done, attributes: ['finished_at' => now()->subWeek(), 'pages' => ['https://'.self::SITE.'/']]);
+        $home = 'https://'.self::SITE.'/';
+        $shop = 'https://'.self::SITE.'/shop';
+        $before = $this->scanOf($project, ScanStatus::Done, attributes: ['finished_at' => now()->subWeek(), 'pages' => [$home], 'result' => $this->observing([$home])]);
         $this->findingOf($before, ['name' => '_ga']);
         $this->findingOf($before, ['name' => 'old_cookie']);
-        $latest = $this->scanOf($project, ScanStatus::Done, attributes: ['finished_at' => now(), 'pages' => ['https://'.self::SITE.'/', 'https://'.self::SITE.'/shop']]);
+        $latest = $this->scanOf($project, ScanStatus::Done, attributes: ['finished_at' => now(), 'pages' => [$home, $shop], 'result' => $this->observing([$home, $shop])]);
         $this->findingOf($latest, ['name' => '_ga']);
         $this->findingOf($latest, ['name' => '_fbp', 'before_consent' => true]);
 
         return [$project, $before, $latest];
+    }
+
+    /**
+     * A stored result that observed these pages in both passes.
+     *
+     * @param  array<int, string>  $pages
+     * @param  array<int, string>  $failedAfterAccepting  pages the accept-all pass did not observe
+     * @return array<string, mixed>
+     */
+    private function observing(array $pages, array $failedAfterAccepting = []): array
+    {
+        $loads = [];
+        foreach (Scan::PASSES as $pass) {
+            foreach ($pages as $url) {
+                if ($pass === 'no-consent' || ! in_array($url, $failedAfterAccepting, true)) {
+                    $loads[] = $this->pageScan($url, $pass);
+                }
+            }
+        }
+
+        return ['pages' => $loads, 'errors' => []];
     }
 
     private function share(Scan $scan): string
@@ -84,6 +107,8 @@ final class ScanReportTest extends TestCase
             ->assertJsonPath('data.previousViolations', 0)
             ->assertJsonPath('data.appeared.0.name', '_fbp')
             ->assertJsonPath('data.gone.0.name', 'old_cookie')
+            ->assertJsonPath('data.complete', true)
+            ->assertJsonPath('data.coverage', [['pass' => 'no-consent', 'observed' => 2, 'total' => 2], ['pass' => 'accept-all', 'observed' => 2, 'total' => 2]])
             ->assertJsonMissingPath('data.requestedBy');
 
         // The signature names this scan and this expiry, nothing else.
@@ -94,6 +119,30 @@ final class ScanReportTest extends TestCase
 
         $this->travel(ScanReportLink::DAYS + 1)->days();
         $this->getJson($this->api($link))->assertForbidden();
+    }
+
+    #[Test]
+    public function an_incomplete_scan_reports_its_coverage_and_compares_only_what_both_scans_observed(): void
+    {
+        $this->createAndActAs(role: 'member');
+        $project = $this->projectFor(ClientRights::Edit);
+        $home = 'https://'.self::SITE.'/';
+        $shop = 'https://'.self::SITE.'/shop';
+        $before = $this->scanOf($project, ScanStatus::Done, attributes: ['finished_at' => now()->subWeek(), 'pages' => [$home], 'result' => $this->observing([$home])]);
+        $this->findingOf($before, ['name' => 'on_home']);
+        // The shop page failed after accepting this time, so what was seen there says nothing about the shop.
+        $latest = $this->scanOf($project, ScanStatus::Done, attributes: ['finished_at' => now(), 'pages' => [$home, $shop], 'result' => $this->observing([$home, $shop], failedAfterAccepting: [$shop])]);
+        $this->findingOf($latest, ['name' => 'only_where_unseen_before', 'pages' => [$shop]]);
+        $this->findingOf($before, ['name' => 'was_on_shop', 'pages' => [$shop]]);
+
+        $link = $this->share($latest);
+        $this->app['auth']->forgetGuards();
+        $this->getJson($this->api($link))->assertOk()
+            ->assertJsonPath('data.complete', false)
+            ->assertJsonPath('data.coverage.1', ['pass' => 'accept-all', 'observed' => 1, 'total' => 2])
+            ->assertJsonPath('data.violations', 0)
+            ->assertJsonPath('data.appeared', [])
+            ->assertJsonPath('data.gone', [['type' => 'cookie', 'name' => 'on_home', 'scope' => self::SITE, 'violation' => false]]);
     }
 
     #[Test]

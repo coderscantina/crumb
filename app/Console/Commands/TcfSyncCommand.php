@@ -60,10 +60,9 @@ class TcfSyncCommand extends Command
                 ? "Stored Global Vendor List version {$list->version}."
                 : 'Global Vendor List unchanged'.($current !== null ? " at version {$current->version}." : ', none stored yet.'));
 
-            if ($list === null) {
-                return;
-            }
-
+            // Every run, not only on a new list: a project that failed to
+            // republish is tried again, and projects already on the list are
+            // left alone (RepublishTcfProjects).
             $result = $republish->execute();
             $this->components->info('Republished '.count($result['published']).' TCF '.str('project')->plural(count($result['published'])).'.');
             if ($result['installed'] !== []) {

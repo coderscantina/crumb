@@ -45,5 +45,7 @@ final class PreviewData extends Data
         public bool $pendingAsksAgain = false,
         public ?PreviewBannerData $live = null,
         public ?PreviewBannerData $pending = null,
+        /** The waiting request the pending fields describe: what an approval names. */
+        public ?string $pendingId = null,
     ) {}
 }

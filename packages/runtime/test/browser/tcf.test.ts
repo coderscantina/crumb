@@ -613,6 +613,18 @@ describe("limited ads and Consent Mode", () => {
   });
 });
 
+describe("test environments (0026)", () => {
+  test("a test environment keeps its TC string beside its own state name, apart from production's on the same origin", async () => {
+    const { page } = await visit(browser, BLOG, { serve: { edit: (config) => ({ ...config, state: "crumb-fxblogtcftest" }) } });
+    await page.evaluate(() => localStorage.setItem("crumb-tcf", "production"));
+    await banner(page).getByRole("button", { name: "Accept all" }).click();
+    const done = await until(page, "useractioncomplete");
+
+    expect(await page.evaluate(() => localStorage.getItem("crumb-fxblogtcftest-tcf"))).toBe(done.tcString);
+    expect(await stored(page)).toBe("production");
+  });
+});
+
 describe("shared consent", () => {
   const NEWS = "http://news.shared.localhost/";
   const TV = "http://tv.shared.localhost/";

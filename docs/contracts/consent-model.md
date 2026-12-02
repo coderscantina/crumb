@@ -15,7 +15,7 @@ The formats are defined in [schema.v1.json](schema.v1.json) as `$defs/Config`, `
 - **Policy**: the project's consent mode per region. A default mode plus region overrides.
 - **Config version**: a monotonically increasing integer per project, raised on every publish.
 - **Consent scope**: the set of categories and services a visitor was asked about. A publish that adds a service, adds a category, or moves a service to another category changes the scope. So does moving a service to `load: "tcf"`, which runs it after a reject too, and adding TCF vendors or ad tech providers or changing the TCF policy version or the publisher restrictions. Moving a service back to category gating runs it less, so it does not change the scope, also when the operator suspends TCF on a project with such a service. A text or theme change does not, and neither does `consentMode` or a re-ask wait. The person who publishes can also ask every visitor again by hand, with a reason ([0028](../decisions/0028-choices-per-service.md)); the scope version rises and the scope stays.
-- **Consent state**: what the visitor chose, stored by the runtime in a first-party cookie `crumb` (and mirrored to localStorage) after the choice. A test environment stores it under its own name, see [test environments](#test-environments).
+- **Consent state**: what the visitor chose, stored by the runtime in a first-party cookie `crumb` (and mirrored to localStorage) after the choice, with the project key, so another project on the same origin or cookie domain never reads it as its own. A test environment stores it under its own name, see [test environments](#test-environments).
 
 ## Choices per service
 
@@ -88,7 +88,7 @@ Every service lists the `hosts` its scripts and iframes come from, so the runtim
 
 ### Test environments
 
-A test environment ([0026](../decisions/0026-environments.md)) publishes `state`, `crumb-<project key>`, and no `cookieDomain`. The runtime reads and writes its cookie and localStorage mirror under `state` instead of `crumb`, so a choice on the test environment's host never changes production's, and production's choice never answers the test environment, also where production shares its cookie across subdomains. The TC string stays under `crumb-tcf`, which without `cookieDomain` lives in localStorage and belongs to one origin. Added in schema 1 as an optional field; without it the name is `crumb`.
+A test environment ([0026](../decisions/0026-environments.md)) publishes `state`, `crumb-<project key>`, and no `cookieDomain`. The runtime reads and writes its cookie and localStorage mirror under `state` instead of `crumb`, so a choice on the test environment's host never changes production's, and production's choice never answers the test environment, also where production shares its cookie across subdomains. The TC and AC strings take the name `<state>-tcf` instead of `crumb-tcf`, so a test environment on production's origin keeps its own. Added in schema 1 as an optional field; without it the name is `crumb`.
 
 ### Load modes
 
@@ -201,7 +201,7 @@ The `description` of every purpose, special purpose, feature, special feature an
 
 ## Consent beacon
 
-Sent with `navigator.sendBeacon` after each choice to the config's `endpoint`, as a JSON string, so the request is `text/plain` and needs no CORS preflight. No cookies, no auth. `choices` has one entry per non-necessary category, true when all of it was accepted. `region` is null without a region signal.
+Sent with `fetch` and `keepalive` after each choice to the config's `endpoint`, as a JSON string, so the request is `text/plain` and needs no CORS preflight. No cookies, no auth. `choices` has one entry per non-necessary category of the config version, no more and no fewer, true when all of it was accepted. `region` is null without a region signal.
 
 ```json
 { "project": "abc123", "version": 42, "consentId": "<random v4 uuid>", "choices": { "analytics": true, "marketing": false }, "mode": "opt-in", "region": "AT", "gpc": false, "tcString": null }
@@ -213,7 +213,7 @@ On TCF projects with ad tech providers the beacon also carries `acString`, the A
 
 During a banner experiment the beacon carries `variant`, `a` or `b`, on the first choice of a visitor who had no stored choice: the variant whose banner they answered. Later changes, returning visitors and the GPC reject in an opt-out region, which shows no banner, carry none. The endpoint refuses a `variant` for a config version that ran no experiment. Added in schema 1 as an optional field.
 
-The server records a beacon only for a published config version of the project, with choices for that version's categories, and answers `204`; the runtime ignores the answer. It adds the timestamp, the truncated IP and the browser family. The consent ID is generated in the browser and stored in the consent state, so a visitor can quote it in a data request.
+The server records a beacon only for a published config version of the project, with a choice for each of that version's non-necessary categories, and answers `204` with `Access-Control-Allow-Origin: *`, `404` for an unknown project or version, `422` for an invalid body and `429` over a limit. The runtime sends a beacon without a 2xx answer twice more in the same page view, after 2 and 4 seconds, and logs one that was never recorded to the console. A beacon equal to one recorded for the same consent ID and config version within the last 24 hours (same choices, mode, GPC flag, TC and AC string) is answered `204` and not stored again, so a repeat after a lost answer leaves one record. It adds the timestamp, the truncated IP and the browser family. The consent ID is generated in the browser and stored in the consent state, so a visitor can quote it in a data request.
 
 ## Consent records
 

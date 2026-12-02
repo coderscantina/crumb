@@ -33,7 +33,7 @@ describe("experiment variants", () => {
   });
 
   test("a visitor who chose before the experiment keeps the main banner", () => {
-    const stored: Stored = { id: ids[0] ?? "", scope: 1, version: 4, at: 0, accepted: [] };
+    const stored: Stored = { id: ids[0] ?? "", scope: 1, version: 4, at: 0, accepted: [], gpc: false };
     expect(assign(experiment, stored, stored.id)).toBeUndefined();
     expect(assign(experiment, { ...stored, version: 5 }, stored.id)).toBe(assign(experiment, null, stored.id));
   });

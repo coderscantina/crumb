@@ -20,14 +20,16 @@ export interface FixtureServerOptions {
   region?: string;
   /** What the control plane's region lookup, GET /api/consent/region, answers. Without it the lookup is a 404. */
   lookupRegion?: string;
+  /** How many beacons, counted from the first, the endpoint answers with a 503 instead of recording them. */
+  failBeacons?: number;
 }
 
 export interface FixtureServer {
   port: number;
   /** Adds the server's port to a port-free fixture URL such as http://shop.localhost/. */
   url(fixtureUrl: string): string;
-  /** Beacons received on POST /api/consent, valid or not, in arrival order. */
-  beacons: { body: unknown; valid: boolean }[];
+  /** Beacons received on POST /api/consent, valid or not, in arrival order, with the status they were answered with. */
+  beacons: { body: unknown; valid: boolean; status: number }[];
   /** Every request that reached the server, as host and path such as video.localhost/embed/fixture, in arrival order. */
   requests: string[];
   stop(): Promise<void>;
@@ -73,8 +75,9 @@ export async function startFixtureServer(options: FixtureServerOptions = {}): Pr
     if (request.method === "POST" && url.pathname === "/api/consent") {
       const body: unknown = await request.json().catch(() => null);
       const valid = isBeacon(body);
-      beacons.push({ body, valid });
-      return new Response(null, { status: valid ? 204 : 422, headers: { "access-control-allow-origin": "*" } });
+      const status = beacons.length < (options.failBeacons ?? 0) ? 503 : valid ? 204 : 422;
+      beacons.push({ body, valid, status });
+      return new Response(null, { status, headers: { "access-control-allow-origin": "*" } });
     }
     const pointer = url.pathname.match(/^\/p_([a-z0-9]+)\.js$/);
     const pointed = pointer && byProject.get(pointer[1] ?? "");

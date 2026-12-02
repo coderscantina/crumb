@@ -9,8 +9,11 @@ use App\Models\Project;
 use App\Models\Publication;
 use App\Support\RuntimeBuild;
 use Illuminate\Contracts\Filesystem\Filesystem;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use stdClass;
+use Throwable;
 
 /**
  * Writes a publication's files to the publish disk and makes it the live
@@ -35,7 +38,13 @@ use stdClass;
  * published said so with a reason (0028). A version number whose project file already exists is never
  * written twice, since browsers and CDNs keep it forever: a publish that
  * wrote files and then failed to commit leaves a gap, not a changed file.
- * The pointer goes last, so it never names a file that is not there yet.
+ *
+ * The pointer moves only once the publication's row has committed, so it
+ * never names a version the beacon endpoint does not know. Publishes of one
+ * project wait for each other on the project's row, and the pointer always
+ * copies the newest committed version under a lock, so two publishes that
+ * commit close together cannot leave the older one live. A pointer that
+ * failed to move is reported and moved by `publish:pointers`.
  *
  * A system publication can keep the runtime an earlier version was published
  * with (`runtimeOf`): its chunks are on the disk already, so only the config
@@ -53,7 +62,10 @@ final readonly class WritePublication
     public function execute(Project $project, Publication $publication, Compiled $compiled, ?string $runtimeSource = null): Publication
     {
         $disk = Storage::disk((string) config('crumb.publish.disk'));
-        $live = $project->livePublication()->first();
+        // A locking read sees the newest committed rows, also inside a
+        // transaction whose snapshot is older.
+        Project::query()->whereKey($project->id)->lockForUpdate()->value('id');
+        $live = $project->livePublication()->lockForUpdate()->first();
 
         $version = ($live->config_version ?? 0) + 1;
         while ($disk->exists(self::projectFile($project, $version))) {
@@ -101,10 +113,6 @@ final readonly class WritePublication
 
         $source = self::projectSource($config, $runtimeSource);
         $this->put($disk, self::projectFile($project, $version), $source, 'text/javascript; charset=utf-8', self::IMMUTABLE);
-        // The pointer is the project file itself, not a redirect: a static
-        // host or a bucket cannot redirect, and the tag that loads it must
-        // run synchronously before any tag it controls.
-        $this->put($disk, "p_{$project->key}.js", $source, 'text/javascript; charset=utf-8', 'public, max-age='.(int) config('crumb.publish.pointer_max_age'));
 
         $publication->status = PublicationStatus::Published;
         $publication->config_version = $version;
@@ -116,7 +124,40 @@ final readonly class WritePublication
         $publication->published_at = now();
         $publication->save();
 
+        DB::afterCommit(function () use ($project): void {
+            try {
+                $this->point($project);
+            } catch (Throwable $e) {
+                report($e);
+            }
+        });
+
         return $publication;
+    }
+
+    /**
+     * Points `p_<key>.js` at the project's newest committed version. The
+     * pointer is the project file itself, not a redirect: a static host or a
+     * bucket cannot redirect, and the tag that loads it must run
+     * synchronously before any tag it controls.
+     *
+     * @return int|null the version it points at, null without one
+     */
+    public function point(Project $project): ?int
+    {
+        return Cache::lock("crumb:pointer:{$project->id}", 30)->block(10, function () use ($project): ?int {
+            $disk = Storage::disk((string) config('crumb.publish.disk'));
+            $version = $project->livePublication()->first()?->config_version;
+            $source = is_int($version) ? $disk->get(self::projectFile($project, $version)) : null;
+
+            if (! is_int($version) || $source === null) {
+                return null;
+            }
+
+            $this->put($disk, "p_{$project->key}.js", $source, 'text/javascript; charset=utf-8', 'public, max-age='.(int) config('crumb.publish.pointer_max_age'));
+
+            return $version;
+        });
     }
 
     /** `p_<key>.v<N>.js`: the same shape as the runtime's own projectFile(). */

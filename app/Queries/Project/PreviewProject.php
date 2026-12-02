@@ -21,8 +21,9 @@ use Spatie\LaravelData\Data;
  * preview and the publish panel: the config and locale files, what blocks a
  * publish, whether it would ask visitors again, and what it changes against
  * the live version. A request waiting for the client is described the same
- * way, so the client's people see what they approve, and both the live
- * banner and the requested one come along to be drawn side by side.
+ * way and comes with its id, so the client's people see and approve the
+ * request as it was made, never the draft as it is being edited. Both the
+ * live banner and the requested one come along to be drawn side by side.
  *
  * @extends Query<ProjectArgs>
  */
@@ -52,6 +53,7 @@ final class PreviewProject extends Query
         $compiled = $this->compile->execute($project);
         $version = ($live->config_version ?? 0) + 1;
         $asksAgain = $compiled->scopeChangedFrom($live?->scope);
+        $pendingAsksAgain = $pending !== null && ($pending->ask_again_reason !== null || (new Compiled($pending->config, $pending->locales, $pending->scope, []))->scopeChangedFrom($live?->scope));
         $base = $pending ?? $live;
         $localesBase = Project::publishUrl()."/l/{$project->key}.v{$version}/";
 
@@ -68,7 +70,8 @@ final class PreviewProject extends Query
                 $live === null => [],
                 default => $this->describe->execute($live->config, $live->locales, $pending->config, $pending->locales, $live->catalog ?? [], $pending->catalog ?? []),
             },
-            pendingAsksAgain: $pending !== null && ($pending->ask_again_reason !== null || (new Compiled($pending->config, $pending->locales, $pending->scope, []))->scopeChangedFrom($live?->scope)),
+            pendingAsksAgain: $pendingAsksAgain,
+            pendingId: $pending?->id,
             live: $live === null ? null : PreviewBannerData::of($live->config, $live->locales),
             // A request is stored as compiled; stamped like the preview, so it draws the same way.
             pending: $pending === null ? null : PreviewBannerData::of(Compiled::stamp($pending->config, $version, (int) $live?->scope_version, $localesBase), $pending->locales),

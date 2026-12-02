@@ -140,10 +140,23 @@ try {
     `a post without the form's token or from another origin is refused (${forged.status}, ${foreign.status})`
   )
 
+  // Someone who reached the address first, with a valid form but without the host's files, cannot claim the install.
+  const guessed = await postInstall(installCookie, installCookie, undefined, '000000-000000-000000')
+  check(
+    guessed.status === 422 &&
+      guessed.body.includes('This is not the setup code') &&
+      !(await exists(join(root, '.env'))),
+    `a form without the setup code from the host's files is refused (${guessed.status})`
+  )
+
   // Step 3: install.
   await fillForm(page, { ...owner, passwordAgain: owner.password, from: 'crumb@agency.test' })
   await page.getByRole('button', { name: 'Install' }).click()
   await page.getByRole('heading', { name: 'crumb is installed' }).waitFor({ timeout: 60_000 })
+  check(
+    !(await exists(join(root, 'storage/app/setup/setup-code.txt'))),
+    'the setup code is deleted once the install is done'
+  )
   const cron = (await page.locator('pre').textContent()) ?? ''
   check(
     cron === `* * * * * cd ${await realRoot()} && php artisan schedule:run >> /dev/null 2>&1`,
@@ -351,6 +364,7 @@ async function fillForm(
   page: Page,
   values: typeof owner & { passwordAgain: string; from: string }
 ): Promise<void> {
+  await page.locator('#setup_code').fill(await setupCode())
   await page.locator('#app_url').fill(app)
   if (database.connection === 'mysql') {
     await page.getByText('MySQL or MariaDB').click()
@@ -370,14 +384,22 @@ async function fillForm(
   await page.locator('#password_confirmation').fill(values.passwordAgain)
 }
 
-/** Posts a complete install form, by default with the browser's installer cookie as its token. */
+/** The code the installer wrote into the app folder, which the operator reads over FTP. */
+async function setupCode(): Promise<string> {
+  const file = Bun.file(join(root, 'storage/app/setup/setup-code.txt'))
+  return (await file.exists()) ? (await file.text()).trim() : ''
+}
+
+/** Posts a complete install form, by default with the browser's installer cookie as its token and the real setup code. */
 async function postInstall(
   cookie: string,
   token = cookie,
-  origin?: string
+  origin?: string,
+  code?: string
 ): Promise<{ status: number; body: string }> {
   const form = new URLSearchParams({
     _token: token,
+    setup_code: code ?? (await setupCode()),
     app_url: app,
     db_connection: database.connection,
     db_host: database.host ?? '',

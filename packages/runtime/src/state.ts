@@ -13,44 +13,64 @@ export function keepDays(policy: Policy): number {
   return policy.reaskAfterAcceptDays ?? 365;
 }
 
-/** A stored choice. `at` is in Unix seconds, `accepted` holds category keys and `@<key>` per service accepted on its own. */
+/**
+ * A stored choice. `at` is in Unix seconds, `accepted` holds category keys and `@<key>` per service accepted on its
+ * own, `gpc` says whether the browser sent a GPC signal when the visitor made it.
+ */
 export interface Stored {
   id: string;
   scope: number;
   version: number;
   at: number;
   accepted: string[];
+  gpc: boolean;
 }
 
-/** `<consentId>.<scopeVersion>.<version>.<at>.<accepted keys joined by +>`. Keys never contain ., + or @. */
-export function serialize(stored: Stored): string {
-  return [stored.id, stored.scope, stored.version, stored.at, stored.accepted.join("+")].join(".");
-}
+/** The name a project stores its choice under: the config's `state` on a test environment, else crumb. */
+export const stateName = (config: Pick<Config, "state">): string => config.state ?? NAME;
 
-export function parse(value: string | null | undefined): Stored | null {
-  const [id = "", scope = "", version = "", at = "", accepted] = (value ?? "").split(".");
-  if (!/^[0-9a-f-]{36}$/.test(id) || accepted === undefined) return null;
-  return { id, scope: +scope, version: +version, at: +at, accepted: accepted ? accepted.split("+") : [] };
+/**
+ * `<consentId>.<scopeVersion>.<version>.<at>.<accepted keys joined by +>.<project key>.<1 with GPC, else 0>`. Keys
+ * never contain ., + or @.
+ */
+export function serialize(stored: Stored, project: string): string {
+  return [stored.id, stored.scope, stored.version, stored.at, stored.accepted.join("+"), project, +stored.gpc].join(".");
 }
 
 /**
- * Reads the newest choice stored under `state` from the cookies and, unless consent is shared across subdomains
- * (`cookieDomain`), from the localStorage mirror for browsers that dropped the cookie. A host's own cookie can sit beside the shared one from
- * before sharing was turned on or after it was turned off, so the newest wins.
+ * Reads a value written for `project`. A value of another project, which shares the origin or the cookie domain or
+ * had the site before, is no choice here, since its scope versions count another project's publishes. Neither is a
+ * value from before the project key was stored, since nothing tells whose it was: the banner asks again.
  */
-export function read(cookieDomain?: string, state = NAME): Stored | null {
+export function parse(value: string | null | undefined, project: string): Stored | null {
+  const [id = "", scope = "", version = "", at = "", accepted, key, gpc] = (value ?? "").split(".");
+  if (!/^[0-9a-f-]{36}$/.test(id) || key !== project) return null;
+  return { id, scope: +scope, version: +version, at: +at, accepted: accepted ? accepted.split("+") : [], gpc: gpc === "1" };
+}
+
+/**
+ * Reads the project's newest choice from the cookies and, unless consent is shared across subdomains (`cookieDomain`),
+ * from the localStorage mirror for browsers that dropped the cookie. A host's own cookie can sit beside the shared
+ * one from before sharing was turned on or after it was turned off, so the newest wins.
+ */
+export function read(config: Pick<Config, "cookieDomain" | "state" | "project">): Stored | null {
+  const state = stateName(config);
   const values = document.cookie.split("; ").map((cookie) => cookie.split("=")).map(([name, value]) => (name === state ? value : ""));
-  if (!cookieDomain) values.push(attempt(() => localStorage.getItem(state)) ?? "");
-  return values.map(parse).reduce<Stored | null>((newest, stored) => (stored && stored.at >= (newest?.at ?? 0) ? stored : newest), null);
+  if (!config.cookieDomain) values.push(attempt(() => localStorage.getItem(state)) ?? "");
+  return values
+    .map((value) => parse(value, config.project))
+    .reduce<Stored | null>((newest, stored) => (stored && stored.at >= (newest?.at ?? 0) ? stored : newest), null);
 }
 
 /**
- * Writes the cookie `state` for `days` days, for every subdomain of `cookieDomain` when given. A browser drops that cookie on
- * a page outside the domain or for a public suffix; then, as without a domain, the page's host keeps its own cookie
- * and its localStorage mirror.
+ * Writes the project's cookie for `days` days, for every subdomain of `cookieDomain` when given. A browser drops that
+ * cookie on a page outside the domain or for a public suffix; then, as without a domain, the page's host keeps its own
+ * cookie and its localStorage mirror.
  */
-export function write(stored: Stored, days: number, cookieDomain?: string, state = NAME): void {
-  const value = serialize(stored);
+export function write(stored: Stored, days: number, config: Pick<Config, "cookieDomain" | "state" | "project">): void {
+  const { cookieDomain } = config;
+  const state = stateName(config);
+  const value = serialize(stored, config.project);
   const set = (scope: string): unknown =>
     (document.cookie = `${state}=${value}; path=/; max-age=${days * DAY}; samesite=lax${scope}${location.protocol === "https:" ? "; secure" : ""}`);
   if (cookieDomain) set(`; domain=${cookieDomain}`);

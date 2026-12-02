@@ -16,9 +16,17 @@ use Illuminate\Database\Eloquent\Builder;
  * one, or one whose claim timed out. The claim is a compare-and-set on
  * status and claim time, so two workers polling at once never get the same
  * scan. The pages are fixed at the claim.
+ *
+ * A claim that timed out leaves a note in the scan's errors, and a scan
+ * whose claim timed out `MAX_TIMEOUTS` times fails instead of being handed
+ * out again, so a page that hangs every worker cannot hold the queue.
  */
 final readonly class ClaimScan
 {
+    public const int MAX_TIMEOUTS = 2;
+
+    public const string TIMED_OUT = 'The scanner did not report back before its claim timed out.';
+
     public function __construct(private ResolvePages $pages, private CurrentTeam $team) {}
 
     public function next(ScannerInstallation $installation, ScanDriver $driver = ScanDriver::Worker): ?Scan
@@ -46,11 +54,25 @@ final readonly class ClaimScan
      */
     public function claim(Scan $scan, ?ScannerInstallation $installation = null): ?Scan
     {
+        $timedOut = $scan->status === ScanStatus::Running;
+        $timeouts = count(array_filter($scan->errors, fn (array $error): bool => $error['message'] === self::TIMED_OUT)) + ($timedOut ? 1 : 0);
+        $errors = $timedOut ? [...$scan->errors, ['url' => null, 'pass' => null, 'message' => self::TIMED_OUT]] : $scan->errors;
+
+        if ($timeouts >= self::MAX_TIMEOUTS) {
+            Scan::query()->withoutTeamScope()
+                ->whereKey($scan->id)
+                ->where('status', $scan->status)
+                ->where('claimed_at', $scan->claimed_at)
+                ->update(['status' => ScanStatus::Failed, 'finished_at' => now(), 'errors' => json_encode($errors, JSON_THROW_ON_ERROR)]);
+
+            return null;
+        }
+
         $claimed = Scan::query()->withoutTeamScope()
             ->whereKey($scan->id)
             ->where('status', $scan->status)
             ->where('claimed_at', $scan->claimed_at)
-            ->update(['status' => ScanStatus::Running, 'claimed_at' => now(), 'installation_id' => $installation?->id]);
+            ->update(['status' => ScanStatus::Running, 'claimed_at' => now(), 'installation_id' => $installation?->id, 'errors' => json_encode($errors, JSON_THROW_ON_ERROR)]);
 
         if ($claimed !== 1) {
             return null;

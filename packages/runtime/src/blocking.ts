@@ -1,7 +1,7 @@
 import type { Config, Service } from "./contract.ts";
 
 export interface Blocker {
-  /** Adds managed scripts, runs blocked scripts and loads blocked iframes whose service is allowed now. */
+  /** Adds managed scripts, runs blocked scripts and loads blocked iframes whose service is allowed now, and blocks again loaded iframes whose service is not. */
   release(): void;
   /** Loads the iframes of one service for this page view, without a stored choice. */
   load(frame: HTMLIFrameElement): void;
@@ -118,7 +118,11 @@ export function createBlocker(
       document.head.append(script);
       return false;
     });
-    document.querySelectorAll<HTMLIFrameElement>("iframe[data-crumb][data-src]").forEach(show);
+    // A loaded iframe whose service may no longer run is swapped for a copy, which the guard blocks: removing src
+    // alone would leave the frame's page running.
+    document
+      .querySelectorAll<HTMLIFrameElement>("iframe[data-crumb]")
+      .forEach((frame) => (frame.dataset.src ? show(frame) : permitted(frame.dataset.crumb, true) || frame.replaceWith(frame.cloneNode())));
     // Before DOMContentLoaded an inline script may not be fully parsed yet.
     if (document.readyState === "loading") return;
     for (const script of document.querySelectorAll<HTMLScriptElement>('script[type="text/plain"][data-crumb]')) {

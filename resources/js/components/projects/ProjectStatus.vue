@@ -17,8 +17,10 @@ import { useI18n } from '~/plugins/i18n'
  * Where the banner stands and what waits: live, never published, changes
  * that are not live with what they do to visitors, or a publish with the
  * client. The client's people approve or decline here, below what they are
- * asked to approve: the changes, then the live and the requested banner side
- * by side, then the decision with one line on what approving does.
+ * asked to approve: the request's own changes, then the live and the
+ * requested banner side by side, then the decision with one line on what
+ * approving does. Approve names the request shown, so a newer request cannot
+ * be approved unseen.
  */
 const props = defineProps<{ project: App.Data.ProjectData }>()
 
@@ -44,6 +46,12 @@ const effect = computed(() =>
         domains: props.project.domains.join(', '),
       })
     : t('projects.status.approve.effectNoDomains', { version: nextVersion.value })
+)
+/** The preview of the waiting request, once the preview describes the same request as the project. */
+const requested = computed(() =>
+  preview.value && pending.value && preview.value.pendingId === pending.value.id
+    ? preview.value
+    : null
 )
 
 const head = computed(() => {
@@ -104,7 +112,7 @@ const head = computed(() => {
  * unpublished changes. The person who approves sees all of it.
  */
 const listed = computed(() =>
-  state.value === 'pending' ? (preview.value?.pendingChanges ?? []) : changes.value
+  state.value === 'pending' ? (requested.value?.pendingChanges ?? []) : changes.value
 )
 </script>
 
@@ -255,9 +263,9 @@ const listed = computed(() =>
 
     <template v-if="deciding && pending">
       <BannerBeforeAfter
-        v-if="preview"
-        :live="preview.live"
-        :proposed="preview.pending"
+        v-if="requested"
+        :live="requested.live"
+        :proposed="requested.pending"
         :live-version="project.liveVersion"
         :next-version="nextVersion"
       />
@@ -276,7 +284,8 @@ const listed = computed(() =>
           <Button
             variant="accent"
             :loading="approve.isPending.value"
-            @click="approve.mutate({ id: pending.id })"
+            :disabled="!requested?.pendingId"
+            @click="requested?.pendingId && approve.mutate({ id: requested.pendingId })"
           >
             <Icon name="lucide:check" />
             {{ t('projects.publish.approve') }}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Scan;
 
+use App\Actions\Scanning\ClaimScan;
 use App\Enums\ClientRights;
 use App\Enums\ScanDriver;
 use App\Enums\ScanStatus;
@@ -77,6 +78,25 @@ final class ScannerEndpointsTest extends TestCase
         $scan = $this->scanOf($project, ScanStatus::Running, attributes: ['claimed_at' => now()->subMinutes(61)]);
 
         $this->withToken($token)->getJson('/api/scanner/jobs')->assertOk()->assertJsonPath('job', $scan->jobId());
+    }
+
+    #[Test]
+    public function a_scan_whose_claim_timed_out_twice_fails_instead_of_going_out_again(): void
+    {
+        [, $token] = $this->installation();
+        $project = $this->projectFor(ClientRights::ReadOnly);
+        $project->update(['domains' => [self::SITE]]);
+        $scan = $this->scanOf($project, ScanStatus::Running, attributes: ['claimed_at' => now()->subMinutes(61)]);
+
+        $this->withToken($token)->getJson('/api/scanner/jobs')->assertOk();
+        $this->assertSame([ClaimScan::TIMED_OUT], array_column((array) $scan->fresh()?->errors, 'message'));
+
+        $this->travel(61)->minutes();
+        $this->withToken($token)->getJson('/api/scanner/jobs')->assertNoContent();
+
+        $failed = $scan->fresh();
+        $this->assertSame(ScanStatus::Failed, $failed?->status);
+        $this->assertSame([ClaimScan::TIMED_OUT, ClaimScan::TIMED_OUT], array_column($failed->errors, 'message'));
     }
 
     #[Test]
@@ -159,21 +179,29 @@ final class ScannerEndpointsTest extends TestCase
     }
 
     #[Test]
-    public function a_result_with_a_cookie_value_or_a_page_outside_the_job_is_refused(): void
+    public function a_result_with_a_cookie_value_or_a_page_outside_the_job_is_refused_and_fails_its_scan(): void
     {
         [$installation, $token] = $this->installation();
         $page = 'https://'.self::SITE.'/';
-        $scan = $this->scanOf($this->projectFor(ClientRights::ReadOnly), ScanStatus::Running, attributes: ['pages' => [$page], 'installation_id' => $installation->id, 'claimed_at' => now()]);
+        $project = $this->projectFor(ClientRights::ReadOnly);
+        $scan = $this->scanOf($project, ScanStatus::Running, attributes: ['pages' => [$page], 'installation_id' => $installation->id, 'claimed_at' => now()]);
 
         $withValue = $this->pageScan($page, 'no-consent', cookies: ['sid']);
         $withValue['cookies'][0]['value'] = 'secret-session-id';
         $this->postResult($token, $installation->secret, (string) json_encode($this->resultFor($scan, [$withValue])))
             ->assertUnprocessable()->assertJsonValidationErrors('pages.0.cookies.0');
 
-        $elsewhere = $this->pageScan('https://elsewhere.example/', 'no-consent');
-        $this->postResult($token, $installation->secret, (string) json_encode($this->resultFor($scan, [$elsewhere])))
-            ->assertUnprocessable()->assertJsonValidationErrors('pages.0.url');
+        $failed = $scan->fresh();
+        $this->assertSame(ScanStatus::Failed, $failed?->status);
+        $this->assertNull($failed->result);
+        $this->assertStringStartsWith("The scanner's result was refused: ", $failed->errors[0]['message']);
+        $this->assertStringNotContainsString('secret-session-id', (string) json_encode($failed->errors));
+        $this->postResult($token, $installation->secret, (string) json_encode($this->resultFor($scan, [$this->pageScan($page, 'no-consent')])))->assertConflict();
 
-        $this->assertSame(ScanStatus::Running, $scan->fresh()?->status);
+        $other = $this->scanOf($project, ScanStatus::Running, attributes: ['pages' => [$page], 'installation_id' => $installation->id, 'claimed_at' => now()]);
+        $elsewhere = $this->pageScan('https://elsewhere.example/', 'no-consent');
+        $this->postResult($token, $installation->secret, (string) json_encode($this->resultFor($other, [$elsewhere])))
+            ->assertUnprocessable()->assertJsonValidationErrors('pages.0.url');
+        $this->assertSame(ScanStatus::Failed, $other->fresh()?->status);
     }
 }

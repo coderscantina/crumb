@@ -814,6 +814,10 @@ Resources:
               Value: !Sub 'https://${AppDomain}'
             - Name: CRUMB_SCANNER_PUBLIC_ONLY
               Value: '1'
+            # Fargate gives a container no user namespaces, so Chromium's sandbox cannot start. The worker keeps the
+            # token and secret out of the browser's environment and /proc instead (packages/scanner/README.md).
+            - Name: CRUMB_SCANNER_SANDBOX
+              Value: 'off'
           Secrets:
             - Name: CRUMB_SCANNER_TOKEN
               ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SecretsPrefix}/CRUMB_SCANNER_TOKEN'

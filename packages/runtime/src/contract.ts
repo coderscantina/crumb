@@ -359,7 +359,7 @@ export interface ThemeColors1 {
   border?: Color;
 }
 /**
- * Sent by the runtime with navigator.sendBeacon after each choice. No cookies, no auth. The server adds the timestamp, the truncated IP and the browser family.
+ * Sent by the runtime with fetch and keepalive after each choice. No cookies, no auth. The server adds the timestamp, the truncated IP and the browser family.
  */
 export interface Beacon {
   project: ProjectKey;

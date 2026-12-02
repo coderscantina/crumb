@@ -193,6 +193,12 @@ section p.body { color: var(--foreground); font-size: 15px; line-height: 24px; m
         <input type="hidden" name="_token" value="<?= Page::e($page->token) ?>">
 
         <section>
+            <h2>Setup code</h2>
+            <p>This proves you have the host's files, so nobody else who opens this address first can install crumb and become its owner. The installer wrote the code to <code>storage/app/setup/setup-code.txt</code> in the crumb folder. Open that file with your FTP program or the host's file manager and copy the code.</p>
+            <?php $field('setup_code', 'Setup code', 'text', 'Three groups of six letters and digits, such as 1a2b3c-4d5e6f-7a8b9c.'); ?>
+        </section>
+
+        <section>
             <h2>Address</h2>
             <p>Where crumb's admin and the published banners are reached.</p>
             <?php $field('app_url', 'URL', 'url', 'With https:// for a live install.', 'url'); ?>

@@ -15,8 +15,9 @@ import { useI18n } from '~/plugins/i18n'
 
 /**
  * One finished scan as a report a client opens from a link, without an
- * account: when it ran, the pages it covered, what it found and what
- * changed since the scan before. The link's expiry and signature are the
+ * account: when it ran, how many pages each pass observed, what it found and
+ * what changed since the scan before. A scan that missed a page says it is
+ * inconclusive instead of reporting nothing found. The link's expiry and signature are the
  * credential; they are passed on to the API unchanged.
  */
 const { t } = useI18n()
@@ -125,6 +126,23 @@ const item = (change: App.Data.ScanReportItemData) => {
         <p class="mt-2 text-primary tabular-nums">
           {{ t('scans.report.ran', { date: dateTime(data.finishedAt), pages, count: pages }) }}
         </p>
+        <ul
+          class="grid gap-0.5 text-sm text-muted tabular-nums"
+          data-report-coverage
+        >
+          <li
+            v-for="pass in data.coverage"
+            :key="pass.pass"
+            :class="pass.observed < pass.total ? 'font-medium text-warning' : undefined"
+          >
+            {{
+              t(`scans.report.coverage.${pass.pass}`, {
+                observed: pass.observed,
+                total: pass.total,
+              })
+            }}
+          </li>
+        </ul>
       </section>
 
       <section
@@ -148,7 +166,7 @@ const item = (change: App.Data.ScanReportItemData) => {
         </ul>
       </section>
       <p
-        v-else
+        v-else-if="data.complete"
         class="flex items-center gap-2.5 rounded-panel border border-panel-border bg-panel px-4.5 py-3.5 font-medium text-primary"
       >
         <Icon
@@ -156,6 +174,17 @@ const item = (change: App.Data.ScanReportItemData) => {
           class="text-success"
         />
         {{ t('scans.violations.none') }}
+      </p>
+      <p
+        v-else
+        class="flex items-start gap-2.5 rounded-panel border border-panel-border bg-panel px-4.5 py-3.5 font-medium text-pretty text-primary"
+        data-report-inconclusive
+      >
+        <Icon
+          name="lucide:triangle-alert"
+          class="mt-0.5 shrink-0 text-warning"
+        />
+        {{ t('scans.violations.inconclusive') }}
       </p>
 
       <section

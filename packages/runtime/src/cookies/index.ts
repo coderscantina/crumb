@@ -5,7 +5,7 @@
  * to choose, so the banner does not cover the declaration, and afterwards shows the choice with a button to change it.
  */
 import type { CookiesFactory, CrumbGlobals } from "../types.ts";
-import { keepDays, NAME } from "../state.ts";
+import { keepDays, NAME, stateName } from "../state.ts";
 import { description, h, important, tokenStyle } from "../ui/theme.ts";
 
 // The site's CSP nonce, which the loader put on this chunk.
@@ -48,18 +48,18 @@ const createCookies: CookiesFactory = ({ config, texts, asking, chosen }) => {
   /**
    * crumb's own storage, as src/state.ts and src/tcf/index.ts write it: the choice in the cookie crumb (or the config's
    * `state` on a test environment), mirrored to localStorage unless consent is shared across subdomains, and on TCF
-   * projects the TC string in crumb-tcf, a cookie when shared and localStorage otherwise. The cookies last as long as a
-   * choice is kept.
+   * projects the TC string under the same name with `-tcf`, a cookie when shared and localStorage otherwise. The
+   * cookies last as long as a choice is kept.
    */
   const own = (index: number): HTMLElement[] => {
     const id = `crumb-${index}-${NAME}`;
-    const name = config.state ?? NAME;
+    const name = stateName(config);
     const days = retention(keepDays(config.policy));
     const stored = (key: string) => (config.cookieDomain ? row(key, "Cookie", days) : row(key, "localStorage", labels.cookiePersistent ?? "Until deleted"));
     return [
       h("h4", { id }, labels.cookieChoices ?? "Your cookie choices"),
       h("p", {}, labels.cookieChoicesDescription ?? "Remembers your choices in the cookie banner, so the website does not ask again on every page and loads only what you allowed."),
-      table(id, [row(name, "Cookie", days), ...(config.cookieDomain ? [] : [stored(name)]), ...(config.tcf ? [stored(`${NAME}-tcf`)] : [])]),
+      table(id, [row(name, "Cookie", days), ...(config.cookieDomain ? [] : [stored(name)]), ...(config.tcf ? [stored(`${name}-tcf`)] : [])]),
     ];
   };
 

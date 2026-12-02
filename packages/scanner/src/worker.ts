@@ -53,7 +53,7 @@ export async function runJob(browser: Browser, job: ScanJob, options: RunOptions
         const verdict = await verdicts.get(host);
         if (verdict && "refused" in verdict) throw new Error(verdict.refused);
       }
-      pages.push(await scanPage(browser, { url, pass, settleMs }));
+      pages.push(await scanPage(browser, { url, pass, settleMs, project: job.project }));
     } catch (error) {
       errors.push({ url, pass, message: messageOf(error) });
     }
@@ -83,14 +83,24 @@ export function sign(body: string, secret: string): string {
   return new Bun.CryptoHasher("sha256", secret).update(body).digest("hex");
 }
 
-/** Pulls and runs jobs until the install has none left. Returns how many ran. */
-export async function drain(browser: Browser, installation: Installation, options: RunOptions = {}): Promise<number> {
+/**
+ * Pulls and runs jobs until the install has none left. A job whose result the install refuses is logged and the
+ * drain goes on with the next one: the install marks a refused result's scan failed, so it is not handed out again.
+ * Pulling stops the drain, since then the install itself is unreachable.
+ */
+export async function drain(browser: Browser, installation: Installation, options: RunOptions = {}): Promise<{ ran: number; failed: number }> {
   let ran = 0;
+  let failed = 0;
   for (let job = await pullJob(installation); job; job = await pullJob(installation)) {
-    await postResult(installation, await runJob(browser, job, options));
-    ran++;
+    try {
+      await postResult(installation, await runJob(browser, job, options));
+      ran++;
+    } catch (error) {
+      failed++;
+      console.error(`${new Date().toISOString()} job ${job.job}: ${messageOf(error)}`);
+    }
   }
-  return ran;
+  return { ran, failed };
 }
 
 async function pool<T>(items: T[], size: number, run: (item: T) => Promise<void>): Promise<void> {

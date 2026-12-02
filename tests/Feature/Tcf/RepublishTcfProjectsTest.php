@@ -215,5 +215,29 @@ final class RepublishTcfProjectsTest extends TestCase
         $this->artisan('tcf:sync')->expectsOutputToContain("Not republished: {$this->project->key}")->assertFailed();
 
         $this->assertSame(1, $this->project->livePublication()->value('config_version'));
+
+        // The next run tries again with the list unchanged, here with the installed runtime once the operator raised the CMP version.
+        config(['crumb.tcf.cmp_version' => 2]);
+        $this->artisan('tcf:sync')->expectsOutputToContain('Global Vendor List unchanged at version 173')->expectsOutputToContain('Republished 1 TCF project')->assertSuccessful();
+        $this->assertSame([2, 173], [$this->project->livePublication()->value('config_version'), $this->live($this->project)['tcf']['gvlVersion']]);
+
+        // A project on the current list is left alone.
+        $this->artisan('tcf:sync')->expectsOutputToContain('Republished 0 TCF projects')->assertSuccessful();
+        $this->assertSame(2, $this->project->livePublication()->value('config_version'));
+    }
+
+    #[Test]
+    public function a_banner_experiments_variant_files_keep_their_tcf_texts(): void
+    {
+        $live = $this->project->livePublication()->firstOrFail();
+        $locales = $live->locales;
+        $locales->{'b/en'} = $locales->en;
+        $live->locales = $locales;
+        $live->save();
+
+        $this->newList([]);
+
+        $variant = json_decode((string) $this->disk->get("l/{$this->project->key}.v2/b/en.json"), true);
+        $this->assertSame([8, 21, 755], array_column($variant['tcf']['vendors'], 'id'));
     }
 }

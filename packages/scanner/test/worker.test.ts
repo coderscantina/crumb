@@ -64,7 +64,7 @@ test("scans every fixture deployment exactly as expected, signed, without a cons
   const installation: Installation = { url: app.url, token: "token-1", secret: "secret-1" };
 
   try {
-    expect(await drain(browser, installation)).toBe(deployments.length);
+    expect(await drain(browser, installation)).toEqual({ ran: deployments.length, failed: 0 });
   } finally {
     await app.stop();
   }
@@ -124,7 +124,7 @@ test("a page settles until its network is idle, after load and after accepting, 
   const slow = slowSite(`
     addEventListener("load", () => setTimeout(() => fetch("/after-load"), 1500));
     // Only the accept itself starts this request, so the reload would lose it.
-    window.crumb = { acceptAll: () => fetch("/after-accept") };
+    window.crumb = { acceptAll: () => fetch("/after-accept"), state: () => ({ consentId: "stored", choices: { analytics: true } }) };
   `);
   try {
     const noConsent = await scanPage(browser, { url: slow.url, pass: "no-consent", settleMs: SETTLE_MS });
@@ -147,6 +147,49 @@ test("a page whose network is never idle is still recorded, after the 10 s cap",
   } finally {
     await slow.stop();
   }
+});
+
+test("the accept-all pass fails for another project's crumb and for a choice crumb did not keep", async () => {
+  const other = slowSite(`window.crumbConfig = { project: "fxother" }; window.crumb = { acceptAll() {}, state: () => ({ consentId: "stored", choices: {} }) };`);
+  const forgetful = slowSite(`window.crumbConfig = { project: "fxshop" }; window.crumb = { acceptAll() {}, state: () => ({ consentId: null, choices: { analytics: false } }) };`);
+  try {
+    await expect(scanPage(browser, { url: other.url, pass: "accept-all", settleMs: 0, project: "fxshop" })).rejects.toThrow("the page runs crumb for another project (fxother)");
+    await expect(scanPage(browser, { url: forgetful.url, pass: "accept-all", settleMs: 0, project: "fxshop" })).rejects.toThrow("crumb did not report the choice as stored");
+  } finally {
+    await other.stop();
+    await forgetful.stop();
+  }
+});
+
+test("a page that takes longer than the deadline fails and frees its context", async () => {
+  const slow = slowSite(`fetch("/never");`);
+  try {
+    const started = performance.now();
+    await expect(scanPage(browser, { url: slow.url, pass: "no-consent", settleMs: 60_000, timeoutMs: 1500 })).rejects.toThrow("the page took longer than 1.5 s to scan");
+    expect(performance.now() - started).toBeLessThan(5000);
+    expect(browser.contexts()).toEqual([]);
+  } finally {
+    await slow.stop();
+  }
+});
+
+test("a refused result is logged and the drain goes on with the next job", async () => {
+  const job = await readFixture("ScanJob", "scan-jobs/shop.localhost.json");
+  const first: ScanJob = { ...job, pages: [site.url("http://shop.localhost/")], passes: ["no-consent"] };
+  const second: ScanJob = { ...first, job: (await readFixture("ScanJob", "scan-jobs/blog.localhost.json")).job };
+  const app = fakeApp([first, second], "t", "s");
+  // The first result goes out signed with the wrong secret, as a tampered or refused one would be answered.
+  let posts = 0;
+  const original = globalThis.fetch;
+  globalThis.fetch = ((input: Parameters<typeof fetch>[0], init?: RequestInit) =>
+    original(input, String(input).endsWith("/results") && posts++ === 0 ? { ...init, headers: { ...init?.headers, "x-crumb-signature": "0" } } : init)) as typeof fetch;
+  try {
+    expect(await drain(browser, { url: app.url, token: "t", secret: "s" })).toEqual({ ran: 1, failed: 1 });
+  } finally {
+    globalThis.fetch = original;
+    await app.stop();
+  }
+  expect(app.results.map((result) => result.job)).toEqual([second.job]);
 });
 
 test("a page that cannot be scanned is reported as an error, and the rest still runs", async () => {

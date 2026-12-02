@@ -9,6 +9,7 @@ use App\Models\Project;
 use App\Models\Publication;
 use App\Models\Team;
 use Illuminate\Http\Response;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 
 /**
@@ -51,7 +52,8 @@ trait RecordsConsent
         return [
             'project' => $project->key,
             'version' => 1,
-            'consentId' => '3f2b8c1e-7a4d-4e9b-9c2a-5d6e7f8a9b0c',
+            // A new visitor per beacon: an equal beacon of one visitor is a repeat.
+            'consentId' => (string) Str::uuid(),
             'choices' => ['analytics' => true, 'functional' => false, 'marketing' => false],
             'mode' => 'opt-in',
             'region' => 'AT',

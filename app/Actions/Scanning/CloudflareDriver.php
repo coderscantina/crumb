@@ -48,7 +48,7 @@ final readonly class CloudflareDriver
         $runs = [];
         foreach ($scan->job()['passes'] as $pass) {
             foreach (array_slice($scan->pages, 0, (int) config('scanner.max_pages')) as $url) {
-                $runs[] = ['url' => $url, 'pass' => $pass];
+                $runs[] = ['url' => $url, 'pass' => $pass, 'project' => $scan->project->key];
             }
         }
 
@@ -92,7 +92,7 @@ final readonly class CloudflareDriver
     /**
      * One round: a call per lane, at once, each retried after a 429.
      *
-     * @param  array<int, array{url: string, pass: string}>  $round
+     * @param  array<int, array{url: string, pass: string, project: string}>  $round
      * @param  array<int, string|null>  $sessions
      * @return array<int, Response|null>
      */
@@ -136,7 +136,7 @@ final readonly class CloudflareDriver
     /**
      * The function /script runs: page-scan.js, then a call of it with this page and pass.
      *
-     * @param  array{url: string, pass: string}  $run
+     * @param  array{url: string, pass: string, project: string}  $run
      */
     private function code(string $source, array $run): string
     {

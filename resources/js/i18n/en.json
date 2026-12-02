@@ -2566,7 +2566,8 @@
       "title": "{count} thing set before consent | {count} things set before consent",
       "description": "Before a visitor chooses, only necessary services may set cookies, use storage or load from other companies. Add what the site needs as a necessary service and let the rest wait for consent.",
       "none": "Nothing set before consent",
-      "missing": "The details of these findings were not kept, so they cannot be listed. The next scan lists them again."
+      "missing": "The details of these findings were not kept, so they cannot be listed. The next scan lists them again.",
+      "inconclusive": "Nothing set before consent on the pages observed, but not every page was observed, so this scan is inconclusive. The errors below say why."
     },
     "uncovered": {
       "title": "Not in any service ({count})",
@@ -2622,7 +2623,7 @@
     "report": {
       "title": "Scan report",
       "pageTitle": "Scan report for {project}",
-      "ran": "Scanned on {date}, {pages} page covered | Scanned on {date}, {pages} pages covered",
+      "ran": "Scanned on {date} for {pages} page | Scanned on {date} for {pages} pages",
       "error": "The report could not be loaded",
       "refused": {
         "title": "This link no longer opens the report",
@@ -2638,7 +2639,7 @@
         "gone": "Gone"
       },
       "uncovered": "Seen on the site but not yet asked about in the banner.",
-      "pages": "Pages covered ({count})",
+      "pages": "Pages in this scan ({count})",
       "footer": "This report shows the scan as it was. Its link opens without signing in until {date}.",
       "share": "Share report",
       "shareTitle": "Share this report",
@@ -2652,6 +2653,10 @@
         "none": "Off",
         "project": "For this project",
         "client": "For every project of {client}"
+      },
+      "coverage": {
+        "no-consent": "Before consent: {observed} of {total} pages observed",
+        "accept-all": "After accepting all: {observed} of {total} pages observed"
       }
     }
   },
