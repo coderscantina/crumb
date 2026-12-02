@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-02. Read by agents at the start of a thread; rewrite it before handing back.
+Updated 2026-12-03. Read by agents at the start of a thread; rewrite it before handing back.
 
 ## Branches
 
@@ -74,6 +74,9 @@ Checked: `bin/gate` (without `tests/Reactive`) and `bun tests/e2e/project.ts`. A
 Checked: CI (PHPUnit on SQLite, MySQL and MySQL with Redis, shared-host smoke, image builds, generators, types, pint, PHPStan, lint, typecheck, Vitest), and locally `bin/gate`, `bun run check` in packages/runtime, fixtures and scanner, `deploy/aws/check`, and `bun tests/e2e/{shell,project,onboarding,dashboard,screens,managed,hosted,publish,consent,scan,tcf-validate,locales,release}.ts`.
 
 ## Unmerged branches
+
+- `t3/service-icons-project-toggles-consent-js` (2026-12-03), finished, waits for Mike's go to merge: logos for 18 more catalogue services (b10cks, the 10 other CMS, Nuxt, PHP, Laravel, Awin, Criteo, Fullstory, Mouseflow; sources in [NOTICE](../NOTICE)), and "Choices per service" in the theme editor (`theme.serviceSwitches`, on by default, [0028](decisions/0028-choices-per-service.md)). No migration. UI chunk 6,408 to 6,451 B, loader 4,437 to 4,435 B, requests unchanged. Checked: `bin/gate --changed`, `bun run check` in packages/runtime and fixtures, `bun tests/e2e/project.ts`.
+  Found in the runtime review, not fixed: picking a language in the settings layer without a first layer behind it closes the layer (the old dialog's late `close` event closes the new one); a script or iframe whose `src` is not a valid URL makes the page's own `appendChild` throw in `byHost`.
 
 - `t3/finish-shopify-install-guide` (`c410c71`): the Shopify consent bridge, parked. During a re-ask in an opt-out region it sends the preselected categories to Shopify before the visitor answers; it needs `crumb.state()` to tell a re-ask from a saved choice. Its commits are in `main`'s history but reverted by `f967774`. It replaces `t3/shopify-consent-install-guide` (WIP `e8c9542`, worktree `~/.t3/worktrees/crumb/t3-4cedd6e9-03a452e999c3bc83`, which holds uncommitted files that aren't ours).
 - Shared Valkey code on `valkey-shared` in barkeep (`84b3663`), roadie (`41f17405`, worktree `.claude/worktrees/valkey-shared`) and b10cks (`90f731f1`, worktree `cms-valkey-shared`). Not merged; they ship with the Valkey runbook.
