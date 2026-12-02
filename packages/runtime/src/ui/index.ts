@@ -2,6 +2,7 @@
  * The banner UI chunk. Loaded by the loader only when there is something to show: the banner for a visitor
  * without a valid choice, the settings layer, click-to-load placeholders for blocked iframes, or the settings button.
  */
+import type { LocaleFile } from "../contract.ts";
 import type { CrumbGlobals, Ui, UiFactory } from "../types.ts";
 import { description, h, important, tokenStyle } from "./theme.ts";
 
@@ -13,7 +14,9 @@ function open(dialog: HTMLDialogElement): void {
 }
 
 const createUi: UiFactory = (host) => {
-  const { config, texts } = host;
+  const { config } = host;
+  // The language switcher replaces it and draws the open layers again.
+  let { texts } = host;
   const {
     layout,
     position,
@@ -67,9 +70,8 @@ const createUi: UiFactory = (host) => {
   const keep = (): void => host.accept(kept());
 
   /** "2 services · " in the locale's plural form, from `one:{count} service|other:{count} services`. Empty without the text. */
-  const plural = new Intl.PluralRules(texts.locale);
   const counted = (count: number): string => {
-    const form = texts.banner.serviceCount?.match(`(^|\\|)(${plural.select(count)}|other):([^|]*)`);
+    const form = texts.banner.serviceCount?.match(`(^|\\|)(${new Intl.PluralRules(texts.locale).select(count)}|other):([^|]*)`);
     return form ? `${form[3]?.replace("{count}", `${count}`)} · ` : "";
   };
 
@@ -120,6 +122,48 @@ const createUi: UiFactory = (host) => {
     return list;
   };
 
+  /**
+   * The language switcher, when the theme offers it and the project has more than one language: a globe with the
+   * native list of languages over it, each in its own name. Picking one loads its locale file and draws the open
+   * layers again in it, for this page view.
+   */
+  const languages = (): HTMLElement[] => {
+    const { available, base } = config.locales;
+    if (!config.theme.languageSwitcher || !available[1]) return [];
+    const select = h(
+      "select",
+      { "aria-label": texts.banner.language ?? "Language" },
+      ...available.map((code) => h("option", { value: code }, new Intl.DisplayNames(code, { type: "language" }).of(code)!)),
+    );
+    select.value = texts.locale;
+    select.onchange = () =>
+      fetch(`${base}${select.value}.json`)
+        .then((response) => response.json() as Promise<LocaleFile>)
+        .then((next) => {
+          const settings = !!shadow.querySelector(".settings");
+          const shown = !!first;
+          texts = next;
+          close();
+          if (shown) showFirst();
+          if (settings) showSettings();
+          // Focus stays on the switcher of the layer on top.
+          [...shadow.querySelectorAll("select")].pop()?.focus();
+        }, console.error);
+    const globe = h("span", { class: "language" });
+    globe.innerHTML =
+      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
+      '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/></svg>';
+    globe.append(select);
+    return [globe];
+  };
+
+  /** The layer's title, with the language switcher beside it when there is one. */
+  const heading = (id: string, text: string, ...after: HTMLElement[]): HTMLElement => {
+    const title = h("h2", { class: "title", id }, text);
+    const switcher = languages();
+    return switcher[0] || after[0] ? h("div", { class: "head" }, title, ...switcher, ...after) : title;
+  };
+
   const showFirst = (): void => {
     if (first) return;
     const modal = layout === "modal" || layout === "inline";
@@ -139,7 +183,7 @@ const createUi: UiFactory = (host) => {
     // On TCF projects the TCF notice is the introduction and the banner text with its links follows it. The third
     // choice is a row between the text and the pair, so it never reads as a third button beside them.
     const content = [
-      h("h2", { class: "title", id: "crumb-title" }, texts.banner.title),
+      heading("crumb-title", texts.banner.title),
       ...(host.tcf ? [host.tcf.first(texts, () => showSettings()), description(texts)] : [description(texts)]),
       list ?? button(texts.banner.settings, "choose", () => showSettings()),
     ];
@@ -166,12 +210,7 @@ const createUi: UiFactory = (host) => {
       h(
         "div",
         { class: "body" },
-        h(
-          "div",
-          { class: "head" },
-          h("h2", { class: "title", id: "crumb-settings-title" }, texts.banner.settings),
-          button("×", "close", () => dialog.close()),
-        ),
+        heading("crumb-settings-title", texts.banner.settings, button("×", "close", () => dialog.close())),
         list,
         ...(host.tcf ? [host.tcf.settings(texts)] : []),
       ),
@@ -228,10 +267,9 @@ const createUi: UiFactory = (host) => {
     if (margin) control.style.cssText = `--crumb-x:${margin[0]}px;--crumb-y:${margin[1]}px`;
     // Through the loader, which on TCF projects fetches the TCF layers first.
     control.onclick = () => (self as CrumbGlobals).crumb?.open();
-    // A cookie with a bite out of it.
+    // The crumb mark, as the admin shows it (resources/js/components/app/CrumbMark.vue, scaled to 32 and rounded to whole units).
     control.innerHTML =
-      '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
-      '<path d="M19.8 7.5A9 9 0 1 1 16.5 4.2a3 3 0 0 0 3.3 3.3ZM8 10h0m4 5h0m4-1h0m-5-5h0"/></svg>';
+      '<svg viewBox="0 0 32 32" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M19 13c0 0 1 0 1 0 0 0 1-1 1-1v-3c0-1-1-1-1-1-1-1-2 0-2 1v3c0 0 0 1 1 1zM11 8c0 0-1 0-1 1v2c0 0 0 1 0 1 0 1 1 1 1 1 1 0 2 0 2-1v-3c0 0 0-1-1-1 0 0 0 0-1 0zM30 11c-1-3-3-6-7-8-2-1-4-1-6-2-4 0-8 2-11 4l-1 1c-1 1-2 3-2 5-2 2-1 6 0 8 1 2 1 2 2 3 1 1 2 2 3 2 1 1 2 1 2 1 1-1 1-1 1-2 0 0-1 0-1 0-1-1-1-1-2-1-1-1-2-2-3-4-1-2-1-6 0-8 2-3 4-5 7-6 3-1 6-1 9 0 1 1 3 2 4 3 1 1 2 3 3 5 1 2 1 4 0 6-1 2-3 4-5 4 0-2 0-4-2-5 0-1-1-2-2-2-1 0-2 0-3 1-1 0-2 1-2 1-1 2 0 4 1 6 2 1 3 2 5 2-1 1-1 2-2 3-1 0-1 0-1 0 0 1 0 1 0 2 1 0 1 0 2 0 0 0 0-1 1-1 1-1 2-3 2-4 2 0 4-1 5-2 3-3 5-8 3-12zM21 23c-2 0-4-1-5-3 0-1 0-2 1-2 0-1 1-1 1-1 1 0 1 1 2 1 1 2 1 3 1 5z"/></svg>';
     reopen = h("div", { "data-crumb-button": "", ...attributes });
     reopen.attachShadow({ mode: "open" }).append(h("style", {}, style), control);
     document.body.append(reopen);

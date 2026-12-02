@@ -51,7 +51,7 @@ use Kit\Reactive\Concurrency\Versioned;
  * @property int $reask_after_reject_days
  * @property int|null $reask_after_accept_days null: the consent model's 365 days
  * @property GoogleConsentMode $consent_mode
- * @property array{layout: string, position: string, tokens: array<string, string>, css: string, settingsButton?: string, settingsButtonMargin?: array{int, int}} $theme
+ * @property array{layout: string, position: string, tokens: array<string, string>, css: string, settingsButton?: string, settingsButtonMargin?: array{int, int}, languageSwitcher?: true} $theme
  * @property array<string, array<string, string>> $texts locale => text path => override
  * @property int $version
  * @property Carbon|null $created_at

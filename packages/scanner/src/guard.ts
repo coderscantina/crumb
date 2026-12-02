@@ -66,10 +66,10 @@ export interface Guard {
   /** The proxy to hand the browser, `http://127.0.0.1:<port>`. */
   url: string;
   /**
-   * Resolves a host and answers the address to connect to, or why it is refused. Every request through the proxy
-   * goes through this; the worker also asks it about a job's pages first, for a clear error.
+   * Resolves a host and answers the addresses to connect to, IPv4 first, or why it is refused. Every request through
+   * the proxy goes through this; the worker also asks it about a job's pages first, for a clear error.
    */
-  check(host: string): Promise<{ address: string } | { refused: string }>;
+  check(host: string): Promise<{ addresses: string[] } | { refused: string }>;
   close(): Promise<void>;
 }
 
@@ -91,7 +91,8 @@ export async function startGuard(options: GuardOptions = {}): Promise<Guard> {
     if (denied !== undefined || addresses.length === 0) {
       return { refused: `${bare} resolves to ${denied ?? "nothing"}, which is not a public address; this scanner only loads public sites` };
     }
-    return { address: addresses[0] as string };
+    // A network without IPv6 (hosted crumb's scanner task) cannot reach a dual-stack site over its first AAAA answer.
+    return { addresses: [...addresses].sort((a, b) => net.isIP(a) - net.isIP(b)) };
   };
 
   const server = http.createServer(async (request, response) => {
@@ -106,11 +107,17 @@ export async function startGuard(options: GuardOptions = {}): Promise<Guard> {
     const verdict = await check(target.hostname);
     if ("refused" in verdict) return response.writeHead(403, { "content-type": "text/plain" }).end(verdict.refused);
 
+    let connection: net.Socket;
+    try {
+      connection = await dial(verdict.addresses, Number(target.port || 80));
+    } catch {
+      return response.writeHead(502).end();
+    }
     const headers = { ...request.headers };
     delete headers["proxy-connection"];
     delete headers["proxy-authorization"];
     const upstream = http.request(
-      { host: verdict.address, port: target.port || 80, method: request.method, path: `${target.pathname}${target.search}`, headers, setHost: false },
+      { createConnection: () => connection, method: request.method, path: `${target.pathname}${target.search}`, headers, setHost: false },
       (answer) => {
         response.writeHead(answer.statusCode ?? 502, answer.headers);
         answer.pipe(response);
@@ -127,14 +134,18 @@ export async function startGuard(options: GuardOptions = {}): Promise<Guard> {
     const verdict = await check(target[1] as string);
     if ("refused" in verdict) return socket.end(`HTTP/1.1 403 Forbidden\r\ncontent-type: text/plain\r\n\r\n${verdict.refused}`);
 
-    const upstream = net.connect(Number(target[2]), verdict.address, () => {
-      socket.write("HTTP/1.1 200 Connection Established\r\n\r\n");
-      if (head.length > 0) upstream.write(head);
-      upstream.pipe(socket);
-      socket.pipe(upstream);
-    });
-    upstream.on("error", () => (socket.writable ? socket.end("HTTP/1.1 502 Bad Gateway\r\n\r\n") : socket.destroy()));
+    let upstream: net.Socket;
+    try {
+      upstream = await dial(verdict.addresses, Number(target[2]));
+    } catch {
+      return socket.writable ? socket.end("HTTP/1.1 502 Bad Gateway\r\n\r\n") : socket.destroy();
+    }
+    upstream.on("error", () => socket.destroy());
     socket.on("close", () => upstream.destroy());
+    socket.write("HTTP/1.1 200 Connection Established\r\n\r\n");
+    if (head.length > 0) upstream.write(head);
+    upstream.pipe(socket);
+    socket.pipe(upstream);
   });
 
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -149,4 +160,22 @@ export async function startGuard(options: GuardOptions = {}): Promise<Guard> {
         server.closeAllConnections();
       }),
   };
+}
+
+/** Connects to the first of the checked addresses that answers, in order. */
+async function dial(addresses: string[], port: number): Promise<net.Socket> {
+  let failure: unknown = new Error("no address to connect to");
+  for (const address of addresses) {
+    try {
+      return await new Promise<net.Socket>((resolve, reject) => {
+        const socket = net.connect({ host: address, port, timeout: 10_000 });
+        socket.once("connect", () => resolve(socket.setTimeout(0)));
+        socket.once("timeout", () => socket.destroy(new Error(`${address} did not answer`)));
+        socket.once("error", reject);
+      });
+    } catch (error) {
+      failure = error;
+    }
+  }
+  throw failure;
 }

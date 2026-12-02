@@ -9,6 +9,7 @@ import PrivacyTriggerField from '~/components/projects/PrivacyTriggerField.vue'
 import ThemeColorField from '~/components/projects/ThemeColorField.vue'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
+import { Switch } from '~/components/ui/switch'
 import { Textarea } from '~/components/ui/textarea'
 import { useProjectAccess } from '~/composables/useProjectAccess'
 import { useUnsavedChanges } from '~/composables/useUnsavedChanges'
@@ -45,24 +46,136 @@ type Tokens = App.Data.ThemeTokensData
 type Colors = App.Data.ThemeColorsData
 
 /**
- * The three looks Mike rated equally (docs/design.md). A preset sets the
- * button style and the primary colour in light and dark; every other token
- * stays as it is.
+ * The looks a project starts from. A preset sets every token but the spacing,
+ * so picking one never leaves colours of another behind. Ink, Outline and
+ * Accent are the three Mike rated equally and follow the visitor's light or
+ * dark mode; the others fix their palette (docs/design.md).
  */
+type Look = Partial<Omit<Tokens, 'spacing' | 'dark'>> & { dark?: Partial<Colors> }
+
+/** Font stacks of fonts the visitor already has: the banner loads none. */
+const FONTS = {
+  serif: "georgia, 'times new roman', serif",
+  mono: "ui-monospace, 'sf mono', menlo, consolas, monospace",
+  rounded: "ui-rounded, 'sf pro rounded', 'arial rounded mt bold', system-ui, sans-serif",
+} as const
+
+const SHADOWS = {
+  soft: '0 2px 12px rgba(20,24,40,.08)',
+  deep: '0 24px 48px -12px rgba(0,0,0,.45)',
+} as const
+
 const PRESETS = {
-  ink: { buttons: null, primary: null, dark: null },
-  outline: { buttons: 'outline', primary: null, dark: null },
-  accent: { buttons: null, primary: '#0f6b5c', dark: '#63c7b2' },
-} as const satisfies Record<
-  string,
-  { buttons: Tokens['buttons']; primary: string | null; dark: string | null }
->
+  ink: {},
+  outline: { buttons: 'outline' },
+  accent: { primary: '#0f6b5c', dark: { primary: '#63c7b2' } },
+  editorial: {
+    background: '#ffffff',
+    text: '#1c1a17',
+    primary: '#1c1a17',
+    border: '#1c1a17',
+    font: FONTS.serif,
+    radius: '0',
+    shadow: 'none',
+    buttons: 'outline',
+  },
+  cloud: {
+    background: '#f6f7fb',
+    text: '#232736',
+    primary: '#4651c8',
+    border: '#e3e6f0',
+    font: FONTS.rounded,
+    radius: '12px',
+    shadow: SHADOWS.soft,
+  },
+  plum: {
+    background: '#ffffff',
+    text: '#2a1630',
+    primary: '#77307f',
+    border: '#e6d6ea',
+    radius: '8px',
+  },
+  forest: {
+    background: '#f2f6f1',
+    text: '#1d3022',
+    primary: '#2d6a3e',
+    border: '#cfdccf',
+    radius: '4px',
+    shadow: SHADOWS.soft,
+  },
+  harbor: {
+    background: '#eef4fa',
+    text: '#10283f',
+    primary: '#1d5fa8',
+    border: '#c9d9ea',
+    radius: '6px',
+  },
+  clay: {
+    background: '#fbf4ef',
+    text: '#3a2117',
+    primary: '#a63f1c',
+    border: '#e8d3c6',
+    font: FONTS.serif,
+    radius: '3px',
+    shadow: SHADOWS.soft,
+  },
+  midnight: {
+    background: '#101a2c',
+    text: '#e4eaf4',
+    primary: '#f2c14e',
+    border: '#24324a',
+    radius: '8px',
+    shadow: SHADOWS.deep,
+  },
+  terminal: {
+    background: '#0f1417',
+    text: '#d8e3e8',
+    primary: '#6fdc9c',
+    border: '#26323a',
+    font: FONTS.mono,
+    radius: '0',
+    shadow: 'none',
+  },
+  contrast: {
+    background: '#000000',
+    text: '#ffffff',
+    primary: '#ffd60a',
+    border: '#ffffff',
+    radius: '0',
+    shadow: 'none',
+  },
+} as const satisfies Record<string, Look>
 type Preset = keyof typeof PRESETS
-const SWATCHES: Record<Preset, string> = {
-  ink: 'bg-current',
-  outline: 'shadow-[inset_0_0_0_1.5px_currentColor]',
-  accent: 'bg-[#0f6b5c] dark:bg-[#63c7b2]',
+
+/** Two bars per preset: its background and its buttons. */
+const SWATCHES: Record<Preset, [string, string]> = {
+  ink: ['bg-current', 'bg-current'],
+  outline: ['shadow-[inset_0_0_0_1.5px_currentColor]', 'shadow-[inset_0_0_0_1.5px_currentColor]'],
+  accent: ['bg-[#0f6b5c] dark:bg-[#63c7b2]', 'bg-[#0f6b5c] dark:bg-[#63c7b2]'],
+  editorial: [
+    'bg-white shadow-[inset_0_0_0_1px_#1c1a17]',
+    'shadow-[inset_0_0_0_1.5px_#1c1a17] dark:shadow-[inset_0_0_0_1.5px_#ffffff]',
+  ],
+  cloud: ['bg-[#f6f7fb] shadow-[inset_0_0_0_1px_#e3e6f0]', 'bg-[#4651c8]'],
+  plum: ['bg-white shadow-[inset_0_0_0_1px_#e6d6ea]', 'bg-[#77307f]'],
+  forest: ['bg-[#f2f6f1] shadow-[inset_0_0_0_1px_#cfdccf]', 'bg-[#2d6a3e]'],
+  harbor: ['bg-[#eef4fa] shadow-[inset_0_0_0_1px_#c9d9ea]', 'bg-[#1d5fa8]'],
+  clay: ['bg-[#fbf4ef] shadow-[inset_0_0_0_1px_#e8d3c6]', 'bg-[#a63f1c]'],
+  midnight: ['bg-[#101a2c]', 'bg-[#f2c14e]'],
+  terminal: ['bg-[#0f1417]', 'bg-[#6fdc9c]'],
+  contrast: ['bg-black dark:shadow-[inset_0_0_0_1px_#ffffff]', 'bg-[#ffd60a]'],
 }
+
+/**
+ * Quick values for the type and shape tokens, beside their fields. `null`
+ * is the runtime's default.
+ */
+const CHOICES = {
+  font: { system: null, serif: FONTS.serif, rounded: FONTS.rounded, mono: FONTS.mono },
+  radius: { square: '0', soft: '3px', default: null, round: '12px' },
+  spacing: { compact: '12px', default: null, airy: '20px' },
+  shadow: { none: 'none', soft: SHADOWS.soft, default: null, deep: SHADOWS.deep },
+} as const satisfies Record<(typeof OTHER)[number], Record<string, string | null>>
 
 const EMPTY_COLORS: Colors = {
   background: null,
@@ -72,9 +185,22 @@ const EMPTY_COLORS: Colors = {
   border: null,
 }
 
+const EMPTY_LOOK: Omit<Tokens, 'spacing' | 'dark'> = {
+  ...EMPTY_COLORS,
+  font: null,
+  radius: null,
+  shadow: null,
+  buttons: null,
+}
+
 const withPreset = (tokens: Tokens, preset: Preset): Tokens => {
-  const { buttons, primary, dark } = PRESETS[preset]
-  return { ...tokens, buttons, primary, dark: { ...EMPTY_COLORS, ...tokens.dark, primary: dark } }
+  const { dark, ...look }: Look = PRESETS[preset]
+  return {
+    ...EMPTY_LOOK,
+    ...look,
+    spacing: tokens.spacing,
+    dark: { ...EMPTY_COLORS, ...dark },
+  }
 }
 
 const filled = (values: Partial<Colors> | Omit<Tokens, 'dark'>): Record<string, string> =>
@@ -98,7 +224,15 @@ const sameTheme = (a: unknown, b: unknown) =>
   sameJson(isTokens(a) ? set(a) : a, isTokens(b) ? set(b) : b)
 
 const form = useReactiveForm(() => props.project, {
-  fields: ['layout', 'position', 'tokens', 'css', 'settingsButton', 'settingsButtonMargin'],
+  fields: [
+    'layout',
+    'position',
+    'tokens',
+    'css',
+    'settingsButton',
+    'settingsButtonMargin',
+    'languageSwitcher',
+  ],
   equals: sameTheme,
 })
 const theme = form.fields
@@ -138,6 +272,7 @@ const previewConfig = computed(() => {
       position: theme.position,
       tokens: set(previewing.value ? withPreset(theme.tokens, previewing.value) : theme.tokens),
       css: theme.css,
+      ...(theme.languageSwitcher && { languageSwitcher: true }),
     },
   } as typeof config
 })
@@ -243,10 +378,10 @@ const PICK =
                 aria-hidden="true"
               >
                 <span
-                  v-for="side in 2"
+                  v-for="(swatch, side) in SWATCHES[preset]"
                   :key="side"
                   class="h-3 flex-1 rounded-[3px]"
-                  :class="SWATCHES[preset]"
+                  :class="swatch"
                 />
               </span>
               <span class="text-sm font-medium">{{
@@ -424,6 +559,25 @@ const PICK =
                 @update:model-value="(value) => setToken(name, value)"
               />
             </div>
+            <div
+              class="ml-[7rem] flex flex-wrap gap-1"
+              role="group"
+              :aria-label="t(`projects.theme.tokens.${name}`)"
+            >
+              <button
+                v-for="(value, choice) in CHOICES[name]"
+                :key="choice"
+                type="button"
+                class="px-2 py-1 text-xs"
+                :class="PICK"
+                :aria-pressed="(theme.tokens[name] ?? null) === value"
+                :disabled="!access.canEdit.value"
+                :data-choice="`${name}-${choice}`"
+                @click="setToken(name, value)"
+              >
+                {{ t(`projects.theme.choices.${choice}`) }}
+              </button>
+            </div>
             <p
               v-if="fieldError(`tokens.${name}`)"
               class="text-sm text-destructive"
@@ -478,6 +632,28 @@ const PICK =
           fieldError('settingsButtonMargin')
         "
       />
+
+      <section
+        class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1 rounded-panel border border-panel-border bg-panel p-4.5"
+        data-language-switcher
+      >
+        <Label for="theme-language-switcher">{{ t('projects.theme.languageSwitcher') }}</Label>
+        <Switch
+          id="theme-language-switcher"
+          v-model="theme.languageSwitcher"
+          class="row-span-2"
+          :disabled="!access.canEdit.value"
+        />
+        <p class="text-sm text-muted">
+          {{
+            t(
+              project.locales.length > 1
+                ? 'projects.theme.languageSwitcherHint'
+                : 'projects.theme.languageSwitcherOne'
+            )
+          }}
+        </p>
+      </section>
 
       <ul
         v-if="guardrails.length > 0"

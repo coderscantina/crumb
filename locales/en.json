@@ -1,7 +1,7 @@
 {
   "locale": "en",
   "reviewed": false,
-  "status": "Source text, drafted in milestone 08 on 2026-11-28. Not reviewed by a lawyer yet. Changes only with Mike's approval; a changed text marks its translations stale. The cookie information labels and 18 more service descriptions were added on 2026-11-28 and await Mike's approval. The labels cookieChoices and cookieChoicesDescription were added on 2026-11-29 and await Mike's approval. The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were approved by Mike the same day. The texts settings and placeholder were changed and placeholderAllow, alwaysOn and serviceCount added on 2026-12-01 for the banner design of the same day. The texts settings and placeholder changed, and placeholderAllow, alwaysOn and serviceCount added, for that banner design were approved by Mike the same day. The description of youtube-nocookie, added to the catalogue on 2026-12-01 as a functional service, awaits Mike's approval.",
+  "status": "Source text, drafted in milestone 08 on 2026-11-28. Not reviewed by a lawyer yet. Changes only with Mike's approval; a changed text marks its translations stale. The cookie information labels and 18 more service descriptions were added on 2026-11-28 and await Mike's approval. The labels cookieChoices and cookieChoicesDescription were added on 2026-11-29 and await Mike's approval. The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were approved by Mike the same day. The texts settings and placeholder were changed and placeholderAllow, alwaysOn and serviceCount added on 2026-12-01 for the banner design of the same day. The texts settings and placeholder changed, and placeholderAllow, alwaysOn and serviceCount added, for that banner design were approved by Mike the same day. The description of youtube-nocookie, added to the catalogue on 2026-12-01 as a functional service, awaits Mike's approval. The text language, the name of the optional language switcher, was added on 2026-12-01 and awaits Mike's approval.",
   "banner": {
     "title": "Privacy settings",
     "description": "We use cookies and similar technologies. Some are necessary for this website to work. With your consent, we and third-party providers also use them for embedded content, to analyse how the website is used and for advertising. Your consent is voluntary: you can reject as easily as accept, and change or withdraw your choice at any time. More in our {privacyPolicy}.",
@@ -15,6 +15,7 @@
     "placeholderAllow": "Always allow {service}",
     "alwaysOn": "Always on",
     "serviceCount": "one:{count} service|other:{count} services",
+    "language": "Language",
     "privacyPolicy": "privacy policy",
     "imprint": "imprint",
     "cookieName": "Name",

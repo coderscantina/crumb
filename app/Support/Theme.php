@@ -101,7 +101,7 @@ final class Theme
      * What breaks the guardrails, by field, as translation keys with their
      * replacements. Empty when the theme may be saved.
      *
-     * @param  array{layout: string, position: string, tokens: array<string, string|array<string, string>>, css: string, settingsButton?: string, settingsButtonMargin?: array{int, int}}  $theme
+     * @param  array{layout: string, position: string, tokens: array<string, string|array<string, string>>, css: string, settingsButton?: string, settingsButtonMargin?: array{int, int}, languageSwitcher?: true}  $theme
      * @return array<string, string>
      */
     public static function violations(array $theme): array

@@ -120,6 +120,31 @@ dialog::backdrop {
   gap: var(--crumb-spacing);
 }
 
+/* The language switcher: a globe, with the native select over it and invisible, so the picker is the system's. */
+.language {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -4px 0 0 auto;
+  border: 1px solid var(--crumb-border);
+  border-radius: var(--crumb-radius);
+}
+
+.language:focus-within {
+  outline: 2px solid var(--crumb-text);
+  outline-offset: 2px;
+}
+
+.language select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
 .title {
   margin: 0 0 4px;
   font-size: 16px;

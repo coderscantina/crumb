@@ -15,6 +15,7 @@
     "placeholderAllow": "{service} immer erlauben",
     "alwaysOn": "Immer aktiv",
     "serviceCount": "one:{count} Dienst|other:{count} Dienste",
+    "language": "Sprache",
     "privacyPolicy": "Datenschutzerklärung"
   },
   "links": {

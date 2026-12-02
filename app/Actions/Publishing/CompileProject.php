@@ -90,6 +90,7 @@ final readonly class CompileProject
                 'css' => $project->theme['css'],
                 // Optional in the schema: without them there is no settings button.
                 ...Theme::trigger($project->theme),
+                ...(($project->theme['languageSwitcher'] ?? false) ? ['languageSwitcher' => true] : []),
             ],
             'tcf' => $tcf?->config,
         ];
