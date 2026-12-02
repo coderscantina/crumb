@@ -1,7 +1,7 @@
 {
   "locale": "hr",
   "reviewed": false,
-  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5). The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were drafted the same day by Claude (claude-fable-5-2). The texts settings and placeholder were redrafted and placeholderAllow, alwaysOn and serviceCount drafted on 2026-12-01 by Claude (claude-opus-5-5). The description of youtube-nocookie, added to the catalogue on 2026-12-01, was drafted the same day by Claude (claude-opus-5-5). The text language was drafted on 2026-12-01 by Claude (claude-opus-5-5). The text gpc was drafted on 2026-12-02 by Claude (claude-opus-5-5).",
+  "status": "AI draft of the DE and EN source texts, written in milestone 08 on 2026-11-28 by Claude (claude-opus-5-5). No person has checked it and no lawyer has reviewed it. The cookie information labels and the descriptions of the 18 services added to the catalogue on 2026-11-28 were drafted the same day by Claude (claude-fable-5-2). The labels consentAllowed and consentChange were drafted on 2026-11-29 by Claude (claude-opus-5-5). The labels cookieChoices and cookieChoicesDescription were drafted on 2026-11-29 by Claude (claude-opus-5-5). The descriptions of the 11 content management services and the 3 first-party entries added to the catalogue on 2026-12-01 were drafted the same day by Claude (claude-fable-5-2). The texts settings and placeholder were redrafted and placeholderAllow, alwaysOn and serviceCount drafted on 2026-12-01 by Claude (claude-opus-5-5). The description of youtube-nocookie, added to the catalogue on 2026-12-01, was drafted the same day by Claude (claude-opus-5-5) and its second sentence redrafted on 2026-12-02. The text language was drafted on 2026-12-01 by Claude (claude-opus-5-5). The text gpc was drafted on 2026-12-02 by Claude (claude-opus-5-5).",
   "banner": {
     "title": "Postavke privatnosti",
     "description": "Koristimo kolačiće i slične tehnologije. Neki su nužni za rad ove web-stranice. Uz vašu privolu mi i vanjski pružatelji usluga koristimo ih i za ugrađeni sadržaj, analizu korištenja web-stranice i oglašavanje. Privola je dobrovoljna: možete odbiti jednako lako kao i prihvatiti te svoj odabir u bilo kojem trenutku promijeniti ili povući. Više informacija: {privacyPolicy}.",
@@ -71,7 +71,7 @@
       "description": "Reproducira ugrađene videozapise. YouTube može postaviti kolačiće i pratiti što gledate. Podaci idu Googleu, koji ih može koristiti za personalizaciju oglasa."
     },
     "youtube-nocookie": {
-      "description": "Reproducira ugrađene videozapise u YouTubeovu načinu poboljšane privatnosti, koji ne postavlja kolačiće prije nego što pokrenete videozapis. Pri reprodukciji podaci poput vaše IP adrese idu Googleu."
+      "description": "Reproducira ugrađene videozapise u YouTubeovu načinu poboljšane privatnosti, koji ne postavlja kolačiće prije nego što pokrenete videozapis. Već pri učitavanju podaci poput vaše IP adrese idu Googleu."
     },
     "vimeo": {
       "description": "Reproducira ugrađene videozapise."
@@ -481,7 +481,7 @@
     },
     "services.youtube-nocookie.description": {
       "state": "ai-draft",
-      "revision": "9427c0698301"
+      "revision": "75764bf1027a"
     },
     "services.vimeo.description": {
       "state": "ai-draft",
