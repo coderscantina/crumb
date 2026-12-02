@@ -59,7 +59,8 @@ final class ApplyUpdateServiceTest extends TestCase
         $this->assertSame(['cdn.tracker.example', 'own.example', 'api.tracker.example'], $service->hosts);
         // The entry's retention wins for a cookie both list.
         $this->assertSame([['name' => '_t', 'retentionDays' => 30], ['name' => 'mine', 'retentionDays' => 1], ['name' => '_t_id', 'retentionDays' => 7]], $service->cookies);
-        $this->assertSame([['type' => 'local', 'key' => 'tracker']], $service->storage);
+        // assertEquals: MySQL's JSON type keeps no key order.
+        $this->assertEquals([['type' => 'local', 'key' => 'tracker']], $service->storage);
         $this->assertSame(['analytics_storage'], $service->consent_mode);
         // A major version moves it to the entry's category.
         $this->assertSame('marketing', $service->category->key);

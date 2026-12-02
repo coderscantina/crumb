@@ -54,7 +54,8 @@ final class CatalogUpdateCommandTest extends TestCase
         // The history shows the system as the one who changed it.
         $entry = AuditEntry::query()->withoutTeamScope()->where('subject_id', $minor->id)->where('event', AuditEntry::UPDATED)->sole();
         $this->assertNull($entry->actor_id);
-        $this->assertSame(['before' => '1.0.0', 'after' => '1.1.0'], $entry->changes['catalog_version']);
+        // assertEquals: MySQL's JSON type keeps no key order.
+        $this->assertEquals(['before' => '1.0.0', 'after' => '1.1.0'], $entry->changes['catalog_version']);
     }
 
     #[Test]
@@ -106,7 +107,8 @@ final class CatalogUpdateCommandTest extends TestCase
 
         $this->artisan('catalog:update')->expectsOutputToContain('Updated 2 services.')->assertSuccessful();
 
-        $this->assertSame(['tracker' => '1.0.1', 'widget' => '1.0.0'], $project->livePublication()->firstOrFail()->catalog);
+        // assertEquals: MySQL's JSON type keeps no key order.
+        $this->assertEquals(['tracker' => '1.0.1', 'widget' => '1.0.0'], $project->livePublication()->firstOrFail()->catalog);
         $this->assertSame('1.1.0', $project->services()->where('key', 'widget')->value('catalog_version'));
     }
 
