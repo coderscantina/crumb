@@ -3,6 +3,42 @@
 All notable changes to crumb are documented here.
 Commits follow the [Gitmoji](https://gitmoji.dev/) convention. Releases are versioned with CalVer.
 
+## [v2026.12.3-7c86f86] - 2026-12-03
+
+- 📝 record the merge and the edge update
+- 🐛 keep the live cors policy for locale files in the edge template
+- 📝 record the republish command, the pointer header and the edge step
+- ✨ bring the installed banner runtime to live sites with projects:republish
+- ⚡ stop returning visitors waiting for crumb, and load the settings button alone
+- 🐛 keep a request for the client in sight when crumb publishes by itself
+- 📝 record the runtime work and its checks
+- ⚡ make the banner runtime smaller and cheaper per frame
+- 📄 name the set the hygraph logo comes from
+- ⚡ compress the published files on apache and nginx
+- 📝 record the logos, the service choice setting and the runtime review
+- ✨ let a project turn off choices per service
+- ✨ show logos for b10cks, the other cms and seven more services
+- 📝 record the settled decisions
+- 💬 say that loading a youtube video already sends data to google
+- 🐛 find the service by its host when the markup names an unknown one
+- 🐛 record a visitor's change back to an earlier choice
+- 📝 record both branches as merged and what waits for mike
+- 🐛 wait for the browser context to close after a scan's deadline
+- 📝 record choices per service and asking again by hand
+- ✨ ask every visitor again from the publish review, with a reason
+- ✨ let visitors allow single services instead of whole categories
+- 📝 record the release and the cleared demo
+- 📝 record the adversarial review branch in the status
+- 🎨 format the hosted template test
+- 🔒️ ask for a setup code from the host's files before the installer creates root
+- ✨ show the client the banner they approve and approve exactly that request
+- 🐛 report scan coverage per pass and compare only what both scans observed
+- 🐛 retry tcf republishes on every sync and keep experiment variants' tcf texts
+- 🔒️ keep the scanner's browser away from its credentials and bound every job
+- 🐛 move the publish pointer only after the publication commits
+- 🐛 bind the stored choice to its project, apply gpc to returning visitors and confirm beacons
+- 🐛 refuse partial consent choices and record a repeated beacon once
+
 ## [v2026.12.2-6c0905a] - 2026-12-02
 
 - ✅ compare json columns without key order in the catalogue tests
