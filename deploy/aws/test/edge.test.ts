@@ -204,7 +204,8 @@ test('the distribution sends banner files to the bucket and the pointer, and the
     ({ PathPattern, TargetOriginId, ResponseHeadersPolicyId, FunctionAssociations }) => ({
       PathPattern,
       TargetOriginId,
-      cors: ResponseHeadersPolicyId === '60669652-455b-4ae9-85a4-c4c02393f86c',
+      // Bun's YAML parser drops the !Ref tag and keeps the logical id.
+      cors: ResponseHeadersPolicyId === 'LocaleCorsPolicy',
       regionFunction: (FunctionAssociations ?? []).length === 1,
     })
   )
@@ -227,6 +228,14 @@ test('the distribution sends banner files to the bucket and the pointer, and the
     }
   ).ParametersInCacheKeyAndForwardedToOrigin.HeadersConfig.Headers
   expect(pointerKey).toEqual(['x-crumb-region'])
+  // CloudFront answers a CORS request only when every request header is allowed; browsers add their own.
+  expect(resource('LocaleCorsPolicy').ResponseHeadersPolicyConfig).toMatchObject({
+    CorsConfig: {
+      AccessControlAllowOrigins: { Items: ['*'] },
+      AccessControlAllowHeaders: { Items: ['*'] },
+      AccessControlAllowCredentials: false,
+    },
+  })
   expect(resource('BannerBucket').PublicAccessBlockConfiguration).toEqual({
     BlockPublicAcls: true,
     BlockPublicPolicy: true,

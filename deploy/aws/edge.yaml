@@ -270,6 +270,25 @@ Resources:
           HeaderBehavior: whitelist
           Headers: [CloudFront-Viewer-Country, CloudFront-Viewer-Country-Region]
 
+  # Locale files are fetched by the runtime from the client's site, so they need CORS. CloudFront answers a CORS
+  # request only when every request header is in Access-Control-Allow-Headers. The managed policies list none, so
+  # a browser that adds a header outside the safelist (Chromium's `priority`) got no Access-Control-Allow-Origin.
+  LocaleCorsPolicy:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub '${AWS::StackName}-locale-cors'
+        Comment: crumb locale files, readable from any site
+        CorsConfig:
+          AccessControlAllowOrigins:
+            Items: ['*']
+          AccessControlAllowHeaders:
+            Items: ['*']
+          AccessControlAllowMethods:
+            Items: [GET, HEAD]
+          AccessControlAllowCredentials: false
+          OriginOverride: true
+
   Distribution:
     Type: AWS::CloudFront::Distribution
     Properties:
@@ -330,14 +349,13 @@ Resources:
             FunctionAssociations:
               - EventType: viewer-request
                 FunctionARN: !GetAtt RegionFunction.FunctionMetadata.FunctionARN
-          # Locale files are fetched by the runtime from the client's site, so they need CORS.
           - PathPattern: crumb/l/*
             TargetOriginId: bucket
             ViewerProtocolPolicy: redirect-to-https
             AllowedMethods: [GET, HEAD]
             Compress: true
             CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # Managed-CachingOptimized
-            ResponseHeadersPolicyId: 60669652-455b-4ae9-85a4-c4c02393f86c # Managed-SimpleCORS
+            ResponseHeadersPolicyId: !Ref LocaleCorsPolicy
           - PathPattern: crumb/*
             TargetOriginId: bucket
             ViewerProtocolPolicy: redirect-to-https

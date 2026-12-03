@@ -92,7 +92,7 @@ Set `CRUMB_PUBLISH_DISK=crumb-s3`, `CRUMB_S3_BUCKET` to the bucket and `CRUMB_PU
 
 S3 object metadata cannot carry `Access-Control-Allow-Origin`. Either:
 
-- attach a CloudFront response headers policy to the distribution with `Access-Control-Allow-Origin: *` for the path pattern `l/*` (the managed policy `SimpleCORS` does this), or
+- attach a CloudFront response headers policy to the distribution with `Access-Control-Allow-Origin: *` for the path pattern `l/*`. Its CORS settings must allow every request header (`Access-Control-Allow-Headers: *`): CloudFront answers a CORS request only when all its headers are allowed, and browsers add their own, such as Chromium's `priority`. The managed `SimpleCORS` policy allows none and fails in Chromium. Or
 - give the bucket a CORS configuration allowing `GET` from `*` and forward the `Origin` header to S3 for `l/*`.
 
 The first is simpler and keeps the cache key free of `Origin`; hosted crumb does that ([hosted](hosted.md), `deploy/aws/edge.yaml`). There the pointer is answered by the edge with the region prefix, as described above.
