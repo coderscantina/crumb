@@ -21,6 +21,11 @@ final class RuntimeAssetController extends Controller
     {
         $this->authorize('viewAny', Project::class);
 
+        // The preview draws the button itself, so it asks for the chunk without knowing its hash.
+        if ($file === 'button.js') {
+            $file = $runtime->buttonFile();
+        }
+
         abort_unless($runtime->serves($file), 404);
 
         return response($runtime->read($file), 200, [

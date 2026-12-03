@@ -270,6 +270,7 @@ describe("opt-out", () => {
       edit: (config) => ({ ...config, policy: { ...config.policy, default: "opt-in", regions: { EEA: "opt-in" } } }),
     });
     await banner(page).getByRole("button", { name: "Reject all" }).click();
+    await settle(page);
     expect(server.beacons[0]?.body).toMatchObject({ mode: "opt-in", region: "AT" });
   });
 
@@ -739,6 +740,18 @@ describe("settings button", () => {
 
     await page.goto(server.url("http://shop.shared.localhost/product"), { waitUntil: "load" });
     await button(page).waitFor();
+  });
+
+  test("loads without the UI chunk for a visitor who chose", async () => {
+    const { page } = await visit("http://shop.localhost/", { edit: (config) => ({ ...config, theme: { ...config.theme, settingsButton: "bottom-left" } }) });
+    await banner(page).getByRole("button", { name: "Reject all" }).click();
+    await page.reload({ waitUntil: "load" });
+    await button(page).waitFor();
+    const chunks = () => page.evaluate(() => performance.getEntriesByType("resource").flatMap(({ name }) => /crumb-(\w+)\./.exec(name)?.[1] ?? []));
+    expect(await chunks()).toEqual(["button"]);
+    await button(page).click();
+    await page.getByRole("dialog").waitFor();
+    expect(await chunks()).toEqual(["button", "ui"]);
   });
 
   test("sits flush against an edge, or at its margins from the side and the bottom", async () => {

@@ -1,6 +1,6 @@
 /**
  * The banner UI chunk. Loaded by the loader only when there is something to show: the banner for a visitor
- * without a valid choice, the settings layer, click-to-load placeholders for blocked iframes, or the settings button.
+ * without a valid choice, the settings layer, or click-to-load placeholders for blocked iframes.
  */
 import type { LocaleFile } from "../contract.ts";
 import type { CrumbGlobals, Ui, UiFactory } from "../types.ts";
@@ -18,8 +18,7 @@ function open(dialog: HTMLDialogElement): void {
 
 const createUi: UiFactory = (host) => {
   const { config } = host;
-  // The language switcher replaces it and draws the open layers again.
-  let { texts } = host;
+  const { texts } = host;
   const { layout, position, tokens, css } = config.theme;
   const optional = config.categories.filter((category) => category.key !== "necessary");
   // Whether the visitor chooses per service as well as per category. A TCF visitor chooses per vendor and purpose.
@@ -32,7 +31,6 @@ const createUi: UiFactory = (host) => {
   const shadow = root.attachShadow({ mode: "open" });
   const style = themed + __BANNER_CSS__ + css;
   let first: HTMLElement | undefined;
-  let reopen: HTMLElement | undefined;
 
   /** Before the first layer shows. On TCF projects the TCF layers' own guardrail comes before everything else. */
   const mount = (): void => {
@@ -157,7 +155,8 @@ const createUi: UiFactory = (host) => {
         .then((next) => {
           const settings = !!shadow.querySelector(".settings");
           const shown = !!first;
-          texts = next;
+          // In place, so the settings button and the TC string take the picked language too.
+          Object.assign(texts, next);
           close();
           if (shown) showFirst();
           if (settings) showSettings();
@@ -280,28 +279,6 @@ const createUi: UiFactory = (host) => {
     );
   };
 
-  /** The settings button: a root of its own beside the banner's, so closing the banner keeps it. */
-  const showButton = (): void => {
-    const { settingsButton: corner, settingsButtonMargin: margin, settingsButtonIcon: icon } = config.theme;
-    if (reopen || !corner) return;
-    const label = texts.banner.consentChange ?? "Change cookie choices";
-    const control = h("button", { type: "button", class: "reopen", "data-position": corner, "aria-label": label, title: label });
-    // Distance from the side and the bottom (banner.css). An edge button ignores the first.
-    if (margin) control.style.cssText = `--crumb-x:${margin[0]}px;--crumb-y:${margin[1]}px`;
-    // Through the loader, which on TCF projects fetches the TCF layers first.
-    control.onclick = () => (self as CrumbGlobals).crumb?.open();
-    // A cookie with a bite out of it, or the crumb mark: brand/mark-on-light.svg drawn as one line with two eyes.
-    control.innerHTML =
-      '<svg viewBox="0 0 64 64" width="24" height="24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-width="' +
-      (icon === "cookie"
-        ? '6" d="M54 22A24 24 0 1 1 42 10a8 8 0 0 0 12 12zM20 26h6m2 16h6m6-8h6'
-        : '4.5" stroke-linecap="round" d="M19 47C10 44 6 37 6 29A20 18 0 0 1 59 29C59 41 50 48 43 48S30 43 30 38C30 33 35 32 35 32C45 32 48 48 36 58M23 17v7M39 17v7') +
-      '"/></svg>';
-    reopen = h("div", { "data-crumb-button": "", ...attributes });
-    reopen.attachShadow({ mode: "open" }).append(h("style", { nonce }, style), control);
-    document.body.append(reopen);
-  };
-
   /** Once, on the page view that turned the signal into a reject. Without the text, as from an older publish, there is none. */
   const notice = (): void => {
     if (!texts.banner.gpc) return;
@@ -320,7 +297,6 @@ const createUi: UiFactory = (host) => {
     show: (settings) => (settings ? showSettings() : showFirst()),
     close,
     placeholder,
-    button: showButton,
     notice,
   } satisfies Ui;
 };

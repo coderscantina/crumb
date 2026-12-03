@@ -2,8 +2,9 @@
  * Measures the runtime against its targets (technical briefing, decisions 0015 and 0023), prints a report, and fails
  * on every target it measures: loader under 4 KB gzipped (config excluded), 4.5 KB for projects with an opt-out
  * region, UI chunk under 6.5 KB, the TCF core under 4 KB and the TCF layers under 6 KB, the cookie information chunk under 5 KB (proposed with the chunk, not part of
- * 0015), the experiment code under 1 KB and the UET code under 512 B (proposed with them, 0024), and in each measured first visit no task over 50 ms and CLS 0, on the reference machine: 4x CPU throttling
- * and fast 4G.
+ * 0015), the experiment code under 1 KB, the UET code under 512 B and the settings button chunk under 2 KB (proposed with them),
+ * and in the median of three first visits per layout no task over 50 ms and CLS 0, on the reference machine: 4x CPU
+ * throttling and fast 4G.
  * A returning visitor's requests are printed, not checked: the fixture server redirects where the publisher copies.
  */
 import { type Browser, chromium, type Page } from "playwright";
@@ -12,17 +13,17 @@ import { serve } from "../test/browser/harness.ts";
 import { readConfigs } from "../../fixtures/src/index.ts";
 import { build, projectFile } from "./build.ts";
 
-const SIZE_TARGETS = { optIn: 4 * 1024, regions: 4.5 * 1024, loaderTcf: 4 * 1024, ui: 6.5 * 1024, tcfCore: 4 * 1024, tcfUi: 6 * 1024, cookies: 5 * 1024, experiment: 1024, uet: 512 };
+const SIZE_TARGETS = { optIn: 4 * 1024, regions: 4.5 * 1024, loaderTcf: 4 * 1024, ui: 6.5 * 1024, tcfCore: 4 * 1024, tcfUi: 6 * 1024, cookies: 5 * 1024, experiment: 1024, button: 2 * 1024, uet: 512 };
 const LONG_TASK_MS = 50;
 // Chrome DevTools' "Fast 4G" preset: 9 Mbit/s down, 1.5 Mbit/s up, 60 ms latency, with its own 0.9 and 2.75 factors.
 const FAST_4G = { offline: false, latency: 60 * 2.75, downloadThroughput: ((9 * 1000 * 1000) / 8) * 0.9, uploadThroughput: ((1.5 * 1000 * 1000) / 8) * 0.9 };
 const gzip = (code: string) => Bun.gzipSync(code, { level: 9 }).length;
 
 const runtime = await build();
-const { loaders, ui, tcf, cookies, core, experiment, uet } = runtime;
+const { loaders, ui, tcf, cookies, core, experiment, button, uet } = runtime;
 const failures: string[] = [];
-const sizes = { optIn: gzip(loaders.optIn), regions: gzip(loaders.regions), loaderTcf: gzip(loaders.tcf), ui: gzip(ui.code), tcfCore: gzip(core), tcfUi: gzip(tcf.code), cookies: gzip(cookies.code), experiment: gzip(experiment), uet: gzip(uet) };
-const labels = { optIn: "loader, opt-in everywhere", regions: "loader, opt-out somewhere", loaderTcf: "loader, TCF", ui: "UI chunk", tcfCore: "TCF core", tcfUi: "TCF layers", cookies: "cookie information", experiment: "experiment", uet: "UET" };
+const sizes = { optIn: gzip(loaders.optIn), regions: gzip(loaders.regions), loaderTcf: gzip(loaders.tcf), ui: gzip(ui.code), tcfCore: gzip(core), tcfUi: gzip(tcf.code), cookies: gzip(cookies.code), experiment: gzip(experiment), button: gzip(button.code), uet: gzip(uet) };
+const labels = { optIn: "loader, opt-in everywhere", regions: "loader, opt-out somewhere", loaderTcf: "loader, TCF", ui: "UI chunk", tcfCore: "TCF core", tcfUi: "TCF layers", cookies: "cookie information", experiment: "experiment", button: "settings button", uet: "UET" };
 console.log("Sizes, gzipped (level 9)");
 for (const [name, size] of Object.entries(sizes) as [keyof typeof sizes, number][]) {
   const ok = size < SIZE_TARGETS[name];
@@ -51,7 +52,7 @@ try {
   console.log("\nRequests, www.shared.localhost (opt-in, consent shared with shop.shared.localhost, settings button)");
   await requests(browser, "http://www.shared.localhost/", "http://shop.shared.localhost/product");
 
-  console.log(`\nMain thread with 4x CPU throttling and fast 4G: tasks over ${LONG_TASK_MS} ms, and CLS, first visit with banner`);
+  console.log(`\nMain thread with 4x CPU throttling and fast 4G: tasks over ${LONG_TASK_MS} ms, and CLS, first visit with banner, median of three`);
   for (const [name, layout, position] of layouts) {
     const server = await serve({ edit: (config) => ({ ...config, theme: { ...config.theme, layout, position } }) });
     try {
@@ -133,8 +134,14 @@ async function requests(browser: Browser, first: string, second: string): Promis
   }
 }
 
+/** The run with the median longest task of three, since other work on the machine can stretch a single one. CLS is the worst of them. */
+async function mainThread(...visit: Parameters<typeof firstVisit>): Promise<Awaited<ReturnType<typeof firstVisit>>> {
+  const runs = [await firstVisit(...visit), await firstVisit(...visit), await firstVisit(...visit)].sort((a, b) => a.longest - b.longest);
+  return { ...runs[1]!, cls: Math.max(...runs.map((run) => run.cls)) };
+}
+
 /** One first visit, measured until `ready` shows: the banner, or on a privacy policy page the cookie information asking. */
-async function mainThread(browser: Browser, url: string, ready = "[data-crumb-banner] .layer"): Promise<{ longest: number; longTasks: number; cls: number }> {
+async function firstVisit(browser: Browser, url: string, ready = "[data-crumb-banner] .layer"): Promise<{ longest: number; longTasks: number; cls: number }> {
   const context = await browser.newContext({ viewport: { width: 360, height: 740 } });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);

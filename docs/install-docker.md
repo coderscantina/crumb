@@ -107,10 +107,10 @@ crumb.example.com {
 
 	handle /crumb/* {
 		root * /srv/storage/app
-		@versioned path_regexp ^/crumb/(p_[a-z0-9]+\.v[0-9]+|crumb-(ui|tcf|cookies)\.[0-9a-f]+)\.js$
+		@versioned path_regexp ^/crumb/(p_[a-z0-9]+\.v[0-9]+|crumb-(ui|tcf|cookies|button)\.[0-9a-f]+)\.js$
 		header @versioned Cache-Control "public, max-age=31536000, immutable"
 		@pointer path_regexp ^/crumb/p_[a-z0-9]+\.js$
-		header @pointer Cache-Control "public, max-age=300"
+		header @pointer Cache-Control "public, max-age=300, stale-while-revalidate=86400"
 		@locales path_regexp ^/crumb/l/.+\.json$
 		header @locales Access-Control-Allow-Origin "*"
 		header @locales Cache-Control "public, max-age=31536000, immutable"
@@ -184,7 +184,7 @@ A team's branding overrides these field by field.
 
 ## Upgrade
 
-Pull the new source, run the build commands of step 1 with a new `APP_VERSION`, then `docker compose -f compose.prod.yml -f compose.crumb.yml up -d --wait`. The container sees the new version and migrates on boot. Published banner URLs keep working.
+Pull the new source, run the build commands of step 1 with a new `APP_VERSION`, then `docker compose -f compose.prod.yml -f compose.crumb.yml up -d --wait`. The container sees the new version and migrates on boot. Published banner URLs keep working. A site gets the new banner runtime with its next publish, or at once with `php artisan projects:republish` ([publishing](publishing.md#the-runtime-after-an-upgrade)).
 
 ## Back up
 

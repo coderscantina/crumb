@@ -2,7 +2,8 @@
  * The loader: the part of the published project file that runs on every page view.
  * It reads the inlined config and the stored choice, sets Consent Mode v2 defaults before any Google tag,
  * blocks what may not run yet, adds managed scripts once they may run, and loads the UI chunk only when there is
- * something to show and the cookie information chunk only on pages that embed it. On TCF projects the TCF core runs
+ * something to show, the cookie information chunk only on pages that embed it and the settings button's only once the
+ * visitor chose. On TCF projects the TCF core runs
  * before it in the same file, and so does the experiment code during a banner experiment; the TCF layers load with
  * the banner. On projects with Microsoft UET the UET code follows it. The build writes it three times, for TCF projects,
  * for projects with an opt-out region and for the rest (`__TCF__`, `__REGIONS__`).
@@ -114,7 +115,9 @@ function start(config: Config): void {
         console.error,
       );
     }
-    if (!embed && config.theme.settingsButton && !asking) withUi((ui) => ui.button());
+    if (!embed && config.theme.settingsButton && !asking) {
+      Promise.all([texts(), script(__BUTTON_FILE__)]).then(([texts]) => globals.__crumbButton?.(config, texts), console.error);
+    }
     if (!due || !asking) return;
     const before = quiet;
     quiet = !!(silent || (embed && !tcf));

@@ -12,12 +12,15 @@ A project is identified everywhere by its public key, twelve lowercase letters a
 | `crumb-ui.<hash>.js` | The runtime's UI chunk, copied from `packages/runtime/dist` when missing | `public, max-age=31536000, immutable` |
 | `crumb-tcf.<hash>.js` | The TCF layers, copied the same way, once a TCF project is published. The runtime loads it with the first layer that shows | `public, max-age=31536000, immutable` |
 | `crumb-cookies.<hash>.js` | The cookie information a privacy policy page embeds, copied the same way with every publish | `public, max-age=31536000, immutable` |
+| `crumb-button.<hash>.js` | The settings button, copied the same way with every publish. The runtime loads it once the visitor chose, on projects with the button | `public, max-age=31536000, immutable` |
 | `p_<key>.v<N>.js` | `self.crumbConfig=<config>;` followed by the runtime's loader; on TCF projects the TCF core, with `__tcfapi` itself and no stub, goes between them, and so does the experiment code while a banner experiment runs; with Microsoft UET services the UET code follows the loader | `public, max-age=31536000, immutable` |
-| `p_<key>.js` | The pointer sites embed: the same content as `p_<key>.v<N>.js` | `public, max-age=300` (`CRUMB_POINTER_MAX_AGE`) |
+| `p_<key>.js` | The pointer sites embed: the same content as `p_<key>.v<N>.js` | `public, max-age=300, stale-while-revalidate=86400` (`CRUMB_POINTER_MAX_AGE`) |
 
 The versioned files are written inside the publish's transaction and the pointer only after its row has committed, so the pointer never names a version the beacon endpoint does not know; a publish that rolls back leaves an unused version number behind. Publishes of one project wait for each other on the project's row, and the pointer always copies the newest committed version under a cache lock. If moving the pointer fails after the commit, the error is reported and `php artisan publish:pointers [<key>...]` points every published project (or the named ones) at its newest committed version again; it is safe to run at any time.
 
 The pointer is a copy, not a redirect: a bucket or a shared host cannot redirect per project, and the tag must load synchronously before the tags it controls. A host that can redirect (nginx, a CloudFront function) may answer `p_<key>.js` with a 302 to the versioned file instead, as the fixture server does; an edge function that knows the country answers it with `self.crumbRegion="AT";` followed by the project file.
+
+The pointer's `stale-while-revalidate` lets a returning visitor's page run the copy it has for up to a day after the max-age and fetch the new one beside it, so the page never waits for crumb. A returning visitor therefore meets a publish, also one that asks everyone again, at the latest on the second page view after the max-age. Chromium and Firefox do this; a browser that does not know the directive revalidates after the max-age as before. A CDN in front must not serve old copies by the same directive: hosted crumb caps it ([hosted](hosted.md)).
 
 While a banner experiment runs, every locale also gets `l/<key>.v<N>/b/<locale>.json`, variant b's texts, with the same headers, and the config carries `experiment` ([0024](decisions/0024-banner-experiments.md)). The publication row keeps the `experiment_id`. Starting or stopping an experiment changes the version, never the scope version.
 
@@ -27,9 +30,20 @@ The version `N` rises on every publish. A version whose project file already exi
 
 For a client with the `approve` right, an agency publish compiles the project into a pending row and writes nothing; one of the client's people approves it (the files are then written as compiled at request time) or declines it, with an optional reason of up to 1,000 characters that is kept on the declined row, shown in the history and quoted to the person who asked. A newer request supersedes a pending one.
 
-Two publishes are crumb's own, written without a request and without approval, and the history marks them with `system` ([0023](decisions/0023-tcf-certification-choices.md)): `vendor-list` when `tcf:sync` stores a new Global Vendor List and every live TCF project gets its TCF part compiled again, and `tcf-suspended` when the operator switches TCF off for a publisher. Both start from the live publication, so a project's unpublished edits stay unpublished ([TCF](tcf.md)).
+Some publishes are crumb's own, written without a request and without approval, and the history marks them with `system` ([0023](decisions/0023-tcf-certification-choices.md)): `vendor-list` when `tcf:sync` stores a new Global Vendor List and every live TCF project gets its TCF part compiled again, and `tcf-suspended` when the operator switches TCF off for a publisher. Both start from the live publication, so a project's unpublished edits stay unpublished ([TCF](tcf.md)).
 
 The client's people who may approve get `publishing.approval_requested`, and the person who asked gets `publishing.approved` or `publishing.declined` once they decide, with the reason if the client gave one. Both land in the inbox and go out by mail at the same time, since mail is the first rung of their ladder; a person can switch the mail off in their notification settings. Nobody who can no longer see the project is told, for example a requester who left the team while the request waited. The mail is queued, so on a shared host it goes out with the next `schedule:run`. Each names the project and the version and leads to the project's overview, where the review and the history are. A publish whose change list is empty, so nothing a visitor would notice (regenerated files after an upgrade, for example), goes live without the wait, and the client's people get `publishing.published_without_approval` in their inbox only ([0003](decisions/0003-tenancy.md#amendment-2026-11-29)). A first publish always waits.
+
+## The runtime after an upgrade
+
+A project keeps the banner runtime it was published with, so an upgrade of crumb reaches a site with that project's next publish. To bring it to live sites at once:
+
+```
+php artisan projects:republish --dry-run   # the projects it would republish
+php artisan projects:republish             # or name them: projects:republish <key> <key>
+```
+
+It writes each live publication again exactly as it was published, with the installed runtime (`runtime-update` in the history). Unpublished edits stay unpublished, a request waiting for the client keeps waiting, no visitor is asked again and no client approves. Projects already on the installed runtime are left alone, so it is safe to run again. TCF projects are named and left alone: their runtime is validated under a CMP version and ships with [`tcf:republish`](tcf.md).
 
 ## What a publish changes
 
@@ -43,7 +57,7 @@ Before anything is written, the admin shows what the publish changes for visitor
 | `CRUMB_PUBLISH_ROOT` | `public/crumb` | Root of the `crumb` disk (local driver) |
 | `CRUMB_PUBLISH_URL` | `APP_URL/crumb` | Public URL of the disk root, baked into every config (`locales.base`) and the embed snippet |
 | `CRUMB_CONSENT_ENDPOINT` | `APP_URL/api/consent` | Where the runtime sends beacons; [consent records](consent-records.md) has the route |
-| `CRUMB_POINTER_MAX_AGE` | `300` | Seconds the pointer is cached: how long a publish takes to reach every visitor |
+| `CRUMB_POINTER_MAX_AGE` | `300` | Seconds the pointer is cached: how long a publish takes to reach a new visitor |
 | `CRUMB_RUNTIME_PATH` | `packages/runtime/dist` | The runtime build; `bun run build` at the root writes it |
 
 Changing `CRUMB_PUBLISH_URL` or the endpoint takes effect on the next publish of each project; files already written keep the old URLs.
@@ -60,11 +74,11 @@ nginx compresses only HTML unless told otherwise, so the first three lines belon
 gzip on;
 gzip_vary on;
 gzip_types text/javascript application/javascript application/json;
-location ~ ^/crumb/(p_[a-z0-9]+\.v[0-9]+|crumb-(ui|tcf|cookies)\.[0-9a-f]+)\.js$ {
+location ~ ^/crumb/(p_[a-z0-9]+\.v[0-9]+|crumb-(ui|tcf|cookies|button)\.[0-9a-f]+)\.js$ {
     add_header Cache-Control "public, max-age=31536000, immutable";
 }
 location ~ ^/crumb/p_[a-z0-9]+\.js$ {
-    add_header Cache-Control "public, max-age=300";
+    add_header Cache-Control "public, max-age=300, stale-while-revalidate=86400";
 }
 location ~ ^/crumb/l/.+\.json$ {
     add_header Access-Control-Allow-Origin "*";

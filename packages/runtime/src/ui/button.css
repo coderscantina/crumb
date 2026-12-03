@@ -1,0 +1,51 @@
+/* The settings button, below the banner's layers. data-position puts it near a bottom corner or against an edge.
+   Its root carries the default tokens and shuts out the page's styles, both important (build.ts). */
+.reopen {
+  position: fixed;
+  z-index: 2147483645;
+  bottom: var(--crumb-y);
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  cursor: pointer;
+  color: var(--crumb-primary);
+  background: var(--crumb-background);
+  border: 1px solid var(--crumb-border);
+  border-radius: var(--crumb-radius);
+  box-shadow: var(--crumb-shadow);
+}
+
+/* The button's margins set these on it (button.ts). */
+:host {
+  --crumb-x: calc(var(--crumb-spacing) * 0.75);
+  --crumb-y: var(--crumb-x);
+}
+
+[data-position$="right"] {
+  right: var(--crumb-x);
+}
+
+[data-position$="left"] {
+  left: var(--crumb-x);
+}
+
+/* Flush against that edge like a tab, only the outer corners rounded. Later than the side inset, so it wins. */
+[data-position="edge-left"] {
+  left: 0;
+  border-left: 0;
+  border-radius: 0 var(--crumb-radius) var(--crumb-radius) 0;
+}
+
+[data-position="edge-right"] {
+  right: 0;
+  border-right: 0;
+  border-radius: var(--crumb-radius) 0 0 var(--crumb-radius);
+}
+
+:focus-visible {
+  outline: 2px solid var(--crumb-primary);
+  outline-offset: 2px;
+}

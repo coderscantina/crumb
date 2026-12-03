@@ -37,18 +37,12 @@
   width: min(400px, 100vw - var(--crumb-spacing) * 1.5);
 }
 
-/* The side inset of a box and the settings button. The button's margins set --crumb-x and --crumb-y on it (index.ts). */
-:host {
-  --crumb-x: calc(var(--crumb-spacing) * 0.75);
-  --crumb-y: var(--crumb-x);
-}
-
 [data-position$="right"] {
-  right: var(--crumb-x);
+  right: calc(var(--crumb-spacing) * 0.75);
 }
 
 [data-position$="left"] {
-  left: var(--crumb-x);
+  left: calc(var(--crumb-spacing) * 0.75);
 }
 
 [data-layout="box"][data-position^="top"] {
@@ -376,35 +370,6 @@ summary span {
 
 .category .services label {
   font: inherit;
-}
-
-/* The settings button, below the banner's layers. data-position puts it left or right like a box, or against an
-   edge (below). */
-.reopen {
-  position: fixed;
-  z-index: 2147483645;
-  bottom: var(--crumb-y);
-  display: grid;
-  place-items: center;
-  width: 44px;
-  padding: 0;
-  color: var(--crumb-primary);
-  background: var(--crumb-background);
-  border: 1px solid var(--crumb-border);
-  box-shadow: var(--crumb-shadow);
-}
-
-/* Flush against that edge like a tab, only the outer corners rounded. Later than the side inset, so it wins. */
-[data-position="edge-left"] {
-  left: 0;
-  border-left: 0;
-  border-radius: 0 var(--crumb-radius) var(--crumb-radius) 0;
-}
-
-[data-position="edge-right"] {
-  right: 0;
-  border-right: 0;
-  border-radius: var(--crumb-radius) 0 0 var(--crumb-radius);
 }
 
 /* Forced colours drop box shadows and backgrounds, so both states would be the same empty outline. The switch keeps

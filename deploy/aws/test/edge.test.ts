@@ -81,7 +81,7 @@ function pointerOrigin(objects: Record<string, StoredObject>, failure?: Error) {
 const project = {
   body: 'self.crumbConfig={"project":"abc123def456"};\n/*loader*/',
   ContentType: 'text/javascript; charset=utf-8',
-  CacheControl: 'public, max-age=300',
+  CacheControl: 'public, max-age=300, stale-while-revalidate=86400',
 }
 
 test("the region is the viewer's country, or US-<state> in the United States", () => {
@@ -121,7 +121,7 @@ test("the pointer comes back with the region in front and the project file's own
     statusCode: 200,
     headers: {
       'content-type': 'text/javascript; charset=utf-8',
-      'cache-control': 'public, max-age=300',
+      'cache-control': 'public, max-age=300, stale-while-revalidate=86400',
     },
     body: `self.crumbRegion="US-CA";${project.body}`,
   })

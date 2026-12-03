@@ -7,6 +7,8 @@
  *   crumb-tcf.<hash>.js    the TCF layers, copied and loaded the same way with the banner, on TCF projects only.
  *   crumb-cookies.<hash>.js  the cookie information for privacy policy pages, copied the same way and loaded only
  *                          on pages with a data-crumb-cookies element.
+ *   crumb-button.<hash>.js  the settings button, copied the same way and loaded only for visitors who chose, on
+ *                          projects with one.
  *   tcf-core.js            the TCF core: the CMP API, the TC string and Consent Mode's ad signals. A TCF project's
  *                          file has it between the config and the loader, so no request is needed for it.
  *   experiment.js          a banner experiment's variant pick (decision 0024), inlined before the loader into the
@@ -28,6 +30,7 @@ export interface Build {
   ui: { file: string; code: string };
   tcf: { file: string; code: string };
   cookies: { file: string; code: string };
+  button: { file: string; code: string };
   /** The TCF core, inlined into a TCF project's file. */
   core: string;
   /** Inlined into the file of a project that runs a banner experiment. */
@@ -50,14 +53,19 @@ export async function build(): Promise<Build> {
   // A cascade layer of its own, before the banner's first one (see tcf.css).
   const tcf = await bundle("src/tcf/ui.ts", { __TCF_CSS__: JSON.stringify(`@layer{${important(await minifyCss("src/tcf/tcf.css"))}}`) });
   const cookies = await bundle("src/cookies/index.ts", { __COOKIES_CSS__: JSON.stringify(tokens + (await minifyCss("src/cookies/cookies.css"))) });
+  const button = await bundle("src/button.ts", {
+    __BUTTON_CSS__: JSON.stringify(`${important(`${tokens}:host{all:initial}`)}}${await minifyCss("src/ui/button.css")}`),
+  });
   const file = hashed("crumb-ui", ui);
   const tcfFile = hashed("crumb-tcf", tcf);
   const cookiesFile = hashed("crumb-cookies", cookies);
+  const buttonFile = hashed("crumb-button", button);
   const loader = (regions: boolean, tcf: boolean): Promise<string> =>
     bundle("src/loader.ts", {
       __UI_FILE__: JSON.stringify(file),
       __TCF_FILE__: JSON.stringify(tcfFile),
       __COOKIES_FILE__: JSON.stringify(cookiesFile),
+      __BUTTON_FILE__: JSON.stringify(buttonFile),
       __REGIONS__: `${regions}`,
       __TCF__: `${tcf}`,
     });
@@ -68,6 +76,7 @@ export async function build(): Promise<Build> {
     cookies: { file: cookiesFile, code: cookies },
     core: await bundle("src/tcf/index.ts", {}),
     experiment: await bundle("src/experiment.ts", {}),
+    button: { file: buttonFile, code: button },
     uet: await bundle("src/uet.ts", {}),
   };
 }
@@ -121,7 +130,7 @@ async function minifyCss(entry: string): Promise<string> {
 }
 
 if (import.meta.main) {
-  const { loaders, ui, tcf, cookies, core, experiment, uet } = await build();
+  const { loaders, ui, tcf, cookies, core, experiment, button, uet } = await build();
   await rm(at("dist"), { recursive: true, force: true });
   await mkdir(at("dist"));
   await Bun.write(at("dist/loader.js"), loaders.regions);
@@ -132,8 +141,9 @@ if (import.meta.main) {
   await Bun.write(at(`dist/${cookies.file}`), cookies.code);
   await Bun.write(at("dist/tcf-core.js"), core);
   await Bun.write(at("dist/experiment.js"), experiment);
+  await Bun.write(at(`dist/${button.file}`), button.code);
   await Bun.write(at("dist/uet.js"), uet);
-  const manifest = { loader: "loader.js", loaderOptIn: "loader-opt-in.js", loaderTcf: "loader-tcf.js", ui: ui.file, tcf: tcf.file, cookies: cookies.file, tcfStub: "tcf-core.js", experiment: "experiment.js", uet: "uet.js" };
+  const manifest = { loader: "loader.js", loaderOptIn: "loader-opt-in.js", loaderTcf: "loader-tcf.js", ui: ui.file, tcf: tcf.file, cookies: cookies.file, tcfStub: "tcf-core.js", experiment: "experiment.js", button: button.file, uet: "uet.js" };
   await Bun.write(at("dist/manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
   const gz = (code: string) => Bun.gzipSync(code, { level: 9 }).length;
   for (const [name, code] of Object.entries(loaders)) console.log(`loader (${name}) ${code.length} B, ${gz(code)} B gzipped`);
@@ -142,5 +152,6 @@ if (import.meta.main) {
   console.log(`${cookies.file} ${cookies.code.length} B, ${gz(cookies.code)} B gzipped`);
   console.log(`tcf-core.js ${core.length} B, ${gz(core)} B gzipped`);
   console.log(`experiment.js ${experiment.length} B, ${gz(experiment)} B gzipped`);
+  console.log(`${button.file} ${button.code.length} B, ${gz(button.code)} B gzipped`);
   console.log(`uet.js ${uet.length} B, ${gz(uet)} B gzipped`);
 }

@@ -9,15 +9,15 @@ use stdClass;
 
 /**
  * The banner runtime as `bun run build` in packages/runtime wrote it: the
- * three loaders, one of which every project file carries, the UI chunk and the cookie
- * information chunk published beside the project files, and for TCF projects
+ * three loaders, one of which every project file carries, the UI chunk, the cookie
+ * information chunk and the settings button chunk published beside the project files, and for TCF projects
  * the TCF core inlined into the project file before the loader and the TCF
  * layers chunk beside it, for projects running a banner experiment the
  * experiment code before the loader and for projects with Microsoft UET the
  * UET code after it (packages/runtime/README.md, publishing). The manifest
  * keys and method names `tcf` and `tcfStub` mean the layers and the core.
  *
- * @phpstan-type Manifest array{loader: string, loaderOptIn: string, loaderTcf: string, ui: string, tcf: string, cookies: string, tcfStub: string, experiment: string, uet: string}
+ * @phpstan-type Manifest array{loader: string, loaderOptIn: string, loaderTcf: string, ui: string, tcf: string, cookies: string, button: string, tcfStub: string, experiment: string, uet: string}
  */
 final class RuntimeBuild
 {
@@ -72,6 +72,17 @@ final class RuntimeBuild
     public function cookies(): string
     {
         return $this->read($this->cookiesFile());
+    }
+
+    /** `crumb-button.<hash>.js`, the settings button; the hash changes with its content. */
+    public function buttonFile(): string
+    {
+        return $this->manifest()['button'];
+    }
+
+    public function button(): string
+    {
+        return $this->read($this->buttonFile());
     }
 
     /** The TCF core, `__tcfapi` itself, which a TCF project's file runs before the loader. The name predates it: there is no stub. */

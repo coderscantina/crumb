@@ -5,6 +5,7 @@
   "ui": "crumb-ui.0123456789.js",
   "tcf": "crumb-tcf.0123456789.js",
   "cookies": "crumb-cookies.0123456789.js",
+  "button": "crumb-button.0123456789.js",
   "tcfStub": "tcf-stub.js",
   "experiment": "experiment.js",
   "uet": "uet.js"

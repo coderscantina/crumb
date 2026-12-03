@@ -84,6 +84,7 @@ final class PublishTest extends TestCase
         $this->assertStringEndsWith(file_get_contents(base_path('tests/Fixtures/runtime/loader-opt-in.js')), $versioned);
         $this->assertTrue($this->disk->exists('crumb-ui.0123456789.js'));
         $this->assertTrue($this->disk->exists('crumb-cookies.0123456789.js'));
+        $this->assertTrue($this->disk->exists('crumb-button.0123456789.js'));
 
         $config = json_decode($this->configIn($versioned), true);
         $this->assertSame($key, $config['project']);

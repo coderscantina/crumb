@@ -189,7 +189,7 @@ Use this when you reasonably believe a publisher breaks the TCF Policies or Goog
 
    Each affected live publication is written again without TCF at once, as a system publication nobody approves, and a request waiting for approval that would bring TCF back is superseded. While suspended, a publish compiles no TCF. The project's other unpublished edits stay unpublished.
 
-2. **Check the command's output.** It names the projects whose TCF went off. For each, open a live page after the pointer's cache time (`CRUMB_POINTER_MAX_AGE`, 300 seconds, plus any CDN in front that ignores it) and run `typeof window.__tcfapi` in the browser console: it must say `"undefined"`. A site that embeds a versioned file `p_<key>.v<N>.js` instead of `p_<key>.js` never gets the change. Check the tag, and if it names a version, have the publisher change it to the pointer now.
+2. **Check the command's output.** It names the projects whose TCF went off. For each, open a live page after the pointer's cache time (`CRUMB_POINTER_MAX_AGE`, 300 seconds, plus any CDN in front that ignores it) in a private window, since a returning visitor's browser may run its old copy once more for up to a day, and run `typeof window.__tcfapi` in the browser console: it must say `"undefined"`. A site that embeds a versioned file `p_<key>.v<N>.js` instead of `p_<key>.js` never gets the change. Check the tag, and if it names a version, have the publisher change it to the pointer now.
 
    The banner stays, as a consent banner without TCF: services still wait for consent, services that ran under TCF with `load: "tcf"` wait for their category again, and no vendor gets a TC string from crumb.
 

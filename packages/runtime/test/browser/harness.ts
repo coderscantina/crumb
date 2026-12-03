@@ -7,7 +7,7 @@ let built: Promise<Build> | undefined;
 
 /**
  * The fixture server, publishing the real runtime: the built loader with the config inlined (and the TCF stub on TCF
- * configs), and the UI, TCF and cookie information chunks beside it.
+ * configs), and the UI, TCF, cookie information and settings button chunks beside it.
  * `edit` changes a fixture config before it is published, for layouts and settings no fixture uses.
  */
 export async function serve(
@@ -22,6 +22,7 @@ export async function serve(
       [`/${runtime.ui.file}`]: runtime.ui.code,
       [`/${runtime.tcf.file}`]: runtime.tcf.code,
       [`/${runtime.cookies.file}`]: runtime.cookies.code,
+      [`/${runtime.button.file}`]: runtime.button.code,
     },
   });
 }

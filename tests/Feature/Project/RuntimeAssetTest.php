@@ -27,6 +27,7 @@ final class RuntimeAssetTest extends TestCase
 
         $this->get('/api/runtime/loader.js')->assertOk()->assertHeader('Content-Type', 'text/javascript; charset=utf-8');
         $this->get('/api/runtime/crumb-ui.0123456789.js')->assertOk();
+        $this->get('/api/runtime/button.js')->assertOk()->assertContent((string) file_get_contents(base_path('tests/Fixtures/runtime/crumb-button.0123456789.js')));
         $this->get('/api/runtime/manifest.json')->assertNotFound();
         $this->get('/api/runtime/other.js')->assertNotFound();
 

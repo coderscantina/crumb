@@ -53,8 +53,6 @@ export interface Ui {
   show(settings: boolean): void;
   close(): void;
   placeholder(frame: HTMLIFrameElement): void;
-  /** Shows the settings button in the theme's corner, once. */
-  button(): void;
   /** Tells the visitor that their browser's GPC signal was honoured. */
   notice(): void;
 }
@@ -157,6 +155,8 @@ export interface CrumbGlobals {
   __crumbTcf?: TcfFactory;
   /** Set by the experiment code, which the file of a project running a banner experiment runs before the loader. */
   __crumbExperiment?: RunningExperiment;
+  /** Set by the settings button's chunk when it has loaded. Draws the button, once. */
+  __crumbButton?: (config: Config, texts: LocaleFile) => void;
   /** Set by the TCF layers' chunk when it has loaded. */
   __crumbTcfUi?: TcfUiFactory;
   /** Set by the cookie information chunk when it has loaded. */

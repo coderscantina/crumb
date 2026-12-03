@@ -28,7 +28,7 @@ const END = '<' + '/script>'
 export const previewDocument = (banner: PreviewBanner, compact: boolean): string => {
   // `<` escaped so nothing in a text can end the script element early.
   const data = JSON.stringify(banner).replace(/</g, '\\u003c')
-  const loader = new URL('/api/runtime/loader.js', location.origin).href
+  const runtime = (file: string): string => new URL(`/api/runtime/${file}`, location.origin).href
   return `<!doctype html><html lang="${banner.texts.locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>:root{color-scheme:light dark}body{margin:0;font:15px/1.6 system-ui,sans-serif;background:light-dark(#f4f4f6,#121215);color:light-dark(#3a3a40,#b9b9c0)}
 main{max-width:720px;margin:0 auto;padding:40px 24px;display:grid;gap:16px}${compact ? 'html{zoom:.5}' : ''}i{display:block;height:12px;border-radius:6px;background:light-dark(#dcdce2,#2a2a30)}main i:nth-child(1){height:28px;width:60%}main i:nth-child(3n){width:85%}
@@ -46,7 +46,7 @@ self.crumbFailed=function(){tell('crumb-failed')};
 /* The loader gets a stand-in for the UI that passes its calls to the one drawn last. Its own first call is dropped: the admin says what to draw. */
 Object.defineProperty(self,'__crumbUi',{set:function(made){factory=made},get:function(){return factory&&function(given){host=given;
 setTimeout(function(){starting=false});tell('crumb-ready');
-return{show:function(settings){starting||ui.show(settings)},close:function(){ui&&ui.close()},button:function(){starting||ui.button()},placeholder:function(){}}}}});
+return{show:function(settings){starting||ui.show(settings)},close:function(){ui&&ui.close()},placeholder:function(){}}}}});
 var layers=function(){var root=document.querySelector('[data-crumb-banner]');return root?[].slice.call(root.shadowRoot.querySelectorAll('.layer,.body')):[]};
 self.crumbPreview=function(next,layer,link){
 if(shown)scrolls[shown]=layers().map(function(element){return element.scrollTop});
@@ -57,12 +57,12 @@ if(ui)ui.close();
 var old=document.querySelector('[data-crumb-button]');if(old)old.remove();
 p.texts=next.texts;Object.assign(p.config,next.config);page.lang=next.texts.locale;
 ui=factory(Object.assign({},host,{config:p.config,texts:p.texts}));
-if(layer==='after')ui.button();else{ui.show(false);if(layer==='settings')ui.show(true);
+if(layer==='after')__crumbButton(p.config,p.texts);else{ui.show(false);if(layer==='settings')ui.show(true);
 /* Drawn again on every change, the banner must not slide in each time. */
 var still=document.createElement('style');still.textContent='.layer{animation:none!important}';document.querySelector('[data-crumb-banner]').shadowRoot.append(still)}
 page.style.display='';
 layers().forEach(function(element,index){element.scrollTop=scrolled[index]||0});
 var way=document.querySelector('p');way.hidden=!(layer==='after'&&link);way.firstChild.textContent=link||''}
 })()${END}
-<script src="${loader}" onerror="crumbFailed()">${END}</head><body><main aria-hidden="true">${'<i></i>'.repeat(10)}</main><p hidden><a href="#" onclick="crumb.open();return false"></a></p></body></html>`
+<script src="${runtime('button.js')}" onerror="crumbFailed()">${END}<script src="${runtime('loader.js')}" onerror="crumbFailed()">${END}</head><body><main aria-hidden="true">${'<i></i>'.repeat(10)}</main><p hidden><a href="#" onclick="crumb.open();return false"></a></p></body></html>`
 }

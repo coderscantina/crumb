@@ -429,7 +429,7 @@ function serveSite() {
         const headers = new Headers({
           'content-type': types[name.split('.').pop() ?? ''] ?? 'application/octet-stream',
           'cache-control': /^p_[a-z0-9]+\.js$/.test(name)
-            ? 'public, max-age=300'
+            ? 'public, max-age=300, stale-while-revalidate=86400'
             : 'public, max-age=31536000, immutable',
         })
         if (name.endsWith('.json')) headers.set('access-control-allow-origin', '*')

@@ -54,6 +54,13 @@ final readonly class WritePublication
 {
     public const string IMMUTABLE = 'public, max-age=31536000, immutable';
 
+    /**
+     * How long past its max-age a browser may still run its copy of the
+     * pointer while it fetches the new one, so a returning visitor's page
+     * never waits for it: one day.
+     */
+    private const int POINTER_STALE = 86400;
+
     public function __construct(private RuntimeBuild $runtime) {}
 
     /**
@@ -101,14 +108,17 @@ final readonly class WritePublication
                 $this->put($disk, $cookies, $this->runtime->cookies(), 'text/javascript; charset=utf-8', self::IMMUTABLE);
             }
 
+            // Loaded once a visitor chose, where the theme or TCF asks for the button.
+            $button = $this->runtime->buttonFile();
+            if (! $disk->exists($button)) {
+                $this->put($disk, $button, $this->runtime->button(), 'text/javascript; charset=utf-8', self::IMMUTABLE);
+            }
+
             if ($tcf && ! $disk->exists($this->runtime->tcfFile())) {
                 $this->put($disk, $this->runtime->tcfFile(), $this->runtime->tcf(), 'text/javascript; charset=utf-8', self::IMMUTABLE);
             }
 
-            $runtimeSource = ($tcf ? $this->runtime->tcfStub()."\n" : '')
-                .(isset($config->experiment) ? $this->runtime->experiment()."\n" : '')
-                .$this->runtime->loader($config)
-                .(isset($config->uet) ? "\n".$this->runtime->uet() : '');
+            $runtimeSource = $this->runtimeFor($config);
         }
 
         $source = self::projectSource($config, $runtimeSource);
@@ -154,10 +164,19 @@ final readonly class WritePublication
                 return null;
             }
 
-            $this->put($disk, "p_{$project->key}.js", $source, 'text/javascript; charset=utf-8', 'public, max-age='.(int) config('crumb.publish.pointer_max_age'));
+            $this->put($disk, "p_{$project->key}.js", $source, 'text/javascript; charset=utf-8', 'public, max-age='.(int) config('crumb.publish.pointer_max_age').', stale-while-revalidate='.self::POINTER_STALE);
 
             return $version;
         });
+    }
+
+    /** What the installed build puts after the config in a project's file. It names the build's chunks, so it changes with any of them. */
+    public function runtimeFor(stdClass $config): string
+    {
+        return (isset($config->tcf) ? $this->runtime->tcfStub()."\n" : '')
+            .(isset($config->experiment) ? $this->runtime->experiment()."\n" : '')
+            .$this->runtime->loader($config)
+            .(isset($config->uet) ? "\n".$this->runtime->uet() : '');
     }
 
     /** `p_<key>.v<N>.js`: the same shape as the runtime's own projectFile(). */

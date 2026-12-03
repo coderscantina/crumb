@@ -198,7 +198,7 @@ Resources:
               statusCode: 200,
               headers: {
                 "content-type": object.ContentType || "text/javascript; charset=utf-8",
-                "cache-control": object.CacheControl || "public, max-age=300",
+                "cache-control": object.CacheControl || "public, max-age=300, stale-while-revalidate=86400",
               },
               body: prefix + (await object.Body.transformToString()),
             };
@@ -242,7 +242,8 @@ Resources:
         Comment: crumb pointer, one entry per visitor region
         MinTTL: 0
         DefaultTTL: 300
-        MaxTTL: 3600
+        # CloudFront honours stale-while-revalidate too, up to MaxTTL. Capped at the max-age, only browsers use an old copy.
+        MaxTTL: 300
         ParametersInCacheKeyAndForwardedToOrigin:
           EnableAcceptEncodingGzip: true
           EnableAcceptEncodingBrotli: true
