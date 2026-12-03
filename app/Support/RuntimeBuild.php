@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Support;
 
 use RuntimeException;
+use stdClass;
 
 /**
  * The banner runtime as `bun run build` in packages/runtime wrote it: the
- * loader every project file ends with, the UI chunk and the cookie
+ * three loaders, one of which every project file carries, the UI chunk and the cookie
  * information chunk published beside the project files, and for TCF projects
  * the TCF core inlined into the project file before the loader and the TCF
  * layers chunk beside it, for projects running a banner experiment the
@@ -16,16 +17,28 @@ use RuntimeException;
  * UET code after it (packages/runtime/README.md, publishing). The manifest
  * keys and method names `tcf` and `tcfStub` mean the layers and the core.
  *
- * @phpstan-type Manifest array{loader: string, ui: string, tcf: string, cookies: string, tcfStub: string, experiment: string, uet: string}
+ * @phpstan-type Manifest array{loader: string, loaderOptIn: string, loaderTcf: string, ui: string, tcf: string, cookies: string, tcfStub: string, experiment: string, uet: string}
  */
 final class RuntimeBuild
 {
     /** @var Manifest|null */
     private ?array $manifest = null;
 
-    public function loader(): string
+    /**
+     * The loader for a project's published config, without the code that
+     * project can never reach: regions and GPC matter only where a visitor
+     * may be in an opt-out region, and TCF projects are opt-in everywhere.
+     * The same rule as `loaderFor` in packages/runtime/scripts/build.ts.
+     */
+    public function loader(stdClass $config): string
     {
-        return $this->read($this->manifest()['loader']);
+        $modes = [$config->policy->default, ...array_values((array) $config->policy->regions)];
+
+        return $this->read($this->manifest()[match (true) {
+            isset($config->tcf) => 'loaderTcf',
+            in_array('opt-out', $modes, true) => 'loader',
+            default => 'loaderOptIn',
+        }]);
     }
 
     /** `crumb-ui.<hash>.js`; the hash changes with its content. */

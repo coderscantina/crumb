@@ -93,7 +93,7 @@ final class ExperimentPublishTest extends TestCase
         $this->assertSame([], $this->schemaErrors('Config', $this->configIn((string) $this->disk->get("p_{$this->project->key}.v4.js"))));
         // The experiment code runs before the loader, only while the experiment runs.
         $runtime = base_path('tests/Fixtures/runtime/');
-        $withExperiment = ";\n".file_get_contents("{$runtime}experiment.js")."\n".file_get_contents("{$runtime}loader.js");
+        $withExperiment = ";\n".file_get_contents("{$runtime}experiment.js")."\n".file_get_contents("{$runtime}loader-opt-in.js");
         $this->assertStringEndsWith($withExperiment, (string) $this->disk->get("p_{$this->project->key}.v4.js"));
 
         $main = json_decode((string) $this->disk->get("l/{$this->project->key}.v4/de.json"), true);

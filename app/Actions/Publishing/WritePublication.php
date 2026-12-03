@@ -107,7 +107,7 @@ final readonly class WritePublication
 
             $runtimeSource = ($tcf ? $this->runtime->tcfStub()."\n" : '')
                 .(isset($config->experiment) ? $this->runtime->experiment()."\n" : '')
-                .$this->runtime->loader()
+                .$this->runtime->loader($config)
                 .(isset($config->uet) ? "\n".$this->runtime->uet() : '');
         }
 

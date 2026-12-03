@@ -1,5 +1,7 @@
 {
   "loader": "loader.js",
+  "loaderOptIn": "loader-opt-in.js",
+  "loaderTcf": "loader-tcf.js",
   "ui": "crumb-ui.0123456789.js",
   "tcf": "crumb-tcf.0123456789.js",
   "cookies": "crumb-cookies.0123456789.js",

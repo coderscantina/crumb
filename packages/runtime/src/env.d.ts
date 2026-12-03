@@ -1,6 +1,16 @@
+/**
+ * Which loader this is (scripts/build.ts): `__TCF__` for TCF projects, `__REGIONS__` for projects that are opt-out
+ * somewhere. The others leave out the code they can never reach.
+ */
+declare const __TCF__: boolean;
+declare const __REGIONS__: boolean;
 /** File name of the UI chunk, next to the project file. Set by scripts/build.ts. */
 declare const __UI_FILE__: string;
-/** Minified CSS of the banner and of click-to-load placeholders. Set by scripts/build.ts. */
+/**
+ * Minified CSS, set by scripts/build.ts: the default tokens, which open the banner's first cascade layer and leave it
+ * open, the guardrail, which closes it, with the banner's own CSS, and the CSS of click-to-load placeholders.
+ */
+declare const __TOKENS_CSS__: string;
 declare const __BANNER_CSS__: string;
 declare const __PLACEHOLDER_CSS__: string;
 /** File name of the TCF chunk, next to the project file. Set by scripts/build.ts. */

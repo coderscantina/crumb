@@ -4,10 +4,11 @@
  * blocks what may not run yet, adds managed scripts once they may run, and loads the UI chunk only when there is
  * something to show and the cookie information chunk only on pages that embed it. On TCF projects the TCF core runs
  * before it in the same file, and so does the experiment code during a banner experiment; the TCF layers load with
- * the banner. On projects with Microsoft UET the UET code follows it.
+ * the banner. On projects with Microsoft UET the UET code follows it. The build writes it three times, for TCF projects,
+ * for projects with an opt-out region and for the rest (`__TCF__`, `__REGIONS__`).
  */
 import type { Choices, Config, Locale, LocaleFile, Mode, Service } from "./contract.ts";
-import { createBlocker } from "./blocking.ts";
+import { create, createBlocker } from "./blocking.ts";
 import { consentMode } from "./consent-mode.ts";
 import { erase } from "./erase.ts";
 import { modeFor, pickLocale, readRegion } from "./policy.ts";
@@ -33,10 +34,10 @@ function start(config: Config): void {
   const texts = (): Promise<LocaleFile> =>
     (loadedTexts ??= fetch(`${config.locales.base}${locale(config)}.json`).then((response) => response.json() as Promise<LocaleFile>));
   // TCF projects: the project file runs the TCF core before the loader, so `__tcfapi` answers from here on.
-  const tcfConfig = config.tcf;
+  const tcfConfig = __TCF__ && config.tcf;
   const tcf = tcfConfig && globals.__crumbTcf?.({ config, tcf: tcfConfig, texts, asking: (): boolean => asking, consents });
-  // A TCF project is opt-in in every region, so it needs no region to decide.
-  const pick = (): Mode => (tcf ? "opt-in" : modeFor(config.policy, region));
+  // A TCF project is opt-in in every region, and so is one without an opt-out region.
+  const pick = (): Mode => (__REGIONS__ ? modeFor(config.policy, region) : "opt-in");
 
   let region = readRegion(globals.crumbRegion);
   let mode = pick();
@@ -45,7 +46,7 @@ function start(config: Config): void {
   let asking = asks(stored, config, now()) || (!!tcf && !tcf.valid);
   // With GPC, an opt-out region turns a choice made without GPC into a reject (0006), so such a choice grants nothing
   // until the mode is known.
-  let held = !asking && gpc && !stored?.gpc && !!stored?.accepted[0];
+  let held = __REGIONS__ && !asking && gpc && !stored?.gpc && !!stored?.accepted[0];
   let accepted = (!asking && !held && stored?.accepted) || [];
 
   /** Whether the visitor's choice allows a service: with its category or on its own. */
@@ -75,31 +76,29 @@ function start(config: Config): void {
   };
 
   consentMode("default", config, consents);
-  const blocker = createBlocker(config, runs, (frame) => withUi((ui) => ui.placeholder(frame)), nonce);
+  const blocker = createBlocker(config, runs, (frame) => withUi((ui) => ui.placeholder(frame)), nonce, (removed) => {
+    if (!removed || marked) frame ||= requestAnimationFrame(page);
+  });
 
   const scripts: Record<string, Promise<unknown>> = {};
   /** Loads one of the runtime's chunks, once per page view. */
   const script = (file: string): Promise<unknown> =>
-    (scripts[file] ??= new Promise((loaded, failed) => {
-      const element = document.createElement("script");
-      element.src = new URL(file, base).href;
-      element.nonce = nonce;
-      element.onload = loaded;
-      element.onerror = failed;
-      document.head.append(element);
-    }));
+    (scripts[file] ??= new Promise((onload, onerror) => document.head.append(create("script", { src: new URL(file, base).href, nonce, onload, onerror }))));
 
   const parsed = new Promise((ready) =>
     document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", ready) : ready(0),
   );
-  let frame = 0;
+  // The frame page() waits for. Not 0 before the page has been parsed, so nothing asks for one until then.
+  let frame = 1;
+  // Whether the page had the cookie information or wanted no first layer when last looked at.
+  let marked = false;
   // Set once the mode is known and the visitor owes a choice.
   let due = false;
   // Whether the page wants no first layer, undefined until that is first looked at.
   let quiet: boolean | undefined;
   /**
-   * Brings crumb in line with the page: when it has been parsed, after a choice, and after DOM changes, since a
-   * client-side route change brings no new page. It loads the cookie information where the page embeds it, shows the
+   * Brings crumb in line with the page: when it has been parsed, after a choice, and when one of the elements it looks
+   * for comes or goes, since a client-side route change brings no new page. It loads the cookie information where the page embeds it, shows the
    * settings button elsewhere once the visitor chose, and keeps the first layer off a page with `data-crumb-quiet` or
    * with the cookie information, which asks itself. TCF projects keep the first layer there, whose TCF disclosure the
    * embed does not carry.
@@ -107,6 +106,8 @@ function start(config: Config): void {
   function page(): void {
     frame = 0;
     const embed = document.querySelector("[data-crumb-cookies]");
+    const silent = document.querySelector("[data-crumb-quiet]");
+    marked = !!(embed || silent);
     if (embed && !embed.shadowRoot) {
       Promise.all([texts(), script(__COOKIES_FILE__)]).then(
         ([texts]) => globals.__crumbCookies?.({ config, texts, asking: () => asking, chosen: () => stored }),
@@ -116,12 +117,12 @@ function start(config: Config): void {
     if (!embed && config.theme.settingsButton && !asking) withUi((ui) => ui.button());
     if (!due || !asking) return;
     const before = quiet;
-    quiet = !!document.querySelector(`[data-crumb-quiet]${tcf ? "" : ",[data-crumb-cookies]"}`);
+    quiet = !!(silent || (embed && !tcf));
     if (quiet !== before) show(quiet ? null : false);
   }
   parsed.then(() => {
+    blocker.release();
     page();
-    new MutationObserver(() => (frame ||= requestAnimationFrame(page))).observe(document, { childList: true, subtree: true });
   });
 
   let ui: Ui | undefined;
@@ -202,17 +203,21 @@ function start(config: Config): void {
 
   /** Picks the mode once the region is known, then applies GPC or shows the banner. */
   function decide(): void {
-    mode = pick();
-    // The reject also deletes what an earlier choice's categories stored.
-    if (mode === "opt-out" && gpc && (asking || held)) {
-      accepted = stored?.accepted ?? [];
-      accept([]);
-      return withUi((ui) => ui.notice());
+    if (__REGIONS__) {
+      mode = pick();
+      // The reject also deletes what an earlier choice's categories stored.
+      if (mode === "opt-out" && gpc && (asking || held)) {
+        accepted = stored?.accepted ?? [];
+        accept([]);
+        return withUi((ui) => ui.notice());
+      }
+      if (held && stored) return adopt(stored);
     }
-    if (held && stored) return adopt(stored);
     if (!asking) return;
-    accepted = optional.filter(({ preselected }) => mode === "opt-out" && preselected).map(({ key }) => key);
-    if (accepted[0]) changed();
+    if (__REGIONS__) {
+      accepted = optional.filter(({ preselected }) => mode === "opt-out" && preselected).map(({ key }) => key);
+      if (accepted[0]) changed();
+    }
     due = true;
     // The chunks load while the page is still being parsed; only then is it known whether it wants the first layer.
     layers();
@@ -231,8 +236,11 @@ function start(config: Config): void {
   } satisfies CrumbApi;
 
   // Without a CDN signal, projects with region overrides ask the control plane's lookup before deciding, also for a
-  // held choice. Without an answer the mode is opt-in, where the held choice counts.
-  if ((asking || held) && !region && !tcf && Object.keys(config.policy.regions).length) {
+  // held choice. Without an answer the mode is opt-in, where the held choice counts. The consent record keeps the
+  // region also where every region is opt-in.
+  if (!__TCF__ && (asking || held) && !region && Object.keys(config.policy.regions).length) {
+    // The banner, or the GPC notice in its place, shows in every region, so its files need not wait for the answer.
+    if (asking) withUi(() => {});
     fetch(`${config.endpoint}/region`, { signal: AbortSignal.timeout(1500) })
       .then((response) => response.json() as Promise<{ region?: unknown }>)
       .then((body) => (region = readRegion(body.region)))

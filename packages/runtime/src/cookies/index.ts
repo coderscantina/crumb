@@ -6,17 +6,15 @@
  */
 import type { CookiesFactory, CrumbGlobals } from "../types.ts";
 import { keepDays, NAME, stateName } from "../state.ts";
-import { description, h, important, tokenStyle } from "../ui/theme.ts";
+import { description, fixedPalette, h, themeStyle } from "../ui/theme.ts";
 
 // The site's CSP nonce, which the loader put on this chunk.
 const nonce = (document.currentScript as HTMLScriptElement | null)?.nonce ?? "";
 
 const createCookies: CookiesFactory = ({ config, texts, asking, chosen }) => {
-  const { dark, buttons, ...tokens } = config.theme.tokens;
+  const { tokens } = config.theme;
   const labels = texts.banner;
-  const style =
-    `${__COOKIES_CSS__}:host{${important(tokenStyle(tokens))}}` +
-    (dark ? `@media(prefers-color-scheme:dark){:host{${important(tokenStyle(dark))}}}` : "");
+  const style = __COOKIES_CSS__ + themeStyle(tokens, ":host");
   const unit = (value: number, unit: string): string =>
     new Intl.NumberFormat(texts.locale, { style: "unit", unit, unitDisplay: "long" }).format(value);
   /** Whole years as years, everything else as days; null is a session cookie. */
@@ -122,10 +120,8 @@ const createCookies: CookiesFactory = ({ config, texts, asking, chosen }) => {
   const render = (target: Element, index: number): void => {
     if (target.shadowRoot) return;
     // The project's colours fix the palette unless it also sets dark ones, as on the banner.
-    if (!dark && (["background", "text", "primary", "secondary", "border"] as const).some((name) => tokens[name])) {
-      target.setAttribute("data-palette", "fixed");
-    }
-    if (buttons) target.setAttribute("data-buttons", buttons);
+    if (fixedPalette(tokens)) target.setAttribute("data-palette", "fixed");
+    if (tokens.buttons) target.setAttribute("data-buttons", tokens.buttons);
 
     const status = h("div", { class: "consent" }, ...consent());
     addEventListener("crumb:change", () => status.replaceChildren(...consent()));

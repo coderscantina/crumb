@@ -264,6 +264,15 @@ describe("opt-out", () => {
     expect(await state(page)).toMatchObject({ mode: "opt-out", region: "US-CA" });
   });
 
+  test("the region lookup fills the record also where every region is opt-in", async () => {
+    const { server, page } = await visit("http://shop.localhost/", {
+      lookupRegion: "AT",
+      edit: (config) => ({ ...config, policy: { ...config.policy, default: "opt-in", regions: { EEA: "opt-in" } } }),
+    });
+    await banner(page).getByRole("button", { name: "Reject all" }).click();
+    expect(server.beacons[0]?.body).toMatchObject({ mode: "opt-in", region: "AT" });
+  });
+
   test("a region without an override uses the default mode", async () => {
     const { page } = await visit("http://blog.localhost/", { region: "AT" });
     await settle(page);
@@ -492,6 +501,26 @@ describe("blocking", () => {
     await settle(page);
     expect(requested.filter((url) => url.includes("video.localhost"))).toEqual([]);
     expect(await page.locator("iframe").last().getAttribute("data-crumb")).toBe("youtube");
+  });
+
+  test("an address that is not valid does not break the page's own insertion", async () => {
+    const { page } = await visit("http://shop.localhost/");
+    const inserted = await page.evaluate(() =>
+      ["script", "iframe"].map((tag) => {
+        const element = document.createElement(tag);
+        element.setAttribute("src", "https://");
+        return document.body.appendChild(element).isConnected;
+      }),
+    );
+    expect(inserted).toEqual([true, true]);
+  });
+
+  test("a placeholder is dark in dark mode with the default colours", async () => {
+    const { page } = await visit("http://blog.localhost/post", { edit: (config) => ({ ...config, theme: { ...config.theme, tokens: {} } }) });
+    const background = () => page.frameLocator("iframe").locator("body").evaluate((body) => getComputedStyle(body).backgroundColor);
+    const light = await background();
+    await page.emulateMedia({ colorScheme: "dark" });
+    expect([light, await background()]).toEqual(["rgb(255, 255, 255)", "rgb(27, 27, 31)"]);
   });
 
   test("a revoke stops a loaded iframe of the revoked service and shows its placeholder, without a reload", async () => {
@@ -733,9 +762,17 @@ describe("settings button", () => {
         edit: (config) => ({ ...config, theme: { ...config.theme, settingsButton: "bottom-left", ...(icon && { settingsButtonIcon: icon }) } }),
       });
       await banner(page).getByRole("button", { name: "Reject all" }).click();
-      return button(page).locator("path").getAttribute("stroke");
+      return button(page).locator("path").getAttribute("stroke-width");
     };
-    expect([await path(), await path("cookie")]).toEqual([null, "currentColor"]);
+    expect([await path(), await path("cookie")]).toEqual(["4.5", "6"]);
+  });
+
+  test("lies one level under the banner", async () => {
+    const { page } = await visit("http://shop.localhost/", { edit: (config) => ({ ...config, theme: { ...config.theme, settingsButton: "bottom-left" } }) });
+    const level = (element: Element) => Number(getComputedStyle(element).zIndex);
+    const layer = await banner(page).evaluate(level);
+    await banner(page).getByRole("button", { name: "Reject all" }).click();
+    expect(layer - (await button(page).evaluate(level))).toBe(1);
   });
 
   test("is not shown on a page with the cookie information, nor without the theme option", async () => {
@@ -767,6 +804,15 @@ describe("language switcher", () => {
     await banner(page).getByRole("button", { name: "Alle ablehnen" }).waitFor();
     expect(await banner(page).getByRole("combobox", { name: "Sprache" }).evaluate((select) => select === (select.getRootNode() as ShadowRoot).activeElement)).toBe(true);
     expect(await banner(page).getByRole("button", { name: "Reject all" }).count()).toBe(0);
+  });
+
+  test("in the settings layer on its own, keeps that layer open", async () => {
+    const { page } = await visit("http://shop.localhost/", { edit: (config) => ({ ...config, theme: { ...config.theme, languageSwitcher: true } }) });
+    await banner(page).getByRole("button", { name: "Reject all" }).click();
+    await page.evaluate(() => (window as unknown as { crumb: CrumbApi }).crumb.open());
+    await page.getByRole("dialog").getByRole("combobox").selectOption("de");
+    await settle(page);
+    expect(await page.getByRole("dialog").getAttribute("lang")).toBe("de");
   });
 
   test("is not shown without the theme option", async () => {

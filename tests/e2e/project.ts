@@ -255,7 +255,7 @@ try {
   await page.locator('[data-trigger-place="edge-right"]').click()
   const placed = await back.getAttribute('data-position')
   await page.locator('[data-trigger-icon="cookie"]').click()
-  const cookie = await back.locator('path[stroke]').count()
+  const cookie = await back.locator('path[stroke-width="6"]').count()
   await back.click()
   const opened = await preview.locator('[data-crumb-banner] .settings[open]').count()
   await page.locator('[data-trigger-form="link"]').click()

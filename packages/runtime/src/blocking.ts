@@ -1,5 +1,8 @@
 import type { Config, Service } from "./contract.ts";
 
+/** Elements that change what crumb shows on a page: the cookie information, and a page that wants no first layer. */
+const MARKS = "[data-crumb-cookies],[data-crumb-quiet]";
+
 export interface Blocker {
   /** Adds managed scripts, runs blocked scripts and loads blocked iframes whose service is allowed now, and blocks again loaded iframes whose service is not. */
   release(): void;
@@ -15,6 +18,8 @@ export interface Blocker {
  * methods tag managers use, with src already set, are checked before the browser fetches anything. A
  * MutationObserver sees other insertions, the parser's included, after the browser may have sent the request,
  * and it does not see a src set later (README, what host matching misses).
+ * The same observer tells the loader, through `touched`, when one of MARKS comes or changes and when anything is
+ * removed, so a page that changes every frame costs no search of the document.
  * Managed scripts of the config are not in the page at all until their service is allowed.
  */
 export function createBlocker(
@@ -22,6 +27,7 @@ export function createBlocker(
   allows: (service: Service) => boolean,
   blockedFrame: (frame: HTMLIFrameElement) => void,
   nonce: string,
+  touched: (removed: boolean) => void,
 ): Blocker {
   const services = new Map(config.services.map((service) => [service.key, service]));
   const once = new Set<string>();
@@ -37,7 +43,9 @@ export function createBlocker(
   };
 
   const byHost = (url: string): string | undefined => {
-    const host = new URL(url, location.href).hostname;
+    // A link resolves the URL as the page does. One that is not valid has no host, where `new URL` would throw in the
+    // middle of the page's own appendChild.
+    const { hostname: host } = create("a", { href: url });
     return config.services.find((service) =>
       service.hosts.some((pattern) => (pattern.startsWith("*.") ? host.endsWith(pattern.slice(1)) : host === pattern)),
     )?.key;
@@ -57,7 +65,7 @@ export function createBlocker(
     return key && services.get(key)!.category !== "necessary" ? (element.dataset.crumb = key) : named;
   };
 
-  const guard = (element: Element): void => {
+  const guard = (element: unknown): void => {
     if (element instanceof HTMLScriptElement) {
       const key = keyOf(element, element.src);
       if (element.type === "text/plain") return;
@@ -80,7 +88,7 @@ export function createBlocker(
         seen.add(element);
         blockedFrame(element);
       } else show(element);
-    }
+    } else if (element instanceof Element && element.matches(MARKS)) touched(false);
   };
 
   /**
@@ -104,11 +112,10 @@ export function createBlocker(
     queue = queue.then(
       () =>
         new Promise<void>((done) => {
-          const script = document.createElement("script");
+          const script = create("script", { text: blocked.text });
           for (const { name, value } of blocked.attributes) if (name !== "type") script.setAttribute(name, value);
-          script.text = blocked.text;
-          // Its own CSP nonce, which browsers hide from the attributes. Never crumb's: markup someone else injected
-          // into the page must not pass the site's policy this way.
+          // Its own CSP nonce, after the attributes, where browsers show it empty. Never crumb's: markup someone else
+          // injected into the page must not pass the site's policy this way.
           script.nonce = blocked.nonce;
           if (script.src && !blocked.async) {
             script.async = false;
@@ -124,10 +131,8 @@ export function createBlocker(
     // Managed scripts go into <head> once, in config order. The guard below sees them as allowed and records that they ran.
     managed = managed.filter(({ service, src, inline, attributes }) => {
       if (!permitted(service)) return true;
-      const script = document.createElement("script");
+      const script = create("script", { nonce, text: inline ?? "" });
       for (const name in attributes) script.setAttribute(name, attributes[name]!);
-      script.nonce = nonce;
-      script.text = inline ?? "";
       if (src) script.src = src;
       script.dataset.crumb = service;
       document.head.append(script);
@@ -146,18 +151,21 @@ export function createBlocker(
   };
 
   const check = (node: unknown): void => {
-    if (node instanceof Element) guard(node);
-    if (node instanceof Element || node instanceof DocumentFragment) node.querySelectorAll("script,iframe").forEach(guard);
+    guard(node);
+    // Most insertions are text or a single element, and need no search.
+    if ((node as ParentNode | null)?.firstElementChild) (node as ParentNode).querySelectorAll(`script,iframe,${MARKS}`).forEach(guard);
   };
 
-  wrap(Node.prototype, ["appendChild", "insertBefore", "replaceChild"], check);
-  wrap(Element.prototype, ["append", "prepend", "before", "after", "replaceWith", "insertAdjacentElement"], check);
-  new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach(check))).observe(document, {
-    childList: true,
-    subtree: true,
-  });
-  document.addEventListener("DOMContentLoaded", release);
-  // A returning visitor's managed scripts load right away, not at DOMContentLoaded.
+  // These take the new node first and then one that is in the page already, perhaps with a large subtree.
+  wrap(Node.prototype, ["appendChild", "insertBefore", "replaceChild"], ([node]) => check(node));
+  wrap(Element.prototype, ["append", "prepend", "before", "after", "replaceWith", "insertAdjacentElement"], (nodes) => nodes.forEach(check));
+  new MutationObserver((records) => {
+    for (const { type, addedNodes, removedNodes } of records) {
+      addedNodes.forEach(check);
+      if (removedNodes.length || type === "attributes") touched(type === "childList");
+    }
+  }).observe(document, { childList: true, subtree: true, attributeFilter: ["data-crumb-cookies", "data-crumb-quiet"] });
+  // A returning visitor's managed scripts load right away. The loader releases the rest once the page has been parsed.
   release();
 
   return {
@@ -170,12 +178,17 @@ export function createBlocker(
   };
 }
 
-/** Wraps DOM insertion methods so every argument is checked before the browser sees it. */
-function wrap<T extends object>(proto: T, names: (keyof T & string)[], check: (node: unknown) => void): void {
+/** A new element with these properties. */
+export function create<Tag extends keyof HTMLElementTagNameMap>(tag: Tag, properties: Partial<HTMLElementTagNameMap[Tag]>): HTMLElementTagNameMap[Tag] {
+  return Object.assign(document.createElement(tag), properties);
+}
+
+/** Wraps DOM insertion methods so `check` sees their arguments before the browser does. */
+function wrap<T extends object>(proto: T, names: (keyof T & string)[], check: (nodes: unknown[]) => void): void {
   for (const name of names) {
     const original = proto[name] as (...nodes: unknown[]) => unknown;
     proto[name] = function (this: unknown, ...nodes: unknown[]): unknown {
-      nodes.forEach(check);
+      check(nodes);
       return original.apply(this, nodes);
     } as T[typeof name];
   }

@@ -81,7 +81,7 @@ final class PublishTest extends TestCase
         $key = $project->key;
         $versioned = (string) $this->disk->get("p_{$key}.v1.js");
         $this->assertSame($versioned, $this->disk->get("p_{$key}.js"));
-        $this->assertStringEndsWith(file_get_contents(base_path('tests/Fixtures/runtime/loader.js')), $versioned);
+        $this->assertStringEndsWith(file_get_contents(base_path('tests/Fixtures/runtime/loader-opt-in.js')), $versioned);
         $this->assertTrue($this->disk->exists('crumb-ui.0123456789.js'));
         $this->assertTrue($this->disk->exists('crumb-cookies.0123456789.js'));
 
@@ -498,7 +498,7 @@ final class PublishTest extends TestCase
         $runtime = base_path('tests/Fixtures/runtime/');
         $project = $this->projectFor(ClientRights::ReadOnly);
         $this->mutate('projects.publish', ['id' => $project->id])->assertOk();
-        $this->assertStringEndsWith(";\n".file_get_contents("{$runtime}loader.js"), (string) $this->disk->get("p_{$project->key}.v1.js"));
+        $this->assertStringEndsWith(";\n".file_get_contents("{$runtime}loader-opt-in.js"), (string) $this->disk->get("p_{$project->key}.v1.js"));
         $this->assertArrayNotHasKey('uet', json_decode($this->configIn((string) $this->disk->get("p_{$project->key}.v1.js")), true));
 
         $this->mutate('managedScripts.create', ['projectId' => $project->id, 'template' => 'microsoft-ads', 'parameters' => ['tagId' => '12345678']])->assertOk();
@@ -507,7 +507,7 @@ final class PublishTest extends TestCase
         $this->mutate('projects.publish', ['id' => $project->id])->assertOk();
 
         $file = (string) $this->disk->get("p_{$project->key}.v2.js");
-        $this->assertStringEndsWith(";\n".file_get_contents("{$runtime}loader.js")."\n".file_get_contents("{$runtime}uet.js"), $file);
+        $this->assertStringEndsWith(";\n".file_get_contents("{$runtime}loader-opt-in.js")."\n".file_get_contents("{$runtime}uet.js"), $file);
         $this->assertSame([], $this->schemaErrors('Config', $this->configIn($file)));
         $this->assertEqualsCanonicalizing(['microsoft-ads', 'own-uet'], json_decode($this->configIn($file), true)['uet']);
     }

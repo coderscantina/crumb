@@ -92,7 +92,7 @@ final class RepublishTcfProjectsTest extends TestCase
     {
         $path = sys_get_temp_dir().'/crumb-runtime-'.bin2hex(random_bytes(4));
         File::copyDirectory(base_path('tests/Fixtures/runtime'), $path);
-        File::put("{$path}/loader.js", '/* the next release */');
+        File::put("{$path}/loader-tcf.js", '/* the next release */');
         $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($path));
         config(['crumb.runtime_path' => $path]);
 

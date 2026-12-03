@@ -92,7 +92,7 @@ final class TcfPublishTest extends TestCase
         $this->assertSame(['ga4' => null, 'ads' => 755], array_column($config['services'], 'tcfVendor', 'key'));
 
         $runtime = base_path('tests/Fixtures/runtime/');
-        $this->assertStringEndsWith(";\n".file_get_contents("{$runtime}tcf-stub.js")."\n".file_get_contents("{$runtime}loader.js"), $file);
+        $this->assertStringEndsWith(";\n".file_get_contents("{$runtime}tcf-stub.js")."\n".file_get_contents("{$runtime}loader-tcf.js"), $file);
         $this->assertTrue($this->disk->exists('crumb-tcf.0123456789.js'));
 
         $this->assertSame([], $this->schemaErrors('Config', $this->configIn($file)));

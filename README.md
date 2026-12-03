@@ -27,7 +27,7 @@ Most cookie banners are slow, pushy and guess at the law. They load a framework 
 
 crumb takes the opposite position on each of these:
 
-- **Fast by construction.** The banner is plain TypeScript with no framework. Its loader is 3.3 KB gzipped, and the 3.9 KB banner UI only loads when there is something to ask. A returning visitor makes no request at all for five minutes after a page view, and one small revalidation after that. The config is compiled into one static, versioned file per site, so the control plane is never in the visitor's request path.
+- **Fast by construction.** The banner is plain TypeScript with no framework. Its loader is about 4 KB gzipped, and the 6 KB banner UI only loads when there is something to ask. A returning visitor makes no request at all for five minutes after a page view, and one small revalidation after that. The config is compiled into one static, versioned file per site, so the control plane is never in the visitor's request path.
 - **Fair by default.** "Reject all" sits next to "Accept all" with the same size and weight, on the first screen. Categories are only preselected where a project allows opt-out for a region, and the GPC signal is honoured there.
 - **Built for agencies.** Teams, clients and projects in one install. Each client gets the access you choose: read-only, approve before publish, or edit their own projects.
 - **Yours to run.** MIT licensed, no gated enterprise edition. Run it on a cheap PHP host or with Docker.

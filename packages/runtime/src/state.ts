@@ -55,11 +55,13 @@ export function parse(value: string | null | undefined, project: string): Stored
  */
 export function read(config: Pick<Config, "cookieDomain" | "state" | "project">): Stored | null {
   const state = stateName(config);
-  const values = document.cookie.split("; ").map((cookie) => cookie.split("=")).map(([name, value]) => (name === state ? value : ""));
-  if (!config.cookieDomain) values.push(attempt(() => localStorage.getItem(state)) ?? "");
-  return values
-    .map((value) => parse(value, config.project))
-    .reduce<Stored | null>((newest, stored) => (stored && stored.at >= (newest?.at ?? 0) ? stored : newest), null);
+  const entries = document.cookie.split("; ");
+  if (!config.cookieDomain) entries.push(`${state}=${attempt(() => localStorage.getItem(state))}`);
+  return entries.reduce<Stored | null>((newest, entry) => {
+    const [name, value] = entry.split("=");
+    const stored = name === state ? parse(value, config.project) : null;
+    return stored && stored.at >= (newest?.at ?? 0) ? stored : newest;
+  }, null);
 }
 
 /**
@@ -96,8 +98,7 @@ export function uuid(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   bytes[6] = bytes[6]! & 15 | 64;
   bytes[8] = bytes[8]! & 63 | 128;
-  const hex = Array.from(bytes, (byte) => (byte | 256).toString(16).slice(1)).join("");
-  return hex.replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-");
+  return Array.from(bytes, (byte, i) => (i > 3 && i < 11 && !(i % 2) ? "-" : "") + (byte | 256).toString(16).slice(1)).join("");
 }
 
 /** localStorage throws in some sandboxed frames and privacy modes. */

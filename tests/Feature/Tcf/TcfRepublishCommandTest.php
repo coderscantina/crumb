@@ -56,7 +56,7 @@ final class TcfRepublishCommandTest extends TestCase
         // The urgent fix: a new runtime, installed under a raised CMP version.
         $path = sys_get_temp_dir().'/crumb-runtime-'.bin2hex(random_bytes(4));
         File::copyDirectory(base_path('tests/Fixtures/runtime'), $path);
-        File::put("{$path}/loader.js", '/* the urgent fix */');
+        File::put("{$path}/loader-tcf.js", '/* the urgent fix */');
         $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($path));
         config(['crumb.runtime_path' => $path, 'crumb.tcf.cmp_version' => 2]);
     }

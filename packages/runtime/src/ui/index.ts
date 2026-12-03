@@ -4,7 +4,7 @@
  */
 import type { LocaleFile } from "../contract.ts";
 import type { CrumbGlobals, Ui, UiFactory } from "../types.ts";
-import { description, h, important, tokenStyle } from "./theme.ts";
+import { description, fixedPalette, h, themeStyle } from "./theme.ts";
 
 // The loader put the site's CSP nonce on this chunk; the banner's styles need it under a nonce-based style-src.
 const nonce = (document.currentScript as HTMLScriptElement | null)?.nonce ?? "";
@@ -20,26 +20,17 @@ const createUi: UiFactory = (host) => {
   const { config } = host;
   // The language switcher replaces it and draws the open layers again.
   let { texts } = host;
-  const {
-    layout,
-    position,
-    tokens: { dark, buttons, ...tokens },
-    css,
-  } = config.theme;
+  const { layout, position, tokens, css } = config.theme;
   const optional = config.categories.filter((category) => category.key !== "necessary");
   // Whether the visitor chooses per service as well as per category. A TCF visitor chooses per vendor and purpose.
   const perService = !host.tcf && config.theme.serviceSwitches !== false;
-  // Dark colours keep the dark defaults on; without them, any colour fixes the palette.
-  const fixed = !dark && (["background", "text", "primary", "secondary", "border"] as const).some((name) => tokens[name]);
-  const declarations = tokenStyle(tokens);
-  /** The project's dark colours over its light ones, for the given root selector. */
-  const darkRule = (root: string): string => (dark ? `@media(prefers-color-scheme:dark){${root}{${important(tokenStyle(dark))}}}` : "");
-  const attributes = { ...(fixed && { "data-palette": "fixed" }), ...(buttons && { "data-buttons": buttons }) };
+  const attributes = { ...(fixedPalette(tokens) && { "data-palette": "fixed" }), ...(tokens.buttons && { "data-buttons": tokens.buttons }) };
+  // The project's tokens go in a layer before the default tokens and the guardrail, so custom CSS cannot change them either.
+  const themed = `@layer{${themeStyle(tokens, ":host")}}${__TOKENS_CSS__}`;
 
   const root = h("div", { "data-crumb-banner": "", ...attributes });
   const shadow = root.attachShadow({ mode: "open" });
-  // The project's tokens go in a layer before the default tokens and the guardrail, so custom CSS cannot change them either.
-  const style = `@layer{:host{${important(declarations)}}${darkRule(":host")}}${__BANNER_CSS__}${css}`;
+  const style = themed + __BANNER_CSS__ + css;
   let first: HTMLElement | undefined;
   let reopen: HTMLElement | undefined;
 
@@ -249,7 +240,10 @@ const createUi: UiFactory = (host) => {
       ),
     );
     dialog.querySelector(".close")?.setAttribute("aria-label", texts.banner.close);
-    dialog.onclose = () => (first ? dialog.remove() : close());
+    // The close event comes a task later. By then close() may have removed this dialog and another may have opened.
+    dialog.onclose = () => {
+      if (dialog.isConnected) first ? dialog.remove() : close();
+    };
     shadow.append(dialog);
     open(dialog);
   };
@@ -268,7 +262,7 @@ const createUi: UiFactory = (host) => {
     frame.srcdoc =
       `<!doctype html><html lang="${texts.locale}"` +
       Object.entries(attributes).map(([name, value]) => ` ${name}="${value}"`).join("") +
-      `><meta charset="utf-8"><style nonce="${escape(nonce)}">${__PLACEHOLDER_CSS__}:root{${important(declarations)}}${darkRule(":root")}</style>` +
+      `><meta charset="utf-8"><style nonce="${escape(nonce)}">${themed.replace(/:host(\((.*?\))\))?/g, ":root$2")}}${__PLACEHOLDER_CSS__}</style>` +
       `<b><i>${escape(name.charAt(0))}</i>${escape(name)}</b><p>${escape(texts.banner.placeholder.replace("{service}", name))}</p>` +
       (config.services.some((service) => service.key === key)
         ? `<div><button type="button">${escape(texts.banner.placeholderLoad)}</button>` +
@@ -296,12 +290,12 @@ const createUi: UiFactory = (host) => {
     if (margin) control.style.cssText = `--crumb-x:${margin[0]}px;--crumb-y:${margin[1]}px`;
     // Through the loader, which on TCF projects fetches the TCF layers first.
     control.onclick = () => (self as CrumbGlobals).crumb?.open();
-    // A cookie with a bite out of it, or the crumb mark, as the admin shows it (resources/js/components/app/CrumbMark.vue, scaled to 32 and rounded to whole units).
+    // A cookie with a bite out of it, or the crumb mark: brand/mark-on-light.svg drawn as one line with two eyes.
     control.innerHTML =
-      '<svg viewBox="0 0 32 32" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="' +
+      '<svg viewBox="0 0 64 64" width="24" height="24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-width="' +
       (icon === "cookie"
-        ? 'M27 11A12 12 0 1 1 21 5a4 4 0 0 0 6 6zM10 13h3m1 8h3m3-4h3" fill="none" stroke="currentColor" stroke-width="3'
-        : 'M19 13h1l1-1v-3c0-1-1-1-1-1-1-1-2 0-2 1v3c0 0 0 1 1 1zM11 8c0 0-1 0-1 1v3c0 1 1 1 1 1 1 0 2 0 2-1v-3c0 0 0-1-1-1h-1zM30 11c-1-3-3-6-7-8-2-1-4-1-6-2-4 0-8 2-11 4l-1 1c-1 1-2 3-2 5-2 2-1 6 0 8 1 2 1 2 2 3 1 1 2 2 3 2 1 1 2 1 2 1 1-1 1-1 1-2h-1c-1-1-1-1-2-1-1-1-2-2-3-4-1-2-1-6 0-8 2-3 4-5 7-6 3-1 6-1 9 0 1 1 3 2 4 3 1 1 2 3 3 5 1 2 1 4 0 6-1 2-3 4-5 4 0-2 0-4-2-5 0-1-1-2-2-2-1 0-2 0-3 1-1 0-2 1-2 1-1 2 0 4 1 6 2 1 3 2 5 2-1 1-1 2-2 3h-1c0 1 0 1 0 2 1 0 1 0 2 0 0 0 0-1 1-1 1-1 2-3 2-4 2 0 4-1 5-2 3-3 5-8 3-12zM21 23c-2 0-4-1-5-3 0-1 0-2 1-2 0-1 1-1 1-1 1 0 1 1 2 1 1 2 1 3 1 5z') +
+        ? '6" d="M54 22A24 24 0 1 1 42 10a8 8 0 0 0 12 12zM20 26h6m2 16h6m6-8h6'
+        : '4.5" stroke-linecap="round" d="M19 47C10 44 6 37 6 29A20 18 0 0 1 59 29C59 41 50 48 43 48S30 43 30 38C30 33 35 32 35 32C45 32 48 48 36 58M23 17v7M39 17v7') +
       '"/></svg>';
     reopen = h("div", { "data-crumb-button": "", ...attributes });
     reopen.attachShadow({ mode: "open" }).append(h("style", { nonce }, style), control);

@@ -1,15 +1,8 @@
 import type { Config, ConsentModeSignal, Service } from "./contract.ts";
 import type { CrumbGlobals } from "./types.ts";
 
-const SIGNALS = [
-  "ad_storage",
-  "ad_user_data",
-  "ad_personalization",
-  "analytics_storage",
-  "functionality_storage",
-  "personalization_storage",
-  "security_storage",
-] as const satisfies ConsentModeSignal[];
+// Split from one string, which takes fewer bytes than an array of seven.
+const SIGNALS = "ad_storage ad_user_data ad_personalization analytics_storage functionality_storage personalization_storage security_storage".split(" ") as ConsentModeSignal[];
 
 /**
  * Pushes Google Consent Mode v2 signals to the dataLayer: granted when a service the visitor's categories allow lists

@@ -5,16 +5,16 @@ import type { Service } from "./contract.ts";
  * Reaches first-party cookies on this host and its parent domains; HttpOnly and third-party cookies are out of reach.
  */
 export function erase(service: Service): void {
-  const labels = location.hostname.split(".");
-  const domains = ["", ...labels.slice(0, -1).map((_, i) => `; domain=${labels.slice(i).join(".")}`)];
   for (const cookie of document.cookie.split("; ")) {
     const name = cookie.split("=")[0]!;
     if (!service.cookies.some((pattern) => matches(pattern.name, name))) continue;
-    for (const domain of domains) document.cookie = `${name}=; max-age=0; path=/${domain}`;
+    const expired = `${name}=; max-age=0; path=/`;
+    document.cookie = expired;
+    location.hostname.split(".").forEach((_, i, labels) => (document.cookie = `${expired}; domain=${labels.slice(i).join(".")}`));
   }
   for (const { type, key } of service.storage) {
     try {
-      const store = type === "local" ? localStorage : sessionStorage;
+      const store = self[`${type}Storage`];
       for (const name of Object.keys(store)) if (matches(key, name)) store.removeItem(name);
     } catch {
       // Storage is unavailable in this context, so there is nothing to delete.
