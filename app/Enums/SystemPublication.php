@@ -37,4 +37,10 @@ enum SystemPublication: string
      * waiting, with the runtime of the publication before it.
      */
     case CatalogPatch = 'catalog-patch';
+
+    /**
+     * The operator brought the installed runtime to live projects
+     * (projects:republish): the publication before it, unchanged.
+     */
+    case RuntimeUpdate = 'runtime-update';
 }

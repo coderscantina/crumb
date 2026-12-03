@@ -74,7 +74,7 @@ Everyone else joins by invite, from People or from a client's page.
 2. Upload the new version's `crumb/` folder over the old one. `.env`, `storage/`, `database/database.sqlite` and the published files in `public/crumb/` stay: the zip carries no data, so uploading over them keeps it.
 3. Sign in as an owner. crumb sees the new version and asks to update the database; confirm, and it runs the new migrations. Until then everyone who signs in sees the update step instead of the app.
 
-Published banner URLs keep working across upgrades.
+Published banner URLs keep working across upgrades. A site gets the new banner runtime with its next publish, or at once with `php artisan projects:republish` ([publishing](publishing.md#the-runtime-after-an-upgrade)).
 
 The zip install runs without the configuration and route caches (`php artisan optimize`), so new code is read on the next request. On Apache with PHP-FPM, a beacon to the consent endpoint took 17.6 ms at the 95th percentile without them ([evidence](../evidence/release/README.md)).
 
