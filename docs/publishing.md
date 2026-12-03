@@ -50,11 +50,16 @@ Changing `CRUMB_PUBLISH_URL` or the endpoint takes effect on the next publish of
 
 ## Shared host (Apache)
 
-The files land in `public/crumb/`, which Apache serves without PHP. `public/crumb/.htaccess` ships with the app and sets the headers above; it needs `mod_headers`. It also turns ETags off: with `mod_deflate`, Apache sends an ETag with a `-gzip` suffix that it then never matches, so a returning visitor past the pointer's five minutes would download the whole file again. By date alone the revalidation is a 304 of about 250 bytes.
+The files land in `public/crumb/`, which Apache serves without PHP. `public/crumb/.htaccess` ships with the app and sets the headers above; it needs `mod_headers`. With `mod_deflate` and `mod_filter`, which most hosts have, it also compresses the files, and it turns ETags off: with `mod_deflate`, Apache sends an ETag with a `-gzip` suffix that it then never matches, so a returning visitor past the pointer's five minutes would download the whole file again. By date alone the revalidation is a 304 of about 250 bytes.
 
 ## nginx
 
+nginx compresses only HTML unless told otherwise, so the first three lines belong to the rules.
+
 ```nginx
+gzip on;
+gzip_vary on;
+gzip_types text/javascript application/javascript application/json;
 location ~ ^/crumb/(p_[a-z0-9]+\.v[0-9]+|crumb-(ui|tcf|cookies)\.[0-9a-f]+)\.js$ {
     add_header Cache-Control "public, max-age=31536000, immutable";
 }

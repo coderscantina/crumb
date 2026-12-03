@@ -18,6 +18,14 @@
     </FilesMatch>
 </IfModule>
 
+# The banner is about a third of its size when compressed, and not every host
+# compresses scripts by itself.
+<IfModule mod_deflate.c>
+    <IfModule mod_filter.c>
+        AddOutputFilterByType DEFLATE text/javascript application/javascript application/json
+    </IfModule>
+</IfModule>
+
 # Revalidate by date only. With mod_deflate on, Apache sends a "-gzip" ETag
 # it then never matches, so a returning visitor past the pointer's max-age
 # would download the whole file again instead of getting a 304.
