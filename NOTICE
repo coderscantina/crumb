@@ -32,10 +32,16 @@ The remaining service logos are its paths, filled with the brand colour from its
 whose brand colour does not read on the white tile, is its path in white with a black outline on a
 square of that colour.
 
+theSVG (via Iconify, thesvg-color)
+https://github.com/glincker/thesvg
+By thesvg.org and contributors. Licensed under the MIT License:
+https://github.com/glincker/thesvg/blob/main/LICENSE
+The Hygraph logo comes from this set.
+
 Marks from their owners
-The b10cks logo is Coder's Cantina's own. The Awin, Criteo, Fullstory, Hygraph, Kontent.ai and
+The b10cks logo is Coder's Cantina's own. The Awin, Criteo, Fullstory, Kontent.ai and
 Mouseflow logos are the marks these companies publish on their own websites, reduced to their
-shapes; they are in neither set above and come with no open licence.
+shapes; they are in none of the sets above and come with no open licence.
 
 All service logos are trademarks of their owners and are shown only to identify the services.
 
