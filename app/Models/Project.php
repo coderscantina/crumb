@@ -301,12 +301,13 @@ class Project extends Model
     }
 
     /**
-     * The publish waiting for the client's approval, if any.
+     * The publish waiting for the client's approval, if any, also when crumb
+     * published by itself since.
      *
      * @return HasOne<Publication, $this>
      */
     public function pendingPublication(): HasOne
     {
-        return $this->hasOne(Publication::class)->where('status', PublicationStatus::Pending)->latestOfMany();
+        return $this->hasOne(Publication::class)->ofMany(['id' => 'max'], fn ($query) => $query->where('status', PublicationStatus::Pending));
     }
 }
