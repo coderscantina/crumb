@@ -372,7 +372,7 @@ Resources:
             - '${Repository}:${ImageTag}'
             - Repository: { 'Fn::ImportValue': !Sub '${CiStack}-app-repository-uri' }
           Essential: true
-          Cpu: 512
+          Cpu: 128
           MemoryReservation: 512
           Memory: 1024
           Command:
