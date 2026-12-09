@@ -8,8 +8,7 @@ How the free hosted instance runs at `consent.coderscantina.com` on the codersca
 | --- | --- | --- |
 | One host | CloudFront distribution from `crumb-edge` for `consent.coderscantina.com`: `/crumb/*` from the banner bucket, the rest from the shared load balancer | `deploy/aws/edge.yaml` |
 | Admin, API, consent endpoint | ECS service `crumb-web` on `nb-clients01`, Octane on FrankenPHP, behind CloudFront and the cluster's shared load balancer | `deploy/aws/app.yaml` |
-| Queue worker | ECS service `crumb-horizon`, Horizon on the shared Valkey | `deploy/aws/app.yaml` |
-| Scheduler | ECS service `crumb-scheduler`, `schedule:work`, exactly one task | `deploy/aws/app.yaml` |
+| Queue worker and scheduler | ECS service `crumb-worker`, exactly one task with two containers: `horizon` (Horizon on the shared Valkey) and `scheduler` (`schedule:work`) | `deploy/aws/app.yaml` |
 | Migrations | ECS task `crumb-setup` (`kit:setup --force`), run by the deploy workflow before the services move | `deploy/aws/app.yaml`, `.github/workflows/deploy.yml` |
 | Scanner | ECS task `crumb-scanner` (`packages/scanner --once --public-only`), started by EventBridge Scheduler every 30 minutes | `deploy/aws/app.yaml` |
 | Database | Aurora MySQL `nb`, database and user `crumb` | created by hand, see the checklist |
@@ -22,7 +21,8 @@ How the free hosted instance runs at `consent.coderscantina.com` on the codersca
 
 Reverb is not run: the admin polls every 30 seconds, as in shared-host mode. Presence is off.
 
-The three services and the one-off tasks run on `nb-clients01`'s EC2 instances like the client sites (`LaunchType: EC2`, `--launch-type EC2`), in bridge mode with a dynamic host port behind the load balancer (Mike, 2026-12-01). On the reserved instances they cost nothing extra and start without a Fargate slot to wait for. Their sizes are reservations: web 512 CPU units and 512 MB (1 GB hard limit), Horizon, the scheduler and setup 128 units and 256 MB (512 MB hard limit). The scanner schedule stays on Fargate (`LaunchType: FARGATE`): its browser loads sites a team names, so it keeps its own network and security group away from the instances.
+The two services and the one-off tasks run on `nb-clients01`'s EC2 instances like the client sites (`LaunchType: EC2`, `--launch-type EC2`), in bridge mode with a dynamic host port behind the load balancer (Mike, 2026-12-01). On the reserved instances they cost nothing extra and start without a Fargate slot to wait for. Their sizes are reservations, set from the peaks measured over a week in December 2026: web 128 CPU units and 256 MB (1 GB hard limit), Horizon 64 units and 320 MB, the scheduler 64 units and 64 MB, setup 128 units and 256 MB (512 MB hard limit each). A container may use more than its reservation while the instance has room; the hard limit stops it. Horizon and the scheduler share one task so they deploy and get placed together; the worker service stops its old task before starting the new one, so there is never a second scheduler, and Horizon pauses for up to two minutes per deploy while jobs wait in Valkey. The scanner schedule stays on Fargate (`LaunchType: FARGATE`): its browser loads sites a team names, so it keeps its own network and security group away from the instances.
+
 
 ## Network
 
@@ -68,7 +68,7 @@ The DB-IP lookup file is not installed on the tasks: on hosted the pointer alway
 
 ## Configuration
 
-The task environment is in `deploy/aws/app.yaml`, the same for web, Horizon, scheduler and setup. The hosted switches:
+The task environment is in `deploy/aws/app.yaml`, the same for web, Horizon, the scheduler and setup. The hosted switches:
 
 | Variable | Hosted | Is |
 | --- | --- | --- |
@@ -140,7 +140,7 @@ All alarms and the scanner failure events go to the SNS topic `crumb-alerts`, wh
 | --- | --- | --- |
 | `crumb-5xx-rate` | More than 5 % of requests to crumb (both target groups, target and load balancer 5xx) answer 5xx for 10 minutes, with at least 20 requests | `/ecs/crumb` stream `web`; the `crumb-web` service events (a failed deploy, tasks failing health checks); Aurora and Valkey reachability |
 | `crumb-consent-latency` | p95 of the consent endpoint's target group above 100 ms for 15 minutes (the target in [0015](decisions/0015-performance-targets.md)) | Aurora load and the `consent_records` table size; the web tasks' CPU; whether a team floods the endpoint (each project is held to 1,200 beacons a minute, each visitor network to 60 per project) |
-| `crumb-queue-depth` | More than 500 jobs wait on the `default` or `reactive` queue for 15 minutes, or no measurement arrives (the scheduler writes `Crumb/QueueDepth` every minute) | `crumb-horizon` running and its log; `crumb-scheduler` running; Valkey reachability; `kit:doctor` |
+| `crumb-queue-depth` | More than 500 jobs wait on the `default` or `reactive` queue for 15 minutes, or no measurement arrives (the scheduler writes `Crumb/QueueDepth` every minute) | `crumb-worker` running, the `horizon` and `scheduler` logs and health; Valkey reachability; `kit:doctor` |
 | `crumb-scanner-not-started` | EventBridge Scheduler could not start the scanner task | Scheduler target errors: capacity, a missing image, the scheduler role |
 | Scanner task failed (event) | A scanner task stopped with a non-zero exit or failed to start | `/ecs/crumb` stream `scanner`: an app that cannot be reached, a refused result (token or secret rotated), Chromium crashing on memory |
 
@@ -160,10 +160,10 @@ crumb:
   stacks:
     crumb-ci: ECR crumb and crumb-scanner, IAM role crumb-deploy (and the GitHub OIDC provider if it was created there)
     crumb-edge: CloudFront distribution for consent.coderscantina.com (app and /crumb/*), S3 banner bucket, CloudFront Function pointer-region, Lambda pointer origin
-    crumb-app: ECS services crumb-web, crumb-horizon, crumb-scheduler; task crumb-setup; scheduled task crumb-scanner; S3 files bucket; alarms; SNS crumb-alerts
+    crumb-app: ECS services crumb-web, crumb-worker (horizon and scheduler containers); task crumb-setup; scheduled task crumb-scanner; S3 files bucket; alarms; SNS crumb-alerts
   ecs:
     cluster: nb-clients01
-    services: [crumb-web, crumb-horizon, crumb-scheduler]
+    services: [crumb-web, crumb-worker]
     scheduled: crumb-scanner (EventBridge Scheduler group crumb, every 30 minutes)
     one-off: crumb-setup (migrations, artisan commands)
   database: Aurora MySQL nb, database crumb, user crumb

@@ -1,8 +1,8 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: >-
-  Hosted crumb on ECS cluster nb-clients01: the web service (Octane), the queue worker (Horizon), the scheduler,
-  migrations as a one-off task, the scanner as a scheduled task, and their alarms (docs/hosted.md). Stack name:
-  crumb-app, region eu-west-1. Needs the crumb-edge and crumb-ci stacks first.
+  Hosted crumb on ECS cluster nb-clients01: the web service (Octane), the worker service (Horizon and the
+  scheduler), migrations as a one-off task, the scanner as a scheduled task, and their alarms (docs/hosted.md).
+  Stack name: crumb-app, region eu-west-1. Needs the crumb-edge and crumb-ci stacks first.
 
 Parameters:
   ImageTag:
@@ -120,7 +120,7 @@ Parameters:
     Default: 'true'
     AllowedValues: ['true', 'false']
     Description: >-
-      false creates the web, Horizon and scheduler services with no tasks, for the first install: run kit:setup as a
+      false creates the web and worker services with no tasks, for the first install: run kit:setup as a
       crumb-setup task, then update the stack with true.
   ScanRate:
     Type: String
@@ -222,7 +222,7 @@ Resources:
                   - { 'Fn::ImportValue': !Sub '${EdgeStack}-bucket-arn' }
                   - !GetAtt FilesBucket.Arn
 
-  # Web, horizon, scheduler and setup run on the cluster's EC2 instances in bridge mode, so they use the
+  # Web, worker and setup run on the cluster's EC2 instances in bridge mode, so they use the
   # instances' network and security groups: int_access already lets the VPC reach them and them reach Aurora and
   # Valkey. The scanner stays on Fargate with a security group of its own, away from the instances' network.
   # The scanner's browser loads sites a team names, so its task may reach public addresses on 443 and nothing
@@ -373,7 +373,7 @@ Resources:
             - Repository: { 'Fn::ImportValue': !Sub '${CiStack}-app-repository-uri' }
           Essential: true
           Cpu: 128
-          MemoryReservation: 512
+          MemoryReservation: 256
           Memory: 1024
           Command:
             [
@@ -472,10 +472,12 @@ Resources:
                 !Ref AWS::NoValue,
               ]
 
-  HorizonTask:
+  # Horizon and the scheduler in one task: one service, one deploy, one placement. Reservations follow the peaks
+  # measured over a week in December 2026 (Horizon 285 MB, scheduler 60 MB, both under 10 CPU units on average).
+  WorkerTask:
     Type: AWS::ECS::TaskDefinition
     Properties:
-      Family: crumb-horizon
+      Family: crumb-worker
       RequiresCompatibilities: [EC2]
       NetworkMode: bridge
       RuntimePlatform:
@@ -484,13 +486,13 @@ Resources:
       ExecutionRoleArn: !GetAtt ExecutionRole.Arn
       TaskRoleArn: !GetAtt AppTaskRole.Arn
       ContainerDefinitions:
-        - Name: app
+        - Name: horizon
           Image: !Sub
             - '${Repository}:${ImageTag}'
             - Repository: { 'Fn::ImportValue': !Sub '${CiStack}-app-repository-uri' }
           Essential: true
-          Cpu: 128
-          MemoryReservation: 256
+          Cpu: 64
+          MemoryReservation: 320
           Memory: 512
           Command: [php, /app/artisan, horizon]
           # Horizon finishes the job in flight on SIGTERM.
@@ -577,26 +579,13 @@ Resources:
                 },
                 !Ref AWS::NoValue,
               ]
-
-  SchedulerTask:
-    Type: AWS::ECS::TaskDefinition
-    Properties:
-      Family: crumb-scheduler
-      RequiresCompatibilities: [EC2]
-      NetworkMode: bridge
-      RuntimePlatform:
-        CpuArchitecture: X86_64
-        OperatingSystemFamily: LINUX
-      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
-      TaskRoleArn: !GetAtt AppTaskRole.Arn
-      ContainerDefinitions:
-        - Name: app
+        - Name: scheduler
           Image: !Sub
             - '${Repository}:${ImageTag}'
             - Repository: { 'Fn::ImportValue': !Sub '${CiStack}-app-repository-uri' }
           Essential: true
-          Cpu: 128
-          MemoryReservation: 256
+          Cpu: 64
+          MemoryReservation: 64
           Memory: 512
           Command: [php, /app/artisan, schedule:work]
           StopTimeout: 30
@@ -854,28 +843,14 @@ Resources:
           ContainerPort: 8000
           TargetGroupArn: !Ref ConsentTargetGroup
 
-  HorizonService:
+  # Exactly one scheduler, also during a deploy: the old task stops before the new one starts. Horizon pauses with it
+  # for up to its StopTimeout; jobs wait in Valkey meanwhile.
+  WorkerService:
     Type: AWS::ECS::Service
     Properties:
-      ServiceName: crumb-horizon
+      ServiceName: crumb-worker
       Cluster: !Ref ClusterName
-      TaskDefinition: !Ref HorizonTask
-      DesiredCount: !If [ServicesStarted, 1, 0]
-      LaunchType: EC2
-      DeploymentConfiguration:
-        MinimumHealthyPercent: 100
-        MaximumPercent: 200
-        DeploymentCircuitBreaker:
-          Enable: true
-          Rollback: true
-
-  # Exactly one scheduler, also during a deploy: the old task stops before the new one starts.
-  SchedulerService:
-    Type: AWS::ECS::Service
-    Properties:
-      ServiceName: crumb-scheduler
-      Cluster: !Ref ClusterName
-      TaskDefinition: !Ref SchedulerTask
+      TaskDefinition: !Ref WorkerTask
       DesiredCount: !If [ServicesStarted, 1, 0]
       LaunchType: EC2
       DeploymentConfiguration:

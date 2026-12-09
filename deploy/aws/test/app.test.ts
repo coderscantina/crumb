@@ -27,13 +27,16 @@ interface Container {
   Environment?: Array<{ Name: string; Value: unknown }>
   Secrets?: unknown[]
 }
-function container(task: string): Container {
+function containers(task: string): Container[] {
   const definitions = app.Resources[task]?.Properties.ContainerDefinitions as
     | Container[]
     | undefined
   if (!definitions?.[0]) throw new Error(`${task} has no container`)
-  return definitions[0]
+  return definitions
 }
+const container = (task: string) => containers(task)[0] as Container
+// Every container that runs the app image, in the order web, horizon, scheduler, setup.
+const appContainers = () => ['WebTask', 'WorkerTask', 'SetupTask'].flatMap(containers)
 
 test('the scanner reaches public addresses on 443 and nothing else', () => {
   const rules = app.Resources.ScannerSecurityGroup?.Properties.SecurityGroupEgress as Array<{
@@ -109,12 +112,12 @@ test('the scanner task has no task role and runs public-only', () => {
 // scanner stays on Fargate with a public address and its own security group, apart from the instances' network.
 test('services run on the EC2 instances in bridge mode, the scanner on Fargate', () => {
   const services = Object.values(app.Resources).filter(({ Type }) => Type === 'AWS::ECS::Service')
-  expect(services).toHaveLength(3)
+  expect(services).toHaveLength(2)
   for (const { Properties } of services) {
     expect(Properties.LaunchType).toBe('EC2')
     expect(Properties.NetworkConfiguration).toBeUndefined()
   }
-  for (const name of ['WebTask', 'HorizonTask', 'SchedulerTask', 'SetupTask']) {
+  for (const name of ['WebTask', 'WorkerTask', 'SetupTask']) {
     expect(app.Resources[name]?.Properties).toMatchObject({
       RequiresCompatibilities: ['EC2'],
       NetworkMode: 'bridge',
@@ -134,8 +137,17 @@ test('services run on the EC2 instances in bridge mode, the scanner on Fargate',
   expect(app.Parameters.AssignPublicIp?.Default).toBe('ENABLED')
 })
 
+// Horizon and the scheduler share the worker task, so its deploy must stop the old task before the new one starts.
+test('the worker service runs exactly one scheduler, also during a deploy', () => {
+  expect(containers('WorkerTask').map(({ Name }) => Name)).toEqual(['horizon', 'scheduler'])
+  expect(app.Resources.WorkerService?.Properties.DeploymentConfiguration).toMatchObject({
+    MinimumHealthyPercent: 0,
+    MaximumPercent: 100,
+  })
+})
+
 test('web, horizon, scheduler and setup share one environment and differ in their command', () => {
-  const tasks = ['WebTask', 'HorizonTask', 'SchedulerTask', 'SetupTask'].map(container)
+  const tasks = appContainers()
   for (const task of tasks.slice(1)) {
     expect(task.Environment).toEqual(tasks[0]?.Environment)
     expect(task.Secrets).toEqual(tasks[0]?.Secrets)
@@ -164,9 +176,7 @@ test('web, horizon, scheduler and setup share one environment and differ in thei
 
 // Decision 0025: the internal beta runs without TCF, which needs a real IAB CMP ID. Turning it on is a decision, not an edit.
 test('TCF stays off on hosted: no task names CRUMB_TCF_CMP_ID', () => {
-  const tasks = ['WebTask', 'HorizonTask', 'SchedulerTask', 'SetupTask', 'ScannerTask'].map(
-    container
-  )
+  const tasks = [...appContainers(), container('ScannerTask')]
   const names = tasks.flatMap((task) => [
     ...(task.Environment ?? []).map(({ Name }) => Name),
     ...((task.Secrets ?? []) as Array<{ Name?: string }>).map(({ Name }) => Name),
