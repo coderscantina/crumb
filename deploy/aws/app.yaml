@@ -607,7 +607,11 @@ Resources:
           # The heartbeat event touches the file every minute (routes/console.php); three minutes without it is a
           # scheduler that stopped running its events.
           HealthCheck:
-            Command: [CMD-SHELL, 'test -n "$(find /app/storage/framework/schedule-heartbeat -mmin -3 2>/dev/null)"']
+            Command:
+              [
+                CMD-SHELL,
+                'test -n "$(find /app/storage/framework/schedule-heartbeat -mmin -3 2>/dev/null)"',
+              ]
             Interval: 30
             Timeout: 5
             Retries: 3
