@@ -1,8 +1,14 @@
 # Status
 
-Updated 2026-12-03. Read by agents at the start of a thread; rewrite it before handing back.
+Updated 2026-12-09. Read by agents at the start of a thread; rewrite it before handing back.
 
 ## Branches
+
+- `t3/consolidate-aws-tasks` (this worktree, `40e05c3` and `1090bf2` on top of `origin/main` at `5d6500e`, not pushed): Horizon and the scheduler as two containers of one ECS service `crumb-worker` (stop before start, so one scheduler), reservations from a week of live peaks (web 128 units/256 MB, Horizon 64/320, scheduler 64/64; 384 to 256 CPU units and 1,024 to 640 MB in all), and ECS health checks: web `wget` on `/up`, Horizon `horizon:status`, the scheduler a heartbeat file the first event of every minute touches (`routes/console.php`). Timings follow b10cks-cms (30/5/3/60). Checked: `deploy/aws/check` (tests, cfn-lint, actionlint), `bin/gate --changed`, busybox `find -mmin` and `wget` in the base image. Not applied to `crumb-app` yet (Mike agreed on 2026-12-09). The scheduler's health check needs the heartbeat in the running image, so the order is:
+  1. Push to `main`: the Deploy workflow builds `sha-1090bf2` (or later) and moves the old services to it with the old template.
+  2. `aws ecs update-service --cluster nb-clients01 --service crumb-scheduler --desired-count 0`, because CloudFormation starts `crumb-worker` before it deletes the old services.
+  3. Update `crumb-app` with a comment-stripped copy of `deploy/aws/app.yaml` (`grep -v -E '^\s*#'`, 47 KB, validates) and the current parameters. On a rollback, set `crumb-scheduler` back to 1.
+  4. Check that `crumb-worker`'s task reports `HEALTHY` for both containers and that `crumb-horizon` and `crumb-scheduler` are gone, then change the services in barkeep's inventory to `crumb-web`, `crumb-worker`.
 
 - `main` holds everything below, merged from `integration` on 2026-11-29 (`cdae05a`). Only milestones 01 to 08, the repo side of 09 and the local part of 10 are pushed to [coderscantina/crumb](https://github.com/coderscantina/crumb), where CI's Tests workflow is green.
 - `integration` is fully contained in `main`. What it brought:
