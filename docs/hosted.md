@@ -23,6 +23,13 @@ Reverb is not run: the admin polls every 30 seconds, as in shared-host mode. Pre
 
 The two services and the one-off tasks run on `nb-clients01`'s EC2 instances like the client sites (`LaunchType: EC2`, `--launch-type EC2`), in bridge mode with a dynamic host port behind the load balancer (Mike, 2026-12-01). On the reserved instances they cost nothing extra and start without a Fargate slot to wait for. Their sizes are reservations, set from the peaks measured over a week in December 2026: web 128 CPU units and 256 MB (1 GB hard limit), Horizon 64 units and 320 MB, the scheduler 64 units and 64 MB, setup 128 units and 256 MB (512 MB hard limit each). A container may use more than its reservation while the instance has room; the hard limit stops it. Horizon and the scheduler share one task so they deploy and get placed together; the worker service stops its old task before starting the new one, so there is never a second scheduler, and Horizon pauses for up to two minutes per deploy while jobs wait in Valkey. The scanner schedule stays on Fargate (`LaunchType: FARGATE`): its browser loads sites a team names, so it keeps its own network and security group away from the instances.
 
+Each long-running container has an ECS health check, and ECS replaces a task whose container stays unhealthy for three checks in a row:
+
+| Container | Check | Fails when |
+| --- | --- | --- |
+| web `app` | `wget` on `http://127.0.0.1:8000/up` every 30 s | Octane stops answering. `/up` does not ask Aurora or Valkey, so their outage does not restart web; the load balancer checks the same path from outside |
+| `horizon` | `php artisan horizon:status` every 30 s | No master supervisor heartbeats in Valkey for 15 s, Horizon is paused, or Valkey cannot be reached |
+| `scheduler` | `storage/framework/schedule-heartbeat` younger than 3 minutes, every 30 s | `schedule:work` stops running its events. The heartbeat is the first event of every minute (`routes/console.php`) |
 
 ## Network
 

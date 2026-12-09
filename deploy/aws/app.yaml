@@ -385,6 +385,14 @@ Resources:
               --workers=4,
               --log-level=WARN,
             ]
+          # Liveness only: /up answers when a worker does, without asking Aurora or Valkey, so an outage there
+          # does not restart every web task. The load balancer checks the same path from outside.
+          HealthCheck:
+            Command: [CMD-SHELL, 'wget -q -O /dev/null http://127.0.0.1:8000/up']
+            Interval: 30
+            Timeout: 5
+            Retries: 3
+            StartPeriod: 60
           PortMappings:
             - ContainerPort: 8000
               HostPort: 0
@@ -495,6 +503,14 @@ Resources:
           MemoryReservation: 320
           Memory: 512
           Command: [php, /app/artisan, horizon]
+          # Fails when no master supervisor heartbeats in Valkey (records expire after 15 seconds) or Horizon is
+          # paused. One worker task runs at a time, so the master it sees is this container's.
+          HealthCheck:
+            Command: [CMD, php, /app/artisan, horizon:status]
+            Interval: 30
+            Timeout: 5
+            Retries: 3
+            StartPeriod: 60
           # Horizon finishes the job in flight on SIGTERM.
           StopTimeout: 120
           LogConfiguration:
@@ -588,6 +604,14 @@ Resources:
           MemoryReservation: 64
           Memory: 512
           Command: [php, /app/artisan, schedule:work]
+          # The heartbeat event touches the file every minute (routes/console.php); three minutes without it is a
+          # scheduler that stopped running its events.
+          HealthCheck:
+            Command: [CMD-SHELL, 'test -n "$(find /app/storage/framework/schedule-heartbeat -mmin -3 2>/dev/null)"']
+            Interval: 30
+            Timeout: 5
+            Retries: 3
+            StartPeriod: 60
           StopTimeout: 30
           LogConfiguration:
             LogDriver: awslogs

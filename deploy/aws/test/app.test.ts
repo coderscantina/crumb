@@ -26,6 +26,7 @@ interface Container {
   Command: string[]
   Environment?: Array<{ Name: string; Value: unknown }>
   Secrets?: unknown[]
+  HealthCheck?: { Command: string[] }
 }
 function containers(task: string): Container[] {
   const definitions = app.Resources[task]?.Properties.ContainerDefinitions as
@@ -144,6 +145,20 @@ test('the worker service runs exactly one scheduler, also during a deploy', () =
     MinimumHealthyPercent: 0,
     MaximumPercent: 100,
   })
+})
+
+test('every long-running container has a health check of its own', () => {
+  const checks = ['WebTask', 'WorkerTask']
+    .flatMap(containers)
+    .map(({ Name, HealthCheck }) => [Name, HealthCheck?.Command.at(-1)])
+  expect(checks).toEqual([
+    ['app', 'wget -q -O /dev/null http://127.0.0.1:8000/up'],
+    ['horizon', 'horizon:status'],
+    [
+      'scheduler',
+      'test -n "$(find /app/storage/framework/schedule-heartbeat -mmin -3 2>/dev/null)"',
+    ],
+  ])
 })
 
 test('web, horizon, scheduler and setup share one environment and differ in their command', () => {

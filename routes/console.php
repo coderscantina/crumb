@@ -7,6 +7,12 @@ use App\Support\Hosted;
 use App\Support\HostingMode;
 use Illuminate\Support\Facades\Schedule;
 
+// A scheduler in its own container touches this file every minute; the container's health check reads its age
+// (deploy/aws/app.yaml). First in the list, so a long command in the same run never holds it back.
+if (! HostingMode::current()->isShared()) {
+    Schedule::call(fn () => touch(storage_path('framework/schedule-heartbeat')))->everyMinute()->name('heartbeat');
+}
+
 Schedule::command('invites:prune')->daily();
 Schedule::command('notifications:prune')->daily();
 Schedule::command('reactive:gc')->everyFifteenMinutes();
